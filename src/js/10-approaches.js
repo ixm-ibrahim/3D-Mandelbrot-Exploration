@@ -2030,10 +2030,10 @@ vec3 pw(vec3 a, float n){ return n == 2.0 ? twSq(a * twPre(a)) : aprMpw(a, n); }
 // and gTwEp that share as it was before the step under way. The answer's height is lower by the share no longer
 // taken, as in twBudStep. A neighbour, and the second point, take the share the point took before the step, times
 // what their own uprightness leaves of it: so the estimate sees how the share changes from place to place at this
-// step, and carries nothing of its own. Such a step is not a power of |v| plus c, so the picture's distance estimate
-// that counts on that is not used: gPowerLaw, which only the picture's own program has (30-shaders.js; it defines
-// TRAP_SOLIDS before this text, the Learn tab's pane does not). With uTwH 0 the text takes nothing off, so it draws
-// any picture; a picture without the share is drawn with the text above, which costs it nothing.
+// step, and carries nothing of its own. The picture's single-number estimate (gPowerLaw, 30-shaders.js) is left as
+// the page's distance setting has it: it takes the step for a power of |v| plus c, and so leaves out how the share
+// changes from place to place. With uTwH 0 the text takes nothing off, so it draws any picture; a picture without
+// the share is drawn with the text above, which costs it nothing.
 const GL_TWINSBUD_HIGH = [
   ['float gTwWk = 0.0;', 'float gTwWk = 0.0; uniform float uTwH; float gTwE = 1.0, gTwEp = 1.0;'],
   ['gTwC = c.xy;', 'gTwC = c.xy; gTwE = 1.0; gTwEp = 1.0;'],
@@ -2041,9 +2041,6 @@ const GL_TWINSBUD_HIGH = [
   float up = v.z * v.z / max(dot(v, v), 1e-30);
   if (!gTwAs && !gTwSoft){ gTwEp = gTwE; gTwE *= 1.0 - up; }
   w.z -= uTwH * (1.0 - gTwEp * (1.0 - up));
-#ifdef TRAP_SOLIDS
-  gPowerLaw = gPowerLaw && uTwH == 0.0;
-#endif
   return w;`],
 ].reduce((g, [was, now]) => { if (!g.includes(was)) throw new Error('GL_TWINSBUD_HIGH: ' + was); return g.replace(was, now); }, GL_TWINSBUD);
 // Blended planes. uA = (planes, width of each plane's own band, curve: 0 smoothstep 1 smootherstep,

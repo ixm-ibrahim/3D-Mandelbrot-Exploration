@@ -1447,6 +1447,33 @@ Not tried, or not finished.
       Kokopelli has more loose specks). A set just past the rim of its bulb can be held by the bulb's rays, and
       from (−1, 0.2425) to (−1, 0.28) it is then one lopsided basilica where the entry shows a twig and a torn
       shell; held back, because those are the most lopsided sets and show the marks above most strongly.
+    - The crescent and the plates, followed to their source and checked a second time with other scripts. The
+      crescent is a loose piece of the solid, there with the fold off and with the fit off. Seen from c, the
+      points of the plane across the line land on a sheet shaped like a T: a stem straight up from the way to
+      the far pinch point and two arms going off sideways about 42 degrees up. One small bulb of the next body
+      stands at the joint of the T. On the basilica it stands in the notch between the arms; as c moves sideways
+      in its bulb the small bulb walks sideways, an arm runs through it, and the part cut off comes back as a
+      thin plate on the side of the middle body, 58 degrees down from the top. Most of the other plates are the
+      same small bulb again, reached from the point opposite through the middle, and each of those begins on the
+      change of sign with a cut edge.
+    - Where it shows. The basilica, the Douady rabbit and the Kokopelli are clean because their c is the middle
+      of its bulb. In the rabbit's bulb a small crescent is drawn with c only 0.02 to the side of the rabbit's
+      own c, and crescent, rings and a standing plate with c far to the side. No single number of the set was
+      found that tells a clean set from a marked one in every bulb.
+    - Drawn by a text swap and dropped: the fold made along the middle body's own middle curve (the curve the
+      flat squaring carries onto the next body's middle path) in place of the straight line across. That curve
+      stands within 6 degrees of the straight line and carries the sheet away from the small bulb, not towards
+      it: the crescent stays, and rings appear round the foot of the bulb on top on sets that were clean.
+    - Reasoned, not proved: a fold needs a mirror. A body of the flat set has a mirror line of its own only when
+      c lies on the middle line of its bulb; anywhere else the fold and the change of sign cut some small bulb
+      to one side of its middle, and the cut shows.
+    - The share of the height, looked at once more with other scripts. Mended: with “Distance estimate” at
+      “Rough”, a picture changed all at once when a height was first given, because a height moved that
+      setting to “One neighbour”; the setting now stays as it is set, and the picture changes evenly from the flat
+      one. Still wrong, beside the list above: the Kokopelli with a height breaks at once where
+      its c nears the rim of its small heart; a slit or a hole in the flat picture of a set with one body stays
+      open when a height is given; thin sets with a height show loose slivers from the side, and some caps
+      stand a little clear of their stalks.
   - Reasoned, not proved. In the picture four places on the middle body land on one place of the next body (the
     two side bulbs, the bulb on top and the one underneath), and two places everywhere else. A rule that gives
     each point one next point can do that only by folding, and then the bulb on top is two mirrored halves: a
