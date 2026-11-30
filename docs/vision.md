@@ -1498,6 +1498,20 @@ Not tried, or not finished.
       moves from along the axis to beside it. With the whole term at every c the sets beside the axis are stars
       and change evenly, the upright arm of each star fraying as c leaves the axis, and the lopsided sets with
       no body tear.
+    - Drawn by text swaps and dropped: the whole term at every set, with the gap between the two answers closed
+      by the fit, read for a set with no found cycle on an outline of the escape potential a little outside
+      the set. On the x-axis the fit measures nothing and a star stands at every c from (−1.36, 0) to (−2, 0).
+      (−0.8, 0.156) and (−0.7269, 0.1889) get whole buds on top where the entry shows a ribbed shell. A set
+      with no body stays as the whole term alone draws it: the curve the fit asks for is 0.7 to 4 where the
+      fit holds 0.6, it differs two- to five-fold between levels that one picture draws together, and the move
+      roughens a thin set at every return. The size of the gap where an orbit first meets the change of sign
+      does not tell which sets the whole term leaves whole: 1.7 percent at (0.3165, 0.1498), ridged all over,
+      and 5.7 percent at (−1.41, 0.005), whole.
+    - The whole term at every set and nothing else, drawn at 174 values of c beside the entry: whole on the
+      x-axis and within about 0.005 of it, and inside the heart away from its edge; a thin crack with whole
+      buds just outside a bulb's rim; ridged from 0.05 to 0.1 inside the heart's edge outwards wherever c is
+      off the x-axis. Not known yet: whether those ridges are jumps made where the sign changes or shapes the
+      formula draws.
     - The hope, said again: "Again I hope the resulting formula is an elegant one, not a patchwork one". The
       entry as it stands is one formula with four things read beside it from the set on show: its line, how
       much of the extra term is kept, the two rays that bound the fold, and the fit.
