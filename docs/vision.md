@@ -1490,6 +1490,14 @@ Not tried, or not finished.
       of the term when it finds no body. Near the end of the doubling of cycles the middle body gets thinner
       than that step. A set on the x-axis is its own mirror image in its line, so nothing jumps where the sign
       changes and the whole term belongs to it: with the term kept, the stars run on evenly to (−1.43, 0).
+    - Measured after that, with nothing built. On the x-axis from (−1.404, 0) to (−2, 0) the entry flips
+      between stars and plates 27 times: stars wherever a cycle's side pinch points are found, plates between.
+      For a set with no body the share of the term that is kept is a switch: plates up to 0.2, stars from 0.5,
+      whatever the c. Read from the gap between the two answers on an outline a little outside the set, which
+      every set has, it is all of the term on the x-axis and almost none 0.002 beside it, so the flip only
+      moves from along the axis to beside it. With the whole term at every c the sets beside the axis are stars
+      and change evenly, the upright arm of each star fraying as c leaves the axis, and the lopsided sets with
+      no body tear.
     - The hope, said again: "Again I hope the resulting formula is an elegant one, not a patchwork one". The
       entry as it stands is one formula with four things read beside it from the set on show: its line, how
       much of the extra term is kept, the two rays that bound the fold, and the fit.
