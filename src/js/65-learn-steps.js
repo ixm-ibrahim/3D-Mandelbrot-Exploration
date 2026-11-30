@@ -161,12 +161,15 @@ function learnSayStretch(n, what, r, R, flat) {
     : (aprIs(n, 2) ? ' Squared means multiplied by itself, not doubled' : aprIs(n, 3) ? ' Cubed means multiplied by itself twice, not tripled' : ` That means multiplied by itself ${aprNum(n - 1)} times, not multiplied by ${aprNum(n)}`) + (ex ? `: ${ex}.` : '.');
   return `${what}, ${learnNum(r)}, is ${learnPowWord(n)}: ${learnNum(R)}.${not}${tail}`;
 }
-function learnShift(c, space) {
-  const f = (v, t) => [v[0] + t * c[0], v[1] + t * c[1], v[2] + t * c[2]];
+// took: the share of the height of c that the point's orbit takes in this step, where an orbit takes a share of it
+// ("twinsbud", see twTake in 10-approaches.js); left out, all of c is added.
+function learnShift(c, space, took) {
+  const d = took === undefined ? c : [c[0], c[1], c[2] * took];
+  const f = (v, t) => [v[0] + t * d[0], v[1] + t * d[1], v[2] + t * d[2]];
   return learnMove('shift', 'Add c', f, (a, b) => (space === 1 && Math.abs(a[1]) > 1e-9 * (1 + len(a))
     ? `Add c: the point moves by ${learnNum(c[0], true)} along the line, but it is still off the line: ${learnNum(Math.abs(a[1]))} out in the direction the line does not have.`
     : len(c) > 0
-    ? `Add c: the point moves by ${learnPt(c, space)}, from ${learnPt(a, space)} to ${learnPt(b, space)}.`
+    ? `Add c: the point moves by ${learnPt(d, space)}, from ${learnPt(a, space)} to ${learnPt(b, space)}.` + (took === undefined ? '' : ` That is the flat part of c and ${learnNum(took)} of its height, the share this orbit still takes.`)
     : `c is 0 here, so nothing is added: the point stays at ${learnPt(a, space)}.`));
 }
 // Sphere inversions: the Mercator latitude m is multiplied along the point's own meridian (clamps as in MATH.mercator)
@@ -553,11 +556,13 @@ function learnOdd(space) {
   return LEARN_ODD[space] || (LEARN_ODD[space] = APPROACHES.filter(a =>
     !learnAgree(v => MATH[a.id](v, 2, specDefaults(a.params || []), [0, 0, 0]), v => learnFlatRule(v, 2), space === 1 ? LEARN_PROBE_LINE : LEARN_PROBE_FLAT)));
 }
-// learnPlan({ space, id, params, n, c, abs, flip, carry, kind }) -> { moves: [Move], note, carry }
+// learnPlan({ space, id, params, n, c, abs, flip, carry, kind, z }) -> { moves: [Move], note, carry }
 //   space 1 | 2 | 3;  id an approach id;  params that approach's dials (S.param[id]);  n the power;
 //   c a 3-vector;  abs [0|1, 0|1, 0|1] and flip [flip y, flip z]: the modifiers (S.abs, S.flip);
 //   kind 'm' for a dot of a Mandelbrot picture, which is its own c; anything else: one c for the whole picture.
 //   An entry whose line belongs to the picture takes it for this kind and this c (twFor in 10-approaches.js).
+//   z: the point the step starts from, for an entry whose last move depends on it ("twinsbud": how much of the height
+//   of c the orbit takes in this step).
 function learnPlan(o) {
   const space = o.space === 1 || o.space === 2 ? o.space : 3;
   const A = APPROACHES.find(a => a.id === o.id);
@@ -572,9 +577,9 @@ function learnPlan(o) {
   const car = space === 3 && CARRY[id] ? CARRY[id] : null;
   const car0 = car ? (o.carry !== undefined ? o.carry : car.start(q)) : null;
   const jul = o.kind !== 'm';
-  const F = car ? v => car.pw(car.step(car0, v, c, q), v, n) : v => twFor(jul, c, () => MATH[id](v, n, q, c));
+  const F = car ? v => twFor(jul, c, () => car.pw(car.step(car0, v, c, q), v, n)) : v => twFor(jul, c, () => MATH[id](v, n, q, c));
   const moves = mirror ? [mirror] : [];
-  let note;
+  let note, took;
 
   if (space < 3) {
     const power = v => learnFlatRule(v, n);
@@ -633,10 +638,12 @@ function learnPlan(o) {
       const [u, keep, W] = twFor(jul, c, () => (long ? [twLongLine(c), twLongKeep(c), id === 'twinsbud' ? twBudWake(c) : null] : [twWholeLine(c), 1, null])), ang = Math.atan2(u[1], u[0]);
       const terms = id === 'twinsbud' ? (x, y, h) => twBudTerms(x, y, h, u, keep, W, c) : (x, y, h) => learnLineTerms(y, h, share, keep);
       const sm = id === 'twinsbud' ? twFor(jul, c, () => twBudSeam(c)) : null;
+      // where the orbits take a share of the height of c, the share this orbit takes in the step that starts at o.z
+      if (car && o.z && twFor(jul, c, () => twBudHigh(c))) took = twFor(jul, c, () => car.step(car0, mirror ? mirror.at(o.z, 1) : o.z, c, q)).e;
       if (sm) moves.push(learnFit(u, keep, sm));
       moves.push(learnFront(u, (x, y, h) => learnLineTerms(y, h, share, keep)), learnPush(u, terms), learnDoubleLine(u), learnWithLine(ang), learnStretch(n, zero));
       note = `The line lies in the flat plane and belongs to the set: for this c it stands ${learnDeg(ang)} from the x-axis. “Rotate” is the move of “Quaternion square (Lathe)”, made about that line. “To the front” and “Push” are what this rule adds to it.`
-        + (id !== 'twinsbud' ? '' : W ? ' Near the top, “Push” lays a point flat only if its copy lands beyond the next body’s far pinch point.' : ' For this c the two curves are not found, so the moves are those of the entry above.')
+        + (id !== 'twinsbud' ? '' : W ? ' Near the top, “Push” lays a point flat only if its copy lands beyond the next body’s far pinch point.' : ' For this c the two curves are not found, so the squaring is that of the entry above.')
         + (sm ? ' “Fit” moves a point near the change of sign a little, so that the skin meets itself there.' : '');
     } else {
       // no simpler moves are written out: the direction, then the length. That split is true only when the rule's
@@ -650,8 +657,8 @@ function learnPlan(o) {
         + (car ? ' In this entry an orbit carries something from step to step, and a squaring depends on it. The moves on show are those of the step on show: the first step is the first squaring of an orbit, and after “Next step” they are the moves of the squaring the orbit has come to.' : '');
     }
   }
-  moves.push(learnShift(c, space));
+  moves.push(learnShift(c, space, took));
   const plan = { moves, note };
-  if (car) plan.carry = v => car.step(car0, mirror ? mirror.at(v, 1) : v, c, q);
+  if (car) plan.carry = v => twFor(jul, c, () => car.step(car0, mirror ? mirror.at(v, 1) : v, c, q));
   return plan;
 }

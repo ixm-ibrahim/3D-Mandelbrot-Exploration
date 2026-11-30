@@ -272,13 +272,14 @@ void main(){
   // The program text for one approach. The rule is the lab's own text: the approach's GLSL, cmul and at2 cut out of
   // GL_HEAD, f() and start() cut out of GL_ORBIT (the modifiers and the carry hook with them), and the plain equation
   // z^n + c compiled by compileFormula. Those lines of 30-shaders.js have to keep the shape the searches here expect.
-  // One program serves both kinds: uJulia says which, pane by pane.
+  // One program serves both kinds: uJulia says which, pane by pane. So an entry with more than one shader text gives
+  // the one that draws any picture (glslAny).
   function sourceFor(a, n2) {
     const pick = (text, re) => re.exec(text)[0];
     const help = pick(GL_HEAD, /vec2 cmul\([^\n]*\n/) + pick(GL_HEAD, /float at2\([^\n]*\n/);
     const step = pick(GL_ORBIT, /#ifdef APR_CARRY\nvec3 f\([^\n]*\n#else\nvec3 f\([^\n]*\n#endif\nvec3 start\([^\n]*\n/);
     const fc = compileFormula('z^n + c', true, n2), zc = compileFormula('0', false, n2);
-    return HEAD + help + a.glsl + '\n' + step.split('__F__').join(fc).split('__Z0__').join(zc) + TAIL;
+    return HEAD + help + (a.glslAny || a.glsl) + '\n' + step.split('__F__').join(fc).split('__Z0__').join(zc) + TAIL;
   }
 
   // How fine a picture is. n: stops across the whole ball. bis: halvings of a crossing. cross: skins a ray may meet
@@ -315,7 +316,7 @@ void main(){
     setup();
 
     function program(a, n2) {
-      const key = (a.glslKey ? a.id + '#' + a.glslKey() : a.id) + (n2 ? '|2' : '|n');
+      const key = (a.glslKey && !a.glslAny ? a.id + '#' + a.glslKey() : a.id) + (n2 ? '|2' : '|n');
       let e = progs.get(key);
       if (e) { progs.delete(key); progs.set(key, e); return e; }
       e = { ok: false, p: null, log: '', loc: {} };

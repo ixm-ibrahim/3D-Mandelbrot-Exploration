@@ -183,12 +183,17 @@
     // plane. fz is 1 where the point is folded: the orbits beside it take the same answer. The sign is the one
     // of the rule above, whether the point is folded or not. fit( ) is what a point near the change of sign is
     // taken times before the step, from what seam( ) gives for the set at the point's angle from straight up;
-    // the point the colours follow is not fitted.
+    // the point the colours follow is not fitted. takes is the share of the height of c that the orbit still takes:
+    // 1 where it begins, and every iteration takes it times 1 - upright( ) of the point, which is how much of the
+    // point's length stands straight up, where c is the one c of a Julia picture (one); the iteration adds c with
+    // its height lower by what the orbit does not take. took is the share the point took before this iteration: the
+    // orbits beside it and the point the colours follow count from that one.
     { name: 'Two points side by side, the bulb on top alone (power 2)', lab: 'twinsbud', only2: true, say: only2, steps: [num('join', 2, 0, 4),
-      ['keep', { name: 'k', start: 'vec(0, 0, 0)' }],
+      ['keep', { name: 'k', start: 'vec(0, 0, 0)' }], ['keep', { name: 'takes', start: '1' }],
       ['func', { name: 'along', args: 'p, g', text: 'dot(flat(p), g)' }], ['func', { name: 'across', args: 'p, g', text: 'g.x*p.y - g.y*p.x' }],
       ['func', { name: 'off', args: 'p, g', text: 'max(across(p, g)*across(p, g) + p.z*p.z, 1e-30)' }],
       ['func', { name: 'share', args: 't', text: 't*t*t/(t*t*t + (1 - t)*(1 - t)*(1 - t))' }],
+      ['func', { name: 'upright', args: 'p', text: 'p.z*p.z/max(dot(p, p), 1e-30)' }],
       ['func', { name: 'fromtop', args: 'p, g', text: 'atan2(abs(across(p, g)), abs(p.z))' }],
       ['func', { name: 'beside', args: 'p, g', text: '1 - smoothstep(0.5, 2, along(p, g)*along(p, g)/off(p, g))' }],
       ['func', { name: 'twice', args: 'p, g', text: '1/max((p.z*p.z - across(p, g)*across(p, g))/off(p, g)*((p.z*p.z - across(p, g)*across(p, g))/off(p, g)), 0.000001)' }],
@@ -201,16 +206,19 @@
       ['func', { name: 'behind', args: 'p, g, kp', text: '-along(p, g)/max(sqrt(lift(p, g, kp, 0)), 1e-20)' }],
       ['func', { name: 'fit', args: 'p, g, kp, q, sg', text: 'exp(0.25*if(sg < 0, 1 - smoothstep(0.414213562, 3, behind(p, g, kp)), -smoothstep(-1, 0.414213562, behind(p, g, kp)))*seam(q, atan2(across(p, g), abs(p.z))))' }],
       ['func', { name: 'land', args: 'p, g, sg, kp, fz, ra', text: 'cmul(cmul(g, g), vec(along(p, g)*along(p, g) - across(p, g)*across(p, g) - p.z*p.z, 2*across(p, g)*sg*sqrt(along(p, g)*along(p, g) + lift(p, g, kp, fz)), 0)) + vec(0, 0, 2*p.z*(1 + fz*(tall(p, g, kp) - 1))*sqrt(along(p, g)*along(p, g) + ra))' }],
-      F('k = if(count < 1.5, z, k)'), ['f_longway', { out: 'g', a0: 'c' }], ['f_kept', { out: 'kp', a0: 'c' }], ['f_curves', { out: 'on', a0: 'c' }],
+      F('k = if(count < 1.5, z, k)'), ['f_longway', { out: 'g', a0: 'c' }], ['f_kept', { out: 'kp', a0: 'c' }], ['f_curves', { out: 'on', a0: 'c' }], ['f_julia', { out: 'one', a0: 'c' }],
       F('sg = same(if(behind(z, g, kp) > 0.414213562, -1, 1))'), F('z = z*fit(z, g, kp, c, sg)'),
+      F('took = same(takes)'), F('takes = took*(1 - one*upright(z))'),
       F('nz = on*beside(z, g)'), F('tz = nz*(1 - smoothstep(0.610865238, 0.785398163, fromtop(z, g)))'),
       F('fo = same(if(nz > 0, if(fromtop(z, g) < 0.698131701, beyond(copy(z, g, kp, c, 1), c)*beyond(copy(z, g, kp, c, -1), c), 0), 0))'), F('fz = fo*nz'),
-      F('w = land(z, g, sg, kp, fz, raise(z, g, fz, nz, tz))'), F('z = if(len(w) > 0, w*(dot(z, z)/len(w)), w)'), ['addc'],
+      F('w = land(z, g, sg, kp, fz, raise(z, g, fz, nz, tz))'), F('z = if(len(w) > 0, w*(dot(z, z)/len(w)), w)'),
+      F('z = z - vec(0, 0, c.z*(1 - takes))'), ['addc'],
       ['func', { name: 'turned', args: 'p, g, kp, fz', text: 'atan(-along(p, g)/max(sqrt(abs(p.z)*sqrt(lift(p, g, kp, fz))), 1e-20))' }],
       F('g2 = cmul(g, g)'), F('lam = min(1, join*abs(g2.x*c.y - g2.y*c.x))'),
       F('nk = on*beside(k, g)'), F('tk = nk*(1 - smoothstep(0.610865238, 0.785398163, fromtop(k, g)))'),
       F('fk = nk*if(nk > 0, if(fromtop(k, g) < 0.698131701, beyond(copy(k, g, kp, c, 1), c)*beyond(copy(k, g, kp, c, -1), c), 0), 0)'),
-      F('wk = land(k, g, cos(pi*clamp((turned(k, g, kp, fk) - pi/8)/(3*pi/8*lam), 0, 1)), kp, fk, raise(k, g, fk, nk, tk))'), F('k = if(len(wk) > 0, wk*(dot(k, k)/len(wk)), wk) + c'),
+      F('wk = land(k, g, cos(pi*clamp((turned(k, g, kp, fk) - pi/8)/(3*pi/8*lam), 0, 1)), kp, fk, raise(k, g, fk, nk, tk))'),
+      F('k = if(len(wk) > 0, wk*(dot(k, k)/len(wk)), wk) - vec(0, 0, c.z*(1 - took*(1 - one*upright(k)))) + c'),
       ['o_colours', { out: 'colours', a0: 'if(lam > 0.000001, k, z)' }]] },
     { name: 'Parts carried by the orbit', lab: 'partsorbit', steps: [['keep', { name: 'u', start: 'vec(0, 0, 0)' }], F('u = same(if(count < 1.5, flat(z), cpow(u, n) + flat(c)))'), ...fitBend, ['addc']] });
 }

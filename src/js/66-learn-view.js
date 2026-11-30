@@ -171,8 +171,9 @@ function learnVBuild() {
   // entry whose orbit carries nothing.
   // an orbit that starts at 0 is a dot of the Mandelbrot picture; any other belongs to the Julia picture of its c
   const kind = P.z.some(x => x !== 0) ? 'j' : 'm';
-  const planFor = carry => learnPlan({ space: sp, id, params: S.param[id], n: S.n, c: P.c.slice(), abs: S.abs.slice(), flip: S.flip.slice(), carry, kind });
-  try { plan = planFor(undefined); }
+  // z: the point the step starts from
+  const planFor = (carry, z) => learnPlan({ space: sp, id, params: S.param[id], n: S.n, c: P.c.slice(), abs: S.abs.slice(), flip: S.flip.slice(), carry, kind, z });
+  try { plan = planFor(undefined, P.z.slice()); }
   catch (e) { fault = 'The moves could not be worked out for these settings.'; console.warn('learnPlan failed', e); }
   let moves = plan && Array.isArray(plan.moves) ? plan.moves : [];
   const at = (m, v, t) => { try { const p = m.at(v, t); return learnVFinite(p) ? p : v.slice(); } catch (e) { return v.slice(); } };
@@ -191,7 +192,7 @@ function learnVBuild() {
     // An entry whose orbit carries something: the next step gets moves of its own, made with what the orbit carries
     // once this step is done.
     if (plan.carry) {
-      try { plan = planFor(plan.carry(a)); moves = Array.isArray(plan.moves) ? plan.moves : []; }
+      try { plan = planFor(plan.carry(a), e); moves = Array.isArray(plan.moves) ? plan.moves : []; }
       catch (err) { fault = 'The moves could not be worked out for these settings.'; console.warn('learnPlan failed', err); moves = []; }
     }
   }

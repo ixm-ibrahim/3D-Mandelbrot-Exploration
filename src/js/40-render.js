@@ -499,6 +499,9 @@ function sceneWarm() {
   // Balls on balls on show: its other two programs come first, so that moving a dial does not stop to prepare one.
   const kl = sceneKlein();
   if (sceneBalls(kl)) for (const other of ['ballsFree', 'ballsSmall', 'balls']) if (other !== kl) want(a, '', '', false, other);
+  // An entry with more than one shader text (glslEach): the texts not on show come next, so that the setting that
+  // changes the text does not stop to prepare one.
+  if (!kl && a.glslEach) for (const [name, glsl] of a.glslEach()) want({ id: a.id, glsl, glslKey: () => name, whole: a.whole, start: a.start }, S.eq, S.z0, n2, false);
   APPROACHES.forEach(x => want(x, S.eq, S.z0, n2, false));
   want(a, S.eq, S.z0, !n2, false);
   want(a, '', '', false, true);
