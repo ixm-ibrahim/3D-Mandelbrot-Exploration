@@ -636,7 +636,7 @@ const CARRY = {
     pw(st, v, n) {
       if (n !== 2) return tpOne(v, n);
       const c = st.c;
-      return twBudStep(v, twLongLine(c), twLongKeep(c), twBudWake(c), c, twBudSeam(c), 0, twBudHigh(c) ? st.e : undefined);
+      return twBudStep(v, twLongLine(c), twBudWake(c), c, twBudSeam(c), 0, twBudHigh(c) ? st.e : undefined);
     },
     plain: c => !twBudHigh(c),
   },
@@ -905,14 +905,20 @@ const twLongKeep = c => {
   c = c || (j ? twC() : null);
   return c && j && lnPlain() ? twLongAt(c)[2] : 1;
 };
-// uTwS as for "twinswhole", with a Julia picture's line found from the set, and uTwW, the share of the extra term
-// that is kept.
-function twLongUniforms(gl, loc) {
+// uTwS as for "twinswhole", with a Julia picture's line found from the set. It hands back what twLongAt gives for
+// that picture's c, and nothing for any other picture.
+function twLineUniforms(gl, loc) {
   const j = twJulia(), u = j && lnPlain() ? twLongAt(twC()) : null;
-  gl.uniform1f(loc('uTwW'), u ? u[2] : 1);
   gl.uniform3f(loc('uTwS'), u ? u[0] : 1, u ? u[1] : 0, u ? 1 : !j && lnPlain() ? 2 : 0);
+  return u;
 }
-// The entry "twinsbud": "twinslong" with the fold kept for the bulb on top alone, and made true to angles.
+// uTwS, and uTwW, the share of the extra term that "twinslong" keeps.
+function twLongUniforms(gl, loc) {
+  const u = twLineUniforms(gl, loc);
+  gl.uniform1f(loc('uTwW'), u ? u[2] : 1);
+}
+// The entry "twinsbud": "twinslong" with the across-part's extra term whole at every set, and with the fold kept for
+// the bulb on top alone and made true to angles.
 // The fold of "twinslong" lays the plane across the line onto the flat plane, and with it everything the flat set
 // has beside the next body's far pinch point K = c + (side pinch point)²: the bulb that hangs there, which becomes
 // the bulb on top, and the small bulbs of the next body's own rim beside it, which come out loose. Here a point is
@@ -923,9 +929,9 @@ function twLongUniforms(gl, loc) {
 // the point's own sign alone, a set that is not its own mirror image has places where one is folded and the other
 // is not, and thin loose pieces stand there.
 // A folded point of the plane across the line, at the angle t from straight up, lands at the angle 2t from the way
-// to K as c sees it, as a point of the flat plane does: the across-part's extra term is keep²·h² / cos² 2t, and the
+// to K as c sees it, as a point of the flat plane does: the across-part's extra term is h² / cos² 2t, and the
 // height has none. So the copy on top keeps the angles of what it copies. The folded point's height is taken times
-// m = sqrt(1 + keep²·tan² 2t) / cos t, which makes the copy as thick across the plane as it is wide in it. m is
+// m = sqrt(1 + tan² 2t) / cos t, which makes the copy as thick across the plane as it is wide in it. m is
 // written from h²/s², a number between 0 and 1, so that it stays finite for a point on the diagonal |y| = |h|.
 // The fold ends at TW_ZC from straight up.
 // The fit. Behind the plane across the line the sign of the across-part changes at once, as in "twinslong", and the
@@ -949,7 +955,8 @@ function twLongUniforms(gl, loc) {
 // on a logarithmic scale from where the tracing ends to where it starts, far outside the set. The angles are counted
 // on along a ray without a break, so one may pass half a turn. A flat point is beyond K if its own angle lies
 // between the two, going round from the second ray to the first.
-// Only for a Julia picture of a set with a cycle of 2 to TW_WP bodies; anywhere else the entry is "twinslong".
+// Only for a Julia picture of a set with a cycle of 2 to TW_WP bodies; anywhere else the step is that of "twinslong"
+// with the whole extra term.
 // A c with a height of its own, in a Julia picture of z² + c (twBudHigh). The step lays the top of a body down onto
 // the flat plane beside the next body's far pinch point, whether the set has rays or not, so a top that every step
 // lifted by the height of c would land above that point, and what stands on top would stand clear of its body. So
@@ -1146,26 +1153,26 @@ const twSmooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return
 // The two extra terms of "twinsbud" for a point seen from the line u (x along it, y across, h high), its sign and
 // what its height is taken times, as [b², a², sg, m]: b² under the root of the across-part, a² under the root of
 // the height. zx: how near the point is to the plane across the line, 1 beside it; zone: zx times how near it is
-// to straight up. bw: 1 / cos² 2t. The sign is the one "twinslong" gives the point, whether it is folded or not;
+// to straight up. bw: 1 / cos² 2t. The sign is the one the point has with no fold, whether it is folded or not;
 // force names another one to take (1 or -1).
-function twBudTerms(x, y, h, u, keep, W, c, force) {
+function twBudTerms(x, y, h, u, W, c, force) {
   const x2 = x * x, y2 = y * y, h2 = h * h, s2 = Math.max(y2 + h2, 1e-300), sb = twShare(h2 / s2), sa = twShare(y2 / s2);
-  const sg = force || (-x / Math.max(Math.sqrt(keep * keep * h2 * sb), 1e-300) > TW_BACK ? -1 : 1);
+  const sg = force || (-x / Math.max(Math.sqrt(h2 * sb), 1e-300) > TW_BACK ? -1 : 1);
   let zone = 0, zx = 0, w = 0, bw = 1, mw = 1;
   if (W) {
     const tau = Math.atan2(Math.sqrt(y2), Math.sqrt(h2));
     zx = 1 - twSmooth(0.5, 2, x2 / s2); zone = (1 - twSmooth(TW_Z0, TW_Z1, tau)) * zx;
     if (zx > 0 && tau < TW_ZC) {
       const c2 = (h2 - y2) / s2;
-      bw = 1 / (c2 * c2); const ch = Math.max(h2 / s2, 1e-6); mw = Math.sqrt((1 + keep * keep * 4 * ch * (1 - ch) * bw) / ch);
-      const X = x2 - y2 - h2, Y = 2 * y * sg * Math.sqrt(x2 + keep * keep * h2 * bw), l = Math.hypot(X, Y, 2 * mw * Math.abs(h * x));
+      bw = 1 / (c2 * c2); const ch = Math.max(h2 / s2, 1e-6); mw = Math.sqrt((1 + 4 * ch * (1 - ch) * bw) / ch);
+      const X = x2 - y2 - h2, Y = 2 * y * sg * Math.sqrt(x2 + h2 * bw), l = Math.hypot(X, Y, 2 * mw * Math.abs(h * x));
       if (l > 0) {
         const k = (x2 + y2 + h2) / l, gx = u[0] * u[0] - u[1] * u[1], gy = 2 * u[0] * u[1];
         w = twBeyond(W, c[0] + (X * gx - Y * gy) * k, c[1] + (X * gy + Y * gx) * k) && twBeyond(W, c[0] + (X * gx + Y * gy) * k, c[1] + (X * gy - Y * gx) * k) ? 1 : 0;
       }
     }
   }
-  return w ? [keep * keep * h2 * (sb + zx * (bw - sb)), y2 * sa * (1 - zx), sg, 1 + zx * (mw - 1)] : [keep * keep * h2 * sb, y2 * (sa + zone * (twShare(y2 / Math.max(x2 + y2, 1e-300)) - sa)), sg, 1];
+  return w ? [h2 * (sb + zx * (bw - sb)), y2 * sa * (1 - zx), sg, 1 + zx * (mw - 1)] : [h2 * sb, y2 * (sa + zone * (twShare(y2 / Math.max(x2 + y2, 1e-300)) - sa)), sg, 1];
 }
 // The curve of the fit at the angle t from straight up (signed with y): sm holds its values at TW_SM_T + 1 angles,
 // and between two of them the curve bends smoothly through all four around it.
@@ -1176,8 +1183,8 @@ const twSeamLog = (sm, t) => {
 };
 // What a point is taken times before the step. sg: the sign it takes, which says on which side of the change it
 // counts.
-function twSeamPre(x, y, h, keep, sm, sg) {
-  const y2 = y * y, h2 = h * h, back = -x / Math.max(Math.sqrt(keep * keep * h2 * twShare(h2 / Math.max(y2 + h2, 1e-300))), 1e-300);
+function twSeamPre(x, y, h, sm, sg) {
+  const y2 = y * y, h2 = h * h, back = -x / Math.max(Math.sqrt(h2 * twShare(h2 / Math.max(y2 + h2, 1e-300))), 1e-300);
   const wg = sg < 0 ? 1 - twSmooth(TW_BACK, TW_SM_END, back) : -twSmooth(TW_SM_FRONT, TW_BACK, back);
   return wg !== 0 ? Math.exp(0.25 * wg * twSeamLog(sm, Math.atan2(y, Math.abs(h)))) : 1;
 }
@@ -1185,14 +1192,14 @@ function twSeamPre(x, y, h, keep, sm, sg) {
 // step (1 or -1), or nothing for the rule's own. take: the share of the height of c that the orbit takes at this
 // step, or nothing for all of it; the answer's height is lower by the rest, so that the full c is added to it as to
 // any other answer.
-function twBudStep(v, u, keep, W, c, sm, force, take) {
+function twBudStep(v, u, W, c, sm, force, take) {
   let x = v[0] * u[0] + v[1] * u[1], y = u[0] * v[1] - u[1] * v[0], h = v[2];
   if (sm) {
-    const h2 = h * h, own = -x / Math.max(Math.sqrt(keep * keep * h2 * twShare(h2 / Math.max(y * y + h2, 1e-300))), 1e-300) > TW_BACK ? -1 : 1;
-    const pre = twSeamPre(x, y, h, keep, sm, force || own);
+    const h2 = h * h, own = -x / Math.max(Math.sqrt(h2 * twShare(h2 / Math.max(y * y + h2, 1e-300))), 1e-300) > TW_BACK ? -1 : 1;
+    const pre = twSeamPre(x, y, h, sm, force || own);
     x *= pre; y *= pre; h *= pre;
   }
-  const x2 = x * x, [b2, a2, sg, m] = twBudTerms(x, y, h, u, keep, W, c, force);
+  const x2 = x * x, [b2, a2, sg, m] = twBudTerms(x, y, h, u, W, c, force);
   const X = x2 - y * y - h * h, Y = 2 * y * sg * Math.sqrt(x2 + b2), H = 2 * h * m * Math.sqrt(x2 + a2);
   const gx = u[0] * u[0] - u[1] * u[1], gy = 2 * u[0] * u[1];
   const w = [X * gx - Y * gy, X * gy + Y * gx, H], l = Math.hypot(w[0], w[1], w[2]), k = l > 0 ? (x2 + y * y + h * h) / l : 1;
@@ -1207,18 +1214,18 @@ function twSeamAt(c) {
   let sm = null;
   const W = twWakeAt(c);
   if (W) {
-    const T = TW_SM_T, mid = T / 2, u = twLongLine(c), keep = twLongKeep(c), sd = twSideAt(c), R = Math.hypot(sd[0], sd[1]), dirs = [];
+    const T = TW_SM_T, mid = T / 2, u = twLongLine(c), sd = twSideAt(c), R = Math.hypot(sd[0], sd[1]), dirs = [];
     // the lines the skin is measured along: they lie in the change of sign, at the angles of the curve
     for (let i = 0; i <= T; i++) {
-      const tau = (i / T - 0.5) * PI, y = Math.sin(tau), h = Math.cos(tau), x = -TW_BACK * keep * h * Math.sqrt(twShare(h * h)), n = Math.hypot(x, y, h);
+      const tau = (i / T - 0.5) * PI, y = Math.sin(tau), h = Math.cos(tau), x = -TW_BACK * h * Math.sqrt(twShare(h * h)), n = Math.hypot(x, y, h);
       dirs.push([(x * u[0] - y * u[1]) / n, (x * u[1] + y * u[0]) / n, h / n]);
     }
     const stays = (d, r, force, cur) => {
-      let v = twBudStep([d[0] * r, d[1] * r, d[2] * r], u, keep, W, c, cur, force);
+      let v = twBudStep([d[0] * r, d[1] * r, d[2] * r], u, W, c, cur, force);
       v = [v[0] + c[0], v[1] + c[1], v[2]];
       for (let k = 0; k < TW_SM_ITS; k++) {
         if (!(v[0] * v[0] + v[1] * v[1] + v[2] * v[2] < 16)) return false;
-        const w = twBudStep(v, u, keep, W, c, cur, 0);
+        const w = twBudStep(v, u, W, c, cur, 0);
         v = [w[0] + c[0], w[1] + c[1], w[2]];
       }
       return true;
@@ -1300,10 +1307,10 @@ function twWakeUniforms(gl, loc, W) {
   if (t.of !== W) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, TW_WN, 1, 0, gl.RG, gl.FLOAT, W.t); t.of = W; }
   gl.activeTexture(gl.TEXTURE0);
 }
-// uTwS and uTwW as for "twinslong", the rays, the fit, and uTwH: the height of c that the orbits take a share of
+// uTwS as for "twinslong", the rays, the fit, and uTwH: the height of c that the orbits take a share of
 // (twBudHigh), which only the text for such a picture reads (GL_TWINSBUD_HIGH).
 function twBudUniforms(gl, loc) {
-  twLongUniforms(gl, loc); twWakeUniforms(gl, loc, twBudWake(null)); twSeamUniforms(gl, loc, twBudSeam(null));
+  twLineUniforms(gl, loc); twWakeUniforms(gl, loc, twBudWake(null)); twSeamUniforms(gl, loc, twBudSeam(null));
   gl.uniform1f(loc('uTwH'), twBudHigh(null));
 }
 // One squaring of "twinswhole" and "twinslong" about the line u. share: the step the two shares go through, or
@@ -1970,13 +1977,18 @@ vec3 cmap(vec3 c){
   if (l > 1e-12){ gTwU = a / sqrt(l); gTw = cmul(gTwU, gTwU); }
   return c;
 }`;
-// The entry "twinslong": the shader of "twinswhole" with the two shares put through twShare, and the across-part's
-// extra term times uTwW.
-const GL_TWINSLONG = [
-  ['vec3 twSq(vec3 v){', 'uniform float uTwW;\nfloat twShare(float t){ float a = t * t * t, b = (1.0 - t) * (1.0 - t) * (1.0 - t); return a / (a + b); }\nvec3 twSq(vec3 v){'],
-  ['b2 = h2 * h2 / s2;', 'b2 = uTwW * uTwW * h2 * twShare(h2 / s2);'],
+// The shader of "twinswhole" with the two shares put through twShare: the text that "twinslong" and "twinsbud" are
+// both written from.
+const GL_TWINSSHARE = [
+  ['vec3 twSq(vec3 v){', 'float twShare(float t){ float a = t * t * t, b = (1.0 - t) * (1.0 - t) * (1.0 - t); return a / (a + b); }\nvec3 twSq(vec3 v){'],
+  ['b2 = h2 * h2 / s2;', 'b2 = h2 * twShare(h2 / s2);'],
   ['sqrt(x2 + y2 * y2 / s2)', 'sqrt(x2 + y2 * twShare(y2 / s2))'],
-].reduce((g, [was, now]) => { if (!g.includes(was)) throw new Error('GL_TWINSLONG: ' + was); return g.replace(was, now); }, GL_TWINSWHOLE);
+].reduce((g, [was, now]) => { if (!g.includes(was)) throw new Error('GL_TWINSSHARE: ' + was); return g.replace(was, now); }, GL_TWINSWHOLE);
+// The entry "twinslong": that text with the across-part's extra term times uTwW.
+const GL_TWINSLONG = [
+  ['float twShare(float t){', 'uniform float uTwW;\nfloat twShare(float t){'],
+  ['b2 = h2 * twShare(h2 / s2);', 'b2 = uTwW * uTwW * h2 * twShare(h2 / s2);'],
+].reduce((g, [was, now]) => { if (!g.includes(was)) throw new Error('GL_TWINSLONG: ' + was); return g.replace(was, now); }, GL_TWINSSHARE);
 // twWake is twBeyond in the shader, on the angles handed over in uWkT.
 const GL_WAKE = `
 uniform highp sampler2D uWkT; uniform vec3 uWk; uniform vec4 uWkK;
@@ -1988,43 +2000,43 @@ float twWake(vec2 q){
   return mod(atan(uWkK.z * e.y - uWkK.w * e.x, uWkK.z * e.x + uWkK.w * e.y) - ab.y, ${(2 * Math.PI).toFixed(9)}) < ab.x - ab.y ? 1.0 : 0.0;
 }
 `;
-// The entry "twinsbud": the shader of "twinslong" with the two extra terms of twBudTerms. twFold says whether the
+// The entry "twinsbud": the text of GL_TWINSSHARE with the two extra terms of twBudTerms. twFold says whether the
 // flat image of the folded point and its mirror image both lie beyond K, and leaves 1 / cos² 2t in gTwBw and m in
-// gTwMw; twF is that answer times zx. The sign is the one of "twinslong" (from twB0), whether the point is folded
-// or not. twPre is twSeamPre: the power is taken of the point times it, a neighbour takes the side of the change
-// the point itself stands on (gTwBk), and the second point, which the colours follow, is left as it is. A neighbour
-// stepped for the distance estimate takes the answer of the point itself (gTwWk), as it takes its sign.
+// gTwMw; twF is that answer times zx. The sign is the one the point has with no fold (from twB0), whether it is
+// folded or not. twPre is twSeamPre: the power is taken of the point times it, a neighbour takes the side of the
+// change the point itself stands on (gTwBk), and the second point, which the colours follow, is left as it is. A
+// neighbour stepped for the distance estimate takes the answer of the point itself (gTwWk), as it takes its sign.
 const GL_TWINSBUD = [
   ['vec3 gTwK = vec3(0.0);', 'vec3 gTwK = vec3(0.0); vec2 gTwC = vec2(0.0); float gTwWk = 0.0;'],
   ['  gTwK = v;', '  gTwK = v; gTwC = c.xy;'],
   ['vec3 twSq(vec3 v){', GL_WAKE + `float gTwBw = 1.0, gTwMw = 1.0;
 float twFold(float zone, float sg, float x, float y, float h, float x2, float y2, float h2){
   float c2 = (h2 - y2) / max(y2 + h2, 1e-30);
-  gTwBw = 1.0 / max(c2 * c2, 1e-6); float ch = max(h2 / max(y2 + h2, 1e-30), 1e-6); gTwMw = sqrt((1.0 + uTwW * uTwW * 4.0 * ch * (1.0 - ch) * gTwBw) / ch);
+  gTwBw = 1.0 / max(c2 * c2, 1e-6); float ch = max(h2 / max(y2 + h2, 1e-30), 1e-6); gTwMw = sqrt((1.0 + 4.0 * ch * (1.0 - ch) * gTwBw) / ch);
   if (gTwAs) return gTwWk;
   gTwWk = 0.0;
   if (zone > 0.0){
-    vec3 w = vec3(x2 - y2 - h2, 2.0 * y * sg * sqrt(x2 + uTwW * uTwW * h2 * gTwBw), 2.0 * gTwMw * abs(h * x)); float l = length(w);
+    vec3 w = vec3(x2 - y2 - h2, 2.0 * y * sg * sqrt(x2 + h2 * gTwBw), 2.0 * gTwMw * abs(h * x)); float l = length(w);
     if (l > 0.0){ float k = (x2 + y2 + h2) / l; gTwWk = min(twWake(gTwC + cmul(gTw, w.xy) * k), twWake(gTwC + cmul(gTw, vec2(w.x, -w.y)) * k)); }
   }
   return gTwWk;
 }
 vec3 twSq(vec3 v){`],
-  ['b2 = uTwW * uTwW * h2 * twShare(h2 / s2);', `twT = atan(sqrt(y2), sqrt(h2)), twZx = uWk.z * (1.0 - smoothstep(0.5, 2.0, x2 / s2)), twZ = twZx * (1.0 - smoothstep(${TW_Z0.toFixed(9)}, ${TW_Z1.toFixed(9)}, twT)), twSa = twShare(y2 / s2), twSb = twShare(h2 / s2), twB0 = uTwW * uTwW * h2 * twSb, twF = twFold(twT < ${TW_ZC.toFixed(9)} ? twZx : 0.0, -x / max(sqrt(twB0), 1e-20) > ${TW_BACK.toFixed(9)} ? -1.0 : 1.0, x, y, v.z, x2, y2, h2) * twZx, b2 = uTwW * uTwW * h2 * (twSb + twF * (gTwBw - twSb));`],
+  ['b2 = h2 * twShare(h2 / s2);', `twT = atan(sqrt(y2), sqrt(h2)), twZx = uWk.z * (1.0 - smoothstep(0.5, 2.0, x2 / s2)), twZ = twZx * (1.0 - smoothstep(${TW_Z0.toFixed(9)}, ${TW_Z1.toFixed(9)}, twT)), twSa = twShare(y2 / s2), twSb = twShare(h2 / s2), twB0 = h2 * twSb, twF = twFold(twT < ${TW_ZC.toFixed(9)} ? twZx : 0.0, -x / max(sqrt(twB0), 1e-20) > ${TW_BACK.toFixed(9)} ? -1.0 : 1.0, x, y, v.z, x2, y2, h2) * twZx, b2 = h2 * (twSb + twF * (gTwBw - twSb));`],
   ['float s = -x / max(sqrt(b2), 1e-20)', 'float s = -x / max(sqrt(twB0), 1e-20)'],
   ['2.0 * v.z * sqrt(x2 + y2 * twShare(y2 / s2))', '2.0 * v.z * (1.0 + twF * (gTwMw - 1.0)) * sqrt(x2 + y2 * (twF > 0.0 ? twSa * (1.0 - twZx) : twSa + twZ * (twShare(y2 / max(x2 + y2, 1e-30)) - twSa)))'],
   ['vec3 pw(vec3 a, float n){ return n == 2.0 ? twSq(a) : aprMpw(a, n); }', GL_SEAM + `bool gTwBk = false;
 float twPre(vec3 v){
   if (uTwSmOn < 0.5 || gTwSoft) return 1.0;
   float x = dot(v.xy, gTwU), y = gTwU.x * v.y - gTwU.y * v.x, h2 = v.z * v.z;
-  float s = -x / max(sqrt(uTwW * uTwW * h2 * twShare(h2 / max(y * y + h2, 1e-30))), 1e-20);
+  float s = -x / max(sqrt(h2 * twShare(h2 / max(y * y + h2, 1e-30))), 1e-20);
   if (!gTwAs) gTwBk = s > ${TW_BACK.toFixed(9)};
   float wg = gTwBk ? 1.0 - smoothstep(${TW_BACK.toFixed(9)}, ${TW_SM_END.toFixed(4)}, s) : -smoothstep(${TW_SM_FRONT.toFixed(4)}, ${TW_BACK.toFixed(9)}, s);
   return wg != 0.0 ? exp(0.25 * wg * twSeamLog(atan(y, abs(v.z)))) : 1.0;
 }
 vec3 pw(vec3 a, float n){ return n == 2.0 ? twSq(a * twPre(a)) : aprMpw(a, n); }`],
   ['vec3 sqr(vec3 a){ return twSq(a); }', 'vec3 sqr(vec3 a){ return twSq(a * twPre(a)); }'],
-].reduce((g, [was, now]) => { if (!g.includes(was)) throw new Error('GL_TWINSBUD: ' + was); return g.replace(was, now); }, GL_TWINSLONG);
+].reduce((g, [was, now]) => { if (!g.includes(was)) throw new Error('GL_TWINSBUD: ' + was); return g.replace(was, now); }, GL_TWINSSHARE);
 // The entry "twinsbud" for a picture whose orbits take a share of the height of c (uTwH, see twBudHigh): the text
 // above with that share in it. gTwE is the share of the height that the point's orbit takes, twTake step for step,
 // and gTwEp that share as it was before the step under way. The answer's height is lower by the share no longer
@@ -3362,16 +3374,16 @@ const APPROACHES = [
     get glsl() { return twBudHigh(null) ? GL_TWINSBUD_HIGH : GL_TWINSBUD; }, glslKey: () => (twBudHigh(null) ? 'high' : 'flat'),
     glslEach: () => [['flat', GL_TWINSBUD], ['high', GL_TWINSBUD_HIGH]], glslAny: GL_TWINSBUD_HIGH,
     usesC: true, uniforms: twBudUniforms,
-    tag: 'The entry above with two things changed. Only the bulb on top, with everything that hangs on it, is folded onto a body: the small bulbs that stood loose beside it are gone. And the fold keeps angles, so what stands on top has the shape of what it copies.',
+    tag: 'The entry above with three things changed. Only the bulb on top, with everything that hangs on it, is folded onto a body: the small bulbs that stood loose beside it are gone. The fold keeps angles, so what stands on top has the shape of what it copies. And the extra term of the across-part is whole at every set.',
     params: [
       { type: 'note', text: 'How it works: a point near the top is folded only if its copy lands beyond the next body’s far pinch point, between two curves of the flat picture, and the copy’s mirror image does too. This is for a Julia picture of a set with a cycle of 2 to 6 bodies; any other picture is folded as in the entry above. A new c takes a moment.' },
       { type: 'dial', key: 'join', label: 'Colours: width of the join', min: 0, max: 4, step: 0.1, def: 2, help: 'The colours follow a second point, which changes to the far side gradually over the back of a body, so an orbit trap’s colours run through. How much of the back it uses is this number times how far c lies off the line the squaring lands on: nothing for a set that is its own mirror image, and the whole back at most. At 0 the colours follow the point itself and break along a line.' },
     ],
-    formula: (p, n) => (aprIs(n, 2) ? '(x, y, h)² = |v|² · unit(x² − y² − h², 2y·s·√(x² + h²·k²·B), 2h·√(x² + y²·A))   with x along the line, y across it, h the height, a the angle of (y, h) from straight up, S(t) = t³/(t³ + (1 − t)³), and k and s as in the entry above. Away from the top, B = S(cos² a) and A = S(sin² a), as there. Beside the top, up to ' + aprNum(TW_ZC * 180 / PI) + '° from straight up: where the folded point and its mirror image in the line both land beyond the far pinch point, B = 1/cos² 2a, A = 0 and the height is taken times √(1 + k²·tan² 2a) / cos a; where it does not, B is as above and A = S(y²/(x² + y²)). Before the step, a point is taken times e^(w·L/4) behind the change of s and e^(−w·L/4) in front of it: w is 1 at the change and 0 from ' + aprNum(TW_SM_END) + ' behind it and from ' + aprNum(-TW_SM_FRONT) + ' in front of it, and L is measured for the set at the point’s angle from straight up. Then c is added: its flat part, and its height times e. In a Julia picture e is 1 where an orbit begins and is taken times (x² + y²)/(x² + y² + h²) at every step; in the Mandelbrot picture e stays 1' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
-    about: 'Two things differ from the entry above. What is folded. There the plane across the line is folded onto the flat plane, and with it whatever the flat picture has beside the next body’s far pinch point: the bulb that hangs on that point, which becomes the bulb on top, and the small bulbs of the next body’s own rim beside it, which come out loose. Here a point is folded only if its copy lands beyond the far pinch point, between the two outside rays of the flat picture that end on it. Everything that hangs on the bulb lies between those rays and nothing else does, so the bulb on top keeps all its own bulbs and the skin beside it is bare. The rays pass through no bulb, so nothing is cut. The mirror image of the copy, in the line the squaring lands on, has to lie between the rays too: that is where the point would land from the other side of the change of sign, so the two sides of the change are folded alike and no thin loose piece is left between them. A point that is not folded takes the height that the rule has beside the flat plane, as far as its copy lies nearer the flat plane than the upright plane on the line. The angles. In the entry above a point of the plane across the line, at an angle from straight up, lands at less than twice that angle from the way to the far pinch point, and less and less the further it leans: a round bulb near the middle keeps its shape, and a thin arm further out is drawn wide. Here it lands at exactly twice the angle, as a point of the flat plane does, so an arm on top branches like the arms of the flat picture; and its height is scaled to match, so a copy is as thick across the plane as it is wide in it. The fold ends ' + aprNum(TW_ZC * 180 / PI) + '° from straight up. The rays are traced for each c, for a Julia picture of a set with a cycle of 2 to 6 bodies whose side pinch points are found; for any other set, and in the Mandelbrot picture, the fold is that of the entry above. The join. Behind the top the rule changes sign at once, as in the entry above, and on a set that is not its own mirror image the skin behind the change stands a little further out or in than the skin in front of it: a step across a body, copied as a thin line wherever an orbit comes back to the middle body. Here a point near the change is first moved a little along its own direction, out on one side of the change and in on the other, by an amount measured for the set, so that the two skins meet half way; the amount fades to nothing a short way from the change, and it is nothing for a set that is its own mirror image. A c with a height of its own, as in the preset Cracked Basilica. In a Julia picture an orbit takes less and less of that height: the share it still takes is 1 where the orbit begins, and at every step it is multiplied by (x² + y²)/|v|² of the point the step starts from, which is 1 for a point of the flat plane and nothing for a point straight above or below 0. The step adds the flat part of c in full and its height times the share. So what lies beside the flat plane takes the height at every step, and the outline of the solid sinks with it, most at its pinch points; an upright point, which a step lays down far from where it stood, goes on as it would with a flat c. The top of a body and what stands on it are those of the flat picture, and a bulb on top stands on its body. That is so whether the set is folded here or as in the entry above. Still wrong: with a height that is large for the size of its bodies the rim of a body sinks far below its top, and the body becomes a bell and then a ball standing on a plate; and the Mandelbrot picture, which takes the whole height at every step, is not right.',
+    formula: (p, n) => (aprIs(n, 2) ? '(x, y, h)² = |v|² · unit(x² − y² − h², 2y·s·√(x² + h²·B), 2h·√(x² + y²·A))   with x along the line, y across it, h the height, a the angle of (y, h) from straight up, S(t) = t³/(t³ + (1 − t)³), and s = 1 in front of x = −' + aprNum(TW_BACK) + '·h·√S(cos² a) and −1 behind it. Away from the top, B = S(cos² a) and A = S(sin² a). Beside the top, up to ' + aprNum(TW_ZC * 180 / PI) + '° from straight up: where the folded point and its mirror image in the line both land beyond the far pinch point, B = 1/cos² 2a, A = 0 and the height is taken times √(1 + tan² 2a) / cos a; where it does not, B is as above and A = S(y²/(x² + y²)). Before the step, a point is taken times e^(w·L/4) behind the change of s and e^(−w·L/4) in front of it: w is 1 at the change and 0 from ' + aprNum(TW_SM_END) + ' behind it and from ' + aprNum(-TW_SM_FRONT) + ' in front of it, and L is measured for the set at the point’s angle from straight up. Then c is added: its flat part, and its height times e. In a Julia picture e is 1 where an orbit begins and is taken times (x² + y²)/(x² + y² + h²) at every step; in the Mandelbrot picture e stays 1' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
+    about: 'Three things differ from the entry above. What is folded. There the plane across the line is folded onto the flat plane, and with it whatever the flat picture has beside the next body’s far pinch point: the bulb that hangs on that point, which becomes the bulb on top, and the small bulbs of the next body’s own rim beside it, which come out loose. Here a point is folded only if its copy lands beyond the far pinch point, between the two outside rays of the flat picture that end on it. Everything that hangs on the bulb lies between those rays and nothing else does, so the bulb on top keeps all its own bulbs and the skin beside it is bare. The rays pass through no bulb, so nothing is cut. The mirror image of the copy, in the line the squaring lands on, has to lie between the rays too: that is where the point would land from the other side of the change of sign, so the two sides of the change are folded alike and no thin loose piece is left between them. A point that is not folded takes the height that the rule has beside the flat plane, as far as its copy lies nearer the flat plane than the upright plane on the line. The angles. In the entry above a point of the plane across the line, at an angle from straight up, lands at less than twice that angle from the way to the far pinch point, and less and less the further it leans: a round bulb near the middle keeps its shape, and a thin arm further out is drawn wide. Here it lands at exactly twice the angle, as a point of the flat plane does, so an arm on top branches like the arms of the flat picture; and its height is scaled to match, so a copy is as thick across the plane as it is wide in it. The fold ends ' + aprNum(TW_ZC * 180 / PI) + '° from straight up. The rays are traced for each c, for a Julia picture of a set with a cycle of 2 to 6 bodies whose side pinch points are found; for any other set, and in the Mandelbrot picture, the fold is that of the entry above. The extra term. For a set with no cycle of bodies the entry above takes the extra term of the across-part times a share that it reads from the set, anywhere from none of it to all of it. Here the term is whole at every set, with nothing read from the set that scales it: a thin set on the x-axis is a row of stars. The join. Behind the top the rule changes sign at once, as in the entry above, and on a set that is not its own mirror image the skin behind the change stands a little further out or in than the skin in front of it: a step across a body, copied as a thin line wherever an orbit comes back to the middle body. Here a point near the change is first moved a little along its own direction, out on one side of the change and in on the other, by an amount measured for the set, so that the two skins meet half way; the amount fades to nothing a short way from the change, and it is nothing for a set that is its own mirror image. A c with a height of its own, as in the preset Cracked Basilica. In a Julia picture an orbit takes less and less of that height: the share it still takes is 1 where the orbit begins, and at every step it is multiplied by (x² + y²)/|v|² of the point the step starts from, which is 1 for a point of the flat plane and nothing for a point straight above or below 0. The step adds the flat part of c in full and its height times the share. So what lies beside the flat plane takes the height at every step, and the outline of the solid sinks with it, most at its pinch points; an upright point, which a step lays down far from where it stood, goes on as it would with a flat c. The top of a body and what stands on it are those of the flat picture, and a bulb on top stands on its body. That is so whether the set is folded here or as in the entry above. Still wrong: a set with no cycle of bodies that lies off the x-axis may come out with ridges, loose plates or tall lumps, as the Siegel disc, −0.70176 − 0.3842i and the Pitted gourd do; with a height that is large for the size of its bodies the rim of a body sinks far below its top, and the body becomes a bell and then a ball standing on a plate; and the Mandelbrot picture, which takes the whole height at every step, is not right.',
     roundNote: () => 'This card measures one squaring of the points round the middle. The rule keeps shapes on the flat plane and on the upright plane on the line, and squashes them beside the upright plane across the line.',
     crush: (p, n) => (aprIs(n, 0) ? aprNone() : ['part', 'Space is folded over, with no crease, along the upright plane across the line. Shapes are squashed beside it.' + aprPole(n)]),
-    smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with a jump in it. Beside the top the rule changes at once along the two rays, where nothing of the shape stands. A little behind the upright plane across the line a point jumps to its mirror image in the line: the shape shows nothing there. The colours follow a second point, which makes that change gradually.' + aprTear(n, APR_HALF)]),
+    smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with a jump in it. Beside the top the rule changes at once along the two rays, where nothing of the shape stands. A little behind the upright plane across the line a point jumps to its mirror image in the line: a set that is its own mirror image in its line shows nothing there, and any other set may show a thin line or loose pieces. The colours follow a second point, which makes that change gradually.' + aprTear(n, APR_HALF)]),
     slice: ok => (!ok ? 'The plane z = 0 does not follow complex arithmetic.' : 'The plane z = 0 follows complex arithmetic exactly.'),
   },
   {

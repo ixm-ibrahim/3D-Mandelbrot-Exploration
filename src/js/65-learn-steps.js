@@ -390,10 +390,10 @@ function learnLineTerms(y, h, share, keep) {
 }
 // "twinsbud": a point near the place where the rule changes sign first moves a little out or in along its own
 // direction (twSeamPre in 10-approaches.js), so that the skin meets itself there.
-function learnFit(u, keep, sm) {
+function learnFit(u, sm) {
   const pre = v => {
     const [x, y, h] = learnLineSee(v, u), h2 = h * h;
-    return twSeamPre(x, y, h, keep, sm, -x / Math.max(Math.sqrt(keep * keep * h2 * twShare(h2 / Math.max(y * y + h2, 1e-300))), 1e-300) > TW_BACK ? -1 : 1);
+    return twSeamPre(x, y, h, sm, -x / Math.max(Math.sqrt(h2 * twShare(h2 / Math.max(y * y + h2, 1e-300))), 1e-300) > TW_BACK ? -1 : 1);
   };
   const say = (a, b) => {
     const p = len(a) > 0 ? len(b) / len(a) : 1;
@@ -634,16 +634,17 @@ function learnPlan(o) {
       moves.push(learnTurnZ(n, 3, 'longitude'), learnLeanMerc(n), learnStretch(n, zero));
       note = 'At this power the rule is “Sphere inversions, one plane”: the longitude is multiplied, and the latitude on the scale a Mercator map uses.';
     } else if (id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud') {
-      const long = id !== 'twinswhole', share = long ? twShare : null;
-      const [u, keep, W] = twFor(jul, c, () => (long ? [twLongLine(c), twLongKeep(c), id === 'twinsbud' ? twBudWake(c) : null] : [twWholeLine(c), 1, null])), ang = Math.atan2(u[1], u[0]);
-      const terms = id === 'twinsbud' ? (x, y, h) => twBudTerms(x, y, h, u, keep, W, c) : (x, y, h) => learnLineTerms(y, h, share, keep);
-      const sm = id === 'twinsbud' ? twFor(jul, c, () => twBudSeam(c)) : null;
+      const long = id !== 'twinswhole', bud = id === 'twinsbud', share = long ? twShare : null;
+      // keep: how much of the across-part's extra term the entry keeps, which "twinslong" alone cuts down
+      const [u, keep, W] = twFor(jul, c, () => [long ? twLongLine(c) : twWholeLine(c), id === 'twinslong' ? twLongKeep(c) : 1, bud ? twBudWake(c) : null]), ang = Math.atan2(u[1], u[0]);
+      const terms = bud ? (x, y, h) => twBudTerms(x, y, h, u, W, c) : (x, y, h) => learnLineTerms(y, h, share, keep);
+      const sm = bud ? twFor(jul, c, () => twBudSeam(c)) : null;
       // where the orbits take a share of the height of c, the share this orbit takes in the step that starts at o.z
       if (car && o.z && twFor(jul, c, () => twBudHigh(c))) took = twFor(jul, c, () => car.step(car0, mirror ? mirror.at(o.z, 1) : o.z, c, q)).e;
-      if (sm) moves.push(learnFit(u, keep, sm));
+      if (sm) moves.push(learnFit(u, sm));
       moves.push(learnFront(u, (x, y, h) => learnLineTerms(y, h, share, keep)), learnPush(u, terms), learnDoubleLine(u), learnWithLine(ang), learnStretch(n, zero));
       note = `The line lies in the flat plane and belongs to the set: for this c it stands ${learnDeg(ang)} from the x-axis. “Rotate” is the move of “Quaternion square (Lathe)”, made about that line. “To the front” and “Push” are what this rule adds to it.`
-        + (id !== 'twinsbud' ? '' : W ? ' Near the top, “Push” lays a point flat only if its copy lands beyond the next body’s far pinch point.' : ' For this c the two curves are not found, so the squaring is that of the entry above.')
+        + (id !== 'twinsbud' ? '' : W ? ' Near the top, “Push” lays a point flat only if its copy lands beyond the next body’s far pinch point.' : ' For this c the two curves are not found, so the squaring is that of the entry above with its extra term whole.')
         + (sm ? ' “Fit” moves a point near the change of sign a little, so that the skin meets itself there.' : '');
     } else {
       // no simpler moves are written out: the direction, then the length. That split is true only when the rule's
