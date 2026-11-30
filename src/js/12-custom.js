@@ -303,7 +303,7 @@ cuDef('longway', 'v', 'v', a => `vec3(twLongOf(${a}), 0.0)`, a => { const u = tw
 cuDef('kept', 'v', 's', a => `twKeptOf(${a})`, a => twLongKeep(a));
 // Whether a c is the one c of the picture: of a Julia picture of z² + c, where every dot has the same c. A dot of
 // the Mandelbrot picture is its own c, and gets 0. The shader knows the Julia picture's c from uTwLc.
-cuDef('julia', 'v', 's', a => `twOneOf(${a})`, () => (twJulia() && lnPlain() ? 1 : 0));
+cuDef('julia', 'v', 's', a => `twOneOf(${a})`, c => { const own = twJulia() && lnPlain() ? twC() : null; return own && c[0] === own[0] && c[1] === own[1] ? 1 : 0; });
 // Whether a flat point lies beyond the next body's far pinch point for the flat set of a c: between the two outside
 // rays that land on it (twBeyond in 10-approaches.js), and whether those rays are found for a c at all. The shader
 // is handed a Julia picture's rays (twWakeUniforms, with its c in uWkC), and has none for any other c.
