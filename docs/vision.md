@@ -1474,6 +1474,25 @@ Not tried, or not finished.
       its c nears the rim of its small heart; a slit or a hole in the flat picture of a set with one body stays
       open when a height is given; thin sets with a height show loose slivers from the side, and some caps
       stand a little clear of their stalks.
+    - Drawn by text swaps and dropped: the line rotated. With one angle for the whole picture, and with an angle
+      that grows as a point rises, no rotation takes the crescent away and leaves the bulb on top on its body.
+      Measured: the small bulb at the joint of the T is the bulb on top's own copy from three steps earlier,
+      five in the rabbit. The bulb on top stands over the middle point 0, and its earlier copies stand over the
+      points that land on 0. The T is laid down round c, which is where 0 lands. On a set whose c is the middle
+      of its bulb those are the same places. Anywhere else they part, by about a quarter of how far to the side
+      0 comes back after one round, and no line through 0 brings them together. At the middle of a bulb of four
+      or five bodies the small bulb already touches an arm.
+    - "Another place to investigate, if you haven't already: the julia at 1.40,0 vs. 1.41,0. Seems like a flaw
+      in the algorithm still, or floating point errors are manifesting somehow, or both". Found: between
+      (−1.403, 0) and (−1.404, 0) a row of small stars turns all at once into a row of flat plates. It is not
+      rounding and it is not the squaring. The entry reads how much of the across-part's extra term to keep
+      from the skin of a body round the middle, which it looks for in steps of a fixed size, and it keeps none
+      of the term when it finds no body. Near the end of the doubling of cycles the middle body gets thinner
+      than that step. A set on the x-axis is its own mirror image in its line, so nothing jumps where the sign
+      changes and the whole term belongs to it: with the term kept, the stars run on evenly to (−1.43, 0).
+    - The hope, said again: "Again I hope the resulting formula is an elegant one, not a patchwork one". The
+      entry as it stands is one formula with four things read beside it from the set on show: its line, how
+      much of the extra term is kept, the two rays that bound the fold, and the fit.
   - Reasoned, not proved. In the picture four places on the middle body land on one place of the next body (the
     two side bulbs, the bulb on top and the one underneath), and two places everywhere else. A rule that gives
     each point one next point can do that only by folding, and then the bulb on top is two mirrored halves: a
