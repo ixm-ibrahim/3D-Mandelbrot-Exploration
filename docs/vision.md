@@ -1485,9 +1485,9 @@ Not tried, or not finished.
     - "Another place to investigate, if you haven't already: the julia at 1.40,0 vs. 1.41,0. Seems like a flaw
       in the algorithm still, or floating point errors are manifesting somehow, or both". Found: between
       (−1.403, 0) and (−1.404, 0) a row of small stars turns all at once into a row of flat plates. It is not
-      rounding and it is not the squaring. The entry reads how much of the across-part's extra term to keep
-      from the skin of a body round the middle, which it looks for in steps of a fixed size, and it keeps none
-      of the term when it finds no body. Near the end of the doubling of cycles the middle body gets thinner
+      rounding and it is not the squaring. The entry read how much of the across-part's extra term to keep
+      from the skin of a body round the middle, which it looked for in steps of a fixed size, and it kept none
+      of the term when it found no body. Near the end of the doubling of cycles the middle body gets thinner
       than that step. A set on the x-axis is its own mirror image in its line, so nothing jumps where the sign
       changes and the whole term belongs to it: with the term kept, the stars run on evenly to (−1.43, 0).
     - Measured after that, with nothing built. On the x-axis from (−1.404, 0) to (−2, 0) the entry flips
@@ -1522,9 +1522,30 @@ Not tried, or not finished.
       middle body goes with the third step held, the ribs along the two side bodies stay with every step held.
       So closing the gap at an orbit's first meeting with the change of sign, which the fit and the choice of
       line both do, cannot take the jumps away: they are made at later returns.
-    - The hope, said again: "Again I hope the resulting formula is an elegant one, not a patchwork one". The
-      entry as it stands is one formula with four things read beside it from the set on show: its line, how
-      much of the extra term is kept, the two rays that bound the fold, and the fit.
+    - The hope, said again: "Again I hope the resulting formula is an elegant one, not a patchwork one". And of
+      a report that spoke of the kept share, its 27 flips and the 0.002 beside the axis: "I don't understand
+      what these terms are, they seem like arbitrary patchwork rather than clear solution. 27 times? .002?"
+      The kept share was a number read from the set and set beside the formula; the flips and the 0.002 were
+      what that number did to the pictures. Asked whether it should go, so that the entry draws its formula as
+      written at every set: "Yes, take it out".
+    - Taken out of the entry, with nothing put in its place: the across-part is 2y·s·√(x² + h²·S(t)) at every
+      set. On the x-axis a row of stars stands at every c from (−1.36, 0) to (−2, 0), and pictures 0.001 apart
+      differ in 0.13 to 0.16 percent of their dots at every stop from (−1.39, 0) to (−1.42, 0), where three
+      stops had 2.7 percent. (−0.8, 0.156) and (−0.7269, 0.1889) are round bulbs with whole buds on top and thin
+      cracks, where they were ribbed shells. Every set with a found cycle of bodies is as it was, dot for dot.
+      The price, on sets with no cycle of bodies off the x-axis: ridges on the Siegel disc and (−0.4, 0.6),
+      a hollow shell with holes at (0.285, 0.01), loose plates above and below (−0.70176, −0.3842), stacked
+      lumps and a ringed tower at (−0.835, −0.2321), loose flakes beside the Thorn crystal, a step across the
+      Cracked gourd, tall torn lumps for the Pitted gourd, and specks above and below the Dendrite seen from
+      the side. The entry *line along the long way* keeps its share, and with it the older pictures.
+    - Left as c slides, with the share gone. From (−1.39, 0.010) to (−1.39, 0.011) a row of stars turns into a
+      low band, and back to stars at (−1.39, 0.014): the set's line stands at 172 degrees, then at 148, 142
+      and 143, then at 174. With the line held at 172.5 degrees the three stops between are stars like their
+      neighbours, so what jumps there is the line. Past the cusp along y = 0.01 the picture changes two to
+      three times as much from stop to stop as it did, from (0.30, 0.01) to (0.36, 0.01): a hollow shell over
+      the ring comes apart into round lumps above and below it.
+    - The entry is now one formula with three things read beside it from the set on show: its line, the two
+      rays that bound the fold, and the fit.
   - Reasoned, not proved. In the picture four places on the middle body land on one place of the next body (the
     two side bulbs, the bulb on top and the one underneath), and two places everywhere else. A rule that gives
     each point one next point can do that only by folding, and then the bulb on top is two mirrored halves: a
