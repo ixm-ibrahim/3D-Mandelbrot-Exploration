@@ -1510,8 +1510,18 @@ Not tried, or not finished.
     - The whole term at every set and nothing else, drawn at 174 values of c beside the entry: whole on the
       x-axis and within about 0.005 of it, and inside the heart away from its edge; a thin crack with whole
       buds just outside a bulb's rim; ridged from 0.05 to 0.1 inside the heart's edge outwards wherever c is
-      off the x-axis. Not known yet: whether those ridges are jumps made where the sign changes or shapes the
-      formula draws.
+      off the x-axis.
+    - What those ridges are, measured by drawing each view again with the sign held at +1 on one step of every
+      orbit, or on every step (the second is not a rule: its flat picture is wrong). At (0.3165, 0.1498) the
+      loose pieces, the pale oval patches and the grey hollows are jumps: they go when the sign is held on the
+      fourth step alone, and of 22 ridges that a held sign takes away, 21 are made at an orbit's second step
+      or later, where the two answers stand 3 to 4 percent apart against 1.1 percent at the first step. On the
+      Siegel disc the wrinkles are not jumps: holding the sign on any one step from the third to the
+      twenty-second takes away 0 to 3 percent of them, and with the sign held on every step the bodies are as
+      wrinkled, so the extra term draws them. At (−0.835, −0.2321) both: the ring at the foot of the bud on the
+      middle body goes with the third step held, the ribs along the two side bodies stay with every step held.
+      So closing the gap at an orbit's first meeting with the change of sign, which the fit and the choice of
+      line both do, cannot take the jumps away: they are made at later returns.
     - The hope, said again: "Again I hope the resulting formula is an elegant one, not a patchwork one". The
       entry as it stands is one formula with four things read beside it from the set on show: its line, how
       much of the extra term is kept, the two rays that bound the fold, and the fit.
