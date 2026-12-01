@@ -1583,7 +1583,9 @@ Not tried, or not finished.
 ## Where things are
 
 - `squaring-lab.html` is the lab. Every rule named above is an entry in its Approach list, with its own texts and,
-  where it has any, its own dials. Some of the rules that failed are grouped there under "Tried, and failed".
+  where it has any, its own dials. Some of the rules that failed are grouped there under "Tried, and failed". The
+  best rule so far stands once more at the very top of the list, under "Best so far", as asked: "put a new section
+  in the approaches menu at the very top that only pins the current/best approach so far".
 - *Balls on balls* is under the Kleinian tab.
 - The Learn tab plays one step of any rule, move by move, for a point or for a whole shape.
 - The button "Custom approach" under the Approach list opens a rule that is put together on the page, step by
