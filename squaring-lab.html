@@ -3171,6 +3171,68 @@ function twAlone(v, c) {
   const l = Math.hypot(w[0], w[1], w[2]), k = l > 0 ? (x * x + y * y + h * h) / l : 1, gx = ux * ux - uy * uy, gy = 2 * ux * uy;
   return [(w[0] * gx - w[1] * gy) * k, (w[0] * gy + w[1] * gx) * k, w[2] * k];
 }
+// The entry "twinstip": the formula of "twinsalone" with two of its lines changed, both worked out from c and the
+// point alone.
+//
+// The direction "along" (twTipAngle). A point straight above the middle is laid down flat on the place the flat
+// rule sends the middle body's two side pinch points to: the far tip of the body that holds c. So the side pinch
+// points have to lie square to "along". Near the middle, the flat rule taken n times is  z -> z_n + D·z²  with
+// z_n where the middle point 0 has come to (z_1 = c, z_n = z_(n-1)² + c) and D = 2z_1 · 2z_2 · … · 2z_(n-1). When 0
+// comes back to the middle (z_n = 0) the middle body is squared onto itself, rotated by the angle of D, and the one
+// direction that this round trip leaves as it was is the mirror image of D in the x-axis. That direction is "along":
+// the side pinch points lie square to it. For a c that is not the middle of its bulb the round trips are added up
+// as squared directions (a direction and its opposite are one line), each counted by
+//     2^-n · |D|² · (|D|² − 1)² · (1 − |z_n·D|²)²     where |D| > 1 and |z_n·D| < 1,
+// so a round trip counts the more the nearer 0 comes back to the middle, measured against the size 1/|D| of what it
+// comes back to, and an earlier one before a later one. The two fixed points of the flat rule, 1/2 ∓ √(1/4 − c),
+// are added in the same way, each by one over the square of its distance from the middle, the two together as 1:
+// they give the direction where no round trip comes near, as for a set of one body. Of the two ways along the line,
+// the one towards the nearer fixed point is taken. Round trips up to 40 steps are followed, and a |D|² above 10⁸
+// ends the search: what comes back there is smaller than a ten-thousandth.
+//
+// The sign (twTipParts). s is −1 only from 30° behind straight up, round the line of "along": x < −|h|·√S(t)/√3.
+// That is the one upright direction a step leaves where it is. In front of it a point is laid down as it is, so
+// what stands on top of a body is whole.
+const TW_TIP_BACK = Math.tan(PI / 6);
+function twTipAngle(c) {
+  const cx = c ? c[0] + 0 : 0, cy = c ? c[1] + 0 : 0;
+  const qx = 0.25 - cx, qy = -cy, r0 = Math.hypot(qx, qy);
+  const sx = Math.sqrt(Math.max(0.5 * (r0 + qx), 0)), sy = (qy < 0 ? -1 : 1) * Math.sqrt(Math.max(0.5 * (r0 - qx), 0));
+  const ax = 0.5 - sx, ay = -sy, bx = 0.5 + sx, by = sy, la = ax * ax + ay * ay, lb = bx * bx + by * by;
+  let Ux = 1, Uy = 0;
+  if (la > 1e-24) {
+    const k = 1 / la + 1 / lb;
+    Ux = ((ax * ax - ay * ay) / (la * la) + (bx * bx - by * by) / (lb * lb)) / k;
+    Uy = (2 * ax * ay / (la * la) + 2 * bx * by / (lb * lb)) / k;
+  }
+  let zx = cx, zy = cy, Dx = 1, Dy = 0, pw = 0.25;
+  for (let n = 2; n <= 40; n++) {
+    const ex = 2 * (Dx * zx - Dy * zy), ey = 2 * (Dx * zy + Dy * zx), wx = zx * zx - zy * zy + cx, wy = 2 * zx * zy + cy;
+    Dx = ex; Dy = ey; zx = wx; zy = wy;
+    const d2 = Dx * Dx + Dy * Dy, z2 = zx * zx + zy * zy;
+    if (z2 > 1e6 || d2 > 1e8) break;
+    const q2 = d2 * z2;
+    if (q2 < 1 && d2 > 1) { const w = pw * (d2 - 1) * (d2 - 1) * (1 - q2) * (1 - q2); Ux += (Dx * Dx - Dy * Dy) * w; Uy -= 2 * Dx * Dy * w; }
+    pw *= 0.5;
+  }
+  let a = Ux * Ux + Uy * Uy > 0 ? 0.5 * Math.atan2(Uy, Ux) : 0;
+  if (Math.cos(a) * ax + Math.sin(a) * ay < 0) a += PI;
+  return a;
+}
+// The three parts of "twinstip", for a point as it is seen from "along": those of twAloneParts with the sign s
+// changing 30° behind straight up.
+function twTipParts(x, y, h) {
+  const x2 = x * x, y2 = y * y, h2 = h * h, s2 = y2 + h2, t = s2 > 0 ? h2 / s2 : 0, s = x < -TW_TIP_BACK * Math.sqrt(h2 * twShare(t)) ? -1 : 1;
+  return [x2 - y2 - h2, 2 * y * s * Math.sqrt(x2 + h2 * twShare(t)), 2 * h * Math.sqrt(x2 + y2 * twShare(1 - t))];
+}
+// One squaring of "twinstip" for the c handed in: the three parts, their length set to |v|², their flat part
+// rotated by twice the angle of "along".
+function twTip(v, c) {
+  const a = twTipAngle(c), ux = Math.cos(a), uy = Math.sin(a);
+  const x = v[0] * ux + v[1] * uy, y = ux * v[1] - uy * v[0], h = v[2], w = twTipParts(x, y, h);
+  const l = Math.hypot(w[0], w[1], w[2]), k = l > 0 ? (x * x + y * y + h * h) / l : 1, gx = ux * ux - uy * uy, gy = 2 * ux * uy;
+  return [(w[0] * gx - w[1] * gy) * k, (w[0] * gy + w[1] * gx) * k, w[2] * k];
+}
 // The power maps in JavaScript: MATH[id](v, n, q) with q the approach's parameter object. They mirror the
 // shader code below line for line, so what the scorecard measures is what the picture shows.
 const MATH = {
@@ -3218,6 +3280,7 @@ const MATH = {
   // The first squaring of a fresh orbit: an orbit of this entry carries its share of the height of c (CARRY.twinsbud).
   twinsbud(v, n, q = {}, c) { return carFirst('twinsbud', v, n, q, c || (twJulia() ? twC() : null)); },
   twinsalone(v, n, q = {}, c) { return n !== 2 ? tpOne(v, n) : twAlone(v, c); },
+  twinstip(v, n, q = {}, c) { return n !== 2 ? tpOne(v, n) : twTip(v, c); },
   softmirror(v, n, q = {}) { return MATH.mercator(smFold(v, q), n, {}); },
   lathe(v, n, q = {}) {
     const [x, y, z] = v, r = Math.hypot(x, y, z);
@@ -3938,6 +4001,52 @@ vec3 cmap(vec3 c){
   if (gTwAs) return c;
   float a = 0.5 * at2(c.y, c.x) + 0.5 * PI;
   gTwU = vec2(cos(a), sin(a)); gTw = cmul(gTwU, gTwU);
+  return c;
+}`;
+// The direction "along" of the entry "twinstip" for a c: twTipAngle above, line for line.
+const GL_TRIP = `
+vec2 twTripOf(vec3 c){
+  vec2 q0 = vec2(0.25, 0.0) - c.xy; float r0 = length(q0);
+  vec2 sq = vec2(sqrt(max(0.5 * (r0 + q0.x), 0.0)), (q0.y < 0.0 ? -1.0 : 1.0) * sqrt(max(0.5 * (r0 - q0.x), 0.0)));
+  vec2 fa = vec2(0.5, 0.0) - sq, fb = vec2(0.5, 0.0) + sq; float la = dot(fa, fa), lb = dot(fb, fb);
+  vec2 U = la > 1e-24 ? (cmul(fa, fa) / (la * la) + cmul(fb, fb) / (lb * lb)) / (1.0 / la + 1.0 / lb) : vec2(1.0, 0.0);
+  vec2 z = c.xy, D = vec2(1.0, 0.0); float wn = 0.25;
+  for (int n = 2; n <= 40; n++) {
+    D = 2.0 * cmul(D, z); z = cmul(z, z) + c.xy;
+    float d2 = dot(D, D), z2 = dot(z, z);
+    if (z2 > 1e6 || d2 > 1e8) break;
+    float q2 = d2 * z2;
+    if (q2 < 1.0 && d2 > 1.0) { vec2 e = vec2(D.x, -D.y); U += cmul(e, e) * (wn * (d2 - 1.0) * (d2 - 1.0) * (1.0 - q2) * (1.0 - q2)); }
+    wn *= 0.5;
+  }
+  float a = dot(U, U) > 0.0 ? 0.5 * at2(U.y, U.x) : 0.0;
+  if (cos(a) * fa.x + sin(a) * fa.y < 0.0) a += PI;
+  return vec2(cos(a), sin(a));
+}`;
+// The entry "twinstip": the formula of twTip above, line for line. As in "twinsalone", the text reads the point, its
+// c and the power and no other number of the page, the Julia and Mandelbrot pictures take the same text, cmap works
+// "along" out from the c of an orbit before the orbit begins, and with aprFollow(true) a neighbour that the distance
+// estimate steps takes the sign and the direction of the point itself.
+const GL_TWINSTIP = GL_APR + GL_MERC_PLAIN + GL_TRIP + `
+vec2 gTwU, gTw;
+float gTwSg; bool gTwAs = false;
+#define APR_FOLLOW 1
+void aprFollow(bool on){ gTwAs = on; }
+float twShare(float t){ float a = t * t * t, b = (1.0 - t) * (1.0 - t) * (1.0 - t); return a / (a + b); }
+vec3 twSq(vec3 v){
+  float x = dot(v.xy, gTwU), y = gTwU.x * v.y - gTwU.y * v.x, h = v.z, x2 = x * x, y2 = y * y, h2 = h * h, s2 = y2 + h2;
+  float t = s2 > 0.0 ? h2 / s2 : 0.0, s = x < -0.5773502691896257 * sqrt(h2 * twShare(t)) ? -1.0 : 1.0;
+  if (gTwAs) s = gTwSg; else gTwSg = s;
+  vec3 w = vec3(cmul(gTw, vec2(x2 - y2 - h2, 2.0 * y * s * sqrt(x2 + h2 * twShare(t)))), 2.0 * h * sqrt(x2 + y2 * twShare(1.0 - t)));
+  float l = length(w);
+  return l > 0.0 ? w * (dot(v, v) / l) : w;
+}
+vec3 mul(vec3 a, vec3 b){ return aprMmul(a, b); }
+vec3 pw(vec3 a, float n){ return n == 2.0 ? twSq(a) : aprMpw(a, n); }
+vec3 sqr(vec3 a){ return twSq(a); }
+vec3 cmap(vec3 c){
+  if (gTwAs) return c;
+  gTwU = twTripOf(c); gTw = cmul(gTwU, gTwU);
   return c;
 }`;
 // Blended planes. uA = (planes, width of each plane's own band, curve: 0 smoothstep 1 smootherstep,
@@ -4784,7 +4893,7 @@ const APPROACH_GROUPS = [
   { id: 'custom', title: 'Your own' },
 ];
 // The best approach so far. The list shows it once more at its very top, under this heading.
-const APPROACH_BEST = 'twinsalone', APPROACH_BEST_TITLE = 'Best so far';
+const APPROACH_BEST = 'twinstip', APPROACH_BEST_TITLE = 'Best so far';
 // The one-plane rule in words, shared by the entries built on it.
 function aprMercFormula(n) {
   const k = Math.round(n);
@@ -5286,6 +5395,21 @@ const APPROACHES = [
     roundNote: () => 'This card measures one squaring of the points round the middle, each about the line of its c: the c on show, or in the Mandelbrot picture the point itself. The rule keeps shapes on the flat plane and on the upright plane on the line, and squashes them beside the upright plane across the line.',
     crush: (p, n) => (aprIs(n, 0) ? aprNone() : ['part', 'Space is folded over, with no crease, along the upright plane across the line. Shapes are squashed beside it.' + aprPole(n)]),
     smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with no fold laid on it. Across the upright plane across the line the place a point lands on jumps to its mirror image in the line through 0 and c: nothing shows in a set that is its own mirror image there, and a step shows in any other.' + aprTear(n, APR_HALF)]),
+    slice: ok => (!ok ? 'The plane z = 0 does not follow complex arithmetic.' : 'The plane z = 0 follows complex arithmetic exactly.'),
+  },
+  {
+    // cardC: as for the entry above
+    id: 'twinstip', name: 'Two points side by side, the top laid on the far tip', group: 'inversions', glsl: GL_TWINSTIP, axis: () => [0, 0, 1],
+    usesC: true, cardC: true,
+    tag: 'The formula alone with two of its lines changed, both worked out from c and the point. A point straight above the middle is laid down flat on the far tip of the body that holds c, and the far side of a body changes over 30° behind its top. The Douady rabbit and the Kokopelli have a whole bulb on top.',
+    params: [
+      { type: 'note', text: 'How it works: seen from the direction “along”, a point lies some way along it, some way across it and at some height. One step doubles the angle the point makes with “along”, squares its length and adds c. A point straight above the middle is a quarter round from “along”, so the step lays it down flat. “Along” is worked out from c: the middle point 0 is followed until it comes back to the middle body, and “along” is the direction that this round trip brings back to itself.' },
+    ],
+    formula: (p, n) => (aprIs(n, 2) ? '(x, y, h)² = |v|² · unit(x² − y² − h², 2y·s·√(x² + h²·S(t)), 2h·√(x² + y²·S(1 − t)))   with x along the direction “along”, y across it, h the height, t = h²/(y² + h²), S(t) = t³/(t³ + (1 − t)³), and s = 1 in front of x = −h·√S(t)/√3 and −1 behind it. “Along”: follow 0 by z₁ = c, zₙ = zₙ₋₁² + c, with D = 2z₁ · 2z₂ · … · 2zₙ₋₁. Each n up to 40 with |D| > 1 and |zₙ·D| < 1 adds the squared direction of D mirrored in the x-axis, times 2⁻ⁿ · |D|² · (|D|² − 1)² · (1 − |zₙ·D|²)². The two fixed points 1/2 ∓ √(1/4 − c) add theirs, each by 1 over its squared distance from 0, the two together as 1. “Along” is the square root of the sum, towards the nearer fixed point.' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
+    about: 'Where the top goes. The flat rule sends the middle body’s two side pinch points to one place: the far tip of the body that holds c, where a bulb hangs. A point straight above the middle is laid down on that same place, so the bulb stands on top of the middle body. For that the two side pinch points have to lie square to “along”. For a c on the x-axis “along” is the x-axis; for the Douady rabbit it stands at 121° and for the Kokopelli at 153°. How the far side is laid down. In front of the slanted plane that stands 30° behind straight up a point is laid down as it is, and behind that plane on the mirror side. 30° behind straight up is the one upright direction that a step leaves where it is. Still wrong: across that slanted plane the place a point lands on jumps to its mirror image. A set that is its own mirror image there shows nothing. Any other set shows a thin line across a body, which grows into plates as c leaves the middle of its bulb, as at c = −1 + 0.15i; a set of one body off the x-axis and a set of dust show slits; and the colours break along the same line. With a height in c the bulb on top stands clear of its body, as in the preset Cracked Basilica. The Cauliflower is a smooth tall egg. In the Mandelbrot picture each point is its own c with its own “along”: the solid is a low dome on the flat set with thin walls standing on it, and is not right.',
+    roundNote: () => 'This card measures one squaring of the points round the middle, each about the direction “along” of its c: the c on show, or in the Mandelbrot picture the point itself. The rule keeps shapes on the flat plane and on the upright plane through “along”, and squashes them beside the upright plane across it.',
+    crush: (p, n) => (aprIs(n, 0) ? aprNone() : ['part', 'Space is folded over, with no crease, along the upright plane across “along”. Shapes are squashed beside it.' + aprPole(n)]),
+    smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with no fold laid on it. Across the slanted plane 30° behind straight up the place a point lands on jumps to its mirror image: nothing shows in a set that is its own mirror image there, and a thin line shows in any other.' + aprTear(n, APR_HALF)]),
     slice: ok => (!ok ? 'The plane z = 0 does not follow complex arithmetic.' : 'The plane z = 0 follows complex arithmetic exactly.'),
   },
   {
@@ -6312,6 +6436,10 @@ cuDef('curves', 'v', 's', a => `twCurvesOf(${a})`, c => (twBudWake(c) ? 1 : 0));
 // 10-approaches.js): measured with the rule of the entry "twinsbud", handed to the shader for a Julia picture's c,
 // 0 for any other c.
 cuDef('seam', 'vs', 's', (a, b) => `twSeamOf(${a}, ${b})`, (c, t) => { const m = twBudSeam(c); return m ? twSeamLog(m, t) : 0; });
+// The direction "along" of the entry "twinstip" for a c (twTipAngle in 10-approaches.js; GL_TRIP in the shader,
+// which cuBuild adds for a rule that calls this): the direction that the round trip of the middle point 0 brings
+// back to itself.
+cuDef('roundtrip', 'v', 'v', a => `vec3(twTripOf(${a}), 0.0)`, c => { const a = twTipAngle(c); return [Math.cos(a), Math.sin(a), 0]; });
 const GL_CURVES = GL_WAKE + `
 uniform vec2 uWkC;
 float twCurvesOf(vec3 c){ return uWk.z > 0.5 && c.xy == uWkC ? 1.0 : 0.0; }
@@ -6462,6 +6590,8 @@ function cuParse(text, ctx) {
       // The picture's distance estimate follows a few orbits right beside each point. Inside same( ) they take the
       // value the point's own orbit has there, which the point's pass leaves in gCuW (it runs first, see orbitDE).
       if (args.length !== 1 || (args[0].t !== 's' && args[0].t !== 'v')) fail('same( ) takes one number or one point.');
+      // a block's own lines hold same( ) for the iterations; before them no orbit runs beside the point, and it is the value itself
+      if (ctx.sec === 'pre' && ctx.internal) return args[0];
       if (ctx.sec === 'pre') fail('same( ) is for the steps of an iteration.');
       const sites = ctx.same || (ctx.same = []), k = sites.length;
       sites.push(args[0].t);
@@ -6489,7 +6619,8 @@ function cuParse(text, ctx) {
     let gl = f.gl(...args.map(a => a.gl));
     // In an iteration the orbits beside a point take the side pinch point the point's own orbit found, as inside
     // same( ): the search is long, and a line that differed from the point's would spoil the distance estimate.
-    if ((name === 'side' || name === 'longway') && ctx.sec !== 'pre') { const sites = ctx.same || (ctx.same = []), k = sites.length; sites.push('v'); gl = `(gCarI == 0 ? (gCuW${k} = ${gl}) : gCuW${k})`; }
+    // The same goes for the direction roundtrip( ) gives.
+    if ((name === 'side' || name === 'longway' || name === 'roundtrip') && ctx.sec !== 'pre') { const sites = ctx.same || (ctx.same = []), k = sites.length; sites.push('v'); gl = `(gCarI == 0 ? (gCuW${k} = ${gl}) : gCuW${k})`; }
     if (J.length === 1) { const [a] = J; return { t: f.ret, gl, tree, js: E => g(a(E)) }; }
     if (J.length === 2) { const [a, b] = J; return { t: f.ret, gl, tree, js: E => g(a(E), b(E)) }; }
     if (J.length === 3) { const [a, b, c] = J; return { t: f.ret, gl, tree, js: E => g(a(E), b(E), c(E)) }; }
@@ -6611,6 +6742,11 @@ const CU_AXES = [['the upright axis (z)', 'vec(0, 0, 1)'], ['the x-axis', 'vec(1
 const CU_PLACES = [['the middle (0, 0, 0)', 'vec(0, 0, 0)'], ['c', 'c'], ['the point itself, where it is now (z)', 'z'],
   ['the first point of the orbit', 'first'], ['the point of the iteration before', 'last'], ['a point of the orbit by its number: point(2)', 'point(2)'],
   ['the average of the orbit’s points so far', 'mean']];
+// the directions in the flat plane that the menu of "Square about a direction" offers for "along"
+const CU_ALONGS = [['the x-axis', 'vec(1, 0, 0)'], ['the y-axis', 'vec(0, 1, 0)'],
+  ['worked out from c: the direction its middle point’s round trip brings back to itself', 'roundtrip(c)'],
+  ['at half the angle of c, plus 90°', 'vec(cos(c.theta/2 + pi/2), sin(c.theta/2 + pi/2), 0)'],
+  ['towards c', 'c'], ['towards the point of the iteration before', 'last'], ['towards the first point of the orbit', 'first']];
 const cuAxis = (key, label, def) => ({ key, label, type: 'vec', def, picks: CU_AXES });
 const cuPlace = (key, label, def) => ({ key, label, type: 'vec', def, picks: CU_PLACES });
 // a setting in words: the name its menu has for it, or the formula as typed
@@ -6675,6 +6811,29 @@ const CU_BLOCKS = {
     tween: true, lines: (P, v, t) => [...cuSplitZ(P, v), `${v('r')} = len(z)`, `${v('m')} = atanh(${v('h')} / ${v('r')})*${cuTw1(P.times, t)}`,
       `z = (unit(${v('w')}) / cosh(${v('m')}) + ${v('axis')}*tanh(${v('m')}))*${v('r')}`],
     words: p => `multiply the height along ${cuAx(p.axis)} by ${p.times} on the scale of a Mercator map` },
+  // The squaring of the entries "twinsalone" and "twinstip" as one move (twAlone and twTip in 10-approaches.js).
+  // Seen from the direction "along", the point is x along it, y across it and h high; its three parts are worked
+  // out, their length is set to the square of the point's own, and their flat part is rotated by twice the angle of
+  // "along". s is −1 for a point further behind straight up than the angle `behind`, round the line of "along": at
+  // 0° that is the sign of x. The orbits beside a point take the point's own s (same( )).
+  // On its way the point goes round the middle, the short way, from its own direction to the one it ends in, and
+  // its length goes from r to r². Two flat points half a round apart go round the upright axis.
+  laysq: { title: 'Square about a direction: a point straight up is laid down flat', group: 'Length and angles',
+    params: [{ key: 'along', label: 'The direction “along”', type: 'vec', def: 'vec(1, 0, 0)', picks: CU_ALONGS },
+      { key: 'behind', label: 'The far side changes over this far behind straight up, degrees', type: 'num', def: '30', min: 0, max: 89, step: 1, deg: true }],
+    tween: true, lines: (P, v, t) => [`${v('u')} = unit(flat(${P.along}))`,
+      `${v('x')} = dot(flat(z), ${v('u')})`, `${v('y')} = ${v('u')}.x*z.y - ${v('u')}.y*z.x`, `${v('h')} = z.z`,
+      `${v('t')} = ${v('h')}*${v('h')}/(${v('y')}*${v('y')} + ${v('h')}*${v('h')})`, `${v('o')} = 1 - ${v('t')}`,
+      `${v('sa')} = ${v('t')}*${v('t')}*${v('t')}/(${v('t')}*${v('t')}*${v('t')} + (1 - ${v('t')})*(1 - ${v('t')})*(1 - ${v('t')}))`,
+      `${v('sb')} = ${v('o')}*${v('o')}*${v('o')}/(${v('o')}*${v('o')}*${v('o')} + (1 - ${v('o')})*(1 - ${v('o')})*(1 - ${v('o')}))`,
+      `${v('s')} = same(if(${v('x')} < -tan(rad(${P.behind}))*sqrt(${v('h')}*${v('h')}*${v('sa')}), -1, 1))`,
+      `${v('w')} = vec(${v('x')}*${v('x')} - ${v('y')}*${v('y')} - ${v('h')}*${v('h')}, 2*${v('y')}*${v('s')}*sqrt(${v('x')}*${v('x')} + ${v('h')}*${v('h')}*${v('sa')}), 2*${v('h')}*sqrt(${v('x')}*${v('x')} + ${v('y')}*${v('y')}*${v('sb')}))`,
+      `${v('g')} = cmul(${v('u')}, ${v('u')})`,
+      `${v('to')} = (cmul(${v('g')}, flat(${v('w')})) + vec(0, 0, ${v('w')}.z))*((${v('x')}*${v('x')} + ${v('y')}*${v('y')} + ${v('h')}*${v('h')})/len(${v('w')}))`,
+      ...(!t ? [`z = ${v('to')}`] : [`${v('d')} = unit(z)`, `${v('e')} = unit(${v('to')})`, `${v('k')} = cross(${v('d')}, ${v('e')})`,
+        `${v('ang')} = atan2(len(${v('k')}), dot(${v('d')}, ${v('e')}))`,
+        `z = if(${t} < 1, rot(${v('d')}, if(len(${v('k')}) > 0.000001, ${v('k')}, vec(0, 0, 1)), ${v('ang')}*${t})*len(z)^(1 + ${t}), ${v('to')})`])],
+    words: p => `square about ${cuCalled(CU_ALONGS, p.along)}, with a point straight up laid down flat` },
   inv: { title: 'Sphere inversion', group: 'Moves of space',
     params: [cuPlace('centre', 'Centre of the sphere', 'vec(0, 0, 0)'), { key: 'radius', label: 'Radius', type: 'num', def: '1', min: 0.05, max: 4, step: 0.01 },
       { key: 'side', label: 'It moves', type: 'choice', def: 'all', options: [['all', 'every point'], ['in', 'only the points inside the sphere'], ['out', 'only the points outside the sphere']] }],
@@ -6773,7 +6932,7 @@ const CU_BLOCKS = {
     words: p => `${p.name}(${cuArgs(p.args).join(', ')}) is short for ${p.text}` },
 };
 // the blocks that move a point: each can be set to work on z, on c, or on a point the rule has named
-const CU_MOVES = ['len', 'lon', 'lat', 'merc', 'inv', 'rot', 'mirror', 'fold', 'foldx', 'softx', 'scale', 'shift', 'quatpow', 'quatmul', 'quatturn', 'matrix', 'addc'];
+const CU_MOVES = ['len', 'lon', 'lat', 'merc', 'laysq', 'inv', 'rot', 'mirror', 'fold', 'foldx', 'softx', 'scale', 'shift', 'quatpow', 'quatmul', 'quatturn', 'matrix', 'addc'];
 for (const kind of CU_MOVES) CU_BLOCKS[kind].params.unshift(CU_ON);
 // The single operations, each a kind of step of its own: [kind, title, group, the name its answer starts with,
 // what it works on as [label, starting value] pairs, and the formula]. A kind that starts with f_ is the function
@@ -6836,6 +6995,7 @@ const CU_OPS = [
   ['f_point', 'A point of the orbit, by its number', 'Points', 'pt', [['Which: 1 the first, 0 this one, −1 the one before', '1']]],
   ['f_side', 'The middle body’s side pinch point, for a c', 'Points', 'sd', [['The c', 'c']]],
   ['f_longway', 'The line along the long way of the set, for a c', 'Points', 'g', [['The c', 'c']]],
+  ['f_roundtrip', 'The direction that the middle point’s round trip brings back to itself, for a c', 'Points', 'along', [['The c', 'c']]],
   ['f_kept', 'How much of the extra term is kept, for a c', 'Points', 'kp', [['The c', 'c']]],
   ['f_julia', 'Is this the one c of a Julia picture of z² + c? (1 yes, 0 no)', 'Points', 'one', [['The c', 'c']]],
   ['f_beyond', 'Is a flat point beyond the next body’s far pinch point, for a c? (1 yes, 0 no)', 'Points', 'by', [['The flat point', 'flat(z)'], ['The c', 'c']]],
@@ -7282,7 +7442,7 @@ vec3 zmap(vec3 P, vec3 c){ return ${preZ ? 'cuPreZ(P, c, cmap(c))' : 'P'}; }`;
   K.set(ctx.K);
   const at = [], lists = { pre: [], main: [], post: [] };
   for (const r of run) { at[r.ord] = r; lists[r.sec].push(r); }
-  return { Kd: ctx.K.slice(), cPre: preC, cRun, vars: varsOf.main, varsOf, glsl: GL_APR + GL_MERC_PLAIN + GL_CARRY + CU_GLSL + (/tw(Side|Long|Kept|One)Of\(/.test(code) ? GL_SIDE : '') + (/tw(Long|Kept|One)Of\(/.test(code) ? GL_LONG : '') + (/tw(Beyond|Curves|Seam)Of\(/.test(code) ? GL_CURVES : '') + code, key: (h >>> 0).toString(36) + '.' + code.length,
+  return { Kd: ctx.K.slice(), cPre: preC, cRun, vars: varsOf.main, varsOf, glsl: GL_APR + GL_MERC_PLAIN + GL_CARRY + CU_GLSL + (/tw(Side|Long|Kept|One)Of\(/.test(code) ? GL_SIDE : '') + (/tw(Long|Kept|One)Of\(/.test(code) ? GL_LONG : '') + (/tw(Beyond|Curves|Seam)Of\(/.test(code) ? GL_CURVES : '') + (/twTripOf\(/.test(code) ? GL_TRIP : '') + code, key: (h >>> 0).toString(36) + '.' + code.length,
     K, run, at, lists, sliders: run.filter(r => r.slider), zero: ctx.zero, errs, scopes, orbit, kept, fns: ctx.fns };
 }
 // The rule as the state holds it now, read once and kept (a picture being saved holds an older state, so a few are kept).
@@ -7807,17 +7967,15 @@ const cuReach = () => Math.min(cuBailOf(S.custom.bail), clamp(+S.custom.reach ||
       F('wk = land(k, g, cos(pi*clamp((turned(k, g, fk) - pi/8)/(3*pi/8*lam), 0, 1)), fk, raise(k, g, fk, nk, tk))'),
       F('k = if(len(wk) > 0, wk*(dot(k, k)/len(wk)), wk) - vec(0, 0, c.z*(1 - took*(1 - one*upright(k)))) + c'),
       ['o_colours', { out: 'colours', a0: 'if(lam > 0.000001, k, z)' }]] },
-    // The entry "twinsalone": the lines of its formula, one to a step (twAlone in 10-approaches.js). ang is the
-    // angle of the line and u the line; x, y and h are the point seen from it; share( ) is S; s is the sign of x; w
-    // holds the three parts. The orbits beside a point take the point's own line and its own sign, as in the entry's
-    // picture (same( )). The line is a step of every iteration: a name made before the iterations is not known to
-    // them. The division of the language gives 0 where it would divide 0 by 0, which is what the entry takes there.
+    // The entries "twinsalone" and "twinstip": the direction "along", then the whole squaring as one move (the block
+    // laysq of 12-custom.js, which is twAlone and twTip of 10-approaches.js line for line), then c. The orbits beside
+    // a point take the point's own direction, as in the entries' pictures: same( ) in the first rule, and roundtrip( )
+    // sees to it itself in the second. The direction is a step of every iteration: a name made before the
+    // iterations is not known to them.
     { name: 'Two points side by side, the formula alone (power 2)', lab: 'twinsalone', only2: true, say: only2, steps: [
-      F('ang = same(c.theta/2 + pi/2)'), F('u = vec(cos(ang), sin(ang), 0)'),
-      F('x = dot(flat(z), u)'), F('y = u.x*z.y - u.y*z.x'), F('h = z.z'), F('t = h*h/(y*y + h*h)'),
-      ['func', { name: 'share', args: 't', text: 't*t*t/(t*t*t + (1 - t)*(1 - t)*(1 - t))' }], F('s = same(if(x < 0, -1, 1))'),
-      F('w = vec(x*x - y*y - h*h, 2*y*s*sqrt(x*x + h*h*share(t)), 2*h*sqrt(x*x + y*y*share(1 - t)))'),
-      F('z = w*(dot(z, z)/len(w))'), ['rot', { angle: 'deg(2*ang)' }], ['addc']] },
+      F('ang = same(c.theta/2 + pi/2)'), F('along = vec(cos(ang), sin(ang), 0)'), ['laysq', { along: 'along', behind: '0' }], ['addc']] },
+    { name: 'Two points side by side, the top laid on the far tip (power 2)', lab: 'twinstip', only2: true, say: only2, steps: [
+      ['f_roundtrip', { out: 'along', a0: 'c' }], ['laysq', { along: 'along', behind: '30' }], ['addc']] },
     { name: 'Parts carried by the orbit', lab: 'partsorbit', steps: [['keep', { name: 'u', start: 'vec(0, 0, 0)' }], F('u = same(if(count < 1.5, flat(z), cpow(u, n) + flat(c)))'), ...fitBend, ['addc']] });
 }
 
@@ -13751,10 +13909,11 @@ function learnWithLine(ang) {
 //   Rotate with the line  all of space rotates about the z-axis by rot
 // The three parts are worked out as the formula does, from ang, and rotating twice by rot is rotating by twice ang,
 // so the chain ends on twAlone for every point, those of the upright plane across the line among them.
-function learnAloneSquare(ang, rot) {
+// tip: the same three moves for "twinstip" (twTip), whose direction is called "along" and whose parts are twTipParts.
+function learnAloneSquare(ang, rot, tip) {
   // u: the line as the formula has it. e: the line as it is drawn, the same direction or the opposite one (k)
   const u = [Math.cos(ang), Math.sin(ang)], k = rot === ang ? 1 : -1, e = [k * u[0], k * u[1]];
-  const parts = v => twAloneParts(v[0] * u[0] + v[1] * u[1], u[0] * v[1] - u[1] * v[0], v[2]);
+  const parts = v => (tip ? twTipParts : twAloneParts)(v[0] * u[0] + v[1] * u[1], u[0] * v[1] - u[1] * v[0], v[2]);
   // where the point goes: the direction of its three parts, at its own length
   const goal = v => { const w = parts(v), l = len(w); return l > 0 ? scl([w[0] * e[0] - w[1] * e[1], w[0] * e[1] + w[1] * e[0], w[2]], len(v) / l) : null; };
   const f = (v, t) => {
@@ -13768,24 +13927,33 @@ function learnAloneSquare(ang, rot) {
     if (!(len(a) > 0)) return 'The point is at the origin: its three parts are 0, and it stays.';
     const xu = a[0] * u[0] + a[1] * u[1], x = k * xu, y = k * (u[0] * a[1] - u[1] * a[0]), s = k * (xu < 0 ? -1 : 1), w = parts(a);
     const on = Math.abs(x) <= 1e-12 * len(a), arc = Math.atan2(len(cross(a, b)), dot(a, b));
+    if (tip) {
+      // behind: the formula's s is −1, which shows as the across-part having the other sign than y·(the point's own side)
+      const yu = u[0] * a[1] - u[1] * a[0], behind = yu !== 0 && (w[1] < 0) !== (yu < 0);
+      return `Counted from “along”, the point is ${learnNum(x, true)} along, ${learnNum(y, true)} across and ${learnNum(a[2], true)} high.`
+        + (behind ? ' It lies more than 30° behind straight up, so it lands on the mirror side.' : '')
+        + ` It goes ${learnDeg(arc)} round the centre to the direction of its three parts: ${learnNum(w[0], true)} along, ${learnNum(w[1], true)} across, ${learnNum(w[2], true)} up.`;
+    }
     return `The point is ${learnNum(x, true)} along the line${on ? ` (there s is taken as ${s < 0 ? '−1' : '1'})` : s < 0 ? ' (so s is −1)' : ''}, ${learnNum(y, true)} across it and ${learnNum(a[2], true)} high.`
       + ` It goes ${learnDeg(arc)} round the centre to the direction of its three parts: ${learnNum(w[0], true)} along, ${learnNum(w[1], true)} across, ${learnNum(w[2], true)} up.`;
   };
   const way = v => { const g = goal(v); if (!g) return null; const d = norm(v), j = norm(g), w = sub(j, scl(d, dot(d, j))); return len(w) > 1e-12 ? [d, norm(w)] : null; };
   return learnMove('own', 'Square', f, say, { line: [e[0], e[1], 0], hinge: v => { const p = way(v); return p ? cross(p[0], p[1]) : null; }, sheet: way,
-    all: 'every dot goes round the centre to the direction of its three parts: along the line of its c, across it and up' });
+    all: tip ? 'every dot goes round the centre to the direction of its three parts: along the “along” of its c, across it and up. A dot straight above the centre is laid down flat'
+      : 'every dot goes round the centre to the direction of its three parts: along the line of its c, across it and up' });
 }
 function learnAloneLength(rule) {
   return learnMove('stretch', 'Set the length', (v, t) => learnScale(v, dot(v, v), t, rule), (a, b) => learnSayPower(2, len(a), len(b)), { all: learnAllStretch(2, 'distance from the centre') });
 }
-function learnAloneWith(rot) {
+function learnAloneWith(rot, tip) {
+  const what = tip ? '“Along”' : 'The line';
   const say = a => {
-    if (Math.abs(rot) < 1e-12) return 'The line lies along the x-axis, so there is nothing to rotate.';
-    const head = `The line stands ${learnDeg(rot)} from the x-axis, and its own angle is doubled too: all of space rotates by ${learnDeg(rot)} about the z-axis.`;
+    if (Math.abs(rot) < 1e-12) return `${what} lies along the x-axis, so there is nothing to rotate.`;
+    const head = `${what} stands ${learnDeg(rot)} from the x-axis, and its own angle is doubled too: all of space rotates by ${learnDeg(rot)} about the z-axis.`;
     return Math.hypot(a[0], a[1]) > 0 ? head : `${head} The point is on that axis, so it stays.`;
   };
-  return learnMove('back', 'Rotate with the line', (v, t) => learnRz(v, t * rot), say, { hinge: LEARN_Z, sheet: LEARN_PAGE,
-    all: 'every dot rotates about the z-axis by the angle of the line of its c' });
+  return learnMove('back', tip ? 'Rotate with “along”' : 'Rotate with the line', (v, t) => learnRz(v, t * rot), say, { hinge: LEARN_Z, sheet: LEARN_PAGE,
+    all: tip ? 'every dot rotates about the z-axis by the angle of the “along” of its c' : 'every dot rotates about the z-axis by the angle of the line of its c' });
 }
 // Any other rule F: the direction goes the short way round the sphere to where the rule sends it. together: the
 // length goes with it in the same move (used when the rule's length depends on the direction).
@@ -13931,7 +14099,7 @@ function learnPlan(o) {
       if (n < 0) moves.push(learnInvert());
       note = 'The flat part (x, y) is turned and stretched as on a page, and the height is treated as a number on a line, on its own.'
         + (n < 0 ? ` A negative power is worked as the power ${aprNum(m)}, followed by one move that turns space inside out. In that move y goes straight through 0 to its mirror value, so a point on the y-axis passes through the origin.` : '');
-    } else if ((id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud' || id === 'twinsalone') && n !== 2) {
+    } else if ((id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud' || id === 'twinsalone' || id === 'twinstip') && n !== 2) {
       moves.push(learnTurnZ(n, 3, 'longitude'), learnLeanMerc(n), learnStretch(n, zero));
       note = 'At this power the rule is “Sphere inversions, one plane”: the longitude is multiplied, and the latitude on the scale a Mercator map uses.';
     } else if (id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud') {
@@ -13954,6 +14122,12 @@ function learnPlan(o) {
       note = `The line lies in the flat plane at half the angle of c plus 90°. For this c that is ${learnDeg(ang)}` + (rot === ang ? '.' : `, the same line as ${learnDeg(rot)}.`)
         + ' “Square” is made about the line as it stands.'
         + (Math.hypot(c[0], c[1]) > 0 ? '' : ' This c has no flat part, so its angle is taken as 0.');
+    } else if (id === 'twinstip') {
+      // "along" from c alone, as twTip has it, drawn the short way from the x-axis
+      const ang = twTipAngle(c), rot = ang > PI / 2 + 1e-12 ? ang - PI : ang;
+      moves.push(learnAloneSquare(ang, rot, true), learnAloneLength(zero), learnAloneWith(rot, true));
+      note = `“Along” lies in the flat plane and is worked out from c: the middle point 0 is followed until it comes back to the middle body. For this c it stands ${learnDeg(ang)} from the x-axis` + (rot === ang ? '.' : `, the same line as ${learnDeg(rot)}.`)
+        + ' “Square” doubles the angle a point makes with “along”, so a point straight above the centre is laid down flat.';
     } else {
       // no simpler moves are written out: the direction, then the length. That split is true only when the rule's
       // length does not depend on the direction; otherwise both go in one move.
@@ -20096,6 +20270,21 @@ function cuGuides(st, R, mode, M, tests, who) {
     axis([1, 0, 0], 'the x-axis: each point rotates away from it');
     const side = M ? [0, M.zs[1], M.zs[2]] : null;
     if (side && len(side) > 1e-9) shapes.push({ disc: [O, norm(cross([1, 0, 0], side)), Math.max(len(M.zs), len(M.ze), 0.25 * R)], label: 'the flat sheet that holds the x-axis and the ringed dot: the dot stays in it' }, { line: [O, M.zs], faint: true }, { line: [O, M.ze], faint: true });
+  } else if (st.kind === 'laysq') {
+    // "along", the line a quarter round from it, straight up, and the arrow that a point straight up is laid down on:
+    // the opposite of the square of "along", which is where the flat points a quarter round from "along" land too.
+    // The ring is the upright circle that a point straight up swings down.
+    const a = vec('along'), fl = a ? [a[0], a[1], 0] : null;
+    if (!a) missing('direction “along”');
+    else if (!(len(fl) > 1e-9)) notes.push('“Along” has no flat part here, so there is no direction to square about.');
+    else {
+      const u = norm(fl), side = [-u[1], u[0], 0], back = [u[1] * u[1] - u[0] * u[0], -2 * u[0] * u[1], 0];
+      shapes.push({ arrow: [O, scl(u, 1.1 * R)], label: '“along”' }, { line: [scl(side, -1.1 * R), scl(side, 1.1 * R)], faint: true, label: 'a quarter round' },
+        { line: [O, [0, 0, 1.1 * R]], faint: true, label: 'straight up' }, { ring: [O, [-back[1], back[0], 0], 1.1 * R], label: '' }, { arrow: [O, scl(back, 1.1 * R)], label: 'straight up is laid down here' });
+      const k = M ? cross(M.zs, M.ze) : null;
+      if (k && len(k) > 1e-9 * Math.max(len(M.zs) * len(M.ze), 1e-30)) shapes.push({ disc: [O, norm(k), Math.max(len(M.zs), len(M.ze), 0.25 * R)], label: 'the ringed dot stays in this sheet' }, { line: [O, M.zs], faint: true }, { line: [O, M.ze], faint: true });
+      notes.push('A flat point is squared as on a page. A point straight above the middle is laid down flat: it lands where the flat points a quarter round from “along” land.');
+    }
   } else if (st.kind === 'quatturn') {
     const q = ['x', 'y', 'z'].map(num);
     if (q.some(x => x === null)) missing('axis');
