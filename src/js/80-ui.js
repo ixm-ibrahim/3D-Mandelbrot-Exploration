@@ -89,7 +89,7 @@ function uiApInfo(r) {
   if (UI.apInfo === id && box.hidden === !r) return;
   UI.apInfo = id;
   box.textContent = '';
-  if (r) { box.append(...uiApText(r, true).childNodes); box.scrollTop = 0; document.querySelector(`#rules .rule[data-ap="${id}"]`).classList.add('is-info'); }
+  if (r) { box.append(...uiApText(r, true).childNodes); box.scrollTop = 0; document.querySelectorAll(`#rules .rule[data-ap="${id}"]`).forEach(el => el.classList.add('is-info')); }
   box.hidden = !r;
 }
 // How far down the window something is held, in pixels: the pinned picture on a narrow window (85-pin.css), or
@@ -154,6 +154,7 @@ function uiApPaint() {
   const a = ap();
   if ($('apMenuName').textContent !== a.name) $('apMenuName').innerHTML = a.name;
   document.querySelectorAll('#rules .rule').forEach(el => el.classList.toggle('is-on', el.dataset.ap === a.id));
+  if ($('apBest')) $('apBest').checked = a.id === APPROACH_BEST;
   APPROACHES.forEach((x, i) => {
     $('ap-' + x.id).checked = i === S.approach;
     $('f-' + x.id).textContent = x.formula(S.param[x.id], S.n);
@@ -460,34 +461,46 @@ function boot() {
   // The Approach menu (see uiApMenu). The list stands under the headings of APPROACH_GROUPS, each group in the
   // order of APPROACHES. In the open list the arrow keys move the focus without choosing, so that each explanation
   // can be read first; Enter or the space bar chooses.
-  const apRule = (r, i, host) => {
+  // apRow: one row of the list for the approach r, which stands at i in APPROACHES. id and name are those of its
+  // radio.
+  const apRow = (r, i, host, id, name) => {
     const el = document.createElement('div');
     el.className = 'rule'; el.dataset.ap = r.id;
-    el.innerHTML = `<label class="rule-head"><input type="radio" name="approach" id="ap-${r.id}" value="${i}"${i === S.approach ? ' checked' : ''}><span class="mark"></span><span class="name">${r.name}</span><span class="tag">${r.tag || ''}</span></label>`;
+    el.innerHTML = `<label class="rule-head"><input type="radio" name="${name}" id="${id}" value="${i}"${i === S.approach ? ' checked' : ''}><span class="mark"></span><span class="name">${r.name}</span><span class="tag">${r.tag || ''}</span></label>`;
     host.appendChild(el);
+    const inp = el.querySelector('input');
+    inp.addEventListener('change', () => { S.approach = i; refresh(); });
+    inp.addEventListener('focus', () => { const seen = UI.apKeys || inp.matches(':focus-visible'); el.classList.toggle('is-focus', seen); if (seen) uiApInfo(r); });
+    inp.addEventListener('blur', () => { el.classList.remove('is-focus'); if (UI.apInfo === r.id && !el.matches(':hover')) uiApInfo(null); });
+  };
+  const apRule = (r, i, host) => {
+    apRow(r, i, host, 'ap-' + r.id, 'approach');
     const panel = document.createElement('div');
     panel.className = 'ap-panel'; panel.dataset.ap = r.id; panel.hidden = i !== S.approach;
     panel.innerHTML = `<code id="f-${r.id}"></code><div id="pd-${r.id}" class="sec-inner"></div>`;
     $('apPanels').appendChild(panel);
     UI.apOrder.push(i);
-    const inp = el.querySelector('input');
-    inp.addEventListener('change', () => { S.approach = i; refresh(); });
-    inp.addEventListener('focus', () => { const seen = UI.apKeys || inp.matches(':focus-visible'); el.classList.toggle('is-focus', seen); if (seen) uiApInfo(r); });
-    inp.addEventListener('blur', () => { el.classList.remove('is-focus'); if (UI.apInfo === r.id && !el.matches(':hover')) uiApInfo(null); });
     // A note that depends on no dial is part of the explanation (uiApText), so it does not stand among the dials.
     UI.ap[r.id] = buildControls('pd-' + r.id, (r.params || []).filter(s => !uiApStatic(s)), S.param[r.id], uiApproachParam, { idPrefix: 'par-' + r.id + '-', group: 'approach' });
   };
-  for (const g of APPROACH_GROUPS) {
-    const list = APPROACHES.map((r, i) => [r, i]).filter(([r]) => r.group === g.id);
-    if (!list.length) continue;
+  // apGroup: a heading of the list with the box its rows go in
+  const apGroup = (id, title) => {
     const box = document.createElement('div');
     box.className = 'rule-group';
-    box.id = 'apg-' + g.id; box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'apgh-' + g.id);
+    box.id = 'apg-' + id; box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'apgh-' + id);
     const head = document.createElement('p');
-    head.className = 'label rule-group-head'; head.id = 'apgh-' + g.id; head.textContent = g.title;
+    head.className = 'label rule-group-head'; head.id = 'apgh-' + id; head.textContent = title;
     box.appendChild(head);
     $('rules').appendChild(box);
-    list.forEach(([r, i]) => apRule(r, i, box));
+    return box;
+  };
+  // The best approach so far stands once more at the very top, under a heading of its own. It is a second row for
+  // the same entry, which keeps its place among its own kind below; the row has a radio of its own (apBest).
+  const best = APPROACHES.findIndex(r => r.id === APPROACH_BEST);
+  if (best >= 0) apRow(APPROACHES[best], best, apGroup('best', APPROACH_BEST_TITLE), 'apBest', 'approachBest');
+  for (const g of APPROACH_GROUPS) {
+    const list = APPROACHES.map((r, i) => [r, i]).filter(([r]) => r.group === g.id);
+    if (list.length) { const box = apGroup(g.id, g.title); list.forEach(([r, i]) => apRule(r, i, box)); }
   }
   // Balls on balls is the second group of the Kleinian view, not an approach. It has a row of its own in the open
   // menu, under the list, with its own heading. The row is a button, not one of the radios, and is not in APPROACHES.

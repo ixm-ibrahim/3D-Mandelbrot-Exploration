@@ -2898,6 +2898,8 @@ const APPROACH_GROUPS = [
   { id: 'tried', title: 'Tried, and failed' },
   { id: 'custom', title: 'Your own' },
 ];
+// The best approach so far. The list shows it once more at its very top, under this heading.
+const APPROACH_BEST = 'twinsbud', APPROACH_BEST_TITLE = 'Best so far';
 // The one-plane rule in words, shared by the entries built on it.
 function aprMercFormula(n) {
   const k = Math.round(n);
