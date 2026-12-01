@@ -1405,13 +1405,29 @@ function twTipParts(x, y, h) {
   const x2 = x * x, y2 = y * y, h2 = h * h, s2 = y2 + h2, t = s2 > 0 ? h2 / s2 : 0, s = x < -TW_TIP_BACK * Math.sqrt(h2 * twShare(t)) ? -1 : 1;
   return [x2 - y2 - h2, 2 * y * s * Math.sqrt(x2 + h2 * twShare(t)), 2 * h * Math.sqrt(x2 + y2 * twShare(1 - t))];
 }
-// One squaring of "twinstip" for the c handed in: the three parts, their length set to |v|², their flat part
-// rotated by twice the angle of "along".
-function twTip(v, c) {
-  const a = twTipAngle(c), ux = Math.cos(a), uy = Math.sin(a);
+// One squaring about the direction at the angle a, with the parts of "twinstip": the three parts, their length set
+// to |v|², their flat part rotated by twice a.
+function twLaid(v, a) {
+  const ux = Math.cos(a), uy = Math.sin(a);
   const x = v[0] * ux + v[1] * uy, y = ux * v[1] - uy * v[0], h = v[2], w = twTipParts(x, y, h);
   const l = Math.hypot(w[0], w[1], w[2]), k = l > 0 ? (x * x + y * y + h * h) / l : 1, gx = ux * ux - uy * uy, gy = 2 * ux * uy;
   return [(w[0] * gx - w[1] * gy) * k, (w[0] * gy + w[1] * gx) * k, w[2] * k];
+}
+// One squaring of "twinstip" for the c handed in.
+const twTip = (v, c) => twLaid(v, twTipAngle(c));
+// Three more entries square as "twinstip" does, each about a direction of its own. Each is named by where it lays
+// a point straight above the middle down, c − h²·along²: away from the nearer of the flat rule's two fixed points
+// ("twinsnear", twNearAngle), away from the middle ("twinsmid", "along" as "twinsalone" has it, twAloneAngle), and
+// to the left of c ("twinsleft", "along" is the x-axis). None of the three reads the bodies of a set.
+//
+// The angle from the middle to the nearer fixed point, 1/2 − √(1/4 − c), the root taken as twTipAngle takes it. On
+// the x-axis to the right of 1/4 the two fixed points are equally near, and the one under the x-axis is taken. A
+// fixed point on the middle has no angle: it is taken as 0.
+function twNearAngle(c) {
+  const cx = c ? c[0] + 0 : 0, cy = c ? c[1] + 0 : 0;
+  const qx = 0.25 - cx, qy = -cy, r0 = Math.hypot(qx, qy);
+  const ax = 0.5 - Math.sqrt(Math.max(0.5 * (r0 + qx), 0)), ay = -(qy < 0 ? -1 : 1) * Math.sqrt(Math.max(0.5 * (r0 - qx), 0));
+  return ax * ax + ay * ay > 1e-24 ? Math.atan2(ay, ax) : 0;
 }
 // The power maps in JavaScript: MATH[id](v, n, q) with q the approach's parameter object. They mirror the
 // shader code below line for line, so what the scorecard measures is what the picture shows.
@@ -1461,6 +1477,9 @@ const MATH = {
   twinsbud(v, n, q = {}, c) { return carFirst('twinsbud', v, n, q, c || (twJulia() ? twC() : null)); },
   twinsalone(v, n, q = {}, c) { return n !== 2 ? tpOne(v, n) : twAlone(v, c); },
   twinstip(v, n, q = {}, c) { return n !== 2 ? tpOne(v, n) : twTip(v, c); },
+  twinsnear(v, n, q = {}, c) { return n !== 2 ? tpOne(v, n) : twLaid(v, twNearAngle(c)); },
+  twinsmid(v, n, q = {}, c) { return n !== 2 ? tpOne(v, n) : twLaid(v, twAloneAngle(c)); },
+  twinsleft(v, n) { return n !== 2 ? tpOne(v, n) : twLaid(v, 0); },
   softmirror(v, n, q = {}) { return MATH.mercator(smFold(v, q), n, {}); },
   lathe(v, n, q = {}) {
     const [x, y, z] = v, r = Math.hypot(x, y, z);
@@ -2203,11 +2222,22 @@ vec2 twTripOf(vec3 c){
   if (cos(a) * fa.x + sin(a) * fa.y < 0.0) a += PI;
   return vec2(cos(a), sin(a));
 }`;
-// The entry "twinstip": the formula of twTip above, line for line. As in "twinsalone", the text reads the point, its
-// c and the power and no other number of the page, the Julia and Mandelbrot pictures take the same text, cmap works
-// "along" out from the c of an orbit before the orbit begins, and with aprFollow(true) a neighbour that the distance
-// estimate steps takes the sign and the direction of the point itself.
-const GL_TWINSTIP = GL_APR + GL_MERC_PLAIN + GL_TRIP + `
+// The direction "along" of the entries "twinsmid" and "twinsnear" for a c: twAloneAngle and twNearAngle above.
+const GL_TWMID = `
+vec2 twMidOf(vec3 c){ float a = 0.5 * at2(c.y, c.x) + 0.5 * PI; return vec2(cos(a), sin(a)); }`;
+const GL_TWNEAR = `
+vec2 twNearOf(vec3 c){
+  vec2 q0 = vec2(0.25, 0.0) - c.xy; float r0 = length(q0);
+  vec2 fa = vec2(0.5, 0.0) - vec2(sqrt(max(0.5 * (r0 + q0.x), 0.0)), (q0.y < 0.0 ? -1.0 : 1.0) * sqrt(max(0.5 * (r0 - q0.x), 0.0)));
+  float a = dot(fa, fa) > 1e-24 ? at2(fa.y, fa.x) : 0.0;
+  return vec2(cos(a), sin(a));
+}`;
+// The entries that square as "twinstip" does: the formula of twLaid above, line for line. `along` is the shader text
+// of the direction "along" for a c, and `own` the text that it calls. As in "twinsalone", the text reads the point,
+// its c and the power and no other number of the page, the Julia and Mandelbrot pictures take the same text, cmap
+// works "along" out from the c of an orbit before the orbit begins, and with aprFollow(true) a neighbour that the
+// distance estimate steps takes the sign and the direction of the point itself.
+const glTwLaid = (own, along) => GL_APR + GL_MERC_PLAIN + own + `
 vec2 gTwU, gTw;
 float gTwSg; bool gTwAs = false;
 #define APR_FOLLOW 1
@@ -2226,9 +2256,11 @@ vec3 pw(vec3 a, float n){ return n == 2.0 ? twSq(a) : aprMpw(a, n); }
 vec3 sqr(vec3 a){ return twSq(a); }
 vec3 cmap(vec3 c){
   if (gTwAs) return c;
-  gTwU = twTripOf(c); gTw = cmul(gTwU, gTwU);
+  gTwU = ${along}; gTw = cmul(gTwU, gTwU);
   return c;
 }`;
+const GL_TWINSTIP = glTwLaid(GL_TRIP, 'twTripOf(c)'), GL_TWINSNEAR = glTwLaid(GL_TWNEAR, 'twNearOf(c)');
+const GL_TWINSMID = glTwLaid(GL_TWMID, 'twMidOf(c)'), GL_TWINSLEFT = glTwLaid('', 'vec2(1.0, 0.0)');
 // Blended planes. uA = (planes, width of each plane's own band, curve: 0 smoothstep 1 smootherstep,
 // mix: 0 great circle 1 straight 2 pinch). cmap is the identity: the constant is not folded.
 const GL_SOFTFOLD = GL_APR + GL_MERC_PLAIN + `
@@ -3072,6 +3104,16 @@ const APPROACH_GROUPS = [
   { id: 'tried', title: 'Tried, and failed' },
   { id: 'custom', title: 'Your own' },
 ];
+// The formula and the opening of the note that the entries squaring as “twinstip” does share.
+const TW_LAID_F = '(x, y, h)² = |v|² · unit(x² − y² − h², 2y·s·√(x² + h²·S(t)), 2h·√(x² + y²·S(1 − t)))   with x along the direction “along”, y across it, h the height, t = h²/(y² + h²), S(t) = t³/(t³ + (1 − t)³), and s = 1 in front of x = −h·√S(t)/√3 and −1 behind it.';
+const TW_LAID_HOW = 'How it works: seen from the direction “along”, a point lies some way along it, some way across it and at some height. One step doubles the angle the point makes with “along”, squares its length and adds c. A point straight above the middle is a quarter round from “along”, so the step lays it down flat.';
+// The rows of the card that the entries squaring as “twinstip” does share. fromC: “along” is worked out from c.
+const twLaidCard = fromC => ({
+  roundNote: () => 'This card measures one squaring of the points round the middle,' + (fromC ? 'each about the direction “along” of its c: the c on show, or in the Mandelbrot picture the point itself.' : 'about the direction “along”.') + ' The rule keeps shapes on the flat plane and on the upright plane through “along”, and squashes them beside the upright plane across it.',
+  crush: (p, n) => (aprIs(n, 0) ? aprNone() : ['part', 'Space is folded over, with no crease, along the upright plane across “along”. Shapes are squashed beside it.' + aprPole(n)]),
+  smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with no fold laid on it. Across the slanted plane 30° behind straight up the place a point lands on jumps to its mirror image: nothing shows in a set that is its own mirror image there, and a thin line shows in any other.' + aprTear(n, APR_HALF)]),
+  slice: ok => (!ok ? 'The plane z = 0 does not follow complex arithmetic.' : 'The plane z = 0 follows complex arithmetic exactly.'),
+});
 // The best approach so far. The list shows it once more at its very top, under this heading.
 const APPROACH_BEST = 'twinstip', APPROACH_BEST_TITLE = 'Best so far';
 // The one-plane rule in words, shared by the entries built on it.
@@ -3581,16 +3623,39 @@ const APPROACHES = [
     // cardC: as for the entry above
     id: 'twinstip', name: 'Two points side by side, the top laid on the far tip', group: 'inversions', glsl: GL_TWINSTIP, axis: () => [0, 0, 1],
     usesC: true, cardC: true,
-    tag: 'The formula alone with two of its lines changed, both worked out from c and the point. A point straight above the middle is laid down flat on the far tip of the body that holds c, and the far side of a body changes over 30° behind its top. The Douady rabbit and the Kokopelli have a whole bulb on top.',
+    tag: 'The formula alone with two of its lines changed, both worked out from c and the point. A point straight above the middle is laid down flat on the far tip of the body that holds c, and the far side of a body changes over 30° behind its top. The Douady rabbit and the Kokopelli have a whole bulb on top. The picture changes suddenly between some neighbouring c.',
     params: [
-      { type: 'note', text: 'How it works: seen from the direction “along”, a point lies some way along it, some way across it and at some height. One step doubles the angle the point makes with “along”, squares its length and adds c. A point straight above the middle is a quarter round from “along”, so the step lays it down flat. “Along” is worked out from c: the middle point 0 is followed until it comes back to the middle body, and “along” is the direction that this round trip brings back to itself.' },
+      { type: 'note', text: TW_LAID_HOW + ' “Along” is worked out from c: the middle point 0 is followed until it comes back to the middle body, and “along” is the direction that this round trip brings back to itself.' },
     ],
-    formula: (p, n) => (aprIs(n, 2) ? '(x, y, h)² = |v|² · unit(x² − y² − h², 2y·s·√(x² + h²·S(t)), 2h·√(x² + y²·S(1 − t)))   with x along the direction “along”, y across it, h the height, t = h²/(y² + h²), S(t) = t³/(t³ + (1 − t)³), and s = 1 in front of x = −h·√S(t)/√3 and −1 behind it. “Along”: follow 0 by z₁ = c, zₙ = zₙ₋₁² + c, with D = 2z₁ · 2z₂ · … · 2zₙ₋₁. Each n up to 40 with |D| > 1 and |zₙ·D| < 1 adds the squared direction of D mirrored in the x-axis, times 2⁻ⁿ · |D|² · (|D|² − 1)² · (1 − |zₙ·D|²)². The two fixed points 1/2 ∓ √(1/4 − c) add theirs, each by 1 over its squared distance from 0, the two together as 1. “Along” is the square root of the sum, towards the nearer fixed point.' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
-    about: 'Where the top goes. The flat rule sends the middle body’s two side pinch points to one place: the far tip of the body that holds c, where a bulb hangs. A point straight above the middle is laid down on that same place, so the bulb stands on top of the middle body. For that the two side pinch points have to lie square to “along”. For a c on the x-axis “along” is the x-axis; for the Douady rabbit it stands at 121° and for the Kokopelli at 153°. How the far side is laid down. In front of the slanted plane that stands 30° behind straight up a point is laid down as it is, and behind that plane on the mirror side. 30° behind straight up is the one upright direction that a step leaves where it is. Still wrong: across that slanted plane the place a point lands on jumps to its mirror image. A set that is its own mirror image there shows nothing. Any other set shows a thin line across a body, which grows into plates as c leaves the middle of its bulb, as at c = −1 + 0.15i; a set of one body off the x-axis and a set of dust show slits; and the colours break along the same line. With a height in c the bulb on top stands clear of its body, as in the preset Cracked Basilica. The Cauliflower is a smooth tall egg. In the Mandelbrot picture each point is its own c with its own “along”: the solid is a low dome on the flat set with thin walls standing on it, and is not right.',
-    roundNote: () => 'This card measures one squaring of the points round the middle, each about the direction “along” of its c: the c on show, or in the Mandelbrot picture the point itself. The rule keeps shapes on the flat plane and on the upright plane through “along”, and squashes them beside the upright plane across it.',
-    crush: (p, n) => (aprIs(n, 0) ? aprNone() : ['part', 'Space is folded over, with no crease, along the upright plane across “along”. Shapes are squashed beside it.' + aprPole(n)]),
-    smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with no fold laid on it. Across the slanted plane 30° behind straight up the place a point lands on jumps to its mirror image: nothing shows in a set that is its own mirror image there, and a thin line shows in any other.' + aprTear(n, APR_HALF)]),
-    slice: ok => (!ok ? 'The plane z = 0 does not follow complex arithmetic.' : 'The plane z = 0 follows complex arithmetic exactly.'),
+    formula: (p, n) => (aprIs(n, 2) ? TW_LAID_F + ' “Along”: follow 0 by z₁ = c, zₙ = zₙ₋₁² + c, with D = 2z₁ · 2z₂ · … · 2zₙ₋₁. Each n up to 40 with |D| > 1 and |zₙ·D| < 1 adds the squared direction of D mirrored in the x-axis, times 2⁻ⁿ · |D|² · (|D|² − 1)² · (1 − |zₙ·D|²)². The two fixed points 1/2 ∓ √(1/4 − c) add theirs, each by 1 over its squared distance from 0, the two together as 1. “Along” is the square root of the sum, towards the nearer fixed point.' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
+    about: 'Where the top goes. The flat rule sends the middle body’s two side pinch points to one place: the far tip of the body that holds c, where a bulb hangs. A point straight above the middle is laid down on that same place, so the bulb stands on top of the middle body. For that the two side pinch points have to lie square to “along”. For a c on the x-axis “along” is the x-axis; for the Douady rabbit it stands at 121° and for the Kokopelli at 153°. How the far side is laid down. In front of the slanted plane that stands 30° behind straight up a point is laid down as it is, and behind that plane on the mirror side. 30° behind straight up is the one upright direction that a step leaves where it is. Still wrong: across that slanted plane the place a point lands on jumps to its mirror image. A set that is its own mirror image there shows nothing. Any other set shows a thin line across a body, which grows into plates as c leaves the middle of its bulb, as at c = −1 + 0.15i; a set of one body off the x-axis and a set of dust show slits; and the colours break along the same line. With a height in c the bulb on top stands clear of its body, as in the preset Cracked Basilica. The Cauliflower is a smooth tall egg. “Along” itself changes suddenly from one c to the next: round every bulb that sprouts from another bulb, as between c = −1 + 0.24i and −1 + 0.29i, and on dust where the two fixed points count the same, as from c = 0.5 to 0.51. The picture changes suddenly with it. A set of dust on the x-axis from 0.25 to 0.5 shows a smooth skin with nothing inside it. In the Mandelbrot picture each point is its own c with its own “along”: the solid is a low dome on the flat set with thin walls standing on it, and is not right.',
+    ...twLaidCard(true),
+  },
+  {
+    id: 'twinsnear', name: 'Two points side by side, the top laid away from the nearer fixed point', group: 'inversions', glsl: GL_TWINSNEAR, axis: () => [0, 0, 1],
+    usesC: true, cardC: true,
+    tag: 'The top laid on the far tip with “along” from one formula of c: it points from the middle at the nearer of the two points that a step of the flat rule leaves where they are. The picture changes gently as c slides, except across the x-axis to the right of 0.25. The Douady rabbit has a whole bulb on top. The Kokopelli’s middle body has loose arms.',
+    params: [{ type: 'note', text: TW_LAID_HOW + ' The flat rule leaves two points where they are, its fixed points 1/2 ∓ √(1/4 − c). “Along” points from the middle at the nearer one, so a point straight above the middle is laid down straight behind c as seen from that fixed point.' }],
+    formula: (p, n) => (aprIs(n, 2) ? TW_LAID_F + ' “Along” points from 0 at the fixed point 1/2 − √(1/4 − c), the root taken with its real part not below 0.' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
+    about: 'For the Douady rabbit the nearer fixed point is the point where its three bodies meet, and the bulb stands on top of the middle body. Going up from the Basilica, from c = −1 + 0.1i to −1 + 0.29i, the picture changes gently, and so it does from c = 0.78i to 0.79i and from c = 0.5 to 0.51. Still wrong: on the x-axis to the right of 0.25 the two fixed points are equally near, so the picture flips as c crosses the x-axis there, as from c = 0.5 + 0.01i to 0.5 − 0.01i. The bodies of the Kokopelli do not meet at a fixed point, and its middle body has loose arms. A set of dust on the x-axis shows curled sheets. The sudden change 30° behind straight up is the one of The top laid on the far tip, with its thin lines, slits and plates.',
+    ...twLaidCard(true),
+  },
+  {
+    id: 'twinsmid', name: 'Two points side by side, the top laid away from the middle', group: 'inversions', glsl: GL_TWINSMID, axis: () => [0, 0, 1],
+    usesC: true, cardC: true,
+    tag: 'The top laid on the far tip with “along” at half the angle of c plus 90°, as The formula alone has it. The picture changes gently as c slides. The Douady rabbit’s bulb stands off to one side of the top.',
+    params: [{ type: 'note', text: TW_LAID_HOW + ' “Along” stands at half the angle of c plus 90°, so a point straight above the middle is laid down straight behind c as seen from the middle.' }],
+    formula: (p, n) => (aprIs(n, 2) ? TW_LAID_F + ' “Along” stands at half the angle of c plus 90°.' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
+    about: 'This is The formula alone with its far side changing over 30° behind straight up and not at the top. A c on the x-axis to the left of 0 has “along” on the x-axis, and its sets are those of The top laid on the far tip. A set of dust on the x-axis to the right of 0.25 is crumbs, the same at c = 0.5 and at 0.51. Still wrong: for a c off the x-axis the place the top is laid on is not the far tip of the body that holds c. The Douady rabbit’s bulb stands off to one side of the top, and the Kokopelli has arms along one line. At c = 0 the direction has no angle and is taken as the y-axis. The sudden change 30° behind straight up is the one of The top laid on the far tip, with its thin lines, slits and plates.',
+    ...twLaidCard(true),
+  },
+  {
+    id: 'twinsleft', name: 'Two points side by side, the top laid to the left of c', group: 'inversions', glsl: GL_TWINSLEFT, axis: () => [0, 0, 1],
+    tag: 'The top laid on the far tip with “along” always the x-axis, so the squaring is the same for every c. Sets with c on the x-axis are as that entry has them up to c = 0.5. A set with c off the x-axis is in shreds.',
+    params: [{ type: 'note', text: TW_LAID_HOW + ' “Along” is the x-axis for every c, so the squaring itself is the same whatever c is, as on the flat plane, and a point straight above the middle is laid down straight to the left of c.' }],
+    formula: (p, n) => (aprIs(n, 2) ? TW_LAID_F + ' “Along” is the x-axis.' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
+    about: 'Nothing is worked out from c, so nothing changes suddenly as c slides but what the flat picture does itself. Still wrong: only a set with c on the x-axis has the top laid on the far tip of the body that holds c. Any other set is in shreds, the Douady rabbit among them. A set of dust on the x-axis to the right of 0.25 shows a smooth skin with nothing inside it: at c = 0.5 no point inside stays, and a point of the skin goes round a loop of four places that lie on both sides of the slanted plane 30° behind straight up.',
+    ...twLaidCard(false),
   },
   {
     id: 'lathe', name: 'Quaternion square (Lathe)', group: 'quaternion', glsl: GL_LATHE, axis: () => [1, 0, 0],

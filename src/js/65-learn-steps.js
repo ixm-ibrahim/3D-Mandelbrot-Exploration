@@ -684,7 +684,7 @@ function learnPlan(o) {
       if (n < 0) moves.push(learnInvert());
       note = 'The flat part (x, y) is turned and stretched as on a page, and the height is treated as a number on a line, on its own.'
         + (n < 0 ? ` A negative power is worked as the power ${aprNum(m)}, followed by one move that turns space inside out. In that move y goes straight through 0 to its mirror value, so a point on the y-axis passes through the origin.` : '');
-    } else if ((id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud' || id === 'twinsalone' || id === 'twinstip') && n !== 2) {
+    } else if ((id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud' || id === 'twinsalone' || id === 'twinstip' || id === 'twinsnear' || id === 'twinsmid' || id === 'twinsleft') && n !== 2) {
       moves.push(learnTurnZ(n, 3, 'longitude'), learnLeanMerc(n), learnStretch(n, zero));
       note = 'At this power the rule is “Sphere inversions, one plane”: the longitude is multiplied, and the latitude on the scale a Mercator map uses.';
     } else if (id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud') {
@@ -707,11 +707,15 @@ function learnPlan(o) {
       note = `The line lies in the flat plane at half the angle of c plus 90°. For this c that is ${learnDeg(ang)}` + (rot === ang ? '.' : `, the same line as ${learnDeg(rot)}.`)
         + ' “Square” is made about the line as it stands.'
         + (Math.hypot(c[0], c[1]) > 0 ? '' : ' This c has no flat part, so its angle is taken as 0.');
-    } else if (id === 'twinstip') {
-      // "along" from c alone, as twTip has it, drawn the short way from the x-axis
-      const ang = twTipAngle(c), rot = ang > PI / 2 + 1e-12 ? ang - PI : ang;
+    } else if (id === 'twinstip' || id === 'twinsnear' || id === 'twinsmid' || id === 'twinsleft') {
+      // "along" as the entry has it, drawn the short way from the x-axis
+      const ang = id === 'twinstip' ? twTipAngle(c) : id === 'twinsnear' ? twNearAngle(c) : id === 'twinsmid' ? twAloneAngle(c) : 0;
+      const rot = ang > PI / 2 + 1e-12 ? ang - PI : ang < -PI / 2 - 1e-12 ? ang + PI : ang;
       moves.push(learnAloneSquare(ang, rot, true), learnAloneLength(zero), learnAloneWith(rot, true));
-      note = `“Along” lies in the flat plane and is worked out from c: the middle point 0 is followed until it comes back to the middle body. For this c it stands ${learnDeg(ang)} from the x-axis` + (rot === ang ? '.' : `, the same line as ${learnDeg(rot)}.`)
+      const how = id === 'twinstip' ? ' and is worked out from c: the middle point 0 is followed until it comes back to the middle body.'
+        : id === 'twinsnear' ? ' and points from the middle at the nearer of the two points that a step of the flat rule leaves where they are.' : ', at half the angle of c plus 90°.';
+      note = (id === 'twinsleft' ? '“Along” is the x-axis for every c.'
+        : `“Along” lies in the flat plane${how} For this c it stands ${learnDeg(ang)} from the x-axis` + (rot === ang ? '.' : `, the same line as ${learnDeg(rot)}.`))
         + ' “Square” doubles the angle a point makes with “along”, so a point straight above the centre is laid down flat.';
     } else {
       // no simpler moves are written out: the direction, then the length. That split is true only when the rule's

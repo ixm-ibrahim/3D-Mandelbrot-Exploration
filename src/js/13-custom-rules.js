@@ -230,5 +230,12 @@
       F('ang = same(c.theta/2 + pi/2)'), F('along = vec(cos(ang), sin(ang), 0)'), ['laysq', { along: 'along', behind: '0' }], ['addc']] },
     { name: 'Two points side by side, the top laid on the far tip (power 2)', lab: 'twinstip', only2: true, say: only2, steps: [
       ['f_roundtrip', { out: 'along', a0: 'c' }], ['laysq', { along: 'along', behind: '30' }], ['addc']] },
+    // The three entries that square as "twinstip" does, each with its own direction "along".
+    { name: 'Two points side by side, the top laid away from the nearer fixed point (power 2)', lab: 'twinsnear', only2: true, say: only2, steps: [
+      ['f_nearfixed', { out: 'along', a0: 'c' }], ['laysq', { along: 'along', behind: '30' }], ['addc']] },
+    { name: 'Two points side by side, the top laid away from the middle (power 2)', lab: 'twinsmid', only2: true, say: only2, steps: [
+      F('ang = same(c.theta/2 + pi/2)'), F('along = vec(cos(ang), sin(ang), 0)'), ['laysq', { along: 'along', behind: '30' }], ['addc']] },
+    { name: 'Two points side by side, the top laid to the left of c (power 2)', lab: 'twinsleft', only2: true, say: only2, steps: [
+      ['laysq', { along: 'vec(1, 0, 0)', behind: '30' }], ['addc']] },
     { name: 'Parts carried by the orbit', lab: 'partsorbit', steps: [['keep', { name: 'u', start: 'vec(0, 0, 0)' }], F('u = same(if(count < 1.5, flat(z), cpow(u, n) + flat(c)))'), ...fitBend, ['addc']] });
 }

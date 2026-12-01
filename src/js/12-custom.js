@@ -317,6 +317,9 @@ cuDef('seam', 'vs', 's', (a, b) => `twSeamOf(${a}, ${b})`, (c, t) => { const m =
 // which cuBuild adds for a rule that calls this): the direction that the round trip of the middle point 0 brings
 // back to itself.
 cuDef('roundtrip', 'v', 'v', a => `vec3(twTripOf(${a}), 0.0)`, c => { const a = twTipAngle(c); return [Math.cos(a), Math.sin(a), 0]; });
+// The direction from the middle to the nearer of the flat rule's two fixed points, for a c: "along" of the entry
+// "twinsnear" (twNearAngle in 10-approaches.js; GL_TWNEAR in the shader, which cuBuild adds for a rule that calls this).
+cuDef('nearfixed', 'v', 'v', a => `vec3(twNearOf(${a}), 0.0)`, c => { const a = twNearAngle(c); return [Math.cos(a), Math.sin(a), 0]; });
 const GL_CURVES = GL_WAKE + `
 uniform vec2 uWkC;
 float twCurvesOf(vec3 c){ return uWk.z > 0.5 && c.xy == uWkC ? 1.0 : 0.0; }
@@ -496,8 +499,8 @@ function cuParse(text, ctx) {
     let gl = f.gl(...args.map(a => a.gl));
     // In an iteration the orbits beside a point take the side pinch point the point's own orbit found, as inside
     // same( ): the search is long, and a line that differed from the point's would spoil the distance estimate.
-    // The same goes for the direction roundtrip( ) gives.
-    if ((name === 'side' || name === 'longway' || name === 'roundtrip') && ctx.sec !== 'pre') { const sites = ctx.same || (ctx.same = []), k = sites.length; sites.push('v'); gl = `(gCarI == 0 ? (gCuW${k} = ${gl}) : gCuW${k})`; }
+    // The same goes for the directions roundtrip( ) and nearfixed( ) give.
+    if ((name === 'side' || name === 'longway' || name === 'roundtrip' || name === 'nearfixed') && ctx.sec !== 'pre') { const sites = ctx.same || (ctx.same = []), k = sites.length; sites.push('v'); gl = `(gCarI == 0 ? (gCuW${k} = ${gl}) : gCuW${k})`; }
     if (J.length === 1) { const [a] = J; return { t: f.ret, gl, tree, js: E => g(a(E)) }; }
     if (J.length === 2) { const [a, b] = J; return { t: f.ret, gl, tree, js: E => g(a(E), b(E)) }; }
     if (J.length === 3) { const [a, b, c] = J; return { t: f.ret, gl, tree, js: E => g(a(E), b(E), c(E)) }; }
@@ -622,6 +625,7 @@ const CU_PLACES = [['the middle (0, 0, 0)', 'vec(0, 0, 0)'], ['c', 'c'], ['the p
 // the directions in the flat plane that the menu of "Square about a direction" offers for "along"
 const CU_ALONGS = [['the x-axis', 'vec(1, 0, 0)'], ['the y-axis', 'vec(0, 1, 0)'],
   ['worked out from c: the direction its middle point’s round trip brings back to itself', 'roundtrip(c)'],
+  ['towards the fixed point nearer the middle', 'nearfixed(c)'],
   ['at half the angle of c, plus 90°', 'vec(cos(c.theta/2 + pi/2), sin(c.theta/2 + pi/2), 0)'],
   ['towards c', 'c'], ['towards the point of the iteration before', 'last'], ['towards the first point of the orbit', 'first']];
 const cuAxis = (key, label, def) => ({ key, label, type: 'vec', def, picks: CU_AXES });
@@ -688,7 +692,8 @@ const CU_BLOCKS = {
     tween: true, lines: (P, v, t) => [...cuSplitZ(P, v), `${v('r')} = len(z)`, `${v('m')} = atanh(${v('h')} / ${v('r')})*${cuTw1(P.times, t)}`,
       `z = (unit(${v('w')}) / cosh(${v('m')}) + ${v('axis')}*tanh(${v('m')}))*${v('r')}`],
     words: p => `multiply the height along ${cuAx(p.axis)} by ${p.times} on the scale of a Mercator map` },
-  // The squaring of the entries "twinsalone" and "twinstip" as one move (twAlone and twTip in 10-approaches.js).
+  // The squaring of the entries "twinsalone", "twinstip" and the three that square as it does, as one move (twAlone
+  // and twLaid in 10-approaches.js).
   // Seen from the direction "along", the point is x along it, y across it and h high; its three parts are worked
   // out, their length is set to the square of the point's own, and their flat part is rotated by twice the angle of
   // "along". s is −1 for a point further behind straight up than the angle `behind`, round the line of "along": at
@@ -873,6 +878,7 @@ const CU_OPS = [
   ['f_side', 'The middle body’s side pinch point, for a c', 'Points', 'sd', [['The c', 'c']]],
   ['f_longway', 'The line along the long way of the set, for a c', 'Points', 'g', [['The c', 'c']]],
   ['f_roundtrip', 'The direction that the middle point’s round trip brings back to itself, for a c', 'Points', 'along', [['The c', 'c']]],
+  ['f_nearfixed', 'The direction from the middle to the nearer fixed point, for a c', 'Points', 'along', [['The c', 'c']]],
   ['f_kept', 'How much of the extra term is kept, for a c', 'Points', 'kp', [['The c', 'c']]],
   ['f_julia', 'Is this the one c of a Julia picture of z² + c? (1 yes, 0 no)', 'Points', 'one', [['The c', 'c']]],
   ['f_beyond', 'Is a flat point beyond the next body’s far pinch point, for a c? (1 yes, 0 no)', 'Points', 'by', [['The flat point', 'flat(z)'], ['The c', 'c']]],
@@ -1319,7 +1325,7 @@ vec3 zmap(vec3 P, vec3 c){ return ${preZ ? 'cuPreZ(P, c, cmap(c))' : 'P'}; }`;
   K.set(ctx.K);
   const at = [], lists = { pre: [], main: [], post: [] };
   for (const r of run) { at[r.ord] = r; lists[r.sec].push(r); }
-  return { Kd: ctx.K.slice(), cPre: preC, cRun, vars: varsOf.main, varsOf, glsl: GL_APR + GL_MERC_PLAIN + GL_CARRY + CU_GLSL + (/tw(Side|Long|Kept|One)Of\(/.test(code) ? GL_SIDE : '') + (/tw(Long|Kept|One)Of\(/.test(code) ? GL_LONG : '') + (/tw(Beyond|Curves|Seam)Of\(/.test(code) ? GL_CURVES : '') + (/twTripOf\(/.test(code) ? GL_TRIP : '') + code, key: (h >>> 0).toString(36) + '.' + code.length,
+  return { Kd: ctx.K.slice(), cPre: preC, cRun, vars: varsOf.main, varsOf, glsl: GL_APR + GL_MERC_PLAIN + GL_CARRY + CU_GLSL + (/tw(Side|Long|Kept|One)Of\(/.test(code) ? GL_SIDE : '') + (/tw(Long|Kept|One)Of\(/.test(code) ? GL_LONG : '') + (/tw(Beyond|Curves|Seam)Of\(/.test(code) ? GL_CURVES : '') + (/twTripOf\(/.test(code) ? GL_TRIP : '') + (/twNearOf\(/.test(code) ? GL_TWNEAR : '') + code, key: (h >>> 0).toString(36) + '.' + code.length,
     K, run, at, lists, sliders: run.filter(r => r.slider), zero: ctx.zero, errs, scopes, orbit, kept, fns: ctx.fns };
 }
 // The rule as the state holds it now, read once and kept (a picture being saved holds an older state, so a few are kept).
