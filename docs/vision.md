@@ -254,6 +254,7 @@ and "2d" means two planes.
 | Two points side by side, line along the long way | One rule for the line, for every set of a Julia picture: it runs along the long way of the set, turned to where the two sides of the change of sign meet. A set with one body is whole, with even colours and no plates: (0, 0.1), (0.2, 0.3), (−0.3, 0.3), (−0.5, 0.1), (−0.1, 0.6). The rabbit, the basilica, San Marco and the airplane keep the line of the entry above. A bud on top of a body keeps the small buds on its own top: on the rabbit they hang on it, where the entry above cuts the bud short and leaves its tip loose. The upright arm above the Kokopelli's middle body is whole. As c slides the line moves with it and does not hop: lines that close about as well are blended. A set close to the heart's edge, like (0, 0.61) or the Siegel disc, and a set past it, like (0, 0.65), (0, 0.8) or (−0.4, 0.6), comes out in whole smooth pieces with no tears. It can be loaded as steps of the custom approach. | A set that sits off the middle of its bulb is twisted, and keeps a seam and flat faces, as in the entry above: such a set takes the pinch-point line. Where a bulb hangs on the heart the line turns at once, by 15 to 21 degrees where it was followed. Close to the heart's edge and past it the buds on top are ridges. The line is still found by trying lines, and three numbers are picked by hand: half a percent, one and a half percent, and the power 4 of the blend. Near (0.2, 0.435) the measure reads the two sides as met while the picture is rough. For a c on the x-axis from 0 to 0.25 and beyond, the line is the y-axis: a lower body with dimples where the entry above draws a tall egg, and open cups where the flat set is dust, as at (0.285, 0.01). The Mandelbrot picture takes the line of the entry above. |
 | Two points side by side, the bulb on top alone | The entry above with the fold kept for what hangs beyond the next body's far pinch point, and made true to angle there. On the basilica and the rabbit the bulb on top keeps everything that hangs on it and the skin beside it is bare: the loose bulbs are gone. On the Kokopelli the arm on top is whole and branches like the arms of the flat picture, and no sliver stands beside the middle body. For a flat c off the middle of its bulb, as at (−1, 0.045) and (−1, 0.1), the skin is as smooth as in the entry above and the bulb on top joins its body at a pinch, as the bulbs of the flat plane do. A copy on top is as thick across the plane it stands in as it is wide. As c slides inside a bulb nothing jumps. On a set that is not its own mirror image the skin behind the top is fitted to the skin in front of it, and the thin lines that crossed its bodies are gone. With a c that has a height of its own, as in the preset Cracked Basilica (−1, 0.045, 0.026), a bulb on top stands on its body. It can be loaded as steps of the custom approach, and the Learn tab plays its moves. | The join behind the top is closed by a fit that is measured for the set, not by the rule itself. A set close to the rim of its bulb keeps a few faint marks. With a height that is large for the size of its bodies a body becomes a bell and then a ball standing on a plate. The fold is only for a Julia picture of a set with a cycle of 2 to 6 bodies: any other set, and the Mandelbrot picture, is the entry above. |
 | Two points side by side, the formula alone | One formula for every point and every c, with nothing read from the set on show and no number set by hand, as asked: "make sure there is no patchwork or conditionals left in the current approach at all". For a c on the x-axis the solid has no step, and from (−2, 0) to (0.25, 0) it is whole: the basilica, San Marco, the airplane, the row of stars. The Julia and Mandelbrot pictures take the same rule, and a new c needs no search. It can be loaded as steps of the custom approach, and the Learn tab plays its moves. | For a c off the x-axis the solid shows steps. The rabbit's bud on top is torn in two, the Kokopelli's upright arm is a chain of small pieces, and with a height in c the bulb on top stands clear of its body. Right beside c = 0 the colours on the ball change with every small move of c. |
+| Two points side by side, the top laid on the far tip | The formula alone with two of its lines changed, both worked out from c and the point, after a fresh look at what one step does: a point straight above the middle is laid down flat, and it has to land where the flat rule sends the middle body's two side pinch points. The rabbit has a whole bulb on top of its middle body, with bulbs of its own, and the Kokopelli's middle body carries a whole arm. In plain clay the basilica, San Marco, the rabbit and the Kokopelli cannot be told from *the bulb on top alone*, from the page's view, from the side or close on the top. Nothing is read from the set on show, and nothing jumps as c slides from the heart into the rabbit's bulb, past San Marco, or with the basilica moved off the x-axis. In the custom approach the whole squaring is one step, *Square about a direction: a point straight up is laid down flat*, and a play shows the point going down. | One sudden change is left in it, 30 degrees behind the top of a body. A set that is not its own mirror image there shows a thin line across a body, which grows into plates as c leaves the middle of its bulb, as at (−1, 0.15); a set of one body off the x-axis and a set of dust show slits; the colours break along the same line. With a height in c the bulb on top stands clear of its body. The cauliflower is a smooth tall egg. The Mandelbrot solid is a low dome with thin walls standing on it. How much each round trip of the middle point counts towards the direction is a formula of mine, with no dial. |
 | Balls on balls | The spread: "pretty much perfect". | Not a Julia set. No c. Its placement is arbitrary. |
 
 The three *Four to one* entries and the step that sends six directions to one were judged together: "ok this is
@@ -1583,6 +1584,67 @@ Not tried, or not finished.
     - In the Mandelbrot picture each point is its own c and has its own line. The solid is one piece with the
       flat Mandelbrot set as its outline. On the upright axis c has no angle: a low hooked tip stands there,
       and a sharp edge runs from it towards +x.
+  - Asked next, of a fresh look: "understand the essence of what's happening in the formula, and replace the
+    whatevers with equivalent things that don't have the same problem, even changing the entire formula
+    altogether if need be - so long as the final approach is not patchwork. It should be smooth, continuous,
+    etc."
+    - What one step does, drawn. On the flat plane: the angle is doubled, the length squared, c added. A point
+      straight above the middle is laid down flat, and the top of the middle body shows whatever the flat picture
+      has at the place it lands on. The flat rule sends the middle body's two side pinch points to one place:
+      the far tip of the body that holds c, where a bulb hangs. The top has to land on that same place for the
+      bulb to stand on top. The formula alone lays it straight behind c as seen from the middle. That is the
+      far tip only for a c on the x-axis: on the rabbit the far tip lies 37 degrees to the side.
+    - Two things were wrong on the rabbit, mended one at a time with a script. Where the top is laid down: the
+      main one, and one direction changed (140 degrees to 121) brings the two halves of the bulb together. And
+      how the back half is laid down: rotated half round, where a whole bulb needs the mirror image. The
+      rabbit's far tip carries a big ear and a small ear, so a big half ear met a small half ear.
+  - As an entry: *Two points side by side, the top laid on the far tip*. The formula alone with two lines
+    changed.
+    - The direction "along". Near the middle the flat rule taken n times is z → zₙ + D·z², with zₙ where the
+      middle point 0 has come to and D = 2z₁ · 2z₂ · … · 2zₙ₋₁. When 0 comes back to the middle, the middle body
+      is squared onto itself, rotated by the angle of D, and one direction comes back as it was: D mirrored in
+      the x-axis. The side pinch points lie square to it. For a c off the middle of its bulb the round trips up
+      to 40 steps are added as squared directions, each counted by 2⁻ⁿ·|D|²·(|D|² − 1)²·(1 − |zₙ·D|²)², and so are
+      the two fixed points, each by one over its squared distance from 0. Rabbit 121 degrees, Kokopelli 153, a
+      c on the x-axis 180 or 0. Inside the heart, the rabbit's bulb and the round bulb it moves by at most 0.03
+      degrees for 0.0005 of c. It hops only past the rim of a bulb other than the heart's own bulbs, where the
+      set changes kind.
+    - The sign. s is −1 only from 30 degrees behind straight up, round the line of "along": x < −|h|·√S(t)/√3.
+      22.5, 30 and 45 degrees draw the same rabbit. 30 is the one upright direction that a step leaves where it
+      is.
+    - Asked of the trial: "yes build it - but consider other ways of "laying down flat" the point, so that you
+      don't have this "laying down in the wrong place" issue". The place is not free: it is where the two side
+      pinch points go. What a rule can choose is how it finds that place without looking at the picture. Four
+      ways drawn with a script, each with the sign 30 degrees behind the top. Straight behind c as seen from the
+      middle: the rabbit's bulb stands off to one side of the top. Straight behind c as seen from the point
+      where the bodies pinch together: a whole rabbit, but the Kokopelli, whose bodies do not meet at that
+      point, is covered in loose arms. Laid down the opposite way, towards that point: one lump. By the round
+      trip of the middle point: both whole. Built.
+    - Asked: "in the customize tab, I don't see a "laying down the point" step - whatever logical steps should
+      be combined as a single step so I can see that movement of the point". The custom approach has the step
+      *Square about a direction: a point straight up is laid down flat*: the whole squaring as one move, with
+      "along" and the angle behind the top as its settings. On its way a point goes round the middle to where
+      the step puts it, so a point straight up swings down onto the flat plane. The rules of this entry and of
+      the formula alone are that step between the direction and "Add c". `roundtrip( )` gives the direction.
+    - What it draws. In plain clay the basilica, San Marco, the rabbit and the Kokopelli as *the bulb on top
+      alone* has them, and every flat preset with bodies. Nothing jumps along three ways of c: from the heart
+      into the rabbit's bulb, (−0.125, 0.58) to (−0.125, 0.79); past San Marco, (−0.6, 0.02) to (−0.95, 0.02);
+      the basilica off the x-axis, (−1, 0) to (−1, 0.21).
+    - Still wrong. The one sudden change, 30 degrees behind the top: a thin line across the middle body that
+      grows into plates as c leaves the middle of its bulb, as at (−1, 0.15), (−0.8, 0.156) and
+      (−0.7269, 0.1889); slits on a set of one body off the x-axis and on dust; the colours break along the
+      same line on the rabbit and the Kokopelli. A c with a height is not provided for: the bulb on top stands
+      clear of its body, as in the Cracked Basilica. The cauliflower is a smooth tall egg.
+      In the Mandelbrot picture each point is its own c with its own direction: a low dome on the flat set with
+      thin walls standing on it, not right.
+    - Drawn with a script and dropped: three rules with no sudden change. The across-part scaled through
+      nothing 30 degrees behind the top, and the landing place rotated about the way to the far tip over 10, 40
+      and 90 degrees. Each gives the rabbit a whole bulb on top and each marks every body, the basilica's too,
+      with drapery, soft ridges or scratch lines, wider the more gradual the change.
+    - Reasoned, not proved: on the flat plane the back half of a body is laid down rotated half round, and at
+      the top a whole bulb needs it mirrored, so a rule has to change from one to the other somewhere behind the
+      top. Suddenly, and nothing shows only where the body of c is its own mirror image. Gradually, and whatever
+      lies between a place and its mirror image is squeezed into a band on every body.
   - Reasoned, not proved. In the picture four places on the middle body land on one place of the next body (the
     two side bulbs, the bulb on top and the one underneath), and two places everywhere else. A rule that gives
     each point one next point can do that only by folding, and then the bulb on top is two mirrored halves: a
