@@ -253,6 +253,7 @@ and "2d" means two planes.
 | Two points side by side, whole buds on top | The entry above with its line laid square to the middle body's side pinch points, and the change of sign moved a sixteenth of a turn behind the top. On the rabbit each bud on top is one whole body, its two halves hang on one point, and the shape has no seam: in plain clay it is one smooth body. The colours follow a second point that makes the change of sign gradually, so an orbit trap's colours run through as well. A set that is its own mirror image comes out as in the entry above. It can be loaded as steps of the custom approach. | The back of a body is coloured by a blend of its two flanks. That second point is a device for the colours alone: the shape's own change of sign is still a jump. Close up, fine saw-teeth show along one stripe of the rabbit. For a set with one body the line is picked by one of three cases, and the picture jumps where the case changes; away from the x-axis such a set is a smooth dome with plates of colour. The Mandelbrot solid is not right: its big heart is a tall, broken drum. |
 | Two points side by side, line along the long way | One rule for the line, for every set of a Julia picture: it runs along the long way of the set, turned to where the two sides of the change of sign meet. A set with one body is whole, with even colours and no plates: (0, 0.1), (0.2, 0.3), (−0.3, 0.3), (−0.5, 0.1), (−0.1, 0.6). The rabbit, the basilica, San Marco and the airplane keep the line of the entry above. A bud on top of a body keeps the small buds on its own top: on the rabbit they hang on it, where the entry above cuts the bud short and leaves its tip loose. The upright arm above the Kokopelli's middle body is whole. As c slides the line moves with it and does not hop: lines that close about as well are blended. A set close to the heart's edge, like (0, 0.61) or the Siegel disc, and a set past it, like (0, 0.65), (0, 0.8) or (−0.4, 0.6), comes out in whole smooth pieces with no tears. It can be loaded as steps of the custom approach. | A set that sits off the middle of its bulb is twisted, and keeps a seam and flat faces, as in the entry above: such a set takes the pinch-point line. Where a bulb hangs on the heart the line turns at once, by 15 to 21 degrees where it was followed. Close to the heart's edge and past it the buds on top are ridges. The line is still found by trying lines, and three numbers are picked by hand: half a percent, one and a half percent, and the power 4 of the blend. Near (0.2, 0.435) the measure reads the two sides as met while the picture is rough. For a c on the x-axis from 0 to 0.25 and beyond, the line is the y-axis: a lower body with dimples where the entry above draws a tall egg, and open cups where the flat set is dust, as at (0.285, 0.01). The Mandelbrot picture takes the line of the entry above. |
 | Two points side by side, the bulb on top alone | The entry above with the fold kept for what hangs beyond the next body's far pinch point, and made true to angle there. On the basilica and the rabbit the bulb on top keeps everything that hangs on it and the skin beside it is bare: the loose bulbs are gone. On the Kokopelli the arm on top is whole and branches like the arms of the flat picture, and no sliver stands beside the middle body. For a flat c off the middle of its bulb, as at (−1, 0.045) and (−1, 0.1), the skin is as smooth as in the entry above and the bulb on top joins its body at a pinch, as the bulbs of the flat plane do. A copy on top is as thick across the plane it stands in as it is wide. As c slides inside a bulb nothing jumps. On a set that is not its own mirror image the skin behind the top is fitted to the skin in front of it, and the thin lines that crossed its bodies are gone. With a c that has a height of its own, as in the preset Cracked Basilica (−1, 0.045, 0.026), a bulb on top stands on its body. It can be loaded as steps of the custom approach, and the Learn tab plays its moves. | The join behind the top is closed by a fit that is measured for the set, not by the rule itself. A set close to the rim of its bulb keeps a few faint marks. With a height that is large for the size of its bodies a body becomes a bell and then a ball standing on a plate. The fold is only for a Julia picture of a set with a cycle of 2 to 6 bodies: any other set, and the Mandelbrot picture, is the entry above. |
+| Two points side by side, the formula alone | One formula for every point and every c, with nothing read from the set on show and no number set by hand, as asked: "make sure there is no patchwork or conditionals left in the current approach at all". For a c on the x-axis the solid has no step, and from (−2, 0) to (0.25, 0) it is whole: the basilica, San Marco, the airplane, the row of stars. The Julia and Mandelbrot pictures take the same rule, and a new c needs no search. It can be loaded as steps of the custom approach, and the Learn tab plays its moves. | For a c off the x-axis the solid shows steps. The rabbit's bud on top is torn in two, the Kokopelli's upright arm is a chain of small pieces, and with a height in c the bulb on top stands clear of its body. Right beside c = 0 the colours on the ball change with every small move of c. |
 | Balls on balls | The spread: "pretty much perfect". | Not a Julia set. No c. Its placement is arbitrary. |
 
 The three *Four to one* entries and the step that sends six directions to one were judged together: "ok this is
@@ -1546,6 +1547,42 @@ Not tried, or not finished.
       the ring comes apart into round lumps above and below it.
     - The entry is now one formula with three things read beside it from the set on show: its line, the two
       rays that bound the fold, and the fit.
+    - Asked next: "make sure there is no patchwork or conditionals left in the current approach at all". Counted
+      in the entry beside its formula: the line found by a search, the sign counted from a little behind the
+      plane, the fold for the bulb on top with its two rays, the fit, the share of the height of c, a second
+      point for the colours, and differences between the Julia and the Mandelbrot picture.
+  - As an entry: *Two points side by side, the formula alone*. All of that taken out: the formula above with the
+    sign of x for s, the length |v|², and c added in full. The entry before stays in the list as it was, with
+    its pictures.
+    - The one thing left to choose is the line, and with no search it has to be worked out from c. Three lines
+      drawn with a script:
+      - Half the angle of c plus 90 degrees, so that the line's square points straight away from c. Chosen. On
+        the x-axis from (−2, 0) to (0.3, 0) every picture is the picture of the entry before, to 0.1 percent of
+        its dots, and no picture jumps as c slides. It is a mirror line of the set whenever the set has one.
+      - The line from 0 to the pinch point. Its rabbit is the cleanest of the three, but the cauliflower becomes
+        a plain egg, the Kokopelli loses its arm, and right of (0.25, 0) the picture flips to its mirror image
+        as c crosses the x-axis.
+      - The long way of the set. It has to be measured from the set, and beside c = 0 it hops.
+    - What it draws. For a c on the x-axis: no step, and whole solids from (−2, 0) to (0.25, 0), the basilica,
+      San Marco, the airplane and the row of stars among them. Away from the x-axis: steps, none to be seen
+      right beside the axis and more the further off c is. The rabbit's bud on top is torn in two, one half
+      with a flat cut face. The Kokopelli's upright arm is a chain of small pieces. The ball at (0, 0.1) has
+      thin dark lines across it. With a height in c the bulb on top stands clear of its body, as in the
+      Cracked Basilica, and the smooth presets with a height carry plates and shelves. Right beside c = 0 the
+      colours on the ball change with every small move of c: the line follows the angle of c, and c = 0 has
+      none. The clay ball there does not change.
+    - Why, reasoned and not proved: across the upright plane across the line the place a point lands on jumps to
+      its mirror image in the line through 0 and c. Nothing shows of that only in a solid that is its own mirror
+      image there, which asks for c on the x-axis. Everything taken out was there to hide that jump or to move
+      it.
+    - Left in the entry beside the lines of the formula: the sign of x, which is part of it. Three places where a
+      number would be divided by nothing: a point on the line, the point 0, and c = 0, where the angle is taken
+      as 0. In the drawing only: the neighbour that is stepped to read a slope takes the sign and the line of
+      the point itself, which takes away thin dotted rings and does not change which points belong to the
+      solid. At any other power the rule is *Sphere inversions, one plane*, as in every entry of this family.
+    - In the Mandelbrot picture each point is its own c and has its own line. The solid is one piece with the
+      flat Mandelbrot set as its outline. On the upright axis c has no angle: a low hooked tip stands there,
+      and a sharp edge runs from it towards +x.
   - Reasoned, not proved. In the picture four places on the middle body land on one place of the next body (the
     two side bulbs, the bulb on top and the one underneath), and two places everywhere else. A rule that gives
     each point one next point can do that only by folding, and then the bulb on top is two mirrored halves: a
@@ -1558,6 +1595,10 @@ Not tried, or not finished.
     shreds, on the basilica too. A true copy on top with a second pair of answers behind it, built so that no
     small circle of directions is squashed more than 1.8 to 1 and nothing is folded (measured): shreds on the
     basilica and on the rabbit. So four answers fail with the line taken from c as they did with the x-axis.
+    A rule with no sign in it, in which a point and the point opposite it get the same answer: across
+    2y(x + h³/(y² + h²)), up 2h(x + y³/(y² + h²)). Every solid is in one piece with no step, but
+    every skin is ribbed in long soft ridges, on the basilica too, and the bulbs lean: it is the smooth law
+    again.
   - The direction of the pair kept as a fourth number, and carried with the orbit. Then nothing has to be
     picked and nothing jumps. Drawn roughly, as heights seen from above, with the lengths as the flat rule
     gives them and with the length squared exactly: combs of thin ridges across the line, and no body is round.
