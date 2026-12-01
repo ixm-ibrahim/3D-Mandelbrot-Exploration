@@ -1599,6 +1599,11 @@ Not tried, or not finished.
     2y(x + h³/(y² + h²)), up 2h(x + y³/(y² + h²)). Every solid is in one piece with no step, but
     every skin is ribbed in long soft ridges, on the basilica too, and the bulbs lean: it is the smooth law
     again.
+    The formula alone with its jump moved from across to up, so that a point behind the plane lands on the
+    mirror image, in the flat plane, of where the point in front of it lands: across 2xy, up
+    2h·s·√(x² + y²·S(1 − t)). Every solid is its own mirror image in the flat plane, so no step shows at any
+    c: the rabbit and the Kokopelli are whole. But the basilica's bulb on top is drawn out into a fan of
+    curved ridges, San Marco's too, and the rabbit's bodies are smooth lumps with no bulbs on them.
   - The direction of the pair kept as a fourth number, and carried with the orbit. Then nothing has to be
     picked and nothing jumps. Drawn roughly, as heights seen from above, with the lengths as the flat rule
     gives them and with the length squared exactly: combs of thin ridges across the line, and no body is round.
