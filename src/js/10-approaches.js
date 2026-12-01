@@ -1325,6 +1325,32 @@ function twStep(v, u, share, keep = 1) {
   const w = [X * gx - Y * gy, X * gy + Y * gx, H], l = Math.hypot(w[0], w[1], w[2]), k = l > 0 ? (x2 + y2 + h2) / l : 1;
   return [w[0] * k, w[1] * k, w[2] * k];
 }
+// The entry "twinsalone": one formula for every point and every c, with nothing read from the set on show, no number
+// set by hand, and no difference between a Julia picture and the Mandelbrot picture.
+//   the line    a = (the angle of (c.x, c.y)) / 2 + 90°,  u = (cos a, sin a)
+//   the point   x = v along u,  y = v across u,  h = v.z,  t = h²/(y² + h²),  s = the sign of x
+//   the parts   x² − y² − h² along,  2y·s·√(x² + h²·S(t)) across,  2h·√(x² + y²·S(1 − t)) up,  S = twShare
+//   the length of the three parts is set to |v|², and their flat part is rotated by 2a: onto the line's square,
+//   which points straight away from c
+// twAloneParts is the third line, for a point as it is seen from the line. Where y and h are both 0, t would be
+// 0 divided by 0: it is taken as 0, and the two terms it scales are 0 there whatever it is.
+function twAloneParts(x, y, h) {
+  const x2 = x * x, y2 = y * y, h2 = h * h, s2 = y2 + h2, t = s2 > 0 ? h2 / s2 : 0, s = x < 0 ? -1 : 1;
+  return [x2 - y2 - h2, 2 * y * s * Math.sqrt(x2 + h2 * twShare(t)), 2 * h * Math.sqrt(x2 + y2 * twShare(1 - t))];
+}
+// The angle of the line of "twinsalone" for the c handed in. A c with no flat part has no angle: it is taken as 0,
+// as at2 takes it in the shader, so the line is the y-axis. A caller with no c to hand in gets the same line. A
+// minus zero counts as zero.
+const twAloneAngle = c => (c && (c[0] !== 0 || c[1] !== 0) ? Math.atan2(c[1] + 0, c[0] + 0) : 0) / 2 + PI / 2;
+// One squaring of "twinsalone" for the c handed in. Every caller of the page hands one in: the c of a Julia picture,
+// and in a Mandelbrot picture the c of the orbit, which for the card is the point it squares (cardC). The three
+// parts have no length only for the point 0, which stays where it is.
+function twAlone(v, c) {
+  const a = twAloneAngle(c), ux = Math.cos(a), uy = Math.sin(a);
+  const x = v[0] * ux + v[1] * uy, y = ux * v[1] - uy * v[0], h = v[2], w = twAloneParts(x, y, h);
+  const l = Math.hypot(w[0], w[1], w[2]), k = l > 0 ? (x * x + y * y + h * h) / l : 1, gx = ux * ux - uy * uy, gy = 2 * ux * uy;
+  return [(w[0] * gx - w[1] * gy) * k, (w[0] * gy + w[1] * gx) * k, w[2] * k];
+}
 // The power maps in JavaScript: MATH[id](v, n, q) with q the approach's parameter object. They mirror the
 // shader code below line for line, so what the scorecard measures is what the picture shows.
 const MATH = {
@@ -1371,6 +1397,7 @@ const MATH = {
   twinslong(v, n, q = {}, c) { return n !== 2 ? tpOne(v, n) : twStep(v, twLongLine(c), twShare, twLongKeep(c)); },
   // The first squaring of a fresh orbit: an orbit of this entry carries its share of the height of c (CARRY.twinsbud).
   twinsbud(v, n, q = {}, c) { return carFirst('twinsbud', v, n, q, c || (twJulia() ? twC() : null)); },
+  twinsalone(v, n, q = {}, c) { return n !== 2 ? tpOne(v, n) : twAlone(v, c); },
   softmirror(v, n, q = {}) { return MATH.mercator(smFold(v, q), n, {}); },
   lathe(v, n, q = {}) {
     const [x, y, z] = v, r = Math.hypot(x, y, z);
@@ -2055,6 +2082,44 @@ const GL_TWINSBUD_HIGH = [
   w.z -= uTwH * (1.0 - gTwEp * (1.0 - up));
   return w;`],
 ].reduce((g, [was, now]) => { if (!g.includes(was)) throw new Error('GL_TWINSBUD_HIGH: ' + was); return g.replace(was, now); }, GL_TWINSBUD);
+// The entry "twinsalone": the formula of twAlone above, line for line. The text reads the point, its c and the power,
+// and no other number of the page, and a Julia picture and the Mandelbrot picture take the same text.
+// cmap is called with the c of an orbit before the orbit begins, and works the line out from it: gTwU is u, gTw its
+// square, both set there before any step reads them. at2 gives the angle 0 for a c with no flat part, so the line
+// is the y-axis there.
+// twSq is one squaring. s is the sign of x. t is taken as 0 where y and h are both 0, and the three parts have no
+// length only for the point 0.
+// APR_FOLLOW belongs to the drawing code (orbitDE in 30-shaders.js), not to the rule: the distance estimate steps
+// neighbours of the point to read a slope. A neighbour across the plane x = 0 would take the other sign, and in the
+// Mandelbrot picture, where a neighbour has a c of its own, another line: beside the upright axis a line up to a
+// quarter round from the point's. Neither difference is a slope. With aprFollow(true) a neighbour takes the sign
+// the point itself took (gTwSg), and cmap leaves the line as the point's own c set it. So every orbit of a query
+// steps about the point's line, however many neighbours are asked for, and the slope leaves out how the line
+// rotates as c moves. Which points belong to the solid does not change with it.
+// Any other power than 2 is the rule "Sphere inversions, one plane" (aprMpw), as in every entry of this family.
+const GL_TWINSALONE = GL_APR + GL_MERC_PLAIN + `
+vec2 gTwU, gTw;
+float gTwSg; bool gTwAs = false;
+#define APR_FOLLOW 1
+void aprFollow(bool on){ gTwAs = on; }
+float twShare(float t){ float a = t * t * t, b = (1.0 - t) * (1.0 - t) * (1.0 - t); return a / (a + b); }
+vec3 twSq(vec3 v){
+  float x = dot(v.xy, gTwU), y = gTwU.x * v.y - gTwU.y * v.x, h = v.z, x2 = x * x, y2 = y * y, h2 = h * h, s2 = y2 + h2;
+  float t = s2 > 0.0 ? h2 / s2 : 0.0, s = x < 0.0 ? -1.0 : 1.0;
+  if (gTwAs) s = gTwSg; else gTwSg = s;
+  vec3 w = vec3(cmul(gTw, vec2(x2 - y2 - h2, 2.0 * y * s * sqrt(x2 + h2 * twShare(t)))), 2.0 * h * sqrt(x2 + y2 * twShare(1.0 - t)));
+  float l = length(w);
+  return l > 0.0 ? w * (dot(v, v) / l) : w;
+}
+vec3 mul(vec3 a, vec3 b){ return aprMmul(a, b); }
+vec3 pw(vec3 a, float n){ return n == 2.0 ? twSq(a) : aprMpw(a, n); }
+vec3 sqr(vec3 a){ return twSq(a); }
+vec3 cmap(vec3 c){
+  if (gTwAs) return c;
+  float a = 0.5 * at2(c.y, c.x) + 0.5 * PI;
+  gTwU = vec2(cos(a), sin(a)); gTw = cmul(gTwU, gTwU);
+  return c;
+}`;
 // Blended planes. uA = (planes, width of each plane's own band, curve: 0 smoothstep 1 smootherstep,
 // mix: 0 great circle 1 straight 2 pinch). cmap is the identity: the constant is not folded.
 const GL_SOFTFOLD = GL_APR + GL_MERC_PLAIN + `
@@ -2899,7 +2964,7 @@ const APPROACH_GROUPS = [
   { id: 'custom', title: 'Your own' },
 ];
 // The best approach so far. The list shows it once more at its very top, under this heading.
-const APPROACH_BEST = 'twinsbud', APPROACH_BEST_TITLE = 'Best so far';
+const APPROACH_BEST = 'twinsalone', APPROACH_BEST_TITLE = 'Best so far';
 // The one-plane rule in words, shared by the entries built on it.
 function aprMercFormula(n) {
   const k = Math.round(n);
@@ -3386,6 +3451,21 @@ const APPROACHES = [
     roundNote: () => 'This card measures one squaring of the points round the middle. The rule keeps shapes on the flat plane and on the upright plane on the line, and squashes them beside the upright plane across the line.',
     crush: (p, n) => (aprIs(n, 0) ? aprNone() : ['part', 'Space is folded over, with no crease, along the upright plane across the line. Shapes are squashed beside it.' + aprPole(n)]),
     smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with a jump in it. Beside the top the rule changes at once along the two rays, where nothing of the shape stands. A little behind the upright plane across the line a point jumps to its mirror image in the line: a set that is its own mirror image in its line shows nothing there, and any other set may show a thin line or loose pieces. The colours follow a second point, which makes that change gradually.' + aprTear(n, APR_HALF)]),
+    slice: ok => (!ok ? 'The plane z = 0 does not follow complex arithmetic.' : 'The plane z = 0 follows complex arithmetic exactly.'),
+  },
+  {
+    // cardC: the card and its two-sphere figure hand the rule the c of the picture (cardRule in 60-measure.js)
+    id: 'twinsalone', name: 'Two points side by side, the formula alone', group: 'inversions', glsl: GL_TWINSALONE, axis: () => [0, 0, 1],
+    usesC: true, cardC: true,
+    tag: 'One formula for every point and every c. Nothing is read from the set on show, no number is set by hand, and the Julia and Mandelbrot pictures take the same rule. For a c on the x-axis the solid shows no step; away from the x-axis steps show.',
+    params: [
+      { type: 'note', text: 'How it works: seen from the set’s line, a point lies some way along the line, some way across it and at some height. The step squares it there, sets its length to the square of the point’s own, rotates it onto the line’s square and adds c. The line stands at half the angle of c plus 90°, so its square points straight away from c.' },
+    ],
+    formula: (p, n) => (aprIs(n, 2) ? '(x, y, h)² = |v|² · unit(x² − y² − h², 2y·s·√(x² + h²·S(t)), 2h·√(x² + y²·S(1 − t)))   with x along the line, y across it, h the height, t = h²/(y² + h²), S(t) = t³/(t³ + (1 − t)³), and s the sign of x. The line stands at half the angle of c plus 90°.' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
+    about: 'For a c on the x-axis the line is a mirror line of the set: the x-axis left of 0, the y-axis right of 0. Across the upright plane across the line the place a point lands on jumps to its mirror image in the line through 0 and c. Still wrong: for a c off the x-axis that jump shows as steps. The Douady rabbit’s bud on top is torn in two, the Kokopelli’s upright arm is frayed, and with a height in c the bulb on top stands clear of its body, as in the preset Cracked Basilica. Right beside c = 0 the colours on the ball change with every small move of c.',
+    roundNote: () => 'This card measures one squaring of the points round the middle, each about the line of its c: the c on show, or in the Mandelbrot picture the point itself. The rule keeps shapes on the flat plane and on the upright plane on the line, and squashes them beside the upright plane across the line.',
+    crush: (p, n) => (aprIs(n, 0) ? aprNone() : ['part', 'Space is folded over, with no crease, along the upright plane across the line. Shapes are squashed beside it.' + aprPole(n)]),
+    smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with no fold laid on it. Across the upright plane across the line the place a point lands on jumps to its mirror image in the line through 0 and c: nothing shows in a set that is its own mirror image there, and a step shows in any other.' + aprTear(n, APR_HALF)]),
     slice: ok => (!ok ? 'The plane z = 0 does not follow complex arithmetic.' : 'The plane z = 0 follows complex arithmetic exactly.'),
   },
   {

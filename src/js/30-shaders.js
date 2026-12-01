@@ -132,7 +132,15 @@ float orbitDE(vec3 p, vec3 cj, bool jul, int nt, vec3 dir, int its, bool swap){
     if (jul) s = zmap(s, cj);
 #endif
     if (!jul || i == 0){
+#ifdef APR_FOLLOW
+      // A neighbour's c goes through cmap with aprFollow(true) as well: what an approach's cmap works out from the
+      // c of an orbit for its steps can then stay as the point's own c left it (see APR_FOLLOW below).
+      aprFollow(i > 0);
+#endif
       vec3 ci = cmap(jul ? cj : p + e);
+#ifdef APR_FOLLOW
+      aprFollow(false);
+#endif
       if (i == 0) c = ci;
       else { d = ci - c; if (length(d) > 4.0 * h0) d = e; }   // the neighbour fell across a fold: keep its size
       if (!jul) s = start(c + d);

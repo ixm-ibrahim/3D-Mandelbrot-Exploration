@@ -1,9 +1,10 @@
 // Measuring an approach's power rule against the flat case: the measurement, the scorecard and the two step figures.
 // The parameters are copied, so a measurement that runs over several frames keeps the values it started with.
 // An entry whose orbit carries something (see CARRY in 10-approaches.js) shows the first squaring of a fresh
-// orbit. Where that squaring depends on c (CARRY[id].usesC) the rule gets the c of the picture as a fourth
-// argument: the Julia constant in a Julia picture, the point itself in a Mandelbrot picture.
-const cardUsesC = a => !!CARRY[a.id] && !!CARRY[a.id].usesC;
+// orbit. Where that squaring depends on c (CARRY[id].usesC), and for an entry whose rule takes c and looks no c up
+// for itself (the entry's own cardC), the rule gets the c of the picture as a fourth argument: the Julia constant
+// in a Julia picture, the point itself in a Mandelbrot picture.
+const cardUsesC = a => !!a.cardC || (!!CARRY[a.id] && !!CARRY[a.id].usesC);
 // what the card and the step figures depend on besides the approach, its dials and the power; '' when the rule does not use c
 const cardCKey = a => (!cardUsesC(a) ? '' : S.mode === 'm' ? ' c=point' : ' c=' + JSON.stringify(S.c.slice(0, 3)));
 const cardRule = (a, n, q) => {

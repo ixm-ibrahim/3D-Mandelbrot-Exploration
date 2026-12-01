@@ -221,5 +221,16 @@
       F('wk = land(k, g, cos(pi*clamp((turned(k, g, fk) - pi/8)/(3*pi/8*lam), 0, 1)), fk, raise(k, g, fk, nk, tk))'),
       F('k = if(len(wk) > 0, wk*(dot(k, k)/len(wk)), wk) - vec(0, 0, c.z*(1 - took*(1 - one*upright(k)))) + c'),
       ['o_colours', { out: 'colours', a0: 'if(lam > 0.000001, k, z)' }]] },
+    // The entry "twinsalone": the lines of its formula, one to a step (twAlone in 10-approaches.js). ang is the
+    // angle of the line and u the line; x, y and h are the point seen from it; share( ) is S; s is the sign of x; w
+    // holds the three parts. The orbits beside a point take the point's own line and its own sign, as in the entry's
+    // picture (same( )). The line is a step of every iteration: a name made before the iterations is not known to
+    // them. The division of the language gives 0 where it would divide 0 by 0, which is what the entry takes there.
+    { name: 'Two points side by side, the formula alone (power 2)', lab: 'twinsalone', only2: true, say: only2, steps: [
+      F('ang = same(c.theta/2 + pi/2)'), F('u = vec(cos(ang), sin(ang), 0)'),
+      F('x = dot(flat(z), u)'), F('y = u.x*z.y - u.y*z.x'), F('h = z.z'), F('t = h*h/(y*y + h*h)'),
+      ['func', { name: 'share', args: 't', text: 't*t*t/(t*t*t + (1 - t)*(1 - t)*(1 - t))' }], F('s = same(if(x < 0, -1, 1))'),
+      F('w = vec(x*x - y*y - h*h, 2*y*s*sqrt(x*x + h*h*share(t)), 2*h*sqrt(x*x + y*y*share(1 - t)))'),
+      F('z = w*(dot(z, z)/len(w))'), ['rot', { angle: 'deg(2*ang)' }], ['addc']] },
     { name: 'Parts carried by the orbit', lab: 'partsorbit', steps: [['keep', { name: 'u', start: 'vec(0, 0, 0)' }], F('u = same(if(count < 1.5, flat(z), cpow(u, n) + flat(c)))'), ...fitBend, ['addc']] });
 }
