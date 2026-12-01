@@ -1499,6 +1499,21 @@ function cuGuides(st, R, mode, M, tests, who) {
     axis([1, 0, 0], 'the x-axis: each point rotates away from it');
     const side = M ? [0, M.zs[1], M.zs[2]] : null;
     if (side && len(side) > 1e-9) shapes.push({ disc: [O, norm(cross([1, 0, 0], side)), Math.max(len(M.zs), len(M.ze), 0.25 * R)], label: 'the flat sheet that holds the x-axis and the ringed dot: the dot stays in it' }, { line: [O, M.zs], faint: true }, { line: [O, M.ze], faint: true });
+  } else if (st.kind === 'laysq') {
+    // "along", the line a quarter round from it, straight up, and the arrow that a point straight up is laid down on:
+    // the opposite of the square of "along", which is where the flat points a quarter round from "along" land too.
+    // The ring is the upright circle that a point straight up swings down.
+    const a = vec('along'), fl = a ? [a[0], a[1], 0] : null;
+    if (!a) missing('direction “along”');
+    else if (!(len(fl) > 1e-9)) notes.push('“Along” has no flat part here, so there is no direction to square about.');
+    else {
+      const u = norm(fl), side = [-u[1], u[0], 0], back = [u[1] * u[1] - u[0] * u[0], -2 * u[0] * u[1], 0];
+      shapes.push({ arrow: [O, scl(u, 1.1 * R)], label: '“along”' }, { line: [scl(side, -1.1 * R), scl(side, 1.1 * R)], faint: true, label: 'a quarter round' },
+        { line: [O, [0, 0, 1.1 * R]], faint: true, label: 'straight up' }, { ring: [O, [-back[1], back[0], 0], 1.1 * R], label: '' }, { arrow: [O, scl(back, 1.1 * R)], label: 'straight up is laid down here' });
+      const k = M ? cross(M.zs, M.ze) : null;
+      if (k && len(k) > 1e-9 * Math.max(len(M.zs) * len(M.ze), 1e-30)) shapes.push({ disc: [O, norm(k), Math.max(len(M.zs), len(M.ze), 0.25 * R)], label: 'the ringed dot stays in this sheet' }, { line: [O, M.zs], faint: true }, { line: [O, M.ze], faint: true });
+      notes.push('A flat point is squared as on a page. A point straight above the middle is laid down flat: it lands where the flat points a quarter round from “along” land.');
+    }
   } else if (st.kind === 'quatturn') {
     const q = ['x', 'y', 'z'].map(num);
     if (q.some(x => x === null)) missing('axis');

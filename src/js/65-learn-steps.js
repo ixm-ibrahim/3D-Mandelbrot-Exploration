@@ -494,10 +494,11 @@ function learnWithLine(ang) {
 //   Rotate with the line  all of space rotates about the z-axis by rot
 // The three parts are worked out as the formula does, from ang, and rotating twice by rot is rotating by twice ang,
 // so the chain ends on twAlone for every point, those of the upright plane across the line among them.
-function learnAloneSquare(ang, rot) {
+// tip: the same three moves for "twinstip" (twTip), whose direction is called "along" and whose parts are twTipParts.
+function learnAloneSquare(ang, rot, tip) {
   // u: the line as the formula has it. e: the line as it is drawn, the same direction or the opposite one (k)
   const u = [Math.cos(ang), Math.sin(ang)], k = rot === ang ? 1 : -1, e = [k * u[0], k * u[1]];
-  const parts = v => twAloneParts(v[0] * u[0] + v[1] * u[1], u[0] * v[1] - u[1] * v[0], v[2]);
+  const parts = v => (tip ? twTipParts : twAloneParts)(v[0] * u[0] + v[1] * u[1], u[0] * v[1] - u[1] * v[0], v[2]);
   // where the point goes: the direction of its three parts, at its own length
   const goal = v => { const w = parts(v), l = len(w); return l > 0 ? scl([w[0] * e[0] - w[1] * e[1], w[0] * e[1] + w[1] * e[0], w[2]], len(v) / l) : null; };
   const f = (v, t) => {
@@ -511,24 +512,33 @@ function learnAloneSquare(ang, rot) {
     if (!(len(a) > 0)) return 'The point is at the origin: its three parts are 0, and it stays.';
     const xu = a[0] * u[0] + a[1] * u[1], x = k * xu, y = k * (u[0] * a[1] - u[1] * a[0]), s = k * (xu < 0 ? -1 : 1), w = parts(a);
     const on = Math.abs(x) <= 1e-12 * len(a), arc = Math.atan2(len(cross(a, b)), dot(a, b));
+    if (tip) {
+      // behind: the formula's s is −1, which shows as the across-part having the other sign than y·(the point's own side)
+      const yu = u[0] * a[1] - u[1] * a[0], behind = yu !== 0 && (w[1] < 0) !== (yu < 0);
+      return `Counted from “along”, the point is ${learnNum(x, true)} along, ${learnNum(y, true)} across and ${learnNum(a[2], true)} high.`
+        + (behind ? ' It lies more than 30° behind straight up, so it lands on the mirror side.' : '')
+        + ` It goes ${learnDeg(arc)} round the centre to the direction of its three parts: ${learnNum(w[0], true)} along, ${learnNum(w[1], true)} across, ${learnNum(w[2], true)} up.`;
+    }
     return `The point is ${learnNum(x, true)} along the line${on ? ` (there s is taken as ${s < 0 ? '−1' : '1'})` : s < 0 ? ' (so s is −1)' : ''}, ${learnNum(y, true)} across it and ${learnNum(a[2], true)} high.`
       + ` It goes ${learnDeg(arc)} round the centre to the direction of its three parts: ${learnNum(w[0], true)} along, ${learnNum(w[1], true)} across, ${learnNum(w[2], true)} up.`;
   };
   const way = v => { const g = goal(v); if (!g) return null; const d = norm(v), j = norm(g), w = sub(j, scl(d, dot(d, j))); return len(w) > 1e-12 ? [d, norm(w)] : null; };
   return learnMove('own', 'Square', f, say, { line: [e[0], e[1], 0], hinge: v => { const p = way(v); return p ? cross(p[0], p[1]) : null; }, sheet: way,
-    all: 'every dot goes round the centre to the direction of its three parts: along the line of its c, across it and up' });
+    all: tip ? 'every dot goes round the centre to the direction of its three parts: along the “along” of its c, across it and up. A dot straight above the centre is laid down flat'
+      : 'every dot goes round the centre to the direction of its three parts: along the line of its c, across it and up' });
 }
 function learnAloneLength(rule) {
   return learnMove('stretch', 'Set the length', (v, t) => learnScale(v, dot(v, v), t, rule), (a, b) => learnSayPower(2, len(a), len(b)), { all: learnAllStretch(2, 'distance from the centre') });
 }
-function learnAloneWith(rot) {
+function learnAloneWith(rot, tip) {
+  const what = tip ? '“Along”' : 'The line';
   const say = a => {
-    if (Math.abs(rot) < 1e-12) return 'The line lies along the x-axis, so there is nothing to rotate.';
-    const head = `The line stands ${learnDeg(rot)} from the x-axis, and its own angle is doubled too: all of space rotates by ${learnDeg(rot)} about the z-axis.`;
+    if (Math.abs(rot) < 1e-12) return `${what} lies along the x-axis, so there is nothing to rotate.`;
+    const head = `${what} stands ${learnDeg(rot)} from the x-axis, and its own angle is doubled too: all of space rotates by ${learnDeg(rot)} about the z-axis.`;
     return Math.hypot(a[0], a[1]) > 0 ? head : `${head} The point is on that axis, so it stays.`;
   };
-  return learnMove('back', 'Rotate with the line', (v, t) => learnRz(v, t * rot), say, { hinge: LEARN_Z, sheet: LEARN_PAGE,
-    all: 'every dot rotates about the z-axis by the angle of the line of its c' });
+  return learnMove('back', tip ? 'Rotate with “along”' : 'Rotate with the line', (v, t) => learnRz(v, t * rot), say, { hinge: LEARN_Z, sheet: LEARN_PAGE,
+    all: tip ? 'every dot rotates about the z-axis by the angle of the “along” of its c' : 'every dot rotates about the z-axis by the angle of the line of its c' });
 }
 // Any other rule F: the direction goes the short way round the sphere to where the rule sends it. together: the
 // length goes with it in the same move (used when the rule's length depends on the direction).
@@ -674,7 +684,7 @@ function learnPlan(o) {
       if (n < 0) moves.push(learnInvert());
       note = 'The flat part (x, y) is turned and stretched as on a page, and the height is treated as a number on a line, on its own.'
         + (n < 0 ? ` A negative power is worked as the power ${aprNum(m)}, followed by one move that turns space inside out. In that move y goes straight through 0 to its mirror value, so a point on the y-axis passes through the origin.` : '');
-    } else if ((id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud' || id === 'twinsalone') && n !== 2) {
+    } else if ((id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud' || id === 'twinsalone' || id === 'twinstip') && n !== 2) {
       moves.push(learnTurnZ(n, 3, 'longitude'), learnLeanMerc(n), learnStretch(n, zero));
       note = 'At this power the rule is “Sphere inversions, one plane”: the longitude is multiplied, and the latitude on the scale a Mercator map uses.';
     } else if (id === 'twinswhole' || id === 'twinslong' || id === 'twinsbud') {
@@ -697,6 +707,12 @@ function learnPlan(o) {
       note = `The line lies in the flat plane at half the angle of c plus 90°. For this c that is ${learnDeg(ang)}` + (rot === ang ? '.' : `, the same line as ${learnDeg(rot)}.`)
         + ' “Square” is made about the line as it stands.'
         + (Math.hypot(c[0], c[1]) > 0 ? '' : ' This c has no flat part, so its angle is taken as 0.');
+    } else if (id === 'twinstip') {
+      // "along" from c alone, as twTip has it, drawn the short way from the x-axis
+      const ang = twTipAngle(c), rot = ang > PI / 2 + 1e-12 ? ang - PI : ang;
+      moves.push(learnAloneSquare(ang, rot, true), learnAloneLength(zero), learnAloneWith(rot, true));
+      note = `“Along” lies in the flat plane and is worked out from c: the middle point 0 is followed until it comes back to the middle body. For this c it stands ${learnDeg(ang)} from the x-axis` + (rot === ang ? '.' : `, the same line as ${learnDeg(rot)}.`)
+        + ' “Square” doubles the angle a point makes with “along”, so a point straight above the centre is laid down flat.';
     } else {
       // no simpler moves are written out: the direction, then the length. That split is true only when the rule's
       // length does not depend on the direction; otherwise both go in one move.
