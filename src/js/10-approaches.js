@@ -1351,6 +1351,17 @@ function twAlone(v, c) {
   const l = Math.hypot(w[0], w[1], w[2]), k = l > 0 ? (x * x + y * y + h * h) / l : 1, gx = ux * ux - uy * uy, gy = 2 * ux * uy;
   return [(w[0] * gx - w[1] * gy) * k, (w[0] * gy + w[1] * gx) * k, w[2] * k];
 }
+// The entry "twinshand": the squaring of "twins" about a line that stands at the angle of "twinsalone" plus what a
+// dial adds.
+//   the line     a = (the angle of (c.x, c.y)) / 2 + 90° + the dial,  u = (cos a, sin a)
+//   the point    z = its flat part,  h = its height
+//   the square   (z² − h²·u², 2·|z|·h)
+// twHandAxis is u², the direction at twice the angle a, which is all the squaring reads of the line. The dial is
+// q.rot, in degrees. Every caller of the page hands a c in, as for "twinsalone"; with none the angle of c is 0.
+function twHandAxis(c, q) {
+  const a = twAloneAngle(c) + aprRad(q && q.rot);
+  return [Math.cos(2 * a), Math.sin(2 * a)];
+}
 // The entry "twinstip": the formula of "twinsalone" with two of its lines changed, both worked out from c and the
 // point alone.
 //
@@ -1455,6 +1466,11 @@ const MATH = {
   twins(v, n, q = {}, c) {
     if (n !== 2) return tpOne(v, n);
     const [x, y, z] = v, u = twAxis(c, q);
+    return [x * x - y * y - z * z * u[0], 2 * x * y - z * z * u[1], 2 * Math.hypot(x, y) * z];
+  },
+  twinshand(v, n, q = {}, c) {
+    if (n !== 2) return tpOne(v, n);
+    const [x, y, z] = v, u = twHandAxis(c, q);
     return [x * x - y * y - z * z * u[0], 2 * x * y - z * z * u[1], 2 * Math.hypot(x, y) * z];
   },
   twinsround(v, n, q = {}, c) {
@@ -1976,6 +1992,28 @@ vec3 cmap(vec3 c){
 ${kind === 2 ? '  gTwU = gTw.x > -0.999999 ? normalize(gTw + vec2(1.0, 0.0)) : vec2(0.0, 1.0);\n' : ''}  return c;
 }`;
 const GL_TWINS = twGl(0), GL_TWINSROUND = twGl(1), GL_TWINSALIKE = twGl(2);
+// The entry "twinshand": the squaring of kind 0 above, twHandAxis and MATH.twinshand line for line. uA.x: the dial,
+// in degrees. cmap is called with the c of an orbit before the orbit begins and works the line out from it: gTw is
+// u², the direction at twice the line's angle, set there before any step reads it. at2 gives the angle 0 for a c with
+// no flat part. A Julia picture and the Mandelbrot picture take the same text.
+// APR_FOLLOW belongs to the drawing code (orbitDE in 30-shaders.js), as in "twinsalone": in the Mandelbrot picture a
+// neighbour that the distance estimate steps has a c of its own, and so another line. With aprFollow(true) cmap
+// leaves the line as the point's own c set it, so every orbit of a query steps about the point's line.
+const GL_TWINSHAND = GL_APR + GL_MERC_PLAIN + `
+vec2 gTw = vec2(-1.0, 0.0);
+bool gTwAs = false;
+#define APR_FOLLOW 1
+void aprFollow(bool on){ gTwAs = on; }
+vec3 twSq(vec3 v){ return vec3(cmul(v.xy, v.xy) - v.z * v.z * gTw, 2.0 * length(v.xy) * v.z); }
+vec3 mul(vec3 a, vec3 b){ return aprMmul(a, b); }
+vec3 pw(vec3 a, float n){ return n == 2.0 ? twSq(a) : aprMpw(a, n); }
+vec3 sqr(vec3 a){ return twSq(a); }
+vec3 cmap(vec3 c){
+  if (gTwAs) return c;
+  float a = 0.5 * at2(c.y, c.x) + 0.5 * PI + radians(uA.x);
+  gTw = vec2(cos(2.0 * a), sin(2.0 * a));
+  return c;
+}`;
 // The middle body's side pinch point for z² + c, in the shader: twSideFind is twSideAt (above) step for step,
 // with twCycle for the cycle's pinch point r and its length (pnFind of 09-lines.js, less the body's shape).
 // twSideOf keeps the last answer, for an orbit that asks at every step.
@@ -3524,15 +3562,31 @@ const APPROACHES = [
     slice: ok => (!ok ? 'The plane z = 0 does not follow complex arithmetic.' : 'The plane z = 0 follows complex arithmetic exactly.'),
   },
   {
+    // cardC: the card and its two-sphere figure hand the rule the c of the picture (cardRule in 60-measure.js)
+    id: 'twinshand', name: 'Two points side by side, the line rotated by hand', group: 'inversions', glsl: GL_TWINSHAND, axis: () => [0, 0, 1],
+    usesC: true, cardC: true,
+    tag: 'The entry “Two points side by side” with its line at half the angle of c plus 90°, and a dial that rotates the line.',
+    params: [
+      { type: 'note', text: 'How it works: a point of space stands for two flat points, side by side across the line, each as far from the spot under the point as the point is high. Both are squared and c is added: their middle and half their distance are the new point. The dial rotates the line. At 0° every body has a bulb of its own over it. Near 90° the bulbs are gone and the bodies run together into one tall solid.' },
+      { type: 'dial', key: 'rot', label: 'Rotate the line, degrees', min: 0, max: 180, step: 1, def: 0, animate: true },
+    ],
+    formula: (p, n) => (aprIs(n, 2) ? '(z, h)² = (z² − h²u², 2|z|h)   with z the flat part, h the height and u the direction of the line: half the angle of c plus 90°, plus the dial' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
+    about: 'Two flat points z + ihu and z − ihu, side by side across the line, have the squares (z² − h²u²) ± 2ihuz: a new middle and a new distance. The rule keeps those two numbers and lets go of the direction in which the new pair lies, so the pair is laid across the line again at every step. The line stands at half the angle of c plus 90°, plus what the dial adds, and at 180° it is the line of 0° again. A c with no flat part has no angle: it is taken as 0. For a c on the x-axis to the left of 0, with the dial at 0, the line is the x-axis and the picture is that of “Two points side by side”. The flat plane (h = 0) is the flat rule exactly, and with the dial at 0 so is the upright plane on the line when c lies on the x-axis to the left of 0. With the dial at 0 a body comes out as a roof with a sharp rim in the flat plane, not as a ball. In the Mandelbrot picture each point is its own c with its own line: with the dial at 0 the solid stays flat, with one pointed hill over the middle.',
+    roundNote: () => 'This card measures one squaring of the points round the middle, each about the line of its c: the c on show, or in the Mandelbrot picture the point itself. The rule keeps shapes beside the flat plane and squeezes them higher up.',
+    crush: (p, n) => (aprIs(n, 0) ? aprNone() : ['part', 'Space is folded over, with no crease, along a surface that stands between the flat plane and the upright plane across the line. Shapes are squashed beside it.' + aprPole(n)]),
+    smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with no fold. It has a kink on the upright axis, where |z| is 0.' + aprTear(n, APR_HALF)]),
+    slice: ok => (!ok ? 'The plane z = 0 does not follow complex arithmetic.' : 'The plane z = 0 follows complex arithmetic exactly.'),
+  },
+  {
     id: 'twinsround', name: 'Two points side by side, round', group: 'inversions', glsl: GL_TWINSROUND, axis: () => [0, 0, 1],
     usesC: true,
-    tag: 'The entry above with the length squared exactly, as in Sphere inversions, one plane. The bodies come out round, with buds on top and underneath, and there is no fold and no mirror.',
+    tag: 'The entry “Two points side by side” with the length squared exactly, as in Sphere inversions, one plane. The bodies come out round, with buds on top and underneath, and there is no fold and no mirror.',
     params: [
-      { type: 'note', text: 'How it works: the two flat points of the entry above give the direction of the new point. Its length is the square of the old point’s length, whatever the direction. On the flat plane, and on the upright plane on the set’s line, that is what the entry above gives already.' },
+      { type: 'note', text: 'How it works: the two flat points of “Two points side by side” give the direction of the new point. Its length is the square of the old point’s length, whatever the direction. On the flat plane, and on the upright plane on the set’s line, that is what that entry gives already.' },
       { type: 'select', key: 'kind', label: 'The line', def: 0, options: [[0, 'From 0 to the pinch point of c'], [1, 'The x-axis, for every c']] },
     ],
     formula: (p, n) => (aprIs(n, 2) ? '(z, h)² = |(z, h)|² · unit(z² − h²u², 2|z|h)   with z the flat part, h the height and u the direction of the line' : aprMercFormula(n) + ' At this power the rule is Sphere inversions, one plane.'),
-    about: 'The entry above lets a point that is both high and off the line run away faster than squaring would, which cuts the bodies down to roofs. Here every point goes exactly as far as squaring sends it, |v|², and the two flat points say only in which direction. The flat plane is the flat rule exactly, and so is the upright plane on the line when c lies on the x-axis. In the Mandelbrot picture the solid stays flat.',
+    about: '“Two points side by side” lets a point that is both high and off the line run away faster than squaring would, which cuts the bodies down to roofs. Here every point goes exactly as far as squaring sends it, |v|², and the two flat points say only in which direction. The flat plane is the flat rule exactly, and so is the upright plane on the line when c lies on the x-axis. In the Mandelbrot picture the solid stays flat.',
     roundNote: () => 'This card measures one squaring of the points round the middle. The rule keeps shapes beside the flat plane and squeezes them higher up.',
     crush: (p, n) => (aprIs(n, 0) ? aprNone() : ['part', 'Space is folded over, with no crease, along a surface that stands between the flat plane and the upright plane across the line. Shapes are squashed beside it.' + aprPole(n)]),
     smooth: (p, n) => (aprIs(n, 0) ? aprConstant() : ['part', 'One formula with no fold. It has a kink on the upright axis, where |z| is 0.' + aprTear(n, APR_HALF)]),

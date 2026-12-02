@@ -134,6 +134,12 @@
     { name: 'Two points side by side (power 2)', lab: 'twins', only2: true, say: only2, steps: [F('a = vec(0.5, 0, 0) - cpow(vec(0.25, 0, 0) - flat(c), 0.5)'),
       F('u = if(dot(a, a) > 0.000000000001, cmul(a, a)/dot(a, a), vec(1, 0, 0))'), F('s = cmul(flat(z), flat(z))'),
       F('z = vec(s.x - z.z*z.z*u.x, s.y - z.z*z.z*u.y, 2*len(flat(z))*z.z)'), ['addc']] },
+    // The entry "twinshand": the rule above about a line at half the angle of c plus 90°, plus the slider, in
+    // degrees. u is the direction at twice the line's angle. The orbits beside a point take the point's own line,
+    // as in the entry's picture: same( ).
+    { name: 'Two points side by side, the line rotated by hand (power 2)', lab: 'twinshand', only2: true, say: only2, steps: [num('rotate', 0, 0, 180),
+      F('ang = same(c.theta/2 + pi/2 + rad(rotate))'), F('u = vec(cos(2*ang), sin(2*ang), 0)'), F('s = cmul(flat(z), flat(z))'),
+      F('z = vec(s.x - z.z*z.z*u.x, s.y - z.z*z.z*u.y, 2*len(flat(z))*z.z)'), ['addc']] },
     { name: 'Two points side by side, round (power 2)', lab: 'twinsround', only2: true, say: only2, steps: [F('a = vec(0.5, 0, 0) - cpow(vec(0.25, 0, 0) - flat(c), 0.5)'),
       F('u = if(dot(a, a) > 0.000000000001, cmul(a, a)/dot(a, a), vec(1, 0, 0))'), F('s = cmul(flat(z), flat(z))'),
       F('w = vec(s.x - z.z*z.z*u.x, s.y - z.z*z.z*u.y, 2*len(flat(z))*z.z)'), F('z = if(len(w) > 0, w*(dot(z, z)/len(w)), w)'), ['addc']] },
