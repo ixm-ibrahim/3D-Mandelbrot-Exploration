@@ -1726,6 +1726,9 @@ Not tried, or not finished.
   where it has any, its own dials. Some of the rules that failed are grouped there under "Tried, and failed". The
   best rule so far stands once more at the very top of the list, under "Best so far", as asked: "put a new section
   in the approaches menu at the very top that only pins the current/best approach so far".
+- *Two points side by side, the line rotated by hand* is kept for its own sake, not as a candidate for the rule:
+  "this is just a cool fractal how it is now (looking at the rabbit at 50 degrees), being able to change this
+  starting direction". Only with its dial at 0 does every body have a bulb of its own.
 - *Balls on balls* is under the Kleinian tab.
 - The Learn tab plays one step of any rule, move by move, for a point or for a whole shape.
 - The button "Custom approach" under the Approach list opens a rule that is put together on the page, step by
