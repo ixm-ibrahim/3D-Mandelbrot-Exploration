@@ -89,8 +89,14 @@ like a shape made on a lathe, not inflated.
 Play goes on from the step that shows; pressed while playing, it pauses. The button of the step that plays fills
 from left to right. A fractal button keeps the step. The 3D view (`cslide_view.js`) shows the shapes of the step's
 last picture, to be rotated, moved and zoomed by hand; `cslide.py` records them while it draws that picture
-(`wish.REC`) and packs them into the page. It needs WebGL 2. Part B's slides have their own, older player and no
-3D view.
+(`wish.REC`) and packs them into the page. It needs WebGL 2. Part B's slides have no 3D view.
+
+Part B's slides each have a player of their own (`s1/page_script.js` and so on), older than this one: a press on
+Play always begins anew. `slides/port_player.py` writes the same Play, pause and filling button into each of them
+(for the slider of slide 4, the switch of slide 6, the lists of slides 7 and 8 and the options of slide 9 in their
+own way). `python slides/port_player.py --pages site/b` changes pages that are built already, and that is how the
+test page's part B got it. The scripts in the slides' folders are not changed yet: each has a `try_page.py` that
+expects the old Play and runs only with Windows' own script host, so `--write` refuses until those are brought up.
 
 Inside the tool the buttons of the slide that shows (fractal, 3D view, steps, Play) are shown on the tool's bar,
 under the row of the slides, and the bar stays at the top while the page is scrolled; the parts stay there too, on
