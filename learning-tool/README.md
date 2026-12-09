@@ -4,7 +4,7 @@ A page that tells, step by step and with playing pictures, how a flat fractal ma
 shape. It is published as a page of its own; this folder holds the scripts that build it. Power 2 only, three
 fractals: the Basilica, the Rabbit and one that is twisted.
 
-The tool has six parts, A to F. Part B is told as eleven slides and part C, as far as it goes, as five. Each slide
+The tool has six parts, A to F. Part B is told as eleven slides and part C, as far as it goes, as four. Each slide
 is a page of its own that is shown inside the tool. The scripts here build those slides and put the tool together.
 The other parts come as they are from `frame.html`.
 
@@ -12,7 +12,7 @@ The other parts come as they are from `frame.html`.
 
 | Path | What it is |
 | --- | --- |
-| `build.py` | Puts the tool together: `frame.html` with a slide viewer in parts B and C, and each slide page as `site/b/slide-NN.html` or `site/c/slide-NN.html` |
+| `build.py` | Puts the tool together: `frame.html` with a slide viewer in parts B and C and a bar that stays in sight, and each slide page as `site/b/slide-NN.html` or `site/c/slide-NN.html` |
 | `check.py` | Reads the built `site/` for words that name a machine or a person, for anything that reaches outside, and lists what `build.py` changed in the frame page |
 | `try_tool.py` | Opens the built tool in a headless browser, goes through the parts and the slides, photographs them and prints what the page reports as a problem |
 | `frame.html` | The tool with its parts A and C to F: the page that `build.py` starts from. Its part C is shown only when the tool is built without part C's slides |
@@ -31,9 +31,9 @@ In `slides/`:
 | `make_all.py` | Makes slides 2 and 3 |
 | `lines.py` | Every body's own line, from the point where the body hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides rotated upright about its line, the swollen bodies |
-| `rules.py` | Part C's rules that are run: two points across a body's own line with a reset, followed for the upright surfaces and for every place of space |
-| `cslide.py`, `cslide_script.js` | What the slides of part C share: the run of the frames, the page, its check, a look at it in a browser |
-| `c1/` to `c5/` | One folder for each slide of part C |
+| `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a body's own line, which an earlier slide ran; no slide uses that rule now |
+| `cslide.py`, `cslide_script.js`, `cslide_view.js` | What the slides of part C share: the run of the frames, the shapes for the 3D view, the page with its player and its 3D view, its check, a look at it in a browser |
+| `c1/` to `c4/` | One folder for each slide of part C |
 
 Every slide folder of part B has the same scripts:
 
@@ -62,21 +62,39 @@ A slide folder of part C has two scripts, and `cslide.py` does the rest for ever
 
 | Slide | Folder | What it tells | Where its shapes come from |
 | --- | --- | --- | --- |
-| 1 | `c1/` | What we expect: every body's own line, an upright surface on it, a second copy of the fractal on that surface, the same inflation | Made by hand (`wish.py`) |
-| 2 | `c2/` | Every bulb carries bulbs of its own, all round its line, and those again | Made by hand (`wish.py`) |
-| 3 | `c3/` | Part B's two points, put across the body's own line: the Basilica keeps its second copy whole, the Rabbit keeps the bodies and loses the bulbs on top, Twisted keeps not even the whole bodies, and why | Run (`rules.py`) |
-| 4 | `c4/` | A point for each side of the line, and part B's sphere with its middle on the upright surface: the second copy whole on all three, swollen by the rule that swells the bodies | Part B's shape of slide 6, stood up on every upright surface (`wish.py`) |
-| 5 | `c5/` | The same step again round each bulb's own line: bulbs on bulbs | The same, three rounds deep |
+| 1 | `c1/` | What we expect: every body's own line, an upright surface on it, a second copy of the fractal on that surface, the same inflation as in part B | Placed by hand (`wish.py`) |
+| 2 | `c2/` | Every bulb carries bulbs of its own, all round its line, and those again | Placed by hand (`wish.py`) |
+| 3 | `c3/` | Where the lines come from: the middle body's line, and every other line as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py`: the formula lays each line onto a line of the level before |
+| 4 | `c4/` | Where the second copy comes from: a point is rotated down round the body's line onto the flat plane, and the 2D formula decides there; with part B's sphere this gives the inflated copy | The rule, with each body's line given to it |
 
-In slides 1 and 2 nothing follows a rule of squaring: the bodies are rounded by hand, and a copy is pressed onto the
-ridge of the body it stands on. What `rules.py` runs for slide 3 is the 2D formula on two flat points with part B's
-reset. Three things are read off the flat fractal in every slide and not found by iterating a point in space: the
-bodies' own lines, which body a place belongs to, and where a place lies along and off a line that bends. The shape
-of slides 4 and 5 needs no run of its own: laid down with its surface, the sphere's circle is a circle of the flat
-plane, so a place of space is kept as far out of a surface as its flat point is from the flat fractal's edge.
+What is by hand, what is given and what is worked out:
 
-`c5/frames.py` has no storyboard of its own. It reads `c2/frames.py` a second time, with slide 5's words and with
-the bodies of the rule in place of the rounded ones.
+- Slides 1 and 2 are a wish. Lines, upright surfaces and copies are placed by hand; the inflation is part B's
+  (a place is as high as it is far from the edge), so shapes touch and do not run into each other.
+- Slide 3 works the lines out. The middle body's line runs from the fixed point of the formula on that body's edge
+  through the middle and on to the point opposite; every other line is that line taken back through the formula.
+  `c3/frames.py` measures it: each line of levels 1 to 9 lands on a line of the level before to within 0.0023
+  (the script stops if it finds more than 0.004).
+  One limit: for Twisted the middle body's line is read from the body's shape, not from the formula.
+- Slide 4 states the hand construction of slide 1 as a rule and runs it. The rule has to be given each body's line
+  and has to be told which places belong to which body. No single operation on a point of space finds that yet:
+  this is the open question the later slides have to answer.
+
+A slide that went before told part B's two points put across a body's line. It is gone: it gives an upright copy
+only where the fractal mirrors itself across the line (the Basilica), and the bulb it gives is the same all round its line,
+like a shape made on a lathe, not inflated.
+
+## The page of a slide
+
+Play goes on from the step that shows; pressed while playing, it pauses. The button of the step that plays fills
+from left to right. A fractal button keeps the step. The 3D view (`cslide_view.js`) shows the shapes of the step's
+last picture, to be rotated, moved and zoomed by hand; `cslide.py` records them while it draws that picture
+(`wish.REC`) and packs them into the page. It needs WebGL 2. Part B's slides have their own, older player and no
+3D view.
+
+Inside the tool the buttons of the slide that shows (fractal, 3D view, steps, Play) are shown on the tool's bar,
+under the row of the slides, and the bar stays at the top while the page is scrolled; the parts stay there too, on
+one row.
 
 ## Building
 
@@ -90,15 +108,16 @@ script host that comes with Windows.
     python slides/mset.py                   # the Mandelbrot set's shapes and their checks: slide 10 draws them
     python slides/make_all.py               # slides 2 and 3
     python slides/s4/make_slide.py          # and so on for s5 to s11
-    python slides/cslide.py c1              # and so on for c2 to c5; add --look to try the built page in a browser
+    python slides/cslide.py c1              # and so on for c2 to c4; add --look to try the built page in a browser
+                                            # c4 is the longest: --budget 20 keeps its pictures sharp
     python build.py                         # --without-c: part B's slides only, part C as frame.html has it
     python check.py
     python try_tool.py
 
-A slide of part C takes 4 to 12 minutes on four processes. The first one also finds what they all share (the lines,
+A slide of part C takes 4 to 15 minutes on four processes. Slide 4 shows slide 2's last picture again, so it needs `c2/` as well. The first one also finds what they all share (the lines,
 the bodies, what the rule keeps), which takes a few minutes more and is kept in `slides/cache/`. Part C's slides
 need nothing that part B's scripts make: they can be built before them or without them.
-`python slides/cslide.py c3 --only 0,40,96` draws only those frames, into `slides/c3/ftrial/`, for a first look.
+`python slides/cslide.py c3 --only 0,40,92` draws only those frames, into `slides/c3/ftrial/`, for a first look.
 
 Slides 7 and 8 of part B draw the counted shapes only when the file `slides/shapes7/_built_shapes.flag` (for slide 7) or
 `slides/shapes8/_built_shapes8.flag` (for slide 8) is there; without it they draw stand-in pictures and say so. Make

@@ -33,11 +33,10 @@ SLIDES_B = [
 ]
 # part C's slides (their pages are made by slides\cslide.py: python slides\cslide.py c1, and so on)
 SLIDES_C = [
-    (1, 'c1', 'second-copy-slide.html', 'A second copy', 'plays'),
+    (1, 'c1', 'what-we-expect-slide.html', 'What we expect', 'plays'),
     (2, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
-    (3, 'c3', 'two-points-across-slide.html', 'Two points across', 'plays'),
-    (4, 'c4', 'sphere-on-the-surface-slide.html', 'A sphere on the surface', 'plays'),
-    (5, 'c5', 'again-round-each-line-slide.html', 'The step again', 'plays'),
+    (3, 'c3', 'where-the-lines-come-from-slide.html', 'Where the lines come from', 'plays'),
+    (4, 'c4', 'where-the-copy-comes-from-slide.html', 'Where the copy comes from', 'plays'),
 ]
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
 # the parts told as slides: the part's key in the frame page, the folder its slide pages go to, its letter, its
@@ -51,7 +50,7 @@ for key, folder, letter, rows, after in SETS:
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
           'Part A gives the 2D formula, part B tells in playing slides how a point in space gets a sphere and which choices that brings, '
-          'part C tells in slides how the bodies get bulbs on top: a second copy of the fractal standing upright on each body\'s own line, '
+          'part C tells in slides how the bodies get bulbs on top: a second copy of the fractal standing upright on each body\'s own line, where those lines come from and what rule gives the copy, '
           'and the later parts go on with bulbs on top of the bodies and bulbs all over their surface.')
 assert len(SEARCH) < 600
 
@@ -62,7 +61,8 @@ FIRST_NEW = (u"var chosen = (function () { try { var m = /[#&]k=([0-9])/.exec(wi
 
 # ---- the lines added to the end of each slide page
 HELPER = u"""<script>
-/* Inside the tool's frame: tells the tool how tall this slide is and which fractal is shown, and takes the fractal from it. */
+/* Inside the tool's frame: tells the tool how tall this slide is, which fractal is shown and what its buttons say,
+   and takes the fractal and the presses on the tool's bar from it. */
 (function () {
   if (window.parent === window) return;
   var last = 0, AUTO = __AUTO__;   /* AUTO: this slide plays by itself when it opens */
@@ -88,6 +88,47 @@ HELPER = u"""<script>
       return r;
     };
   }
+  /* The tool shows this slide's buttons in its own bar, which stays in sight while the page is scrolled. What the
+     buttons say goes to the tool whenever it changes; a press on the bar comes back as a press here. Once the tool
+     says that it shows the bar, the buttons are not shown a second time in the slide. */
+  var ROWS = ['fractals', 'views', 'stages'], sent = '', due = 0, barred = false;
+  function buttons(id) { var r = document.getElementById(id); return r ? [].slice.call(r.getElementsByTagName('button')) : []; }
+  function bar() {
+    var out = [], t;
+    due = 0;
+    ROWS.forEach(function (id) {
+      var items = buttons(id).map(function (b) {
+        return { t: b.textContent, on: b.getAttribute('aria-pressed') === 'true', p: b.getAttribute('data-p'), play: b.id === 'play',
+                 going: b.getAttribute('data-going') === '1', off: !!b.disabled, gone: !!b.hidden };
+      });
+      if (items.length) out.push({ id: id, items: items });
+    });
+    t = JSON.stringify(out);
+    if (t !== sent) { sent = t; parent.postMessage({ ltSlide: 1, bar: out }, '*'); }
+  }
+  function soon() { if (!due) due = setTimeout(bar, 40); }
+  if (window.MutationObserver) {
+    ROWS.forEach(function (id) {
+      var r = document.getElementById(id);
+      if (r) new MutationObserver(soon).observe(r, { subtree: true, attributes: true, childList: true, characterData: true });
+    });
+  }
+  function hide() {
+    var st, css = [];
+    if (barred) return;
+    barred = true;
+    /* a row of buttons only goes as a whole; in a row that holds something else too, only its buttons go */
+    ROWS.forEach(function (id) {
+      var r = document.getElementById(id), i, only = true;
+      if (!r) return;
+      for (i = 0; i < r.children.length; i++) if (r.children[i].tagName !== 'BUTTON') only = false;
+      css.push('#' + id + (only ? '' : ' button'));
+    });
+    if (!css.length) return;
+    st = document.createElement('style');
+    st.textContent = css.join(',') + '{display:none!important}';
+    document.head.appendChild(st);
+  }
   window.addEventListener('resize', tall);
   if (window.ResizeObserver) { new ResizeObserver(tall).observe(document.querySelector('main') || document.body); }
   else { setInterval(tall, 500); }
@@ -104,10 +145,12 @@ HELPER = u"""<script>
     }
     /* loaded ahead and not shown yet, or left behind: the play stops on the first still; shown: it plays from the start */
     if (d.hold && AUTO) { b = document.querySelector('#stages button[data-n="0"]'); if (b) b.click(); }
-    if (d.show && AUTO) { b = document.getElementById('play'); if (b) b.click(); }
+    if (d.show && AUTO) { b = document.getElementById('play'); if (b) { b.setAttribute('data-anew', '1'); b.click(); } }
     if (d.ask) { last = 0; tall(); }
+    if (d.bar) { hide(); sent = ''; bar(); }
+    if (d.press && ROWS.indexOf(d.press.id) >= 0) { b = buttons(d.press.id)[+d.press.i]; if (b) b.click(); }
   });
-  function ready() { tall(); parent.postMessage({ ltSlide: 1, ready: 1, fractal: shown() }, '*'); }
+  function ready() { tall(); parent.postMessage({ ltSlide: 1, ready: 1, fractal: shown() }, '*'); bar(); }
   if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
 })();
 </script>
@@ -119,9 +162,36 @@ STYLE = u"""<style>
 .wrap.bs-on{max-width:1030px}
 #bs{padding:.5rem 0}
 #bs[hidden]{display:none}
-#bs .bs-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
-#bs .bs-top span{font-size:13px;color:var(--text-secondary)}
-#bsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:0 0 10px}
+/* what stays in sight while the page is scrolled: the parts on one row (once the parts' own buttons are out of sight),
+   under it the open part's bar: for a part told as slides Back, the slides, Next and the buttons of the slide that
+   shows; for any other part its row with Back, the step and Next */
+:root{--lt-fill:#9ad6bf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lt-fill:#2f7d63}}
+:root[data-theme="dark"]{--lt-fill:#2f7d63}
+#ltp{position:sticky;top:0;height:0;z-index:30;margin-top:-14px}
+#ltp .ltp-in{position:absolute;left:-6px;right:-6px;top:0;height:38px;box-sizing:border-box;padding:4px 6px;display:flex;align-items:center;gap:6px;
+background:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;overflow-x:auto;white-space:nowrap}
+#ltp.on .ltp-in{opacity:1;pointer-events:auto}
+#ltp button{flex:0 0 auto;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:8px;padding:3px 10px;font:inherit;font-size:13px;line-height:1.4;cursor:pointer}
+#ltp button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+#ybody>div:first-child,#bsb{position:sticky;top:38px;z-index:20;background:var(--panel)}
+#ybody>div:first-child{padding:6px 0;margin-top:-6px!important;margin-bottom:4px!important}
+#bsb{margin:0 -6px 8px;padding:6px 6px 2px;border-bottom:1px solid var(--line)}
+#bsb .bsb-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+#bsb button{padding:4px 9px;font-size:13px;line-height:1.35;flex:0 0 auto}
+#bsb button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+#bsb button.go{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600;min-width:4.6em}
+#bsb .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 3px}
+#bsn{font-size:13px;color:var(--text-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+#bsm{display:none;gap:4px;flex-wrap:wrap}
+#bsb.far #bsm{display:inline-flex}
+#bsm button{min-width:2.1em;padding:4px 6px;text-align:center}
+#bsb .push{flex:1 1 0}
+@media (max-width:700px){
+#bsb .bsb-row{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+#bsm{flex-wrap:nowrap}
+}
+#bsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:0 0 8px}
 #bsl button{display:flex;gap:6px;align-items:baseline;text-align:left;min-width:0;padding:6px 9px;font-size:13px;line-height:1.25}
 #bsl button b{font-weight:600}
 #bsl button span{overflow-wrap:anywhere}
@@ -146,8 +216,11 @@ STYLE = u"""<style>
 def viewer_markup():
     # the buttons of the slides are put in by the viewer's script, for the part that is open
     return (u'<div id="bs" hidden>\n'
-            u'<div class="bs-top"><button id="bsk">&larr; Back</button><span id="bsn"></span><button id="bsf">Next &rarr;</button></div>\n'
             u'<nav id="bsl" aria-label="The slides"></nav>\n'
+            u'<div id="bsb">\n'
+            u'<div class="bsb-row"><button id="bsk">&larr; Back</button><span id="bsm"></span><span id="bsn"></span><span class="push"></span><button id="bsf">Next &rarr;</button></div>\n'
+            u'<div class="bsb-row" id="bsr" role="group" aria-label="The buttons of this slide" hidden></div>\n'
+            u'</div>\n'
             u'<div id="bsw"><div id="bsq" role="status" hidden></div></div>\n'
             u'<div id="bsf2"><button id="bsk2">&larr; Back</button><button id="bsf3">Next &rarr;</button></div>\n'
             u'</div>\n')
@@ -174,31 +247,66 @@ SCRIPT = u"""<script>
     try { var s = +localStorage.getItem('lt-' + SETS[k].dir + '-slide'); if (s >= 1 && s <= SETS[k].names.length) c = s; } catch (e) {}
     return c;
   }
-  /* the buttons of the open part's slides */
+  /* the buttons of the open part's slides: with their names above the bar, as numbers in the bar (shown there once
+     the named ones are out of sight) */
   function list() {
-    var nav = $('bsl'), i, b;
-    nav.setAttribute('aria-label', 'The slides of part ' + set.letter); nav.textContent = '';
+    var nav = $('bsl'), nums = $('bsm'), i, b;
+    nav.setAttribute('aria-label', 'The slides of part ' + set.letter); nav.textContent = ''; nums.textContent = '';
     for (i = 1; i <= SL.length; i++) {
       b = document.createElement('button'); b.setAttribute('data-s', i); b.setAttribute('aria-pressed', 'false');
       b.appendChild(document.createElement('b')).textContent = i; b.appendChild(document.createElement('span')).textContent = SL[i - 1];
       nav.appendChild(b);
+      b = document.createElement('button'); b.setAttribute('data-s', i); b.setAttribute('aria-pressed', 'false');
+      b.textContent = i; b.title = SL[i - 1]; b.setAttribute('aria-label', name(i));
+      nums.appendChild(b);
     }
   }
   function name(n) { return 'Slide ' + n + ' of part ' + set.letter + ': ' + SL[n - 1]; }
   function mark() {
-    $('bsn').textContent = 'Slide ' + cur + ' of ' + SL.length;
-    [].forEach.call(document.querySelectorAll('#bsl button'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-s') === cur ? 'true' : 'false'); });
+    $('bsn').textContent = 'Slide ' + cur + ' of ' + SL.length + ': ' + SL[cur - 1];
+    [].forEach.call(document.querySelectorAll('#bsl button, #bsm button'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-s') === cur ? 'true' : 'false'); });
     $('bsk').disabled = $('bsk2').disabled = cur <= 1;
     var last = cur >= SL.length, t = last ? set.after + ' \\u2192' : 'Next \\u2192';
     $('bsf').textContent = t; $('bsf3').textContent = t;
     var h = $('ysr'); if (h && on) h.textContent = name(cur);
   }
   function say(it, what) {
-    what.ltTool = 1; if (fractal != null) what.fractal = fractal;
+    what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal;
     try { it.frame.contentWindow.postMessage(what, '*'); } catch (e) {}
   }
+  /* The bar's second row: the buttons of the slide that shows, as the slide's page says them (a slide page made
+     before the bar says nothing: it keeps its own buttons, and the row stays away). The row is made anew only when
+     the buttons are other buttons; else what they say is brought up to date in place. */
+  var rowOf = '';
+  function bar(it) {
+    var row = $('bsr'), B = it && it.bar ? it.bar : null, shape, bs, j = 0;
+    if (!B || !B.length) { row.hidden = true; row.textContent = ''; rowOf = ''; return; }
+    shape = it.n + '|' + B.map(function (g) { return g.id + ':' + g.items.map(function (x) { return x.play ? '*' : x.t; }).join(','); }).join('|');
+    if (shape !== rowOf) {
+      rowOf = shape; row.textContent = '';
+      B.forEach(function (g, gi) {
+        if (gi) row.appendChild(document.createElement('span')).className = 'sep';
+        g.items.forEach(function (x, i) {
+          var b = document.createElement('button'); b.setAttribute('data-g', g.id); b.setAttribute('data-i', i);
+          if (x.play) b.className = 'go';
+          row.appendChild(b);
+        });
+      });
+    }
+    row.hidden = false; bs = row.getElementsByTagName('button');
+    B.forEach(function (g) {
+      g.items.forEach(function (x) {
+        var b = bs[j++], p = x.p == null ? -1 : Math.max(0, Math.min(1, +x.p)), img;
+        if (b.textContent !== x.t) b.textContent = x.t;
+        if (!x.play) b.setAttribute('aria-pressed', x.on ? 'true' : 'false');
+        b.disabled = !!x.off; b.style.display = x.gone ? 'none' : '';
+        img = p >= 0 ? 'linear-gradient(to right, var(--lt-fill) ' + (p * 100).toFixed(1) + '%, transparent ' + (p * 100).toFixed(1) + '%)' : '';
+        if (b.style.backgroundImage !== img) b.style.backgroundImage = img;
+      });
+    });
+  }
   function make(n) {
-    var it = { n: n, wrap: document.createElement('div'), frame: document.createElement('iframe'), ready: false, held: false, tallest: 0 };
+    var it = { n: n, bar: null, wrap: document.createElement('div'), frame: document.createElement('iframe'), ready: false, held: false, tallest: 0 };
     it.wrap.className = 'bsh';
     it.frame.title = name(n);
     it.frame.addEventListener('load', function () { arrived(it); });
@@ -227,6 +335,7 @@ SCRIPT = u"""<script>
       if (+k !== cur && o.wrap.className !== 'bsh') { o.wrap.className = 'bsh'; if (o.ready) { o.held = true; say(o, { hold: 1 }); } }
     });
     it = pool[cur] || make(cur);
+    bar(it);
     if (it.ready) {
       wait.hidden = true; it.wrap.className = 'bsh on';
       if (it.held) { it.held = false; say(it, { show: 1 }); }
@@ -238,18 +347,48 @@ SCRIPT = u"""<script>
     cur = Math.max(1, Math.min(SL.length, n));
     try { localStorage.setItem('lt-' + set.dir + '-slide', String(cur)); } catch (e) {}
     mark(); show();
-    if (move) { var r = bs.getBoundingClientRect(); if (r.top < 0) bs.scrollIntoView(); }
+    /* the slide's top comes to stand under the bar, if it has gone up out of sight */
+    if (move) { var r = box.getBoundingClientRect(), h = 38 + $('bsb').offsetHeight + 6; if (r.top < h) window.scrollBy(0, r.top - h); }
   }
   function next() { if (cur >= SL.length) { if (window.__lt && window.__lt.setPart) window.__lt.setPart(set.next); } else open(cur + 1, 1); }
   function back() { if (cur > 1) open(cur - 1, 1); }
   $('bsk').addEventListener('click', back); $('bsk2').addEventListener('click', back);
   $('bsf').addEventListener('click', next); $('bsf3').addEventListener('click', next);
   $('bsl').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button') : null; if (b) open(+b.getAttribute('data-s'), 0); });
+  $('bsm').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button') : null; if (b) open(+b.getAttribute('data-s'), 1); });
+  $('bsr').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null, it = pool[cur];
+    if (b && it && it.ready) say(it, { press: { id: b.getAttribute('data-g'), i: +b.getAttribute('data-i') } });
+  });
+  /* the parts on one row, in sight once the parts' own buttons are scrolled away */
+  var tabs = $('ytabs'), ltp = document.createElement('div'), ltin = ltp.appendChild(document.createElement('div'));
+  ltp.id = 'ltp'; ltin.className = 'ltp-in'; ltin.setAttribute('role', 'navigation'); ltin.setAttribute('aria-label', 'Parts, on one row');
+  [].forEach.call(tabs.getElementsByTagName('button'), function (t) {
+    var b = document.createElement('button'), w = t.getElementsByTagName('b')[0], sub = t.getElementsByTagName('span')[0];
+    b.textContent = w ? w.textContent : t.textContent; if (sub) b.title = sub.textContent;
+    b.setAttribute('data-part', t.getAttribute('data-part')); b.setAttribute('aria-pressed', t.getAttribute('aria-pressed') || 'false');
+    b.addEventListener('click', function () { t.click(); });
+    ltin.appendChild(b);
+  });
+  tabs.parentNode.insertBefore(ltp, tabs.nextSibling);
+  function parts(k) {
+    [].forEach.call(ltin.getElementsByTagName('button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-part') === k ? 'true' : 'false'); });
+  }
+  /* out of sight above: the thing has been scrolled past */
+  function past(el, f) {
+    function see() { var r = el.getBoundingClientRect(); f(r.width > 0 && r.bottom < 2); }
+    if (window.IntersectionObserver) new IntersectionObserver(see, { threshold: [0, 1] }).observe(el);
+    window.addEventListener('scroll', see, { passive: true }); window.addEventListener('resize', see);
+    see();
+  }
+  past(tabs, function (gone) { ltp.classList.toggle('on', gone); ltin.setAttribute('aria-hidden', gone ? 'false' : 'true'); });
+  past($('bsl'), function (gone) { $('bsb').classList.toggle('far', gone); });
   window.addEventListener('message', function (e) {
     var d = e.data, it = null; if (!d || d.ltSlide !== 1) return;
     Object.keys(pool).forEach(function (k) { if (pool[k].frame.contentWindow === e.source) it = pool[k]; });
     if (!it) return;
     if (d.tall) { var h = Math.min(4000, Math.max(300, +d.tall || 0)); if (h > it.tallest) { it.tallest = h; it.frame.style.height = (h + 4) + 'px'; } }
+    if (d.bar) { it.bar = d.bar; if (on && it.n === cur) bar(it); }
     if (d.ready) arrived(it);
     /* only the slide that is shown says which fractal the reader chose */
     else if (d.fractal != null && it.n === cur) {
@@ -266,6 +405,7 @@ SCRIPT = u"""<script>
   var onpart = PG.onpart, onstep = PG.onstep;
   PG.onpart = function (k) {
     if (onpart) onpart(k);
+    parts(k);
     on = !!SETS[k];
     /* another part's slides: what is loaded of the part before goes, the list of buttons is made anew */
     if (on && k !== key) { clear(); key = k; set = SETS[k]; SL = set.names; cur = left(k); list(); }

@@ -3,10 +3,8 @@
 
     python ..\\cslide.py c2               the whole slide          python ..\\cslide.py c2 --only 0,16,45    a first look
 
-Every frame is drawn by hand with wish.py: nothing here follows a rule of squaring.
-
-Slide 5 shows the same story with the shapes of slide 4's rule: its frames.py reads this file a second time
-(cslide.variant) with POINTED = 1 and names of its own (TAG, S).
+Every frame is placed by hand with wish.py: nothing here follows a rule of squaring. What the bodies swell into is
+part B's shape (POINTED = 1), as on slide 1: shapes of that kind only touch, they do not run into each other.
 
 The bulb the slide goes close to (target): of the bodies that hang on a side of the middle body, the one whose own
 line ends highest above the plate when the middle body is stood upright. The close picture shows that line BULB_HIGH
@@ -41,9 +39,9 @@ BOARD = C.Board(PARTS)
 ROUNDS = 3                           # how many bodies a chain has at most
 BULB_HIGH = 210.0                    # how long the bulb's line is in the close picture (picture points)
 NEAR_MOST = 5.5                      # the close picture is at most this many times as large as the whole one
-POINTED = 0.0                        # what the solids swell into (wish.Scene.swell_to): 0 the rounded bodies made by hand, 1 the bodies of slide 4's rule
+POINTED = 1.0                        # what the solids swell into (wish.Scene.swell_to): 1 part B's shape, 0 the rounded bodies made by hand
 TAG = 'c2'                           # the name the labels' places are kept under
-VERSION = 'c2 4'
+VERSION = 'c2 5'
 _targets = {}
 
 

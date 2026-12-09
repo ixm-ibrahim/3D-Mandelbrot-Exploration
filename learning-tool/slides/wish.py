@@ -415,6 +415,18 @@ STRAY = 4.0                          # a patch at a rim with a corner laid more 
 WALL = (96, 132, 190)                # the colour of an upright surface
 LINE = (38, 74, 150)                 # the colour of a body's own line
 
+# ---- the shapes of a picture, for the 3D view of a slide (cslide.shapes). While REC is a list, a Scene draws
+# nothing: what it is asked to draw is put on the list as a shape of space (a dict with its 'kind').
+REC = None
+MESH_STRIDE = 3                      # a solid's surface for the 3D view takes every so many-th row and column of the grid
+MESH_TORN = 10.0                     # a patch of it longer than this many of its own grid steps is a tear: left out
+
+
+def rec(kind, **what):
+    """while shapes are recorded: one more shape, and True (the caller draws nothing); else False"""
+    if REC is None: return False
+    REC.append(dict(what, kind=kind)); return True
+
 
 class Scene:
     """One picture of fractal k from the view v. What is drawn first does not matter: of all that is drawn, every
@@ -438,12 +450,15 @@ class Scene:
         self.num = np.zeros(self.W * self.H, np.uint8); self.count = 0
         self.heights = self.G['rise']                                     # how high a body stands over each of its places when swollen (see swell_to)
         self.squeeze = 1.0                                                # how far a swollen copy is pressed down onto the ridge of its body (see _piece)
+        self.pointed = 0.0
+        rec('view', k=k, pxu=v.pxu, xc=float(v.xc), yc=float(v.yc), mid=(float(v.mid[0]), float(v.mid[1])), el=v.el)
 
     def swell_to(self, pointed=0.0):
         """what the bodies swell into from here on: 0 the rounded bodies made by hand (rise), 1 the bodies of part B's
         rule (over each place as high as the place is far from the edge), between them a mix"""
         G = self.G; p = float(pointed)
         self.heights = G['rise'] if p <= 0 else (G['far'] if p >= 1 else (1.0 - p) * G['rise'] + p * G['far'])
+        self.pointed = min(1.0, max(0.0, p))
         self.squeeze = 1.0 - min(1.0, max(0.0, p))                         # the bodies of the rule are left as the rule gives them
 
     # ------------------------------------------------------------------------------------------------ one solid piece
@@ -496,7 +511,53 @@ class Scene:
             q, h = Lz + (b_ * cs - h * sn) * n, b_ * sn + h * cs
         return q, h
 
+    def _mesh(self, chain, turns, a, only=None):
+        """the solid _piece draws, as a surface of space for the 3D view, from every MESH_STRIDE-th row and column of
+        the grid -> None, or {'kind': 'solid', 'key' (what it depends on), 'need' (bool grid: the grid places it has
+        a place of space for), 'sides': [(X, Y, T, ok)] for the upper and the lower side (X, Y, T: grids of the
+        places of space; ok: bool grid of the patches, each between a grid place and its neighbours down and across),
+        'numq' (the colour number of each patch)}"""
+        G = self.G; s = MESH_STRIDE; step = G['step']; r0, r1, c0, c1 = self._box(chain[-1] if chain else None)
+        if r1 <= r0: return None
+        sl = (slice(r0, r1, s), slice(c0, c1, s)); ins = G['inside'][sl]; full = G['full'][sl]
+        mem = ins & G['bodies'][chain[-1]]['member'][full] if chain else ins.copy()
+        if only is not None: mem = mem & only[sl]
+        if not mem.any(): return None
+        a_all = tuple(float(x) for x in a) if isinstance(a, (tuple, list)) else float(a); a = a_all[-1] if isinstance(a_all, tuple) else a_all
+        hts = self.heights[sl]; thick = np.where(mem, np.maximum((1.0 - a) * PLATE / 2.0, a * hts), 0.0)
+        if chain and self.squeeze > 0 and a > 0:
+            own = mem & ~G['bodies'][chain[-1]]['rigid'][full]
+            if a >= 1 and self.squeeze >= 1: mem = mem & ~own; thick = np.where(mem, thick, 0.0)
+            else: thick = np.where(own, np.maximum((1.0 - a) * PLATE / 2.0, a * (1.0 - self.squeeze) * hts), thick)
+            if not mem.any(): return None
+        need = ndi.binary_dilation(mem, structure=np.ones((3, 3), bool))
+        ys, xs = np.nonzero(need); P = (G['x0'] + (c0 + xs * s) * step) + 1j * (G['y0'] - (r0 + ys * s) * step); w = thick[ys, xs].astype(np.float64)
+        quad = mem[:-1, :-1] | mem[:-1, 1:] | mem[1:, :-1] | mem[1:, 1:]; num = G['num'][sl]
+        numq = np.where(mem[:-1, :-1], num[:-1, :-1], np.where(mem[:-1, 1:], num[:-1, 1:], np.where(mem[1:, :-1], num[1:, :-1], num[1:, 1:])))
+        labs = full[ys, xs] if chain else None; sides = []; qi, qj = np.nonzero(quad); cor = [(qi, qj), (qi, qj + 1), (qi + 1, qj), (qi + 1, qj + 1)]
+        IN = [mem[c] for c in cor]
+        for sign in (1.0, -1.0):
+            q, h = self.stand(chain, turns, a_all, P, labs, sign * w)
+            X = np.zeros(need.shape, np.float32); Y = np.zeros(need.shape, np.float32); T = np.zeros(need.shape, np.float32)
+            X[ys, xs] = q.real; Y[ys, xs] = q.imag; T[ys, xs] = h
+            AT = [(X[c], Y[c], T[c], thick[c]) for c in cor]
+
+            def apart(i, j): return np.sqrt((AT[i][0] - AT[j][0]) ** 2 + (AT[i][1] - AT[j][1]) ** 2 + (AT[i][2] - AT[j][2]) ** 2)
+            bad = np.maximum(np.maximum(apart(0, 1), apart(2, 3)), np.maximum(apart(0, 2), apart(1, 3))) > MESH_TORN * s * step
+            for i in range(4):                                                # a corner outside the family, laid far from the family's own corners (see _piece)
+                near = np.full(len(qi), np.inf)
+                for j in range(4):
+                    if j != i: near = np.where(IN[j], np.minimum(near, apart(i, j) - AT[j][3]), near)
+                bad |= ~IN[i] & (near > STRAY * s * step)
+            ok = np.zeros(quad.shape, bool); ok[qi, qj] = ~bad; sides.append((X, Y, T, ok))
+        key = (self.k, tuple(chain), tuple(float(t) for t in turns), a_all, self.pointed, None if only is None else hash(np.packbits(only[sl]).tobytes()))
+        return {'kind': 'solid', 'key': key, 'need': need, 'sides': sides, 'numq': numq.astype(np.uint8)}
+
     def _piece(self, chain, turns, a, only=None):
+        if REC is not None:
+            m = self._mesh(chain, turns, a, only)
+            if m is not None: REC.append(m)
+            return
         G = self.G; v = self.v; step = G['step']; r0, r1, c0, c1 = self._box(chain[-1] if chain else None)
         if r1 <= r0: return
         ins = G['inside'][r0:r1, c0:c1]
@@ -585,6 +646,7 @@ class Scene:
 
     def image(self):
         """the solids drawn so far: RGBA at drawn size, clear where nothing is"""
+        if REC is not None: return Image.new('RGBA', (self.W, self.H), (0, 0, 0, 0))
         hit = np.isfinite(self.z); col = np.array(B.COLOURS, np.float32)[self.num] * self.shade[:, None]
         out = np.zeros((self.W * self.H, 4), np.uint8); out[:, :3] = np.clip(col, 0, 255); out[:, 3] = hit * 255
         return Image.fromarray(out.reshape(self.H, self.W, 4), 'RGBA')
@@ -608,6 +670,7 @@ class Scene:
     def wall_on(self, img, zz, lo, hi, strong=1.0, grown=1.0, rim=True):
         """the same over any line of the plate: zz its places (complex)"""
         if strong <= 0 or grown <= 0: return
+        if rec('wall', q=np.asarray(zz, complex), lo=float(lo * grown), hi=float(hi * grown), strong=float(strong)): return
         v = self.v; zz = np.asarray(zz, complex); lo, hi = lo * grown, hi * grown
         s = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(zz)))]); n_s = max(2, int(s[-1] * v.u / 0.5)); at = np.linspace(0.0, s[-1], n_s)
         zz = np.interp(at, s, zz.real) + 1j * np.interp(at, s, zz.imag)
@@ -624,6 +687,7 @@ class Scene:
         by more than slack"""
         if strong <= 0: return
         v = self.v; q = np.asarray(q, complex); h = np.broadcast_to(np.asarray(h, float), q.shape)
+        if rec('line', q=q, h=h, colour=tuple(colour), width=float(width), strong=float(strong)): return
         sx, sy = v.pxy(q, h); ov = B._layer(img); d = ImageDraw.Draw(ov); wpx = max(1, int(round(width * SS)))
         d.line(list(zip(sx.tolist(), sy.tolist())), fill=tuple(colour) + (int(255 * min(1.0, strong)),), width=wpx, joint='curve')
         s = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(sx), np.diff(sy)))]); n = max(2, int(s[-1] / 0.5)); t = np.linspace(0, s[-1], n)
@@ -634,6 +698,7 @@ class Scene:
     def dot(self, img, q, h=0.0, colour=LINE, radius=4.0, strong=1.0, slack=0.004):
         """a round dot at the place of space (q, h), laid on img: left out where a solid is nearer to the eye by more than slack"""
         if strong <= 0: return
+        if rec('dot', q=complex(q), h=float(h), colour=tuple(colour), radius=float(radius), strong=float(strong)): return
         v = self.v; sx, sy = v.pxy(complex(q), h); px, py = int(sx), int(sy)
         if not (0 <= px < self.W and 0 <= py < self.H) or float(v.far(complex(q), h)) > self.z[py * self.W + px] + slack: return
         ov = B._layer(img); r = radius * SS

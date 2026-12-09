@@ -3,7 +3,9 @@
 
     python ..\\cslide.py c1               the whole slide          python ..\\cslide.py c1 --only 0,9,31    a first look
 
-Every frame is drawn by hand with wish.py: nothing here follows a rule of squaring.
+Every frame is placed by hand with wish.py: nothing here follows a rule of squaring. What the bodies swell into is
+part B's shape (over each place as high as the place is far from the edge): shapes of that kind only touch where a
+copy stands on a body, they do not run into each other.
 
 The five steps (the numbers of frames are the same for the three fractals):
     0  one frame: the flat fractal from straight above
@@ -36,7 +38,8 @@ PARTS = {
 BOARD = C.Board(PARTS)
 EYE_TOP, EYE_LOW = 90.0, float(W.EYE)
 SURFACE_LEAST = 0.1                  # bodies of the spine with a line shorter than this get no surface drawn (their copies stand up all the same)
-VERSION = 'c1 labels 2'
+POINTED = 1.0                        # what the solids swell into (wish.Scene.swell_to): 1 part B's shape, 0 the rounded bodies made by hand
+VERSION = 'c1 labels 3'
 
 
 def state(i):
@@ -70,7 +73,7 @@ def state(i):
 
 def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
-    v = W.View(k, st['el']); Sc = W.Scene(k, v); G = Sc.G; Sc.flat(st['a'])
+    v = W.View(k, st['el']); Sc = W.Scene(k, v); Sc.swell_to(POINTED); G = Sc.G; Sc.flat(st['a'])
     if st['turn'] is not None and st['turn'] > 0:
         for b in W.spine(G): Sc.copy((b,), st['turn'], st['a'])
     img = B.frame(); img.alpha_composite(Sc.image()); walls = W.surfaces(G, SURFACE_LEAST)
@@ -104,7 +107,7 @@ def _anchor(k, name, v):
         zz, reach, ids = next(w for w in W.surfaces(G, SURFACE_LEAST) if G['mid'] in w[2])
         return [v.ppts(np.array([zz[int(f * (len(zz) - 1))]]), reach)[0] for f in (0.35, 0.5, 0.65)]
     if name == 'copy': q, h = W.top_of(G, G['mid']); return [v.ppts(np.array([q]), h * 0.985)[0]]
-    q, h = W.top_of(G, G['mid'], W.Scene(k, v), 1.0); return [v.ppts(np.array([q]), h)[0]]      # the bulb as it stands when swollen
+    Sc = W.Scene(k, v); Sc.swell_to(POINTED); q, h = W.top_of(G, G['mid'], Sc, 1.0); return [v.ppts(np.array([q]), h)[0]]      # the bulb as it stands when swollen
 
 
 def _find(k):
@@ -122,7 +125,7 @@ def _find(k):
 def label(k, name):
     """a label's place: kept in cache\\c1_labels_<k>.json, so that every process draws it at the same place"""
     if k not in _labels:
-        path = os.path.join(B.CACHE, 'c1_labels_%d.json' % k); sig = '%s|%s|%r|%r' % (VERSION, W._sig(k), sorted(TEXT.items()), sorted(PARTS.items())); J = None
+        path = os.path.join(B.CACHE, 'c1_labels_%d.json' % k); sig = '%s|%s|%r|%r|%g' % (VERSION, W._sig(k), sorted(TEXT.items()), sorted(PARTS.items()), POINTED); J = None
         if os.path.isfile(path):
             with open(path, encoding='utf-8') as fh: J = json.load(fh)
             if J.get('sig') != sig: J = None
