@@ -44,3 +44,4 @@ FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted',
 STAGES = (0, 1, 2, 3, 4, 5)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2000, 1: 4000, 2: 5000, 3: 5500, 4: 5000, 5: 6000}      # how long the last frame of each step stays
+BUDGET_MB = 15.5                             # the page without the shapes of its 3D view may be this many MB: six steps, 138 frames for each fractal

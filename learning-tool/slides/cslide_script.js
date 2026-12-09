@@ -23,7 +23,7 @@
   var seq = null, pos = 0, acc = 0, lastT = -1, timer = 0, playing = null;
   var filled = null;                        // the button that shows how far its part has played
   var playWord = playButton ? playButton.textContent : '';
-  var watchers = [];                        // what else follows the part that shows (the 3D view)
+  var watchers = [];                        // what else follows the part and the frame that show (the 3D view)
 
   function nextFrame(f) {
     if (window.requestAnimationFrame) { return window.requestAnimationFrame(f); }
@@ -64,11 +64,12 @@
     if (!ctx || !im || !im.complete || !im.naturalWidth) { return false; }
     try { ctx.drawImage(im, 0, 0, canvas.width, canvas.height); } catch (e) { return false; }
     shown.k = k; shown.f = f;
+    if (shown.n >= 0) { told(); }
     return true;
   }
   function told() {
     var i;
-    for (i = 0; i < watchers.length; i++) { try { watchers[i](shown.k === null ? chosen : shown.k, shown.n); } catch (e) {} }
+    for (i = 0; i < watchers.length; i++) { try { watchers[i](shown.k === null ? chosen : shown.k, shown.n, shown.f); } catch (e) {} }
   }
   function mark(n) {
     var i;
@@ -223,7 +224,7 @@
     doc.addEventListener('visibilitychange', function () { if (!doc.hidden && shown.k !== null) { show(shown.k, shown.f); } }, false);
   }
   // what else follows the picture: f(k, n) is called with the fractal and the part that show, whenever they change
-  window.SLIDE_FOLLOW = function (f) { watchers.push(f); if (shown.n >= 0) { f(shown.k === null ? chosen : shown.k, shown.n); } };
+  window.SLIDE_FOLLOW = function (f) { watchers.push(f); if (shown.n >= 0) { f(shown.k === null ? chosen : shown.k, shown.n, shown.f); } };
 
   playAll(chosen);
 }());

@@ -36,9 +36,9 @@ for w in WORDS:
         print('   WORD in what was added to index.html: %s | %s' % (w, ctx)); found += 1
 for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', added): print('   LINK OUT:', m); found += 1
 print('   the note for searches: %d letters' % len(re.findall(r'claude:search" content="([^"]*)"', new)[0]))
-# 2. every slide page (part B's in b\, part C's in c\): its words (frames taken out), private words, links out, and
+# 2. every slide page (part A's in a\, part B's in b\, part C's in c\): its words (frames taken out), private words, links out, and
 #    the added lines
-for folder in ('b', 'c'):
+for folder in ('a', 'b', 'c'):
     if not os.path.isdir(os.path.join(SITE, folder)): continue
     for name in sorted(os.listdir(os.path.join(SITE, folder))):
         p = os.path.join(SITE, folder, name); t = io.open(p, encoding='utf-8').read(); name = folder + '/' + name

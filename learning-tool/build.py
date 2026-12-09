@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
-# build.py : the learning tool, with parts B and C told as slides.
-# It takes the frame page (frame.html: the tool with its parts A and C to F) and changes one thing: while part B or
-# part C is open, the shared panel is hidden and a slide viewer stands in its place (Back, Next, one button for each
-# slide, the slide's own page in a frame). Each slide page becomes a file of its own, b/slide-NN.html or
-# c/slide-NN.html, with a few lines added at its end that tell the tool how tall the slide is and which fractal is
+# build.py : the learning tool, with parts A, B and C told as slides.
+# It takes the frame page (frame.html: the tool with its parts A and C to F) and changes one thing: while part A, part B
+# or part C is open, the shared panel is hidden and a slide viewer stands in its place (Back, Next, one button for each
+# slide, the slide's own page in a frame). Each slide page becomes a file of its own, a/slide-NN.html, b/slide-NN.html
+# or c/slide-NN.html, with a few lines added at its end that tell the tool how tall the slide is and which fractal is
 # shown, and take the fractal from the tool.
-#   python build.py               -> site\index.html, site\b\slide-01.html ..., site\c\slide-01.html ... (the folder is made anew)
+#   python build.py               -> site\index.html, site\a\slide-01.html ..., site\b\..., site\c\... (the folder is made anew)
 #   python build.py --upto 7      -> of part B only the slides 1 to 7
+#   python build.py --without-a   -> part A stays as the frame page has it (its slides are not needed then)
 #   python build.py --without-c   -> part C stays as the frame page has it (its slides are not needed then)
-#   python build.py --pages DIR   -> the slide pages are read from DIR\s1 ... DIR\s11 and DIR\c1 ... (unless given: slides\)
+#   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1 ... DIR\s11 and DIR\c1 ... (unless given: slides\)
 import io, os, re, sys, json, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
@@ -31,6 +32,20 @@ SLIDES_B = [
     (10, 's10', 'its-own-c-slide.html', 'The Mandelbrot set', 'still'),
     (11, 's11', 'on-to-part-c-slide.html', 'On to part C', 'plays'),
 ]
+# part A's slides: the ten steps of part A in the frame page, each taken as pictures from that page and shown as a
+# slide (slides\arec.py; their pages are made by slides\cslide.py: python slides\cslide.py a1, and so on)
+SLIDES_A = [
+    (1, 'a1', 'the-2d-fractal-and-its-bulbs-slide.html', 'The bulbs', 'plays'),
+    (2, 'a2', 'squaring-a-point-slide.html', 'Squaring a point', 'plays'),
+    (3, 'a3', 'squaring-a-disc-slide.html', 'Squaring a disc', 'plays'),
+    (4, 'a4', 'one-iteration-slide.html', 'One iteration', 'plays'),
+    (5, 'a5', 'repeat-the-iteration-slide.html', 'Repeat it', 'plays'),
+    (6, 'a6', 'a-page-round-the-x-axis-slide.html', 'A page round the x-axis', 'plays'),
+    (7, 'a7', 'the-lathe-slide.html', 'The Lathe', 'plays'),
+    (8, 'a8', 'the-rabbits-page-slide.html', "The Rabbit's page", 'plays'),
+    (9, 'a9', 'what-the-lathe-gives-slide.html', 'What the Lathe gives', 'plays'),
+    (10, 'a10', 'the-inflation-wish-slide.html', 'The inflation wish', 'plays'),
+]
 # part C's slides (their pages are made by slides\cslide.py: python slides\cslide.py c1, and so on)
 SLIDES_C = [
     (1, 'c1', 'what-we-expect-slide.html', 'What we expect', 'plays'),
@@ -41,7 +56,8 @@ SLIDES_C = [
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
 # the parts told as slides: the part's key in the frame page, the folder its slide pages go to, its letter, its
 # slides, and where Next leads after its last slide (that part's key, the words on the button)
-SETS = [('b', 'b', 'B', [r for r in SLIDES_B if r[0] <= upto], ('d', 'Part C'))]
+SETS = [] if '--without-a' in sys.argv else [('a', 'a', 'A', SLIDES_A, ('b', 'Part B'))]
+SETS.append(('b', 'b', 'B', [r for r in SLIDES_B if r[0] <= upto], ('d', 'Part C')))
 if '--without-c' not in sys.argv: SETS.append(('d', 'c', 'C', SLIDES_C, ('e', 'Part D')))
 SETS = [(key, folder, letter, [(n, os.path.join(PAGES, d, f), w, kind) for n, d, f, w, kind in rows], after) for key, folder, letter, rows, after in SETS]
 for key, folder, letter, rows, after in SETS:
@@ -49,7 +65,7 @@ for key, folder, letter, rows, after in SETS:
         assert os.path.exists(p), 'missing: slide %d of part %s, %s (made by %s)' % (n, letter, p, 'make_slide.py in its folder' if letter == 'B' else 'slides/cslide.py')
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
-          'Part A gives the 2D formula, part B tells in playing slides how a point in space gets a sphere and which choices that brings, '
+          'Part A gives the 2D formula in playing slides, part B tells in slides how a point in space gets a sphere and which choices that brings, '
           'part C tells in slides where vertical bulbs come from: each bulb stood upright on its own line, where the own lines come from and what rule gives the vertical bulbs, '
           'and the later parts go on with bulbs on top of the bodies and bulbs all over their surface.')
 assert len(SEARCH) < 600
@@ -307,6 +323,15 @@ SCRIPT = u"""<script>
         if (b.style.backgroundImage !== img) b.style.backgroundImage = img;
       });
     });
+    /* a dividing line only between buttons that show: none beside a group whose buttons are all hidden */
+    (function () {
+      var kids = row.children, seen = false, last = null, i, k;
+      for (i = 0; i < kids.length; i++) {
+        k = kids[i];
+        if (k.className === 'sep') { k.style.display = 'none'; if (seen) { last = k; seen = false; } }
+        else if (k.style.display !== 'none') { if (last) { last.style.display = ''; last = null; } seen = true; }
+      }
+    })();
   }
   function make(n) {
     var it = { n: n, bar: null, wrap: document.createElement('div'), frame: document.createElement('iframe'), ready: false, held: false, tallest: 0 };

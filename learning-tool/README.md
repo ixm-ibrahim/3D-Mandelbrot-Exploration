@@ -4,18 +4,18 @@ A page that tells, step by step and with playing pictures, how a flat fractal ma
 shape. It is published as a page of its own; this folder holds the scripts that build it. Power 2 only, three
 fractals: the Basilica, the Rabbit and one that is twisted.
 
-The tool has six parts, A to F. Part B is told as eleven slides and part C, as far as it goes, as four. Each slide
-is a page of its own that is shown inside the tool. The scripts here build those slides and put the tool together.
-The other parts come as they are from `frame.html`.
+The tool has six parts, A to F. Part A is told as ten slides, part B as eleven and part C, as far as it goes, as
+four. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
+tool together. The other parts come as they are from `frame.html`.
 
 ## What is here
 
 | Path | What it is |
 | --- | --- |
-| `build.py` | Puts the tool together: `frame.html` with a slide viewer in parts B and C and a bar that stays in sight, and each slide page as `site/b/slide-NN.html` or `site/c/slide-NN.html` |
+| `build.py` | Puts the tool together: `frame.html` with a slide viewer in parts A, B and C and a bar that stays in sight, and each slide page as `site/a/slide-NN.html`, `site/b/slide-NN.html` or `site/c/slide-NN.html` |
 | `check.py` | Reads the built `site/` for words that name a machine or a person, for anything that reaches outside, and lists what `build.py` changed in the frame page |
 | `try_tool.py` | Opens the built tool in a headless browser, goes through the parts and the slides, photographs them and prints what the page reports as a problem |
-| `frame.html` | The tool with its parts A and C to F: the page that `build.py` starts from. Its part C is shown only when the tool is built without part C's slides |
+| `frame.html` | The tool with its parts A and C to F: the page that `build.py` starts from. Its parts A and C are shown only when the tool is built without their slides; part A's slides are pictures taken from its part A |
 | `slides/` | The scripts of the slides |
 
 In `slides/`:
@@ -32,8 +32,10 @@ In `slides/`:
 | `lines.py` | Every body's own line, from the point where the body hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides rotated upright about its line, the swollen bodies |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a body's own line, which an earlier slide ran; no slide uses that rule now |
-| `cslide.py`, `cslide_script.js`, `cslide_view.js` | What the slides of part C share: the run of the frames, the shapes for the 3D view, the page with its player and its 3D view, its check, a look at it in a browser |
+| `cslide.py`, `cslide_script.js`, `cslide_view.js` | What the slides of parts A and C share: the run of the frames, the shapes for the 3D view, the page with its player and its 3D view, its check, a look at it in a browser |
 | `c1/` to `c4/` | One folder for each slide of part C |
+| `arec.py`, `arecord.js` | Part A's pictures: they are taken from `frame.html`, whose engine draws part A's ten steps live (`arecord.js` runs it in a headless browser and sets its sliders) |
+| `a1/` to `a10/` | One folder for each slide of part A |
 
 Every slide folder of part B has the same scripts:
 
@@ -51,12 +53,12 @@ Slide 10 of part B (`s10/`) has fewer of them. It shows one shape, the Mandelbro
 the reader chooses, and nothing plays: no animated picture, no sheet, no trial on a made-up page. Its `look_page.py`
 tries the built page in a browser instead.
 
-A slide folder of part C has two scripts, and `cslide.py` does the rest for every slide alike:
+A slide folder of part A or part C has two scripts, and `cslide.py` does the rest for every slide alike:
 
 | Script | What it holds |
 | --- | --- |
 | `slide_common.py` | The slide's words: its heading, the line of each step, the buttons, the labels in the pictures |
-| `frames.py` | The slide's pictures: how many frames each part of each step takes, and how frame `i` of a fractal is drawn |
+| `frames.py` | The slide's pictures: how many frames each part of each step takes, and how frame `i` of a fractal is drawn (part A: what `frame.html` is set to for it) |
 
 ## Part C's slides
 
@@ -96,9 +98,19 @@ round its line, like a shape made on a lathe, not inflated.
 ## The page of a slide
 
 Play goes on from the step that shows; pressed while playing, it pauses. The button of the step that plays fills
-from left to right. A fractal button keeps the step. The 3D view (`cslide_view.js`) shows the shapes of the step's
-last picture, to be rotated, moved and zoomed by hand; `cslide.py` records them while it draws that picture
-(`wish.REC`) and packs them into the page. It needs WebGL 2. Part B's slides have no 3D view.
+from left to right. A fractal button keeps the step. The 3D view (`cslide_view.js`) shows the shapes of the frame
+that shows, to be rotated, moved and zoomed by hand, also while the slide plays: the eye follows the slide's own
+until the reader rotates. `cslide.py` draws every frame a second time with nothing drawn and records its shapes
+(`wish.REC`). A piece that moves is another solid in every frame; of those only a few are kept, and every other one
+is the blend of up to four of them that comes closest (no place further off than 0.003 units of space). The
+graphics card does the blending, so a frame costs the page's script next to nothing. The labels of the pictures are
+written over the 3D view too, as long as the eye is the slide's own (a label points at a place in the picture, not in
+space): they go when the reader rotates, moves or zooms and come back with Reset view. It needs WebGL 2. The slides
+of parts A and B have no 3D view.
+
+A slide of part A is one step of `frame.html`'s part A: its picture taken again and again while the step's slider
+is moved (`arec.py`), with the step's words as the slide's words. The slides of one fractal only show no fractal
+buttons, and the one slide with a single picture shows no step buttons.
 
 Part B's slides each have a player of their own (`s1/page_script.js` and so on), older than this one: a press on
 Play always begins anew. `slides/port_player.py` writes the same Play, pause and filling button into each of them
@@ -124,8 +136,11 @@ script host that comes with Windows.
     python slides/make_all.py               # slides 2 and 3
     python slides/s4/make_slide.py          # and so on for s5 to s11
     python slides/cslide.py c1              # and so on for c2 to c4; add --look to try the built page in a browser
-                                            # c4 is the longest: --budget 20 keeps its pictures sharp
-    python build.py                         # --without-c: part B's slides only, part C as frame.html has it
+                                            # --budget 16: the page without the shapes of its 3D view may be
+                                            #   this many MB (13 unless the slide's slide_common.py says BUDGET_MB)
+                                            # --shapes: only the shapes of the 3D view anew, the frames stay
+    python slides/cslide.py a1              # and so on for a2 to a10: needs node with Playwright (slides/arecord.js)
+    python build.py                         # --without-a, --without-c: that part as frame.html has it
     python check.py
     python try_tool.py
 

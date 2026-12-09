@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # try_tool.py : the built tool (site\index.html) in headless Chrome, through the project's own tools/shot.py (read, not
 # changed; no bytecode written beside it). It opens the page from a small local server on this machine (so that the
-# frames and their pages are served as on the real place), goes through the parts and the slides of parts B and C,
+# frames and their pages are served as on the real place), goes through the parts and the slides of parts A, B and C,
 # and photographs. What the page logs as a problem is printed.
 #   python try_tool.py [width height]      -> shots\t19_<width>_*.png
 import os, sys, time, json, threading, functools, http.server, socketserver
@@ -13,6 +13,7 @@ SITE = os.path.join(HERE, 'site'); OUT = os.path.join(HERE, 'shots'); os.makedir
 W = int(sys.argv[1]) if len(sys.argv) > 2 else 1200
 H = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
 NS = len([f for f in os.listdir(os.path.join(SITE, 'b')) if f.startswith('slide-')])
+NA = len([f for f in os.listdir(os.path.join(SITE, 'a')) if f.startswith('slide-')]) if os.path.isdir(os.path.join(SITE, 'a')) else 0     # 0: part A is not told as slides
 NC = len([f for f in os.listdir(os.path.join(SITE, 'c')) if f.startswith('slide-')]) if os.path.isdir(os.path.join(SITE, 'c')) else 0     # 0: part C is not told as slides
 
 
@@ -80,11 +81,13 @@ def walk(page, letter, last):
         got = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return d.title+' | pressed '+(b?b.textContent:'none')+' | main '+Math.ceil(d.querySelector('main').getBoundingClientRect().height)+' | frame '+w.innerHeight+' | wide '+d.documentElement.scrollWidth+' of '+w.innerWidth")
         # what kind of slide it is, read from its page: one with steps plays by itself; one without fractal buttons
         # shows one shape whatever the fractal
-        plays = inner(page, "return d.getElementById('stages')?1:0") == 1; one_shape = inner(page, "return d.getElementById('fractals')?0:1") == 1
+        plays = inner(page, "return d.querySelectorAll('#stages button[data-n]').length") > 1; one_shape = inner(page, "return d.getElementById('fractals')?0:1") == 1
+        # a slide that has no button for the chosen fractal (some of part A are of one fractal only) keeps its own
+        has_rabbit = inner(page, "return d.querySelector('#fractals button[data-k=\"1\"]')?1:0") == 1
         print('slide %d | %s | %s | height %s | ahead %s, in view at once %s | step after 0.5 s: %s, after 6 s: %s | loaded now %s | %s'
               % (n, st['n'], st['src'], st['h'], early, at_once['s']['ready'] and not at_once['s']['wait'], s_early, s_late, st['s']['pool'], got))
-        if st['s']['cur'] != n or ('pressed Rabbit' not in got and not one_shape): bad += 1; print('  FAULT: wrong slide or the fractal did not come along')
-        if one_shape and st['s']['fractal'] != '1': bad += 1; print('  FAULT: the tool lost the chosen fractal on a slide with one shape')
+        if st['s']['cur'] != n or ('pressed Rabbit' not in got and has_rabbit): bad += 1; print('  FAULT: wrong slide or the fractal did not come along')
+        if not has_rabbit and st['s']['fractal'] != '1': bad += 1; print('  FAULT: the tool lost the chosen fractal on a slide with one shape')
         if early and not (at_once['s']['ready'] and not at_once['s']['wait']): bad += 1; print('  FAULT: a slide loaded ahead was not in view at once')
         if plays and (s_early not in ('0', '1') or s_late in ('0', 'none')): bad += 1; print('  FAULT: the slide did not play from its start')
         if not plays and sig1 != inner(page, SIG): bad += 1; print('  FAULT: a slide that waits for the reader changed its picture by itself')
@@ -97,7 +100,9 @@ def walk(page, letter, last):
 with shot.open_page(url, size=(W, H), theme='light') as page:
     page.wait("document.readyState === 'complete' && window.__lt && window.__lt.booted", timeout=90)
     time.sleep(2)
-    print('opened: part A |', state(page)); page.shot(os.path.join(OUT, 't19_%d_a.png' % W))
+    st = state(page); print('opened: part A |', st); page.shot(os.path.join(OUT, 't19_%d_a.png' % W))
+    if NA and (st['bs'] or st['body'] != 'none' or st['s']['part'] != 'a' or st['s']['cur'] != 1 or not (st['src'] or '').startswith('a/slide-01')):
+        bad += 1; print('  FAULT: part A does not open on its first slide')
     page.js("document.getElementById('ytab-b').click(); return 1")
     wait_note = page.js("var q=document.getElementById('bsq');return (q.hidden?'hidden':'shown')+' | '+q.textContent")
     shown(page); time.sleep(3)
@@ -157,8 +162,8 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         st = state(page); print('Next on the last slide |', st)
         if st['pressed'] != 'ytab-d' or not st['bs'] or st['body'] == 'none' or st['s']['frame'] or st['frames']: bad += 1; print('  FAULT: part C is not open as it should be')
         page.shot(os.path.join(OUT, 't19_%d_c.png' % W))
-    # the other parts still open, and parts B and C again remember their slides
-    for key in ('e', 'f', 'g', 'a'):
+    # the other parts still open, and the parts told as slides again remember their slides
+    for key in ('e', 'f', 'g') + (() if NA else ('a',)):
         page.js("document.getElementById('ytab-%s').click(); return 1" % key); time.sleep(2.5)
         st = state(page)
         head = page.js("return document.getElementById('yh').textContent.slice(0,70)+' | '+document.getElementById('yn').textContent")
@@ -176,6 +181,16 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         if st['s']['part'] != 'd' or st['s']['cur'] != NC or not (st['src'] or '').startswith('c/slide-%02d' % NC) or st['seen'] != 1 or st['frames'] > 3:
             bad += 1; print('  FAULT: part C did not come back on the slide it was left on')
         page.shot(os.path.join(OUT, 't19_%d_c_again.png' % W))
+    if NA:
+        # part A is told as slides too: from its first slide on, with the Rabbit chosen in part B
+        page.js("document.getElementById('ytab-a').click(); return 1"); shown(page); time.sleep(4)
+        st = state(page); print('part A |', st['n'], st['src'], st['hash'], st['s']['pool'])
+        if st['s']['part'] != 'a' or st['s']['cur'] != 1 or not (st['src'] or '').startswith('a/slide-01') or st['seen'] != 1: bad += 1; print('  FAULT: part A did not open on its first slide')
+        walk(page, 'a', NA)
+        print('last slide of part A, the button says:', state(page)['next'])
+        page.js("document.getElementById('bsf3').click(); return 1"); shown(page); time.sleep(4)
+        st = state(page); print('Next on the last slide of part A |', st['pressed'], st['n'], st['src'])
+        if st['pressed'] != 'ytab-b' or st['s']['part'] != 'b': bad += 1; print('  FAULT: part B is not open after part A')
     print('problems:', page.problems)
     if page.problems: bad += 1
 srv.shutdown()
