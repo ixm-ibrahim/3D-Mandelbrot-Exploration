@@ -17,11 +17,12 @@
   var LIGHT = [-0.40, -0.45, 0.80], EYE0 = 38, LIFT = 0.004, NL = String.fromCharCode(10);
   var WALL = [96, 132, 190], EDGE = [104, 134, 186];
   var DEEP = 0.16;                           // a unit of space toward the eye is this much of the card's depth
+  var GHOST = 0.5;                           // how strong a line or dot shows where a solid hides it, if it is one that is seen through
   var gl = null, prog = null, loc = {}, failed = false;
   var now = { k: null, n: -1, f: -1 };
   var blocks = {};                           // k -> promise of { table, bytes, keys: [a key solid's buffers], runs: { r: its patches }, marks: buffers of the marks that show, anch: where the labels point }
   var fines = {}, fineNow = {};              // k and the choice -> the finer solids: the promise of them, and they themselves once unpacked
-  var level = 0;                             // the choice of the Resolution menu: 0 the solids the slide plays with
+  var level = pick ? Math.max(0, pick.selectedIndex) : 0;     // the choice of the Resolution menu: 0 the solids the slide plays with
   var cam = { az: 0, el: EYE0, zoom: 1, sx: 0, sy: 0, st: 0, own: false };     // own: the reader has rotated or moved it
   var home = null, placed = '', due = 0, drag = null, pinch = null, touches = {};
 
@@ -261,15 +262,21 @@
   // or going is as faint as in the picture
   function marks(B, set, pxu) {
     var T = B.table, list = T.sets[set], hard = new Batch(), soft = new Batch(), round = new Batch(), rims = new Batch(), u = 1 / pxu, i, it, P, back = 0;
+    var ghost = new Batch(), ghostRims = new Batch();      // the lines and dots that are seen through the solids (g), once more
     for (i = 0; i < list.length; i++) {
       it = T.items[list[i]];
       if (it.t === 'm' || it.t === 'n' || !(it.a > 0.02)) { continue; }
-      hard.a = soft.a = round.a = rims.a = Math.round(255 * Math.min(1, it.a));
-      if (it.t === 'l') { P = places(B, it.p); if (it.d) { P = along(P, 3 * u); } rod(hard, P, 0.5 * it.w * u, it.c, it.d ? 4 * u : 0); }
+      hard.a = soft.a = round.a = rims.a = ghost.a = ghostRims.a = Math.round(255 * Math.min(1, it.a));
+      if (it.t === 'l') {
+        P = places(B, it.p); if (it.d) { P = along(P, 3 * u); }
+        rod(hard, P, 0.5 * it.w * u, it.c, it.d ? 4 * u : 0);
+        if (it.g) { rod(ghost, P, 0.5 * it.w * u, it.c, it.d ? 4 * u : 0); }
+      }
       else if (it.t === 'd') {
         // a dot with a rim of another colour: a ball of the rim's colour, a little bigger, stands behind it
         ball(hard, it.p, it.r * u, it.c);
         if (it.rim) { ball(rims, it.p, (it.r + 1.3) * u, it.rim); back = Math.max(back, (it.r + 1.3) * u); }
+        if (it.g) { ball(ghost, it.p, it.r * u, it.c); if (it.rim) { ball(ghostRims, it.p, (it.r + 1.3) * u, it.rim); } }
       }
       else if (it.t === 'w') {
         P = places(B, it.p); wall(soft, P, it.lo, it.hi, WALL);
@@ -281,7 +288,7 @@
       else if (it.t === 'b') { ball(round, it.p, it.r, it.c, true); }
       else if (it.t === 'f') { P = places(B, it.p); patch(soft, P, it.c); rod(hard, P, 0.5 * it.w * u, it.c, 0); }
     }
-    return { id: set + ' ' + pxu, hard: ofBatch(hard), soft: ofBatch(soft), round: ofBatch(round), rims: ofBatch(rims), back: back };
+    return { id: set + ' ' + pxu, hard: ofBatch(hard), soft: ofBatch(soft), round: ofBatch(round), rims: ofBatch(rims), ghost: ofBatch(ghost), ghostRims: ofBatch(ghostRims), back: back };
   }
   // the places P of the plate, all at the height h
   function level3(P, h) {
@@ -371,7 +378,7 @@
     gl.uniform4f(loc.wts, 1, 0, 0, 0); gl.uniform2f(loc.whole, 1, 0);
     id = T.frames[f][1] + ' ' + home.pxu;
     if (!B.marks || B.marks.id !== id) {
-      if (B.marks) { drop(B.marks.hard); drop(B.marks.soft); drop(B.marks.round); drop(B.marks.rims); }
+      if (B.marks) { drop(B.marks.hard); drop(B.marks.soft); drop(B.marks.round); drop(B.marks.rims); drop(B.marks.ghost); drop(B.marks.ghostRims); }
       B.marks = marks(B, T.frames[f][1], home.pxu);
     }
     mk = B.marks;
@@ -390,6 +397,14 @@
       gl.uniform1f(loc.alpha, 0.34); gl.uniform1f(loc.plain, 0.6);
       gl.bindVertexArray(mk.soft.vao); gl.drawElements(gl.TRIANGLES, mk.soft.count, gl.UNSIGNED_INT, 0);
       gl.depthMask(true);
+    }
+    // what is seen through the solids (an own line under a swollen bulb, a point inside a shape): once more over
+    // everything, faint, so that it shows where a solid hides it
+    if (!probe && (mk.ghost || mk.ghostRims)) {
+      gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.uniform1f(loc.alpha, GHOST); gl.uniform1f(loc.lift, LIFT);
+      if (mk.ghostRims) { gl.uniform1f(loc.plain, 0.9); gl.bindVertexArray(mk.ghostRims.vao); gl.drawElements(gl.TRIANGLES, mk.ghostRims.count, gl.UNSIGNED_INT, 0); }
+      if (mk.ghost) { gl.uniform1f(loc.plain, 0.75); gl.bindVertexArray(mk.ghost.vao); gl.drawElements(gl.TRIANGLES, mk.ghost.count, gl.UNSIGNED_INT, 0); }
+      gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.uniform1f(loc.alpha, 1);
     }
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
@@ -454,7 +469,7 @@
   // the labels of the frame: a thin line from the thing (see anchors) to the words, which stand on white as far beside
   // the thing as the frame's own picture has them
   function names(T, list, at, R) {
-    var u = cv.width / W, i, it, tw, x, y, size = 24 * u, n = 0, j = 0, a, q, ax, ay, s = home.pxu * cam.zoom, px = [home.x - cam.sx, home.y - cam.sy, home.t - cam.st];
+    var u = cv.width / W, i, it, tw, x, y, size = 24 * u, n = 0, j = 0, a, q, ax, ay, still, s = home.pxu * cam.zoom, px = [home.x - cam.sx, home.y - cam.sy, home.t - cam.st];
     pen.save();
     pen.font = size + 'px ' + (window.getComputedStyle(doc.body).fontFamily || 'sans-serif'); pen.textBaseline = 'middle';
     for (i = 0; i < list.length; i++) {
@@ -462,15 +477,17 @@
       if (it.t !== 'n' || !(it.a > 0)) { continue; }
       a = at[j++];
       if (!a) { continue; }
+      still = it.f[0] === it.o[0] && it.f[1] === it.o[1];      // words that name no place: they stay where the frame has them, with no line
       q = [a[0] - px[0], a[1] - px[1], a[2] - px[2]];
       ax = (W / 2 + (R[0] * q[0] + R[1] * q[1] + R[2] * q[2]) * s) * u; ay = (H / 2 - (R[3] * q[0] + R[4] * q[1] + R[5] * q[2]) * s) * u;
+      if (still) { ax = it.f[0] * u; ay = it.f[1] * u; }
       tw = pen.measureText(it.x).width;
       x = ax + (it.o[0] - it.f[0]) * u; y = ay + (it.o[1] - it.f[1]) * u;
       x = it.s === 'l' ? x + 6 * u : x - 6 * u - tw;
       x = Math.max(6 * u, Math.min(cv.width - tw - 6 * u, x)); y = Math.max(size * 0.7, Math.min(cv.height - size * 0.7, y));
       pen.globalAlpha = Math.min(1, it.a);
       pen.strokeStyle = 'rgb(110,114,120)'; pen.lineWidth = 1.4 * u;
-      pen.beginPath(); pen.moveTo(ax, ay); pen.lineTo(it.s === 'l' ? x - 6 * u : x + tw + 6 * u, y); pen.stroke();
+      if (!still) { pen.beginPath(); pen.moveTo(ax, ay); pen.lineTo(it.s === 'l' ? x - 6 * u : x + tw + 6 * u, y); pen.stroke(); }
       pen.fillStyle = '#fff'; pen.fillRect(x - 4 * u, y - size * 0.62, tw + 8 * u, size * 1.24);
       pen.fillStyle = 'rgb(31,35,40)'; pen.fillText(it.x, x, y);
       n++;

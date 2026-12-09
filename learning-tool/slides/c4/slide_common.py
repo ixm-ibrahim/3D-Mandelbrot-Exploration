@@ -12,7 +12,7 @@ HEADING = 'Where the vertical bulbs come from: a rule round each own line'
 UNDER = ('With a bulb\'s own line given, its vertical bulbs need no placing by hand: a point is rotated down round the own line onto the flat plane, '
          'and there the 2D formula decides.')
 STATUS = ('rule', 'A rule, not yet the final method.',
-          'It has to be told which bulb\'s own line to take, and those lines are the ones slide 3 finds. Part B\'s sphere needed no telling. That is still open.')
+          'It has to be told which bulb\'s own line to take, and those lines are the ones slide 3 finds. Part B\'s sphere needed no telling. Slide 5 lets the point find its own line itself.')
 STAGE_LINE = {
     0: 'The own lines and the upright surfaces of slide 1.',
     1: '1. A point on an upright surface. Rotated a quarter round the own line under it, it lies on the flat plane: that is its flat point.',

@@ -32,9 +32,10 @@ In `slides/`:
 | `lines.py` | Every body's own line, from the point where the body hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides rotated upright about its line, the swollen bodies |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a body's own line, which an earlier slide ran; no slide uses that rule now |
+| `lie.py` | Part C's rule for every point of space, run: part B's rule, and a point that is not kept lies down (is rotated a quarter round the own line of the bulb under it) and is asked again. It runs the rule on a grid of space and measures it against the pieces slide 2 places by hand. Slides 5 and 6 stand on it |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
-| `c1/` to `c4/` | One folder for each slide of part C |
+| `c1/` to `c6/` | One folder for each slide of part C |
 | `alive.py`, `alive.js` | The picture of a slide of part A: the engine of `frame.html` with its part A, put into the slide's page (`alive.py`), and what sets it to the frame that shows (`alive.js`) |
 | `a1/` to `a9/` | One folder for each slide of part A |
 
@@ -74,6 +75,8 @@ line, with the slide it comes from where another slide refers to it.
 | 2 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its own line, and so on | Placed by hand (`wish.py`) |
 | 3 | `c3/` | Where the own lines come from: the middle bulb's own line, and every other own line as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py` |
 | 4 | `c4/` | Where the vertical bulbs come from: a point is rotated down round the bulb's own line onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated | The rule, with each bulb's own line given to it |
+| 5 | `c5/` | Which own line a point takes: the one of the bulb under it. A point of a bulb on a bulb finds two own lines that way, one after the other | Two points followed with the rule (`lie.steps`); the solids are the pieces of slides 1 and 2 |
+| 6 | `c6/` | One rule for every point of space: part B's rule, lying down as often as it takes. The shares of the kept points that lie down never, once, twice and more, and how much of the hand-placed pieces the rule keeps | The rule run on a grid of space (`lie.volume`, `lie.against`); the solids are drawn from the pieces of slide 2 |
 
 Each slide says under its heading what it is (`STATUS` in its `slide_common.py`): a wish, worked out, or a rule that
 is not yet the final method.
@@ -89,8 +92,22 @@ is not yet the final method.
   bulb's taken back through the formula: each line of levels 1 to 9 lands on a line of the level before to within
   0.0023 (the script stops if it finds more than 0.004).
 - Slide 4 states the hand construction of slide 1 as a rule and runs it. The rule has to be given each bulb's own
-  line and has to be told which places belong to which bulb. No single operation on a point of space finds that yet:
-  this is the open question the later slides have to answer.
+  line and has to be told which places belong to which bulb.
+- Slide 5 lets the point find the line: the own line of the bulb under it. A point that part B's rule does not keep
+  is rotated a quarter round that line (it lies down) and is asked again, with the bulb that is under it then. It
+  lies down only beside the line itself and only if it comes down over the bulb or over what hangs on the bulb's
+  sides, and never round the same line twice running, so it stops by itself. `c5/frames.py` follows two points that
+  way and stops the build if they do not go as the slide says (once round the middle bulb's own line; then twice,
+  the second time round the own line of the bulb that was stood upright).
+- Slide 6 is that rule for every point (`lie.py`). Run on a grid of space 0.006 apart (34 to 53 million points),
+  about 81 to 91% of the kept points never lie down (part B's shape), 9 to 19% lie down once (the vertical bulbs),
+  about 0.1% twice (the bulbs on bulbs), and three times only for the Basilica: further rounds are smaller than
+  the grid's points are apart. Of the places inside the pieces slide 2 places by hand the rule keeps 100.0% for
+  the Basilica, 99.8% for the Rabbit and 92.5% for Twisted, whose own lines bend sharply. The slide's solids are
+  drawn from those pieces, not from the grid, so for Twisted they show a little more than the rule keeps.
+  Still read from the flat fractal's tables, not found by a point itself: where each own line runs (slide 3) and
+  which bulbs hang on a bulb's sides. And the rule is not a step of squaring in space: the 2D formula is used on
+  the flat plane only. That is what the later slides have to answer.
 
 A slide that went before told part B's two points put across a bulb's own line. It is gone: it gives something
 upright only where the fractal mirrors itself across the line (the Basilica), and the bulb it gives is the same all
@@ -105,7 +122,8 @@ The picture of a slide of part A or part C is drawn in the page while it shows. 
 page. So it can be rotated by hand at any moment, also while the slide plays, moved nearer and further (Zoom in,
 Zoom out), set back to the slide's own eye (Reset view), and drawn finer: the menu Resolution has Standard, High and
 Highest. While a step plays the picture is drawn at Standard, so that the motion runs; the finer picture comes when
-the slide rests.
+the slide rests. A page opens with Standard, unless its slide names another choice (`OPENS_WITH` in its
+`slide_common.py`): part C's slide 5 opens with Highest, because two of its steps end close to a small bulb.
 
 - Part C (`cslide_view.js`, needs WebGL 2). `cslide.py` asks the slide's `frames.py` for every frame with nothing
   drawn and records its shapes (`wish.REC`): solids, lines, upright surfaces, dots, labels. A piece that moves is
@@ -113,7 +131,10 @@ the slide rests.
   them that comes closest (no place further off than 0.003 units of space). The graphics card does the blending.
   A solid takes every third place of the grid it is worked out on. For the frame each step ends on, the page also
   holds the solid from every second place (High) and from every place (Highest). A label is fastened to the place
-  of space it points at, so it stays on its thing when the picture is rotated.
+  of space it points at, so it stays on its thing when the picture is rotated; words that name no place (the
+  numbers of slide 6's last step) stay in their corner of the frame. A line or a dot that belongs inside a solid
+  (an own line under a swollen bulb, a point that is kept, its way there) is recorded as seen through
+  (`wish.rec`): it is drawn once more, faint, over the solid that hides it.
 - Part A (`alive.py`, `alive.js`). A slide is one step of `frame.html`'s part A, or two of them one after the
   other, with the step's slider moved by the slide's player. The slide's page carries the engine of `frame.html`
   (its script up to the end of part A, about 0.27 MB) and the engine draws each frame when it is due.
@@ -150,7 +171,8 @@ script host that comes with Windows.
     python slides/mset.py                   # the Mandelbrot set's shapes and their checks: slide 10 draws them
     python slides/make_all.py               # slides 2 and 3
     python slides/s4/make_slide.py          # and so on for s5 to s11
-    python slides/cslide.py c1              # and so on for c2 to c4; add --look to try the built page in a browser
+    python slides/lie.py                    # the rule of slides 5 and 6 on a grid of space, and its numbers
+    python slides/cslide.py c1              # and so on for c2 to c6; add --look to try the built page in a browser
                                             # --page: only the page anew, from the shapes that are kept
                                             # --fine: only the finer solids (High, Highest) anew, then the page
                                             # --pictures: the drawing code's own pictures as well, into c1/frames/

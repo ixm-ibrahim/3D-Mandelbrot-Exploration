@@ -6,7 +6,8 @@ with
                         STAGES, STILL, HOLD_MS (and the labels its frames.py writes into the pictures; and SAME_END,
                         if two steps of a fractal end on the same picture: {fractal: ((step, step), ...)}; STATUS,
                         if the slide says under its heading what it is; VIEW3D = False, if its picture is not made
-                        of shapes of space: then the page holds a picture of every frame)
+                        of shapes of space: then the page holds a picture of every frame; OPENS_WITH, the choice of
+                        the Resolution menu the page opens with, if not the first)
     frames.py           the slide's pictures: PARTS (how many frames each part of each step takes) and
                         draw(k, i) -> frame i of fractal k (RGBA at drawn size, as base.frame() gives it)
 
@@ -451,7 +452,8 @@ def pack_shapes(folder, k):
                 view = view or {'pxu': round(it['pxu'], 3), 'xc': round(it['xc'], 5), 'yc': round(it['yc'], 5), 'mid': [round(v, 2) for v in it['mid']], 'el': round(float(it['el']), 3)}
                 continue
             if kind == 'solid': r, keys, ws = how[it['key']]; item = {'t': 'm', 'r': r, 'k': [mesh(q) for q in keys], 'w': ws}
-            elif kind == 'line': item = {'t': 'l', 'p': places(it['q'], it['h']), 'c': list(it['colour']), 'w': it['width'], 'a': round(it['strong'], 3), 'd': 1 if it.get('dash') else 0}
+            elif kind == 'line':
+                item = {'t': 'l', 'p': places(it['q'], it['h']), 'c': list(it['colour']), 'w': it['width'], 'a': round(it['strong'], 3), 'd': 1 if it.get('dash') else 0}
             elif kind == 'fill': item = {'t': 'f', 'p': places(it['q'], it['h']), 'c': list(it['colour']), 'w': it['width'], 'a': round(it['strong'], 3)}
             elif kind == 'wall': item = {'t': 'w', 'p': places(it['q'], 0.0), 'lo': round(it['lo'], 5), 'hi': round(it['hi'], 5), 'a': round(it['strong'], 3)}
             elif kind == 'dot':
@@ -460,6 +462,7 @@ def pack_shapes(folder, k):
             elif kind == 'label': item = {'t': 'n', 'x': it['text'], 'f': [round(v, 1) for v in it['frm']], 'o': [round(v, 1) for v in it['to']], 's': it['side'], 'a': round(it['strong'], 3)}
             elif kind == 'ball': item = {'t': 'b', 'p': [round(it['q'].real, 5), round(it['q'].imag, 5), round(it['h'], 5)], 'c': list(it['colour']), 'r': round(it['r'], 5), 'a': round(it['strong'], 3)}
             else: raise SystemExit('a shape of the kind %r is not provided for' % kind)
+            if kind in ('line', 'dot') and it.get('through'): item['g'] = 1          # seen through the solids (wish.rec)
             items.append(one('items', item))
         if view is None: raise SystemExit('frame %d of fractal %d: no view among its shapes' % (i, k))
         table['frames'].append([one('views', view), one('sets', items)])
@@ -628,12 +631,15 @@ SPACE = """<div class="picture space">
 </div>"""
 
 
-def view_row(levels):
+def view_row(levels, chosen=None):
     """the buttons of a picture in space: nearer, further, the slide's own eye again, and which solids it shows.
-    levels: the words of the Resolution menu, the first one chosen"""
+    levels: the words of the Resolution menu; chosen: the one the page opens with (the first unless given: a slide
+    whose steps end close to small bulbs names a finer one as OPENS_WITH in its slide_common.py)"""
     out = ['<button type="button" id="%s">%s</button>' % (i, html.escape(w)) for i, w in (('v3dout', ZOOM_OUT), ('v3din', ZOOM_IN), ('v3dreset', RESET3D))]
+    if chosen is not None and chosen not in levels: raise SystemExit('OPENS_WITH is %r, the Resolution menu has %s' % (chosen, ', '.join(levels)))
     if len(levels) > 1:
-        out.append('<label class="pick">%s <select id="v3dres">%s</select></label>' % (html.escape(RESOLUTION), ''.join('<option>%s</option>' % html.escape(w) for w in levels)))
+        out.append('<label class="pick">%s <select id="v3dres">%s</select></label>' % (
+            html.escape(RESOLUTION), ''.join('<option%s>%s</option>' % (' selected' if w == chosen else '', html.escape(w)) for w in levels)))
     return '<div class="row" id="views">\n%s\n</div>\n' % '\n'.join(out)
 
 
@@ -803,7 +809,7 @@ def make_space_page(folder):
          'set': {str(T['k']): {'fps': T['fps'], 'stages': T['stages'], 'hold': [T['hold'][n] for n in S.STAGES], 'count': len(T['names'])} for T in TL}}
     shapes3 = json.dumps({str(k): dict(kept_shapes(folder, k), fine=[kept_fine(folder, k, stride) for stride, word in fine]) for k, name, word in S.FRACTALS}, separators=(',', ':'))
     source = '<script>\nvar SLIDE_SHAPES = %s;\n</script>\n<script>\n%s\n</script>\n' % (shapes3, page_script('cslide_view.js'))
-    page = page_html(S, D, SPACE.replace('@HINT@', html.escape(HINT3D)).replace('@NONE@', html.escape(NONE3D)), view_row(levels(S)), source)
+    page = page_html(S, D, SPACE.replace('@HINT@', html.escape(HINT3D)).replace('@NONE@', html.escape(NONE3D)), view_row(levels(S), getattr(S, 'OPENS_WITH', None)), source)
     path = os.path.join(folder, S.NAME + '-slide.html')
     with open(path, 'w', encoding='utf-8', newline='\n') as fh: fh.write(page)
     faults = check_page(S, path, size, {str(T['k']): len(T['names']) for T in TL}, None)
@@ -881,7 +887,7 @@ def make_page(folder, budget_mb=BUDGET_MB, quality=None):
 STATE = """
 var on = document.querySelectorAll('#lines p.on'), sb = document.querySelectorAll('#stages button[aria-pressed="true"]'),
     fb = document.querySelectorAll('#fractals button[aria-pressed="true"]'), c = document.getElementById('pic') || document.getElementById('pic3d') || document.getElementById('yb'), sum = 0, d, i;
-try { d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (i = 0; i < d.length; i += 997) { sum = (sum * 31 + d[i]) % 1000000007; } } catch (e) { sum = -1; }
+try { d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (i = 0; i < d.length; i += 61) { sum = (sum * 31 + d[i]) % 1000000007; } } catch (e) { sum = -1; }
 return JSON.stringify({ lines: on.length, n: on.length ? on[0].getAttribute('data-n') : null,
   button: sb.length === 1 ? sb[0].getAttribute('data-n') : '?' + sb.length, fractal: fb.length === 1 ? fb[0].getAttribute('data-k') : '?' + fb.length, picture: sum });
 """
@@ -945,7 +951,8 @@ def look(folder, sizes=((1100, 1000), (380, 800))):
             said = {(k, min(a, b), max(a, b)) for k, pairs in getattr(S, 'SAME_END', {}).items() for a, b in pairs}; keys = sorted(pics)
             seen = {(x[0], x[1], y[1]) if x[0] == y[0] else (x, y) for i, x in enumerate(keys) for y in keys[i + 1:] if pics[x]['picture'] == pics[y]['picture']}
             ok.append(('every step of every fractal ends on another picture' + ('' if not said else ', but for those the slide says end alike (%s)'
-                       % ', '.join('fractal %d: steps %d and %d' % t for t in sorted(said))), seen == said))
+                       % ', '.join('fractal %d: steps %d and %d' % t for t in sorted(said)))
+                       + ('' if seen == said else ' [alike: %s]' % ', '.join(str(t) for t in sorted(seen, key=str))), seen == said))
             press(page, '#play'); time.sleep(0.5); p0 = state(page)
             ok.append(('Play at the very end begins anew at step 0', p0['n'] == '0'))
             if len(S.STAGES) > 2:

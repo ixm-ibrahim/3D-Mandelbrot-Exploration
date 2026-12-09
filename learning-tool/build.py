@@ -51,6 +51,8 @@ SLIDES_C = [
     (2, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
     (3, 'c3', 'where-the-own-lines-come-from-slide.html', 'Where the own lines come from', 'plays'),
     (4, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
+    (5, 'c5', 'which-own-line-slide.html', 'Which own line', 'plays'),
+    (6, 'c6', 'one-rule-for-every-point-slide.html', 'One rule for every point', 'plays'),
 ]
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
 # the parts told as slides: the part's key in the frame page, the folder its slide pages go to, its letter, its
@@ -65,7 +67,8 @@ for key, folder, letter, rows, after in SETS:
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
           'Part A gives the 2D formula in playing slides, part B tells in slides how a point in space gets a sphere and which choices that brings, '
-          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its own line, where the own lines come from and what rule gives the vertical bulbs, '
+          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its own line, where the own lines come from, what rule gives the vertical bulbs '
+          'and how a point of space finds its own line, '
           'and the later parts go on with bulbs on top of the bodies and bulbs all over their surface.')
 assert len(SEARCH) < 600
 

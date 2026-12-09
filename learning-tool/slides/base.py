@@ -559,7 +559,7 @@ def label(img, frm, to, text, side='l', strong=1.0):
     end); 'r': the text ends there."""
     if strong <= 0: return
     fnt = font(24 * SS, False); ov = _layer(img); d = ImageDraw.Draw(ov)
-    d.line([tuple(frm), tuple(to)], fill=GREY + (255,), width=int(1.4 * SS))
+    if tuple(frm) != tuple(to): d.line([tuple(frm), tuple(to)], fill=GREY + (255,), width=int(1.4 * SS))      # words that name no place have no line
     tw = d.textlength(text, font=fnt); x = to[0] + 6 * SS if side == 'l' else to[0] - 6 * SS - tw
     d.rectangle((x - 4 * SS, to[1] - fnt.size * 0.62, x + tw + 4 * SS, to[1] + fnt.size * 0.62), fill=WHITE + (255,))
     d.text((x, to[1] - fnt.size * 0.66), text, fill=INK + (255,), font=fnt)

@@ -422,9 +422,18 @@ MESH_STRIDE = 3                      # a solid's surface for the 3D view takes e
 MESH_TORN = 10.0                     # a patch of it longer than this many of its own grid steps is a tear: left out
 
 
+THROUGH = False                      # while True, every line and dot recorded is one that is seen through the solids (see rec)
+
+
 def rec(kind, **what):
-    """while shapes are recorded: one more shape, and True (the caller draws nothing); else False"""
+    """while shapes are recorded: one more shape, and True (the caller draws nothing); else False.
+    A line or a dot is marked 'through' if it is to be seen through the solids, as the drawn picture shows a mark
+    that is laid over it or drawn with a slack of a unit and more (an own line under a swollen bulb, a point inside
+    a shape): the 3D view draws it faintly where a solid hides it."""
     if REC is None: return False
+    if kind in ('line', 'dot'):
+        if THROUGH or what.get('through'): what['through'] = True
+        else: what.pop('through', None)
     REC.append(dict(what, kind=kind)); return True
 
 
@@ -687,7 +696,7 @@ class Scene:
         by more than slack"""
         if strong <= 0: return
         v = self.v; q = np.asarray(q, complex); h = np.broadcast_to(np.asarray(h, float), q.shape)
-        if rec('line', q=q, h=h, colour=tuple(colour), width=float(width), strong=float(strong)): return
+        if rec('line', q=q, h=h, colour=tuple(colour), width=float(width), strong=float(strong), through=slack >= 1.0): return
         sx, sy = v.pxy(q, h); ov = B._layer(img); d = ImageDraw.Draw(ov); wpx = max(1, int(round(width * SS)))
         d.line(list(zip(sx.tolist(), sy.tolist())), fill=tuple(colour) + (int(255 * min(1.0, strong)),), width=wpx, joint='curve')
         s = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(sx), np.diff(sy)))]); n = max(2, int(s[-1] / 0.5)); t = np.linspace(0, s[-1], n)
@@ -698,7 +707,7 @@ class Scene:
     def dot(self, img, q, h=0.0, colour=LINE, radius=4.0, strong=1.0, slack=0.004):
         """a round dot at the place of space (q, h), laid on img: left out where a solid is nearer to the eye by more than slack"""
         if strong <= 0: return
-        if rec('dot', q=complex(q), h=float(h), colour=tuple(colour), radius=float(radius), strong=float(strong)): return
+        if rec('dot', q=complex(q), h=float(h), colour=tuple(colour), radius=float(radius), strong=float(strong), through=slack >= 1.0): return
         v = self.v; sx, sy = v.pxy(complex(q), h); px, py = int(sx), int(sy)
         if not (0 <= px < self.W and 0 <= py < self.H) or float(v.far(complex(q), h)) > self.z[py * self.W + px] + slack: return
         ov = B._layer(img); r = radius * SS
