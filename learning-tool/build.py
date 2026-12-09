@@ -6,7 +6,7 @@
 # its end that tell the tool how tall the slide is and which fractal is shown, and take the fractal from the tool.
 #   python build.py               -> site\index.html, site\b\slide-01.html ... (the folder is made anew)
 #   python build.py --upto 7      -> only the slides 1 to 7
-#   python build.py --pages DIR   -> the slide pages are read from DIR\s1 ... DIR\s10 (unless given: slides\)
+#   python build.py --pages DIR   -> the slide pages are read from DIR\s1 ... DIR\s9 and DIR\s11 (unless given: slides\)
 import io, os, re, sys, json, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
@@ -23,7 +23,7 @@ SLIDES = [
     (7, 's7', 'the-reset-slide.html', 'A reset'),
     (8, 's8', 'two-points-slide.html', 'Two points'),
     (9, 's9', 'every-option-slide.html', 'Every option'),
-    (10, 's10', 'on-to-part-c-slide.html', 'On to part C'),
+    (10, 's11', 'on-to-part-c-slide.html', 'On to part C'),
 ]
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else 10
 SLIDES = [(n, os.path.join(PAGES, d, f), w) for n, d, f, w in SLIDES if n <= upto]
