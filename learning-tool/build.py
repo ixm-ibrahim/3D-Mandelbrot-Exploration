@@ -162,9 +162,10 @@ STYLE = u"""<style>
 .wrap.bs-on{max-width:1030px}
 #bs{padding:.5rem 0}
 #bs[hidden]{display:none}
-/* what stays in sight while the page is scrolled: the parts on one row (once the parts' own buttons are out of sight),
-   under it the open part's bar: for a part told as slides Back, the slides, Next and the buttons of the slide that
-   shows; for any other part its row with Back, the step and Next */
+/* what stays in sight while the page is scrolled: at the top the parts on one row (once the parts' own buttons are
+   out of sight) and under it the open part's bar: for a part told as slides Back, the slides and Next, for any other
+   part its row with Back, the step and Next; at the bottom of the window the buttons of the slide that shows
+   (fractal, 3D view, steps, Play), until the page is scrolled to the slide's end, where they stand under it */
 :root{--lt-fill:#9ad6bf}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lt-fill:#2f7d63}}
 :root[data-theme="dark"]{--lt-fill:#2f7d63}
@@ -177,18 +178,20 @@ background:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;overf
 #ybody>div:first-child,#bsb{position:sticky;top:38px;z-index:20;background:var(--panel)}
 #ybody>div:first-child{padding:6px 0;margin-top:-6px!important;margin-bottom:4px!important}
 #bsb{margin:0 -6px 8px;padding:6px 6px 2px;border-bottom:1px solid var(--line)}
-#bsb .bsb-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
-#bsb button{padding:4px 9px;font-size:13px;line-height:1.35;flex:0 0 auto}
-#bsb button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
-#bsb button.go{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600;min-width:4.6em}
-#bsb .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 3px}
+#bs .bsb-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+#bsb button,#bsr button{padding:4px 9px;font-size:13px;line-height:1.35;flex:0 0 auto}
+#bsb button[aria-pressed="true"],#bsr button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+#bsr button.go{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600;min-width:4.6em}
+#bsr .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 3px}
+#bs #bsr{position:sticky;bottom:0;z-index:20;background:var(--panel);margin:0 -6px;padding:7px 6px;border-top:1px solid var(--line);box-shadow:0 -3px 8px -6px rgba(0,0,0,.35)}
+#bs #bsr[hidden]{display:none}
 #bsn{font-size:13px;color:var(--text-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 #bsm{display:none;gap:4px;flex-wrap:wrap}
 #bsb.far #bsm{display:inline-flex}
 #bsm button{min-width:2.1em;padding:4px 6px;text-align:center}
 #bsb .push{flex:1 1 0}
 @media (max-width:700px){
-#bsb .bsb-row{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+#bs .bsb-row{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
 #bsm{flex-wrap:nowrap}
 }
 #bsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:0 0 8px}
@@ -219,9 +222,9 @@ def viewer_markup():
             u'<nav id="bsl" aria-label="The slides"></nav>\n'
             u'<div id="bsb">\n'
             u'<div class="bsb-row"><button id="bsk">&larr; Back</button><span id="bsm"></span><span id="bsn"></span><span class="push"></span><button id="bsf">Next &rarr;</button></div>\n'
-            u'<div class="bsb-row" id="bsr" role="group" aria-label="The buttons of this slide" hidden></div>\n'
             u'</div>\n'
             u'<div id="bsw"><div id="bsq" role="status" hidden></div></div>\n'
+            u'<div class="bsb-row" id="bsr" role="group" aria-label="The buttons of this slide" hidden></div>\n'
             u'<div id="bsf2"><button id="bsk2">&larr; Back</button><button id="bsf3">Next &rarr;</button></div>\n'
             u'</div>\n')
 
@@ -274,8 +277,8 @@ SCRIPT = u"""<script>
     what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal;
     try { it.frame.contentWindow.postMessage(what, '*'); } catch (e) {}
   }
-  /* The bar's second row: the buttons of the slide that shows, as the slide's page says them (a slide page made
-     before the bar says nothing: it keeps its own buttons, and the row stays away). The row is made anew only when
+  /* The row at the bottom of the window: the buttons of the slide that shows, as the slide's page says them (a slide
+     page made before the bar says nothing: it keeps its own buttons, and the row stays away). The row is made anew only when
      the buttons are other buttons; else what they say is brought up to date in place. */
   var rowOf = '';
   function bar(it) {

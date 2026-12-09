@@ -98,9 +98,9 @@ own way). `python slides/port_player.py --pages site/b` changes pages that are b
 test page's part B got it. The scripts in the slides' folders are not changed yet: each has a `try_page.py` that
 expects the old Play and runs only with Windows' own script host, so `--write` refuses until those are brought up.
 
-Inside the tool the buttons of the slide that shows (fractal, 3D view, steps, Play) are shown on the tool's bar,
-under the row of the slides, and the bar stays at the top while the page is scrolled; the parts stay there too, on
-one row.
+Inside the tool the buttons of the slide that shows (fractal, 3D view, steps, Play) stand in a row that stays at
+the bottom of the window while the slide runs below it, and under the slide once its end is in sight. At the top
+stay the parts, on one row, and under them Back, the slides and Next.
 
 ## Building
 
