@@ -1,0 +1,598 @@
+# -*- coding: utf-8 -*-
+"""cslide.py : what the slides of part C share. A slide of part C is a folder beside this file (c1, c2, ...) with
+
+    slide_common.py     the slide's fixed words: NAME, HEADING, UNDER, STAGE_LINE, STAGE_BUTTON, PLAY, FRACTALS,
+                        STAGES, STILL, HOLD_MS (and the labels its frames.py writes into the pictures; and SAME_END,
+                        if two steps of a fractal end on the same picture: {fractal: ((step, step), ...)})
+    frames.py           the slide's pictures: PARTS (how many frames each part of each step takes) and
+                        draw(k, i) -> frame i of fractal k (RGBA at drawn size, as base.frame() gives it)
+
+and everything else is here, the same for every slide:
+
+    python cslide.py c1                  the whole slide from nothing: frames, timelines, run sheets, the page, its check
+    python cslide.py c1 --keep-frames    the frames and timelines that are there are kept: only the page is made anew
+    python cslide.py c1 --look           and one look at the built page in a headless browser (looks\\page_<width>_*.png)
+    python cslide.py c1 --only 0,12,30   only these frames, as a first look: they go into <slide>\\ftrial\\<k>\\
+    python cslide.py c1 1                only the Rabbit's frames (0 the Basilica, 1 the Rabbit, 3 Twisted); no page
+    python cslide.py c1 --procs 3        at most this many processes at a time (4 unless given)
+
+What it writes into the slide's folder:
+    frames\\<k>\\f_000.png ...     the frames in play order, 960 x 600, white ground
+    timeline_<k>.json             size, frames a second, the frames' names, the steps, how long each step's last frame stays
+    looks\\run_<k>.png            every third frame and each step's last frame on one sheet, numbered
+    looks\\steps_<k>.txt          how much changes from each frame to the next (a pair that stands out would be a jump)
+    <NAME>-slide.html             the page: one file with everything inside it, in the form of part B's slides
+
+The page is the page of part B's plainest playing slide (s5): a heading, a line under it, the three fractal buttons,
+the picture, one line of words for each step, a button for each step and Play. Its script is cslide_script.js beside
+this file. Nothing in the page points outside it, and the words on it are the slide's fixed words and no others:
+both are checked when the page is made.
+"""
+import os, sys, io, json, re, time, base64, html, importlib.util
+from html.parser import HTMLParser
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+FPS = 12
+QUALITIES = (90, 86, 82, 78, 74, 70, 66, 62, 58, 54, 50)
+BUDGET_MB = 14.0
+MARKS = '.,:;!?'
+PROCS = 4
+
+
+# ============================================================================================ a slide's words, its storyboard
+_mods = {}
+
+
+def _module(folder, name):
+    """the file <folder>\\<name>.py as a module of its own (two slides both have a slide_common.py and a frames.py)"""
+    folder = os.path.abspath(folder); key = (folder, name)
+    if key not in _mods:
+        spec = importlib.util.spec_from_file_location('%s_%s' % (os.path.basename(folder), name), os.path.join(folder, name + '.py'))
+        mod = importlib.util.module_from_spec(spec); sys.modules[spec.name] = mod; _mods[key] = mod; spec.loader.exec_module(mod)
+    return _mods[key]
+
+
+def variant(folder, name, as_name, **settings):
+    """the file <folder>\\<name>.py read a second time, as a module of its own called as_name, with some of its
+    settings changed: for a slide that shows another slide's pictures in another way. What the file works out when
+    it is read (its PARTS, its BOARD) is as in the other slide; the settings count for everything worked out later."""
+    key = (os.path.abspath(folder), name, as_name)
+    if key not in _mods:
+        spec = importlib.util.spec_from_file_location(as_name, os.path.join(folder, name + '.py'))
+        mod = importlib.util.module_from_spec(spec); sys.modules[spec.name] = mod; spec.loader.exec_module(mod)
+        for a, b in settings.items():
+            if not hasattr(mod, a): raise SystemExit('%s.py has no setting %s' % (name, a))
+            setattr(mod, a, b)
+        _mods[key] = mod
+    return _mods[key]
+
+
+def words(folder):
+    """the slide's fixed words (its slide_common.py), checked: every step has its line, its button and its hold"""
+    S = _module(folder, 'slide_common')
+    for need in ('NAME', 'HEADING', 'UNDER', 'STAGE_LINE', 'STAGE_BUTTON', 'PLAY', 'FRACTALS', 'STAGES', 'STILL', 'HOLD_MS'):
+        if not hasattr(S, need): raise SystemExit('%s: slide_common.py has no %s' % (folder, need))
+    if not (set(S.STAGE_LINE) == set(S.STAGE_BUTTON) == set(S.HOLD_MS) == set(S.STAGES)) or tuple(S.STAGES) != tuple(range(len(S.STAGES))):
+        raise SystemExit('%s: the steps of STAGE_LINE, STAGE_BUTTON and HOLD_MS are not the steps 0, 1, ... of STAGES' % folder)
+    for n in S.STAGES: first_words(S.STAGE_LINE[n])
+    return S
+
+
+def first_words(line):
+    """the line's beginning up to its first mark, the mark left out: '1. Drop the point straight down'.
+    The step's number with its full stop ('1. ') at the very beginning is passed over: its stop is not the mark meant."""
+    m = re.match(r'\d+\. ', line); i = m.end() if m else 0
+    while i < len(line) and line[i] not in MARKS: i += 1
+    if i >= len(line): raise SystemExit('no mark in the line %r' % line)
+    return line[:i]
+
+
+def line_parts(S, n):
+    """the step's line as (its first words with the mark that ends them, the rest): the first words are set in bold"""
+    full = S.STAGE_LINE[n]; cut = len(first_words(full)) + 1
+    return full[:cut], full[cut:]
+
+
+class Board:
+    """A storyboard: PARTS = {step: ((name of a part, how many frames), ...)} in play order.
+        counts        frames of each step            n            frames in all
+        stages        [(step, first frame, last frame)]
+        where(i)      -> (step, the part's name, the frame's number within the part from 1, the part's count)
+        share(i)      -> how far the part has come at frame i: 1/count ... 1 (a part of one frame: 1)"""
+    def __init__(self, parts):
+        self.parts = parts; self.steps = tuple(sorted(parts))
+        self.counts = tuple(sum(c for _, c in parts[n]) for n in self.steps); self.n = sum(self.counts)
+        self.stages = []; at = 0
+        for n, c in zip(self.steps, self.counts): self.stages.append((n, at, at + c - 1)); at += c
+
+    def where(self, i):
+        for n, first, last in self.stages:
+            if first <= i <= last:
+                j = i - first
+                for name, c in self.parts[n]:
+                    if j < c: return n, name, j + 1, c
+                    j -= c
+        raise ValueError(i)
+
+    def share(self, i):
+        n, name, j, c = self.where(i); return j / float(c)
+
+    def last_of(self, step, name=None):
+        """the number of the last frame of a step, or of one of its parts"""
+        n0, first, last = self.stages[self.steps.index(step)]
+        if name is None: return last
+        at = first
+        for nm, c in self.parts[step]:
+            at += c
+            if nm == name: return at - 1
+        raise KeyError(name)
+
+    def names(self): return ['f_%03d.png' % i for i in range(self.n)]
+
+
+def kept_labels(tag, k, sig, find):
+    """the places of a slide's labels for fractal k, found once by find() (-> a dict that json can hold) and kept in
+    cache\\<tag>_labels_<k>.json, so that every process draws them at the same place. sig: what they depend on."""
+    import base as B
+    path = os.path.join(B.CACHE, '%s_labels_%d.json' % (tag, k)); J = None
+    if os.path.isfile(path):
+        with open(path, encoding='utf-8') as fh: J = json.load(fh)
+        if J.get('sig') != sig: J = None
+    if J is None:
+        J = {'sig': sig, 'labels': find()}; os.makedirs(B.CACHE, exist_ok=True); tmp = path + '.%d.part' % os.getpid()
+        with open(tmp, 'w', encoding='utf-8') as fh: json.dump(J, fh, indent=1)
+        os.replace(tmp, path)
+    return J['labels']
+
+
+def ease(t):
+    """slow at both ends: 0 -> 0, 1 -> 1"""
+    t = min(1.0, max(0.0, float(t))); return t * t * (3.0 - 2.0 * t)
+
+
+# ================================================================================================================ the frames
+def _draw_job(job):
+    folder, k, which, out = job; F = _module(folder, 'frames'); import base as B
+    t0 = time.time(); os.makedirs(os.path.join(out, str(k)), exist_ok=True)
+    for i in which:
+        im = B.finish(F.draw(k, i)); path = os.path.join(out, str(k), 'f_%03d.png' % i); tmp = path + '.part'
+        im.save(tmp, 'PNG'); os.replace(tmp, path)
+    return k, len(which), time.time() - t0
+
+
+def write_timeline(folder, k, board, hold):
+    import base as B
+    J = {'size': list(B.SIZE), 'fps': FPS, 'frames': board.names(), 'stages': [{'n': n, 'first': a, 'last': b} for n, a, b in board.stages],
+         'hold_ms': {str(n): int(hold[n]) for n in board.steps}}
+    path = os.path.join(folder, 'timeline_%d.json' % k)
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh: json.dump(J, fh, indent=1)
+    return 'timeline_%d.json: %d frames, steps %s' % (k, board.n, ', '.join('%d: %d to %d' % s for s in board.stages))
+
+
+def run_sheet(folder, k, board, every=3):
+    """every third frame and each step's last frame of fractal k on one sheet, numbered: looks\\run_<k>.png"""
+    lasts = {b for _, a, b in board.stages}; which = sorted(set(range(0, board.n, every)) | lasts)
+    cw, ch = 320, 200; cols = 6; rows = (len(which) + cols - 1) // cols
+    sheet = Image.new('RGB', (cols * cw, rows * ch), (255, 255, 255)); d = ImageDraw.Draw(sheet); f = font(15, True)
+    for j, i in enumerate(which):
+        im = Image.open(os.path.join(folder, 'frames', str(k), 'f_%03d.png' % i)).convert('RGB').resize((cw, ch), Image.LANCZOS)
+        x, y = (j % cols) * cw, (j // cols) * ch; sheet.paste(im, (x, y))
+        n, name, jj, c = board.where(i)
+        d.text((x + 5, y + 3), '%d  step %d %s%s' % (i, n, name, '  (last)' if i in lasts else ''), fill=(170, 30, 30) if i in lasts else (60, 60, 60), font=f)
+    os.makedirs(os.path.join(folder, 'looks'), exist_ok=True); path = os.path.join(folder, 'looks', 'run_%d.png' % k); sheet.save(path)
+    return 'looks\\run_%d.png: %d frames on %d x %d' % (k, len(which), sheet.size[0], sheet.size[1])
+
+
+def step_sizes(folder, k, board):
+    """how much changes from each frame to the next (the mean difference of the two, 0..255), written to
+    looks\\steps_<k>.txt; -> the line that says which pairs stand out among their neighbours within a part"""
+    prev = None; out = []; lines = []
+    for i in range(board.n):
+        a = np.asarray(Image.open(os.path.join(folder, 'frames', str(k), 'f_%03d.png' % i)).convert('L'), np.float32)
+        if prev is not None: out.append(float(np.abs(a - prev).mean()))
+        prev = a
+    stand = []
+    for i, dval in enumerate(out):
+        n0, nm0, _, _ = board.where(i); n1, nm1, _, _ = board.where(i + 1)
+        near = [out[j] for j in range(max(0, i - 3), min(len(out), i + 4)) if j != i and board.where(j)[:2] == (n0, nm0) and board.where(j + 1)[:2] == (n0, nm0)]
+        mark = ''
+        if (n0, nm0) == (n1, nm1) and near and dval > 3.0 * max(near) and dval > 0.5: mark = '   <-- stands out'; stand.append(i + 1)
+        lines.append('%3d -> %3d  step %d %-12s %7.3f%s' % (i, i + 1, n1, nm1, dval, mark))
+    with open(os.path.join(folder, 'looks', 'steps_%d.txt' % k), 'w', encoding='utf-8') as fh: fh.write('\n'.join(lines) + '\n')
+    return 'looks\\steps_%d.txt: the biggest change between two frames %.2f; %s' % (k, max(out) if out else 0.0, 'no frame stands out among its neighbours' if not stand else 'STANDING OUT: frames %s' % stand)
+
+
+def make_frames(folder, ks, only=None, procs=PROCS):
+    import base as B
+    F = _module(folder, 'frames'); S = words(folder); board = F.BOARD
+    if tuple(board.steps) != tuple(S.STAGES): raise SystemExit('%s: frames.py has the steps %s, slide_common.py %s' % (folder, board.steps, tuple(S.STAGES)))
+    which = sorted(only) if only is not None else list(range(board.n)); out = os.path.join(folder, 'ftrial' if only is not None else 'frames')
+    print('frames of %d x %d, %d a second; frames per step %s, %d in all' % (B.SIZE[0], B.SIZE[1], FPS, board.counts, board.n), flush=True)
+    for n in board.steps: print('   step %d: %s' % (n, ', '.join('%s %d' % p for p in board.parts[n])), flush=True)
+    if hasattr(F, 'prepare'):
+        for k in ks: F.prepare(k)                                      # what every process would otherwise work out for itself
+    per = 1 if len(which) < 8 else max(1, procs)
+    jobs = [(folder, k, which[c::per], out) for c in range(per) for k in ks if which[c::per]]
+    t0 = time.time()
+    if len(jobs) == 1 or procs <= 1: done = [_draw_job(j) for j in jobs]
+    else:
+        import multiprocessing as mp
+        with mp.Pool(min(len(jobs), procs)) as pool: done = pool.map(_draw_job, jobs, chunksize=1)
+    for k in ks:
+        print('%s: %d frames in %s (%.0f s of drawing)' % (B.F[k]['name'], sum(c for kk, c, _ in done if kk == k), os.path.join(out, str(k)), sum(s for kk, _, s in done if kk == k)), flush=True)
+    if only is None:
+        for k in ks:
+            d = os.path.join(out, str(k)); keep = set(board.names())
+            for nm in os.listdir(d):                                    # nothing of an older, longer run stays behind
+                if nm not in keep: os.remove(os.path.join(d, nm))
+            if not all(os.path.isfile(os.path.join(d, nm)) for nm in keep): raise SystemExit('frames of fractal %d are missing' % k)
+            print('   ' + write_timeline(folder, k, board, S.HOLD_MS), flush=True); print('   ' + run_sheet(folder, k, board), flush=True)
+            print('   ' + step_sizes(folder, k, board), flush=True)
+    print('frames done in %.0f s' % (time.time() - t0), flush=True)
+
+
+def load_timeline(S, folder, k):
+    path = os.path.join(folder, 'timeline_%d.json' % k)
+    if not os.path.isfile(path): raise SystemExit('no timeline_%d.json in %s' % (k, folder))
+    with open(path, encoding='utf-8') as fh: J = json.load(fh)
+    names = list(J['frames']); paths = [os.path.join(folder, 'frames', str(k), n) for n in names]
+    gone = [p for p in paths if not os.path.isfile(p)]
+    if not names or gone: raise SystemExit('%d of %d frames of fractal %d are not there' % (len(gone), len(paths), k))
+    stages = sorted(({'n': int(s['n']), 'first': int(s['first']), 'last': int(s['last'])} for s in J['stages']), key=lambda s: s['n'])
+    if [s['n'] for s in stages] != list(S.STAGES): raise SystemExit('%s: the steps must be %s' % (path, list(S.STAGES)))
+    at = 0
+    for s in stages:
+        if s['first'] != at or s['last'] < s['first'] or s['last'] >= len(names): raise SystemExit('%s: step %d runs from %d to %d' % (path, s['n'], s['first'], s['last']))
+        at = s['last'] + 1
+    if at != len(names): raise SystemExit('%s: %d frames listed, the steps cover %d' % (path, len(names), at))
+    hold = {int(a): int(b) for a, b in (J.get('hold_ms') or {}).items()}
+    for n in S.STAGES: hold.setdefault(n, S.HOLD_MS[n])
+    return {'k': k, 'size': tuple(int(v) for v in J['size']), 'fps': float(J.get('fps', FPS)), 'names': names, 'paths': paths, 'stages': stages, 'hold': hold}
+
+
+# ================================================================================================================== the page
+PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>@HEADING@</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: #ffffff; color: #1f2328; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16px; line-height: 1.45; }
+main { max-width: 994px; margin: 0 auto; padding: 16px 16px 22px; }
+h1 { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.25; font-weight: 700; }
+.under { margin: 0 0 14px; color: #3a424b; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; min-height: 44px; margin: 0; padding: 8px 16px; border: 1px solid #b9bec5; border-radius: 8px; background: #ffffff; color: #1f2328; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button[aria-pressed="true"] { background: #1f2328; border-color: #1f2328; color: #ffffff; }
+button.play { background: #14694e; border-color: #14694e; color: #ffffff; font-weight: 600; }
+@media (hover: hover) {
+  button:hover { background: #f1f3f5; }
+  button[aria-pressed="true"]:hover { background: #1f2328; }
+  button.play:hover { background: #0f5540; }
+}
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 3px solid #1d9e75; outline-offset: 2px; }
+.picture { position: relative; max-width: 962px; margin: 12px 0 10px; border: 1px solid #e2e4e7; border-radius: 10px; overflow: hidden; background: #ffffff; line-height: 0; }
+.picture img { display: block; width: 100%; height: auto; }
+.picture canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.lines { display: grid; margin: 0 0 12px; }
+.lines p { grid-area: 1 / 1; margin: 0; font-size: 1.0625rem; visibility: hidden; }
+.lines p.on { visibility: visible; }
+@media (max-width: 480px) {
+  main { padding: 12px 12px 18px; }
+  h1 { font-size: 1.3rem; }
+  button { padding: 8px 12px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>@HEADING@</h1>
+<p class="under">@UNDER@</p>
+<div class="row" id="fractals">
+@FRACTAL_BUTTONS@
+</div>
+<div class="picture">
+<img src="@FIRST@" width="@W@" height="@H@" alt="">
+<canvas id="pic" width="@W@" height="@H@" role="img" aria-labelledby="lines"></canvas>
+</div>
+<div class="lines" id="lines">
+@LINES@
+</div>
+<div class="row" id="stages">
+@STAGE_BUTTONS@
+</div>
+</main>
+<script>
+var SLIDE_DATA = @DATA@;
+</script>
+<script>
+@SCRIPT@
+</script>
+</body>
+</html>
+"""
+
+
+def page_script():
+    """cslide_script.js as it goes into the page: without its comments (the page holds no sentence but the slide's own
+    words, also in its source). A comment begins at // outside a string and ends with its line."""
+    with open(os.path.join(HERE, 'cslide_script.js'), encoding='utf-8') as fh: src = fh.read()
+    out = []
+    for line in src.splitlines():
+        cut = None; quote = None; i = 0
+        while i < len(line):
+            c = line[i]
+            if quote:
+                if c == '\\': i += 1
+                elif c == quote: quote = None
+            elif c in '\'"': quote = c
+            elif c == '/' and line[i + 1:i + 2] == '/': cut = i; break
+            elif c == '/' and line[i + 1:i + 2] == '*': raise SystemExit('cslide_script.js: a /* comment */ is not provided for (line: %s)' % line.strip())
+            i += 1
+        if cut is not None:
+            line = line[:cut].rstrip()
+            if not line: continue
+        out.append(line)
+    return '\n'.join(out).strip()
+
+
+def _encode(im, fmt, q):
+    buf = io.BytesIO()
+    if fmt == 'webp': im.save(buf, 'WEBP', quality=int(q), method=6)
+    else: im.save(buf, 'JPEG', quality=int(q), optimize=True)
+    return buf.getvalue()
+
+
+class _Words(HTMLParser):
+    """the text a reader can meet on the page: everything outside <script> and <style>"""
+    def __init__(self):
+        HTMLParser.__init__(self); self.skip = 0; self.words = []; self.links = []
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style'): self.skip += 1
+        for a, v in attrs:
+            if a in ('src', 'href', 'action', 'srcset', 'poster', 'data') and v is not None: self.links.append((tag, a, v[:40]))
+            if a in ('alt', 'title', 'aria-label', 'placeholder') and v: self.words.append(v)
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style'): self.skip -= 1
+    def handle_data(self, data):
+        if not self.skip and data.strip(): self.words.append(data)
+
+
+def expected_words(S):
+    """every word a reader meets, in the page's order: the title, the heading, the line under it, the fractal buttons,
+    the steps' lines, the steps' buttons, Play"""
+    w = [S.HEADING, S.HEADING, S.UNDER] + [name for k, name, word in S.FRACTALS] + [S.STAGE_LINE[n] for n in S.STAGES]
+    return ' '.join(w + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
+
+
+def check_page(S, path, size, counts, mime):
+    """what can be checked without a browser; gives a list of faults (empty when all holds)"""
+    faults = []
+    with open(path, encoding='utf-8') as fh: text = fh.read()
+    p = _Words(); p.feed(text)
+    got = re.sub(r'\s+', ' ', ' '.join(s.strip() for s in p.words)).strip()
+    if got != expected_words(S): faults.append('the words on the page are not the fixed words: %r' % got[:700])
+    for tag, a, v in p.links:
+        if not v.startswith('data:image/'): faults.append('<%s %s> points outside: %s' % (tag, a, v))
+    m = re.search(r'var SLIDE_DATA = (\{.*?\});\n</script>', text, re.S)
+    if not m: faults.append('the frames were not found in the file'); return faults
+    D = json.loads(m.group(1).replace('<\\/', '</')); rest = text[:m.start(1)] + text[m.end(1):]
+    for bad in ('http:', 'https:', 'ftp:', 'file:', 'url(', '@import', '@font-face', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(',
+                'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource', 'importScripts', 'window.open', '<link', '<iframe', '<object', '<embed', 'eval('):
+        if bad in rest: faults.append('found %r in the page outside the frames' % bad)
+    if re.search(r'\blab\b', rest, re.I): faults.append('the word "lab" is in the page')
+    bare = re.sub(r'data:image/[a-z]+;base64,[A-Za-z0-9+/=]+', '', rest)             # the first picture is written into the page itself
+    if '<!--' in bare or '/*' in bare or '//' in bare: faults.append('a comment is in the page (its source holds a sentence that is not one of the fixed words)')
+    if '\\' in bare: faults.append('a backslash is in the page outside the frames (a path of a machine?)')
+    if page_script() not in rest: faults.append("the page's script is not cslide_script.js without its comments")
+    if any(re.fullmatch(r'[A-Za-z0-9+/]+=*', b) is None for k in D['order'] for b in D['set'][k]['frames']): faults.append('something other than base64 among the frames')
+    if D.get('still') != list(S.STILL): faults.append('the buttons that show one frame are %r in the file, %r expected' % (D.get('still'), list(S.STILL)))
+    for k in D['order']:
+        fr = D['set'][k]['frames']
+        if len(fr) != counts[k]: faults.append('fractal %s: %d frames in the file, %d in the timeline' % (k, len(fr), counts[k]))
+        if [s['n'] for s in D['set'][k]['stages']] != list(S.STAGES) or len(D['set'][k]['hold']) != len(S.STAGES):
+            faults.append('fractal %s: the steps or their holds are not the ones expected' % k)
+        for i, b in enumerate(fr):
+            try:
+                im = Image.open(io.BytesIO(base64.b64decode(b))); im.load()
+                if im.size != tuple(size): faults.append('fractal %s frame %d is %s' % (k, i, im.size))
+                if Image.MIME.get(im.format) != mime: faults.append('fractal %s frame %d is %s' % (k, i, im.format))
+            except Exception as e:
+                faults.append('fractal %s frame %d does not open: %s' % (k, i, e))
+    return faults
+
+
+def make_page(folder, budget_mb=BUDGET_MB, quality=None):
+    """<NAME>-slide.html in the slide's folder, from its frames and timelines. Without a quality the highest is taken
+    that keeps the file under the budget, judged on every fourth frame first. -> 0, or 1 when the page has faults"""
+    S = words(folder); fmt = 'webp'; mime = 'image/webp'; budget = float(budget_mb) * 1024 * 1024; script = page_script()
+    TL = [load_timeline(S, folder, k) for k, name, word in S.FRACTALS]; size = TL[0]['size']
+    ims = [[Image.open(p).convert('RGB') for p in T['paths']] for T in TL]; total = sum(len(a) for a in ims)
+
+    def build(q):
+        D = {'order': [str(T['k']) for T in TL], 'size': list(size), 'still': list(S.STILL), 'set': {}}
+        for T, a in zip(TL, ims):
+            D['set'][str(T['k'])] = {'mime': mime, 'fps': T['fps'], 'stages': T['stages'], 'hold': [T['hold'][n] for n in S.STAGES],
+                                     'frames': [base64.b64encode(_encode(im, fmt, q)).decode('ascii') for im in a]}
+        first = 'data:%s;base64,%s' % (mime, D['set'][D['order'][0]]['frames'][TL[0]['stages'][0]['last']])
+        fb = '\n'.join('<button type="button" data-k="%d" aria-pressed="%s">%s</button>' % (k, 'true' if i == 0 else 'false', html.escape(name))
+                       for i, (k, name, word) in enumerate(S.FRACTALS))
+        ln = '\n'.join('<p data-n="%d"%s><b>%s</b>%s</p>' % (n, ' class="on"' if n == 0 else '', html.escape(line_parts(S, n)[0]), html.escape(line_parts(S, n)[1]))
+                       for n in S.STAGES)
+        sb = '\n'.join('<button type="button" data-n="%d" aria-pressed="%s">%s</button>' % (n, 'true' if n == 0 else 'false', html.escape(S.STAGE_BUTTON[n]))
+                       for n in S.STAGES)
+        sb += '\n<button type="button" id="play" class="play">%s</button>' % html.escape(S.PLAY)
+        data = json.dumps(D, separators=(',', ':')).replace('</', '<\\/'); page = PAGE
+        for key, val in (('@HEADING@', html.escape(S.HEADING)), ('@UNDER@', html.escape(S.UNDER)), ('@FRACTAL_BUTTONS@', fb), ('@LINES@', ln),
+                         ('@STAGE_BUTTONS@', sb), ('@W@', str(size[0])), ('@H@', str(size[1])), ('@FIRST@', first), ('@SCRIPT@', script), ('@DATA@', data)):
+            page = page.replace(key, val)
+        return page
+
+    if quality is not None: tries = [int(quality)]
+    else:
+        sample = [im for a in ims for im in a[::4]]; fixed = 40000; start = len(QUALITIES) - 1
+        for j, q in enumerate(QUALITIES):
+            est = sum(len(_encode(im, fmt, q)) for im in sample) * (total / float(len(sample))) * 4 / 3.0 + fixed
+            if est <= 0.96 * budget: start = j; break
+        tries = list(QUALITIES[start:])
+    path = os.path.join(folder, S.NAME + '-slide.html'); q_used = None
+    for q in tries:
+        page = build(q); raw = page.encode('utf-8'); q_used = q
+        if len(raw) <= budget or q == tries[-1]: break
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh: fh.write(page)
+    faults = check_page(S, path, size, {str(T['k']): len(T['paths']) for T in TL}, mime)
+    print(S.NAME + '-slide.html  %.2f MB  %d frames of %d x %d as WebP at quality %d  (%s)' % (
+        os.path.getsize(path) / 1048576.0, total, size[0], size[1], q_used, ', '.join('%s %d' % (name, len(T['paths'])) for (k, name, word), T in zip(S.FRACTALS, TL))), flush=True)
+    if os.path.getsize(path) > budget: print('OVER the aim of %.1f MB' % budget_mb, flush=True)
+    if faults:
+        print('FAULTS in the page:'); [print('  ' + f) for f in faults]; return 1
+    print('checked: the fixed words and no others; nothing points outside; every frame inside opens at %d x %d' % (size[0], size[1]), flush=True)
+    return 0
+
+
+# ============================================================================================== one look in a headless browser
+STATE = """
+var on = document.querySelectorAll('#lines p.on'), sb = document.querySelectorAll('#stages button[aria-pressed="true"]'),
+    fb = document.querySelectorAll('#fractals button[aria-pressed="true"]'), c = document.getElementById('pic'), sum = 0, d, i;
+try { d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (i = 0; i < d.length; i += 997) { sum = (sum * 31 + d[i]) % 1000000007; } } catch (e) { sum = -1; }
+return JSON.stringify({ lines: on.length, n: on.length ? on[0].getAttribute('data-n') : null,
+  button: sb.length === 1 ? sb[0].getAttribute('data-n') : '?' + sb.length, fractal: fb.length === 1 ? fb[0].getAttribute('data-k') : '?' + fb.length, picture: sum });
+"""
+FITS = """
+var w = document.documentElement.clientWidth, worst = 0, what = '', els = document.querySelectorAll('h1, p.under, button, canvas, .picture, #lines p, main'), i, b;
+for (i = 0; i < els.length; i++) { b = els[i].getBoundingClientRect(); if (b.width > 0 && b.right > worst) { worst = b.right; what = els[i].tagName + ' ' + (els[i].innerText || '').slice(0, 30); }
+  if (b.width > 0 && b.left < 0) { worst = 99999; what = 'left of the screen: ' + els[i].tagName; } }
+var bs = document.querySelectorAll('button'), over = 0, j, a, c;
+for (i = 0; i < bs.length; i++) { a = bs[i].getBoundingClientRect(); if (bs[i].scrollWidth > bs[i].clientWidth + 1) { over++; }
+  for (j = i + 1; j < bs.length; j++) { c = bs[j].getBoundingClientRect(); if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) { over++; } } }
+var ln = document.getElementById('lines').getBoundingClientRect(), st = document.getElementById('stages').getBoundingClientRect();
+return JSON.stringify({ screen: w, page: document.documentElement.scrollWidth, furthest_right: Math.round(worst), by: what, buttons_on_each_other_or_cut: over,
+  lines_end_above_buttons: ln.bottom <= st.top + 1, page_high: document.documentElement.scrollHeight });
+"""
+
+
+def look(folder, sizes=((1100, 1000), (380, 800))):
+    """Opens the slide's built page (and no other address) in a headless browser with the project's own helper
+    (tools\\shot.py, read and not changed). Lets the opening play run to its end, then presses every fractal button
+    and every step button, and photographs the page on the way. -> True when everything holds"""
+    sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools'))
+    import shot
+    S = words(folder); page_path = os.path.join(folder, S.NAME + '-slide.html'); looks = os.path.join(folder, 'looks'); os.makedirs(looks, exist_ok=True)
+    TL = {k: load_timeline(S, folder, k) for k, name, word in S.FRACTALS}; good = True
+    def play_ms(T): return sum((s['last'] - s['first']) * 1000.0 / T['fps'] + T['hold'][s['n']] for s in T['stages'])
+    last = S.STAGES[-1]
+    for w, h in sizes:
+        lines = []
+        def say(s):
+            print(s, flush=True); lines.append(s)
+        def state(page): return json.loads(page.js(STATE))
+        def press(page, sel): page.js("document.querySelector(%s).click(); return 1;" % json.dumps(sel))
+        say('the page at %d x %d' % (w, h)); t0 = time.time(); ok = []
+        with shot.open_page(shot.file_url(os.path.abspath(page_path)), size=(w, h), theme='light') as page:
+            page.wait("document.readyState === 'complete'", timeout=90)
+            fit = json.loads(page.js(FITS)); say('  ' + json.dumps(fit))
+            began = page.wait("(function () { var c = document.getElementById('pic'), d = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data; return d[3] > 0; }())", timeout=90)
+            say('  the first frame is drawn %.1f s after the page was opened%s' % (time.time() - t0, '' if began else ' (NOT SEEN within 90 s)'))
+            k0 = S.FRACTALS[0][0]; s0 = state(page); page.shot(os.path.join(looks, 'page_%d_open.png' % w))
+            ok.append(('at the opening the line and the button of step 0 show, the first fractal button is the pressed one', s0['n'] == '0' and s0['button'] == '0' and s0['fractal'] == str(k0)))
+            seen = [s0]; t_end = time.time() + play_ms(TL[k0]) / 1000.0 + 2.0
+            while time.time() < t_end:
+                time.sleep(0.5); s = state(page)
+                if s['n'] != seen[-1]['n']: seen.append(s)
+            ok.append(('the opening play goes by itself through every step, in order (%s)' % ' '.join(s['n'] for s in seen), [s['n'] for s in seen] == [str(n) for n in S.STAGES]))
+            e0 = state(page); time.sleep(2.5); e1 = state(page)
+            ok.append(('it stays on the end of the last step and does not begin anew', e0['n'] == str(last) and e1['n'] == str(last) and e0['picture'] == e1['picture']))
+            page.shot(os.path.join(looks, 'page_%d_end_%d.png' % (w, k0)))
+            pics = {}
+            for k, name, word in S.FRACTALS:
+                press(page, '#fractals button[data-k="%d"]' % k); time.sleep(1.2); s = state(page)
+                ok.append(('the button %s plays that fractal from step 0 on' % name, s['fractal'] == str(k) and s['n'] in ('0', '1')))
+                for n in S.STAGES:
+                    press(page, '#stages button[data-n="%d"]' % n)
+                    T = TL[k]; st = T['stages'][n]; time.sleep(0.6 if n in S.STILL else (st['last'] - st['first']) / T['fps'] + 1.0)
+                    s = state(page); pics[(k, n)] = s
+                    ok.append(('%s, the button of step %d: its line, its button, one line' % (name, n), s['n'] == str(n) and s['button'] == str(n) and s['fractal'] == str(k) and s['lines'] == 1))
+                    page.shot(os.path.join(looks, 'page_%d_%s_step%d.png' % (w, word, n)))
+            # a slide may say that two steps of a fractal end on the same picture (SAME_END in its slide_common.py):
+            # then exactly those have to, and no others
+            said = {(k, min(a, b), max(a, b)) for k, pairs in getattr(S, 'SAME_END', {}).items() for a, b in pairs}; keys = sorted(pics)
+            seen = {(x[0], x[1], y[1]) if x[0] == y[0] else (x, y) for i, x in enumerate(keys) for y in keys[i + 1:] if pics[x]['picture'] == pics[y]['picture']}
+            ok.append(('every step of every fractal ends on another picture' + ('' if not said else ', but for those the slide says end alike (%s)'
+                       % ', '.join('fractal %d: steps %d and %d' % t for t in sorted(said))), seen == said))
+            press(page, '#play'); time.sleep(0.5); p0 = state(page)
+            ok.append(('Play begins anew at step 0', p0['n'] == '0'))
+            fit2 = json.loads(page.js(FITS)); problems = list(page.problems)
+        ok.append(('nothing reaches beyond the screen\'s width (%d): the page is %d wide; no button lies on another or cuts its word; the lines end above the step buttons' % (fit['screen'], fit['page']),
+                   all(f['page'] <= f['screen'] and f['furthest_right'] <= f['screen'] and f['buttons_on_each_other_or_cut'] == 0 and f['lines_end_above_buttons'] for f in (fit, fit2))))
+        ok.append(('the browser logged no problem', not problems))
+        for what, g in ok: say('  %s  %s' % ('holds' if g else 'FAILS', what))
+        for p in problems: say('  PROBLEM: %s' % p)
+        say('  %d hold, %d fail; took %.0f s' % (sum(1 for _, g in ok if g), sum(1 for _, g in ok if not g), time.time() - t0))
+        with open(os.path.join(looks, 'page_look_%d.txt' % w), 'w', encoding='utf-8') as fh: fh.write('\n'.join(lines) + '\n')
+        good = good and all(g for _, g in ok)
+    return good
+
+
+# ====================================================================================================== text for the pictures
+_FONTS = {False: ('segoeui.ttf', 'arial.ttf', 'DejaVuSans.ttf', 'LiberationSans-Regular.ttf'),
+          True: ('segoeuib.ttf', 'arialbd.ttf', 'DejaVuSans-Bold.ttf', 'LiberationSans-Bold.ttf')}
+_fcache = {}
+
+
+def font(px, bold=False):
+    key = (int(px), bool(bold))
+    if key not in _fcache:
+        f = None
+        for name in _FONTS[bool(bold)]:
+            try: f = ImageFont.truetype(name, int(px)); break
+            except Exception: pass
+        if f is None:
+            try: f = ImageFont.load_default(int(px))
+            except Exception: f = ImageFont.load_default()
+        _fcache[key] = f
+    return _fcache[key]
+
+
+# ==================================================================================================================== the run
+def main(argv):
+    valued = ('--only', '--procs', '--budget', '--quality'); known = ('--keep-frames', '--look', '--page')
+    pos = []; opts = {}; flags = set(); i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a in valued:
+            if i + 1 >= len(argv): raise SystemExit('%s needs a value' % a)
+            opts[a] = argv[i + 1]; i += 2; continue
+        if a.startswith('--'):
+            if a not in known: raise SystemExit('unknown switch %s (known here: %s)' % (a, ', '.join(valued + known)))
+            flags.add(a)
+        else: pos.append(a)
+        i += 1
+    if not pos: raise SystemExit(__doc__)
+    folder = os.path.join(HERE, pos[0]) if not os.path.isabs(pos[0]) else pos[0]
+    if not os.path.isfile(os.path.join(folder, 'frames.py')): raise SystemExit('no slide in %s' % folder)
+    import base as B
+    ks = [int(a) for a in pos[1:]]; t0 = time.time(); S = words(folder)
+    for k in ks:
+        if k not in B.K_ALL: raise SystemExit('fractals are %s' % (B.K_ALL,))
+    procs = int(opts.get('--procs', PROCS))
+    only = sorted(set(int(x) for x in opts['--only'].split(',') if x.strip() != '')) if '--only' in opts else None
+    if '--keep-frames' not in flags and '--page' not in flags: make_frames(folder, ks or [k for k, name, word in S.FRACTALS], only, procs)
+    bad = 0
+    if only is None and not ks:
+        bad = make_page(folder, float(opts.get('--budget', BUDGET_MB)), int(opts['--quality']) if '--quality' in opts else None)
+        if '--look' in flags and not bad: bad = 0 if look(folder) else 1
+    print('everything took %d min %02d s' % (int(time.time() - t0) // 60, int(time.time() - t0) % 60), flush=True)
+    return bad
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,167 @@
+# -*- coding: utf-8 -*-
+"""frames.py : the pictures of part C's slide 2, "bulbs on bulbs". Run by cslide.py (one folder up):
+
+    python ..\\cslide.py c2               the whole slide          python ..\\cslide.py c2 --only 0,16,45    a first look
+
+Every frame is drawn by hand with wish.py: nothing here follows a rule of squaring.
+
+Slide 5 shows the same story with the shapes of slide 4's rule: its frames.py reads this file a second time
+(cslide.variant) with POINTED = 1 and names of its own (TAG, S).
+
+The bulb the slide goes close to (target): of the bodies that hang on a side of the middle body, the one whose own
+line ends highest above the plate when the middle body is stood upright. The close picture shows that line BULB_HIGH
+picture points long, but is at most NEAR_MOST times as large as the picture of the whole fractal (the grid is no finer).
+
+The five steps (the numbers of frames are the same for the three fractals):
+    0  one frame: the last picture of slide 1 (the flat fractal and the copies of the spine, swollen)
+    1  the picture goes close to the bulb; its own line comes in, standing upright, and its label
+    2  the label goes; a copy of what hangs on the bulb's sides rotates up about that line, thin, then swells; its label
+    3  the label and the line go; every other body gets its copy the same way, all at once (three rounds: a copy
+       about the line of every body of the flat fractal, of every body of those copies, and of every body of those)
+    4  the picture goes back to the whole fractal
+"""
+import os, sys, math
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import numpy as np
+import base as B
+import more as M
+import wish as W
+import cslide as C
+
+S = C.words(HERE)
+PARTS = {
+    0: (('still', 1),),
+    1: (('closer', 16), ('line', 6), ('label', 3)),
+    2: (('rotate', 18), ('swell', 8), ('label', 3)),
+    3: (('every', 16), ('hold', 2)),
+    4: (('out', 16), ('hold', 2)),
+}
+BOARD = C.Board(PARTS)
+ROUNDS = 3                           # how many bodies a chain has at most
+BULB_HIGH = 210.0                    # how long the bulb's line is in the close picture (picture points)
+NEAR_MOST = 5.5                      # the close picture is at most this many times as large as the whole one
+POINTED = 0.0                        # what the solids swell into (wish.Scene.swell_to): 0 the rounded bodies made by hand, 1 the bodies of slide 4's rule
+TAG = 'c2'                           # the name the labels' places are kept under
+VERSION = 'c2 4'
+_targets = {}
+
+
+def target(k):
+    """the bulb the slide goes close to: {'body', 'chain' (the body it stands on, the bulb), 'at' (the plate place
+    under the middle of its line when it stands), 'up' (how high that middle is), 'pxu' (the close picture's measure)}"""
+    if k not in _targets:
+        G = W.geo(k); Sc = W.Scene(k, W.View(k)); Sc.swell_to(POINTED); best = None
+        for b in (G['mid'],):
+            for t, at, how in G['bodies'][b]['kids']:
+                if how != 'side' or t not in G['bodies']: continue
+                z = G['bodies'][t]['line']; q, h = Sc.stand((b,), (1.0,), 1.0, z, np.full(len(z), t))
+                if best is None or h[-1] > best[0]: best = (float(h[-1]), b, t, complex(q[len(z) // 2]), float(h[len(z) // 2]))
+        rises, b, t, at, up = best
+        _targets[k] = {'body': t, 'chain': (b, t), 'at': at, 'up': up,
+                       'pxu': min(NEAR_MOST * W.fit(k)[0], BULB_HIGH / (G['bodies'][t]['long'] * math.cos(math.radians(W.EYE))))}
+    return _targets[k]
+
+
+def view(k, near):
+    """the view: 0 the whole fractal, 1 close to the bulb; between them the picture grows evenly"""
+    f = W.fit(k)
+    if near <= 0: return W.View(k, W.EYE)
+    T = target(k); e = C.ease(near); pxu = f[0] * (T['pxu'] / f[0]) ** e
+    c = complex(f[1][0], f[1][1]); c = c + (T['at'] - c) * e
+    return W.View(k, W.EYE, pxu=pxu, centre=(c.real, c.imag), mid=(W.MID[0], W.MID[1] + T['up'] * e * pxu * math.cos(math.radians(W.EYE))))
+
+
+def state(i):
+    """what frame i shows: how near the picture is, the bulb's copy (None: none; else how far rotated up, how
+    swollen), the copies of every other body (how far rotated up and swollen), how strong the line is, the labels"""
+    n, name, j, c = BOARD.where(i); t = j / float(c)
+    st = {'near': 0.0, 'own': None, 'own_a': 0.0, 'rest': 0.0, 'line': 0.0, 'labels': {}}
+    if n == 1:
+        st.update(near=t if name == 'closer' else 1.0, line=0.0 if name == 'closer' else (t if name == 'line' else 1.0))
+        if name == 'label': st['labels'] = {'line': t}
+    elif n == 2:
+        st.update(near=1.0, line=1.0, own=C.ease(t) if name == 'rotate' else 1.0, own_a=0.0 if name == 'rotate' else (C.ease(t) if name == 'swell' else 1.0))
+        if name == 'rotate': st['labels'] = {'line': max(0.0, 1.0 - j / 3.0)}
+        elif name == 'label': st['labels'] = {'own': t}
+    elif n == 3:
+        st.update(near=1.0, own=1.0, own_a=1.0, rest=C.ease(t) if name == 'every' else 1.0, line=max(0.0, 1.0 - j / 3.0) if name == 'every' else 0.0)
+        if name == 'every': st['labels'] = {'own': max(0.0, 1.0 - j / 3.0)}
+    elif n == 4:
+        st.update(near=1.0 - t if name == 'out' else 0.0, own=1.0, own_a=1.0, rest=1.0)
+    return st
+
+
+def bulb_line(k, Sc):
+    """the bulb's own line as it stands on the middle body: (plate places, heights)"""
+    T = target(k); z = W.geo(k)['bodies'][T['body']]['line']
+    return Sc.stand((T['chain'][0],), (1.0,), 1.0, z, np.full(len(z), T['body']))
+
+
+def picture(k, st, labels=True):
+    """the frame of fractal k in the state st (RGBA at drawn size)"""
+    v = view(k, st['near']); Sc = W.Scene(k, v); Sc.swell_to(POINTED); G = Sc.G; T = target(k); Sc.flat(1.0); up = set()
+    for b in W.spine(G): Sc.copy((b,), 1.0, 1.0); up.add((b,))
+    if st['own'] is not None and st['own'] > 0: Sc.piece(T['chain'], (1.0, st['own']), (1.0, st['own_a']))
+    up.add(T['chain'])
+    if st['rest'] > 0:
+        r = st['rest']
+        for ch in W.chains(G, ROUNDS):
+            if ch in up: continue
+            had = [ch[:j + 1] in up for j in range(len(ch))]            # which of its bodies stand already
+            Sc.piece(ch, [1.0 if x else r for x in had], [1.0 if x else r for x in had])
+    img = B.frame(); img.alpha_composite(Sc.image())
+    if st['line'] > 0:
+        q, h = bulb_line(k, Sc); Sc.curve(img, q, h, W.LINE, 2.4, st['line'], slack=10.0)
+        for i in (0, -1): Sc.dot(img, q[i], h[i], W.LINE, 4.0, st['line'], slack=10.0)
+    if labels:
+        for name, strong in st['labels'].items():
+            L = label(k, name); B.label(img, L['frm'], L['to'], L['text'], L['side'], strong)
+    return img
+
+
+def draw(k, i): return picture(k, state(i))
+
+
+# ================================================================================================================ the labels
+NAMES = ('line', 'own')
+_labels = {}
+
+
+def text(name): return {'line': S.LABEL_LINE, 'own': S.LABEL_OWN}[name]
+
+
+def _find(k):
+    """every label's place, found once on the frame in which what it names is whole"""
+    out = {}
+    for name, step, part in (('line', 1, 'line'), ('own', 2, 'swell')):
+        st = state(BOARD.last_of(step, part)); img = picture(k, st, labels=False); v = view(k, st['near']); Sc = W.Scene(k, v); Sc.swell_to(POINTED); q, h = bulb_line(k, Sc)
+        if name == 'line': anchors = [v.ppts(np.array([q[int(f * (len(q) - 1))]]), h[int(f * (len(q) - 1))])[0] for f in (0.5, 0.35, 0.65)]
+        else: anchors = _front(k, Sc, v)
+        L = M.white_place(img, anchors, text(name), gauge=False)
+        if L is None: raise SystemExit('fractal %d: no white ground for the label %r' % (k, text(name)))
+        out[name] = {'text': L['text'], 'frm': list(L['frm']), 'to': list(L['to']), 'side': L['side']}
+    return out
+
+
+def _front(k, Sc, v):
+    """where the label of the bulb's own copy points: the places of that copy nearest to the eye (drawn points)"""
+    G = W.geo(k); T = target(k); Bt = G['bodies'][T['body']]; r0, r1, c0, c1 = Sc._box(T['body'])
+    mem = G['inside'][r0:r1, c0:c1] & Bt['member'][G['full'][r0:r1, c0:c1]] & Bt['rigid'][G['full'][r0:r1, c0:c1]]
+    ys, xs = np.nonzero(mem); sub = slice(None, None, max(1, len(ys) // 20000)); ys, xs = ys[sub], xs[sub]
+    P = (G['x0'] + (c0 + xs) * G['step']) + 1j * (G['y0'] - (r0 + ys) * G['step'])
+    q, h = Sc.stand(T['chain'], (1.0, 1.0), 1.0, P, G['full'][r0:r1, c0:c1][ys, xs]); d = v.far(q, h); order = np.argsort(d)
+    return [v.ppts(np.array([q[i]]), h[i])[0] for i in order[[0, len(order) // 50, len(order) // 20]]]
+
+
+def label(k, name):
+    """a label's place: kept in cache\\<TAG>_labels_<k>.json, so that every process draws it at the same place"""
+    if k not in _labels:
+        sig = '%s|%s|%r|%r|%g|%g' % (VERSION, W._sig(k), [(n, text(n)) for n in NAMES], sorted(PARTS.items()), BULB_HIGH * 1000 + NEAR_MOST, POINTED)
+        _labels[k] = C.kept_labels(TAG, k, sig, lambda: _find(k))
+    return _labels[k][name]
+
+
+def prepare(k):
+    """before the frames are drawn by several processes: the solid's pieces and the labels' places are worked out once"""
+    W.geo(k); [label(k, name) for name in NAMES]

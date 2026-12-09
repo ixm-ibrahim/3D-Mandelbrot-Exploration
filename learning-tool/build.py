@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
-# build.py : the learning tool, with part B told as slides.
-# It takes the frame page (frame.html: the tool with its parts A and C to F) and changes one thing: while part B is
-# open, the shared panel is hidden and a slide viewer stands in its place (Back, Next, one button for each slide, the
-# slide's own page in a frame). Each slide page becomes a file of its own, b/slide-NN.html, with a few lines added at
-# its end that tell the tool how tall the slide is and which fractal is shown, and take the fractal from the tool.
-#   python build.py               -> site\index.html, site\b\slide-01.html ... (the folder is made anew)
-#   python build.py --upto 7      -> only the slides 1 to 7
-#   python build.py --pages DIR   -> the slide pages are read from DIR\s1 ... DIR\s11 (unless given: slides\)
+# build.py : the learning tool, with parts B and C told as slides.
+# It takes the frame page (frame.html: the tool with its parts A and C to F) and changes one thing: while part B or
+# part C is open, the shared panel is hidden and a slide viewer stands in its place (Back, Next, one button for each
+# slide, the slide's own page in a frame). Each slide page becomes a file of its own, b/slide-NN.html or
+# c/slide-NN.html, with a few lines added at its end that tell the tool how tall the slide is and which fractal is
+# shown, and take the fractal from the tool.
+#   python build.py               -> site\index.html, site\b\slide-01.html ..., site\c\slide-01.html ... (the folder is made anew)
+#   python build.py --upto 7      -> of part B only the slides 1 to 7
+#   python build.py --without-c   -> part C stays as the frame page has it (its slides are not needed then)
+#   python build.py --pages DIR   -> the slide pages are read from DIR\s1 ... DIR\s11 and DIR\c1 ... (unless given: slides\)
 import io, os, re, sys, json, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
@@ -16,7 +18,7 @@ PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os
 #   'plays'   it has steps and plays by itself: the tool starts it when it is shown and stops it when it is left
 #   'waits'   it has fractal buttons and a play button, but waits for the reader: it is not started or stopped from outside
 #   'still'   one shape whatever the fractal, and nothing plays: no fractal buttons, no steps, no play button
-SLIDES = [
+SLIDES_B = [
     (1, 's1', 'three-wishes-slide.html', 'What we want', 'plays'),
     (2, 's2', 'straight-down-slide.html', 'Straight down', 'plays'),
     (3, 's3', 'sphere-slide.html', 'A sphere', 'plays'),
@@ -29,14 +31,28 @@ SLIDES = [
     (10, 's10', 'its-own-c-slide.html', 'The Mandelbrot set', 'still'),
     (11, 's11', 'on-to-part-c-slide.html', 'On to part C', 'plays'),
 ]
-upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES)
-SLIDES = [(n, os.path.join(PAGES, d, f), w, kind) for n, d, f, w, kind in SLIDES if n <= upto]
-for n, p, w, kind in SLIDES:
-    assert os.path.exists(p), 'missing: slide %d, %s (made by make_slide.py in its folder)' % (n, p)
+# part C's slides (their pages are made by slides\cslide.py: python slides\cslide.py c1, and so on)
+SLIDES_C = [
+    (1, 'c1', 'second-copy-slide.html', 'A second copy', 'plays'),
+    (2, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
+    (3, 'c3', 'two-points-across-slide.html', 'Two points across', 'plays'),
+    (4, 'c4', 'sphere-on-the-surface-slide.html', 'A sphere on the surface', 'plays'),
+    (5, 'c5', 'again-round-each-line-slide.html', 'The step again', 'plays'),
+]
+upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
+# the parts told as slides: the part's key in the frame page, the folder its slide pages go to, its letter, its
+# slides, and where Next leads after its last slide (that part's key, the words on the button)
+SETS = [('b', 'b', 'B', [r for r in SLIDES_B if r[0] <= upto], ('d', 'Part C'))]
+if '--without-c' not in sys.argv: SETS.append(('d', 'c', 'C', SLIDES_C, ('e', 'Part D')))
+SETS = [(key, folder, letter, [(n, os.path.join(PAGES, d, f), w, kind) for n, d, f, w, kind in rows], after) for key, folder, letter, rows, after in SETS]
+for key, folder, letter, rows, after in SETS:
+    for n, p, w, kind in rows:
+        assert os.path.exists(p), 'missing: slide %d of part %s, %s (made by %s)' % (n, letter, p, 'make_slide.py in its folder' if letter == 'B' else 'slides/cslide.py')
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
           'Part A gives the 2D formula, part B tells in playing slides how a point in space gets a sphere and which choices that brings, '
-          'and the later parts look at bulbs on top of the bodies and bulbs all over their surface.')
+          'part C tells in slides how the bodies get bulbs on top: a second copy of the fractal standing upright on each body\'s own line, '
+          'and the later parts go on with bulbs on top of the bodies and bulbs all over their surface.')
 assert len(SEARCH) < 600
 
 # ---- one line of each slide page's own script is changed: which fractal it opens on
@@ -99,7 +115,7 @@ HELPER = u"""<script>
 
 # ---- the viewer: its styles, its markup, its script
 STYLE = u"""<style>
-/* part B is told as slides: while it is open the reading column is wider, and the slide's own page stands in a frame */
+/* parts B and C are told as slides: while one of them is open the reading column is wider, and the slide's own page stands in a frame */
 .wrap.bs-on{max-width:1030px}
 #bs{padding:.5rem 0}
 #bs[hidden]{display:none}
@@ -127,36 +143,53 @@ STYLE = u"""<style>
 """
 
 
-def viewer_markup(slides):
-    btn = u''.join(u'<button data-s="%d" aria-pressed="%s"><b>%d</b><span>%s</span></button>' % (n, 'true' if i == 0 else 'false', n, w)
-                   for i, (n, p, w, kind) in enumerate(slides))
+def viewer_markup():
+    # the buttons of the slides are put in by the viewer's script, for the part that is open
     return (u'<div id="bs" hidden>\n'
             u'<div class="bs-top"><button id="bsk">&larr; Back</button><span id="bsn"></span><button id="bsf">Next &rarr;</button></div>\n'
-            u'<nav id="bsl" aria-label="The slides of part B">' + btn + u'</nav>\n'
+            u'<nav id="bsl" aria-label="The slides"></nav>\n'
             u'<div id="bsw"><div id="bsq" role="status" hidden></div></div>\n'
             u'<div id="bsf2"><button id="bsk2">&larr; Back</button><button id="bsf3">Next &rarr;</button></div>\n'
             u'</div>\n')
 
 
 SCRIPT = u"""<script>
-/* Part B as slides. The tool calls __ltpage.onpart(key) whenever a part is opened: with part B the shared panel is
-   hidden and the slide viewer shown; with any other part it is the other way round and the slide's frame is taken away. */
+/* Parts B and C as slides. The tool calls __ltpage.onpart(key) whenever a part is opened: with a part that is told as
+   slides the shared panel is hidden and the slide viewer shown, with that part's slides; with any other part it is
+   the other way round and the slide's frame is taken away.
+   SETS: by the part's key, the folder of its slide pages (dir), its letter, the words on its slides' buttons (names),
+   and where Next leads after the last slide (next: that part's key, after: the words on the button). */
 (function () {
-  var SL = __SLIDES__, PG = window.__ltpage || (window.__ltpage = {}), cur = 1, fractal = null, on = false;
+  var SETS = __SETS__, PG = window.__ltpage || (window.__ltpage = {}), key = null, set = null, SL = [], cur = 1, fractal = null, on = false;
   /* pool: the slides that are loaded now, by number. The one shown, the next one (loaded ahead while the shown one
      is looked at, so that Next shows it at once), and on a roomy machine the one just left (so that Back does too). */
   var pool = {}, ahead = 0;
   var ROOMY = !(navigator.deviceMemory && navigator.deviceMemory <= 4) && window.innerWidth > 540;
   var $ = function (i) { return document.getElementById(i); };
   var bs = $('bs'), body = $('ybody'), wrap = document.querySelector('.wrap'), box = $('bsw'), rot = $('lede-rot'), wait = $('bsq');
-  try { var s = +localStorage.getItem('lt-b-slide'); if (s >= 1 && s <= SL.length) cur = s; } catch (e) {}
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3') fractal = f; } catch (e) {}
-  function name(n) { return 'Slide ' + n + ' of part B: ' + SL[n - 1]; }
+  /* the slide a part was left on */
+  function left(k) {
+    var c = 1;
+    try { var s = +localStorage.getItem('lt-' + SETS[k].dir + '-slide'); if (s >= 1 && s <= SETS[k].names.length) c = s; } catch (e) {}
+    return c;
+  }
+  /* the buttons of the open part's slides */
+  function list() {
+    var nav = $('bsl'), i, b;
+    nav.setAttribute('aria-label', 'The slides of part ' + set.letter); nav.textContent = '';
+    for (i = 1; i <= SL.length; i++) {
+      b = document.createElement('button'); b.setAttribute('data-s', i); b.setAttribute('aria-pressed', 'false');
+      b.appendChild(document.createElement('b')).textContent = i; b.appendChild(document.createElement('span')).textContent = SL[i - 1];
+      nav.appendChild(b);
+    }
+  }
+  function name(n) { return 'Slide ' + n + ' of part ' + set.letter + ': ' + SL[n - 1]; }
   function mark() {
     $('bsn').textContent = 'Slide ' + cur + ' of ' + SL.length;
     [].forEach.call(document.querySelectorAll('#bsl button'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-s') === cur ? 'true' : 'false'); });
     $('bsk').disabled = $('bsk2').disabled = cur <= 1;
-    var last = cur >= SL.length, t = last ? 'Part C \\u2192' : 'Next \\u2192';
+    var last = cur >= SL.length, t = last ? set.after + ' \\u2192' : 'Next \\u2192';
     $('bsf').textContent = t; $('bsf3').textContent = t;
     var h = $('ysr'); if (h && on) h.textContent = name(cur);
   }
@@ -170,7 +203,7 @@ SCRIPT = u"""<script>
     it.frame.title = name(n);
     it.frame.addEventListener('load', function () { arrived(it); });
     /* the slide opens on the fractal the reader has chosen: it reads it from the end of its address */
-    it.frame.src = 'b/slide-' + (n < 10 ? '0' : '') + n + '.html' + (fractal != null ? '#k=' + fractal : '');
+    it.frame.src = set.dir + '/slide-' + (n < 10 ? '0' : '') + n + '.html' + (fractal != null ? '#k=' + fractal : '');
     it.wrap.appendChild(it.frame); box.appendChild(it.wrap); pool[n] = it;
     return it;
   }
@@ -203,11 +236,11 @@ SCRIPT = u"""<script>
   }
   function open(n, move) {
     cur = Math.max(1, Math.min(SL.length, n));
-    try { localStorage.setItem('lt-b-slide', String(cur)); } catch (e) {}
+    try { localStorage.setItem('lt-' + set.dir + '-slide', String(cur)); } catch (e) {}
     mark(); show();
     if (move) { var r = bs.getBoundingClientRect(); if (r.top < 0) bs.scrollIntoView(); }
   }
-  function next() { if (cur >= SL.length) { if (window.__lt && window.__lt.setPart) window.__lt.setPart('d'); } else open(cur + 1, 1); }
+  function next() { if (cur >= SL.length) { if (window.__lt && window.__lt.setPart) window.__lt.setPart(set.next); } else open(cur + 1, 1); }
   function back() { if (cur > 1) open(cur - 1, 1); }
   $('bsk').addEventListener('click', back); $('bsk2').addEventListener('click', back);
   $('bsf').addEventListener('click', next); $('bsf3').addEventListener('click', next);
@@ -233,7 +266,9 @@ SCRIPT = u"""<script>
   var onpart = PG.onpart, onstep = PG.onstep;
   PG.onpart = function (k) {
     if (onpart) onpart(k);
-    on = k === 'b';
+    on = !!SETS[k];
+    /* another part's slides: what is loaded of the part before goes, the list of buttons is made anew */
+    if (on && k !== key) { clear(); key = k; set = SETS[k]; SL = set.names; cur = left(k); list(); }
     body.style.display = on ? 'none' : '';
     bs.hidden = !on;
     wrap.classList.toggle('bs-on', on);
@@ -249,7 +284,7 @@ SCRIPT = u"""<script>
     state: function () {
       var it = pool[cur], p = {};
       Object.keys(pool).forEach(function (k) { var o = pool[k]; p[k] = !o.ready ? 'loading' : o.held ? 'waiting' : 'shown'; });
-      return { on: on, cur: cur, fractal: fractal, tallest: it ? it.tallest : 0, frame: !!it, ready: !!(it && it.ready), pool: p, wait: !wait.hidden };
+      return { on: on, part: on ? key : null, cur: cur, fractal: fractal, tallest: it ? it.tallest : 0, frame: !!it, ready: !!(it && it.ready), pool: p, wait: !wait.hidden };
     }
   };
 })();
@@ -273,12 +308,13 @@ def build():
              u' <span id="lede-rot">Every picture can be rotated. </span>Power 2 only.</p>')
     # the viewer's markup: inside the open part, after the shared panel
     old = u'<div id="ys" style="min-height:84px"></div>\n</div>\n</section>\n'
-    t = once(old, u'<div id="ys" style="min-height:84px"></div>\n</div>\n' + viewer_markup(SLIDES) + u'</section>\n')
+    t = once(old, u'<div id="ys" style="min-height:84px"></div>\n</div>\n' + viewer_markup() + u'</section>\n')
     # the viewer's styles and script: before the script that sets the first heading, so that the hooks are in place
     # before the tool starts
-    names = json.dumps([w for n, p, w, kind in SLIDES], ensure_ascii=False)
+    sets = json.dumps({key: {'dir': folder, 'letter': letter, 'names': [w for n, p, w, kind in rows], 'next': after[0], 'after': after[1]}
+                       for key, folder, letter, rows, after in SETS}, ensure_ascii=False, sort_keys=True)
     old = u'<script data-lt-first>'
-    t = once(old, STYLE + SCRIPT.replace(u'__SLIDES__', names) + old)
+    t = once(old, STYLE + SCRIPT.replace(u'__SETS__', sets) + old)
     return t
 
 
@@ -290,27 +326,29 @@ SHELL_HEAD = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport
 SHELL_FOOT = '\n</body></html>'
 
 if os.path.isdir(SITE): shutil.rmtree(SITE)
-os.makedirs(os.path.join(SITE, 'b'))
+os.makedirs(SITE)
 page = SHELL_HEAD + build() + SHELL_FOOT
 io.open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8', newline='\n').write(page)
 print('index.html %d bytes (the frame page: %d)' % (os.path.getsize(os.path.join(SITE, 'index.html')), os.path.getsize(BASE)))
-total = os.path.getsize(os.path.join(SITE, 'index.html'))
-for n, p, w, kind in SLIDES:
-    s = io.open(p, encoding='utf-8').read()
-    assert kind in ('plays', 'waits', 'still'), (n, kind)
-    assert s.count('</body>') == 1 and 'ltSlide' not in s, p
-    # a still slide has neither fractal buttons nor a play button; a slide that plays has its steps
-    assert s.count('id="fractals"') == (0 if kind == 'still' else 1), p
-    assert s.count('id="play"') == (0 if kind == 'still' else 1), p
-    assert s.count('id="stages"') == (1 if kind == 'plays' else 0), p
-    # the slide's first fractal: the one named at the end of its address (#k=1), else its own first one (a still
-    # slide has one shape only, which is its own first one)
-    assert s.count(FIRST_OLD) == 1, (p, s.count(FIRST_OLD))
-    s = s.replace(FIRST_OLD, FIRST_NEW, 1)
-    # only a slide that plays is started and stopped from outside
-    s = s.replace('</body>', HELPER.replace('__AUTO__', 'true' if kind == 'plays' else 'false') + '</body>', 1)
-    out = os.path.join(SITE, 'b', 'slide-%02d.html' % n)
-    io.open(out, 'w', encoding='utf-8', newline='\n').write(s)
-    total += os.path.getsize(out)
-    print('b/slide-%02d.html %10d bytes  %-18s %s' % (n, os.path.getsize(out), w, re.findall(r'<title>(.*?)</title>', s[:3000])[0]))
-print('together %.1f MB in %d files' % (total / 1e6, len(SLIDES) + 1))
+total = os.path.getsize(os.path.join(SITE, 'index.html')); files = 1
+for key, folder, letter, rows, after in SETS:
+    os.makedirs(os.path.join(SITE, folder))
+    for n, p, w, kind in rows:
+        s = io.open(p, encoding='utf-8').read()
+        assert kind in ('plays', 'waits', 'still'), (n, kind)
+        assert s.count('</body>') == 1 and 'ltSlide' not in s, p
+        # a still slide has neither fractal buttons nor a play button; a slide that plays has its steps
+        assert s.count('id="fractals"') == (0 if kind == 'still' else 1), p
+        assert s.count('id="play"') == (0 if kind == 'still' else 1), p
+        assert s.count('id="stages"') == (1 if kind == 'plays' else 0), p
+        # the slide's first fractal: the one named at the end of its address (#k=1), else its own first one (a still
+        # slide has one shape only, which is its own first one)
+        assert s.count(FIRST_OLD) == 1, (p, s.count(FIRST_OLD))
+        s = s.replace(FIRST_OLD, FIRST_NEW, 1)
+        # only a slide that plays is started and stopped from outside
+        s = s.replace('</body>', HELPER.replace('__AUTO__', 'true' if kind == 'plays' else 'false') + '</body>', 1)
+        out = os.path.join(SITE, folder, 'slide-%02d.html' % n)
+        io.open(out, 'w', encoding='utf-8', newline='\n').write(s)
+        total += os.path.getsize(out); files += 1
+        print('%s/slide-%02d.html %10d bytes  %-24s %s' % (folder, n, os.path.getsize(out), w, re.findall(r'<title>(.*?)</title>', s[:3000])[0]))
+print('together %.1f MB in %d files' % (total / 1e6, files))

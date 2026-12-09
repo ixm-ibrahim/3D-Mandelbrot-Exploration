@@ -36,18 +36,21 @@ for w in WORDS:
         print('   WORD in what was added to index.html: %s | %s' % (w, ctx)); found += 1
 for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', added): print('   LINK OUT:', m); found += 1
 print('   the note for searches: %d letters' % len(re.findall(r'claude:search" content="([^"]*)"', new)[0]))
-# 2. every slide page: its words (frames taken out), private words, links out, and the added lines
-for name in sorted(os.listdir(os.path.join(SITE, 'b'))):
-    p = os.path.join(SITE, 'b', name); t = io.open(p, encoding='utf-8').read()
-    seen = re.sub(r'[A-Za-z0-9+/=]{200,}', '', t); low = seen.lower(); f = 0
-    for w in PRIV:
-        if w in low: print('   PRIVATE in', name, ':', w); f += 1
-    for w in WORDS:
-        for m in re.finditer(r'\b' + re.escape(w) + r'\b', low):
-            print('   WORD in %s: %s | %s' % (name, w, seen[max(0, m.start() - 40):m.end() + 30].replace('\n', ' '))); f += 1
-    for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', seen): print('   LINK OUT in', name, ':', m); f += 1
-    for m in re.findall(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', seen): print('   REACHES OUT in', name, ':', m); f += 1
-    print('%s %10d bytes; without the frames %6d letters; literal data: %d; helper lines: %d; found %d'
-          % (name, os.path.getsize(p), len(seen), t.count('data:image'), t.count('ltSlide'), f))
-    found += f
+# 2. every slide page (part B's in b\, part C's in c\): its words (frames taken out), private words, links out, and
+#    the added lines
+for folder in ('b', 'c'):
+    if not os.path.isdir(os.path.join(SITE, folder)): continue
+    for name in sorted(os.listdir(os.path.join(SITE, folder))):
+        p = os.path.join(SITE, folder, name); t = io.open(p, encoding='utf-8').read(); name = folder + '/' + name
+        seen = re.sub(r'[A-Za-z0-9+/=]{200,}', '', t); low = seen.lower(); f = 0
+        for w in PRIV:
+            if w in low: print('   PRIVATE in', name, ':', w); f += 1
+        for w in WORDS:
+            for m in re.finditer(r'\b' + re.escape(w) + r'\b', low):
+                print('   WORD in %s: %s | %s' % (name, w, seen[max(0, m.start() - 40):m.end() + 30].replace('\n', ' '))); f += 1
+        for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', seen): print('   LINK OUT in', name, ':', m); f += 1
+        for m in re.findall(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', seen): print('   REACHES OUT in', name, ':', m); f += 1
+        print('%s %10d bytes; without the frames %6d letters; literal data: %d; helper lines: %d; found %d'
+              % (name, os.path.getsize(p), len(seen), t.count('data:image'), t.count('ltSlide'), f))
+        found += f
 print('found:', found)
