@@ -60,29 +60,38 @@ A slide folder of part C has two scripts, and `cslide.py` does the rest for ever
 
 ## Part C's slides
 
+The words are part B's and the app's. A *bulb* is a coloured part of the flat fractal. *Vertical bulbs* are the bulbs
+on top and underneath, the second wish of part B's slide 1. A bulb's *own line* runs through its middle from one end
+to the other (the app's "every body's own line"). Part C does not say "copy", and a line is always named as an own
+line, with the slide it comes from where another slide refers to it.
+
 | Slide | Folder | What it tells | Where its shapes come from |
 | --- | --- | --- | --- |
-| 1 | `c1/` | What we expect: every body's own line, an upright surface on it, a second copy of the fractal on that surface, the same inflation as in part B | Placed by hand (`wish.py`) |
-| 2 | `c2/` | Every bulb carries bulbs of its own, all round its line, and those again | Placed by hand (`wish.py`) |
-| 3 | `c3/` | Where the lines come from: the middle body's line, and every other line as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py`: the formula lays each line onto a line of the level before |
-| 4 | `c4/` | Where the second copy comes from: a point is rotated down round the body's line onto the flat plane, and the 2D formula decides there; with part B's sphere this gives the inflated copy | The rule, with each body's line given to it |
+| 1 | `c1/` | What we expect: every bulb's own line, an upright surface on it, the bulb with the smaller bulbs on its sides stood upright in that surface (those are then its vertical bulbs), the same inflation as in part B | Placed by hand (`wish.py`) |
+| 2 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its own line, and so on | Placed by hand (`wish.py`) |
+| 3 | `c3/` | Where the own lines come from: the middle bulb's own line, and every other own line as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py` |
+| 4 | `c4/` | Where the vertical bulbs come from: a point is rotated down round the bulb's own line onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated | The rule, with each bulb's own line given to it |
 
-What is by hand, what is given and what is worked out:
+Each slide says under its heading what it is (`STATUS` in its `slide_common.py`): a wish, worked out, or a rule that
+is not yet the final method.
 
-- Slides 1 and 2 are a wish. Lines, upright surfaces and copies are placed by hand; the inflation is part B's
-  (a place is as high as it is far from the edge), so shapes touch and do not run into each other.
-- Slide 3 works the lines out. The middle body's line runs from the fixed point of the formula on that body's edge
-  through the middle and on to the point opposite; every other line is that line taken back through the formula.
-  `c3/frames.py` measures it: each line of levels 1 to 9 lands on a line of the level before to within 0.0023
-  (the script stops if it finds more than 0.004).
-  One limit: for Twisted the middle body's line is read from the body's shape, not from the formula.
-- Slide 4 states the hand construction of slide 1 as a rule and runs it. The rule has to be given each body's line
-  and has to be told which places belong to which body. No single operation on a point of space finds that yet:
+- Slides 1 and 2 are a wish. Own lines, upright surfaces and what stands upright are placed by hand; the inflation
+  is part B's (a place is as high as it is far from the edge), so shapes touch and do not run into each other.
+- Slide 3 works the own lines out. The middle bulb's own line joins its root (the point of its edge the formula
+  leaves where it is) and its middle. Step 2 tries the straight stretch between them and takes it back through the
+  formula, once round the bulbs of the cycle; step 3 shows what that settles on. `c3/frames.py` measures what the
+  pictures' labels say: for the Basilica the stretch comes back onto itself, for the Rabbit it moves by 0.0015 and
+  settles within 0.002 of the line of `lines.py`, for Twisted it comes back longer every round, wound round the
+  middle, and there the line is read from the bulb's shape (`lines.warm_arm`). Every other own line is the middle
+  bulb's taken back through the formula: each line of levels 1 to 9 lands on a line of the level before to within
+  0.0023 (the script stops if it finds more than 0.004).
+- Slide 4 states the hand construction of slide 1 as a rule and runs it. The rule has to be given each bulb's own
+  line and has to be told which places belong to which bulb. No single operation on a point of space finds that yet:
   this is the open question the later slides have to answer.
 
-A slide that went before told part B's two points put across a body's line. It is gone: it gives an upright copy
-only where the fractal mirrors itself across the line (the Basilica), and the bulb it gives is the same all round its line,
-like a shape made on a lathe, not inflated.
+A slide that went before told part B's two points put across a bulb's own line. It is gone: it gives something
+upright only where the fractal mirrors itself across the line (the Basilica), and the bulb it gives is the same all
+round its line, like a shape made on a lathe, not inflated.
 
 ## The page of a slide
 

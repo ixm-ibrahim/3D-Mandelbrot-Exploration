@@ -44,6 +44,8 @@ FPS = 12
 QUALITIES = (90, 86, 82, 78, 74, 70, 66, 62, 58, 54, 50)
 BUDGET_MB = 16.0
 MARKS = '.,:;!?'
+# what a slide is, said under its heading (STATUS of its slide_common.py): placed by hand, worked out, or a rule that is not the last word
+STATUS_KINDS = ('wish', 'worked', 'rule')
 PAUSE = 'Pause'                      # the play button's word while something plays
 # the words of the 3D view: its button, the three buttons that are there while it is on, the line in the picture, and
 # the line in its place where the browser cannot show it
@@ -84,8 +86,9 @@ def variant(folder, name, as_name, **settings):
 def words(folder):
     """the slide's fixed words (its slide_common.py), checked: every step has its line, its button and its hold"""
     S = _module(folder, 'slide_common')
-    for need in ('NAME', 'HEADING', 'UNDER', 'STAGE_LINE', 'STAGE_BUTTON', 'PLAY', 'FRACTALS', 'STAGES', 'STILL', 'HOLD_MS'):
+    for need in ('NAME', 'HEADING', 'UNDER', 'STATUS', 'STAGE_LINE', 'STAGE_BUTTON', 'PLAY', 'FRACTALS', 'STAGES', 'STILL', 'HOLD_MS'):
         if not hasattr(S, need): raise SystemExit('%s: slide_common.py has no %s' % (folder, need))
+    if len(S.STATUS) != 3 or S.STATUS[0] not in STATUS_KINDS: raise SystemExit('%s: STATUS is (one of %s, its first words, the rest)' % (folder, ', '.join(STATUS_KINDS)))
     if not (set(S.STAGE_LINE) == set(S.STAGE_BUTTON) == set(S.HOLD_MS) == set(S.STAGES)) or tuple(S.STAGES) != tuple(range(len(S.STAGES))):
         raise SystemExit('%s: the steps of STAGE_LINE, STAGE_BUTTON and HOLD_MS are not the steps 0, 1, ... of STAGES' % folder)
     for n in S.STAGES: first_words(S.STAGE_LINE[n])
@@ -366,7 +369,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: #ffffff; color: #1f2328; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16px; line-height: 1.45; }
 main { max-width: 994px; margin: 0 auto; padding: 16px 16px 22px; }
 h1 { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.25; font-weight: 700; }
-.under { margin: 0 0 14px; color: #3a424b; }
+.under { margin: 0 0 10px; color: #3a424b; }
+.status { margin: 0 0 14px; padding: 5px 10px; border-left: 4px solid #8a929b; border-radius: 0 6px 6px 0; background: #f3f5f7; color: #3a424b; font-size: 0.9375rem; }
+.status.wish { border-left-color: #b7791f; }
+.status.worked { border-left-color: #14694e; }
+.status.rule { border-left-color: #2f6fb0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 button { font: inherit; min-height: 44px; margin: 0; padding: 8px 16px; border: 1px solid #b9bec5; border-radius: 8px; background: #ffffff; color: #1f2328; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button[aria-pressed="true"] { background: #1f2328; border-color: #1f2328; color: #ffffff; }
@@ -399,6 +406,7 @@ button:focus-visible { outline: 3px solid #1d9e75; outline-offset: 2px; }
 <main>
 <h1>@HEADING@</h1>
 <p class="under">@UNDER@</p>
+<p class="status @STATUS_KIND@"><b>@STATUS_HEAD@</b> @STATUS_REST@</p>
 <div class="top">
 <div class="row" id="fractals">
 @FRACTAL_BUTTONS@
@@ -487,7 +495,7 @@ class _Words(HTMLParser):
 def expected_words(S):
     """every word a reader meets, in the page's order: the title, the heading, the line under it, the fractal buttons,
     the steps' lines, the steps' buttons, Play"""
-    w = [S.HEADING, S.HEADING, S.UNDER] + [name for k, name, word in S.FRACTALS] + [VIEW3D, ZOOM_OUT, ZOOM_IN, RESET3D, HINT3D, NONE3D] + [S.STAGE_LINE[n] for n in S.STAGES]
+    w = [S.HEADING, S.HEADING, S.UNDER, S.STATUS[1], S.STATUS[2]] + [name for k, name, word in S.FRACTALS] + [VIEW3D, ZOOM_OUT, ZOOM_IN, RESET3D, HINT3D, NONE3D] + [S.STAGE_LINE[n] for n in S.STAGES]
     return ' '.join(w + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
 
 
@@ -560,7 +568,8 @@ def make_page(folder, budget_mb=BUDGET_MB, quality=None):
                        for n in S.STAGES)
         sb += '\n<button type="button" id="play" class="play" data-pause="%s">%s</button>' % (html.escape(PAUSE), html.escape(S.PLAY))
         data = json.dumps(D, separators=(',', ':')).replace('</', '<\\/'); page = PAGE
-        for key, val in (('@HEADING@', html.escape(S.HEADING)), ('@UNDER@', html.escape(S.UNDER)), ('@FRACTAL_BUTTONS@', fb), ('@LINES@', ln),
+        for key, val in (('@HEADING@', html.escape(S.HEADING)), ('@UNDER@', html.escape(S.UNDER)), ('@STATUS_KIND@', S.STATUS[0]),
+                         ('@STATUS_HEAD@', html.escape(S.STATUS[1])), ('@STATUS_REST@', html.escape(S.STATUS[2])), ('@FRACTAL_BUTTONS@', fb), ('@LINES@', ln),
                          ('@STAGE_BUTTONS@', sb), ('@W@', str(size[0])), ('@H@', str(size[1])), ('@FIRST@', first), ('@SCRIPT@', script), ('@DATA@', data),
                          ('@VIEW_BUTTONS@', vb), ('@HINT3D@', html.escape(HINT3D)), ('@NONE3D@', html.escape(NONE3D)), ('@VIEW_SCRIPT@', view_script), ('@SHAPES@', shapes3)):
             page = page.replace(key, val)

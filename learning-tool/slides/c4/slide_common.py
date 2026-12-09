@@ -7,23 +7,25 @@ belong to a body. Everything else is worked out: a point of an upright surface i
 line onto one flat point, and the 2D formula decides whether that one stays; the swelling is part B's rule of slide 4
 (the whole circle has to stay), with the upright surface in the flat plane's place."""
 
-NAME = 'where-the-copy-comes-from'
-HEADING = 'Where the second copy comes from: a rule round each line'
-UNDER = ('With a body\'s line given, the second copy needs no placing by hand: a point is rotated down round the line onto the flat plane, '
-         'and there the 2D formula decides. Still open: the rule has to be told which body\'s line to take. Part B\'s sphere needed no telling.')
+NAME = 'where-the-vertical-bulbs-come-from'
+HEADING = 'Where the vertical bulbs come from: a rule round each own line'
+UNDER = ('With a bulb\'s own line given, its vertical bulbs need no placing by hand: a point is rotated down round the own line onto the flat plane, '
+         'and there the 2D formula decides.')
+STATUS = ('rule', 'A rule, not yet the final method.',
+          'It has to be told which bulb\'s own line to take, and those lines are the ones slide 3 finds. Part B\'s sphere needed no telling. That is still open.')
 STAGE_LINE = {
-    0: 'The lines and the upright surfaces of slide 1.',
-    1: '1. A point on an upright surface. Rotated a quarter round the line, it lies on the flat plane: that is its flat point.',
+    0: 'The own lines and the upright surfaces of slide 1.',
+    1: '1. A point on an upright surface. Rotated a quarter round the own line under it, it lies on the flat plane: that is its flat point.',
     2: ('2. The 2D formula decides: the point is kept if its flat point stays. '
-        'For every point of the surfaces, this gives the second copy of slide 1, still thin.'),
+        'For every point of the surfaces, this gives what slide 1 stood upright by hand, still thin.'),
     3: ('3. Thickness, as in part B: a point beside a surface gets a sphere with its middle on the surface. '
         'The sphere meets the surface in a circle.'),
-    4: '4. Rotated down round the line, the circle lies on the flat plane. The point is kept if the whole circle stays, as in part B.',
+    4: '4. Rotated down round the own line, the circle lies on the flat plane. The point is kept if the whole circle stays, as in part B.',
     5: ('5. The 3D shape this gives: part B\'s shape, and the same shape standing on every upright surface. '
-        'The bulbs on top are no longer placed by hand.'),
-    6: '6. Once more, round the line of each bulb of a copy: the bulbs on bulbs of slide 2. Three rounds are drawn.',
+        'The vertical bulbs are no longer placed by hand.'),
+    6: '6. Once more, round the own line of each vertical bulb: the bulbs on bulbs of slide 2. Three rounds are drawn.',
 }
-STAGE_BUTTON = {0: 'Lines and surfaces', 1: '1 The flat point', 2: '2 The formula decides', 3: '3 A sphere', 4: '4 Its circle, laid flat',
+STAGE_BUTTON = {0: 'Own lines and surfaces', 1: '1 The flat point', 2: '2 The formula decides', 3: '3 A sphere', 4: '4 Its circle, laid flat',
                 5: '5 The 3D shape', 6: '6 Once more'}
 PLAY = 'Play'
 
