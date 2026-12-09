@@ -2,8 +2,10 @@
 # check.py : what build.py has made (site\): nothing that names a machine or a person, nothing that reaches outside,
 # and what was changed against the frame page, in full.
 #   python check.py        -> prints; the changed lines of index.html are written to site_diff.txt beside this file
-import io, os, re, difflib
+import io, os, re, sys, difflib
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(HERE, 'slides'))
+import alive
 SITE = os.path.join(HERE, 'site'); BASE = os.path.join(HERE, 'frame.html')
 PRIV = ['users\\', 'users/', 'appdata', 'documents', 'c:\\', 'c:/', 'scratchpad', 'github']
 # and the names of this machine and of who works on it
@@ -37,12 +39,17 @@ for w in WORDS:
 for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', added): print('   LINK OUT:', m); found += 1
 print('   the note for searches: %d letters' % len(re.findall(r'claude:search" content="([^"]*)"', new)[0]))
 # 2. every slide page (part A's in a\, part B's in b\, part C's in c\): its words (frames taken out), private words, links out, and
-#    the added lines
+#    the added lines. A slide of part A carries the frame page's engine (slides\alive.py): where a page holds exactly that
+#    engine it is taken out before the page is read, as the frame page's own lines are in index.html; any other
+#    script in its place is read like the rest of the page
+ENGINE = '<script id="live-engine">\n%s\n</script>\n' % alive.engine()
 for folder in ('a', 'b', 'c'):
     if not os.path.isdir(os.path.join(SITE, folder)): continue
     for name in sorted(os.listdir(os.path.join(SITE, folder))):
         p = os.path.join(SITE, folder, name); t = io.open(p, encoding='utf-8').read(); name = folder + '/' + name
-        seen = re.sub(r'[A-Za-z0-9+/=]{200,}', '', t); low = seen.lower(); f = 0
+        engine = t.count(ENGINE); f = 0
+        if engine > 1 or ('id="live-engine"' in t and not engine): print('   ENGINE in', name, ': not the frame page\'s engine for part A, once'); f += 1
+        seen = re.sub(r'[A-Za-z0-9+/=]{200,}', '', t.replace(ENGINE, '')); low = seen.lower()
         for w in PRIV:
             if w in low: print('   PRIVATE in', name, ':', w); f += 1
         for w in WORDS:
@@ -50,7 +57,7 @@ for folder in ('a', 'b', 'c'):
                 print('   WORD in %s: %s | %s' % (name, w, seen[max(0, m.start() - 40):m.end() + 30].replace('\n', ' '))); f += 1
         for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', seen): print('   LINK OUT in', name, ':', m); f += 1
         for m in re.findall(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', seen): print('   REACHES OUT in', name, ':', m); f += 1
-        print('%s %10d bytes; without the frames %6d letters; literal data: %d; helper lines: %d; found %d'
-              % (name, os.path.getsize(p), len(seen), t.count('data:image'), t.count('ltSlide'), f))
+        print('%s %10d bytes; without the frames%s %6d letters; literal data: %d; helper lines: %d; found %d'
+              % (name, os.path.getsize(p), ' and the engine' if engine else '', len(seen), t.count('data:image'), t.count('ltSlide'), f))
         found += f
 print('found:', found)

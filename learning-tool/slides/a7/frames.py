@@ -1,32 +1,24 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part A's slide 7, "the Lathe": step 7 of the frame page (frame.html), taken by
-arec.py. Run by cslide.py (one folder up):   python ..\\cslide.py a7
+"""frames.py : the storyboard of part A's slide 7, "the Rabbit's page": what the engine of the frame page (frame.html) is set to for
+each frame (alive.py). Run by cslide.py (one folder up):   python ..\\cslide.py a7
 
 The steps:
-    0  one page
-    1  the slider "Pages drawn" from 0 to 360: one page more with every second frame, 36 at the end
+    0  the page on the faint Rabbit (the step "a_rabbit")
+    1  the slider "Rotate the page" from 0 to 180
+    2  the step "a_rabbit_pages" (alive.py adds it to the engine): the slider "Pages drawn" from 0 to 360
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 import cslide as C
-import arec as A
 
 S = C.words(HERE)
-PARTS = {0: (('still', 1),), 1: (('pages', 70),)}
+PARTS = {0: (('still', 1),), 1: (('rotate', 120),), 2: (('pages', 144),)}
 BOARD = C.Board(PARTS)
 
 
 def setting(k, i):
-    """what the frame page is set to for frame i (see arec.py)"""
+    """what the engine is set to for frame i of fractal k (see alive.py)"""
     n, name, j, c = BOARD.where(i); t = C.ease(j / float(c))
-    return {'v': [0 if n == 0 else min(360, 10 * int(math.ceil(j / 2.0)) + 5)]}
-
-
-R = A.Rec(HERE, S.STEP, BOARD, setting)
-
-
-def draw(k, i): return R.draw(k, i)
-
-
-def prepare(k): R.prepare(k)
+    if n == 2: return {'id': 'a_rabbit_pages', 'v': [round(360.0 * j / c, 1)]}
+    return {'v': [0 if n == 0 else round(180 * t, 1)]}

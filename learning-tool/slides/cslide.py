@@ -1,41 +1,48 @@
 # -*- coding: utf-8 -*-
-"""cslide.py : what the slides of parts A and C share. A slide is a folder beside this file (c1, c2, ...; a1, a2, ...
-for part A, whose pictures are taken from the frame page: arec.py) with
+"""cslide.py : what the slides of parts A and C share. A slide is a folder beside this file (c1, c2, ...; a1, a2, ...)
+with
 
     slide_common.py     the slide's fixed words: NAME, HEADING, UNDER, STAGE_LINE, STAGE_BUTTON, PLAY, FRACTALS,
                         STAGES, STILL, HOLD_MS (and the labels its frames.py writes into the pictures; and SAME_END,
                         if two steps of a fractal end on the same picture: {fractal: ((step, step), ...)}; STATUS,
-                        if the slide says under its heading what it is; VIEW3D = False, if it has no 3D view)
+                        if the slide says under its heading what it is; VIEW3D = False, if its picture is not made
+                        of shapes of space: then the page holds a picture of every frame)
     frames.py           the slide's pictures: PARTS (how many frames each part of each step takes) and
                         draw(k, i) -> frame i of fractal k (RGBA at drawn size, as base.frame() gives it)
 
 and everything else is here, the same for every slide:
 
-    python cslide.py c1                  the whole slide from nothing: frames, timelines, run sheets, the page, its check
-    python cslide.py c1 --keep-frames    the frames and timelines that are there are kept: only the page is made anew
+    python cslide.py c1                  the whole slide from nothing: timelines, the shapes of every frame, the finer
+                                         solids, the page, its check
+    python cslide.py c1 --page           what is kept in the slide's folder stays: only the page is made anew
+    python cslide.py c1 --fine           only the finer solids anew, and the page
+    python cslide.py c1 --pictures       and every frame drawn as a picture, with the run sheets (to look at the drawing)
     python cslide.py c1 --look           and one look at the built page in a headless browser (looks\\page_<width>_*.png)
-    python cslide.py c1 --only 0,12,30   only these frames, as a first look: they go into <slide>\\ftrial\\<k>\\
-    python cslide.py c1 1                only the Rabbit's frames (0 the Basilica, 1 the Rabbit, 3 Twisted); no page
+    python cslide.py c1 --only 0,12,30   only these frames as pictures, as a first look: they go into <slide>\\ftrial\\<k>\\
+    python cslide.py c1 1                only the Rabbit (0 the Basilica, 1 the Rabbit, 3 Twisted); no page
     python cslide.py c1 --procs 3        at most this many processes at a time (4 unless given)
-    python cslide.py c1 --shapes         the shapes of the 3D view anew and the page; the frames that are there are kept
 
 What it writes into the slide's folder:
-    frames\\<k>\\f_000.png ...     the frames in play order, 960 x 600, white ground
     timeline_<k>.json             size, frames a second, the frames' names, the steps, how long each step's last frame stays
+    shapes_<k>.json               the shapes of every frame: frames.picture() is run with wish.REC set, which records
+                                  what is drawn in place of drawing it
+    fine_<k>_<n>.json             the solids of the frames the steps end on, from every n-th place of the grid (FINE)
+    <NAME>-slide.html             the page: one file with everything inside it, in the form of part B's slides
+  and with --pictures (or for a slide with VIEW3D = False):
+    frames\\<k>\\f_000.png ...     the frames in play order, 960 x 600, white ground
     looks\\run_<k>.png            every third frame and each step's last frame on one sheet, numbered
     looks\\steps_<k>.txt          how much changes from each frame to the next (a pair that stands out would be a jump)
-    shapes_<k>.json               the shapes of every frame for the page's 3D view: frames.picture() is run once
-                                  more with wish.REC set, which records what is drawn in place of drawing it
-    <NAME>-slide.html             the page: one file with everything inside it, in the form of part B's slides
 
-The page is the page of part B's plainest playing slide (s5): a heading, a line under it, the three fractal buttons,
-the picture, one line of words for each step, a button for each step and Play. Its script is cslide_script.js beside
-this file: Play goes on from the step that shows and pauses when pressed again, and the button of the step that plays
-fills from left to right. A second script, cslide_view.js, is the 3D view: the shapes of the frame that shows, to be
-rotated by hand, also while the slide plays (WebGL 2; without it the page says so and keeps its pictures). Nothing in the page points outside
-it, and the words on it are the slide's fixed words and no others: both are checked when the page is made.
-    python cslide.py c4 --budget 20      the page without the shapes of its 3D view may be this many MB (unless given:
-                                         BUDGET_MB of the slide's slide_common.py, or 13): a long slide keeps sharper pictures
+The page: a heading, a line under it, the fractal buttons and the picture's own buttons, the picture, one line of
+words for each step, a button for each step and Play. Its script is cslide_script.js beside this file: Play goes on
+from the step that shows and pauses when pressed again, and the button of the step that plays fills from left to
+right. The picture is drawn by cslide_view.js: the shapes of the frame that shows, in space, to be rotated, moved and
+zoomed by hand, also while the slide plays (WebGL 2; without it the page says so). Its Resolution menu picks the
+solids that show when the slide rests at the end of a step. Nothing in the page points outside it, and the words on
+it are the slide's fixed words and no others: both are checked when the page is made.
+A slide with VIEW3D = False holds a picture of every frame in place of the shapes:
+    python cslide.py a1 --budget 20      its page may be this many MB (unless given: BUDGET_MB of the slide's
+                                         slide_common.py, or 13)
 """
 import os, sys, io, json, re, time, base64, html, importlib.util
 from html.parser import HTMLParser
@@ -53,9 +60,9 @@ STATUS_KINDS = ('wish', 'worked', 'rule')
 PAUSE = 'Pause'                      # the play button's word while something plays
 # the words of the 3D view: its button, the three buttons that are there while it is on, the line in the picture, and
 # the line in its place where the browser cannot show it
-VIEW3D, ZOOM_OUT, ZOOM_IN, RESET3D = '3D view', 'Zoom out', 'Zoom in', 'Reset view'
+ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION = 'Zoom out', 'Zoom in', 'Reset view', 'Resolution'
 HINT3D = 'Drag to rotate. Shift and drag to move.'
-NONE3D = 'The 3D view cannot be shown in this browser.'
+NONE3D = 'The picture cannot be shown: this browser has no WebGL 2.'
 PROCS = 4
 
 
@@ -93,7 +100,9 @@ def words(folder):
     for need in ('NAME', 'HEADING', 'UNDER', 'STAGE_LINE', 'STAGE_BUTTON', 'PLAY', 'FRACTALS', 'STAGES', 'STILL', 'HOLD_MS'):
         if not hasattr(S, need): raise SystemExit('%s: slide_common.py has no %s' % (folder, need))
     if not hasattr(S, 'STATUS'): S.STATUS = None                         # a slide need not say what it is
-    if not hasattr(S, 'VIEW3D'): S.VIEW3D = True                         # False: its pictures are not made of shapes of space, the page has no 3D view
+    if not hasattr(S, 'LIVE'): S.LIVE = False                            # True: a slide of part A, its picture is drawn live by the frame page's engine (alive.py)
+    if not hasattr(S, 'VIEW3D'): S.VIEW3D = not S.LIVE                   # False: its pictures are not made of shapes of space, the page has no 3D view
+    if S.LIVE and (S.VIEW3D or not hasattr(S, 'STEP')): raise SystemExit('%s: a slide with LIVE has VIEW3D = False and STEP, the step of the engine it shows' % folder)
     if S.STATUS is not None and (len(S.STATUS) != 3 or S.STATUS[0] not in STATUS_KINDS): raise SystemExit('%s: STATUS is (one of %s, its first words, the rest)' % (folder, ', '.join(STATUS_KINDS)))
     if not (set(S.STAGE_LINE) == set(S.STAGE_BUTTON) == set(S.HOLD_MS) == set(S.STAGES)) or tuple(S.STAGES) != tuple(range(len(S.STAGES))):
         raise SystemExit('%s: the steps of STAGE_LINE, STAGE_BUTTON and HOLD_MS are not the steps 0, 1, ... of STAGES' % folder)
@@ -251,16 +260,38 @@ def make_frames(folder, ks, only=None, procs=PROCS):
             if not all(os.path.isfile(os.path.join(d, nm)) for nm in keep): raise SystemExit('frames of fractal %d are missing' % k)
             print('   ' + write_timeline(folder, k, board, S.HOLD_MS), flush=True); print('   ' + run_sheet(folder, k, board), flush=True)
             print('   ' + step_sizes(folder, k, board), flush=True)
-            if S.VIEW3D: kept_shapes(folder, k, anew=True)
     print('frames done in %.0f s' % (time.time() - t0), flush=True)
 
 
-def load_timeline(S, folder, k):
+def _shapes_job(job):
+    folder, k, only_fine, fine = job; F = _module(folder, 'frames'); S = words(folder)
+    if hasattr(F, 'prepare'): F.prepare(k)
+    if not only_fine:
+        print('   ' + write_timeline(folder, k, F.BOARD, S.HOLD_MS), flush=True)
+        kept_shapes(folder, k, anew=True)
+    for stride, word in fine: kept_fine(folder, k, stride, anew=True)
+    return k
+
+
+def make_shapes(folder, ks, only_fine=False, procs=PROCS):
+    """what the page of a slide whose picture is its shapes in space is made from: the timeline, the shapes of every
+    frame and the finer solids of each fractal, kept in the slide's folder. No picture is drawn for it."""
+    F = _module(folder, 'frames'); S = words(folder); t0 = time.time()
+    if tuple(F.BOARD.steps) != tuple(S.STAGES): raise SystemExit('%s: frames.py has the steps %s, slide_common.py %s' % (folder, F.BOARD.steps, tuple(S.STAGES)))
+    jobs = [(folder, k, only_fine, tuple(getattr(S, 'FINE', FINE))) for k in ks]
+    if len(jobs) == 1 or procs <= 1: [_shapes_job(j) for j in jobs]
+    else:
+        import multiprocessing as mp
+        with mp.Pool(min(len(jobs), procs)) as pool: pool.map(_shapes_job, jobs, chunksize=1)
+    print('shapes done in %.0f s' % (time.time() - t0), flush=True)
+
+
+def load_timeline(S, folder, k, pictures=True):
     path = os.path.join(folder, 'timeline_%d.json' % k)
     if not os.path.isfile(path): raise SystemExit('no timeline_%d.json in %s' % (k, folder))
     with open(path, encoding='utf-8') as fh: J = json.load(fh)
     names = list(J['frames']); paths = [os.path.join(folder, 'frames', str(k), n) for n in names]
-    gone = [p for p in paths if not os.path.isfile(p)]
+    gone = [p for p in paths if not os.path.isfile(p)] if pictures else []
     if not names or gone: raise SystemExit('%d of %d frames of fractal %d are not there' % (len(gone), len(paths), k))
     stages = sorted(({'n': int(s['n']), 'first': int(s['first']), 'last': int(s['last'])} for s in J['stages']), key=lambda s: s['n'])
     if [s['n'] for s in stages] != list(S.STAGES): raise SystemExit('%s: the steps must be %s' % (path, list(S.STAGES)))
@@ -361,18 +392,41 @@ def blends(frames):
     return solids, how
 
 
+class _Pack:
+    """the bytes of a block and where each piece lies in it: what is the same is kept once"""
+    def __init__(self): self.chunks = []; self.size = 0; self.seen = {}
+
+    def put(self, b):
+        b = bytes(b)
+        if b not in self.seen: self.seen[b] = self.size; self.chunks.append(b); self.size += len(b)
+        return self.seen[b]
+
+    def mesh(self, m):
+        """a solid (see wish.Scene._mesh) -> its entry in a table's list of meshes"""
+        need = m['need']; nr, nc = need.shape; E = {'nr': int(nr), 'nc': int(nc), 'nv': int(need.sum()), 'need': self.put(np.packbits(need.ravel())), 'sides': []}
+        for X, Y, T, ok in m['sides']:
+            planes = []
+            for A in (X, Y, T):
+                v = _whole(A[need]).astype(np.int64); d = (np.diff(v, prepend=0) % 65536).astype(np.uint16)
+                planes.append((d & 255).astype(np.uint8).tobytes()); planes.append((d >> 8).astype(np.uint8).tobytes())
+            E['sides'].append({'at': self.put(b''.join(planes)), 'ok': self.put(np.packbits(ok.ravel())), 'nq': int(ok.sum())})
+        E['col'] = self.put(m['numq'].ravel().astype(np.uint8))
+        return E
+
+    def block(self, table):
+        """-> base64 of the deflated block: the length of the table, the table, the bytes"""
+        import zlib
+        head = json.dumps(table, separators=(',', ':')).encode('utf-8')
+        return base64.b64encode(zlib.compress(len(head).to_bytes(4, 'little') + head + b''.join(self.chunks), 9)).decode('ascii')
+
+
 def pack_shapes(folder, k):
-    """-> (the table, the block of bytes) for the 3D view of fractal k"""
+    """-> (the table, the packer with the bytes) for the 3D view of fractal k"""
     import base as B
     F = _module(folder, 'frames'); frames = shapes(folder, k); solids, how = blends(frames)
-    chunks = []; size = [0]; seen = {}; meshes = {}; once = {}
+    PK = _Pack(); put = PK.put; meshes = {}; once = {}
     table = {'scale': SCALE3, 'shift': SHIFT3, 'colours': [list(c) for c in B.COLOURS], 'meshes': [], 'views': [], 'items': [], 'sets': [], 'frames': [],
              'steps': {str(n): int(last) for n, first, last in F.BOARD.stages}}
-
-    def put(b):
-        b = bytes(b)
-        if b not in seen: seen[b] = size[0]; chunks.append(b); size[0] += len(b)
-        return seen[b]
 
     def one(name, thing):
         """the number of a thing in the table's list `name`: what is the same is kept once"""
@@ -386,15 +440,7 @@ def pack_shapes(folder, k):
         return [put(np.stack([_whole(q.real), _whole(q.imag), _whole(h)], axis=1).astype('<u2').tobytes()), int(len(q))]
 
     def mesh(key):
-        if key in meshes: return meshes[key]
-        m = solids[key]; need = m['need']; nr, nc = need.shape; E = {'nr': int(nr), 'nc': int(nc), 'nv': int(need.sum()), 'need': put(np.packbits(need.ravel())), 'sides': []}
-        for X, Y, T, ok in m['sides']:
-            planes = []
-            for A in (X, Y, T):
-                v = _whole(A[need]).astype(np.int64); d = (np.diff(v, prepend=0) % 65536).astype(np.uint16)
-                planes.append((d & 255).astype(np.uint8).tobytes()); planes.append((d >> 8).astype(np.uint8).tobytes())
-            E['sides'].append({'at': put(b''.join(planes)), 'ok': put(np.packbits(ok.ravel())), 'nq': int(ok.sum())})
-        E['col'] = put(m['numq'].ravel().astype(np.uint8)); table['meshes'].append(E); meshes[key] = len(table['meshes']) - 1
+        if key not in meshes: table['meshes'].append(PK.mesh(solids[key])); meshes[key] = len(table['meshes']) - 1
         return meshes[key]
 
     for i, got in enumerate(frames):
@@ -417,7 +463,39 @@ def pack_shapes(folder, k):
             items.append(one('items', item))
         if view is None: raise SystemExit('frame %d of fractal %d: no view among its shapes' % (i, k))
         table['frames'].append([one('views', view), one('sets', items)])
-    return table, b''.join(chunks)
+    return table, PK
+
+
+# The finer solids. The 3D view's own solids take every third place of the grid the pictures were drawn from (wish.
+# MESH_STRIDE). For the frame a step ends on (where the slide rests) a page also holds the solids from every second
+# place and from every place: the reader picks one of them with the page's Resolution menu, and the 3D view shows it
+# whenever such a frame shows. FINE: (every so many-th place, its word in the menu), the coarsest first.
+FINE = ((2, 'High'), (1, 'Highest'))
+STANDARD = 'Standard'
+
+
+def pack_fine(folder, k, stride):
+    """-> (the table, the packer) of the solids of fractal k at the frames its steps end on, from every `stride`-th
+    place of the grid: {'scale', 'shift', 'colours', 'meshes', 'at': {frame: [its meshes]}}"""
+    import wish as W
+    import base as B
+    F = _module(folder, 'frames'); PK = _Pack(); meshes = {}
+    table = {'scale': SCALE3, 'shift': SHIFT3, 'colours': [list(c) for c in B.COLOURS], 'meshes': [], 'at': {}}; was = W.MESH_STRIDE
+    try:
+        W.MESH_STRIDE = int(stride)
+        for last in sorted({int(last) for n, first, last in F.BOARD.stages}):
+            W.REC = []
+            try: F.picture(k, F.state(last), labels=False)
+            finally: got, W.REC = W.REC, None
+            ids = []
+            for it in got:
+                if it['kind'] != 'solid': continue
+                if it['key'] not in meshes: table['meshes'].append(PK.mesh(it)); meshes[it['key']] = len(table['meshes']) - 1
+                ids.append(meshes[it['key']])
+            table['at'][str(last)] = ids
+    finally:
+        W.MESH_STRIDE = was
+    return table, PK
 
 
 def shapes_table(block64):
@@ -430,17 +508,30 @@ def shapes_table(block64):
 def kept_shapes(folder, k, anew=False):
     """the shapes of fractal k for the page's 3D view, {'block'}: kept in the slide's folder as shapes_<k>.json beside
     its timelines, and made anew with the frames"""
-    import zlib
     path = os.path.join(folder, 'shapes_%d.json' % k)
     if not anew and os.path.isfile(path):
         with open(path, encoding='utf-8') as fh: J = json.load(fh)
         if 'table' not in J: return J                                   # (a file of the older kind, with its table beside the block, is made anew)
-    t0 = time.time(); table, block = pack_shapes(folder, k); head = json.dumps(table, separators=(',', ':')).encode('utf-8')
-    J = {'block': base64.b64encode(zlib.compress(len(head).to_bytes(4, 'little') + head + block, 9)).decode('ascii')}
+    t0 = time.time(); table, PK = pack_shapes(folder, k)
+    J = {'block': PK.block(table)}
     with open(path + '.part', 'w', encoding='utf-8', newline='\n') as fh: json.dump(J, fh, separators=(',', ':'))
     os.replace(path + '.part', path)
     print('   shapes_%d.json: %d frames, %d key solids with %d places, %.2f MB (%.0f s)' % (
         k, len(table['frames']), len(table['meshes']), sum(m['nv'] * len(m['sides']) for m in table['meshes']), os.path.getsize(path) / 1048576.0, time.time() - t0), flush=True)
+    return J
+
+
+def kept_fine(folder, k, stride, anew=False):
+    """the finer solids of fractal k (see FINE), {'block'}: kept as fine_<k>_<stride>.json, made anew with the shapes"""
+    path = os.path.join(folder, 'fine_%d_%d.json' % (k, stride))
+    if not anew and os.path.isfile(path):
+        with open(path, encoding='utf-8') as fh: return json.load(fh)
+    t0 = time.time(); table, PK = pack_fine(folder, k, stride)
+    J = {'block': PK.block(table)}
+    with open(path + '.part', 'w', encoding='utf-8', newline='\n') as fh: json.dump(J, fh, separators=(',', ':'))
+    os.replace(path + '.part', path)
+    print('   fine_%d_%d.json: %d frames, %d solids with %d places, %.2f MB (%.0f s)' % (
+        k, stride, len(table['at']), len(table['meshes']), sum(m['nv'] * len(m['sides']) for m in table['meshes']), os.path.getsize(path) / 1048576.0, time.time() - t0), flush=True)
     return J
 
 
@@ -464,22 +555,28 @@ h1 { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.25; font-weight: 700; }
 .status.wish { border-left-color: #b7791f; }
 .status.worked { border-left-color: #14694e; }
 .status.rule { border-left-color: #2f6fb0; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; }
-button { font: inherit; min-height: 44px; margin: 0; padding: 8px 16px; border: 1px solid #b9bec5; border-radius: 8px; background: #ffffff; color: #1f2328; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, select { font: inherit; min-height: 44px; margin: 0; padding: 8px 16px; border: 1px solid #b9bec5; border-radius: 8px; background: #ffffff; color: #1f2328; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+select { padding: 8px 10px; }
+.pick { display: inline-flex; align-items: center; gap: 8px; color: #3a424b; }
 button[aria-pressed="true"] { background: #1f2328; border-color: #1f2328; color: #ffffff; }
 button.play { background: #14694e; border-color: #14694e; color: #ffffff; font-weight: 600; }
+button[disabled], select[disabled] { opacity: 0.45; cursor: default; }
 @media (hover: hover) {
   button:hover { background: #f1f3f5; }
   button[aria-pressed="true"]:hover { background: #1f2328; }
   button.play:hover { background: #0f5540; }
 }
 button:active { transform: translateY(1px); }
-button:focus-visible { outline: 3px solid #1d9e75; outline-offset: 2px; }
+button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline-offset: 2px; }
 .picture { position: relative; max-width: 962px; margin: 12px 0 10px; border: 1px solid #e2e4e7; border-radius: 10px; overflow: hidden; background: #ffffff; line-height: 0; }
+.picture.space { aspect-ratio: @W@ / @H@; }
 .picture img { display: block; width: 100%; height: auto; }
 .picture canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.picture canvas#pic3d { touch-action: none; cursor: grab; }
+.picture.space canvas { touch-action: none; cursor: grab; }
 .picture p { position: absolute; left: 10px; bottom: 8px; margin: 0; padding: 2px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.85); color: #4a535d; font-size: 0.8125rem; line-height: 1.35; pointer-events: none; }
+.picture p.none, .picture p.wait { left: 0; right: 0; bottom: auto; top: 45%; text-align: center; background: none; font-size: 1rem; }
+.picture p:empty { display: none; }
 [hidden] { display: none !important; }
 .top { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
 .lines { display: grid; margin: 0 0 12px; }
@@ -501,10 +598,7 @@ button:focus-visible { outline: 3px solid #1d9e75; outline-offset: 2px; }
 @FRACTAL_BUTTONS@
 </div>
 @VIEW_ROW@</div>
-<div class="picture">
-<img src="@FIRST@" width="@W@" height="@H@" alt="">
-<canvas id="pic" width="@W@" height="@H@" role="img" aria-labelledby="lines"></canvas>
-@VIEW_PICTURE@</div>
+@PICTURE@
 <div class="lines" id="lines">
 @LINES@
 </div>
@@ -515,12 +609,53 @@ button:focus-visible { outline: 3px solid #1d9e75; outline-offset: 2px; }
 <script>
 var SLIDE_DATA = @DATA@;
 </script>
-@SHAPES_SCRIPT@<script>
+@SOURCE@<script>
 @SCRIPT@
 </script>
-@VIEW_SCRIPT@</body>
+</body>
 </html>
 """
+# the picture of a slide of pictures: the first one as an image (it shows before the script runs), the frames on a canvas
+PICTURES = """<div class="picture">
+<img src="@FIRST@" width="@W@" height="@H@" alt="">
+<canvas id="pic" width="@W@" height="@H@" role="img" aria-labelledby="lines"></canvas>
+</div>"""
+# the picture of a slide whose picture is its shapes in space (cslide_view.js draws it)
+SPACE = """<div class="picture space">
+<canvas id="pic3d" role="img" aria-labelledby="lines"></canvas>
+<p id="note3d" hidden>@HINT@</p>
+<p id="none3d" class="none" hidden>@NONE@</p>
+</div>"""
+
+
+def view_row(levels):
+    """the buttons of a picture in space: nearer, further, the slide's own eye again, and which solids it shows.
+    levels: the words of the Resolution menu, the first one chosen"""
+    out = ['<button type="button" id="%s">%s</button>' % (i, html.escape(w)) for i, w in (('v3dout', ZOOM_OUT), ('v3din', ZOOM_IN), ('v3dreset', RESET3D))]
+    if len(levels) > 1:
+        out.append('<label class="pick">%s <select id="v3dres">%s</select></label>' % (html.escape(RESOLUTION), ''.join('<option>%s</option>' % html.escape(w) for w in levels)))
+    return '<div class="row" id="views">\n%s\n</div>\n' % '\n'.join(out)
+
+
+def page_html(S, D, picture, views='', source=''):
+    """the page of a slide. D: its SLIDE_DATA; picture: what stands in the picture's place; views: the row of the
+    picture's own buttons; source: the scripts that come before the slide's own (what draws a picture in space)"""
+    one_fractal = len(S.FRACTALS) == 1; one_step = len(S.STAGES) == 1    # a row with nothing to choose from is not shown
+    fb = '\n'.join('<button type="button" data-k="%d" aria-pressed="%s"%s>%s</button>' % (k, 'true' if i == 0 else 'false', ' hidden' if one_fractal else '', html.escape(name))
+                   for i, (k, name, word) in enumerate(S.FRACTALS))
+    ln = '\n'.join('<p data-n="%d"%s><b>%s</b>%s</p>' % (n, ' class="on"' if n == 0 else '', html.escape(line_parts(S, n)[0]), html.escape(line_parts(S, n)[1]))
+                   for n in S.STAGES)
+    sb = '\n'.join('<button type="button" data-n="%d" aria-pressed="%s"%s>%s</button>' % (n, 'true' if n == 0 else 'false', ' hidden' if one_step else '', html.escape(S.STAGE_BUTTON[n]))
+                   for n in S.STAGES)
+    sb += '\n<button type="button" id="play" class="play" data-pause="%s"%s>%s</button>' % (html.escape(PAUSE), ' hidden' if one_step else '', html.escape(S.PLAY))
+    data = json.dumps(D, separators=(',', ':')).replace('</', '<\\/'); page = PAGE
+    for key, val in (('@PICTURE@', picture), ('@HEADING@', html.escape(S.HEADING)), ('@UNDER@', html.escape(S.UNDER)),
+                     ('@STATUS@', '<p class="status %s"><b>%s</b> %s</p>\n' % (S.STATUS[0], html.escape(S.STATUS[1]), html.escape(S.STATUS[2])) if S.STATUS else ''),
+                     ('@ONE_FRACTAL@', ' hidden' if one_fractal else ''), ('@ONE_STEP@', ' hidden' if one_step else ''), ('@VIEW_ROW@', views),
+                     ('@FRACTAL_BUTTONS@', fb), ('@LINES@', ln), ('@STAGE_BUTTONS@', sb), ('@W@', str(D['size'][0])), ('@H@', str(D['size'][1])),
+                     ('@SOURCE@', source), ('@SCRIPT@', page_script()), ('@DATA@', data)):
+        page = page.replace(key, val)
+    return page
 
 
 def page_script(name='cslide_script.js'):
@@ -569,12 +704,29 @@ class _Words(HTMLParser):
         if not self.skip and data.strip(): self.words.append(data)
 
 
+def _alive():
+    import alive
+    return alive
+
+
+def levels(S):
+    """the words of the slide's Resolution menu"""
+    if S.LIVE: return [word for word, q, d in _alive().LEVELS]
+    return [STANDARD] + [word for stride, word in getattr(S, 'FINE', FINE)]
+
+
 def expected_words(S):
     """every word a reader meets, in the page's order: the title, the heading, the line under it, the fractal buttons,
-    the steps' lines, the steps' buttons, Play"""
+    the picture's own buttons and words, the steps' lines, the steps' buttons, Play"""
     w = [S.HEADING, S.HEADING, S.UNDER] + (list(S.STATUS[1:]) if S.STATUS else []) + [name for k, name, word in S.FRACTALS]
-    w += ([VIEW3D, ZOOM_OUT, ZOOM_IN, RESET3D, HINT3D, NONE3D] if S.VIEW3D else []) + [S.STAGE_LINE[n] for n in S.STAGES]
-    return ' '.join(w + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
+    if S.VIEW3D: w += [ZOOM_OUT, ZOOM_IN, RESET3D] + ([RESOLUTION] + levels(S) if len(levels(S)) > 1 else []) + [HINT3D, NONE3D]
+    if S.LIVE: w += [ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION] + levels(S) + [_alive().HINT]
+    if getattr(S, 'PICTURE_WORDS', None): w += list(S.PICTURE_WORDS)
+    return ' '.join(w + [S.STAGE_LINE[n] for n in S.STAGES] + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
+
+
+BAD = ('http:', 'https:', 'ftp:', 'file:', 'url(', '@import', '@font-face', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(',
+       'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource', 'importScripts', 'window.open', '<link', '<iframe', '<object', '<embed', 'eval(')
 
 
 def check_page(S, path, size, counts, mime):
@@ -589,33 +741,49 @@ def check_page(S, path, size, counts, mime):
     m = re.search(r'var SLIDE_DATA = (\{.*?\});\n</script>', text, re.S)
     if not m: faults.append('the frames were not found in the file'); return faults
     D = json.loads(m.group(1).replace('<\\/', '</')); rest = text[:m.start(1)] + text[m.end(1):]
+    if S.LIVE:
+        A = _alive(); block = '<script id="live-engine">\n%s\n</script>\n' % A.engine()
+        if rest.count(block) != 1: faults.append("the page's engine is not the frame page's engine for part A (alive.py)"); return faults
+        rest = rest.replace(block, '')
+        ml = re.search(r'var SLIDE_LIVE = (\{.*?\});\n', rest)
+        if not ml: faults.append('what each frame is set to was not found in the file'); return faults
+        L = json.loads(ml.group(1)); rest = rest[:ml.start(1)] + rest[ml.end(1):]
+        if sorted(L['set']) != sorted(D['order']): faults.append('there are settings for %s, the slide is of %s' % (sorted(L['set']), sorted(D['order'])))
+        if len(L['levels']) != len(levels(S)): faults.append('%d levels, the menu has %d' % (len(L['levels']), len(levels(S))))
+        for k in L['set']:
+            if len(L['set'][k]) != counts[k] or D['set'][k].get('count') != counts[k]: faults.append('fractal %s: settings of %d frames, the storyboard has %d' % (k, len(L['set'][k]), counts[k]))
+            if any(not (0 <= r[0] < len(L['steps'])) for r in L['set'][k]): faults.append('fractal %s: a frame names a step that is not there' % k)
+        if page_script('alive.js') not in rest: faults.append("the page's other script is not alive.js without its comments")
     if S.VIEW3D:
         m3 = re.search(r'var SLIDE_SHAPES = (\{.*?\});\n</script>', rest, re.S)
-        if not m3: faults.append('the shapes of the 3D view were not found in the file'); return faults
+        if not m3: faults.append('the shapes of the picture were not found in the file'); return faults
         D3 = json.loads(m3.group(1)); rest = rest[:m3.start(1)] + rest[m3.end(1):]
-        if sorted(D3) != sorted(D['order']): faults.append('the 3D view has shapes for %s, the frames are of %s' % (sorted(D3), sorted(D['order'])))
+        if sorted(D3) != sorted(D['order']): faults.append('there are shapes for %s, the slide is of %s' % (sorted(D3), sorted(D['order'])))
         for k in D3:
-            if re.fullmatch(r'[A-Za-z0-9+/]+=*', D3[k]['block']) is None: faults.append('fractal %s: something other than base64 in the shapes of the 3D view' % k)
-            else:
-                T3 = shapes_table(D3[k]['block'])
-                if sorted(T3['steps']) != sorted(str(n) for n in S.STAGES): faults.append('fractal %s: the 3D view has the steps %s' % (k, sorted(T3['steps'])))
-                if len(T3['frames']) != len(D['set'][k]['frames']): faults.append('fractal %s: the 3D view has %d frames, the pictures are %d' % (k, len(T3['frames']), len(D['set'][k]['frames'])))
-    for bad in ('http:', 'https:', 'ftp:', 'file:', 'url(', '@import', '@font-face', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(',
-                'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource', 'importScripts', 'window.open', '<link', '<iframe', '<object', '<embed', 'eval('):
+            blocks = [D3[k]['block']] + [f['block'] for f in D3[k].get('fine', [])]
+            if any(re.fullmatch(r'[A-Za-z0-9+/]+=*', b) is None for b in blocks): faults.append('fractal %s: something other than base64 in the shapes' % k); continue
+            T3 = shapes_table(blocks[0]); ends = sorted(str(v) for v in set(T3['steps'].values()))
+            if sorted(T3['steps']) != sorted(str(n) for n in S.STAGES): faults.append('fractal %s: the shapes have the steps %s' % (k, sorted(T3['steps'])))
+            if len(T3['frames']) != counts[k] or D['set'][k].get('count') != counts[k]: faults.append('fractal %s: the shapes are of %d frames, the timeline of %d' % (k, len(T3['frames']), counts[k]))
+            if len(blocks) != len(levels(S)): faults.append('fractal %s: %d kinds of solids, the menu has %d' % (k, len(blocks), len(levels(S))))
+            for b in blocks[1:]:
+                if sorted(shapes_table(b)['at']) != ends: faults.append('fractal %s: finer solids for the frames %s, the steps end on %s' % (k, sorted(shapes_table(b)['at']), ends))
+    for bad in BAD:
         if bad in rest: faults.append('found %r in the page outside the frames' % bad)
     if re.search(r'\blab\b', rest, re.I): faults.append('the word "lab" is in the page')
     bare = re.sub(r'data:image/[a-z]+;base64,[A-Za-z0-9+/=]+', '', rest)             # the first picture is written into the page itself
     if '<!--' in bare or '/*' in bare or '//' in bare: faults.append('a comment is in the page (its source holds a sentence that is not one of the fixed words)')
     if '\\' in bare: faults.append('a backslash is in the page outside the frames (a path of a machine?)')
     if page_script() not in rest: faults.append("the page's script is not cslide_script.js without its comments")
-    if S.VIEW3D and page_script('cslide_view.js') not in rest: faults.append("the page's second script is not cslide_view.js without its comments")
-    if any(re.fullmatch(r'[A-Za-z0-9+/]+=*', b) is None for k in D['order'] for b in D['set'][k]['frames']): faults.append('something other than base64 among the frames')
+    if S.VIEW3D and page_script('cslide_view.js') not in rest: faults.append("the page's other script is not cslide_view.js without its comments")
     if D.get('still') != list(S.STILL): faults.append('the buttons that show one frame are %r in the file, %r expected' % (D.get('still'), list(S.STILL)))
     for k in D['order']:
-        fr = D['set'][k]['frames']
-        if len(fr) != counts[k]: faults.append('fractal %s: %d frames in the file, %d in the timeline' % (k, len(fr), counts[k]))
         if [s['n'] for s in D['set'][k]['stages']] != list(S.STAGES) or len(D['set'][k]['hold']) != len(S.STAGES):
             faults.append('fractal %s: the steps or their holds are not the ones expected' % k)
+        if S.VIEW3D or S.LIVE: continue
+        fr = D['set'][k]['frames']
+        if any(re.fullmatch(r'[A-Za-z0-9+/]+=*', b) is None for b in fr): faults.append('something other than base64 among the frames')
+        if len(fr) != counts[k]: faults.append('fractal %s: %d frames in the file, %d in the timeline' % (k, len(fr), counts[k]))
         for i, b in enumerate(fr):
             try:
                 im = Image.open(io.BytesIO(base64.b64decode(b))); im.load()
@@ -626,15 +794,56 @@ def check_page(S, path, size, counts, mime):
     return faults
 
 
+def make_space_page(folder):
+    """<NAME>-slide.html of a slide whose picture is its shapes in space: from its timelines, its shapes and its
+    finer solids (all kept in its folder). -> 0, or 1 when the page has faults"""
+    S = words(folder); TL = [load_timeline(S, folder, k, pictures=False) for k, name, word in S.FRACTALS]; size = TL[0]['size']
+    fine = getattr(S, 'FINE', FINE)
+    D = {'order': [str(T['k']) for T in TL], 'size': list(size), 'still': list(S.STILL),
+         'set': {str(T['k']): {'fps': T['fps'], 'stages': T['stages'], 'hold': [T['hold'][n] for n in S.STAGES], 'count': len(T['names'])} for T in TL}}
+    shapes3 = json.dumps({str(k): dict(kept_shapes(folder, k), fine=[kept_fine(folder, k, stride) for stride, word in fine]) for k, name, word in S.FRACTALS}, separators=(',', ':'))
+    source = '<script>\nvar SLIDE_SHAPES = %s;\n</script>\n<script>\n%s\n</script>\n' % (shapes3, page_script('cslide_view.js'))
+    page = page_html(S, D, SPACE.replace('@HINT@', html.escape(HINT3D)).replace('@NONE@', html.escape(NONE3D)), view_row(levels(S)), source)
+    path = os.path.join(folder, S.NAME + '-slide.html')
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh: fh.write(page)
+    faults = check_page(S, path, size, {str(T['k']): len(T['names']) for T in TL}, None)
+    print(S.NAME + '-slide.html  %.2f MB: the shapes of %d frames (%s), the solids as %s' % (
+        os.path.getsize(path) / 1048576.0, sum(len(T['names']) for T in TL), ', '.join('%s %d' % (name, len(T['names'])) for (k, name, word), T in zip(S.FRACTALS, TL)),
+        ', '.join(levels(S))), flush=True)
+    if faults:
+        print('FAULTS in the page:'); [print('  ' + f) for f in faults]; return 1
+    print('checked: the fixed words and no others; nothing points outside; the shapes are of every frame, the finer solids of every step\'s end', flush=True)
+    return 0
+
+
+def make_live_page(folder):
+    """<NAME>-slide.html of a slide of part A: the frame page's engine draws its picture live (alive.py). Nothing is
+    drawn or kept for it: the page is made from the slide's words and its storyboard. -> 0, or 1 when the page has faults"""
+    A = _alive(); S = words(folder); F = _module(folder, 'frames'); board = F.BOARD
+    if tuple(board.steps) != tuple(S.STAGES): raise SystemExit('%s: frames.py has the steps %s, slide_common.py %s' % (folder, board.steps, tuple(S.STAGES)))
+    stages = [{'n': n, 'first': a, 'last': b} for n, a, b in board.stages]
+    D = {'order': [str(k) for k, name, word in S.FRACTALS], 'size': list(A.SIZE), 'still': list(S.STILL),
+         'set': {str(k): {'fps': getattr(S, 'FPS', FPS), 'stages': stages, 'hold': [int(S.HOLD_MS[n]) for n in S.STAGES], 'count': board.n} for k, name, word in S.FRACTALS}}
+    source = A.source(S, F) + '<script>\n%s\n</script>\n' % page_script('alive.js')
+    page = page_html(S, D, A.picture(), view_row(levels(S)), source)
+    path = os.path.join(folder, S.NAME + '-slide.html')
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh: fh.write(page)
+    faults = check_page(S, path, A.SIZE, {str(k): board.n for k, name, word in S.FRACTALS}, None)
+    print(S.NAME + '-slide.html  %.2f MB: drawn live by the engine of the frame page, %d frames (%s), at %s' % (
+        os.path.getsize(path) / 1048576.0, board.n * len(S.FRACTALS), ', '.join(name for k, name, word in S.FRACTALS), ', '.join(levels(S))), flush=True)
+    if faults:
+        print('FAULTS in the page:'); [print('  ' + f) for f in faults]; return 1
+    print('checked: the fixed words and no others; nothing points outside; the engine is the frame page\'s; every frame has its setting', flush=True)
+    return 0
+
+
 def make_page(folder, budget_mb=BUDGET_MB, quality=None):
     """<NAME>-slide.html in the slide's folder, from its frames and timelines. Without a quality the highest is taken
     that keeps the file under the budget, judged on every fourth frame first. -> 0, or 1 when the page has faults"""
-    S = words(folder); fmt = 'webp'; mime = 'image/webp'; budget = float(budget_mb) * 1024 * 1024; script = page_script()
-    view_script = '<script>\n%s\n</script>\n' % page_script('cslide_view.js') if S.VIEW3D else ''
-    shapes3 = json.dumps({str(k): kept_shapes(folder, k) for k, name, word in S.FRACTALS}, separators=(',', ':')) if S.VIEW3D else ''
-    one_fractal = len(S.FRACTALS) == 1; one_step = len(S.STAGES) == 1    # a row with nothing to choose from is not shown
-    vb = '\n'.join(['<button type="button" id="v3d" aria-pressed="false">%s</button>' % html.escape(VIEW3D)] +
-                   ['<button type="button" id="%s" hidden>%s</button>' % (i, html.escape(w)) for i, w in (('v3dout', ZOOM_OUT), ('v3din', ZOOM_IN), ('v3dreset', RESET3D))])
+    S = words(folder)
+    if S.LIVE: return make_live_page(folder)
+    if S.VIEW3D: return make_space_page(folder)
+    fmt = 'webp'; mime = 'image/webp'; budget = float(budget_mb) * 1024 * 1024
     TL = [load_timeline(S, folder, k) for k, name, word in S.FRACTALS]; size = TL[0]['size']
     ims = [[Image.open(p).convert('RGB') for p in T['paths']] for T in TL]; total = sum(len(a) for a in ims)
 
@@ -644,25 +853,7 @@ def make_page(folder, budget_mb=BUDGET_MB, quality=None):
             D['set'][str(T['k'])] = {'mime': mime, 'fps': T['fps'], 'stages': T['stages'], 'hold': [T['hold'][n] for n in S.STAGES],
                                      'frames': [base64.b64encode(_encode(im, fmt, q)).decode('ascii') for im in a]}
         first = 'data:%s;base64,%s' % (mime, D['set'][D['order'][0]]['frames'][TL[0]['stages'][0]['last']])
-        fb = '\n'.join('<button type="button" data-k="%d" aria-pressed="%s"%s>%s</button>' % (k, 'true' if i == 0 else 'false', ' hidden' if one_fractal else '', html.escape(name))
-                       for i, (k, name, word) in enumerate(S.FRACTALS))
-        ln = '\n'.join('<p data-n="%d"%s><b>%s</b>%s</p>' % (n, ' class="on"' if n == 0 else '', html.escape(line_parts(S, n)[0]), html.escape(line_parts(S, n)[1]))
-                       for n in S.STAGES)
-        sb = '\n'.join('<button type="button" data-n="%d" aria-pressed="%s"%s>%s</button>' % (n, 'true' if n == 0 else 'false', ' hidden' if one_step else '', html.escape(S.STAGE_BUTTON[n]))
-                       for n in S.STAGES)
-        sb += '\n<button type="button" id="play" class="play" data-pause="%s"%s>%s</button>' % (html.escape(PAUSE), ' hidden' if one_step else '', html.escape(S.PLAY))
-        data = json.dumps(D, separators=(',', ':')).replace('</', '<\\/'); page = PAGE
-        for key, val in (('@HEADING@', html.escape(S.HEADING)), ('@UNDER@', html.escape(S.UNDER)),
-                         ('@STATUS@', '<p class="status %s"><b>%s</b> %s</p>\n' % (S.STATUS[0], html.escape(S.STATUS[1]), html.escape(S.STATUS[2])) if S.STATUS else ''),
-                         ('@ONE_FRACTAL@', ' hidden' if one_fractal else ''), ('@ONE_STEP@', ' hidden' if one_step else ''),
-                         ('@VIEW_ROW@', '<div class="row" id="views">\n%s\n</div>\n' % vb if S.VIEW3D else ''),
-                         ('@VIEW_PICTURE@', '<canvas id="pic3d" role="img" aria-labelledby="lines" hidden></canvas>\n<p id="note3d" hidden>%s</p>\n<p id="none3d" hidden>%s</p>\n'
-                          % (html.escape(HINT3D), html.escape(NONE3D)) if S.VIEW3D else ''),
-                         ('@SHAPES_SCRIPT@', '<script>\nvar SLIDE_SHAPES = %s;\n</script>\n' % shapes3 if S.VIEW3D else ''), ('@FRACTAL_BUTTONS@', fb), ('@LINES@', ln),
-                         ('@STAGE_BUTTONS@', sb), ('@W@', str(size[0])), ('@H@', str(size[1])), ('@FIRST@', first), ('@SCRIPT@', script), ('@DATA@', data),
-                         ('@VIEW_SCRIPT@', view_script)):
-            page = page.replace(key, val)
-        return page
+        return page_html(S, D, PICTURES.replace('@FIRST@', first))
 
     if quality is not None: tries = [int(quality)]
     else:
@@ -674,12 +865,12 @@ def make_page(folder, budget_mb=BUDGET_MB, quality=None):
     path = os.path.join(folder, S.NAME + '-slide.html'); q_used = None
     for q in tries:
         page = build(q); raw = page.encode('utf-8'); q_used = q
-        if len(raw) - len(shapes3) <= budget or q == tries[-1]: break
+        if len(raw) <= budget or q == tries[-1]: break
     with open(path, 'w', encoding='utf-8', newline='\n') as fh: fh.write(page)
     faults = check_page(S, path, size, {str(T['k']): len(T['paths']) for T in TL}, mime)
-    print(S.NAME + '-slide.html  %.2f MB%s;  %d frames of %d x %d as WebP at quality %d  (%s)' % (
-        os.path.getsize(path) / 1048576.0, ', of it %.2f MB the shapes of the 3D view' % (len(shapes3) / 1048576.0) if S.VIEW3D else '', total, size[0], size[1], q_used, ', '.join('%s %d' % (name, len(T['paths'])) for (k, name, word), T in zip(S.FRACTALS, TL))), flush=True)
-    if os.path.getsize(path) - len(shapes3) > budget: print('OVER the aim of %.1f MB' % budget_mb, flush=True)
+    print(S.NAME + '-slide.html  %.2f MB;  %d frames of %d x %d as WebP at quality %d  (%s)' % (
+        os.path.getsize(path) / 1048576.0, total, size[0], size[1], q_used, ', '.join('%s %d' % (name, len(T['paths'])) for (k, name, word), T in zip(S.FRACTALS, TL))), flush=True)
+    if os.path.getsize(path) > budget: print('OVER the aim of %.1f MB' % budget_mb, flush=True)
     if faults:
         print('FAULTS in the page:'); [print('  ' + f) for f in faults]; return 1
     print('checked: the fixed words and no others; nothing points outside; every frame inside opens at %d x %d' % (size[0], size[1]), flush=True)
@@ -689,7 +880,7 @@ def make_page(folder, budget_mb=BUDGET_MB, quality=None):
 # ============================================================================================== one look in a headless browser
 STATE = """
 var on = document.querySelectorAll('#lines p.on'), sb = document.querySelectorAll('#stages button[aria-pressed="true"]'),
-    fb = document.querySelectorAll('#fractals button[aria-pressed="true"]'), c = document.getElementById('pic'), sum = 0, d, i;
+    fb = document.querySelectorAll('#fractals button[aria-pressed="true"]'), c = document.getElementById('pic') || document.getElementById('pic3d') || document.getElementById('yb'), sum = 0, d, i;
 try { d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (i = 0; i < d.length; i += 997) { sum = (sum * 31 + d[i]) % 1000000007; } } catch (e) { sum = -1; }
 return JSON.stringify({ lines: on.length, n: on.length ? on[0].getAttribute('data-n') : null,
   button: sb.length === 1 ? sb[0].getAttribute('data-n') : '?' + sb.length, fractal: fb.length === 1 ? fb[0].getAttribute('data-k') : '?' + fb.length, picture: sum });
@@ -714,7 +905,7 @@ def look(folder, sizes=((1100, 1000), (380, 800))):
     sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools'))
     import shot
     S = words(folder); page_path = os.path.join(folder, S.NAME + '-slide.html'); looks = os.path.join(folder, 'looks'); os.makedirs(looks, exist_ok=True)
-    TL = {k: load_timeline(S, folder, k) for k, name, word in S.FRACTALS}; good = True
+    TL = {k: load_timeline(S, folder, k, pictures=not S.VIEW3D) for k, name, word in S.FRACTALS}; good = True
     def play_ms(T): return sum((s['last'] - s['first']) * 1000.0 / T['fps'] + T['hold'][s['n']] for s in T['stages'])
     last = S.STAGES[-1]
     for w, h in sizes:
@@ -727,7 +918,7 @@ def look(folder, sizes=((1100, 1000), (380, 800))):
         with shot.open_page(shot.file_url(os.path.abspath(page_path)), size=(w, h), theme='light') as page:
             page.wait("document.readyState === 'complete'", timeout=90)
             fit = json.loads(page.js(FITS)); say('  ' + json.dumps(fit))
-            began = page.wait("(function () { var c = document.getElementById('pic'), d = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data; return d[3] > 0; }())", timeout=90)
+            began = page.wait("(function () { var c = document.getElementById('pic') || document.getElementById('pic3d') || document.getElementById('yb'), d = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data; return d[3] > 0; }())", timeout=90)
             say('  the first frame is drawn %.1f s after the page was opened%s' % (time.time() - t0, '' if began else ' (NOT SEEN within 90 s)'))
             k0 = S.FRACTALS[0][0]; s0 = state(page); page.shot(os.path.join(looks, 'page_%d_open.png' % w))
             ok.append(('at the opening the line and the button of step 0 show, the first fractal button is the pressed one', s0['n'] == '0' and s0['button'] == '0' and s0['fractal'] == str(k0)))
@@ -805,7 +996,7 @@ def font(px, bold=False):
 
 # ==================================================================================================================== the run
 def main(argv):
-    valued = ('--only', '--procs', '--budget', '--quality'); known = ('--keep-frames', '--look', '--page', '--shapes')
+    valued = ('--only', '--procs', '--budget', '--quality'); known = ('--keep-frames', '--look', '--page', '--shapes', '--pictures', '--fine')
     pos = []; opts = {}; flags = set(); i = 0
     while i < len(argv):
         a = argv[i]
@@ -826,12 +1017,13 @@ def main(argv):
         if k not in B.K_ALL: raise SystemExit('fractals are %s' % (B.K_ALL,))
     procs = int(opts.get('--procs', PROCS))
     only = sorted(set(int(x) for x in opts['--only'].split(',') if x.strip() != '')) if '--only' in opts else None
-    if '--shapes' in flags:                                               # the shapes of the 3D view anew, from the slide's frames.py; the frames stay
-        F = _module(folder, 'frames')
-        for k in ks or [k for k, name, word in S.FRACTALS]:
-            if hasattr(F, 'prepare'): F.prepare(k)
-            kept_shapes(folder, k, anew=True)
-    elif '--keep-frames' not in flags and '--page' not in flags: make_frames(folder, ks or [k for k, name, word in S.FRACTALS], only, procs)
+    every = ks or [k for k, name, word in S.FRACTALS]
+    if '--keep-frames' in flags or '--page' in flags or S.LIVE: pass
+    elif not S.VIEW3D: make_frames(folder, every, only, procs)
+    else:
+        # a slide whose picture is its shapes in space: no picture is drawn, unless asked for (to look at the drawing code's own pictures)
+        if '--pictures' in flags or only is not None: make_frames(folder, every, only, procs)
+        if only is None: make_shapes(folder, every, '--fine' in flags, procs)
     bad = 0
     if only is None and not ks:
         bad = make_page(folder, float(opts.get('--budget', getattr(S, 'BUDGET_MB', BUDGET_MB))), int(opts['--quality']) if '--quality' in opts else None)

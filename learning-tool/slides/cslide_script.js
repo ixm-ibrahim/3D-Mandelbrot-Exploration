@@ -1,7 +1,10 @@
 (function () {
   // SLIDE_DATA: { order: [k], size: [w, h], still: [n], set: { k: { mime, fps, stages: [{n, first, last}], hold: [ms per part], frames: [base64] } } }
   // The parts are numbered from 0 (the opening picture, one frame) to the last step. still: the parts whose button shows one frame.
+  // A slide whose picture is its shapes in space has no frames in its data: window.SLIDE_SOURCE (cslide_view.js) draws
+  // the frame that shows. ready(k) holds when the shapes of fractal k are there, follow(k, n, f) is told what shows.
   var DATA = SLIDE_DATA;
+  var SOURCE = window.SLIDE_SOURCE || null;
   var doc = document;
   var canvas = doc.getElementById('pic');
   var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
@@ -53,7 +56,8 @@
     var set, list, jobs, i;
     if (ready[k]) { return ready[k]; }
     set = DATA.set[k]; list = []; jobs = [];
-    for (i = 0; i < set.frames.length; i++) { jobs.push(decodeOne(set, i, list)); }
+    if (set.frames) { for (i = 0; i < set.frames.length; i++) { jobs.push(decodeOne(set, i, list)); } }
+    if (SOURCE) { jobs.push(SOURCE.ready(k)); }
     ready[k] = Promise.all(jobs).then(function () { pictures[k] = list; return list; });
     return ready[k];
   }
@@ -61,15 +65,18 @@
   // a frame is drawn over the one before; a frame that cannot be drawn leaves the one before in place
   function show(k, f) {
     var list = pictures[k], im = list ? list[f] : null;
-    if (!ctx || !im || !im.complete || !im.naturalWidth) { return false; }
-    try { ctx.drawImage(im, 0, 0, canvas.width, canvas.height); } catch (e) { return false; }
+    if (DATA.set[k].frames) {
+      if (!ctx || !im || !im.complete || !im.naturalWidth) { return false; }
+      try { ctx.drawImage(im, 0, 0, canvas.width, canvas.height); } catch (e) { return false; }
+    }
     shown.k = k; shown.f = f;
     if (shown.n >= 0) { told(); }
     return true;
   }
   function told() {
-    var i;
-    for (i = 0; i < watchers.length; i++) { try { watchers[i](shown.k === null ? chosen : shown.k, shown.n, shown.f); } catch (e) {} }
+    var i, k = shown.k === null ? chosen : shown.k;
+    if (SOURCE) { try { SOURCE.follow(k, shown.n, shown.f); } catch (e) {} }
+    for (i = 0; i < watchers.length; i++) { try { watchers[i](k, shown.n, shown.f); } catch (e) {} }
   }
   function mark(n) {
     var i;

@@ -1,23 +1,27 @@
 (function () {
-  // The 3D view of a slide: the shapes of the frame that shows, to be rotated by hand, also while the slide plays.
-  // SLIDE_SHAPES: { k: { block: base64 of the deflated bytes } } as cslide.kept_shapes makes them: the length of the
-  // table (4 bytes), the table (which shapes each frame has), then the numbers of the shapes.
+  // The picture of a slide: the shapes of the frame that shows, in space, to be rotated by hand, also while the slide plays.
+  // SLIDE_SHAPES: { k: { block: base64 of the deflated bytes, fine: [the same for each finer choice of the Resolution menu] } }
+  // as cslide.kept_shapes and cslide.kept_fine make them: the length of the table (4 bytes), the table (which shapes
+  // each frame has), then the numbers of the shapes.
   // A place of space is (x, y, height): x across the picture, y away from the eye, as the slide's pictures have it.
   var SH = window.SLIDE_SHAPES, doc = document;
-  var toggle = doc.getElementById('v3d'), cv = doc.getElementById('pic3d'), flat = doc.getElementById('pic');
+  var cv = doc.getElementById('pic3d');
   var note = doc.getElementById('note3d'), none = doc.getElementById('none3d');
-  var zoomIn = doc.getElementById('v3din'), zoomOut = doc.getElementById('v3dout'), resetButton = doc.getElementById('v3dreset');
-  if (!SH || !toggle || !cv) { return; }
+  var zoomIn = doc.getElementById('v3din'), zoomOut = doc.getElementById('v3dout'), resetButton = doc.getElementById('v3dreset'), pick = doc.getElementById('v3dres');
+  if (!SH || !cv) { return; }
   // The shapes are drawn on a canvas of their own, off the page, and each finished picture is copied onto the page's canvas:
   // a 3D canvas standing in a page that is scrolled inside another page was seen to lose its lower edge.
   var glc = doc.createElement('canvas'), pen = null;
 
   var W = 960, H = 600;                      // the picture's own measure: a unit of space is pxu of these points wide
   var LIGHT = [-0.40, -0.45, 0.80], EYE0 = 38, LIFT = 0.004, NL = String.fromCharCode(10);
-  var WALL = [96, 132, 190];
+  var WALL = [96, 132, 190], EDGE = [104, 134, 186];
+  var DEEP = 0.16;                           // a unit of space toward the eye is this much of the card's depth
   var gl = null, prog = null, loc = {}, failed = false;
-  var on = false, now = { k: null, n: -1, f: -1 }, wanted = null;
-  var blocks = {};                           // k -> promise of { table, bytes, keys: [a key solid's buffers], runs: { r: its patches }, marks: buffers of the marks that show }
+  var now = { k: null, n: -1, f: -1 };
+  var blocks = {};                           // k -> promise of { table, bytes, keys: [a key solid's buffers], runs: { r: its patches }, marks: buffers of the marks that show, anch: where the labels point }
+  var fines = {}, fineNow = {};              // k and the choice -> the finer solids: the promise of them, and they themselves once unpacked
+  var level = 0;                             // the choice of the Resolution menu: 0 the solids the slide plays with
   var cam = { az: 0, el: EYE0, zoom: 1, sx: 0, sy: 0, st: 0, own: false };     // own: the reader has rotated or moved it
   var home = null, placed = '', due = 0, drag = null, pinch = null, touches = {};
 
@@ -29,14 +33,37 @@
     for (i = 0; i < n; i++) { u[i] = bin.charCodeAt(i); }
     return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
   }
+  function opened(b64) {
+    return inflate(b64).then(function (buf) {
+      var u = new Uint8Array(buf), n = u[0] + u[1] * 256 + u[2] * 65536 + u[3] * 16777216;
+      return { table: JSON.parse(new TextDecoder('utf-8').decode(u.subarray(4, 4 + n))), bytes: u.subarray(4 + n), keys: [], runs: {}, marks: null, anch: {} };
+    });
+  }
   function block(k) {
-    if (!blocks[k]) {
-      blocks[k] = inflate(SH[k].block).then(function (buf) {
-        var u = new Uint8Array(buf), n = u[0] + u[1] * 256 + u[2] * 65536 + u[3] * 16777216;
-        return { table: JSON.parse(new TextDecoder('utf-8').decode(u.subarray(4, 4 + n))), bytes: u.subarray(4 + n), keys: [], runs: {}, marks: null };
-      });
-    }
+    if (!blocks[k]) { blocks[k] = opened(SH[k].block); }
     return blocks[k];
+  }
+  // the finer solids of the frame f of fractal k, if the reader has chosen finer ones, the page holds them for this
+  // frame and they are unpacked; else null (and they are unpacked now, to be shown as soon as they are there)
+  function finer(k, f) {
+    var id = k + ' ' + level, list = SH[k].fine;
+    if (level < 1 || !list || !list[level - 1]) { return null; }
+    if (fineNow[id]) { return fineNow[id].table.at[String(f)] ? fineNow[id] : null; }
+    if (!fines[id]) { fines[id] = opened(list[level - 1].block).then(function (B) { fineNow[id] = B; show(); return B; }, function () { return null; }); }
+    return null;
+  }
+  // what the card holds of finer solids is given back: of all of them but `keep`
+  function release(keep) {
+    Object.keys(fineNow).forEach(function (id) {
+      var B = fineNow[id];
+      if (B === keep || !gl) { return; }
+      Object.keys(B.runs).forEach(function (r) {
+        var R = B.runs[r]; gl.deleteBuffer(R.c); gl.deleteBuffer(R.i);
+        Object.keys(R.vaos).forEach(function (v) { gl.deleteVertexArray(R.vaos[v]); });
+      });
+      B.keys.forEach(function (K) { if (K) { gl.deleteBuffer(K.p); gl.deleteBuffer(K.n); } });
+      B.runs = {}; B.keys = []; B.live = null;
+    });
   }
   function bit(bytes, at, i) { return (bytes[at + (i >> 3)] >> (7 - (i & 7))) & 1; }
   // nv whole numbers of space: their low bytes, then their high bytes, each number the difference to the one before
@@ -233,23 +260,33 @@
   // the marks of a frame: lines, dots (solid); upright surfaces, spheres, patches (seen through). One that is coming
   // or going is as faint as in the picture
   function marks(B, set, pxu) {
-    var T = B.table, list = T.sets[set], hard = new Batch(), soft = new Batch(), round = new Batch(), u = 1 / pxu, i, it, P;
+    var T = B.table, list = T.sets[set], hard = new Batch(), soft = new Batch(), round = new Batch(), rims = new Batch(), u = 1 / pxu, i, it, P, back = 0;
     for (i = 0; i < list.length; i++) {
       it = T.items[list[i]];
       if (it.t === 'm' || it.t === 'n' || !(it.a > 0.02)) { continue; }
-      hard.a = soft.a = round.a = Math.round(255 * Math.min(1, it.a));
+      hard.a = soft.a = round.a = rims.a = Math.round(255 * Math.min(1, it.a));
       if (it.t === 'l') { P = places(B, it.p); if (it.d) { P = along(P, 3 * u); } rod(hard, P, 0.5 * it.w * u, it.c, it.d ? 4 * u : 0); }
-      else if (it.t === 'd') { ball(hard, it.p, it.r * u, it.c); if (it.rim) { rod(hard, ringOf(it.p, it.r * u), 1.1 * u, it.rim, 0); } }
-      else if (it.t === 'w') { wall(soft, places(B, it.p), it.lo, it.hi, WALL); }
+      else if (it.t === 'd') {
+        // a dot with a rim of another colour: a ball of the rim's colour, a little bigger, stands behind it
+        ball(hard, it.p, it.r * u, it.c);
+        if (it.rim) { ball(rims, it.p, (it.r + 1.3) * u, it.rim); back = Math.max(back, (it.r + 1.3) * u); }
+      }
+      else if (it.t === 'w') {
+        P = places(B, it.p); wall(soft, P, it.lo, it.hi, WALL);
+        hard.a = Math.round(hard.a * 0.8);
+        rod(hard, level3(P, it.hi), 0.45 * u, EDGE, 0); rod(hard, level3(P, it.lo), 0.45 * u, EDGE, 0);
+        rod(hard, [P[0], P[1], it.lo, P[0], P[1], it.hi], 0.45 * u, EDGE, 0);
+        rod(hard, [P[P.length - 3], P[P.length - 2], it.lo, P[P.length - 3], P[P.length - 2], it.hi], 0.45 * u, EDGE, 0);
+      }
       else if (it.t === 'b') { ball(round, it.p, it.r, it.c, true); }
       else if (it.t === 'f') { P = places(B, it.p); patch(soft, P, it.c); rod(hard, P, 0.5 * it.w * u, it.c, 0); }
     }
-    return { id: set + ' ' + pxu, hard: ofBatch(hard), soft: ofBatch(soft), round: ofBatch(round) };
+    return { id: set + ' ' + pxu, hard: ofBatch(hard), soft: ofBatch(soft), round: ofBatch(round), rims: ofBatch(rims), back: back };
   }
-  // a small level ring round a dot that has a rim of another colour
-  function ringOf(c, r) {
-    var out = [], i, a;
-    for (i = 0; i <= 24; i++) { a = 2 * Math.PI * i / 24; out.push(c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), c[2]); }
+  // the places P of the plate, all at the height h
+  function level3(P, h) {
+    var out = [], i;
+    for (i = 0; i < P.length; i += 3) { out.push(P[i], P[i + 1], h); }
     return out;
   }
 
@@ -264,9 +301,11 @@
       'uniform mat3 R; uniform vec3 pivot; uniform vec2 size; uniform float lift; uniform vec4 wts; uniform vec2 whole;', 'out vec3 vn; out vec4 vc;',
       'void main() { vec3 at = (wts.x * p + wts.y * p1 + wts.z * p2 + wts.w * p3) * whole.x - vec3(whole.y);',
       '  vec3 q = R * (at - pivot); vn = R * (wts.x * n + wts.y * n1 + wts.z * n2 + wts.w * n3); vc = c;',
-      '  gl_Position = vec4(q.x * size.x, q.y * size.y, -q.z * 0.16 - lift, 1.0); }'].join(NL);
-    fs = ['#version 300 es', 'precision mediump float;', 'in vec3 vn; in vec4 vc;', 'uniform vec3 light; uniform float lz; uniform float alpha; uniform float plain;', 'out vec4 o;',
-      'void main() { vec3 n = normalize(vn); if (n.z < 0.0) { n = -n; }',
+      '  gl_Position = vec4(q.x * size.x, q.y * size.y, -q.z * ' + DEEP.toFixed(2) + ' - lift, 1.0); }'].join(NL);
+    // probe: in place of its colour a place says how deep it lies (for the labels, see anchors)
+    fs = ['#version 300 es', 'precision highp float;', 'in vec3 vn; in vec4 vc;', 'uniform vec3 light; uniform float lz; uniform float alpha; uniform float plain; uniform float probe;', 'out vec4 o;',
+      'void main() { if (probe > 0.5) { float d = gl_FragCoord.z * 255.0; o = vec4(floor(d) / 255.0, fract(d), 0.0, 1.0); return; }',
+      '  vec3 n = normalize(vn); if (n.z < 0.0) { n = -n; }',
       '  float s = clamp(0.5 + 0.5 * dot(n, light) / lz, 0.38, 1.06);', '  o = vec4(vc.rgb * mix(s, 1.0, plain), alpha * vc.a); }'].join(NL);
     function make(kind, src) {
       var s = gl.createShader(kind); gl.shaderSource(s, src); gl.compileShader(s);
@@ -279,11 +318,11 @@
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { throw new Error(gl.getProgramInfoLog(prog)); }
     } catch (e) { failed = true; gl = null; return false; }
-    sh = ['R', 'pivot', 'size', 'lift', 'light', 'lz', 'alpha', 'plain', 'wts', 'whole'];
+    sh = ['R', 'pivot', 'size', 'lift', 'light', 'lz', 'alpha', 'plain', 'wts', 'whole', 'probe'];
     sh.forEach(function (name) { loc[name] = gl.getUniformLocation(prog, name); });
     loc.ps = [0, 1, 2, 3]; loc.ns = [4, 5, 6, 7]; loc.p = 0; loc.n = 4; loc.c = 8;
-    glc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); blocks = {}; gl = null; prog = null; });
-    glc.addEventListener('webglcontextrestored', function () { if (on) { show(); } });
+    glc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); blocks = {}; fines = {}; fineNow = {}; gl = null; prog = null; });
+    glc.addEventListener('webglcontextrestored', function () { show(); });
     return true;
   }
   // the rows of the rotation: across the picture, up the picture, toward the eye
@@ -298,36 +337,47 @@
   }
   // the frame that shows: the one the slide has told, or the last frame of the step
   function frameOf(T) { return (now.f >= 0 && now.f < T.frames.length) ? now.f : T.steps[now.n]; }
-  function paint(B) {
-    var T = B.table, f = frameOf(T), F, list, R, R0, L, s, i, it, run, mk, lz, id, w;
-    if (!gl || f === undefined) { return; }
-    F = T.frames[f]; list = T.sets[F[1]];
-    fit(); gl.viewport(0, 0, glc.width, glc.height); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(prog);
-    R = rows(cam.az, cam.el); R0 = rows(0, EYE0); lz = LIGHT[2] / Math.sqrt(LIGHT[0] * LIGHT[0] + LIGHT[1] * LIGHT[1] + LIGHT[2] * LIGHT[2]);
-    L = norm([R0[0] * LIGHT[0] + R0[1] * LIGHT[1] + R0[2] * LIGHT[2], R0[3] * LIGHT[0] + R0[4] * LIGHT[1] + R0[5] * LIGHT[2], R0[6] * LIGHT[0] + R0[7] * LIGHT[1] + R0[8] * LIGHT[2]]);
-    s = home.pxu * cam.zoom;
+  // the eye: the rotation R, the place of space that stands in the picture's middle, how many picture points a unit is
+  function aim(R, pivot, s) {
     gl.uniformMatrix3fv(loc.R, true, new Float32Array(R));
-    gl.uniform3f(loc.pivot, home.x - cam.sx, home.y - cam.sy, home.t - cam.st);
+    gl.uniform3f(loc.pivot, pivot[0], pivot[1], pivot[2]);
     gl.uniform2f(loc.size, s / (W / 2), s / (H / 2));
-    gl.uniform3f(loc.light, L[0], L[1], L[2]); gl.uniform1f(loc.lz, lz);
+  }
+  // all the shapes of a frame. Bf: its finer solids, if they are to be shown. probe: 0 the picture; 1 and 2 how deep
+  // every place lies, without and with the surfaces that are seen through
+  function scene(B, f, Bf, probe) {
+    var T = B.table, list = T.sets[T.frames[f][1]], i, it, run, mk, id, w, ids;
+    gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(loc.probe, probe ? 1 : 0);
     gl.uniform1f(loc.alpha, 1); gl.uniform1f(loc.plain, 0); gl.uniform1f(loc.lift, 0); gl.disable(gl.BLEND); gl.depthMask(true);
-    gl.uniform2f(loc.whole, 1 / T.scale, T.shift);
-    for (i = 0; i < list.length; i++) {
-      it = T.items[list[i]];
-      if (it.t !== 'm') { continue; }
-      run = runOf(B, it.r, it.k[0]); w = it.w;
-      gl.bindVertexArray(blendOf(B, run, it.k)); gl.uniform4f(loc.wts, w[0], w[1] || 0, w[2] || 0, w[3] || 0);
-      gl.drawElements(gl.TRIANGLES, run.count, gl.UNSIGNED_INT, 0);
+    if (Bf) {
+      if (Bf.live !== f) { release(null); Bf.live = f; }
+      ids = Bf.table.at[String(f)];
+      gl.uniform2f(loc.whole, 1 / Bf.table.scale, Bf.table.shift); gl.uniform4f(loc.wts, 1, 0, 0, 0);
+      for (i = 0; i < ids.length; i++) {
+        run = runOf(Bf, 'x' + ids[i], ids[i]);
+        gl.bindVertexArray(blendOf(Bf, run, [ids[i]])); gl.drawElements(gl.TRIANGLES, run.count, gl.UNSIGNED_INT, 0);
+      }
+    } else {
+      gl.uniform2f(loc.whole, 1 / T.scale, T.shift);
+      for (i = 0; i < list.length; i++) {
+        it = T.items[list[i]];
+        if (it.t !== 'm') { continue; }
+        run = runOf(B, it.r, it.k[0]); w = it.w;
+        gl.bindVertexArray(blendOf(B, run, it.k)); gl.uniform4f(loc.wts, w[0], w[1] || 0, w[2] || 0, w[3] || 0);
+        gl.drawElements(gl.TRIANGLES, run.count, gl.UNSIGNED_INT, 0);
+      }
     }
     gl.uniform4f(loc.wts, 1, 0, 0, 0); gl.uniform2f(loc.whole, 1, 0);
-    id = F[1] + ' ' + home.pxu;
+    id = T.frames[f][1] + ' ' + home.pxu;
     if (!B.marks || B.marks.id !== id) {
-      if (B.marks) { drop(B.marks.hard); drop(B.marks.soft); drop(B.marks.round); }
-      B.marks = marks(B, F[1], home.pxu);
+      if (B.marks) { drop(B.marks.hard); drop(B.marks.soft); drop(B.marks.round); drop(B.marks.rims); }
+      B.marks = marks(B, T.frames[f][1], home.pxu);
     }
     mk = B.marks;
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    if (!probe) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
+    // the rim of a dot: the bigger ball behind it, set back by its own size
+    if (mk.rims) { gl.uniform1f(loc.lift, LIFT - DEEP * mk.back); gl.uniform1f(loc.plain, 0.9); gl.bindVertexArray(mk.rims.vao); gl.drawElements(gl.TRIANGLES, mk.rims.count, gl.UNSIGNED_INT, 0); }
     // lines, dots and filled circles are drawn a little toward the eye, so that one lying on a surface is not lost in it
     gl.uniform1f(loc.lift, LIFT);
     if (mk.hard) { gl.uniform1f(loc.plain, 0.75); gl.bindVertexArray(mk.hard.vao); gl.drawElements(gl.TRIANGLES, mk.hard.count, gl.UNSIGNED_INT, 0); }
@@ -335,34 +385,94 @@
     gl.uniform1f(loc.lift, 0);
     if (mk.round) { gl.uniform1f(loc.plain, 0.1); gl.bindVertexArray(mk.round.vao); gl.drawElements(gl.TRIANGLES, mk.round.count, gl.UNSIGNED_INT, 0); }
     gl.uniform1f(loc.lift, LIFT);
-    if (mk.soft) {
-      gl.depthMask(false);
+    if (mk.soft && probe !== 1) {
+      if (!probe) { gl.depthMask(false); }
       gl.uniform1f(loc.alpha, 0.34); gl.uniform1f(loc.plain, 0.6);
       gl.bindVertexArray(mk.soft.vao); gl.drawElements(gl.TRIANGLES, mk.soft.count, gl.UNSIGNED_INT, 0);
       gl.depthMask(true);
     }
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
-    pen.drawImage(glc, 0, 0);
-    names(T, list);
-    cv.setAttribute('data-shown', now.k + ' ' + now.n); cv.setAttribute('data-frame', String(f));
   }
-  // the labels of the frame, as its picture has them: a thin line to the thing and the words on white beside the
-  // line's end. They are placed for the picture's own eye, so they show only while the reader has not rotated, moved or zoomed
-  function names(T, list) {
-    var u = cv.width / W, i, it, tw, x, size = 24 * u, n = 0;
-    if (cam.own || cam.zoom !== 1 || cam.sx !== 0 || cam.sy !== 0 || cam.st !== 0) { cv.setAttribute('data-names', '0'); return; }
+  // Where the labels of a frame point, as places of space. A label is given for the frame's own picture: the place of
+  // the picture its line begins at. The thing that shows there, seen with the picture's own eye, is the place of space
+  // the label belongs to (asked of the card: how deep the nearest thing lies there). With it the label goes along
+  // when the reader rotates. A label that points at nothing stays in the upright plane through the picture's middle.
+  function anchors(B, f) {
+    var T = B.table, F = T.frames[f], list = T.sets[F[1]], id = F[0] + ' ' + F[1], out, todo = [], R0, u, pass, i, j, it, px, py, r, buf, best, x, y, d, at, q;
+    if (B.anch[id]) { return B.anch[id]; }
+    out = [];
+    for (i = 0; i < list.length; i++) { it = T.items[list[i]]; if (it.t === 'n' && it.a > 0) { out.push(null); todo.push([out.length - 1, it]); } }
+    B.anch = {}; B.anch[id] = out;
+    if (!todo.length) { return out; }
+    R0 = rows(0, home.el); u = glc.width / W; r = Math.max(2, Math.round(3 * u));
+    aim(R0, [home.x, home.y, home.t], home.pxu);
+    buf = new Uint8Array((2 * r + 1) * (2 * r + 1) * 4);
+    for (pass = 1; pass <= 2 && todo.length; pass++) {
+      scene(B, f, null, pass);
+      todo = todo.filter(function (e) {
+        it = e[1]; px = Math.round(it.f[0] * u); py = glc.height - 1 - Math.round(it.f[1] * u); best = null;
+        if (px - r < 0 || py - r < 0 || px + r >= glc.width || py + r >= glc.height) { return true; }
+        gl.readPixels(px - r, py - r, 2 * r + 1, 2 * r + 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        for (y = -r; y <= r; y++) {
+          for (x = -r; x <= r; x++) {
+            j = ((y + r) * (2 * r + 1) + (x + r)) * 4;
+            if (buf[j + 2] > 127) { continue; }
+            d = x * x + y * y;
+            if (!best || d < best[0]) { best = [d, (buf[j] + buf[j + 1] / 255) / 255, x, y]; }
+          }
+        }
+        if (!best) { return true; }
+        q = [(it.f[0] + best[2] / u - W / 2) / home.pxu, (H / 2 - it.f[1] + best[3] / u) / home.pxu, -(2 * best[1] - 1) / DEEP];
+        out[e[0]] = [home.x + R0[0] * q[0] + R0[3] * q[1] + R0[6] * q[2], home.y + R0[1] * q[0] + R0[4] * q[1] + R0[7] * q[2], home.t + R0[2] * q[0] + R0[5] * q[1] + R0[8] * q[2]];
+        return false;
+      });
+    }
+    todo.forEach(function (e) {
+      q = [(e[1].f[0] - W / 2) / home.pxu, (H / 2 - e[1].f[1]) / home.pxu, 0];
+      out[e[0]] = [home.x + R0[0] * q[0] + R0[3] * q[1], home.y + R0[1] * q[0] + R0[4] * q[1], home.t + R0[2] * q[0] + R0[5] * q[1]];
+    });
+    return out;
+  }
+  function paint(B) {
+    var T = B.table, f = frameOf(T), R, R0, L, lz, Bf, at;
+    if (!gl || f === undefined) { return; }
+    fit(); gl.viewport(0, 0, glc.width, glc.height);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(prog);
+    R = rows(cam.az, cam.el); R0 = rows(0, EYE0); lz = LIGHT[2] / Math.sqrt(LIGHT[0] * LIGHT[0] + LIGHT[1] * LIGHT[1] + LIGHT[2] * LIGHT[2]);
+    L = norm([R0[0] * LIGHT[0] + R0[1] * LIGHT[1] + R0[2] * LIGHT[2], R0[3] * LIGHT[0] + R0[4] * LIGHT[1] + R0[5] * LIGHT[2], R0[6] * LIGHT[0] + R0[7] * LIGHT[1] + R0[8] * LIGHT[2]]);
+    gl.uniform3f(loc.light, L[0], L[1], L[2]); gl.uniform1f(loc.lz, lz);
+    at = anchors(B, f);
+    Bf = finer(now.k, f);
+    if (!Bf && level < 1) { release(null); }
+    aim(R, [home.x - cam.sx, home.y - cam.sy, home.t - cam.st], home.pxu * cam.zoom);
+    scene(B, f, Bf, 0);
+    pen.drawImage(glc, 0, 0);
+    names(T, T.sets[T.frames[f][1]], at, R);
+    cv.setAttribute('data-shown', now.k + ' ' + now.n); cv.setAttribute('data-frame', String(f)); cv.setAttribute('data-fine', Bf ? String(level) : '0');
+  }
+  // the labels of the frame: a thin line from the thing (see anchors) to the words, which stand on white as far beside
+  // the thing as the frame's own picture has them
+  function names(T, list, at, R) {
+    var u = cv.width / W, i, it, tw, x, y, size = 24 * u, n = 0, j = 0, a, q, ax, ay, s = home.pxu * cam.zoom, px = [home.x - cam.sx, home.y - cam.sy, home.t - cam.st];
     pen.save();
     pen.font = size + 'px ' + (window.getComputedStyle(doc.body).fontFamily || 'sans-serif'); pen.textBaseline = 'middle';
     for (i = 0; i < list.length; i++) {
       it = T.items[list[i]];
       if (it.t !== 'n' || !(it.a > 0)) { continue; }
+      a = at[j++];
+      if (!a) { continue; }
+      q = [a[0] - px[0], a[1] - px[1], a[2] - px[2]];
+      ax = (W / 2 + (R[0] * q[0] + R[1] * q[1] + R[2] * q[2]) * s) * u; ay = (H / 2 - (R[3] * q[0] + R[4] * q[1] + R[5] * q[2]) * s) * u;
+      tw = pen.measureText(it.x).width;
+      x = ax + (it.o[0] - it.f[0]) * u; y = ay + (it.o[1] - it.f[1]) * u;
+      x = it.s === 'l' ? x + 6 * u : x - 6 * u - tw;
+      x = Math.max(6 * u, Math.min(cv.width - tw - 6 * u, x)); y = Math.max(size * 0.7, Math.min(cv.height - size * 0.7, y));
       pen.globalAlpha = Math.min(1, it.a);
       pen.strokeStyle = 'rgb(110,114,120)'; pen.lineWidth = 1.4 * u;
-      pen.beginPath(); pen.moveTo(it.f[0] * u, it.f[1] * u); pen.lineTo(it.o[0] * u, it.o[1] * u); pen.stroke();
-      tw = pen.measureText(it.x).width; x = it.s === 'l' ? it.o[0] * u + 6 * u : it.o[0] * u - 6 * u - tw;
-      pen.fillStyle = '#fff'; pen.fillRect(x - 4 * u, it.o[1] * u - size * 0.62, tw + 8 * u, size * 1.24);
-      pen.fillStyle = 'rgb(31,35,40)'; pen.fillText(it.x, x, it.o[1] * u);
+      pen.beginPath(); pen.moveTo(ax, ay); pen.lineTo(it.s === 'l' ? x - 6 * u : x + tw + 6 * u, y); pen.stroke();
+      pen.fillStyle = '#fff'; pen.fillRect(x - 4 * u, y - size * 0.62, tw + 8 * u, size * 1.24);
+      pen.fillStyle = 'rgb(31,35,40)'; pen.fillText(it.x, x, y);
       n++;
     }
     pen.restore();
@@ -375,11 +485,11 @@
   }
   function draw() {
     due = 0;
-    if (!on || now.k === null || now.n < 0) { return; }
+    if (failed || now.k === null || now.n < 0) { return; }
     var k = now.k, n = now.n, f = now.f;
     block(k).then(function (B) {
       var T = B.table, at, h;
-      if (!on || now.k !== k || now.n !== n || now.f !== f) { return; }
+      if (now.k !== k || now.n !== n || now.f !== f) { return; }
       if (!start()) { fail(); return; }
       at = frameOf(T);
       if (at === undefined) { return; }
@@ -397,19 +507,9 @@
   }
   function show() { if (!due) { due = window.requestAnimationFrame ? window.requestAnimationFrame(draw) : window.setTimeout(draw, 16); } }
   function fail() {
-    failed = true; on = false; toggle.setAttribute('aria-pressed', 'false'); toggle.disabled = true;
-    cv.hidden = true; if (note) { note.hidden = true; } if (none) { none.hidden = false; } tools(false);
-    if (flat) { flat.style.visibility = ''; }
-  }
-  function tools(there) {
-    [zoomIn, zoomOut, resetButton].forEach(function (b) { if (b) { b.hidden = !there; } });
-  }
-  function setOn(to) {
-    on = to && !failed;
-    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
-    cv.hidden = !on; if (note) { note.hidden = !on; } tools(on);
-    if (flat) { flat.style.visibility = on ? 'hidden' : ''; }
-    if (on) { show(); }
+    failed = true;
+    cv.hidden = true; if (note) { note.hidden = true; } if (none) { none.hidden = false; }
+    [zoomIn, zoomOut, resetButton, pick].forEach(function (b) { if (b) { b.disabled = true; } });
   }
 
   // --------------------------------------------------------------------------------------------- the reader's hand
@@ -449,14 +549,16 @@
   cv.addEventListener('dblclick', function () { back(); });
   cv.addEventListener('wheel', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0015)); } }, { passive: false });
   function back() { cam.own = false; cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; show(); }
-  toggle.onclick = function () { setOn(!on); };
   if (zoomIn) { zoomIn.onclick = function () { zoom(1.3); }; }
   if (zoomOut) { zoomOut.onclick = function () { zoom(1 / 1.3); }; }
   if (resetButton) { resetButton.onclick = back; }
-  window.addEventListener('resize', function () { if (on) { show(); } });
-  // the 3D view follows the picture: the fractal, the step and the frame that show
-  if (typeof window.SLIDE_FOLLOW === 'function') {
-    window.SLIDE_FOLLOW(function (k, n, f) { now.k = String(k); now.n = n; now.f = (typeof f === 'number') ? f : -1; if (on) { show(); } });
-  }
-  tools(false);
+  if (pick) { pick.onchange = function () { level = pick.selectedIndex; cv.setAttribute('data-level', String(level)); show(); }; }
+  window.addEventListener('resize', function () { show(); });
+  if (note) { note.hidden = false; }
+  // The slide's script asks for the shapes of a fractal before it plays it (ready), and tells the fractal, the step
+  // and the frame that show whenever they change (follow).
+  window.SLIDE_SOURCE = {
+    ready: function (k) { return block(String(k)).then(function () { if (!start()) { fail(); } return true; }, function () { fail(); return true; }); },
+    follow: function (k, n, f) { now.k = String(k); now.n = n; now.f = (typeof f === 'number') ? f : -1; show(); }
+  };
 }());

@@ -32,19 +32,18 @@ SLIDES_B = [
     (10, 's10', 'its-own-c-slide.html', 'The Mandelbrot set', 'still'),
     (11, 's11', 'on-to-part-c-slide.html', 'On to part C', 'plays'),
 ]
-# part A's slides: the ten steps of part A in the frame page, each taken as pictures from that page and shown as a
-# slide (slides\arec.py; their pages are made by slides\cslide.py: python slides\cslide.py a1, and so on)
+# part A's slides: the steps of part A in the frame page, each shown as a slide whose picture the frame page's engine
+# draws live inside the slide's own page (slides\alive.py; their pages are made by slides\cslide.py: python slides\cslide.py a1, and so on)
 SLIDES_A = [
     (1, 'a1', 'the-2d-fractal-and-its-bulbs-slide.html', 'The bulbs', 'plays'),
     (2, 'a2', 'squaring-a-point-slide.html', 'Squaring a point', 'plays'),
     (3, 'a3', 'squaring-a-disc-slide.html', 'Squaring a disc', 'plays'),
     (4, 'a4', 'one-iteration-slide.html', 'One iteration', 'plays'),
     (5, 'a5', 'repeat-the-iteration-slide.html', 'Repeat it', 'plays'),
-    (6, 'a6', 'a-page-round-the-x-axis-slide.html', 'A page round the x-axis', 'plays'),
-    (7, 'a7', 'the-lathe-slide.html', 'The Lathe', 'plays'),
-    (8, 'a8', 'the-rabbits-page-slide.html', "The Rabbit's page", 'plays'),
-    (9, 'a9', 'what-the-lathe-gives-slide.html', 'What the Lathe gives', 'plays'),
-    (10, 'a10', 'the-inflation-wish-slide.html', 'The inflation wish', 'plays'),
+    (6, 'a6', 'the-lathe-slide.html', 'The Lathe', 'plays'),
+    (7, 'a7', 'the-rabbits-page-slide.html', "The Rabbit's page", 'plays'),
+    (8, 'a8', 'what-the-lathe-gives-slide.html', 'What the Lathe gives', 'plays'),
+    (9, 'a9', 'the-inflation-wish-slide.html', 'The inflation wish', 'plays'),
 ]
 # part C's slides (their pages are made by slides\cslide.py: python slides\cslide.py c1, and so on)
 SLIDES_C = [
@@ -97,23 +96,32 @@ HELPER = u"""<script>
   function unveil() { if (veiled) { clearTimeout(veiled); veiled = 0; if (cv) cv.style.visibility = ''; } }
   function veil() { if (!cv) return; unveil(); cv.style.visibility = 'hidden'; veiled = setTimeout(unveil, 8000); }
   if (cv && window.CanvasRenderingContext2D) {
-    var draw = CanvasRenderingContext2D.prototype.drawImage;
-    CanvasRenderingContext2D.prototype.drawImage = function () {
-      var r = draw.apply(this, arguments);
-      if (veiled && this.canvas === cv) unveil();
-      return r;
-    };
+    ['drawImage', 'putImageData'].forEach(function (name) {
+      var draw = CanvasRenderingContext2D.prototype[name];
+      CanvasRenderingContext2D.prototype[name] = function () {
+        var r = draw.apply(this, arguments);
+        if (veiled && this.canvas === cv) unveil();
+        return r;
+      };
+    });
   }
   /* The tool shows this slide's buttons in its own bar, which stays in sight while the page is scrolled. What the
      buttons say goes to the tool whenever it changes; a press on the bar comes back as a press here. Once the tool
      says that it shows the bar, the buttons are not shown a second time in the slide. */
   var ROWS = ['fractals', 'views', 'stages'], sent = '', due = 0, barred = false;
-  function buttons(id) { var r = document.getElementById(id); return r ? [].slice.call(r.getElementsByTagName('button')) : []; }
+  /* a row's buttons and menus, in their order. A menu (a select in a label) goes to the tool as its label's word,
+     its choices and the one chosen */
+  function buttons(id) { var r = document.getElementById(id); return r ? [].slice.call(r.querySelectorAll('button, select')) : []; }
   function bar() {
     var out = [], t;
     due = 0;
     ROWS.forEach(function (id) {
       var items = buttons(id).map(function (b) {
+        var w = b.parentNode.firstChild;
+        if (b.tagName === 'SELECT') {
+          return { t: (w && w.nodeType === 3 ? w.nodeValue : '').trim(), menu: [].map.call(b.options, function (o) { return o.textContent; }), at: b.selectedIndex,
+                   off: !!b.disabled, gone: !!b.hidden };
+        }
         return { t: b.textContent, on: b.getAttribute('aria-pressed') === 'true', p: b.getAttribute('data-p'), play: b.id === 'play',
                  going: b.getAttribute('data-going') === '1', off: !!b.disabled, gone: !!b.hidden };
       });
@@ -123,6 +131,7 @@ HELPER = u"""<script>
     if (t !== sent) { sent = t; parent.postMessage({ ltSlide: 1, bar: out }, '*'); }
   }
   function soon() { if (!due) due = setTimeout(bar, 40); }
+  document.addEventListener('change', soon, true);
   if (window.MutationObserver) {
     ROWS.forEach(function (id) {
       var r = document.getElementById(id);
@@ -137,7 +146,7 @@ HELPER = u"""<script>
     ROWS.forEach(function (id) {
       var r = document.getElementById(id), i, only = true;
       if (!r) return;
-      for (i = 0; i < r.children.length; i++) if (r.children[i].tagName !== 'BUTTON') only = false;
+      for (i = 0; i < r.children.length; i++) if (r.children[i].tagName !== 'BUTTON' && r.children[i].tagName !== 'LABEL') only = false;
       css.push('#' + id + (only ? '' : ' button'));
     });
     if (!css.length) return;
@@ -164,7 +173,11 @@ HELPER = u"""<script>
     if (d.show && AUTO) { b = document.getElementById('play'); if (b) { b.setAttribute('data-anew', '1'); b.click(); } }
     if (d.ask) { last = 0; tall(); }
     if (d.bar) { hide(); sent = ''; bar(); }
-    if (d.press && ROWS.indexOf(d.press.id) >= 0) { b = buttons(d.press.id)[+d.press.i]; if (b) b.click(); }
+    if (d.press && ROWS.indexOf(d.press.id) >= 0) {
+      b = buttons(d.press.id)[+d.press.i];
+      if (b && b.tagName === 'SELECT') { b.selectedIndex = +d.press.v; b.dispatchEvent(new Event('change', { bubbles: true })); }
+      else if (b) b.click();
+    }
   });
   function ready() { tall(); parent.postMessage({ ltSlide: 1, ready: 1, fractal: shown() }, '*'); bar(); }
   if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready);
@@ -180,8 +193,9 @@ STYLE = u"""<style>
 #bs[hidden]{display:none}
 /* what stays in sight while the page is scrolled: at the top the parts on one row (once the parts' own buttons are
    out of sight) and under it the open part's bar: for a part told as slides Back, the slides and Next, for any other
-   part its row with Back, the step and Next; at the bottom of the window the buttons of the slide that shows
-   (fractal, 3D view, steps, Play), until the page is scrolled to the slide's end, where they stand under it */
+   part its row with Back, the step and Next, and under that the fractal buttons and the picture's own buttons of
+   the slide that shows; at the bottom of the window that slide's steps and Play, until the page is scrolled to the
+   slide's end, where they stand under it */
 :root{--lt-fill:#9ad6bf}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lt-fill:#2f7d63}}
 :root[data-theme="dark"]{--lt-fill:#2f7d63}
@@ -198,7 +212,10 @@ background:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;overf
 #bsb button,#bsr button{padding:4px 9px;font-size:13px;line-height:1.35;flex:0 0 auto}
 #bsb button[aria-pressed="true"],#bsr button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 #bsr button.go{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600;min-width:4.6em}
-#bsr .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 3px}
+#bs .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 3px}
+#bs .pick{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);flex:0 0 auto}
+#bs select{font:inherit;font-size:13px;line-height:1.35;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit}
+#bs #bst[hidden]{display:none}
 #bs #bsr{position:sticky;bottom:0;z-index:20;background:var(--panel);margin:0 -6px;padding:7px 6px;border-top:1px solid var(--line);box-shadow:0 -3px 8px -6px rgba(0,0,0,.35)}
 #bs #bsr[hidden]{display:none}
 #bsn{font-size:13px;color:var(--text-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
@@ -238,9 +255,10 @@ def viewer_markup():
             u'<nav id="bsl" aria-label="The slides"></nav>\n'
             u'<div id="bsb">\n'
             u'<div class="bsb-row"><button id="bsk">&larr; Back</button><span id="bsm"></span><span id="bsn"></span><span class="push"></span><button id="bsf">Next &rarr;</button></div>\n'
+            u'<div class="bsb-row" id="bst" role="group" aria-label="The fractal and the picture of this slide" hidden></div>\n'
             u'</div>\n'
             u'<div id="bsw"><div id="bsq" role="status" hidden></div></div>\n'
-            u'<div class="bsb-row" id="bsr" role="group" aria-label="The buttons of this slide" hidden></div>\n'
+            u'<div class="bsb-row" id="bsr" role="group" aria-label="The steps of this slide" hidden></div>\n'
             u'<div id="bsf2"><button id="bsk2">&larr; Back</button><button id="bsf3">Next &rarr;</button></div>\n'
             u'</div>\n')
 
@@ -293,36 +311,48 @@ SCRIPT = u"""<script>
     what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal;
     try { it.frame.contentWindow.postMessage(what, '*'); } catch (e) {}
   }
-  /* The row at the bottom of the window: the buttons of the slide that shows, as the slide's page says them (a slide
-     page made before the bar says nothing: it keeps its own buttons, and the row stays away). The row is made anew only when
-     the buttons are other buttons; else what they say is brought up to date in place. */
-  var rowOf = '';
-  function bar(it) {
-    var row = $('bsr'), B = it && it.bar ? it.bar : null, shape, bs, j = 0;
-    if (!B || !B.length) { row.hidden = true; row.textContent = ''; rowOf = ''; return; }
-    shape = it.n + '|' + B.map(function (g) { return g.id + ':' + g.items.map(function (x) { return x.play ? '*' : x.t; }).join(','); }).join('|');
-    if (shape !== rowOf) {
-      rowOf = shape; row.textContent = '';
+  /* The buttons of the slide that shows, as the slide's page says them (a slide page made before the bar says nothing:
+     it keeps its own buttons, and the rows stay away). The fractal buttons and the picture's own buttons and menus
+     stand in a row at the top, under Back and Next; the steps and Play in the row at the bottom of the window.
+     A row is made anew only when its buttons are other buttons; else what they say is brought up to date in place. */
+  var TOP = { fractals: 1, views: 1 }, rowOf = {};
+  function fill(row, n, B) {
+    var shape, bs, j = 0, any = false;
+    if (!B.length) { row.hidden = true; row.textContent = ''; rowOf[row.id] = ''; return; }
+    shape = n + '|' + B.map(function (g) { return g.id + ':' + g.items.map(function (x) { return x.play ? '*' : x.menu ? x.t + '=' + x.menu.join('/') : x.t; }).join(','); }).join('|');
+    if (shape !== rowOf[row.id]) {
+      rowOf[row.id] = shape; row.textContent = '';
       B.forEach(function (g, gi) {
         if (gi) row.appendChild(document.createElement('span')).className = 'sep';
         g.items.forEach(function (x, i) {
-          var b = document.createElement('button'); b.setAttribute('data-g', g.id); b.setAttribute('data-i', i);
-          if (x.play) b.className = 'go';
-          row.appendChild(b);
+          var b, l;
+          if (x.menu) {
+            l = document.createElement('label'); l.className = 'pick'; l.appendChild(document.createTextNode(x.t + ' '));
+            b = document.createElement('select');
+            x.menu.forEach(function (w) { b.appendChild(document.createElement('option')).textContent = w; });
+            l.appendChild(b); row.appendChild(l);
+          } else {
+            b = document.createElement('button'); if (x.play) b.className = 'go';
+            row.appendChild(b);
+          }
+          b.setAttribute('data-g', g.id); b.setAttribute('data-i', i);
         });
       });
     }
-    row.hidden = false; bs = row.getElementsByTagName('button');
+    bs = row.querySelectorAll('button, select');
     B.forEach(function (g) {
       g.items.forEach(function (x) {
         var b = bs[j++], p = x.p == null ? -1 : Math.max(0, Math.min(1, +x.p)), img;
+        b.disabled = !!x.off; (x.menu ? b.parentNode : b).style.display = x.gone ? 'none' : '';
+        if (!x.gone) any = true;
+        if (x.menu) { if (b.selectedIndex !== x.at) b.selectedIndex = x.at; return; }
         if (b.textContent !== x.t) b.textContent = x.t;
         if (!x.play) b.setAttribute('aria-pressed', x.on ? 'true' : 'false');
-        b.disabled = !!x.off; b.style.display = x.gone ? 'none' : '';
         img = p >= 0 ? 'linear-gradient(to right, var(--lt-fill) ' + (p * 100).toFixed(1) + '%, transparent ' + (p * 100).toFixed(1) + '%)' : '';
         if (b.style.backgroundImage !== img) b.style.backgroundImage = img;
       });
     });
+    row.hidden = !any;
     /* a dividing line only between buttons that show: none beside a group whose buttons are all hidden */
     (function () {
       var kids = row.children, seen = false, last = null, i, k;
@@ -332,6 +362,11 @@ SCRIPT = u"""<script>
         else if (k.style.display !== 'none') { if (last) { last.style.display = ''; last = null; } seen = true; }
       }
     })();
+  }
+  function bar(it) {
+    var B = it && it.bar ? it.bar : [], n = it ? it.n : 0;
+    fill($('bst'), n, B.filter(function (g) { return TOP[g.id]; }));
+    fill($('bsr'), n, B.filter(function (g) { return !TOP[g.id]; }));
   }
   function make(n) {
     var it = { n: n, bar: null, wrap: document.createElement('div'), frame: document.createElement('iframe'), ready: false, held: false, tallest: 0 };
@@ -384,10 +419,15 @@ SCRIPT = u"""<script>
   $('bsf').addEventListener('click', next); $('bsf3').addEventListener('click', next);
   $('bsl').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button') : null; if (b) open(+b.getAttribute('data-s'), 0); });
   $('bsm').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button') : null; if (b) open(+b.getAttribute('data-s'), 1); });
-  $('bsr').addEventListener('click', function (e) {
+  function pressed(e) {
     var b = e.target.closest ? e.target.closest('button') : null, it = pool[cur];
     if (b && it && it.ready) say(it, { press: { id: b.getAttribute('data-g'), i: +b.getAttribute('data-i') } });
-  });
+  }
+  function picked(e) {
+    var b = e.target, it = pool[cur];
+    if (b && b.tagName === 'SELECT' && it && it.ready) say(it, { press: { id: b.getAttribute('data-g'), i: +b.getAttribute('data-i'), v: b.selectedIndex } });
+  }
+  ['bst', 'bsr'].forEach(function (id) { $(id).addEventListener('click', pressed); $(id).addEventListener('change', picked); });
   /* the parts on one row, in sight once the parts' own buttons are scrolled away */
   var tabs = $('ytabs'), ltp = document.createElement('div'), ltin = ltp.appendChild(document.createElement('div'));
   ltp.id = 'ltp'; ltin.className = 'ltp-in'; ltin.setAttribute('role', 'navigation'); ltin.setAttribute('aria-label', 'Parts, on one row');
