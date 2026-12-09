@@ -13,7 +13,6 @@ SITE = os.path.join(HERE, 'site'); OUT = os.path.join(HERE, 'shots'); os.makedir
 W = int(sys.argv[1]) if len(sys.argv) > 2 else 1200
 H = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
 NS = len([f for f in os.listdir(os.path.join(SITE, 'b')) if f.startswith('slide-')])
-WAITS = (9,)          # the slides that do not play by themselves
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -92,11 +91,16 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         time.sleep(5.5); s_late = step_now(page)
         st = state(page)
         got = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return d.title+' | pressed '+(b?b.textContent:'none')+' | main '+Math.ceil(d.querySelector('main').getBoundingClientRect().height)+' | frame '+w.innerHeight+' | wide '+d.documentElement.scrollWidth+' of '+w.innerWidth")
+        # what kind of slide it is, read from its page: one with steps plays by itself; one without fractal buttons
+        # shows one shape whatever the fractal
+        plays = inner(page, "return d.getElementById('stages')?1:0") == 1; one_shape = inner(page, "return d.getElementById('fractals')?0:1") == 1
         print('slide %d | %s | %s | height %s | ahead %s, in view at once %s | step after 0.5 s: %s, after 6 s: %s | loaded now %s | %s'
               % (n, st['n'], st['src'], st['h'], early, at_once['s']['ready'] and not at_once['s']['wait'], s_early, s_late, st['s']['pool'], got))
-        if st['s']['cur'] != n or 'pressed Rabbit' not in got: bad += 1; print('  FAULT: wrong slide or the fractal did not come along')
+        if st['s']['cur'] != n or ('pressed Rabbit' not in got and not one_shape): bad += 1; print('  FAULT: wrong slide or the fractal did not come along')
+        if one_shape and st['s']['fractal'] != '1': bad += 1; print('  FAULT: the tool lost the chosen fractal on a slide with one shape')
         if early and not (at_once['s']['ready'] and not at_once['s']['wait']): bad += 1; print('  FAULT: a slide loaded ahead was not in view at once')
-        if n not in WAITS and (s_early not in ('0', '1') or s_late in ('0', 'none')): bad += 1; print('  FAULT: the slide did not play from its start')
+        if plays and (s_early not in ('0', '1') or s_late in ('0', 'none')): bad += 1; print('  FAULT: the slide did not play from its start')
+        if not plays and sig1 != inner(page, SIG): bad += 1; print('  FAULT: a slide that waits for the reader changed its picture by itself')
         if st['seen'] != 1: bad += 1; print('  FAULT: %d slides in view' % st['seen'])
         if st['frames'] > 3: bad += 1; print('  FAULT: %d slides are loaded at once' % st['frames'])
         if st['wide'] > st['win'] + 1: bad += 1; print('  FAULT: the page is wider than the window: %s > %s' % (st['wide'], st['win']))

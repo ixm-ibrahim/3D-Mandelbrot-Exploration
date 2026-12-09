@@ -6,29 +6,33 @@
 # its end that tell the tool how tall the slide is and which fractal is shown, and take the fractal from the tool.
 #   python build.py               -> site\index.html, site\b\slide-01.html ... (the folder is made anew)
 #   python build.py --upto 7      -> only the slides 1 to 7
-#   python build.py --pages DIR   -> the slide pages are read from DIR\s1 ... DIR\s9 and DIR\s11 (unless given: slides\)
+#   python build.py --pages DIR   -> the slide pages are read from DIR\s1 ... DIR\s11 (unless given: slides\)
 import io, os, re, sys, json, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
 SITE = os.path.join(HERE, 'site')
 PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os.path.join(HERE, 'slides')
-# number, the slide's folder, its page there, the words on its button
+# number, the slide's folder, its page there, the words on its button, and how the slide is run:
+#   'plays'   it has steps and plays by itself: the tool starts it when it is shown and stops it when it is left
+#   'waits'   it has fractal buttons and a play button, but waits for the reader: it is not started or stopped from outside
+#   'still'   one shape whatever the fractal, and nothing plays: no fractal buttons, no steps, no play button
 SLIDES = [
-    (1, 's1', 'three-wishes-slide.html', 'What we want'),
-    (2, 's2', 'straight-down-slide.html', 'Straight down'),
-    (3, 's3', 'sphere-slide.html', 'A sphere'),
-    (4, 's4', 'stay-or-fly-off-slide.html', 'Stay or fly off'),
-    (5, 's5', 'two-ends-slide.html', 'The two ends'),
-    (6, 's6', 'the-3d-shape-slide.html', 'The 3D shape'),
-    (7, 's7', 'the-reset-slide.html', 'A reset'),
-    (8, 's8', 'two-points-slide.html', 'Two points'),
-    (9, 's9', 'every-option-slide.html', 'Every option'),
-    (10, 's11', 'on-to-part-c-slide.html', 'On to part C'),
+    (1, 's1', 'three-wishes-slide.html', 'What we want', 'plays'),
+    (2, 's2', 'straight-down-slide.html', 'Straight down', 'plays'),
+    (3, 's3', 'sphere-slide.html', 'A sphere', 'plays'),
+    (4, 's4', 'stay-or-fly-off-slide.html', 'Stay or fly off', 'plays'),
+    (5, 's5', 'two-ends-slide.html', 'The two ends', 'plays'),
+    (6, 's6', 'the-3d-shape-slide.html', 'The 3D shape', 'plays'),
+    (7, 's7', 'the-reset-slide.html', 'A reset', 'plays'),
+    (8, 's8', 'two-points-slide.html', 'Two points', 'plays'),
+    (9, 's9', 'every-option-slide.html', 'Every option', 'waits'),
+    (10, 's10', 'its-own-c-slide.html', 'The Mandelbrot set', 'still'),
+    (11, 's11', 'on-to-part-c-slide.html', 'On to part C', 'plays'),
 ]
-upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else 10
-SLIDES = [(n, os.path.join(PAGES, d, f), w) for n, d, f, w in SLIDES if n <= upto]
-for n, p, w in SLIDES:
-    assert os.path.exists(p), 'missing: slide %d, %s' % (n, p)
+upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES)
+SLIDES = [(n, os.path.join(PAGES, d, f), w, kind) for n, d, f, w, kind in SLIDES if n <= upto]
+for n, p, w, kind in SLIDES:
+    assert os.path.exists(p), 'missing: slide %d, %s (made by make_slide.py in its folder)' % (n, p)
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
           'Part A gives the 2D formula, part B tells in playing slides how a point in space gets a sphere and which choices that brings, '
@@ -125,7 +129,7 @@ STYLE = u"""<style>
 
 def viewer_markup(slides):
     btn = u''.join(u'<button data-s="%d" aria-pressed="%s"><b>%d</b><span>%s</span></button>' % (n, 'true' if i == 0 else 'false', n, w)
-                   for i, (n, p, w) in enumerate(slides))
+                   for i, (n, p, w, kind) in enumerate(slides))
     return (u'<div id="bs" hidden>\n'
             u'<div class="bs-top"><button id="bsk">&larr; Back</button><span id="bsn"></span><button id="bsf">Next &rarr;</button></div>\n'
             u'<nav id="bsl" aria-label="The slides of part B">' + btn + u'</nav>\n'
@@ -272,7 +276,7 @@ def build():
     t = once(old, u'<div id="ys" style="min-height:84px"></div>\n</div>\n' + viewer_markup(SLIDES) + u'</section>\n')
     # the viewer's styles and script: before the script that sets the first heading, so that the hooks are in place
     # before the tool starts
-    names = json.dumps([w for n, p, w in SLIDES], ensure_ascii=False)
+    names = json.dumps([w for n, p, w, kind in SLIDES], ensure_ascii=False)
     old = u'<script data-lt-first>'
     t = once(old, STYLE + SCRIPT.replace(u'__SLIDES__', names) + old)
     return t
@@ -291,17 +295,20 @@ page = SHELL_HEAD + build() + SHELL_FOOT
 io.open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8', newline='\n').write(page)
 print('index.html %d bytes (the frame page: %d)' % (os.path.getsize(os.path.join(SITE, 'index.html')), os.path.getsize(BASE)))
 total = os.path.getsize(os.path.join(SITE, 'index.html'))
-for n, p, w in SLIDES:
+for n, p, w, kind in SLIDES:
     s = io.open(p, encoding='utf-8').read()
+    assert kind in ('plays', 'waits', 'still'), (n, kind)
     assert s.count('</body>') == 1 and 'ltSlide' not in s, p
-    assert s.count('id="fractals"') == 1, p
-    # slide 9 has view buttons in place of steps, and is not started or stopped from outside
-    assert s.count('id="play"') == 1 and (n == 9 or s.count('id="stages"') == 1), p
-    # the slide's first fractal: the one named at the end of its address (#k=1), else its own first one
+    # a still slide has neither fractal buttons nor a play button; a slide that plays has its steps
+    assert s.count('id="fractals"') == (0 if kind == 'still' else 1), p
+    assert s.count('id="play"') == (0 if kind == 'still' else 1), p
+    assert s.count('id="stages"') == (1 if kind == 'plays' else 0), p
+    # the slide's first fractal: the one named at the end of its address (#k=1), else its own first one (a still
+    # slide has one shape only, which is its own first one)
     assert s.count(FIRST_OLD) == 1, (p, s.count(FIRST_OLD))
     s = s.replace(FIRST_OLD, FIRST_NEW, 1)
-    # slide 9 is the one slide that waits for the reader: it is not started or stopped from outside
-    s = s.replace('</body>', HELPER.replace('__AUTO__', 'false' if n == 9 else 'true') + '</body>', 1)
+    # only a slide that plays is started and stopped from outside
+    s = s.replace('</body>', HELPER.replace('__AUTO__', 'true' if kind == 'plays' else 'false') + '</body>', 1)
     out = os.path.join(SITE, 'b', 'slide-%02d.html' % n)
     io.open(out, 'w', encoding='utf-8', newline='\n').write(s)
     total += os.path.getsize(out)

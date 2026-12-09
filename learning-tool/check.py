@@ -8,7 +8,8 @@ SITE = os.path.join(HERE, 'site'); BASE = os.path.join(HERE, 'frame.html')
 PRIV = ['users\\', 'users/', 'appdata', 'documents', 'c:\\', 'c:/', 'scratchpad', 'github']
 # and the names of this machine and of who works on it
 PRIV += [v.lower() for v in (os.environ.get('USERNAME', ''), os.environ.get('USER', ''), os.environ.get('COMPUTERNAME', '')) if len(v) > 2]
-WORDS = ['lab', 'julia', 'mandelbrot', 'mandelbulb', 'quaternion', 'douady', 'limacon', 'turn', 'turns', 'turned', 'trial',
+# 'mandelbrot' is not among them: the slide that shows the Mandelbrot set names it
+WORDS = ['lab', 'julia', 'mandelbulb', 'quaternion', 'douady', 'limacon', 'turn', 'turns', 'turned', 'trial',
          'approach', 'derivative', 'multiplier', 'orbit']
 found = 0
 base = io.open(BASE, encoding='utf-8').read()
