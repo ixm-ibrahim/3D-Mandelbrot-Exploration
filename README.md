@@ -76,6 +76,7 @@ picture, and saves screenshots. The tools need Chrome or Edge and nothing else.
 | `squaring-lab.html` | The built page |
 | `docs/` | `vision.md`: the goal, the tests, and the state of the search. `img/`: its pictures |
 | `tools/` | `smoke.py`, `compare.py` and `shot.py` |
+| `learning-tool/` | The scripts that build the learning tool, a page that tells step by step how a flat fractal is grown into a 3D shape. Its own `README.md` says what is there and how to build it |
 
 All JavaScript files are joined into one function scope in file-name order, so the number at the front of a file
 name is its place in the page. Only `90-boot.js` runs code when the page loads. Each 3D rule is one entry in

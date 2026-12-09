@@ -1,0 +1,52 @@
+# -*- coding: utf-8 -*-
+# check.py : what build.py has made (site\): nothing that names a machine or a person, nothing that reaches outside,
+# and what was changed against the frame page, in full.
+#   python check.py        -> prints; the changed lines of index.html are written to site_diff.txt beside this file
+import io, os, re, difflib
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.join(HERE, 'site'); BASE = os.path.join(HERE, 'frame.html')
+PRIV = ['users\\', 'users/', 'appdata', 'documents', 'c:\\', 'c:/', 'scratchpad', 'github']
+# and the names of this machine and of who works on it
+PRIV += [v.lower() for v in (os.environ.get('USERNAME', ''), os.environ.get('USER', ''), os.environ.get('COMPUTERNAME', '')) if len(v) > 2]
+WORDS = ['lab', 'julia', 'mandelbrot', 'mandelbulb', 'quaternion', 'douady', 'limacon', 'turn', 'turns', 'turned', 'trial',
+         'approach', 'derivative', 'multiplier', 'orbit']
+found = 0
+base = io.open(BASE, encoding='utf-8').read()
+HEAD = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+        '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+        'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
+        'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
+base = HEAD + base + '\n</body></html>'          # the frame page as a whole document, as build.py writes it
+new = io.open(os.path.join(SITE, 'index.html'), encoding='utf-8').read()
+# 1. index.html: only what build.py adds may differ from the frame page
+d = [l for l in difflib.unified_diff(base.split('\n'), new.split('\n'), lineterm='', n=0) if not l.startswith(('---', '+++', '@@'))]
+io.open(os.path.join(HERE, 'site_diff.txt'), 'w', encoding='utf-8').write('\n'.join(d) + '\n')
+minus = [l for l in d if l.startswith('-')]; plus = [l for l in d if l.startswith('+')]
+print('index.html: %d lines taken out, %d put in (site_diff.txt)' % (len(minus), len(plus)))
+for l in minus: print('   OUT:', l[:200])
+added = '\n'.join(l[1:] for l in plus)
+low = added.lower()
+for w in PRIV:
+    if w in low: print('   PRIVATE in what was added to index.html:', w); found += 1
+for w in WORDS:
+    for m in re.finditer(r'\b' + re.escape(w) + r'\b', low):
+        ctx = added[max(0, m.start() - 40):m.end() + 30].replace('\n', ' ')
+        if 'Squaring Lab Learning Tool' in ctx: continue                # the page's own title, as published
+        print('   WORD in what was added to index.html: %s | %s' % (w, ctx)); found += 1
+for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', added): print('   LINK OUT:', m); found += 1
+print('   the note for searches: %d letters' % len(re.findall(r'claude:search" content="([^"]*)"', new)[0]))
+# 2. every slide page: its words (frames taken out), private words, links out, and the added lines
+for name in sorted(os.listdir(os.path.join(SITE, 'b'))):
+    p = os.path.join(SITE, 'b', name); t = io.open(p, encoding='utf-8').read()
+    seen = re.sub(r'[A-Za-z0-9+/=]{200,}', '', t); low = seen.lower(); f = 0
+    for w in PRIV:
+        if w in low: print('   PRIVATE in', name, ':', w); f += 1
+    for w in WORDS:
+        for m in re.finditer(r'\b' + re.escape(w) + r'\b', low):
+            print('   WORD in %s: %s | %s' % (name, w, seen[max(0, m.start() - 40):m.end() + 30].replace('\n', ' '))); f += 1
+    for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', seen): print('   LINK OUT in', name, ':', m); f += 1
+    for m in re.findall(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', seen): print('   REACHES OUT in', name, ':', m); f += 1
+    print('%s %10d bytes; without the frames %6d letters; literal data: %d; helper lines: %d; found %d'
+          % (name, os.path.getsize(p), len(seen), t.count('data:image'), t.count('ltSlide'), f))
+    found += f
+print('found:', found)

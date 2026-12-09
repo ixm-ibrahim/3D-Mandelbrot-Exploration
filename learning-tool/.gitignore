@@ -1,0 +1,20 @@
+# Only the scripts, their notes and the frame page are kept. Everything the scripts make (frames, counted shapes,
+# animated pictures, the slide pages, the built tool) is made again by running them.
+*
+!*/
+!.gitignore
+!*.py
+!*.js
+!*.md
+!/frame.html
+cache/
+frames/
+ftrial/
+looks/
+shapes/
+shapes7/
+shapes8/
+standin/
+site/
+shots/
+__pycache__/

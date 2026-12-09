@@ -1,0 +1,144 @@
+# -*- coding: utf-8 -*-
+# try_tool.py : the built tool (site\index.html) in headless Chrome, through the project's own tools/shot.py (read, not
+# changed; no bytecode written beside it). It opens the page from a small local server on this machine (so that the
+# frames and their pages are served as on the real place), goes through the parts and the slides of part B, and
+# photographs. What the page logs as a problem is printed.
+#   python try_tool.py [width height]      -> shots\t19_<width>_*.png
+import os, sys, time, json, threading, functools, http.server, socketserver
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
+import shot
+SITE = os.path.join(HERE, 'site'); OUT = os.path.join(HERE, 'shots'); os.makedirs(OUT, exist_ok=True)
+W = int(sys.argv[1]) if len(sys.argv) > 2 else 1200
+H = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
+NS = len([f for f in os.listdir(os.path.join(SITE, 'b')) if f.startswith('slide-')])
+WAITS = (9,)          # the slides that do not play by themselves
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    # pages are sent as UTF-8, as the real place sends them
+    extensions_map = dict(http.server.SimpleHTTPRequestHandler.extensions_map, **{'.html': 'text/html; charset=utf-8'})
+    def log_message(self, *a): pass
+
+
+srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=SITE))
+port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+url = 'http://127.0.0.1:%d/index.html' % port
+t0 = time.time(); bad = 0
+FR = "var f=window.__ltslides.frame();"
+
+
+def state(page):
+    return json.loads(page.js("var s=window.__ltslides.state();" + FR +
+                              "return JSON.stringify({s:s,src:f?f.getAttribute('src'):null,h:f?f.style.height:null,"
+                              "body:document.getElementById('ybody').style.display,bs:document.getElementById('bs').hidden,"
+                              "n:document.getElementById('bsn').textContent,next:document.getElementById('bsf').textContent,"
+                              "frames:document.querySelectorAll('#bsw iframe').length,seen:document.querySelectorAll('#bsw .bsh.on').length,"
+                              "wide:document.documentElement.scrollWidth,win:window.innerWidth,hash:location.hash,"
+                              "pressed:[].map.call(document.querySelectorAll('#ytabs button[aria-pressed=\"true\"]'),function(b){return b.id}).join(',')})"))
+
+
+def inner(page, code):
+    # run code inside the shown slide's frame (same place of origin on the local server)
+    return page.js(FR + "if(!f)return 'no frame';var d=f.contentDocument,w=f.contentWindow;" + code)
+
+
+def shown(page, timeout=60):
+    # the wanted slide has loaded and stands in view
+    page.wait("(function(){var s=window.__ltslides.state();return s.on&&s.ready&&!s.wait})()", timeout=timeout)
+
+
+# what the slide's picture shows: is it in view, which fractal is pressed, and the colours at 35 places of the picture
+SIG = ("var c=d.querySelector('canvas'),x=c.getContext('2d'),s=[],i,j,p;"
+       "for(i=1;i<8;i++)for(j=1;j<6;j++){p=x.getImageData(Math.floor(c.width*i/8),Math.floor(c.height*j/6),1,1).data;s.push(p[0]+p[1]*3+p[2]*7+p[3]*11)}"
+       "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');"
+       "return (c.style.visibility||'in view')+'|'+(b?b.textContent:'none')+'|'+s.join(',')")
+
+
+def step_now(page):
+    return inner(page, "var b=d.querySelector('#stages button[aria-pressed=\"true\"]');return b?b.getAttribute('data-n'):'none'")
+
+
+with shot.open_page(url, size=(W, H), theme='light') as page:
+    page.wait("document.readyState === 'complete' && window.__lt && window.__lt.booted", timeout=90)
+    time.sleep(2)
+    print('opened: part A |', state(page)); page.shot(os.path.join(OUT, 't19_%d_a.png' % W))
+    page.js("document.getElementById('ytab-b').click(); return 1")
+    wait_note = page.js("var q=document.getElementById('bsq');return (q.hidden?'hidden':'shown')+' | '+q.textContent")
+    shown(page); time.sleep(3)
+    st = state(page); print('part B | the note right after the click: %s |' % wait_note, st)
+    if st['bs'] or st['body'] != 'none' or not st['s']['frame'] or st['seen'] != 1: bad += 1; print('  FAULT: the viewer is not shown')
+    page.shot(os.path.join(OUT, 't19_%d_b01.png' % W))
+    # choose the Rabbit inside slide 1, then go on slide by slide: the fractal has to come along, the next slide has
+    # to be loaded ahead, and a slide that was loaded ahead has to play from its start when it is shown
+    print('  inside slide 1:', inner(page, "var b=d.querySelector('#fractals button[data-k=\"1\"]');b.click();return d.title+' | pressed '+d.querySelector('#fractals button[aria-pressed=\"true\"]').textContent"))
+    # slide 2 was loaded ahead on the Basilica: it has to change to the Rabbit while it waits
+    time.sleep(2)
+    held = page.js("var f=window.__ltslides.frameOf(2);if(!f)return 'not loaded';var b=f.contentDocument.querySelector('#fractals button[aria-pressed=\"true\"]');return b?b.textContent:'none'")
+    print('  slide 2, waiting, is on:', held)
+    if held != 'Rabbit': bad += 1; print('  FAULT: the waiting slide did not change its fractal')
+    for n in range(2, NS + 1):
+        early = page.wait("window.__ltslides.state().pool['%d'] === 'waiting'" % n, timeout=40)
+        if not early: bad += 1; print('  FAULT: slide %d was not loaded ahead: %s' % (n, state(page)['s']['pool']))
+        if n > 2: time.sleep(1.5)       # a reader stays at least this long on a slide
+        page.js("window.__c0 = performance.now(); document.getElementById('bsf').click(); return 1")
+        sig0 = inner(page, SIG)
+        at_once = state(page)
+        time.sleep(0.5); s_early = step_now(page); sig1 = inner(page, SIG)
+        print('   the picture at once: %s | after 0.5 s: %s | the same picture: %s' % (sig0.split('|')[:2], sig1.split('|')[:2], sig0 == sig1))
+        if sig0 != sig1: bad += 1; print('  FAULT: slide %d did not show its first picture on the chosen fractal at once' % n)
+        time.sleep(5.5); s_late = step_now(page)
+        st = state(page)
+        got = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return d.title+' | pressed '+(b?b.textContent:'none')+' | main '+Math.ceil(d.querySelector('main').getBoundingClientRect().height)+' | frame '+w.innerHeight+' | wide '+d.documentElement.scrollWidth+' of '+w.innerWidth")
+        print('slide %d | %s | %s | height %s | ahead %s, in view at once %s | step after 0.5 s: %s, after 6 s: %s | loaded now %s | %s'
+              % (n, st['n'], st['src'], st['h'], early, at_once['s']['ready'] and not at_once['s']['wait'], s_early, s_late, st['s']['pool'], got))
+        if st['s']['cur'] != n or 'pressed Rabbit' not in got: bad += 1; print('  FAULT: wrong slide or the fractal did not come along')
+        if early and not (at_once['s']['ready'] and not at_once['s']['wait']): bad += 1; print('  FAULT: a slide loaded ahead was not in view at once')
+        if n not in WAITS and (s_early not in ('0', '1') or s_late in ('0', 'none')): bad += 1; print('  FAULT: the slide did not play from its start')
+        if st['seen'] != 1: bad += 1; print('  FAULT: %d slides in view' % st['seen'])
+        if st['frames'] > 3: bad += 1; print('  FAULT: %d slides are loaded at once' % st['frames'])
+        if st['wide'] > st['win'] + 1: bad += 1; print('  FAULT: the page is wider than the window: %s > %s' % (st['wide'], st['win']))
+        page.shot(os.path.join(OUT, 't19_%d_b%02d.png' % (W, n)))
+    print('last slide, the button says:', state(page)['next'])
+    # a slide far from the shown one is not loaded: the note says so until it is there
+    page.js("window.__ltslides.open(1, 0); return 1"); shown(page); time.sleep(1)
+    page.js("document.querySelector('#bsl button[data-s=\"5\"]').click(); return 1")
+    note = page.js("var q=document.getElementById('bsq');return (q.hidden?'hidden':'shown')+' | '+q.textContent+' | in view '+document.querySelectorAll('#bsw .bsh.on').length")
+    shown(page); time.sleep(4)
+    st = state(page); print('from slide 1 to slide 5 by its button | the note right after the click: %s | then %s, step %s, loaded %s' % (note, st['n'], step_now(page), st['s']['pool']))
+    if st['s']['cur'] != 5 or st['seen'] != 1 or st['s']['wait']: bad += 1; print('  FAULT: slide 5 is not shown')
+    # a slide's own list, if it has one (slide 7): change it from inside
+    page.js("window.__ltslides.open(7, 0); return 1"); shown(page); time.sleep(6)
+    print('  slide 7 list:', inner(page, "var s=d.querySelector('select');if(!s)return 'none';s.value='3';s.dispatchEvent(new w.Event('change',{bubbles:true}));return s.options.length+' entries'"))
+    time.sleep(8); page.shot(os.path.join(OUT, 't19_%d_b07_entry4.png' % W))
+    # Back: the slide just left is shown again and plays from its start
+    page.js("document.querySelector('#bsl button[data-s=\"2\"]').click(); return 1"); shown(page); time.sleep(3)
+    page.js("document.getElementById('bsf').click(); return 1"); shown(page); time.sleep(7)
+    page.js("document.getElementById('bsk2').click(); return 1"); shown(page); time.sleep(0.5); s_early = step_now(page); time.sleep(5); s_late = step_now(page)
+    st = state(page); print('button 2, Next, Back | %s %s | step after 0.5 s: %s, after 5.5 s: %s | loaded %s' % (st['n'], st['src'], s_early, s_late, st['s']['pool']))
+    if st['s']['cur'] != 2 or s_late in ('0', 'none'): bad += 1; print('  FAULT: Back did not lead to slide 2 playing')
+    page.js("document.getElementById('bsk').click(); return 1"); shown(page); time.sleep(3)
+    st = state(page)
+    if st['s']['cur'] != 1: bad += 1; print('  FAULT: Back did not lead to slide 1')
+    page.js("window.__ltslides.open(%d, 0); return 1" % NS); shown(page); time.sleep(3)
+    page.js("document.getElementById('bsf3').click(); return 1"); time.sleep(4)
+    st = state(page); print('Next on the last slide |', st)
+    if st['pressed'] != 'ytab-d' or not st['bs'] or st['body'] == 'none' or st['s']['frame'] or st['frames']: bad += 1; print('  FAULT: part C is not open as it should be')
+    page.shot(os.path.join(OUT, 't19_%d_c.png' % W))
+    # the other parts still open, and part B again remembers its slide
+    for key in ('e', 'f', 'g', 'a'):
+        page.js("document.getElementById('ytab-%s').click(); return 1" % key); time.sleep(2.5)
+        st = state(page)
+        head = page.js("return document.getElementById('yh').textContent.slice(0,70)+' | '+document.getElementById('yn').textContent")
+        print('part %s | %s | panel shown: %s | %s' % (key, st['pressed'], st['body'] != 'none' and st['bs'], head))
+        if st['body'] == 'none' or not st['bs']: bad += 1; print('  FAULT: the shared panel is not back')
+    page.shot(os.path.join(OUT, 't19_%d_a_again.png' % W))
+    page.js("document.getElementById('ytab-b').click(); return 1"); shown(page); time.sleep(4)
+    st = state(page); print('part B again |', st['n'], st['src'], st['hash'], st['s']['pool'])
+    page.shot(os.path.join(OUT, 't19_%d_b_again.png' % W))
+    print('problems:', page.problems)
+    if page.problems: bad += 1
+srv.shutdown()
+print('faults: %d; took %.0f s' % (bad, time.time() - t0))
