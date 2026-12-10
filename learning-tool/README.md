@@ -354,6 +354,11 @@ programs (`pyodide.mjs`, `pyodide.asm.mjs`) are loaded by the worker from that p
 programs from; whatever Pyodide then asks for is answered from the five files, and nothing else is asked of a place
 that is not the page's own. With `--py-js DIR` the two programs are taken from DIR into `site/py/` instead.
 
+The page passes the worker the very bytes whose sums it checked, and the worker puts Python's library
+(`python_stdlib.zip`) in place itself before Python starts. That is on purpose: Pyodide reads the library with a
+request of its own and goes on when that request fails, and Python then ends with nothing but "Program terminated
+with exit(1)". A start that fails all the same now carries what Python itself said last, behind that line.
+
 - What it takes, measured in a headless browser on four cores: Python is ready after 5 seconds. The first slide of a
   new c takes about 25 seconds in part B and about 90 in part C (the bulbs' spines are found once for a c), each
   slide after it 1 to 15 seconds in part B and 10 to 110 in part C. The tool keeps what was worked out, so a slide

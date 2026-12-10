@@ -368,10 +368,11 @@ SCRIPT = u"""<script>
      the place they are downloaded from, where Pyodide's two programs are loaded from (at), the five files with size
      and sha256, and what Pyodide is told about the packages among them. A file that is chosen or dropped is taken
      if its size and its sha256 are those of one of the five; what is taken is kept in the browser for the next
-     visit, where the browser has such a store. PYF: the files that are here (have), whether all five are (ok),
+     visit, where the browser has such a store. PYF: the files that are here (have; bytes: each whole, as it was summed:
+     Python is started from these, so no file is read a second time), whether all five are (ok),
      whether the store is still being read (reading; what a slide asks meanwhile waits in late), and whether Python
      was started from them (used: the box has done its work). */
-  var GIVEN = __GIVEN__, PYF = { have: {}, ok: false, reading: false, used: false, late: [] }, bsp = $('bsp');
+  var GIVEN = __GIVEN__, PYF = { have: {}, bytes: {}, ok: false, reading: false, used: false, late: [] }, bsp = $('bsp');
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3' || (PYTHON && f === CUSTOM_K)) fractal = f; } catch (e) {}
   try { var cu = JSON.parse(localStorage.getItem('lt-custom') || 'null'); if (cu && isFinite(+cu.x) && isFinite(+cu.y)) cust = { x: +cu.x, y: +cu.y, go: !!cu.go }; } catch (e) {}
   /* the way of standing a bulb upright the reader picked on a slide of part C that has the Way menu. It belongs to
@@ -584,7 +585,7 @@ SCRIPT = u"""<script>
     }
     if (d.broken != null) {
       all = PYW.jobs; pyStop();
-      all.forEach(function (j) { tell(j, { failed: { x: j.x, y: j.y, way: j.way, why: 'Python could not start in this browser (' + String(d.broken).slice(0, 160) + ').' } }); });
+      all.forEach(function (j) { tell(j, { failed: { x: j.x, y: j.y, way: j.way, why: 'Python could not start in this browser (' + String(d.broken).slice(0, 400) + ').' } }); });
     }
   }
   /* ---- the box for Python's files */
@@ -608,9 +609,10 @@ SCRIPT = u"""<script>
       });
     });
   }
-  function pySum(blob) {
-    return blob.arrayBuffer().then(function (b) { return crypto.subtle.digest('SHA-256', b); })
-      .then(function (h) { return [].map.call(new Uint8Array(h), function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); });
+  function pySum(blob) {   /* -> { sum, bytes }: the file whole, and its sum */
+    var whole;
+    return blob.arrayBuffer().then(function (b) { whole = b; return crypto.subtle.digest('SHA-256', b); })
+      .then(function (h) { return { bytes: whole, sum: [].map.call(new Uint8Array(h), function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join('') }; });
   }
   /* files that were chosen, dropped or kept: one whose size is that of one of the five is summed and, with the right
      sum, taken (fresh: and kept in the browser). -> a promise of the names of those that are none of the five */
@@ -620,10 +622,11 @@ SCRIPT = u"""<script>
       var rows = GIVEN.files.filter(function (F) { return F.size === f.size; });
       if (!rows.length) { odd.push(f.name || 'a kept file'); return; }
       jobs.push(pySum(f).then(function (s) {
-        var F = rows.filter(function (R) { return R.sha256 === s; })[0];
+        var F = rows.filter(function (R) { return R.sha256 === s.sum; })[0];
         if (!F) { odd.push(f.name || 'a kept file'); return; }
         if (PYF.have[F.name]) return;
-        PYF.have[F.name] = f;
+        /* the bytes that were summed are the ones Python is started from: the file is not read a second time */
+        PYF.have[F.name] = f; PYF.bytes[F.name] = s.bytes;
         if (fresh) pyStore(true, function (st) { st.put(f, F.name); });
       }, function () { odd.push(f.name || 'a kept file'); }));
     });
@@ -633,7 +636,7 @@ SCRIPT = u"""<script>
     });
   }
   function pyForget() {
-    PYF.have = {}; PYF.ok = false; PYF.used = false; pyStop();
+    PYF.have = {}; PYF.bytes = {}; PYF.ok = false; PYF.used = false; pyStop();
     pyStore(true, function (st) { st.clear(); });
     pyPanel();
   }
@@ -704,7 +707,7 @@ SCRIPT = u"""<script>
       catch (e3) { PYW.w = null; say(it, { custom: { failed: { x: x, y: y, way: w, why: 'Python could not start in this browser.' } } }); return; }
       PYW.c = x + ',' + y; PYW.w.onmessage = pyHeard;
       PYW.w.onerror = function (e4) { pyHeard({ data: { broken: (e4 && e4.message) || 'its files did not load' } }); };
-      PYW.w.postMessage({ start: PYTHON === 'given' ? { at: GIVEN.at, files: PYF.have, lock: GIVEN.lock, packages: GIVEN.packages } : {} });
+      PYW.w.postMessage({ start: PYTHON === 'given' ? { at: GIVEN.at, files: PYF.bytes, lib: 'python_stdlib.zip', lock: GIVEN.lock, packages: GIVEN.packages } : {} });
       if (!PYF.used) { PYF.used = true; pyPanel(); }
     }
     job = { id: ++PYW.n, it: it, n: it.n, key: key, x: x, y: y, way: w };
