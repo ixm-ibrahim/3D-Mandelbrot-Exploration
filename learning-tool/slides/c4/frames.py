@@ -37,6 +37,7 @@ import more as M
 import wish as W
 import rules as R
 import cslide as C
+import custom
 
 S = C.words(HERE)
 PARTS = {
@@ -303,7 +304,7 @@ def _find(k):
             # beside the circle laid flat, on a white ground of its own: free ground is far away in the close view
             wide = B.SS * (M._text_wide(text) + 16); x0, y0 = at(v, T['p']); reach = T['r'] * v.u + 22 * B.SS; right = x0 + reach + wide < B.SIZE[0] * B.SS
             L = {'text': text, 'frm': (x0 + (reach - 16 * B.SS) * (1 if right else -1), y0), 'to': (x0 + reach * (1 if right else -1), y0), 'side': 'l' if right else 'r'}
-        if L is None: raise SystemExit('fractal %d: no white ground for the label %r' % (k, text))
+        L = custom.label(k, L, anchors, text)
         out[name] = {'text': L['text'], 'frm': list(L['frm']), 'to': list(L['to']), 'side': L['side']}
     return out
 

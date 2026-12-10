@@ -5,6 +5,11 @@
   // the frame that shows. ready(k) holds when the shapes of fractal k are there, follow(k, n, f) is told what shows.
   // A slide with ways of standing a bulb upright has a menu of them (#waypick, in the row #ways) and a line for each
   // (#waylines): the way that is picked is told to SLIDE_SOURCE, which draws that way's shapes of the same frame.
+  // A slide whose steps hold for every fractal offers one more, of the reader's own (DATA.custom: its number k, the
+  // slide's folder, the c it opens with, the box c stays in, the words): c = x + y i, set in the row #custom. Its shapes
+  // are not in the page. The tool the page stands in works them out when asked (window.SLIDE_CUSTOM.on is called with
+  // what asks it) and gives them back (made); until then its picture is empty and the steps rest. A page that stands
+  // alone keeps the button of that fractal hidden.
   var DATA = SLIDE_DATA;
   var SOURCE = window.SLIDE_SOURCE || null;
   var doc = document;
@@ -17,6 +22,12 @@
   var wayPick = doc.getElementById('waypick'), wayChoices = wayPick ? wayPick.options : [];
   var wayLines = doc.getElementById('waylines') ? doc.getElementById('waylines').getElementsByTagName('p') : [];
   var order = DATA.order;
+  var CU = DATA.custom || null, CK = CU ? String(CU.k) : null;
+  var cRow = doc.getElementById('custom'), cGo = doc.getElementById('cgo'), cNote = doc.getElementById('cnote'), cWait = doc.getElementById('cwait');
+  var cPrev = doc.getElementById('cprev'), cIn = { x: doc.getElementById('cx'), y: doc.getElementById('cy'), xn: doc.getElementById('cxn'), yn: doc.getElementById('cyn') };
+  // tool: what asks the tool; key: the c and the way the shapes that are here were worked out for; asked: the ones asked for;
+  // go: the tool says this c is in use (the reader had it worked out), so it is asked for without a press; heard: the c the tool said last
+  var cust = { tool: null, x: CU ? CU.x : 0, y: CU ? CU.y : 0, state: 'idle', key: '', asked: '', said: '', why: '', t0: 0, clock: 0, go: false, inside: true, heard: '' };
   var LEAD = 350;          // a button that plays its part: how long the end of the part before is shown before the part begins
   var LONGEST = 250;       // the longest step of the screen's clock that counts in full; a longer one is a pause
   var GUARD = 1500;        // a loaded frame whose decoding does not answer is taken as ready after this long
@@ -108,10 +119,12 @@
       fractalButtons[i].setAttribute('aria-pressed', fractalButtons[i].getAttribute('data-k') === String(k) ? 'true' : 'false');
     }
     markWay();
+    cShow();
   }
   // do the ways give other shapes on fractal k? (the page holds shapes of their own for it then)
   function differs(k) {
     var i, w;
+    if (k === CK) { return wayChoices.length > 1; }      // the reader's own fractal is worked out in the way that is picked
     for (i = 0; i < wayChoices.length; i++) {
       w = parseInt(wayChoices[i].value, 10);
       if (w > 1 && SOURCE && SOURCE.has && SOURCE.has(k, w)) { return true; }
@@ -137,6 +150,96 @@
     way = w;
     if (SOURCE && SOURCE.way) { SOURCE.way(w); }
     markWay();
+    // the reader's own fractal was worked out in the way before: it is asked for in this one
+    if (CK !== null && !first) { cust.state = 'idle'; cust.asked = ''; cClock(false); if (cust.key || DATA.set[CK]) { cDrop(); } cShow(); cAuto(); }
+  }
+
+  // ------------------------------------------------------------------------------- a fractal of the reader's own
+  function cKey() { return cust.x + ',' + cust.y + ',' + way; }
+  function cHas() { return CK !== null && !!DATA.set[CK] && cust.key === cKey(); }
+  // the reader's own fractal is chosen and not worked out: nothing can play
+  function cResting() { return CK !== null && chosen === CK && !cHas(); }
+  function cName() {
+    var m = String.fromCharCode(8722);
+    return 'c = ' + (cust.x < 0 ? m : '') + Math.abs(cust.x).toFixed(4) + (cust.y < 0 ? ' ' + m + ' ' : ' + ') + Math.abs(cust.y).toFixed(4) + 'i';
+  }
+  // what the row says, and which buttons rest
+  function cShow() {
+    var i, off, t, W;
+    if (CK === null) { return; }
+    W = CU.words; off = cResting();
+    if (cRow) { cRow.hidden = chosen !== CK; }
+    for (i = 0; i < stageButtons.length; i++) { stageButtons[i].disabled = off; }
+    if (cGo) { cGo.disabled = !cust.tool || !cust.inside || cust.state === 'asked' || cHas(); }
+    if (!cust.inside) { t = W.dust; }
+    else if (cust.state === 'asked') { t = W.working + (cust.said ? ' ' + cust.said : '') + ' (' + Math.round((new Date().getTime() - cust.t0) / 1000) + ' s)'; }
+    else if (cust.state === 'failed') { t = cust.why; }
+    else if (cHas()) { t = W.done.split('@').join(cName()); }
+    else { t = W.idle; }
+    if (cNote && cNote.textContent !== t) { cNote.textContent = t; }
+    if (cWait) { if (cWait.textContent !== (off ? t : '')) { cWait.textContent = off ? t : ''; } cWait.hidden = !off; }
+  }
+  // while the tool works, the row counts the seconds
+  function cClock(going) {
+    if (cust.clock) { window.clearInterval(cust.clock); cust.clock = 0; }
+    if (going) { cust.clock = window.setInterval(cShow, 1000); }
+  }
+  // the shapes of the reader's own fractal go (they are of another c, or of another way): its picture is empty
+  function cDrop() {
+    if (DATA.set[CK]) { delete DATA.set[CK]; }
+    delete ready[CK]; delete pictures[CK]; cust.key = '';
+    if (SOURCE && SOURCE.put) { SOURCE.put(CK, null); }
+    if (chosen === CK) { command++; halt(); shown.k = CK; shown.f = -1; progress(); word(); told(); }
+  }
+  function cAsk() {
+    if (CK === null || !cust.tool || !cust.inside || cHas() || (cust.state === 'asked' && cust.asked === cKey())) { return; }
+    cust.state = 'asked'; cust.asked = cKey(); cust.said = ''; cust.why = ''; cust.t0 = new Date().getTime(); cust.go = true;
+    cClock(true); cShow();
+    cust.tool.ask(CU.slide, cust.x, cust.y, way);
+  }
+  // asked without a press: on the slide that is shown, for a c the reader had worked out on a slide before
+  function cAuto() {
+    if (CK === null || chosen !== CK || !cust.tool || !cust.go || cust.tool.held() || cust.state === 'failed') { return; }
+    cAsk();
+  }
+  // the flat fractal of c = cx + cy i, small: the places that stay when they are squared and moved by c over and over
+  // are dark. -> does the path of 0 stay? (a c whose path flies off gives dust, which has no bulbs)
+  function cDraw(cx, cy) {
+    var g, im, w, h, px, py, x = 0, y = 0, t, n, i, v, stays = true;
+    for (n = 0; n < 600; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (x * x + y * y > 16) { stays = false; break; } }
+    if (!cPrev || !cPrev.getContext) { return stays; }
+    g = cPrev.getContext('2d'); w = cPrev.width; h = cPrev.height; im = g.createImageData(w, h);
+    for (py = 0; py < h; py++) {
+      for (px = 0; px < w; px++) {
+        x = (px + 0.5 - w / 2) * 3.6 / w; y = (h / 2 - py - 0.5) * 3.6 / w;
+        for (n = 0; n < 90; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (x * x + y * y > 16) { break; } }
+        v = n >= 90 ? 38 : 255 - Math.min(84, n * 4);
+        i = (py * w + px) * 4; im.data[i] = v; im.data[i + 1] = v; im.data[i + 2] = n >= 90 ? 46 : v; im.data[i + 3] = 255;
+      }
+    }
+    g.putImageData(im, 0, 0);
+    return stays;
+  }
+  function cFields(x, y) {
+    if (cIn.x) { cIn.x.value = String(x); } if (cIn.xn) { cIn.xn.value = String(x); }
+    if (cIn.y) { cIn.y.value = String(y); } if (cIn.yn) { cIn.yn.value = String(y); }
+  }
+  function cBox(v, lo, hi, was) { v = parseFloat(v); return isNaN(v) ? was : Math.max(lo, Math.min(hi, Math.round(v * 1e6) / 1e6)); }
+  // another c: what was worked out is of the c before. mine: the reader set it here (the tool is told)
+  function cSet(x, y, mine) {
+    x = cBox(x, CU.box[0], CU.box[1], cust.x); y = cBox(y, CU.box[2], CU.box[3], cust.y);
+    if (x !== cust.x || y !== cust.y) {
+      cust.x = x; cust.y = y; cust.state = 'idle'; cust.asked = ''; cust.go = false; cClock(false);
+      if (cust.key || DATA.set[CK]) { cDrop(); }
+      if (mine && cust.tool) { cust.tool.set(x, y); }
+    }
+    cFields(x, y); cust.inside = cDraw(x, y); cShow();
+  }
+  // a slider that is being moved: the small picture and the number follow, c is set when the slider is let go
+  function cPeek() {
+    var x = cBox(cIn.x.value, CU.box[0], CU.box[1], cust.x), y = cBox(cIn.y.value, CU.box[2], CU.box[3], cust.y);
+    if (cIn.xn) { cIn.xn.value = String(x); } if (cIn.yn) { cIn.yn.value = String(y); }
+    cDraw(x, y);
   }
 
   // the button of the part that plays fills from the left as the part's time goes by; data-p says how far (0 to 1)
@@ -214,7 +317,9 @@
   }
   // plays the list on fractal k and stays on its last frame; the picture before stays until the frames of k are decoded
   function run(k, list) {
-    var mine = ++command;
+    var mine;
+    if (!DATA.set[k]) { return; }
+    mine = ++command;
     halt();
     chosen = k; markFractal(k);
     ensure(k).then(function () {
@@ -245,7 +350,10 @@
   }
   // another fractal: the same part, as far into it; it plays on if the picture was playing, and rests if it rested
   function toFractal(k) {
-    var set = DATA.set[k], was = shown.k !== null ? DATA.set[shown.k] : null, n = shown.n, last = set.stages.length - 1, going = !!(seq && timer), off, list;
+    var set, was, n, last, going, off, list;
+    // the reader's own fractal, not worked out: its picture is empty, and it is asked for if the tool says its c is in use
+    if (k === CK && !cHas()) { command++; halt(); chosen = k; markFractal(k); shown.k = k; shown.f = -1; progress(); word(); told(); cAuto(); return; }
+    set = DATA.set[k]; was = shown.k !== null ? DATA.set[shown.k] : null; n = shown.n; last = set.stages.length - 1; going = !!(seq && timer);
     if (!was || n < 0 || n > last || !was.stages[n]) { playAll(k); return; }
     off = Math.min(Math.max(shown.f - was.stages[n].first, 0), set.stages[n].last - set.stages[n].first);
     list = steps(k, n, last).slice(off);
@@ -253,12 +361,13 @@
   }
   // A press that carries data-anew (the tool sets it when a slide that waited is shown) plays from the first picture.
   function onPlay() {
+    if (cResting()) { playButton.removeAttribute('data-anew'); return; }
     if (playButton.getAttribute('data-anew')) { playButton.removeAttribute('data-anew'); playAll(chosen); return; }
     if (seq && timer) { pause(); } else if (seq) { goOn(); } else { playOn(chosen); }
   }
 
   function onFractal(k) { return function () { toFractal(k); }; }
-  function onStage(n) { return function () { playStage(chosen, n); }; }
+  function onStage(n) { return function () { if (!cResting()) { playStage(chosen, n); } }; }
   (function () {
     var i, b;
     for (i = 0; i < fractalButtons.length; i++) { b = fractalButtons[i]; b.onclick = onFractal(b.getAttribute('data-k')); }
@@ -277,6 +386,48 @@
   // a slide with ways: the tool tells the way the reader picked on another slide
   window.SLIDE_WAY = setWay;
   if (wayPick) { setWay(way, true); }
+  if (CK !== null) {
+    (function () {
+      var i;
+      if (cIn.x && cIn.y) {
+        cIn.x.oninput = cPeek; cIn.y.oninput = cPeek;
+        cIn.x.onchange = function () { cSet(cIn.x.value, cust.y, true); }; cIn.y.onchange = function () { cSet(cust.x, cIn.y.value, true); };
+      }
+      if (cIn.xn) { cIn.xn.onchange = function () { cSet(cIn.xn.value, cust.y, true); }; }
+      if (cIn.yn) { cIn.yn.onchange = function () { cSet(cust.x, cIn.yn.value, true); }; }
+      if (cGo) { cGo.onclick = cAsk; }
+      cFields(cust.x, cust.y); cust.inside = cDraw(cust.x, cust.y); cShow();
+      // tool: { ask(slide, x, y, way), set(x, y), held() -> is this slide waiting, not shown }
+      window.SLIDE_CUSTOM = {
+        on: function (tool) {
+          cust.tool = tool;
+          for (i = 0; i < fractalButtons.length; i++) { if (fractalButtons[i].getAttribute('data-k') === CK) { fractalButtons[i].hidden = false; } }
+          cShow();
+        },
+        // the c the tool holds, whenever the tool says anything: a c it has not said before is taken
+        take: function (x, y, go) {
+          var t = x + ',' + y;
+          if (t !== cust.heard) { cust.heard = t; cSet(x, y, false); }
+          if (x === cust.x && y === cust.y) { cust.go = !!go; }
+          cAuto();
+        },
+        said: function (text) { if (cust.state === 'asked') { cust.said = String(text); cShow(); } },
+        made: function (x, y, w, data) {
+          if (x + ',' + y + ',' + w !== cKey() || !data || !data.set || !data.shapes) { return; }
+          delete ready[CK]; delete pictures[CK];
+          DATA.set[CK] = data.set; if (SOURCE && SOURCE.put) { SOURCE.put(CK, data.shapes); }
+          cust.key = cKey(); cust.state = 'made'; cClock(false); cShow();
+          if (chosen !== CK) { return; }
+          if (cust.tool && cust.tool.held()) { run(CK, [{ f: data.set.stages[0].first, n: 0, ms: 0 }]); } else { playAll(CK); }
+        },
+        failed: function (x, y, w, why) {
+          if (x + ',' + y + ',' + w !== cust.asked || cust.state !== 'asked') { return; }
+          cust.state = 'failed'; cust.why = String(why); cClock(false); cShow();
+        },
+        shown: cAuto
+      };
+    }());
+  }
 
   playAll(chosen);
 }());

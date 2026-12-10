@@ -26,6 +26,7 @@ import base as B
 import more as M
 import wish as W
 import cslide as C
+import custom
 
 S = C.words(HERE)
 PARTS = {
@@ -116,8 +117,7 @@ def _find(k):
     out = {}
     for name, step, part in (('line', 1, 'lines'), ('surface', 2, 'surfaces'), ('copy', 3, 'rotate'), ('bulb', 4, 'swell')):
         st = state(BOARD.last_of(step, part)); img = picture(k, st, labels=False)
-        L = M.white_place(img, _anchor(k, name, W.View(k, st['el'])), TEXT[name], gauge=False)
-        if L is None: raise SystemExit('fractal %d: no white ground for the label %r' % (k, TEXT[name]))
+        anchors = _anchor(k, name, W.View(k, st['el'])); L = custom.label(k, M.white_place(img, anchors, TEXT[name], gauge=False), anchors, TEXT[name])
         out[name] = {'text': L['text'], 'frm': list(L['frm']), 'to': list(L['to']), 'side': L['side']}
     return out
 

@@ -10,11 +10,15 @@
 #   python build.py --without-a   -> part A stays as the frame page has it (its slides are not needed then)
 #   python build.py --without-c   -> part C stays as the frame page has it (its slides are not needed then)
 #   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b6, DIR\s7 ... DIR\s11 and DIR\c1 ... (unless given: slides\)
+#   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
+#                                    button of the slides in space): DIR holds Pyodide's files, pyrun.py lays them out
+#                                    as site\py\. Without it the tool has no such button.
 import io, os, re, sys, json, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
 SITE = os.path.join(HERE, 'site')
 PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os.path.join(HERE, 'slides')
+PY = sys.argv[sys.argv.index('--py') + 1] if '--py' in sys.argv else None
 # number, the slide's folder, its page there, the words on its button, and how the slide is run:
 #   'plays'   it has steps and plays by itself: the tool starts it when it is shown and stops it when it is left
 #   'waits'   it has fractal buttons and a play button, but waits for the reader: it is not started or stopped from outside
@@ -98,7 +102,7 @@ HELPER = u"""<script>
   }
   /* The tool asks for another fractal: until the first picture of that fractal is drawn (its pictures may still be
      unpacked), the picture's place stays empty, so that the fractal before is not shown under the new name. */
-  var cv = document.querySelector('canvas'), veiled = 0;
+  var cv = document.querySelector('.picture canvas') || document.querySelector('canvas'), veiled = 0;
   function unveil() { if (veiled) { clearTimeout(veiled); veiled = 0; if (cv) cv.style.visibility = ''; } }
   function veil() { if (!cv) return; unveil(); cv.style.visibility = 'hidden'; veiled = setTimeout(unveil, 8000); }
   if (cv && window.CanvasRenderingContext2D) {
@@ -172,9 +176,25 @@ HELPER = u"""<script>
     var b = e.target;
     if (b && b.id === 'waypick' && !b.disabled) parent.postMessage({ ltSlide: 1, way: b.value }, '*');
   }, true);
+  /* A slide that offers a fractal of the reader's own (its Custom button): the tool works the slide out for it, in
+     Python that runs in the tool's page, and holds its c for every slide. The button shows once the tool says that
+     it has that Python (py). held: this slide waits, loaded ahead or left behind; it asks for nothing then. */
+  var CU = window.SLIDE_CUSTOM || null, held = false, offered = false;
+  function offer() {
+    if (offered) return; offered = true;
+    CU.on({
+      ask: function (slide, x, y, w) { parent.postMessage({ ltSlide: 1, custom: { ask: 1, slide: slide, x: x, y: y, way: w } }, '*'); },
+      set: function (x, y) { parent.postMessage({ ltSlide: 1, custom: { set: 1, x: x, y: y } }, '*'); },
+      held: function () { return held; }
+    });
+  }
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || d.ltTool !== 1 || e.source !== window.parent) return;
-    var b;
+    var b, c;
+    if (d.hold) held = true;
+    if (d.show) held = false;
+    if (CU && d.py) offer();
+    if (CU && offered && d.cust) CU.take(+d.cust.x, +d.cust.y, !!d.cust.go);
     if (d.way != null && window.SLIDE_WAY) window.SLIDE_WAY(String(d.way).replace(/[^0-9]/g, ''));
     if (d.fractal != null && String(d.fractal) !== shown()) {
       b = document.querySelector('#fractals button[data-k="' + String(d.fractal).replace(/[^0-9]/g, '') + '"]');
@@ -184,6 +204,13 @@ HELPER = u"""<script>
     if (d.hold && AUTO) { b = document.querySelector('#stages button[data-n="0"]'); if (b) b.click(); }
     if (d.show && AUTO) { b = document.getElementById('play'); if (b) { b.setAttribute('data-anew', '1'); b.click(); } }
     if (d.ask) { last = 0; tall(); }
+    if (CU && offered && d.custom) {
+      c = d.custom;
+      if (c.say != null) CU.said(String(c.say).slice(0, 160));
+      if (c.made) CU.made(+c.made.x, +c.made.y, +c.made.way, c.made.data);
+      if (c.failed) CU.failed(+c.failed.x, +c.failed.y, +c.failed.way, String(c.failed.why).slice(0, 400));
+    }
+    if (CU && offered && d.show) CU.shown();
     if (d.bar) { hide(); sent = ''; bar(); }
     if (d.press && ROWS.indexOf(d.press.id) >= 0) {
       b = buttons(d.press.id)[+d.press.i];
@@ -290,7 +317,14 @@ SCRIPT = u"""<script>
   var ROOMY = !(navigator.deviceMemory && navigator.deviceMemory <= 4) && window.innerWidth > 540;
   var $ = function (i) { return document.getElementById(i); };
   var bs = $('bs'), body = $('ybody'), wrap = document.querySelector('.wrap'), box = $('bsw'), rot = $('lede-rot'), wait = $('bsq');
-  try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3') fractal = f; } catch (e) {}
+  /* A fractal of the reader's own (the Custom button of the slides in space): c = x + y i, and whether the reader had
+     it worked out (go: a slide that opens on it asks for it by itself). The slides' own programs work a slide out for
+     it, in Python that runs in a worker of this page (py/worker.mjs, laid out by pyrun.py; PYTHON: this build has it).
+     One worker holds one c: another c is another worker. What was worked out is kept (the last KEEP answers), so
+     that a slide that is opened again has its shapes at once. */
+  var PYTHON = __PY__, CUSTOM_K = '4', cust = null, PYW = { w: null, c: '', jobs: [], n: 0, kept: {}, keys: [] }, KEEP = 14;
+  try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3' || (PYTHON && f === CUSTOM_K)) fractal = f; } catch (e) {}
+  try { var cu = JSON.parse(localStorage.getItem('lt-custom') || 'null'); if (cu && isFinite(+cu.x) && isFinite(+cu.y)) cust = { x: +cu.x, y: +cu.y, go: !!cu.go }; } catch (e) {}
   /* the way of standing a bulb upright the reader picked on a slide of part C that has the Way menu */
   try { var wy = localStorage.getItem('lt-c-way'); if (wy === '1' || wy === '2' || wy === '3') way = wy; } catch (e) {}
   /* the slide a part was left on */
@@ -324,6 +358,7 @@ SCRIPT = u"""<script>
   }
   function say(it, what) {
     what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal; if (way != null) what.way = way;
+    if (PYTHON) { what.py = 1; if (cust) what.cust = cust; }
     try { it.frame.contentWindow.postMessage(what, '*'); } catch (e) {}
   }
   /* The buttons of the slide that shows, as the slide's page says them (a slide page made before the bar says nothing:
@@ -466,10 +501,55 @@ SCRIPT = u"""<script>
   }
   past(tabs, function (gone) { ltp.classList.toggle('on', gone); ltin.setAttribute('aria-hidden', gone ? 'false' : 'true'); });
   past($('bsl'), function (gone) { $('bsb').classList.toggle('far', gone); });
+  /* what a slide asked for goes back to the page that asked, if that page is still there */
+  function tell(job, what) { var it = pool[job.n]; if (it && it === job.it && it.ready) say(it, { custom: what }); }
+  function waiting(it) { Object.keys(pool).forEach(function (k) { var o = pool[k]; if (o !== it && o.ready && o.held) say(o, { hold: 1 }); }); }
+  function pyStop() { if (PYW.w) { try { PYW.w.terminate(); } catch (e) {} } PYW.w = null; PYW.c = ''; PYW.jobs = []; }
+  function pyHeard(e) {
+    var d = e.data || {}, job = PYW.jobs[0], id, i, t, all;
+    /* the worker does one thing at a time: what it says is about the first one asked for */
+    if (d.say != null && job) { t = String(d.say); if (t.indexOf(':: ') === 0) tell(job, { say: t.slice(3) }); else if (t === 'Python is loading') tell(job, { say: t }); }
+    if (d.made != null || d.failed != null) {
+      id = d.made != null ? d.made : d.failed; job = null;
+      for (i = 0; i < PYW.jobs.length; i++) if (PYW.jobs[i].id === id) { job = PYW.jobs[i]; PYW.jobs.splice(i, 1); break; }
+      if (!job) return;
+      if (d.made != null) {
+        PYW.kept[job.key] = d.data; PYW.keys.push(job.key);
+        while (PYW.keys.length > KEEP) delete PYW.kept[PYW.keys.shift()];
+        tell(job, { made: { x: job.x, y: job.y, way: job.way, data: d.data } });
+      } else tell(job, { failed: { x: job.x, y: job.y, way: job.way, why: String(d.why || 'It could not be worked out.') } });
+    }
+    if (d.broken != null) {
+      all = PYW.jobs; pyStop();
+      all.forEach(function (j) { tell(j, { failed: { x: j.x, y: j.y, way: j.way, why: 'Python could not start in this browser (' + String(d.broken).slice(0, 160) + ').' } }); });
+    }
+  }
+  function custom(it, c) {
+    var x = +c.x, y = +c.y, w, key, job, i;
+    if (!PYTHON || !isFinite(x) || !isFinite(y)) return;
+    if (c.set) { cust = { x: x, y: y, go: false }; try { localStorage.setItem('lt-custom', JSON.stringify(cust)); } catch (e) {} waiting(it); return; }
+    if (!c.ask || !/^[bc][0-9w]$/.test(String(c.slide))) return;
+    w = /^[1-3]$/.test(String(c.way)) ? +c.way : 1;
+    cust = { x: x, y: y, go: true }; try { localStorage.setItem('lt-custom', JSON.stringify(cust)); } catch (e2) {}
+    waiting(it);
+    key = c.slide + '|' + x + '|' + y + '|' + w;
+    if (PYW.kept[key]) { say(it, { custom: { made: { x: x, y: y, way: w, data: PYW.kept[key] } } }); return; }
+    if (PYW.c !== x + ',' + y) pyStop();
+    for (i = 0; i < PYW.jobs.length; i++) if (PYW.jobs[i].key === key) { PYW.jobs[i].it = it; PYW.jobs[i].n = it.n; return; }
+    if (!PYW.w) {
+      try { PYW.w = new Worker('py/worker.mjs', { type: 'module' }); }
+      catch (e3) { PYW.w = null; say(it, { custom: { failed: { x: x, y: y, way: w, why: 'Python could not start in this browser.' } } }); return; }
+      PYW.c = x + ',' + y; PYW.w.onmessage = pyHeard;
+      PYW.w.onerror = function (e4) { pyHeard({ data: { broken: (e4 && e4.message) || 'its files did not load' } }); };
+    }
+    job = { id: ++PYW.n, it: it, n: it.n, key: key, x: x, y: y, way: w };
+    PYW.jobs.push(job); PYW.w.postMessage({ make: { id: job.id, slide: String(c.slide), x: x, y: y, way: w } });
+  }
   window.addEventListener('message', function (e) {
     var d = e.data, it = null; if (!d || d.ltSlide !== 1) return;
     Object.keys(pool).forEach(function (k) { if (pool[k].frame.contentWindow === e.source) it = pool[k]; });
     if (!it) return;
+    if (d.custom) custom(it, d.custom);
     if (d.tall) { var h = Math.min(4000, Math.max(300, +d.tall || 0)); if (h > it.tallest) { it.tallest = h; it.frame.style.height = (h + 4) + 'px'; } }
     if (d.bar) { it.bar = d.bar; if (on && it.n === cur) bar(it); }
     if (d.ready) arrived(it);
@@ -512,7 +592,8 @@ SCRIPT = u"""<script>
     state: function () {
       var it = pool[cur], p = {};
       Object.keys(pool).forEach(function (k) { var o = pool[k]; p[k] = !o.ready ? 'loading' : o.held ? 'waiting' : 'shown'; });
-      return { on: on, part: on ? key : null, cur: cur, fractal: fractal, way: way, tallest: it ? it.tallest : 0, frame: !!it, ready: !!(it && it.ready), pool: p, wait: !wait.hidden };
+      return { on: on, part: on ? key : null, cur: cur, fractal: fractal, way: way, tallest: it ? it.tallest : 0, frame: !!it, ready: !!(it && it.ready), pool: p, wait: !wait.hidden,
+               python: PYTHON, cust: cust, jobs: PYW.jobs.length, kept: PYW.keys.length };
     }
   };
 })();
@@ -542,7 +623,7 @@ def build():
     sets = json.dumps({key: {'dir': folder, 'letter': letter, 'names': [w for n, p, w, kind in rows], 'next': after[0], 'after': after[1]}
                        for key, folder, letter, rows, after in SETS}, ensure_ascii=False, sort_keys=True)
     old = u'<script data-lt-first>'
-    t = once(old, STYLE + SCRIPT.replace(u'__SETS__', sets) + old)
+    t = once(old, STYLE + SCRIPT.replace(u'__SETS__', sets).replace(u'__PY__', u'true' if PY else u'false') + old)
     return t
 
 
@@ -580,3 +661,6 @@ for key, folder, letter, rows, after in SETS:
         total += os.path.getsize(out); files += 1
         print('%s/slide-%02d.html %10d bytes  %-24s %s' % (folder, n, os.path.getsize(out), w, re.findall(r'<title>(.*?)</title>', s[:3000])[0]))
 print('together %.1f MB in %d files' % (total / 1e6, files))
+if PY:
+    import pyrun
+    pyrun.main(['--from', PY, '--out', os.path.join(SITE, 'py')])

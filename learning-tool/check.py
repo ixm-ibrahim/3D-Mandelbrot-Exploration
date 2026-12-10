@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(HERE, 'slides'))
 import alive
 SITE = os.path.join(HERE, 'site'); BASE = os.path.join(HERE, 'frame.html')
-PRIV = ['users\\', 'users/', 'appdata', 'documents', 'c:\\', 'c:/', 'scratchpad', 'github']
+PRIV = ['users\\', 'users/', 'appdata', 'documents', 'c:\\', 'c:/', 'scratchpad', 'github', '/home/', '/tmp/', '/root/']
 # and the names of this machine and of who works on it
 PRIV += [v.lower() for v in (os.environ.get('USERNAME', ''), os.environ.get('USER', ''), os.environ.get('COMPUTERNAME', '')) if len(v) > 2]
 # 'mandelbrot' is not among them: the slide that shows the Mandelbrot set names it
@@ -60,4 +60,29 @@ for folder in ('a', 'b', 'c'):
         print('%s %10d bytes; without the frames%s %6d letters; literal data: %d; helper lines: %d; found %d'
               % (name, os.path.getsize(p), ' and the engine' if engine else '', len(seen), t.count('data:image'), t.count('ltSlide'), f))
         found += f
+# 3. the Python that works a slide out for a fractal of the reader's own (site\py\, laid out by pyrun.py), if the build has
+#    it: only files of the kinds a page may load, each of them what its name says; nothing private in the slides'
+#    programs or the worker; nothing in the worker that reaches beyond the page's own files
+PY = os.path.join(SITE, 'py')
+if os.path.isdir(PY):
+    import json
+    names = sorted(os.path.relpath(os.path.join(d, f), PY).replace(os.sep, '/') for d, _, fs in os.walk(PY) for f in fs); f = 0
+    for n in names:
+        kind = n.rsplit('.', 1)[-1]; q = os.path.join(PY, n)
+        if kind not in ('mjs', 'wasm', 'json'): print('   KIND in py/%s: a page may not load it' % n); f += 1
+        if kind == 'wasm' and io.open(q, 'rb').read(4) != b'\x00asm': print('   py/%s is not WebAssembly' % n); f += 1
+        if kind == 'json':
+            try: json.load(io.open(q, encoding='utf-8'))
+            except ValueError: print('   py/%s is not JSON' % n); f += 1
+    for n in ('worker.mjs', 'slides.json'):
+        low = io.open(os.path.join(PY, n), encoding='utf-8').read().lower()
+        for w in PRIV:
+            if w in low: print('   PRIVATE in py/%s: %s' % (n, w)); f += 1
+    worker = io.open(os.path.join(PY, 'worker.mjs'), encoding='utf-8').read()
+    for m in re.findall(r'https?:[^\s\'"]+', worker): print('   LINK OUT in py/worker.mjs:', m); f += 1
+    for m in re.findall(r'\b(?:XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', worker): print('   REACHES OUT in py/worker.mjs:', m); f += 1
+    if 'fetch(BASE + name)' not in worker or worker.count('fetch(') != 1: print('   py/worker.mjs loads something other than its own files'); f += 1
+    print('py/ %d files, %.1f MB (the largest %.1f MB); found %d' % (len(names), sum(os.path.getsize(os.path.join(PY, n)) for n in names) / 1e6,
+                                                                    max(os.path.getsize(os.path.join(PY, n)) for n in names) / 1e6, f))
+    found += f
 print('found:', found)

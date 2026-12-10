@@ -16,6 +16,7 @@ tool together. The other parts come as they are from `frame.html`.
 | `check.py` | Reads the built `site/` for words that name a machine or a person, for anything that reaches outside, and lists what `build.py` changed in the frame page |
 | `try_tool.py` | Opens the built tool in a headless browser, goes through the parts and the slides, photographs them and prints what the page reports as a problem |
 | `frame.html` | The tool with its parts A and C to F: the page that `build.py` starts from. Its parts A and C are shown only when the tool is built without their slides. Every slide of part A carries its engine and its part A, which draw the slide's picture live |
+| `pyrun.py`, `pyrun_worker.js` | The Python that works a slide out for a fractal of the reader's own, inside the tool's page: `pyrun.py` lays Pyodide (Python for the browser), numpy, Pillow, the parts of scipy the slides use and the slides' own programs out as `site/py/`, `pyrun_worker.js` is the worker that runs them there (see "A fractal of the reader's own") |
 | `slides/` | The scripts of the slides |
 
 In `slides/`:
@@ -42,6 +43,7 @@ In `slides/`:
 | `c1/`, `cw/`, `c2/` to `c6/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `c2/` to `c6/` are slides 3 to 7) |
 | `alive.py`, `alive.js` | The picture of a slide of part A: the engine of `frame.html` with its part A, put into the slide's page (`alive.py`), and what sets it to the frame that shows (`alive.js`) |
 | `a1/` to `a9/` | One folder for each slide of part A |
+| `custom.py`, `custom_page.py` | A fractal of the reader's own: `custom.py` makes the row of `base.py`'s table from c alone (colours, window, where the eye stands), `custom_page.py` works one slide out for it in the form the slide's page takes |
 
 Every slide folder of part B has the same scripts:
 
@@ -249,6 +251,7 @@ script host that comes with Windows.
                                             # --pictures: the drawing code's own pictures as well, into c1/frames/
     python slides/cslide.py a1              # and so on for a2 to a9: a second each, nothing is drawn for them
     python build.py                         # --without-a, --without-c: that part as frame.html has it
+                                            # --py DIR: with the Custom button (see "A fractal of the reader's own")
     python check.py
     python try_tool.py
 
@@ -265,6 +268,40 @@ Slide 1 of part B is different. Its frames are drawn from three finished 3D shap
 their own. `slides/s1/frames.py` looks for them in `slides/bulbs3/` and names the files it needs in its table
 `SOLIDS`. Neither the shapes nor that library are part of this repository. Slide 11 shows three of slide 1's frames
 again, so it needs slide 1's frames too.
+
+## A fractal of the reader's own
+
+The slides whose picture is shapes in space (part B's 2 to 6, all of part C) have one more fractal button, **Custom**.
+It opens a row with x and y, each on a slider and as a number, a small picture of the flat fractal of c = x + y i,
+and the button Work out. The page holds no shapes for such a fractal. The slides' own programs work the slide out for
+it, in the reader's browser: the tool's page starts Python there (Pyodide) in a worker and runs `custom_page.py`.
+
+    python slides/custom_page.py c1 0.3795 0.3349        # the same, here: slide c1 for c = 0.3795 + 0.3349i
+    python pyrun.py --from DIR                           # lays the Python out as site/py/ (build.py --py DIR does it)
+
+DIR holds Pyodide's own files and three packages, version 314.0.8: `pyodide.mjs`, `pyodide.asm.mjs`,
+`pyodide.asm.wasm`, `python_stdlib.zip` and `pyodide-lock.json` from the npm package `pyodide`, and the packages
+numpy, pillow and scipy (the files the lock file names) from `cdn.jsdelivr.net/pyodide/v314.0.8/full/`. They are not
+part of this repository. `pyrun.py` checks each package against the lock file and writes about 60 MB in 83 files.
+A page of the tool may load only some kinds of file, and no archive. So Python's library and the packages' programs
+go into the site as text in JSON files, the packages' compiled modules as the WebAssembly files they are, and the
+worker puts them together again in the browser.
+
+- What it takes, measured in a headless browser on four cores: Python is ready after 5 seconds. The first slide of a
+  new c takes about 25 seconds in part B and about 90 in part C (the bulbs' own lines are found once for a c), each
+  slide after it 1 to 15 seconds in part B and 10 to 110 in part C. The tool keeps what was worked out, so a slide
+  that is opened again has its shapes at once. Another c starts Python anew.
+- The c that was worked out goes along from slide to slide, as the fractal does: the next slide asks for it by itself.
+- Only two kinds of solids are worked out: Standard and High. The Highest choice shows High.
+- A c whose fractal is dust (the path of 0 flies off) has no bulbs: the row says so and Work out rests. A c on which
+  a step of a slide does not come about (part C's slide 6 asks that a bulb's point lies down once round an own line
+  and stays, which does not hold for every c) gets that slide's reason in place of a picture; the other slides show.
+- Where the labels stand is found on white ground for the three fractals. For another c a label that finds none
+  stands beside what it names (`custom.label`).
+- Part A's slides do not have the button: their picture is drawn live by the engine of `frame.html`, which knows the
+  Basilica and the Rabbit only. The slides of part B that still show finished pictures (1 and 7 to 11) do not have it
+  either.
+- A slide page that is opened by itself, outside the tool, keeps the button hidden: it has no Python.
 
 ## What is kept and what is not
 

@@ -73,6 +73,18 @@ PAUSE = 'Pause'                      # the play button's word while something pl
 ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION = 'Zoom out', 'Zoom in', 'Reset view', 'Resolution'
 HINT3D = 'Drag to rotate. Shift and drag to move.'
 NONE3D = 'The picture cannot be shown: this browser has no WebGL 2.'
+# A fractal of the reader's own (custom.py): a slide whose steps hold for every fractal offers it beside its fractals.
+# The page holds no shapes for it: the tool the page stands in works them out (custom_page.py, in the reader's browser).
+CUSTOM_NAME, CUSTOM_GO, CUSTOM_X, CUSTOM_Y = 'Custom', 'Work out', 'x', 'y'
+CUSTOM_PREVIEW = 'The flat fractal of this c'
+CUSTOM_C = (0.3795, 0.3349)          # the c the row opens with
+CUSTOM_BOX = (-2.0, 0.6, -1.2, 1.2)  # c stays in this box: x from, to, y from, to
+CUSTOM_WORDS = {                     # what the row says (in the page's data: the script shows the one that holds)
+    'idle': 'A fractal of your own: set c = x + y i and press Work out. Each slide is worked out for it here, in your browser: '
+            'that takes from a few seconds to about two minutes a slide.',
+    'working': 'Working it out:',
+    'done': 'Worked out for @.',
+    'dust': 'With this c the fractal falls to dust and has no bulbs. Pick a c whose small picture has a dark inside.'}
 PROCS = 4
 
 
@@ -114,6 +126,10 @@ def words(folder):
     if not hasattr(S, 'VIEW3D'): S.VIEW3D = not S.LIVE                   # False: its pictures are not made of shapes of space, the page has no 3D view
     if S.LIVE and (S.VIEW3D or not hasattr(S, 'STEP')): raise SystemExit('%s: a slide with LIVE has VIEW3D = False and STEP, the step of the engine it shows' % folder)
     if not hasattr(S, 'WAYS'): S.WAYS = None                             # a slide on which the reader picks how a bulb is stood upright has them
+    # a slide whose steps hold for every fractal offers one of the reader's own (CUSTOM = False in its slide_common.py: it does not)
+    if not hasattr(S, 'CUSTOM'): S.CUSTOM = bool(S.VIEW3D and len(S.FRACTALS) > 1)
+    if S.CUSTOM and not S.VIEW3D: raise SystemExit('%s: a slide with CUSTOM has VIEW3D' % folder)
+    S.FOLDER = os.path.basename(os.path.normpath(folder))       # the slide's name among the slides: c1, cw, b2 ...
     if S.WAYS:
         for need in ('WAY_MENU', 'WAY_LINE', 'WAY_SAME', 'WAY_FRACTALS'):
             if not hasattr(S, need): raise SystemExit('%s: slide_common.py has WAYS but no %s' % (folder, need))
@@ -621,6 +637,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline
 .picture.space canvas { touch-action: none; cursor: grab; }
 .picture p { position: absolute; left: 10px; bottom: 8px; margin: 0; padding: 2px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.85); color: #4a535d; font-size: 0.8125rem; line-height: 1.35; pointer-events: none; }
 .picture p.none, .picture p.wait { left: 0; right: 0; bottom: auto; top: 45%; text-align: center; background: none; font-size: 1rem; }
+.picture p.wait { top: 38%; padding: 0 12%; }
 .picture p:empty { display: none; }
 [hidden] { display: none !important; }
 .top { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
@@ -628,6 +645,13 @@ button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline
 .lines p { grid-area: 1 / 1; margin: 0; font-size: 1.0625rem; visibility: hidden; }
 .lines p.on { visibility: visible; }
 #waylines p { font-size: 0.9375rem; color: #3a424b; }
+.custom { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; max-width: 962px; margin: 10px 0 0; padding: 8px 10px; border: 1px solid #e2e4e7; border-radius: 10px; background: #f8f9fa; }
+.custom canvas { flex: 0 0 auto; width: 140px; height: 100px; border: 1px solid #d0d4d9; border-radius: 6px; background: #ffffff; }
+.custom .cset { display: flex; flex: 1 1 300px; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.custom input { font: inherit; margin: 0; }
+.custom input[type="range"] { width: 170px; }
+.custom input[type="number"] { width: 6.4em; min-height: 36px; padding: 4px 6px; border: 1px solid #b9bec5; border-radius: 8px; background: #ffffff; color: #1f2328; }
+.custom p { flex: 1 1 100%; margin: 0; font-size: 0.9375rem; color: #3a424b; }
 @media (max-width: 480px) {
   main { padding: 12px 12px 18px; }
   h1 { font-size: 1.3rem; }
@@ -644,7 +668,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline
 @FRACTAL_BUTTONS@
 </div>
 @WAY_ROW@@VIEW_ROW@</div>
-@PICTURE@
+@CUSTOM_ROW@@PICTURE@
 <div class="lines" id="lines">
 @LINES@
 </div>
@@ -671,7 +695,39 @@ SPACE = """<div class="picture space">
 <canvas id="pic3d" role="img" aria-labelledby="lines"></canvas>
 <p id="note3d" hidden>@HINT@</p>
 <p id="none3d" class="none" hidden>@NONE@</p>
+<p id="cwait" class="wait" hidden></p>
 </div>"""
+# the row of a fractal of the reader's own: the flat fractal of its c, small; x and y, each on a slider and as a number;
+# the button that has the slide worked out for it; what the row says (the script writes it)
+CUSTOM_ROW = """<div class="custom" id="custom" hidden>
+<canvas id="cprev" width="140" height="100" role="img" aria-label="@PREVIEW@"></canvas>
+<div class="cset">
+<label class="pick">@X@ <input type="range" id="cx" min="@X0@" max="@X1@" step="0.001" value="@CX@"> <input type="number" id="cxn" min="@X0@" max="@X1@" step="0.001" value="@CX@"></label>
+<label class="pick">@Y@ <input type="range" id="cy" min="@Y0@" max="@Y1@" step="0.001" value="@CY@"> <input type="number" id="cyn" min="@Y0@" max="@Y1@" step="0.001" value="@CY@"></label>
+<button type="button" id="cgo">@GO@</button>
+</div>
+<p id="cnote"></p>
+</div>
+"""
+
+
+def custom_k():
+    import custom
+    return custom.K
+
+
+def custom_row():
+    row = CUSTOM_ROW
+    for key, val in (('@PREVIEW@', html.escape(CUSTOM_PREVIEW)), ('@X@', html.escape(CUSTOM_X)), ('@Y@', html.escape(CUSTOM_Y)), ('@GO@', html.escape(CUSTOM_GO)),
+                     ('@X0@', '%g' % CUSTOM_BOX[0]), ('@X1@', '%g' % CUSTOM_BOX[1]), ('@Y0@', '%g' % CUSTOM_BOX[2]), ('@Y1@', '%g' % CUSTOM_BOX[3]),
+                     ('@CX@', '%g' % CUSTOM_C[0]), ('@CY@', '%g' % CUSTOM_C[1])):
+        row = row.replace(key, val)
+    return row
+
+
+def custom_data(S):
+    """what the page's script needs of the reader's own fractal (SLIDE_DATA.custom)"""
+    return {'k': str(custom_k()), 'slide': S.FOLDER, 'x': CUSTOM_C[0], 'y': CUSTOM_C[1], 'box': list(CUSTOM_BOX), 'words': CUSTOM_WORDS}
 
 
 def view_row(levels, chosen=None):
@@ -692,6 +748,8 @@ def page_html(S, D, picture, views='', source=''):
     one_fractal = len(S.FRACTALS) == 1; one_step = len(S.STAGES) == 1    # a row with nothing to choose from is not shown
     fb = '\n'.join('<button type="button" data-k="%d" aria-pressed="%s"%s>%s</button>' % (k, 'true' if i == 0 else 'false', ' hidden' if one_fractal else '', html.escape(name))
                    for i, (k, name, word) in enumerate(S.FRACTALS))
+    # the reader's own fractal: its button shows once the tool the page stands in says it can work it out
+    if S.CUSTOM: fb += '\n<button type="button" data-k="%d" aria-pressed="false" hidden>%s</button>' % (custom_k(), html.escape(CUSTOM_NAME))
     ln = '\n'.join('<p data-n="%d"%s><b>%s</b>%s</p>' % (n, ' class="on"' if n == 0 else '', html.escape(line_parts(S, n)[0]), html.escape(line_parts(S, n)[1]))
                    for n in S.STAGES)
     sb = '\n'.join('<button type="button" data-n="%d" aria-pressed="%s"%s>%s</button>' % (n, 'true' if n == 0 else 'false', ' hidden' if one_step else '', html.escape(S.STAGE_BUTTON[n]))
@@ -710,7 +768,7 @@ def page_html(S, D, picture, views='', source=''):
     for key, val in (('@PICTURE@', picture), ('@HEADING@', html.escape(S.HEADING)), ('@UNDER@', html.escape(S.UNDER)),
                      ('@STATUS@', '<p class="status %s"><b>%s</b> %s</p>\n' % (S.STATUS[0], html.escape(S.STATUS[1]), html.escape(S.STATUS[2])) if S.STATUS else ''),
                      ('@ONE_FRACTAL@', ' hidden' if one_fractal else ''), ('@ONE_STEP@', ' hidden' if one_step else ''), ('@VIEW_ROW@', views),
-                     ('@WAY_ROW@', way_row), ('@WAY_LINES@', way_lines),
+                     ('@WAY_ROW@', way_row), ('@WAY_LINES@', way_lines), ('@CUSTOM_ROW@', custom_row() if S.CUSTOM else ''),
                      ('@FRACTAL_BUTTONS@', fb), ('@LINES@', ln), ('@STAGE_BUTTONS@', sb), ('@W@', str(D['size'][0])), ('@H@', str(D['size'][1])),
                      ('@SOURCE@', source), ('@SCRIPT@', page_script()), ('@DATA@', data)):
         page = page.replace(key, val)
@@ -778,8 +836,11 @@ def expected_words(S):
     """every word a reader meets, in the page's order: the title, the heading, the line under it, the fractal buttons,
     the picture's own buttons and words, the steps' lines, the steps' buttons, Play"""
     w = [S.HEADING, S.HEADING, S.UNDER] + (list(S.STATUS[1:]) if S.STATUS else []) + [name for k, name, word in S.FRACTALS]
+    if S.CUSTOM: w += [CUSTOM_NAME]
     if S.WAYS: w += [S.WAY_MENU] + [word for way, word in S.WAYS]
-    if S.VIEW3D: w += [ZOOM_OUT, ZOOM_IN, RESET3D] + ([RESOLUTION] + levels(S) if len(levels(S)) > 1 else []) + [HINT3D, NONE3D]
+    if S.VIEW3D: w += [ZOOM_OUT, ZOOM_IN, RESET3D] + ([RESOLUTION] + levels(S) if len(levels(S)) > 1 else [])
+    if S.CUSTOM: w += [CUSTOM_PREVIEW, CUSTOM_X, CUSTOM_Y, CUSTOM_GO]
+    if S.VIEW3D: w += [HINT3D, NONE3D]
     if S.LIVE: w += [ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION] + levels(S) + [_alive().HINT]
     if getattr(S, 'PICTURE_WORDS', None): w += list(S.PICTURE_WORDS)
     ways = [S.WAY_LINE[way] for way, word in S.WAYS] + [S.WAY_SAME] if S.WAYS else []
@@ -823,6 +884,8 @@ def check_page(S, path, size, counts, mime):
         other = {'%dw%d' % (k, w): str(k) for k in S.WAY_FRACTALS for w, word in S.WAYS[1:]} if S.WAYS else {}
         if sorted(D3) != sorted(list(D['order']) + list(other)): faults.append('there are shapes for %s, the slide is of %s' % (sorted(D3), sorted(list(D['order']) + list(other))))
         if S.WAYS and (D.get('ways') != [w for w, word in S.WAYS]): faults.append('the ways are %r in the file' % (D.get('ways'),))
+        if (D.get('custom') or None) != (custom_data(S) if S.CUSTOM else None): faults.append("the reader's own fractal is %r in the file" % (D.get('custom'),))
+        if S.CUSTOM and str(custom_k()) in list(D['order']) + list(D3): faults.append("the page holds shapes under the number of the reader's own fractal")
         for k3 in D3:
             k = other.get(k3, k3); blocks = [D3[k3]['block']] + [f['block'] for f in D3[k3].get('fine', [])]
             if any(re.fullmatch(r'[A-Za-z0-9+/]+=*', b) is None for b in blocks): faults.append('fractal %s: something other than base64 in the shapes' % k3); continue
@@ -867,6 +930,7 @@ def make_space_page(folder):
     D = {'order': [str(T['k']) for T in TL], 'size': list(size), 'still': list(S.STILL),
          'set': {str(T['k']): {'fps': T['fps'], 'stages': T['stages'], 'hold': [T['hold'][n] for n in S.STAGES], 'count': len(T['names'])} for T in TL}}
     every = {str(k): dict(kept_shapes(folder, k), fine=[kept_fine(folder, k, stride) for stride, word in fine]) for k, name, word in S.FRACTALS}
+    if S.CUSTOM: D['custom'] = custom_data(S)
     if S.WAYS:
         D['ways'] = [w for w, word in S.WAYS]
         for k in S.WAY_FRACTALS:

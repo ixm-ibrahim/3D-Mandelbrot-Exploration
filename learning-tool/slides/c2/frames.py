@@ -26,6 +26,7 @@ import base as B
 import more as M
 import wish as W
 import cslide as C
+import custom
 
 S = C.words(HERE)
 PARTS = {
@@ -139,8 +140,7 @@ def _find(k):
         st = state(BOARD.last_of(step, part)); img = picture(k, st, labels=False); v = view(k, st['near']); Sc = W.Scene(k, v); Sc.swell_to(POINTED); q, h = bulb_line(k, Sc)
         if name == 'line': anchors = [v.ppts(np.array([q[int(f * (len(q) - 1))]]), h[int(f * (len(q) - 1))])[0] for f in (0.5, 0.35, 0.65)]
         else: anchors = _front(k, Sc, v)
-        L = M.white_place(img, anchors, text(name), gauge=False)
-        if L is None: raise SystemExit('fractal %d: no white ground for the label %r' % (k, text(name)))
+        L = custom.label(k, M.white_place(img, anchors, text(name), gauge=False), anchors, text(name))
         out[name] = {'text': L['text'], 'frm': list(L['frm']), 'to': list(L['to']), 'side': L['side']}
     return out
 

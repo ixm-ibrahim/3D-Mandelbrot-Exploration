@@ -37,6 +37,7 @@ import more as M
 import lines as L
 import wish as W
 import cslide as C
+import custom
 
 S = C.words(HERE)
 LEVELS = 9                           # steps back that are shown (lines.py goes this far)
@@ -249,8 +250,7 @@ def _find(k):
         elif name == 'try': z = stretch(k)['rounds'][ROUNDS]; anchors = [at(z[int(f * (len(z) - 1))]) for f in (0.5, 0.35, 0.65)]
         elif name == 'line': anchors = [at(D['rest'][int(f * (len(D['rest']) - 1))]) for f in (0.5, 0.35, 0.65)]
         else: anchors = [at(z[int(f * (len(z) - 1))]) for z, w in D['by'][1] for f in (0.5, 0.3, 0.7)]
-        Lb = M.white_place(img, anchors, TEXT[name], taken=taken, gauge=False)
-        if Lb is None: raise SystemExit('fractal %d: no white ground for the label %r' % (k, TEXT[name]))
+        Lb = custom.label(k, M.white_place(img, anchors, TEXT[name], taken=taken, gauge=False), anchors, TEXT[name])
         out[name] = box(Lb)
     return out
 

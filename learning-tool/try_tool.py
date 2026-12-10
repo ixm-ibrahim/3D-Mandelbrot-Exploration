@@ -52,7 +52,7 @@ def shown(page, timeout=60):
 
 
 # what the slide's picture shows: is it in view, which fractal is pressed, and the colours at 35 places of the picture
-SIG = ("var c=d.querySelector('canvas'),x=c.getContext('2d'),s=[],i,j,p;"
+SIG = ("var c=d.querySelector('.picture canvas')||d.querySelector('canvas'),x=c.getContext('2d'),s=[],i,j,p;"
        "for(i=1;i<8;i++)for(j=1;j<6;j++){p=x.getImageData(Math.floor(c.width*i/8),Math.floor(c.height*j/6),1,1).data;s.push(p[0]+p[1]*3+p[2]*7+p[3]*11)}"
        "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');"
        "return (c.style.visibility||'in view')+'|'+(b?b.textContent:'none')+'|'+s.join(',')")
@@ -233,6 +233,51 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         page.js("document.getElementById('bsf3').click(); return 1"); shown(page); time.sleep(4)
         st = state(page); print('Next on the last slide of part A |', st['pressed'], st['n'], st['src'])
         if st['pressed'] != 'ytab-b' or st['s']['part'] != 'b': bad += 1; print('  FAULT: part B is not open after part A')
+    if os.path.isdir(os.path.join(SITE, 'py')):
+        # A fractal of the reader's own (the Custom button of a slide in space): the button stands on the tool's bar; with
+        # it pressed the slide shows the row for c and an empty picture, and its steps rest; a c whose fractal is dust
+        # cannot be worked out; Work out has the tool's own Python work the slide out, and the picture shows; the next
+        # slide asks for the same c by itself; a slide that is opened again has its shapes at once.
+        CUST = ("var s=w.SLIDE_DATA.set['4'],n=d.getElementById('cnote'),g=d.getElementById('cgo'),r=d.getElementById('custom'),b=d.querySelector('#fractals button[aria-pressed=\"true\"]');"
+                "return JSON.stringify({has:!!s,row:r?!r.hidden:null,go:g?!g.disabled:null,note:n?n.textContent:null,pressed:b?b.textContent:'none',"
+                "rest:[].filter.call(d.querySelectorAll('#stages button'),function(x){return x.disabled}).length})")
+        cust = lambda: json.loads(inner(page, CUST))
+        HAS = "(function(){var f=window.__ltslides.frame();return !!(f&&f.contentWindow.SLIDE_DATA&&f.contentWindow.SLIDE_DATA.set['4'])})()"
+        if state(page)['s']['part'] != 'b': page.js("document.getElementById('ytab-b').click(); return 1"); shown(page); time.sleep(2)
+        page.js("window.__ltslides.open(2, 0); return 1"); shown(page); time.sleep(4)
+        blank = inner(page, SIG).split('|')[2]
+        on_bar = page.js("var b=[].filter.call(document.querySelectorAll('#bst button'),function(x){return x.textContent==='Custom'&&x.style.display!=='none'});if(b.length)b[0].click();return b.length")
+        time.sleep(1.5); c0 = cust(); empty = inner(page, SIG).split('|')[2]
+        print('Custom on slide 2 of part B | on the bar: %s | %s' % (on_bar, c0))
+        if on_bar != 1 or c0['pressed'] != 'Custom' or not c0['row'] or c0['has'] or not c0['go'] or not c0['rest'] or len(set(empty.split(','))) != 1:
+            bad += 1; print('  FAULT: the Custom button does not show the row for c over an empty picture')
+        SETC = "var a=d.getElementById('cxn'),b=d.getElementById('cyn');a.value='%s';a.dispatchEvent(new w.Event('change'));b.value='%s';b.dispatchEvent(new w.Event('change'));return 1"
+        inner(page, SETC % ('0.5', '0.5')); time.sleep(0.5); c1 = cust()
+        print('  c = 0.5 + 0.5i | %s' % c1)
+        if c1['go'] or 'dust' not in (c1['note'] or ''): bad += 1; print('  FAULT: a c whose fractal is dust can be asked for')
+        inner(page, SETC % ('-0.123', '0.745')); time.sleep(0.5)
+        t1 = time.time(); inner(page, "d.getElementById('cgo').click(); return 1"); time.sleep(2); c2 = cust()
+        made = page.wait(HAS, timeout=300); took = time.time() - t1; time.sleep(4); c3 = cust(); sig = inner(page, SIG); st = state(page)
+        print('  c = -0.123 + 0.745i, Work out | while it works: %s | worked out: %s after %.0f s | %s | the tool: %s' % (c2['note'], made, took, c3, {k: st['s'].get(k) for k in ('fractal', 'cust', 'jobs', 'kept')}))
+        page.shot(os.path.join(OUT, 't19_%d_b02_custom.png' % W))
+        if (not made or not c3['has'] or c3['rest'] or 'Worked out for c = ' not in (c3['note'] or '') or len(set(sig.split('|')[2].split(','))) < 2
+                or st['s'].get('fractal') != '4' or not (st['s'].get('cust') or {}).get('go')):
+            bad += 1; print('  FAULT: the slide was not worked out for the c that was set')
+        if not c2['note'].startswith('Working it out:'): bad += 1; print('  FAULT: the row does not say that the slide is being worked out')
+        # Next: slide 3 opens on the same c and asks for it by itself
+        page.wait("window.__ltslides.state().pool['3'] === 'waiting'", timeout=40)
+        t1 = time.time(); page.js("document.getElementById('bsf').click(); return 1"); shown(page)
+        made = page.wait(HAS, timeout=300); took = time.time() - t1; time.sleep(3); c4 = cust(); st = state(page)
+        print('  Next | %s | worked out: %s after %.0f s | %s' % (st['n'], made, took, c4))
+        page.shot(os.path.join(OUT, 't19_%d_b03_custom.png' % W))
+        if st['s']['cur'] != 3 or not made or c4['pressed'] != 'Custom' or not c4['has']: bad += 1; print('  FAULT: the next slide did not ask for the same c by itself')
+        # Back: slide 2 has its shapes still, or has them from the tool at once
+        t1 = time.time(); page.js("document.getElementById('bsk').click(); return 1"); shown(page); made = page.wait(HAS, timeout=20); took = time.time() - t1
+        print('  Back | worked out: %s after %.1f s | the tool keeps %s' % (made, took, state(page)['s'].get('kept')))
+        if not made: bad += 1; print('  FAULT: a slide that was worked out before does not have its shapes at once')
+        # as it was: the Rabbit
+        inner(page, "d.querySelector('#fractals button[data-k=\"1\"]').click(); return 1"); time.sleep(2)
+        if state(page)['s']['fractal'] != '1': bad += 1; print('  FAULT: the tool did not go back to the Rabbit')
     print('problems:', page.problems)
     if page.problems: bad += 1
 srv.shutdown()

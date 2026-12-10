@@ -26,6 +26,7 @@
   function idOf(k) { var id = String(k) + 'w' + way; return (way > 1 && SH[id]) ? id : String(k); }
   var blocks = {};                           // k -> promise of { table, bytes, keys: [a key solid's buffers], runs: { r: its patches }, marks: buffers of the marks that show, anch: where the labels point }
   var fines = {}, fineNow = {};              // k and the choice -> the finer solids: the promise of them, and they themselves once unpacked
+  var ages = {};                             // k -> how often the shapes of k have been replaced by other shapes (a fractal of the reader's own)
   var level = pick ? Math.max(0, pick.selectedIndex) : 0;     // the choice of the Resolution menu: 0 the solids the slide plays with
   var cam = { az: 0, el: EYE0, zoom: 1, sx: 0, sy: 0, st: 0, own: false };     // own: the reader has rotated or moved it
   var home = null, homes = [], placed = '', due = 0, drag = null, pinch = null, touches = {}, stamp = 0;
@@ -57,8 +58,13 @@
     var list = SH[k].fine, lv = list ? Math.min(level, list.length) : 0, id = k + ' ' + lv;
     if (lv < 1 || !list[lv - 1]) { return null; }
     if (fineNow[id]) { return fineNow[id].table.at[String(f)] ? fineNow[id] : null; }
-    if (!fines[id]) { fines[id] = opened(list[lv - 1].block).then(function (B) { fineNow[id] = B; show(); return B; }, function () { return null; }); }
+    if (!fines[id]) { fines[id] = unpackFine(k, id, list[lv - 1].block); }
     return null;
+  }
+  // (finer solids that are unpacked after the fractal's shapes have become other shapes are not taken: see forget)
+  function unpackFine(k, id, b64) {
+    var age = ages[k] || 0;
+    return opened(b64).then(function (B) { if ((ages[k] || 0) !== age) { return null; } fineNow[id] = B; show(); return B; }, function () { return null; });
   }
   // what the card holds of finer solids is given back: of all of them but `keep`
   function release(keep) {
@@ -71,6 +77,28 @@
       });
       B.keys.forEach(function (K) { if (K) { gl.deleteBuffer(K.p); gl.deleteBuffer(K.n); } });
       B.runs = {}; B.keys = []; B.live = null;
+    });
+  }
+  // the shapes of fractal k are other shapes now (a fractal of the reader's own, worked out for another c): what is
+  // unpacked of the old ones, and what the card holds of them, goes
+  function forget(k) {
+    var ids = [k];
+    ages[k] = (ages[k] || 0) + 1;
+    Object.keys(fines).forEach(function (id) { if (id.indexOf(k + ' ') === 0) { ids.push(id); } });
+    ids.forEach(function (id) {
+      var P = id === k ? blocks[k] : fines[id];
+      if (id === k) { delete blocks[k]; } else { delete fines[id]; delete fineNow[id]; }
+      if (!P) { return; }
+      P.then(function (B) {
+        if (!B || !gl) { return; }
+        Object.keys(B.runs).forEach(function (r) {
+          var R = B.runs[r]; gl.deleteBuffer(R.c); gl.deleteBuffer(R.i);
+          Object.keys(R.vaos).forEach(function (v) { gl.deleteVertexArray(R.vaos[v]); });
+        });
+        B.keys.forEach(function (K) { if (K) { gl.deleteBuffer(K.p); gl.deleteBuffer(K.n); } });
+        Object.keys(B.marks || {}).forEach(function (m) { var mk = B.marks[m]; drop(mk.hard); drop(mk.soft); drop(mk.round); drop(mk.rims); drop(mk.ghost); drop(mk.ghostRims); });
+        B.runs = {}; B.keys = []; B.marks = null; B.live = null;
+      }, function () {});
     });
   }
   function bit(bytes, at, i) { return (bytes[at + (i >> 3)] >> (7 - (i & 7))) & 1; }
@@ -549,6 +577,8 @@
     due = 0;
     if (failed || now.k === null || now.n < 0) { return; }
     var k = now.k, n = now.n, f = now.f;
+    // a fractal of the reader's own has no shapes until they are worked out: its picture is empty till then
+    if (!SH[k]) { if (start()) { fit(); pen.clearRect(0, 0, cv.width, cv.height); cv.setAttribute('data-names', '0'); } return; }
     block(k).then(function (B) {
       var T = B.table, at, h, F;
       if (now.k !== k || now.n !== n || now.f !== f) { return; }
@@ -621,8 +651,18 @@
   // and the frame that show whenever they change (follow).
   // A slide with ways: has(k, w) says whether the page holds shapes of their own for fractal k in the way w, and
   // way(w) is told the way that is picked: the frame that shows is drawn anew from that way's shapes.
+  // A fractal of the reader's own: put(k, shapes) gives its shapes once they are worked out (as SLIDE_SHAPES holds a
+  // fractal's: { block, fine }), or takes them away (null): its picture is empty until they are given.
   window.SLIDE_SOURCE = {
-    ready: function (k) { return block(idOf(k)).then(function () { if (!start()) { fail(); } return true; }, function () { fail(); return true; }); },
+    ready: function (k) {
+      if (!SH[idOf(k)]) { return Promise.resolve(true); }
+      return block(idOf(k)).then(function () { if (!start()) { fail(); } return true; }, function () { fail(); return true; });
+    },
+    put: function (k, shapes) {
+      k = String(k); forget(k); placed = '';
+      if (shapes) { SH[k] = shapes; } else { delete SH[k]; }
+      show();
+    },
     follow: function (k, n, f) { now.base = String(k); now.k = idOf(k); now.n = n; now.f = (typeof f === 'number') ? f : -1; show(); },
     has: function (k, w) { return !!SH[String(k) + 'w' + w]; },
     way: function (w) { way = w; if (now.base !== null) { now.k = idOf(now.base); show(); } }
