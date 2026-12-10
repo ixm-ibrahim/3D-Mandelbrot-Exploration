@@ -1,0 +1,340 @@
+# -*- coding: utf-8 -*-
+"""bspace.py : part B's pictures as shapes of space, so that a part B slide can have the 3D view of cslide.py.
+
+Part B's frames are drawn from the pieces of base.py, more.py and warp.py (the plate, the pushed-up solid, a point,
+a spot, a dashed line, a circle, a sphere, an arrow, a rim, a lifted sheet, a label ...). cslide.py makes a slide's
+3D view from the shapes of space its frames are made of: while wish.REC is a list, what is drawn is put on that
+list (see wish.rec and cslide.shapes). This file makes the pieces of part B do the same:
+
+    import bspace as BS
+    BS.install()                 once: every piece of base.py, more.py and warp.py listed in PIECES is replaced by
+                                 one that, while wish.REC is a list, puts its shape of space on the list (and draws
+                                 as before if BS.DRAW is True); while wish.REC is None it only draws, as before
+    F = BS.load('s2')            the slide's own frames.py (its folder is put on sys.path for what stands beside it)
+    with BS.fade(0.4): ...       everything recorded inside is that much fainter (for a picture that is the blend
+                                 of two pictures)
+
+A slide in cslide's form then needs only a small frames.py (see b2\\frames.py): its picture() calls the old slide's
+own drawing code, and cslide.shapes() gets the shapes. Nothing in base.py, more.py or warp.py is changed on disk.
+
+Places. base.View and wish.View put a place of space into the picture in the same way, so a view of base is
+recorded as it is (wish.rec_view), and a place `up` units above the flat place z is the place of space
+(z * view.rot, up). The plate's upper side is at height 0 (as base draws it) and it is wish.PLATE thick.
+
+What the 3D view cannot show, and what is done instead (said here once, for all slides):
+    - a solid cannot be faint: a plate, a sheet or a solid is there from LEAST of its strength on, else left out;
+      the faint plate under the lifted sheets is the plate itself
+    - the plate under base.solid is left out: the solid's own lower side is the plate's lower side
+    - the far half of base.ring (dashed and pale in the picture) is one dark line all round
+    - the sphere carried and warped with its circle (warp.ball) is a net of see-through lines: the 3D view has
+      spheres, but no see-through surface of another shape
+    - more.gauge (the height gauge at the picture's right edge) is not a shape of space: left out
+    - more.outline (the thin line round the flat fractal) is left out: the plate's own edge is seen
+"""
+import os, sys, math, contextlib, importlib.util
+import numpy as np
+from scipy import ndimage as ndi
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import base as B
+import more as M
+import warp as WARP
+import wish as W
+
+VERSION = 'bspace 1'
+DRAW = False             # True: while shapes are recorded the pieces also draw (for a slide that finds a label's place on its drawn picture)
+LEAST = 0.3              # a plate, a sheet or a solid is there from this much of its strength on
+FLOOR = 0.0015           # a mark that lies on the plate is recorded this far above it
+SOFT = 0.34              # how much of a see-through patch the 3D view shows (cslide_view.js lays every patch on at this strength)
+SPECK = 5                # a part of a sheet with fewer places of the taken grid than this is left out
+NET = (8, 3)             # the net of a carried sphere: so many lines over the top, so many level lines
+_FADE = [1.0]
+_OLD = {}
+
+
+def on(): return W.REC is not None
+
+
+@contextlib.contextmanager
+def fade(strong):
+    """everything recorded inside is `strong` times as strong"""
+    _FADE.append(_FADE[-1] * max(0.0, min(1.0, float(strong))))
+    try: yield
+    finally: _FADE.pop()
+
+
+def _s(strong): return float(max(0.0, min(1.0, strong))) * _FADE[-1]
+
+
+def see(view):
+    """the picture's view: recorded once for a frame, before its first shape"""
+    if not on() or any(r['kind'] == 'view' for r in W.REC): return
+    W.rec_view(view); W.REC.insert(0, W.REC.pop())
+
+
+def _q(view, z): return np.asarray(z, complex) * view.rot
+
+
+# ------------------------------------------------------------------------------------------------------- solids
+def mesh(k, tag, a, mem, up, lo, mid, extra=None):
+    """a solid over the places `mem` of base's grid (bool, [down, across]) as a surface of space, in the form of
+    wish.Scene._mesh, from every wish.MESH_STRIDE-th row and column. up, lo: how high its upper and its lower side
+    stand (a number, or a grid); mid: how high both stand at the rim (the places next to mem, where the sides meet).
+    tag: what the solid is (solids with the same tag that follow one another with the same places are played as one
+    run by cslide.blends); a: the number that tells the solids of a tag apart. -> the record, or None"""
+    S = B.shape(k); s = int(W.MESH_STRIDE); sl = (slice(None, None, s), slice(None, None, s)); m = np.asarray(mem, bool)[sl]
+    if not m.any(): return None
+    need = ndi.binary_dilation(m, structure=np.ones((3, 3), bool)); nr, nc = m.shape
+
+    def grid(v): return np.broadcast_to(np.asarray(v, np.float64), S['inside'].shape)[sl] if np.ndim(v) else np.full(m.shape, float(v))
+    X = np.where(need, (S['x0'] + np.arange(nc) * s * S['step'])[None, :], 0.0).astype(np.float32)
+    Y = np.where(need, (S['y0'] - np.arange(nr) * s * S['step'])[:, None], 0.0).astype(np.float32)
+    quad = m[:-1, :-1] | m[:-1, 1:] | m[1:, :-1] | m[1:, 1:]; num = S['num'][sl]
+    numq = np.where(m[:-1, :-1], num[:-1, :-1], np.where(m[:-1, 1:], num[:-1, 1:], np.where(m[1:, :-1], num[1:, :-1], num[1:, 1:])))
+    sides = [(X, Y, np.where(need, np.where(m, grid(t), grid(mid)), 0.0).astype(np.float32), quad.copy()) for t in (up, lo)]
+    return {'kind': 'solid', 'key': (k, tuple(tag), (), round(float(a), 7), 0, extra), 'need': need, 'sides': sides, 'numq': np.clip(numq, 0, len(B.COLOURS) - 1).astype(np.uint8)}
+
+
+def put(m):
+    if m is not None and on(): W.REC.append(m)
+
+
+def plate_mesh(k): return mesh(k, ('plate',), 0.0, B.shape(k)['inside'], 0.0, -W.PLATE, -W.PLATE / 2.0)
+
+
+def prism_mesh(k, height):
+    """the flat fractal pushed straight up to `height`: its lower side is the plate's lower side"""
+    return mesh(k, ('prism',), height, B.shape(k)['inside'], float(height), -W.PLATE, -W.PLATE / 2.0)
+
+
+def sheet_mesh(k, h, tag=None):
+    """the kept part at height h, lifted to its height: a sheet as thick as the plate, its upper side at h"""
+    keep = M.kept(k, h); s = int(W.MESH_STRIDE); part, n = ndi.label(keep[::s, ::s])
+    if n:
+        small = np.bincount(part.ravel()) < SPECK; small[0] = False
+        if small.any():
+            gone = np.zeros(keep.shape, bool); gone[::s, ::s] = small[part]; keep = keep & ~ndi.binary_dilation(gone, structure=np.ones((2 * s + 1, 2 * s + 1), bool))
+    return mesh(k, tag or ('sheet', round(float(h), 7)), h, keep, float(h), float(h) - W.PLATE, float(h) - W.PLATE / 2.0)
+
+
+def cap_mesh(k, level=None, lower=0.0, only=None, tag=('cap',)):
+    """part B's 3D shape (over each place as high as the place is far from the flat fractal's edge), cut off level at
+    `level` (None: not cut off). lower: 0: it stands on the plate, its lower side is the plate's lower side; 1: the
+    same shape lies under the flat plane as in a mirror; between: that share of the way. only: a bool grid, the
+    places taken (a part of the shape: the half behind a cut, a thin slice)."""
+    E = M.edge(k); ins = B.shape(k)['inside']; up = E if level is None else np.minimum(E, float(level)); l = float(lower)
+    mem = ins if only is None else ins & only
+    return mesh(k, tag, (9.0 if level is None else float(level)) + 100.0 * l, mem, np.where(ins, up, 0.0), np.where(ins, -((1.0 - l) * W.PLATE + l * E), 0.0), -(1.0 - l) * W.PLATE / 2.0)
+
+
+def cut_rows(k):
+    """the cut of slide 6 runs through the middle from left to right, along the rotated plate's line of depth 0:
+    -> (the row of base's grid it runs along, among the rows the 3D view's solids take; a bool grid: the places
+    behind the cut and on it; a bool grid: the places on it)"""
+    S = B.shape(k); s = int(W.MESH_STRIDE); r = int(round(S['y0'] / S['step'] / s)) * s; rows = np.arange(S['inside'].shape[0])[:, None]
+    return r, np.broadcast_to(rows <= r, S['inside'].shape), np.broadcast_to(rows == r, S['inside'].shape)
+
+
+# ---------------------------------------------------------------------------------- the pieces of base.py, recorded
+def _line(view, q, h, colour, width, strong, dash=False, through=False):
+    if strong <= 0.02: return
+    W.rec('line', q=np.asarray(q, complex).ravel(), h=h, colour=tuple(int(c) for c in colour), width=float(width), strong=float(strong), dash=bool(dash), through=bool(through))
+
+
+def _fill(q, h, colour, strong, width=0.0):
+    if strong <= 0.02: return
+    W.rec('fill', q=np.asarray(q, complex).ravel(), h=h, colour=tuple(int(c) for c in colour), width=float(width), strong=float(min(1.0, strong)))
+
+
+def _dot(q, h, colour, radius, strong, rim=None, through=False):
+    if strong <= 0.02: return
+    W.rec('dot', q=complex(q), h=float(h), colour=tuple(int(c) for c in colour), radius=float(radius), strong=float(strong), rim=None if rim is None else tuple(int(c) for c in rim), through=bool(through))
+
+
+def plate(img, view, strong=1.0):
+    see(view)
+    if _s(strong) < LEAST * (1.0 if _FADE[-1] < 1.0 else 0.5) or any(r['kind'] == 'solid' and r['key'][1] in (('prism',), ('plate',)) for r in W.REC): return
+    put(plate_mesh(view.k))
+
+
+def solid(img, view, height, strong=1.0):
+    see(view)
+    if _s(strong) < LEAST: return
+    W.REC[:] = [r for r in W.REC if not (r['kind'] == 'solid' and r['key'][1] == ('plate',))]
+    put(prism_mesh(view.k, height))
+
+
+def strokes(img, view, strong=1.0, height=None):
+    see(view); st = _s(strong)
+    if st <= 0.02: return
+    h = B.F[view.k]['cut'] if height is None else height; up = 1.0 / (view.pxu * view.cos); across = 1.0 / view.pxu
+    for p in B.stroke_places(view.k):
+        for i in range(3):
+            _line(view, [p, p], np.array([h + (12 + i * 22) * up, h + (24 + i * 22) * up]), B.faint(B.GREY, 1.0 - 0.28 * i), 2.0, st)
+        q = []; hs = []
+        for f in np.linspace(-1.0, 1.0, 7): q += [p, p + 6.0 * f * across]; hs += [h + 82 * up, h + 68 * up]
+        _line(view, q, np.array(hs), B.faint(B.GREY, 0.45), 2.0, st)
+
+
+def point(img, view, z, up, strong=1.0, ink=1.0):
+    see(view); _dot(_q(view, z), up, B.WHITE, B.R_POINT, _s(strong), rim=B.faint(B.INK, ink))
+
+
+def spot(img, view, z, strong=1.0, ink=1.0):
+    see(view); _dot(_q(view, z), 0.0, B.faint(B.INK, ink), B.R_SPOT, _s(strong), rim=B.WHITE)
+
+
+def line_down(img, view, z, top, bottom=0.0, strong=1.0, ink=1.0, light=False, trim=(0.0, 0.0), dash=None):
+    see(view); up = 1.0 / (view.pxu * max(view.cos, 0.05)); a = float(top) - trim[0] * up; b = float(bottom) + trim[1] * up
+    if a - b < 0.5 * up: return
+    p = _q(view, z); _line(view, [p, p], np.array([a, b]), B.LIGHT if light else B.faint(B.INK, ink), 2.0, _s(strong), dash=True)
+
+
+def circle(img, view, z0, size, sq=0.0, mv=0.0, strong=1.0):
+    see(view); st = _s(strong)
+    if st <= 0.02 or size <= 0: return
+    k = view.k
+
+    def go(z): return _q(view, B.moved(k, z, sq, mv, about=z0) if (sq or mv) else z)
+    t = np.linspace(0, 1, 9)[:, None]
+    for q in range(4):
+        a0 = math.radians(25 + 90 * q); a1 = a0 + math.pi / 2; d0, d1 = view.on_plate(a0), view.on_plate(a1)
+        poly = np.concatenate([(z0 + size * t * d0).ravel(), B.rim(view, z0, size, 25, a0, a1), (z0 + size * t[::-1] * d1).ravel()])
+        _fill(go(poly), FLOOR, B.INK, st * (92 if q % 2 else 40) / 255.0 / SOFT)
+    _line(view, go(B.rim(view, z0, size, 64)), FLOOR, B.INK, 3.2, st)
+
+
+def ball(img, view, z0, size, strong=1.0, under=1.0):
+    see(view); st = _s(strong)
+    if st <= 0.02 or size * view.u < 0.4: return
+    W.rec('ball', q=complex(_q(view, z0)), h=0.0, colour=B.BALL, r=float(size), strong=float(0.93 * st))
+
+
+def ring(img, view, z0, size, strong=1.0):
+    see(view)
+    if size <= 0: return
+    _line(view, _q(view, B.rim(view, z0, size, 64)), FLOOR, B.INK, 3.2, _s(strong) * min(1.0, size * view.u / (6.0 * B.SS)))
+
+
+def arrow(img, view, a, b, strong=1.0, grown=1.0):
+    see(view); st = _s(strong)
+    if st <= 0.02 or grown <= 0: return
+    a = complex(_q(view, a)); b = complex(_q(view, b)); L = abs(b - a)
+    if L < 1e-9: return
+    d = (b - a) / L; g = min(1.0, grown); tip = a + d * L * g; hd = min(13.0 / view.pxu, L * g)
+    if L * g > hd: _line(view, [a, tip - d * hd * 0.8], FLOOR, B.INK, 2.2, st)
+    q = []
+    for f in np.linspace(-1.0, 1.0, 7): q += [tip, tip - d * hd + 1j * d * hd * 0.42 * f]
+    _line(view, q, FLOOR, B.INK, 2.0, st)
+
+
+def label(img, frm, to, text, side='l', strong=1.0):
+    st = _s(strong)
+    if st <= 0: return
+    W.rec('label', text=text, frm=[float(v) / B.SS for v in frm], to=[float(v) / B.SS for v in to], side=side, strong=float(st))
+
+
+# ---------------------------------------------------------------------------------- the pieces of more.py, recorded
+def rim_line(img, v, z, stays, strong=1.0, closed=True, longest=None):
+    see(v); st = _s(strong)
+    if st <= 0.02: return
+    z = np.atleast_1d(np.asarray(z, complex)); n = len(z)
+    if n < 2: return
+    stays = np.broadcast_to(np.asarray(stays, bool), z.shape); q = _q(v, z); ok = np.isfinite(q.real) & np.isfinite(q.imag) & (np.abs(np.where(np.isfinite(q), q, 0)) < 2.4)
+    idx = np.arange(n + 1) % n if closed else np.arange(n); kind = stays[idx[:-1]]; there = ok[idx[:-1]] & ok[idx[1:]]
+    if longest is not None: there &= np.abs(q[idx[1:]] - q[idx[:-1]]) * v.pxu <= longest
+    for stay, col in ((True, B.INK), (False, M.RED)):
+        take = there & (kind == stay); ends = np.flatnonzero(np.diff(np.concatenate([[0], take.astype(np.int8), [0]])))
+        for a, b in zip(ends[::2], ends[1::2]): _line(v, q[idx[a:b + 1]], FLOOR, col, M.RIM_WIDE, st)
+
+
+def point_dot(img, v, z, up, kept=True, strong=1.0):
+    see(v); _dot(_q(v, z), up, B.WHITE, B.R_POINT, _s(strong), rim=B.INK if kept else M.RED)
+
+
+def gauge(img, k, h, strong=1.0): pass
+
+
+def sheet(img, v, k, h, strong=1.0, under=True):
+    see(v)
+    if _s(strong) < LEAST: return
+    if h <= 1e-9: return plate(img, v, 1.0)                 # the kept part at height 0 is the flat fractal itself: the plate
+    put(sheet_mesh(k, max(0.0, float(h))))
+
+
+def outline(img, v, k, strong=1.0): see(v)
+
+
+# ---------------------------------------------------------------------------------------- warp.ball, recorded
+def carried_ball(img, view, z0, size, sq=0.0, mv=0.0, strong=1.0):
+    """the sphere carried and warped with its circle, as a net of see-through lines: lines over the top from rim to
+    rim and level lines, each the places warp.carried gives for the sphere's own places"""
+    see(view); st = _s(strong)
+    if st <= 0.02 or size <= 0: return
+    k = view.k; st = min(1.0, 0.25 + 2.2 * st); t = np.linspace(-1.0, 1.0, 41)
+    for j in range(NET[0]):
+        d = view.on_plate(math.pi * j / NET[0]); p, h = WARP.carried(k, z0, size, z0 + size * t * d, sq, mv)
+        _line(view, _q(view, p), np.asarray(h, float), B.BALL, 1.6, st)
+    a = np.linspace(0, 2 * math.pi, 61)
+    for j in range(1, NET[1] + 1):
+        r = size * math.cos(0.5 * math.pi * j / (NET[1] + 1)); p, h = WARP.carried(k, z0, size, z0 + r * np.exp(1j * a), sq, mv)
+        _line(view, _q(view, p), np.asarray(h, float), B.BALL, 1.6, st)
+
+
+# ------------------------------------------------------------------------------------------------- putting it in
+PIECES = ((B, 'plate', plate), (B, 'solid', solid), (B, 'strokes', strokes), (B, 'point', point), (B, 'spot', spot), (B, 'line_down', line_down),
+          (B, 'circle', circle), (B, 'ball', ball), (B, 'ring', ring), (B, 'arrow', arrow), (B, 'label', label),
+          (M, 'rim_line', rim_line), (M, 'point_dot', point_dot), (M, 'gauge', gauge), (M, '_draw_gauge', gauge), (M, 'sheet', sheet), (M, 'outline', outline),
+          (WARP, 'ball', carried_ball))
+
+
+def _both(old, new):
+    def piece(*a, **kw):
+        if not on(): return old(*a, **kw)
+        if DRAW: old(*a, **kw)
+        return new(*a, **kw)
+    piece.__name__ = old.__name__; piece.__doc__ = old.__doc__; return piece
+
+
+def _quiet(old):
+    def piece(*a, **kw):
+        was, W.REC = W.REC, None
+        try: return old(*a, **kw)
+        finally: W.REC = was
+    piece.__name__ = old.__name__; piece.__doc__ = old.__doc__; return piece
+
+
+QUIET = ((M, '_free'),)      # these draw a picture of their own to measure it: nothing of it is recorded
+
+
+def install():
+    """every piece of PIECES is replaced by one that records while wish.REC is a list (once; asked again it does nothing)"""
+    if _OLD: return
+    for mod, name, new in PIECES:
+        _OLD[(mod.__name__, name)] = getattr(mod, name); setattr(mod, name, _both(getattr(mod, name), new))
+    for mod, name in QUIET:
+        _OLD[(mod.__name__, name)] = getattr(mod, name); setattr(mod, name, _quiet(getattr(mod, name)))
+
+
+def old(mod, name):
+    """the piece as it was before install()"""
+    return _OLD.get((mod.__name__, name), getattr(mod, name))
+
+
+def load(slide, name='frames'):
+    """the file <slide>\\<name>.py of a part B slide as a module of its own (its folder on sys.path, for what stands beside it)"""
+    folder = os.path.join(HERE, slide); as_name = '%s_%s_old' % (slide, name)
+    if as_name not in sys.modules:
+        if folder not in sys.path: sys.path.insert(0, folder)
+        spec = importlib.util.spec_from_file_location(as_name, os.path.join(folder, name + '.py'))
+        mod = importlib.util.module_from_spec(spec); sys.modules[as_name] = mod; spec.loader.exec_module(mod)
+    return sys.modules[as_name]
+
+
+def words_of(slide, into, names=('NAME', 'HEADING', 'UNDER', 'STAGE_LINE', 'STAGE_BUTTON', 'PLAY', 'FRACTALS', 'STAGES', 'STILL', 'HOLD_MS')):
+    """the fixed words of a part B slide (its slide_common.py), put into the dict `into` (a slide_common.py's globals())"""
+    S = load(slide, 'slide_common')
+    for n in names: into[n] = getattr(S, n)
+    into['HOLD_MS'] = {int(a): b for a, b in dict(into['HOLD_MS']).items()}
+    return S
