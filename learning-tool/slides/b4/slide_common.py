@@ -10,5 +10,5 @@ BS.words_of('s4', globals())
 # slider: its step 3 plays the slider's positions one after the other, from the plane upward. So the step's words
 # are other words here (the old ones stay in ..\\s4\\slide_common.py):
 STAGE_LINE = dict(STAGE_LINE); STAGE_BUTTON = dict(STAGE_BUTTON); STILL = (0,)
-STAGE_LINE[3] = '3. Every height in turn: the point is kept as long as its whole circle lies in the flat fractal, up to the height at which the circle touches the edge.'
+STAGE_LINE[3] = '3. Every height, one after the other: the point is kept as long as its whole circle lies in the flat fractal, up to the height at which the circle touches the edge.'
 STAGE_BUTTON[3] = '3 Every height'

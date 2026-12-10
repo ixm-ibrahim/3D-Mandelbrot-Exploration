@@ -9,7 +9,7 @@
 #   python build.py --upto 7      -> of part B only the slides 1 to 7
 #   python build.py --without-a   -> part A stays as the frame page has it (its slides are not needed then)
 #   python build.py --without-c   -> part C stays as the frame page has it (its slides are not needed then)
-#   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1 ... DIR\s11 and DIR\c1 ... (unless given: slides\)
+#   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b6, DIR\s7 ... DIR\s11 and DIR\c1 ... (unless given: slides\)
 import io, os, re, sys, json, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
@@ -19,13 +19,15 @@ PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os
 #   'plays'   it has steps and plays by itself: the tool starts it when it is shown and stops it when it is left
 #   'waits'   it has fractal buttons and a play button, but waits for the reader: it is not started or stopped from outside
 #   'still'   one shape whatever the fractal, and nothing plays: no fractal buttons, no steps, no play button
+# slides 2 to 6 are told as shapes in space: their pages are made by slides\cslide.py from slides\b2 ... b6, which
+# draw with the old slides' own code (slides\bspace.py): python slides\cslide.py b2, and so on
 SLIDES_B = [
     (1, 's1', 'three-wishes-slide.html', 'What we want', 'plays'),
-    (2, 's2', 'straight-down-slide.html', 'Straight down', 'plays'),
-    (3, 's3', 'sphere-slide.html', 'A sphere', 'plays'),
-    (4, 's4', 'stay-or-fly-off-slide.html', 'Stay or fly off', 'plays'),
-    (5, 's5', 'two-ends-slide.html', 'The two ends', 'plays'),
-    (6, 's6', 'the-3d-shape-slide.html', 'The 3D shape', 'plays'),
+    (2, 'b2', 'straight-down-slide.html', 'Straight down', 'plays'),
+    (3, 'b3', 'sphere-slide.html', 'A sphere', 'plays'),
+    (4, 'b4', 'stay-or-fly-off-slide.html', 'Stay or fly off', 'plays'),
+    (5, 'b5', 'two-ends-slide.html', 'The two ends', 'plays'),
+    (6, 'b6', 'the-3d-shape-slide.html', 'The 3D shape', 'plays'),
     (7, 's7', 'the-reset-slide.html', 'A reset', 'plays'),
     (8, 's8', 'two-points-slide.html', 'Two points', 'plays'),
     (9, 's9', 'every-option-slide.html', 'Every option', 'waits'),

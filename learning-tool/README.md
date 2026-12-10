@@ -28,6 +28,8 @@ In `slides/`:
 | `mend/more_facts.py` | A few more numbers of those shapes that the sentences of slides 8 and 9 are chosen by |
 | `mset.py` | Every point its own c: the Mandelbrot set as one more flat shape beside the three fractals, and the count of the 3D shape each of the twelve options gives on it (slide 10) |
 | `s1/` to `s11/` | One folder for each slide of part B |
+| `bspace.py` | Part B's slides as shapes in space: while a slide of `b2/` to `b6/` is made, what `base.py`, `more.py` and `warp.py` draw is recorded as shapes of space (the plate, solids, spheres, circles, lines, labels) for the 3D view, in place of being drawn |
+| `b2/` to `b6/` | Slides 2 to 6 of part B in the form of part C's slides (`python slides/cslide.py b2`, about three minutes each): each draws with the old slide's own code, from `s2/` to `s6/`, and takes its words from there |
 | `make_all.py` | Makes slides 2 and 3 |
 | `lines.py` | Every body's own line, from the point where the body hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
@@ -205,9 +207,13 @@ the slide rests. A page opens with Standard, unless its slide names another choi
   frame can be set from outside, and the Rabbit gets a step with 36 pages. Slides of one fractal only show no
   fractal buttons, and the one slide with a single picture shows no step buttons.
 
-Part B's slides still show finished pictures, from one eye: they have no picture in space and no Resolution menu
-yet. Their pictures are put together from many drawn pieces (plates, spheres, gauges, lists, small pictures side by
-side), each slide in its own way and with a page maker of its own.
+Slides 2 to 6 of part B are shapes in space like part C's (`b2/` to `b6/`, see the table above), with the Resolution
+menu. What the old pictures had and these do not: the height gauge at the side (slides 4 and 5), the slider of
+slide 4 (its last step now plays every height, one after the other), the haze and its switch of slide 6 (that step
+is left out), and anything faint or see-through other than a whole sphere (a solid is there or not; the sphere that
+is carried along with its circle is a net of lines). Slides 1 and 7 to 11 still show finished pictures, from one
+eye: they have no picture in space and no Resolution menu yet. Their pictures are put together from many drawn
+pieces (lists, small pictures side by side, counted shapes), each slide in its own way and with a page maker of its own.
 
 Part B's slides each have a player of their own (`s1/page_script.js` and so on), older than this one: a press on
 Play always begins anew. `slides/port_player.py` writes the same Play, pause and filling button into each of them
