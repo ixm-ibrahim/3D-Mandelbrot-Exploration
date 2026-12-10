@@ -39,7 +39,7 @@ BOARD = C.Board(PARTS)
 EYE_TOP, EYE_LOW = 90.0, float(W.EYE)
 SURFACE_LEAST = 0.1                  # bodies of the spine with a line shorter than this get no surface drawn (their copies stand up all the same)
 POINTED = 1.0                        # what the solids swell into (wish.Scene.swell_to): 1 part B's shape, 0 the rounded bodies made by hand
-VERSION = 'c1 labels 3'
+VERSION = 'c1 labels 4'
 
 
 def state(i):
@@ -83,7 +83,7 @@ def picture(k, st, labels=True):
         for zz, reach, ids in walls:
             Sc.curve(img, zz, W.PLATE / 2.0 + 0.002, W.LINE, 2.2, st['lines'], slack=W.PLATE)
             for b in ids:
-                for q in (G['bodies'][b]['line'][0], G['bodies'][b]['line'][-1]): Sc.dot(img, q, W.PLATE / 2.0 + 0.002, W.LINE, 3.6, st['dots'], slack=W.PLATE)
+                for q in (W.drawn(G['bodies'][b])[0], W.drawn(G['bodies'][b])[-1]): Sc.dot(img, q, W.PLATE / 2.0 + 0.002, W.LINE, 3.6, st['dots'], slack=W.PLATE)
     if labels:
         for name, strong in st['labels'].items():
             L = label(k, name); B.label(img, L['frm'], L['to'], L['text'], L['side'], strong)

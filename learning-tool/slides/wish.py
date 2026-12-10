@@ -20,7 +20,7 @@ far from the flat fractal's edge, part B's shape of slide 6, in place of the rou
      as far), and everything that hangs on its side is rotated as it is, without bending, about the line's direction
      at the place where it hangs. A line that bends more sharply than its body is wide cannot carry the body that
      way without tearing it, so such a line is made gentler first, its two ends kept (_ease).
-     Slide 1 stands the families of the spine upright. Slide 2 goes on: every body of every copy has a line of its
+     Slide 1 stands the families of the spine upright. Slide 3 goes on: every body of every copy has a line of its
      own again, and gets a copy of what it carries about that line too (a chain of bodies).
 
     import wish as W
@@ -73,22 +73,27 @@ def rise(ins, step):
     u = splu(A).solve(np.full(n, 4.0 * step * step)); out = np.zeros(ins.shape, np.float32); out[ins] = np.sqrt(np.maximum(u, 0)); return out
 
 
+def _even(z, share):
+    """the line z with its bends evened out over a share of its length (0: as it is; 1: the straight line between its
+    ends), its two ends kept. Place for place: every place of it belongs to the place of z with the same number."""
+    from scipy.ndimage import gaussian_filter1d
+    m = len(z); t = np.linspace(0.0, 1.0, m); chord = z[0] + (z[-1] - z[0]) * t; dev = z - chord
+    if share == 0: return z
+    if share >= 1: return chord
+    ext = np.concatenate([-dev[::-1][:-1], dev, -dev[::-1][1:]])       # carried on past both ends as its own mirror image, so that the ends stay
+    sm = gaussian_filter1d(ext.real, share * m, mode='nearest') + 1j * gaussian_filter1d(ext.imag, share * m, mode='nearest')
+    cand = chord + sm[m - 1:2 * m - 1]; cand[0] = z[0]; cand[-1] = z[-1]; return cand
+
+
 def _ease(z, P, mask, step):
     """the line z of a body, made gentler until the body can be laid along it without a tear, its two ends kept.
     P: the places of the grid round the body (complex, 2D), mask: which of them are the body's. Tried in turn: the
     line as it is, then its bends evened out over a growing share of its length, at last the straight line between
     its ends. A line carries the body without a tear when neighbouring places of the body lie at most EASE grid
     steps apart along it. -> (the line, the share its bends were evened out over; 1: straight)"""
-    from scipy.ndimage import gaussian_filter1d
-    m = len(z); t = np.linspace(0.0, 1.0, m); chord = z[0] + (z[-1] - z[0]) * t; dev = z - chord
     pair_r = mask[1:, :] & mask[:-1, :]; pair_c = mask[:, 1:] & mask[:, :-1]
     for share in EASES:
-        if share == 0: cand = z
-        elif share >= 1: cand = chord
-        else:
-            ext = np.concatenate([-dev[::-1][:-1], dev, -dev[::-1][1:]])       # carried on past both ends as its own mirror image, so that the ends stay
-            sm = gaussian_filter1d(ext.real, share * m, mode='nearest') + 1j * gaussian_filter1d(ext.imag, share * m, mode='nearest')
-            cand = chord + sm[m - 1:2 * m - 1]; cand[0] = z[0]; cand[-1] = z[-1]
+        cand = _even(z, share)
         ln = float(np.abs(np.diff(cand)).sum()); cand = L.resample(cand, max(4, int(round(ln / L.STEP)) + 1))
         if share >= 1 or not mask.any(): return cand, float(share)
         Bd = {'line': cand, 'long': float(np.abs(np.diff(cand)).sum())}
@@ -158,10 +163,10 @@ def _sig(k): return B._sig(k) + '|' + L._sig(k) + '|wish 8|%g|%g|%g|%g|%g|%g|%r'
 _geo = {}
 
 
-def _own_lines(k, G, parent, where, mid):
-    """every body's own line, as places of the ROTATED plate from the end where the body hangs on to the end opposite,
-    made gentle enough to carry its body (_ease) -> {body: (line, share evened out)}. A line belongs to the body most
-    of its inner places lie in; a body keeps its longest line."""
+def _raw_lines(k, G, parent, where, mid):
+    """every body's own line as lines.py finds it, as places of the ROTATED plate from the end where the body hangs on
+    to the end opposite -> {body: line}. A line belongs to the body most of its inner places lie in; a body keeps its
+    longest line."""
     ins = G['inside']; full = G['full']; step = G['step']; rot = B._rot(k); T = L.lines(k); got = {}
     for ln in T['lines']:
         if ln['long'] < LEAST: continue
@@ -173,9 +178,18 @@ def _own_lines(k, G, parent, where, mid):
         b = int(np.bincount(labs).argmax())
         if b in got and got[b][1] >= ln['long']: continue
         got[b] = (z, ln['long'])
-    boxes = ndi.find_objects(np.where(ins, full, 0)); out = {}
+    out = {}
     for b, (z, ln) in got.items():
         if b != mid and parent[b] and abs(z[-1] - where[b]) < abs(z[0] - where[b]): z = z[::-1].copy()
+        out[b] = z
+    return out
+
+
+def _own_lines(k, G, parent, where, mid):
+    """every body's own line (_raw_lines), made gentle enough to carry its body (_ease) -> {body: (line, share evened out)}"""
+    ins = G['inside']; full = G['full']; step = G['step']
+    boxes = ndi.find_objects(np.where(ins, full, 0)); out = {}
+    for b, z in _raw_lines(k, G, parent, where, mid).items():
         sl = boxes[b - 1]
         if sl is None: out[b] = (z, 0.0); continue
         ys = np.arange(sl[0].start, sl[0].stop); xs = np.arange(sl[1].start, sl[1].stop)
@@ -194,6 +208,9 @@ def geo(k):
                      'line'     its own line as places of the ROTATED plate, from the end where it hangs on to the end
                                 opposite (the middle body: from its root), made gentle enough to carry the body
                      'eased'    the share of its length the line's bends were evened out over (0: as lines.py has it)
+                     'shown'    only if eased: the line as lines.py has it. That is the line that is drawn and that
+                                the body stands on when upright (drawn(Bd)); the gentler one only says how far along
+                                the line and how far from it a place of the body lies
                      'long', 'parent', 'at' (the pinch point with the parent), 'spine' (is it of the spine)
                      'up'       1: what lies to the left of the line goes up when the body is stood upright; -1: the right
                      'kids'     [(number, pinch point, 'side', 'end0' (at the line's beginning) or 'end1')]
@@ -254,6 +271,10 @@ def geo(k):
             if how != 'side' and q in bodies:
                 bodies[q]['up'] = bodies[b]['up'] * (1 if how == 'end1' else -1); front.append(q)
     G['bodies'] = bodies; G['kids'] = kids; G['parent'] = parent; G['n'] = n
+    if any(Bd['eased'] > 0 for Bd in bodies.values()):
+        raw = _raw_lines(k, G, parent, where, mid)
+        for b, Bd in bodies.items():
+            if Bd['eased'] > 0 and b in raw: Bd['raw'] = raw[b]; Bd['shown'] = L.resample(raw[b], max(4, int(round(L.length(raw[b]) / L.STEP)) + 1))
     for b, Bd in bodies.items():
         Bd.setdefault('up', 1); Bd['spine'] = b in spine
         # a family: the body and everything under its side kids. What hangs on a side is rotated as it is, about the
@@ -303,6 +324,183 @@ def half_wide(Bd, G, b):
         np.maximum.at(wl, i, o_); np.maximum.at(wr, i, -o_)
         wl = ndi.gaussian_filter1d(ndi.maximum_filter1d(wl, 3), 1.0); wr = ndi.gaussian_filter1d(ndi.maximum_filter1d(wr, 3), 1.0)
     Bd['ws'], Bd['wl'], Bd['wr'] = ws, wl, wr
+
+
+# ============================================================================== the line that is drawn; three ways to stand a bulb upright
+# WAY 1: every place of a bulb's family goes up over the place of the own line nearest to it (lay).
+# WAY 2: as way 1, but a side bulb is first slid along the own line: to the middle between the place under its own
+#        hanging point and the place under that point's partner on the other side of the bulb, and to the mean of the
+#        two heights. The bulb's own places follow: at the edge as far as the side bulbs there, at the line not at all.
+# WAY 3: as way 2, and each side bulb is rotated in the surface until the straight stretch from its hanging point to
+#        the partner stands upright.
+# Where the two sides of a bulb lie straight across its line from each other (Basilica, Rabbit), the three are the same.
+WAYS = (1, 2, 3)
+WAY = 1                              # the way a Scene stands bulbs upright, taken when it is made
+PAIRS = 6                            # partner points of the middle bulb's edge: found to this many halvings of the way round it
+BACK_MOST = 60                       # the formula takes a body onto the middle body in at most this many steps, or the body has no partner points
+PAIR_NEAR = 6.0                      # a partner point found for a body lies within this many grid steps of the fractal's edge
+SHIFT_N = 512                        # what ways 2 and 3 shift by is kept at this many lengths along a line,
+SHIFT_SOFT = 0.012                   # evened out over this share of the line's length
+
+
+def drawn(Bd):
+    """the body's own line as it is drawn, and as the body stands on it when upright: as lines.py finds it"""
+    return Bd.get('shown', Bd['line'])
+
+
+def _shown(Bd):
+    """for a body whose line was made gentler: (the line as lines.py finds it, as a line for on_line; lengths along the
+    gentler line; the lengths along the other that belong to them). Both lines run through the same places in the
+    same order (_even), so a length along one has its length along the other, with no jump."""
+    if '_shown' not in Bd:
+        raw = Bd['raw']; ev = _even(raw, Bd['eased']); z = Bd['shown']; Bs = {'line': z, 'long': float(np.abs(np.diff(z)).sum())}
+        s = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(ev)))]); t = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(raw)))])
+        s = s * (Bd['long'] / s[-1]); t = t * (Bs['long'] / t[-1])
+        Bd['_shown'] = (Bs, np.r_[-EXT, s, Bd['long'] + EXT], np.r_[-EXT, t, Bs['long'] + EXT])
+    return Bd['_shown']
+
+
+def _over(Bd, s):
+    """the place of the drawn line that belongs to the length s along the body's line, and the direction to its left there"""
+    if 'shown' not in Bd: return on_line(Bd, s)
+    Bs, xs, ys = _shown(Bd); return on_line(Bs, np.interp(np.asarray(s, float), xs, ys))
+
+
+_edge = {}
+
+
+def _edge_pairs(k):
+    """the partner points of the middle bulb's edge, as places of the fractal's own plane (not rotated): (the points
+    of the left side, their partners on the right), from the root to the end opposite, the two ends not among them.
+    The 2D formula takes the edge of the middle bulb round onto itself, twice round for once. Counted from the root
+    (where the bulb hangs on) both ways round the edge, a point of one side and the point of the other side with the
+    same count are partners. The points are found by steps back from the root."""
+    if k in _edge: return _edge[k]
+    c = B.F[k]['c']; cyc = L.cycle(c); p = cyc['p']; m = cyc['m']; r = L.root(c, cyc); raw = L.lines(k)['lines'][0]['z']
+
+    def back_round(w):
+        """the two points of the middle bulb's edge that one round of the cycle brings to w"""
+        z = w
+        for j in range(p - 1, 0, -1):                                       # into the bulb of the cycle before, each time
+            q = np.sqrt(z - c); z = q if abs(q - m[j]) <= abs(q + m[j]) else -q
+        q = np.sqrt(z - c); return q, -q
+
+    def side(z):                                                            # left of the middle bulb's line: +
+        i = int(np.argmin(np.abs(raw - z))); best = None
+        for j in (max(i - 1, 0), min(i, len(raw) - 2)):
+            e = raw[j + 1] - raw[j]; t = min(1.0, max(0.0, ((z - raw[j]) * np.conj(e)).real / abs(e) ** 2)); off = z - raw[j] - t * e
+            if best is None or abs(off) < best[0]: best = (abs(off), (np.conj(e) * off).imag)
+        return best[1]
+
+    a, b = back_round(complex(r)); other = a if abs(a - r) > abs(b - r) else b
+    pts = {0.0: complex(r), 0.5: other}; level = [(0.5, other)]
+    for lev in range(2, PAIRS + 1):
+        new = []
+        for t, w in level:
+            a, b = back_round(w); lo, hi = (a, b) if side(a) > side(b) else (b, a)
+            pts[t / 2.0] = lo; pts[t / 2.0 + 0.5] = hi; new += [(t / 2.0, lo), (t / 2.0 + 0.5, hi)]
+        level = new
+    tt = [i / 2.0 ** PAIRS for i in range(1, 2 ** (PAIRS - 1))]
+    _edge[k] = (np.array([pts[t] for t in tt]), np.array([pts[1.0 - t] for t in tt])); return _edge[k]
+
+
+def _cinterp(x, xs, zs): return np.interp(x, xs, zs.real) + 1j * np.interp(x, xs, zs.imag)
+
+
+def pairs(G, b):
+    """the partner points of the edge of body b, seen from its line -> None (none found), or a dict of rows in the
+    line's order, the line's two ends the first and the last of each:
+        'zl', 'zr'   the points of the left side and their partners on the right (ROTATED plate)
+        'sl', 'sr'   the lengths along the line straight under them           'ol', 'or'   how far from the line they lie
+        'cc'         the middle between sl and sr          'wm'   the mean of ol and or          'x'   their numbers
+        's'          lengths along the line, evenly, and at them what ways 2 and 3 shift the edge of the left and of
+                     the right side by: 'dsl', 'dsr' along the line (to cc), 'dbl', 'dbr' away from it (to wm)
+    The formula takes every body onto the middle body in some steps, edge onto edge and line onto line: the partner
+    points of the body are the points that go to partner points of the middle body (_edge_pairs). They are found by
+    the same steps back, each time into the body the way goes through."""
+    Bd = G['bodies'][b]
+    if '_pairs' in Bd: return Bd['_pairs']
+    k = G['k']; rot = B._rot(k); c = B.F[k]['c']; step = G['step']; mid = G['mid']; zl, zr = _edge_pairs(k); Bd['_pairs'] = None
+
+    def body_at(z):
+        w = z * rot; ix = int(round((w.real - G['x0']) / step)); iy = int(round((G['y0'] - w.imag) / step))
+        if not (0 <= iy < G['inside'].shape[0] and 0 <= ix < G['inside'].shape[1]) or not G['inside'][iy, ix]: return -1
+        return int(G['full'][iy, ix])
+    if b != mid:
+        way = [complex(Bd['line'][len(Bd['line']) // 2] / rot)]              # a place inside the body, and where the formula takes it
+        while body_at(way[-1]) != mid:
+            if len(way) > BACK_MOST or abs(way[-1]) > 4: return None
+            way.append(way[-1] ** 2 + c)
+        for ref in way[-2::-1]:
+            q = np.sqrt(zl - c); zl = np.where(np.abs(q - ref) <= np.abs(q + ref), q, -q)
+            q = np.sqrt(zr - c); zr = np.where(np.abs(q - ref) <= np.abs(q + ref), q, -q)
+    zl = zl * rot; zr = zr * rot
+    sl, ol, _ = chart(Bd, zl); sr, orr, _ = chart(Bd, zr)
+    # are they points of this body's edge? Each lies near the fractal's edge, with a place of the body close by
+    both = np.concatenate([zl, zr]); Hh, Ww = G['inside'].shape; r = int(math.ceil(PAIR_NEAR)); good = np.zeros(len(both), bool)
+    ix = np.clip(np.round((both.real - G['x0']) / step).astype(int), 0, Ww - 1); iy = np.clip(np.round((G['y0'] - both.imag) / step).astype(int), 0, Hh - 1)
+    for i in range(len(both)):
+        sl_ = (slice(max(iy[i] - r, 0), iy[i] + r + 1), slice(max(ix[i] - r, 0), ix[i] + r + 1))
+        good[i] = max(G['far'][iy[i], ix[i]], G['out'][iy[i], ix[i]]) <= PAIR_NEAR * step and bool(((G['full'][sl_] == b) & G['inside'][sl_]).any())
+    if good.mean() < 0.9: return None
+    if np.mean(ol) < np.mean(orr): zl, zr, sl, sr, ol, orr = zr, zl, sr, sl, orr, ol
+    if sl[0] + sr[0] > sl[-1] + sr[-1]: zl, zr, sl, sr, ol, orr = zl[::-1], zr[::-1], sl[::-1], sr[::-1], ol[::-1], orr[::-1]
+    Lg = Bd['long']; z = Bd['line']; eps = min(0.004, 0.02 * Lg); n0 = on_line(Bd, np.array([0.0]))[1][0]; n1 = on_line(Bd, np.array([Lg]))[1][0]
+
+    def on(a): return np.maximum.accumulate(np.clip(a, 0.0, Lg))
+    K = {'zl': np.r_[z[0] + eps * n0, zl, z[-1] + eps * n1], 'zr': np.r_[z[0] - eps * n0, zr, z[-1] - eps * n1],
+         'sl': np.r_[0.0, on(sl), Lg], 'sr': np.r_[0.0, on(sr), Lg], 'ol': np.r_[0.0, np.maximum(ol, 0.0), 0.0], 'or': np.r_[0.0, np.maximum(-orr, 0.0), 0.0]}
+    K['cc'] = 0.5 * (K['sl'] + K['sr']); K['wm'] = 0.5 * (K['ol'] + K['or']); K['x'] = np.arange(len(K['sl']), dtype=float)
+    # what ways 2 and 3 shift by, at lengths along the line: without the corners of a row of points, and nothing at the two ends
+    s = np.linspace(0.0, Lg, SHIFT_N); t = s / Lg; K['s'] = s
+
+    def soft(a): a = ndi.gaussian_filter1d(a, SHIFT_SOFT * SHIFT_N, mode='nearest'); return a - (a[0] + (a[-1] - a[0]) * t)
+    K['dsl'] = soft(np.interp(s, K['sl'], K['cc']) - s); K['dsr'] = soft(np.interp(s, K['sr'], K['cc']) - s)
+    K['dbl'] = soft(np.interp(s, K['sl'], K['wm'] - K['ol'])); K['dbr'] = soft(np.interp(s, K['sr'], K['wm'] - K['or']))
+    Bd['_pairs'] = K; return K
+
+
+def plan(G, b, way):
+    """how the family of body b is stood upright in the way `way` -> None: as lay() has it (way 1, on a line that is
+    drawn as it is), or a dict. By body number, for everything that hangs on a side of b:
+        'C', 'DL'    it is measured from the place C: along the line across DL, and how far to the side DL
+        'F', 'AD'    and stands over the place F of the drawn line, what was measured along laid in the direction AD
+        'TW'         the angle from across DL to AD                  'HANG'   how far to the side its hanging point is
+    and 'K': the partner points the body's own places are shifted by (pairs), or None."""
+    Bd = G['bodies'][b]; key = '_plan%d' % way
+    if key in Bd: return Bd[key]
+    K = pairs(G, b) if way > 1 else None
+    if K is None and 'shown' not in Bd: Bd[key] = None; return None
+    kids = G['kids']; C = Bd['fl'].copy(); DL = Bd['fn'].copy(); F = Bd['fl'].copy(); AD = -1j * Bd['fn']; HANG = Bd['fo'].copy()
+    for q, at, kind in Bd['kids']:
+        if kind != 'side': continue
+        s_, o_, _ok = chart(Bd, np.array([at])); s_ = float(np.clip(s_[0], 0.0, Bd['long'])); left = o_[0] >= 0; side = 1.0 if left else -1.0
+        c = Bd['fl'][q]; dl = Bd['fn'][q]; hang = Bd['fo'][q]; sf = s_
+        if K is not None:
+            sf = s_ + float(np.interp(s_, K['s'], K['dsl'] if left else K['dsr'])); g = side * float(np.interp(s_, K['s'], K['dbl'] if left else K['dbr'])); d = 0j
+            if way >= 3:
+                x = float(np.interp(s_, K['sl'] if left else K['sr'], K['x'])); d = complex(_cinterp(x, K['x'], K['zl']) - _cinterp(x, K['x'], K['zr'])); d = d / max(abs(d), 1e-12)
+            if way >= 3 and (d * np.conj(dl)).real > 0.2: hang = hang + g; dl = d; c = at - hang * d      # the stretch to the partner stands upright
+            else: c = c - g * dl; hang = hang + g
+        f, nn = _over(Bd, np.array([sf])); stack = [q]
+        while stack:
+            a = stack.pop(); C[a] = c; DL[a] = dl; F[a] = f[0]; AD[a] = -1j * nn[0]; HANG[a] = hang; stack.extend(kids.get(a, ()))
+    A0 = -1j * DL; TW = np.where(np.abs(A0) > 0, np.angle(AD / np.where(np.abs(A0) > 0, A0, 1.0)), 0.0)
+    Bd[key] = {'C': C, 'DL': DL, 'F': F, 'AD': AD, 'TW': TW, 'HANG': HANG, 'K': K}; return Bd[key]
+
+
+_TORN = {}                           # which patches of a piece are torn, asked once (Scene._mesh), by piece and way
+
+
+def _rise(L0, n0, b0, L1, n1, b1, h, tau, cs, sn, fac=1.0):
+    """a place of a body while the body is stood up by the share tau (cs, sn: the cosine and the sine of the rotation,
+    the sine with the side that goes up). Flat it lies b0 to the left (direction n0) of the place L0 of the body's
+    line; upright it stands b1 high over the place L1 of the drawn line, whose left is n1; h: how far out of the
+    body's surface it is. The place it stands over goes evenly from L0 to L1, and what it has to the side goes up a
+    quarter circle. Where L0 is L1 and b0 is b1 this is the rotation about the line; in every case the places of all
+    shares are sums of the places of four shares, which is what the 3D view plays a rotation from (cslide.blends).
+    -> (plate places, heights)"""
+    return L0 + tau * (L1 - L0) + cs * fac * b0 * n0 - sn * h * n1, sn * fac * b1 + cs * h
 
 
 # ================================================================================================ a line and the places round it
@@ -478,6 +676,7 @@ class Scene:
         self.heights = self.G['rise']                                     # how high a body stands over each of its places when swollen (see swell_to)
         self.squeeze = 1.0                                                # how far a swollen copy is pressed down onto the ridge of its body (see _piece)
         self.pointed = 0.0
+        self.way = WAY                                                    # the way bulbs are stood upright in this picture (WAYS)
         rec_view(v)
 
     def swell_to(self, pointed=0.0):
@@ -516,6 +715,26 @@ class Scene:
         for j in range(len(chain) - 1, -1, -1):
             Bj = G['bodies'][chain[j]]; th = turns[j] * math.pi / 2.0; a = swell[j]
             if th == 0.0: continue
+            Pl = plan(G, chain[j], self.way)
+            if Pl is not None:                                            # another way than lay(), or a line that is drawn as lines.py finds it
+                tau = float(turns[j]); cs, sn = math.cos(th), math.sin(th) * Bj['up']; g = self.squeeze * a * tau if (self.squeeze > 0 and a > 0) else 0.0
+                if j == len(chain) - 1:
+                    key = '_laid%d' % self.way
+                    if not cache: M = self._measure(chain[j], Pl, q, labs)
+                    else:
+                        if key not in Bj: Bj[key] = self._measure(chain[j], Pl, q, labs)
+                        M = Bj[key]
+                    rg = M['rg']; q1 = np.zeros(q.shape, complex); h1 = np.zeros(q.shape)
+                    if M['own'] is not None:
+                        Lz0, n0, Lz1, n1, b0, b1, wd = M['own']; ho = h[~rg]
+                        fac = 1.0 - g * (1.0 - np.minimum(1.0, self._ridge(Lz1) / np.maximum(wd, 1e-9))) if g else 1.0
+                        q1[~rg], h1[~rg] = _rise(Lz0, n0, b0, Lz1, n1, b1, ho, tau, cs, sn, fac)
+                    if rg.any(): q1[rg], h1[rg] = self._carried(Pl, labs[rg], M['v'], M['off'], h[rg], tau, cs, sn, g)
+                    q, h = q1, h1
+                else:
+                    c = chain[j + 1]; rel = q - Pl['C'][c]; DL = Pl['DL'][c]
+                    q, h = self._carried(Pl, c, (rel * np.conj(-1j * DL)).real, (rel * np.conj(DL)).real, h, tau, cs, sn, g)
+                continue
             if j == len(chain) - 1:
                 if not cache: s_ = np.zeros(q.shape); Lz, n, b_ = lay(Bj, q, labs, s_)
                 else:
@@ -537,6 +756,67 @@ class Scene:
             cs, sn = math.cos(th), math.sin(th) * Bj['up']
             q, h = Lz + (b_ * cs - h * sn) * n, b_ * sn + h * cs
         return q, h
+
+    def _measure(self, b, Pl, P, labs):
+        """the places P of body b's family as its plan Pl stands them up (see plan): 'rg' which of them hang on a side;
+        'own', for the body's own places: (the place of its line each lies over and the direction to the left there,
+        flat; the same on the drawn line when upright; how far to the left it lies, flat and upright; the body's
+        half-width there); 'v', 'off', for what hangs on a side: along and to the side, as the plan measures it"""
+        G = self.G; Bd = G['bodies'][b]; rg = Bd['rigid'][labs]; M = {'rg': rg, 'own': None}
+        if (~rg).any():
+            s0, b0, s1, b1, wd = self._own(b, Pl, P[~rg]); Lz0, n0 = on_line(Bd, s0); Lz1, n1 = _over(Bd, s1); M['own'] = (Lz0, n0, Lz1, n1, b0, b1, wd)
+        if rg.any():
+            lab = labs[rg]; rel = P[rg] - Pl['C'][lab]; DL = Pl['DL'][lab]; M['v'] = (rel * np.conj(-1j * DL)).real; M['off'] = (rel * np.conj(DL)).real
+        return M
+
+    def _own(self, b, Pl, P):
+        """places P of body b itself, seen from its line: (how far along it and how far to its left each lies, flat;
+        the same as the plan Pl stands it upright: ways 2 and 3 shift a place by its share of what they shift the
+        edge by; the body's half-width there)"""
+        Bd = self.G['bodies'][b]; s0, b0, _ok = chart(Bd, P); s1, b1, wd = self._shift(b, Pl, s0, b0)
+        return s0, b0, s1, b1, wd
+
+    def _shift(self, b, Pl, s0, b0):
+        """a place of body b that lies s0 along its line and b0 to the left of it in the flat fractal -> (how far
+        along and to the left it lies when the plan Pl has stood the body upright, the body's half-width there)"""
+        G = self.G; Bd = G['bodies'][b]; s0 = np.asarray(s0, float); b0 = np.asarray(b0, float); s1, b1 = s0, b0; K = Pl['K'] if Pl is not None else None; half_wide(Bd, G, b)
+        wd = np.where(b0 >= 0, np.interp(s0, Bd['ws'], Bd['wl']), np.interp(s0, Bd['ws'], Bd['wr']))
+        if K is not None:
+            left = b0 >= 0; f = np.where((s0 >= 0) & (s0 <= Bd['long']), np.clip(np.abs(b0) / np.maximum(wd, 1e-9), 0.0, 1.0), 0.0)
+            b1 = b0 + f * np.where(left, np.interp(s0, K['s'], K['dbl']), -np.interp(s0, K['s'], K['dbr']))
+            s1 = s0 + f * np.where(left, np.interp(s0, K['s'], K['dsl']), np.interp(s0, K['s'], K['dsr']))
+        return s1, b1, wd
+
+    def flat_of(self, b, s1, b1, rounds=40):
+        """the other way round: the place of body b that stands s1 along its line and b1 to the left of it when the
+        body is upright in this scene's way -> (how far along and to the left it lies in the flat fractal)"""
+        Pl = plan(self.G, b, self.way); s1 = np.asarray(s1, float); b1 = np.asarray(b1, float); s0, b0 = s1.copy(), b1.copy()
+        for _ in range(rounds):
+            sa, ba, wd = self._shift(b, Pl, s0, b0); s0 = s0 + 0.7 * (s1 - sa); b0 = b0 + 0.7 * (b1 - ba)
+        return s0, b0
+
+    def own_at(self, b, P):
+        """places P of body b itself (not of what hangs on it), seen from its line: (how far along the line and how far
+        to its left each lies in the flat fractal; the same when the body stands upright in this scene's way)"""
+        return self._own(b, plan(self.G, b, self.way), np.asarray(P, complex))[:4]
+
+    def on_surface(self, b, s, off, turn=1.0, h=0.0):
+        """the place of space of a place of body b itself while the body is stood up by `turn`: the place that lies s
+        along the body's line and off to the left of it in the flat fractal, h out of the body's surface (arrays)
+        -> (plate places, heights)"""
+        Bd = self.G['bodies'][b]; s = np.asarray(s, float); off = np.asarray(off, float); tau = float(turn)
+        s1, b1, wd = self._shift(b, plan(self.G, b, self.way), s, off); La, na = on_line(Bd, s); Lb, nb = _over(Bd, s1)
+        return _rise(La, na, off, Lb, nb, b1, h, tau, math.cos(tau * math.pi / 2.0), math.sin(tau * math.pi / 2.0) * Bd['up'])
+
+    def _carried(self, Pl, lab, v, off, h, tau, cs, sn, g):
+        """what hangs on a side (body numbers lab; measured v along and off to the side, at the height h), stood up
+        by the share tau of the plan Pl: slid to its foot and laid along the drawn line by that share, and rotated up
+        (cs, sn: the cosine and the sine of that rotation, the sine with the side that goes up); g: how far a swollen
+        copy is pressed down onto the ridge of its body -> (plate places, heights)"""
+        C = Pl['C'][lab]; F = Pl['F'][lab]; A0 = -1j * Pl['DL'][lab]; A1 = Pl['AD'][lab]
+        if g: hang = Pl['HANG'][lab]; off = off - g * np.sign(hang) * np.maximum(0.0, np.abs(hang) - self._ridge(np.atleast_1d(F)))
+        # as _rise: the place it stands over and the direction it is laid along go evenly from the flat ones to the upright ones
+        return C + tau * (F - C) + v * (A0 + tau * (A1 - A0)) + cs * off * (1j * A0) - sn * h * (1j * A1), off * sn + h * cs
 
     def _mesh(self, chain, turns, a, only=None):
         """the solid _piece draws, as a surface of space for the 3D view, from every MESH_STRIDE-th row and column of
@@ -563,11 +843,14 @@ class Scene:
         numq = np.where(mem[:-1, :-1], num[:-1, :-1], np.where(mem[:-1, 1:], num[:-1, 1:], np.where(mem[1:, :-1], num[1:, :-1], num[1:, 1:])))
         labs = full[ys, xs] if chain else None; sides = []; qi, qj = np.nonzero(quad); cor = [(qi, qj), (qi, qj + 1), (qi + 1, qj), (qi + 1, qj + 1)]
         IN = [mem[c] for c in cor]
-        for sign in (1.0, -1.0):
-            q, h = self.stand(chain, turns, a_all, P, labs, sign * w)
+
+        def laid(turns_, a_, w_):
+            q, h = self.stand(chain, turns_, a_, P, labs, w_)
             X = np.zeros(need.shape, np.float32); Y = np.zeros(need.shape, np.float32); T = np.zeros(need.shape, np.float32)
-            X[ys, xs] = q.real; Y[ys, xs] = q.imag; T[ys, xs] = h
-            AT = [(X[c], Y[c], T[c], thick[c]) for c in cor]
+            X[ys, xs] = q.real; Y[ys, xs] = q.imag; T[ys, xs] = h; return X, Y, T
+
+        def torn(X, Y, T, thick_):
+            AT = [(X[c], Y[c], T[c], thick_[c]) for c in cor]
 
             def apart(i, j): return np.sqrt((AT[i][0] - AT[j][0]) ** 2 + (AT[i][1] - AT[j][1]) ** 2 + (AT[i][2] - AT[j][2]) ** 2)
             bad = np.maximum(np.maximum(apart(0, 1), apart(2, 3)), np.maximum(apart(0, 2), apart(1, 3))) > MESH_TORN * s * step
@@ -576,8 +859,22 @@ class Scene:
                 for j in range(4):
                     if j != i: near = np.where(IN[j], np.minimum(near, apart(i, j) - AT[j][3]), near)
                 bad |= ~IN[i] & (near > STRAY * s * step)
+            return bad
+
+        # Ways 2 and 3 stretch patches little by little while a bulb rises and swells, so asked of each frame other
+        # patches would be torn in each. There the question is asked once, of the piece upright and thin: every frame
+        # of a rise then has the same patches, and the 3D view can play the rise from a few key solids (cslide.blends).
+        once = None
+        if chain and self.way > 1 and self.squeeze == 0:
+            ck = (self.k, tuple(chain), tuple(t > 0 for t in turns), s, None if only is None else hash(np.packbits(only[sl]).tobytes()), self.way)
+            if ck not in _TORN:
+                thin = np.where(mem, PLATE / 2.0, 0.0); w0 = thin[ys, xs].astype(np.float64); up_ = tuple(1.0 if t > 0 else 0.0 for t in turns)
+                _TORN[ck] = [torn(*laid(up_, 0.0, sign * w0), thin) for sign in (1.0, -1.0)]
+            once = _TORN[ck]
+        for n_, sign in enumerate((1.0, -1.0)):
+            X, Y, T = laid(turns, a_all, sign * w); bad = once[n_] if once is not None else torn(X, Y, T, thick)
             ok = np.zeros(quad.shape, bool); ok[qi, qj] = ~bad; sides.append((X, Y, T, ok))
-        key = (self.k, tuple(chain), tuple(float(t) for t in turns), a_all, self.pointed, None if only is None else hash(np.packbits(only[sl]).tobytes()))
+        key = (self.k, tuple(chain), tuple(float(t) for t in turns), a_all, self.pointed, None if only is None else hash(np.packbits(only[sl]).tobytes()), self.way)
         return {'kind': 'solid', 'key': key, 'need': need, 'sides': sides, 'numq': numq.astype(np.uint8)}
 
     def _piece(self, chain, turns, a, only=None):
@@ -693,7 +990,7 @@ class Scene:
     def wall(self, img, b, lo, hi, strong=1.0, grown=1.0, rim=True):
         """the upright surface over the line of body b, from the height lo to the height hi (grown: how much of that
         height is there yet, from the plate outward), see-through, laid on img"""
-        self.wall_on(img, self.G['bodies'][b]['line'], lo, hi, strong, grown, rim)
+        self.wall_on(img, drawn(self.G['bodies'][b]), lo, hi, strong, grown, rim)
 
     def wall_on(self, img, zz, lo, hi, strong=1.0, grown=1.0, rim=True):
         """the same over any line of the plate: zz its places (complex)"""
@@ -749,11 +1046,11 @@ def surfaces(G, least=0.1):
     longer. Bodies whose lines all lie on one straight line share one surface, as high as the highest of them."""
     bodies = G['bodies']; ids = [b for b in spine(G) if bodies[b]['long'] >= least]
     if not ids: return []
-    pts = np.concatenate([bodies[b]['line'] for b in ids]); a = pts[np.argmin(pts.real)]; e = pts[np.argmax(pts.real)]
+    pts = np.concatenate([drawn(bodies[b]) for b in ids]); a = pts[np.argmin(pts.real)]; e = pts[np.argmax(pts.real)]
     off = np.abs(((pts - a) * np.conj(e - a)).imag) / max(abs(e - a), 1e-12)
     if len(ids) > 1 and float(off.max()) < 2 * G['step']:
         return [(a + (e - a) * np.linspace(0.0, 1.0, max(2, int(abs(e - a) / L.STEP) + 1)), max(bodies[b]['reach'] for b in ids), tuple(ids))]
-    return [(bodies[b]['line'], bodies[b]['reach'], (b,)) for b in ids]
+    return [(drawn(bodies[b]), bodies[b]['reach'], (b,)) for b in ids]
 
 
 _stood_high = {}
@@ -822,7 +1119,7 @@ def picture(k, el=EYE, a=0.0, turn=None, walls=0.0, lines=0.0, chains=None, pxu=
     for b in spine(G) if (walls or lines) else ():
         Bd = G['bodies'][b]
         if walls: S.wall(img, b, -Bd['reach'], Bd['reach'], walls)
-        if lines: S.curve(img, Bd['line'], PLATE / 2.0 + 0.002, LINE, 2.2, lines)
+        if lines: S.curve(img, drawn(Bd), PLATE / 2.0 + 0.002, LINE, 2.2, lines)
     return img, S
 
 

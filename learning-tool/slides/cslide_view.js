@@ -1,6 +1,8 @@
 (function () {
   // The picture of a slide: the shapes of the frame that shows, in space, to be rotated by hand, also while the slide plays.
   // SLIDE_SHAPES: { k: { block: base64 of the deflated bytes, fine: [the same for each finer choice of the Resolution menu] } }
+  // A slide with ways of standing a bulb upright holds, for a fractal on which the ways differ, the shapes of each
+  // other way as well, under k + 'w' + the way: the same frames, other shapes (and maybe fewer finer choices).
   // as cslide.kept_shapes and cslide.kept_fine make them: the length of the table (4 bytes), the table (which shapes
   // each frame has), then the numbers of the shapes.
   // A place of space is (x, y, height): x across the picture, y away from the eye, as the slide's pictures have it.
@@ -19,7 +21,9 @@
   var DEEP = 0.16;                           // a unit of space toward the eye is this much of the card's depth
   var GHOST = 0.5;                           // how strong a line or dot shows where a solid hides it, if it is one that is seen through
   var gl = null, prog = null, loc = {}, failed = false;
-  var now = { k: null, n: -1, f: -1 };
+  var now = { k: null, n: -1, f: -1, base: null };      // k: whose shapes show (a fractal, or a fractal in another way); base: the fractal
+  var way = 1;                               // the way of standing a bulb upright that is picked (a slide with ways)
+  function idOf(k) { var id = String(k) + 'w' + way; return (way > 1 && SH[id]) ? id : String(k); }
   var blocks = {};                           // k -> promise of { table, bytes, keys: [a key solid's buffers], runs: { r: its patches }, marks: buffers of the marks that show, anch: where the labels point }
   var fines = {}, fineNow = {};              // k and the choice -> the finer solids: the promise of them, and they themselves once unpacked
   var level = pick ? Math.max(0, pick.selectedIndex) : 0;     // the choice of the Resolution menu: 0 the solids the slide plays with
@@ -48,11 +52,12 @@
   }
   // the finer solids of the frame f of fractal k, if the reader has chosen finer ones, the page holds them for this
   // frame and they are unpacked; else null (and they are unpacked now, to be shown as soon as they are there)
+  // (shapes that have fewer finer choices than the menu show their finest for the choices beyond it)
   function finer(k, f) {
-    var id = k + ' ' + level, list = SH[k].fine;
-    if (level < 1 || !list || !list[level - 1]) { return null; }
+    var list = SH[k].fine, lv = list ? Math.min(level, list.length) : 0, id = k + ' ' + lv;
+    if (lv < 1 || !list[lv - 1]) { return null; }
     if (fineNow[id]) { return fineNow[id].table.at[String(f)] ? fineNow[id] : null; }
-    if (!fines[id]) { fines[id] = opened(list[level - 1].block).then(function (B) { fineNow[id] = B; show(); return B; }, function () { return null; }); }
+    if (!fines[id]) { fines[id] = opened(list[lv - 1].block).then(function (B) { fineNow[id] = B; show(); return B; }, function () { return null; }); }
     return null;
   }
   // what the card holds of finer solids is given back: of all of them but `keep`
@@ -614,8 +619,12 @@
   if (note) { note.hidden = false; }
   // The slide's script asks for the shapes of a fractal before it plays it (ready), and tells the fractal, the step
   // and the frame that show whenever they change (follow).
+  // A slide with ways: has(k, w) says whether the page holds shapes of their own for fractal k in the way w, and
+  // way(w) is told the way that is picked: the frame that shows is drawn anew from that way's shapes.
   window.SLIDE_SOURCE = {
-    ready: function (k) { return block(String(k)).then(function () { if (!start()) { fail(); } return true; }, function () { fail(); return true; }); },
-    follow: function (k, n, f) { now.k = String(k); now.n = n; now.f = (typeof f === 'number') ? f : -1; show(); }
+    ready: function (k) { return block(idOf(k)).then(function () { if (!start()) { fail(); } return true; }, function () { fail(); return true; }); },
+    follow: function (k, n, f) { now.base = String(k); now.k = idOf(k); now.n = n; now.f = (typeof f === 'number') ? f : -1; show(); },
+    has: function (k, w) { return !!SH[String(k) + 'w' + w]; },
+    way: function (w) { way = w; if (now.base !== null) { now.k = idOf(now.base); show(); } }
   };
 }());

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's slide 4, "where the second copy comes from". The pictures:
+"""slide_common.py : the fixed words of part C's slide 5, "where the second copy comes from". The pictures:
 frames.py; everything else a slide of part C needs: cslide.py, one folder up.
 
-What is told to the rule of this slide: each body's line (slide 3 finds them), and which places of the flat fractal
+What is told to the rule of this slide: each body's line (slide 4 finds them), and which places of the flat fractal
 belong to a body. Everything else is worked out: a point of an upright surface is rotated down round its body's
 line onto one flat point, and the 2D formula decides whether that one stays; the swelling is part B's rule of slide 4
 (the whole circle has to stay), with the upright surface in the flat plane's place."""
@@ -12,7 +12,7 @@ HEADING = 'Where the vertical bulbs come from: a rule round each own line'
 UNDER = ('With a bulb\'s own line given, its vertical bulbs need no placing by hand: a point is rotated down round the own line onto the flat plane, '
          'and there the 2D formula decides.')
 STATUS = ('rule', 'A rule, not yet the final method.',
-          'It has to be told which bulb\'s own line to take, and those lines are the ones slide 3 finds. Part B\'s sphere needed no telling. Slide 5 lets the point find its own line itself.')
+          'It has to be told which bulb\'s own line to take, and those lines are the ones slide 4 finds. Part B\'s sphere needed no telling. Slide 6 lets the point find its own line itself. Bulbs stand upright here as in way 1 of slide 2.')
 STAGE_LINE = {
     0: 'The own lines and the upright surfaces of slide 1.',
     1: '1. A point on an upright surface. Rotated a quarter round the own line under it, it lies on the flat plane: that is its flat point.',
@@ -23,7 +23,7 @@ STAGE_LINE = {
     4: '4. Rotated down round the own line, the circle lies on the flat plane. The point is kept if the whole circle stays, as in part B.',
     5: ('5. The 3D shape this gives: part B\'s shape, and the same shape standing on every upright surface. '
         'The vertical bulbs are no longer placed by hand.'),
-    6: '6. Once more, round the own line of each vertical bulb: the bulbs on bulbs of slide 2. Three rounds are drawn.',
+    6: '6. Once more, round the own line of each vertical bulb: the bulbs on bulbs of slide 3. Three rounds are drawn.',
 }
 STAGE_BUTTON = {0: 'Own lines and surfaces', 1: '1 The flat point', 2: '2 The formula decides', 3: '3 A sphere', 4: '4 Its circle, laid flat',
                 5: '5 The 3D shape', 6: '6 Once more'}

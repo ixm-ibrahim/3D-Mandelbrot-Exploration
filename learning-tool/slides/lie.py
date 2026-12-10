@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """lie.py : part C's rule for every point of space, RUN, not drawn by hand: a point lies down, then part B decides.
 
-Slide 4's rule had to be told which bulb's own line a point takes. Here the point finds it: the own line of the
+Slide 5's rule had to be told which bulb's own line a point takes. Here the point finds it: the own line of the
 bulb UNDER it. A point of space is (z, h): the flat place under it and its height.
 
   1. PART B'S RULE of its slide 4: the point is kept if its sphere's whole circle stays, that is, if the place
@@ -18,10 +18,10 @@ bulb UNDER it. A point of space is (z, h): the flat place under it and its heigh
      line belongs to a bulb that hangs on a side of the bulb before, and that ends by itself.
 
 A point kept without lying down is a point of part B's shape. A point kept after lying down once is a point of a
-vertical bulb of slide 1 (slide 4's rule, with the line found, not told). A point kept after lying down twice is a
-point of a bulb on a bulb of slide 2, and so on: no rounds are counted by hand.
+vertical bulb of slide 1 (slide 5's rule, with the line found, not told). A point kept after lying down twice is a
+point of a bulb on a bulb of slide 3, and so on: no rounds are counted by hand.
 
-What is still read from the flat fractal's tables (wish.geo): where each bulb's own line runs (slide 3 finds the
+What is still read from the flat fractal's tables (wish.geo): where each bulb's own line runs (slide 4 finds the
 lines from the 2D formula) and which bulbs hang on a bulb's sides.
 
     import lie as LI
@@ -29,7 +29,7 @@ lines from the 2D formula) and which bulbs hang on a bulb's sides.
                                      # -> (kept, how many times each kept point lay down)
     LI.steps(k, p, h)                # one point followed (see there)
     LI.volume(k)                     # the rule on a grid of space (kept in cache\\lie_space_<k>.npz)
-    LI.against(k)                    # the rule against the pieces slide 2 placed by hand: numbers
+    LI.against(k)                    # the rule against the pieces slide 3 placed by hand: numbers
     LI.numbers(k)                    # what the slides say of both (kept in cache\\lie_numbers_<k>.json)
 
     python lie.py            prints the numbers of each fractal and draws looks\\lie_solid_<k>.png, lie_above_<k>.png
@@ -49,7 +49,7 @@ import rules as R
 MOST = 8                             # a point lies down at most this many times (python lie.py prints the most that was seen)
 STEP_SPACE = 0.006                   # how far the places of the grid of space are apart (units)
 MARGIN = 0.12                        # the grid of space reaches this far beyond the flat fractal
-ROUNDS = 3                           # the rounds slide 2 placed by hand
+ROUNDS = 3                           # the rounds slide 3 placed by hand
 NEAREST = False                      # True: a point with no bulb under it takes the nearest bulb's own line (tried: it changes little)
 VERSION = 'lie 4'
 
@@ -175,7 +175,7 @@ _against = {}
 
 def against(k, rounds=ROUNDS, most=4000, inside=0.85, outside=1.25):
     """the rule against the pieces placed by hand (the flat fractal swollen as part B's rule swells it, and every
-    chain of up to `rounds` bulbs stood up, as slide 2 places them): places of each piece's two sides are taken at
+    chain of up to `rounds` bulbs stood up, as slide 3 places them): places of each piece's two sides are taken at
     `inside` times their height from the piece's middle surface (inside the piece) and at `outside` times.
     -> {'pieces', 'places', 'in' (the share of the places inside a piece that the rule keeps), 'out' (the share of
     the places outside their piece that the rule does not keep; such a place may lie inside another piece)}"""

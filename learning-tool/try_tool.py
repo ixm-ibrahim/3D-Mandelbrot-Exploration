@@ -181,6 +181,36 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         if st['s']['part'] != 'd' or st['s']['cur'] != NC or not (st['src'] or '').startswith('c/slide-%02d' % NC) or st['seen'] != 1 or st['frames'] > 3:
             bad += 1; print('  FAULT: part C did not come back on the slide it was left on')
         page.shot(os.path.join(OUT, 't19_%d_c_again.png' % W))
+        # a slide with Way buttons (the ways of standing a bulb upright): they stand on the tool's bar, the way picked
+        # there shows another shape on the Twisted fractal and goes along to the next slide that has the buttons; on a
+        # fractal on which the ways give the same shape the buttons rest
+        WAYS = "var b=d.querySelector('#ways button[aria-pressed=\"true\"]'),l=d.querySelector('#waylines p.on');return (b?b.textContent:'none')+' | '+(l?l.textContent.slice(0,6):'none')"
+        page.js("window.__ltslides.open(2, 0); return 1"); shown(page); time.sleep(2)
+        if inner(page, "return d.querySelectorAll('#ways button').length"):
+            inner(page, "d.querySelector('#fractals button[data-k=\"3\"]').click(); return 1"); time.sleep(3)
+            inner(page, "d.querySelector('#stages button[data-n=\"2\"]').click(); return 1"); time.sleep(12)
+            on_bar = page.js("var b=document.querySelectorAll('button[data-g=\"ways\"]');return b.length+' on the bar, '+[].filter.call(b,function(x){return x.disabled}).length+' at rest'")
+            page.js("document.querySelector('button[data-g=\"ways\"][data-i=\"0\"]').click(); return 1"); time.sleep(2.5); sig1 = inner(page, SIG); got1 = inner(page, WAYS)
+            page.js("document.querySelector('button[data-g=\"ways\"][data-i=\"1\"]').click(); return 1"); time.sleep(2.5); sig2 = inner(page, SIG); got2 = inner(page, WAYS)
+            st = state(page); page.shot(os.path.join(OUT, 't19_%d_c02_way2.png' % W))
+            print('slide 2 of part C, Twisted | %s | way 1: %s | way 2: %s | another picture: %s | the tool holds way %s' % (on_bar, got1, got2, sig1 != sig2, st['s']['way']))
+            if on_bar != '3 on the bar, 0 at rest' or not got1.startswith('Way 1 | Way 1.') or not got2.startswith('Way 2 | Way 2.') or sig1 == sig2 or st['s']['way'] != '2':
+                bad += 1; print('  FAULT: the Way buttons do not pick the way')
+            page.wait("window.__ltslides.state().pool['3'] === 'waiting'", timeout=40)
+            page.js("document.getElementById('bsf').click(); return 1"); shown(page); time.sleep(3)
+            st = state(page); got3 = inner(page, WAYS); fr = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return b?b.textContent:'none'")
+            print('  Next | %s | %s | %s' % (st['n'], fr, got3))
+            if st['s']['cur'] != 3 or fr != 'Twisted' or not got3.startswith('Way 2 | Way 2.'): bad += 1; print('  FAULT: the way picked did not go along to the next slide')
+            inner(page, "d.querySelector('#fractals button[data-k=\"0\"]').click(); return 1"); time.sleep(3)
+            on_bar = page.js("var b=document.querySelectorAll('button[data-g=\"ways\"]');return b.length+' on the bar, '+[].filter.call(b,function(x){return x.disabled}).length+' at rest'")
+            got0 = inner(page, WAYS); print('  on the Basilica | %s | %s' % (on_bar, got0))
+            if on_bar != '3 on the bar, 3 at rest' or not got0.endswith('| The th'): bad += 1; print('  FAULT: the Way buttons do not rest where the ways give the same shape')
+            page.shot(os.path.join(OUT, 't19_%d_c03_basilica.png' % W))
+            # as it was for what follows: the Rabbit, way 1, the last slide
+            inner(page, "d.querySelector('#fractals button[data-k=\"3\"]').click(); return 1"); time.sleep(2)
+            page.js("document.querySelector('button[data-g=\"ways\"][data-i=\"0\"]').click(); return 1"); time.sleep(1)
+            inner(page, "d.querySelector('#fractals button[data-k=\"1\"]').click(); return 1"); time.sleep(2)
+            page.js("window.__ltslides.open(%d, 0); return 1" % NC); shown(page); time.sleep(2)
     if NA:
         # part A is told as slides too: from its first slide on, with the Rabbit chosen in part B
         page.js("document.getElementById('ytab-a').click(); return 1"); shown(page); time.sleep(4)

@@ -7,7 +7,12 @@ with
                         if two steps of a fractal end on the same picture: {fractal: ((step, step), ...)}; STATUS,
                         if the slide says under its heading what it is; VIEW3D = False, if its picture is not made
                         of shapes of space: then the page holds a picture of every frame; OPENS_WITH, the choice of
-                        the Resolution menu the page opens with, if not the first)
+                        the Resolution menu the page opens with, if not the first; WAYS, if the reader picks on it
+                        how a bulb is stood upright: ((1, the button's word), (2, ...), ...), with WAY_LINE {way: the
+                        line that says what it does}, WAY_SAME (the line in their place for a fractal on which the
+                        ways give the same) and WAY_FRACTALS (the fractals on which they differ: only for those does
+                        the page hold the shapes of each way); WAY_FINE: the finer solids kept for the other ways,
+                        if fewer than FINE)
     frames.py           the slide's pictures: PARTS (how many frames each part of each step takes) and
                         draw(k, i) -> frame i of fractal k (RGBA at drawn size, as base.frame() gives it)
 
@@ -22,12 +27,16 @@ and everything else is here, the same for every slide:
     python cslide.py c1 --only 0,12,30   only these frames as pictures, as a first look: they go into <slide>\\ftrial\\<k>\\
     python cslide.py c1 1                only the Rabbit (0 the Basilica, 1 the Rabbit, 3 Twisted); no page
     python cslide.py c1 --procs 3        at most this many processes at a time (4 unless given)
+    python cslide.py c2 --way 2          a slide with WAYS: the shapes of its other ways of standing a bulb upright
+                                         (wish.WAYS), one way at a run, for the fractals of its WAY_FRACTALS; no page.
+                                         The page is made after them, by a run without --way (or with --page)
 
 What it writes into the slide's folder:
     timeline_<k>.json             size, frames a second, the frames' names, the steps, how long each step's last frame stays
     shapes_<k>.json               the shapes of every frame: frames.picture() is run with wish.REC set, which records
                                   what is drawn in place of drawing it
     fine_<k>_<n>.json             the solids of the frames the steps end on, from every n-th place of the grid (FINE)
+    shapes_<k>w<way>.json, fine_<k>w<way>_<n>.json      the same for another way of standing a bulb upright (--way)
     <NAME>-slide.html             the page: one file with everything inside it, in the form of part B's slides
   and with --pictures (or for a slide with VIEW3D = False):
     frames\\<k>\\f_000.png ...     the frames in play order, 960 x 600, white ground
@@ -104,6 +113,13 @@ def words(folder):
     if not hasattr(S, 'LIVE'): S.LIVE = False                            # True: a slide of part A, its picture is drawn live by the frame page's engine (alive.py)
     if not hasattr(S, 'VIEW3D'): S.VIEW3D = not S.LIVE                   # False: its pictures are not made of shapes of space, the page has no 3D view
     if S.LIVE and (S.VIEW3D or not hasattr(S, 'STEP')): raise SystemExit('%s: a slide with LIVE has VIEW3D = False and STEP, the step of the engine it shows' % folder)
+    if not hasattr(S, 'WAYS'): S.WAYS = None                             # a slide on which the reader picks how a bulb is stood upright has them
+    if S.WAYS:
+        for need in ('WAY_LINE', 'WAY_SAME', 'WAY_FRACTALS'):
+            if not hasattr(S, need): raise SystemExit('%s: slide_common.py has WAYS but no %s' % (folder, need))
+        if S.WAYS[0][0] != 1 or set(S.WAY_LINE) != {w for w, word in S.WAYS} or not S.VIEW3D: raise SystemExit('%s: WAYS begin with way 1, each has its WAY_LINE, and the slide has VIEW3D' % folder)
+        for w, word in S.WAYS: first_words(S.WAY_LINE[w])
+        first_words(S.WAY_SAME)
     if S.STATUS is not None and (len(S.STATUS) != 3 or S.STATUS[0] not in STATUS_KINDS): raise SystemExit('%s: STATUS is (one of %s, its first words, the rest)' % (folder, ', '.join(STATUS_KINDS)))
     if not (set(S.STAGE_LINE) == set(S.STAGE_BUTTON) == set(S.HOLD_MS) == set(S.STAGES)) or tuple(S.STAGES) != tuple(range(len(S.STAGES))):
         raise SystemExit('%s: the steps of STAGE_LINE, STAGE_BUTTON and HOLD_MS are not the steps 0, 1, ... of STAGES' % folder)
@@ -184,8 +200,17 @@ def ease(t):
 
 
 # ================================================================================================================ the frames
+def _in_way(way):
+    """from here on this process stands bulbs upright in this way (wish.WAY)"""
+    import wish as W
+    W.WAY = int(way)
+
+
+def way_tag(way): return '' if int(way) == 1 else 'w%d' % int(way)
+
+
 def _draw_job(job):
-    folder, k, which, out = job; F = _module(folder, 'frames'); import base as B
+    folder, k, which, out, way = job; _in_way(way); F = _module(folder, 'frames'); import base as B
     t0 = time.time(); os.makedirs(os.path.join(out, str(k)), exist_ok=True)
     for i in which:
         im = B.finish(F.draw(k, i)); path = os.path.join(out, str(k), 'f_%03d.png' % i); tmp = path + '.part'
@@ -235,17 +260,17 @@ def step_sizes(folder, k, board):
     return 'looks\\steps_%d.txt: the biggest change between two frames %.2f; %s' % (k, max(out) if out else 0.0, 'no frame stands out among its neighbours' if not stand else 'STANDING OUT: frames %s' % stand)
 
 
-def make_frames(folder, ks, only=None, procs=PROCS):
+def make_frames(folder, ks, only=None, procs=PROCS, way=1):
     import base as B
-    F = _module(folder, 'frames'); S = words(folder); board = F.BOARD
+    _in_way(way); F = _module(folder, 'frames'); S = words(folder); board = F.BOARD
     if tuple(board.steps) != tuple(S.STAGES): raise SystemExit('%s: frames.py has the steps %s, slide_common.py %s' % (folder, board.steps, tuple(S.STAGES)))
-    which = sorted(only) if only is not None else list(range(board.n)); out = os.path.join(folder, 'ftrial' if only is not None else 'frames')
+    which = sorted(only) if only is not None else list(range(board.n)); out = os.path.join(folder, ('ftrial' if only is not None else 'frames') + way_tag(way))
     print('frames of %d x %d, %d a second; frames per step %s, %d in all' % (B.SIZE[0], B.SIZE[1], FPS, board.counts, board.n), flush=True)
     for n in board.steps: print('   step %d: %s' % (n, ', '.join('%s %d' % p for p in board.parts[n])), flush=True)
     if hasattr(F, 'prepare'):
         for k in ks: F.prepare(k)                                      # what every process would otherwise work out for itself
     per = 1 if len(which) < 8 else max(1, procs)
-    jobs = [(folder, k, which[c::per], out) for c in range(per) for k in ks if which[c::per]]
+    jobs = [(folder, k, which[c::per], out, way) for c in range(per) for k in ks if which[c::per]]
     t0 = time.time()
     if len(jobs) == 1 or procs <= 1: done = [_draw_job(j) for j in jobs]
     else:
@@ -265,21 +290,27 @@ def make_frames(folder, ks, only=None, procs=PROCS):
 
 
 def _shapes_job(job):
-    folder, k, only_fine, fine = job; F = _module(folder, 'frames'); S = words(folder)
+    folder, k, only_fine, fine, way = job; _in_way(way); F = _module(folder, 'frames'); S = words(folder)
     if hasattr(F, 'prepare'): F.prepare(k)
     if not only_fine:
-        print('   ' + write_timeline(folder, k, F.BOARD, S.HOLD_MS), flush=True)
-        kept_shapes(folder, k, anew=True)
-    for stride, word in fine: kept_fine(folder, k, stride, anew=True)
+        if way == 1: print('   ' + write_timeline(folder, k, F.BOARD, S.HOLD_MS), flush=True)
+        kept_shapes(folder, k, anew=True, way=way)
+    for stride, word in fine: kept_fine(folder, k, stride, anew=True, way=way)
     return k
 
 
-def make_shapes(folder, ks, only_fine=False, procs=PROCS):
+def way_fine(S, way=1):
+    """the finer solids a slide keeps for a way: FINE, and for another way than the first WAY_FINE if the slide has it"""
+    fine = tuple(getattr(S, 'FINE', FINE)); return fine if int(way) == 1 else tuple(getattr(S, 'WAY_FINE', fine))
+
+
+def make_shapes(folder, ks, only_fine=False, procs=PROCS, way=1):
     """what the page of a slide whose picture is its shapes in space is made from: the timeline, the shapes of every
-    frame and the finer solids of each fractal, kept in the slide's folder. No picture is drawn for it."""
-    F = _module(folder, 'frames'); S = words(folder); t0 = time.time()
+    frame and the finer solids of each fractal, kept in the slide's folder. No picture is drawn for it.
+    way: the way bulbs are stood upright in (wish.WAYS); another way than the first has files of its own."""
+    _in_way(way); F = _module(folder, 'frames'); S = words(folder); t0 = time.time()
     if tuple(F.BOARD.steps) != tuple(S.STAGES): raise SystemExit('%s: frames.py has the steps %s, slide_common.py %s' % (folder, F.BOARD.steps, tuple(S.STAGES)))
-    jobs = [(folder, k, only_fine, tuple(getattr(S, 'FINE', FINE))) for k in ks]
+    jobs = [(folder, k, only_fine, way_fine(S, way), way) for k in ks]
     if len(jobs) == 1 or procs <= 1: [_shapes_job(j) for j in jobs]
     else:
         import multiprocessing as mp
@@ -515,33 +546,37 @@ def shapes_table(block64):
     return json.loads(raw[4:4 + n].decode('utf-8'))
 
 
-def kept_shapes(folder, k, anew=False):
+def kept_shapes(folder, k, anew=False, way=1):
     """the shapes of fractal k for the page's 3D view, {'block'}: kept in the slide's folder as shapes_<k>.json beside
-    its timelines, and made anew with the frames"""
-    path = os.path.join(folder, 'shapes_%d.json' % k)
+    its timelines, and made anew with the frames. way: of another way than the first, shapes_<k>w<way>.json; those
+    are only made by a run with --way, in which every bulb is stood upright in that way."""
+    name = 'shapes_%d%s.json' % (k, way_tag(way)); path = os.path.join(folder, name)
     if not anew and os.path.isfile(path):
         with open(path, encoding='utf-8') as fh: J = json.load(fh)
         if 'table' not in J: return J                                   # (a file of the older kind, with its table beside the block, is made anew)
+    if not anew and way != 1: raise SystemExit('no %s in %s: run cslide.py on the slide with --way %d first' % (name, folder, way))
     t0 = time.time(); table, PK = pack_shapes(folder, k)
     J = {'block': PK.block(table)}
     with open(path + '.part', 'w', encoding='utf-8', newline='\n') as fh: json.dump(J, fh, separators=(',', ':'))
     os.replace(path + '.part', path)
-    print('   shapes_%d.json: %d frames, %d key solids with %d places, %.2f MB (%.0f s)' % (
-        k, len(table['frames']), len(table['meshes']), sum(m['nv'] * len(m['sides']) for m in table['meshes']), os.path.getsize(path) / 1048576.0, time.time() - t0), flush=True)
+    print('   %s: %d frames, %d key solids with %d places, %.2f MB (%.0f s)' % (
+        name, len(table['frames']), len(table['meshes']), sum(m['nv'] * len(m['sides']) for m in table['meshes']), os.path.getsize(path) / 1048576.0, time.time() - t0), flush=True)
     return J
 
 
-def kept_fine(folder, k, stride, anew=False):
-    """the finer solids of fractal k (see FINE), {'block'}: kept as fine_<k>_<stride>.json, made anew with the shapes"""
-    path = os.path.join(folder, 'fine_%d_%d.json' % (k, stride))
+def kept_fine(folder, k, stride, anew=False, way=1):
+    """the finer solids of fractal k (see FINE), {'block'}: kept as fine_<k>_<stride>.json, made anew with the shapes
+    (of another way than the first: fine_<k>w<way>_<stride>.json, see kept_shapes)"""
+    name = 'fine_%d%s_%d.json' % (k, way_tag(way), stride); path = os.path.join(folder, name)
     if not anew and os.path.isfile(path):
         with open(path, encoding='utf-8') as fh: return json.load(fh)
+    if not anew and way != 1: raise SystemExit('no %s in %s: run cslide.py on the slide with --way %d first' % (name, folder, way))
     t0 = time.time(); table, PK = pack_fine(folder, k, stride)
     J = {'block': PK.block(table)}
     with open(path + '.part', 'w', encoding='utf-8', newline='\n') as fh: json.dump(J, fh, separators=(',', ':'))
     os.replace(path + '.part', path)
-    print('   fine_%d_%d.json: %d frames, %d solids with %d places, %.2f MB (%.0f s)' % (
-        k, stride, len(table['at']), len(table['meshes']), sum(m['nv'] * len(m['sides']) for m in table['meshes']), os.path.getsize(path) / 1048576.0, time.time() - t0), flush=True)
+    print('   %s: %d frames, %d solids with %d places, %.2f MB (%.0f s)' % (
+        name, len(table['at']), len(table['meshes']), sum(m['nv'] * len(m['sides']) for m in table['meshes']), os.path.getsize(path) / 1048576.0, time.time() - t0), flush=True)
     return J
 
 
@@ -592,6 +627,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline
 .lines { display: grid; margin: 0 0 12px; }
 .lines p { grid-area: 1 / 1; margin: 0; font-size: 1.0625rem; visibility: hidden; }
 .lines p.on { visibility: visible; }
+#waylines p { font-size: 0.9375rem; color: #3a424b; }
 @media (max-width: 480px) {
   main { padding: 12px 12px 18px; }
   h1 { font-size: 1.3rem; }
@@ -607,12 +643,12 @@ button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline
 <div class="row" id="fractals"@ONE_FRACTAL@>
 @FRACTAL_BUTTONS@
 </div>
-@VIEW_ROW@</div>
+@WAY_ROW@@VIEW_ROW@</div>
 @PICTURE@
 <div class="lines" id="lines">
 @LINES@
 </div>
-<div class="row" id="stages"@ONE_STEP@>
+@WAY_LINES@<div class="row" id="stages"@ONE_STEP@>
 @STAGE_BUTTONS@
 </div>
 </main>
@@ -661,10 +697,20 @@ def page_html(S, D, picture, views='', source=''):
     sb = '\n'.join('<button type="button" data-n="%d" aria-pressed="%s"%s>%s</button>' % (n, 'true' if n == 0 else 'false', ' hidden' if one_step else '', html.escape(S.STAGE_BUTTON[n]))
                    for n in S.STAGES)
     sb += '\n<button type="button" id="play" class="play" data-pause="%s"%s>%s</button>' % (html.escape(PAUSE), ' hidden' if one_step else '', html.escape(S.PLAY))
+    way_row = way_lines = ''
+    if S.WAYS:
+        # the ways of standing a bulb upright: a button each, and under the step's line the line of the way picked
+        # (data-w 0: the line for a fractal on which the ways give the same)
+        way_row = '<div class="row" id="ways">\n%s\n</div>\n' % '\n'.join(
+            '<button type="button" data-w="%d" aria-pressed="%s">%s</button>' % (w, 'true' if w == 1 else 'false', html.escape(word)) for w, word in S.WAYS)
+        both = [(w, S.WAY_LINE[w]) for w, word in S.WAYS] + [(0, S.WAY_SAME)]
+        way_lines = '<div class="lines" id="waylines">\n%s\n</div>\n' % '\n'.join(
+            '<p data-w="%d"%s><b>%s</b>%s</p>' % (w, ' class="on"' if w == 1 else '', html.escape(first_words(t) + t[len(first_words(t))]), html.escape(t[len(first_words(t)) + 1:])) for w, t in both)
     data = json.dumps(D, separators=(',', ':')).replace('</', '<\\/'); page = PAGE
     for key, val in (('@PICTURE@', picture), ('@HEADING@', html.escape(S.HEADING)), ('@UNDER@', html.escape(S.UNDER)),
                      ('@STATUS@', '<p class="status %s"><b>%s</b> %s</p>\n' % (S.STATUS[0], html.escape(S.STATUS[1]), html.escape(S.STATUS[2])) if S.STATUS else ''),
                      ('@ONE_FRACTAL@', ' hidden' if one_fractal else ''), ('@ONE_STEP@', ' hidden' if one_step else ''), ('@VIEW_ROW@', views),
+                     ('@WAY_ROW@', way_row), ('@WAY_LINES@', way_lines),
                      ('@FRACTAL_BUTTONS@', fb), ('@LINES@', ln), ('@STAGE_BUTTONS@', sb), ('@W@', str(D['size'][0])), ('@H@', str(D['size'][1])),
                      ('@SOURCE@', source), ('@SCRIPT@', page_script()), ('@DATA@', data)):
         page = page.replace(key, val)
@@ -732,10 +778,12 @@ def expected_words(S):
     """every word a reader meets, in the page's order: the title, the heading, the line under it, the fractal buttons,
     the picture's own buttons and words, the steps' lines, the steps' buttons, Play"""
     w = [S.HEADING, S.HEADING, S.UNDER] + (list(S.STATUS[1:]) if S.STATUS else []) + [name for k, name, word in S.FRACTALS]
+    if S.WAYS: w += [word for way, word in S.WAYS]
     if S.VIEW3D: w += [ZOOM_OUT, ZOOM_IN, RESET3D] + ([RESOLUTION] + levels(S) if len(levels(S)) > 1 else []) + [HINT3D, NONE3D]
     if S.LIVE: w += [ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION] + levels(S) + [_alive().HINT]
     if getattr(S, 'PICTURE_WORDS', None): w += list(S.PICTURE_WORDS)
-    return ' '.join(w + [S.STAGE_LINE[n] for n in S.STAGES] + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
+    ways = [S.WAY_LINE[way] for way, word in S.WAYS] + [S.WAY_SAME] if S.WAYS else []
+    return ' '.join(w + [S.STAGE_LINE[n] for n in S.STAGES] + ways + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
 
 
 BAD = ('http:', 'https:', 'ftp:', 'file:', 'url(', '@import', '@font-face', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(',
@@ -771,14 +819,18 @@ def check_page(S, path, size, counts, mime):
         m3 = re.search(r'var SLIDE_SHAPES = (\{.*?\});\n</script>', rest, re.S)
         if not m3: faults.append('the shapes of the picture were not found in the file'); return faults
         D3 = json.loads(m3.group(1)); rest = rest[:m3.start(1)] + rest[m3.end(1):]
-        if sorted(D3) != sorted(D['order']): faults.append('there are shapes for %s, the slide is of %s' % (sorted(D3), sorted(D['order'])))
-        for k in D3:
-            blocks = [D3[k]['block']] + [f['block'] for f in D3[k].get('fine', [])]
-            if any(re.fullmatch(r'[A-Za-z0-9+/]+=*', b) is None for b in blocks): faults.append('fractal %s: something other than base64 in the shapes' % k); continue
+        # a slide with ways holds, for the fractals of its WAY_FRACTALS, the shapes of every other way too, as <k>w<way>
+        other = {'%dw%d' % (k, w): str(k) for k in S.WAY_FRACTALS for w, word in S.WAYS[1:]} if S.WAYS else {}
+        if sorted(D3) != sorted(list(D['order']) + list(other)): faults.append('there are shapes for %s, the slide is of %s' % (sorted(D3), sorted(list(D['order']) + list(other))))
+        if S.WAYS and (D.get('ways') != [w for w, word in S.WAYS]): faults.append('the ways are %r in the file' % (D.get('ways'),))
+        for k3 in D3:
+            k = other.get(k3, k3); blocks = [D3[k3]['block']] + [f['block'] for f in D3[k3].get('fine', [])]
+            if any(re.fullmatch(r'[A-Za-z0-9+/]+=*', b) is None for b in blocks): faults.append('fractal %s: something other than base64 in the shapes' % k3); continue
             T3 = shapes_table(blocks[0]); ends = sorted(str(v) for v in set(T3['steps'].values()))
-            if sorted(T3['steps']) != sorted(str(n) for n in S.STAGES): faults.append('fractal %s: the shapes have the steps %s' % (k, sorted(T3['steps'])))
-            if len(T3['frames']) != counts[k] or D['set'][k].get('count') != counts[k]: faults.append('fractal %s: the shapes are of %d frames, the timeline of %d' % (k, len(T3['frames']), counts[k]))
-            if len(blocks) != len(levels(S)): faults.append('fractal %s: %d kinds of solids, the menu has %d' % (k, len(blocks), len(levels(S))))
+            if sorted(T3['steps']) != sorted(str(n) for n in S.STAGES): faults.append('fractal %s: the shapes have the steps %s' % (k3, sorted(T3['steps'])))
+            if k not in counts or len(T3['frames']) != counts[k] or D['set'][k].get('count') != counts[k]: faults.append('fractal %s: the shapes are of %d frames, the timeline of %s' % (k3, len(T3['frames']), counts.get(k))); continue
+            most = len(levels(S)) if k3 == k else 1 + len(way_fine(S, 2))
+            if len(blocks) != most: faults.append('fractal %s: %d kinds of solids, %d expected' % (k3, len(blocks), most))
             for b in blocks[1:]:
                 if sorted(shapes_table(b)['at']) != ends: faults.append('fractal %s: finer solids for the frames %s, the steps end on %s' % (k, sorted(shapes_table(b)['at']), ends))
     for bad in BAD:
@@ -814,7 +866,13 @@ def make_space_page(folder):
     fine = getattr(S, 'FINE', FINE)
     D = {'order': [str(T['k']) for T in TL], 'size': list(size), 'still': list(S.STILL),
          'set': {str(T['k']): {'fps': T['fps'], 'stages': T['stages'], 'hold': [T['hold'][n] for n in S.STAGES], 'count': len(T['names'])} for T in TL}}
-    shapes3 = json.dumps({str(k): dict(kept_shapes(folder, k), fine=[kept_fine(folder, k, stride) for stride, word in fine]) for k, name, word in S.FRACTALS}, separators=(',', ':'))
+    every = {str(k): dict(kept_shapes(folder, k), fine=[kept_fine(folder, k, stride) for stride, word in fine]) for k, name, word in S.FRACTALS}
+    if S.WAYS:
+        D['ways'] = [w for w, word in S.WAYS]
+        for k in S.WAY_FRACTALS:
+            for w, word in S.WAYS[1:]:
+                every['%dw%d' % (k, w)] = dict(kept_shapes(folder, k, way=w), fine=[kept_fine(folder, k, stride, way=w) for stride, word2 in way_fine(S, w)])
+    shapes3 = json.dumps(every, separators=(',', ':'))
     source = '<script>\nvar SLIDE_SHAPES = %s;\n</script>\n<script>\n%s\n</script>\n' % (shapes3, page_script('cslide_view.js'))
     page = page_html(S, D, SPACE.replace('@HINT@', html.escape(HINT3D)).replace('@NONE@', html.escape(NONE3D)), view_row(levels(S), getattr(S, 'OPENS_WITH', None)), source)
     path = os.path.join(folder, S.NAME + '-slide.html')
@@ -1010,7 +1068,7 @@ def font(px, bold=False):
 
 # ==================================================================================================================== the run
 def main(argv):
-    valued = ('--only', '--procs', '--budget', '--quality'); known = ('--keep-frames', '--look', '--page', '--shapes', '--pictures', '--fine')
+    valued = ('--only', '--procs', '--budget', '--quality', '--way'); known = ('--keep-frames', '--look', '--page', '--shapes', '--pictures', '--fine')
     pos = []; opts = {}; flags = set(); i = 0
     while i < len(argv):
         a = argv[i]
@@ -1031,15 +1089,19 @@ def main(argv):
         if k not in B.K_ALL: raise SystemExit('fractals are %s' % (B.K_ALL,))
     procs = int(opts.get('--procs', PROCS))
     only = sorted(set(int(x) for x in opts['--only'].split(',') if x.strip() != '')) if '--only' in opts else None
-    every = ks or [k for k, name, word in S.FRACTALS]
+    every = ks or [k for k, name, word in S.FRACTALS]; way = int(opts.get('--way', 1))
+    if way != 1:
+        # another way of standing a bulb upright: only its shapes, for the fractals on which the ways differ
+        if not S.WAYS or way not in [w for w, word in S.WAYS]: raise SystemExit('%s has no way %d' % (pos[0], way))
+        every = [k for k in every if k in S.WAY_FRACTALS]
     if '--keep-frames' in flags or '--page' in flags or S.LIVE: pass
     elif not S.VIEW3D: make_frames(folder, every, only, procs)
     else:
         # a slide whose picture is its shapes in space: no picture is drawn, unless asked for (to look at the drawing code's own pictures)
-        if '--pictures' in flags or only is not None: make_frames(folder, every, only, procs)
-        if only is None: make_shapes(folder, every, '--fine' in flags, procs)
+        if '--pictures' in flags or only is not None: make_frames(folder, every, only, procs, way)
+        if only is None: make_shapes(folder, every, '--fine' in flags, procs, way)
     bad = 0
-    if only is None and not ks:
+    if only is None and not ks and way == 1:
         bad = make_page(folder, float(opts.get('--budget', getattr(S, 'BUDGET_MB', BUDGET_MB))), int(opts['--quality']) if '--quality' in opts else None)
         if '--look' in flags and not bad: bad = 0 if look(folder) else 1
     print('everything took %d min %02d s' % (int(time.time() - t0) // 60, int(time.time() - t0) % 60), flush=True)

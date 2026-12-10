@@ -5,7 +5,7 @@ shape. It is published as a page of its own; this folder holds the scripts that 
 fractals: the Basilica, the Rabbit and one that is twisted.
 
 The tool has six parts, A to F. Part A is told as nine slides, part B as eleven and part C, as far as it goes, as
-four. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
+seven. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
 tool together. The other parts come as they are from `frame.html`.
 
 ## What is here
@@ -30,12 +30,13 @@ In `slides/`:
 | `s1/` to `s11/` | One folder for each slide of part B |
 | `make_all.py` | Makes slides 2 and 3 |
 | `lines.py` | Every body's own line, from the point where the body hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
-| `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides rotated upright about its line, the swollen bodies |
+| `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
+| `ways.py` | The words of the three ways to stand a bulb upright, for the slides of part C that have Way buttons |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a body's own line, which an earlier slide ran; no slide uses that rule now |
 | `lie.py` | Part C's rule for every point of space, run: part B's rule, and a point that is not kept lies down (is rotated a quarter round the own line of the bulb under it) and is asked again. It runs the rule on a grid of space and measures it against the pieces slide 2 places by hand. Slides 5 and 6 stand on it |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
-| `c1/` to `c6/` | One folder for each slide of part C |
+| `c1/`, `cw/`, `c2/` to `c6/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `c2/` to `c6/` are slides 3 to 7) |
 | `alive.py`, `alive.js` | The picture of a slide of part A: the engine of `frame.html` with its part A, put into the slide's page (`alive.py`), and what sets it to the frame that shows (`alive.js`) |
 | `a1/` to `a9/` | One folder for each slide of part A |
 
@@ -72,18 +73,37 @@ line, with the slide it comes from where another slide refers to it.
 | Slide | Folder | What it tells | Where its shapes come from |
 | --- | --- | --- | --- |
 | 1 | `c1/` | What we expect: every bulb's own line, an upright surface on it, the bulb with the smaller bulbs on its sides stood upright in that surface (those are then its vertical bulbs), the same inflation as in part B | Placed by hand (`wish.py`) |
-| 2 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its own line, and so on | Placed by hand (`wish.py`) |
-| 3 | `c3/` | Where the own lines come from: the middle bulb's own line, and every other own line as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py` |
-| 4 | `c4/` | Where the vertical bulbs come from: a point is rotated down round the bulb's own line onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated | The rule, with each bulb's own line given to it |
-| 5 | `c5/` | Which own line a point takes: the one of the bulb straight under it. A point of a bulb on a bulb finds two own lines that way, one after the other; the picture splits in two to show where it was and where it is now | Two points followed with the rule (`lie.steps`); the solids are the pieces of slides 1 and 2 |
-| 6 | `c6/` | One rule for every point of space, stated in full: part B's rule, lying down as often as it takes. The shares of the kept points that lie down never, once, twice and more, and how much of the hand-placed pieces the rule keeps | The rule run on a grid of space (`lie.volume`, `lie.against`); the solids are drawn from the pieces of slide 2 |
+| 2 | `cw/` | Three ways to stand a bulb upright, to choose from: the partner points of a bulb's two sides, and what each way does with them. The Way buttons pick one | Placed by hand (`wish.py`), each way |
+| 3 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its own line, and so on. In the way picked on slide 2 | Placed by hand (`wish.py`), each way |
+| 4 | `c3/` | Where the own lines come from: the middle bulb's own line, and every other own line as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py` |
+| 5 | `c4/` | Where the vertical bulbs come from: a point is rotated down round the bulb's own line onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated | The rule, with each bulb's own line given to it |
+| 6 | `c5/` | Which own line a point takes: the one of the bulb straight under it. A point of a bulb on a bulb finds two own lines that way, one after the other; the picture splits in two to show where it was and where it is now | Two points followed with the rule (`lie.steps`); the solids are the pieces of slides 1 and 3 |
+| 7 | `c6/` | One rule for every point of space, stated in full: part B's rule, lying down as often as it takes. The shares of the kept points that lie down never, once, twice and more, and how much of the hand-placed pieces the rule keeps | The rule run on a grid of space (`lie.volume`, `lie.against`); the solids are drawn from the pieces of slide 3 |
 
 Each slide says under its heading what it is (`STATUS` in its `slide_common.py`): a wish, worked out, or a rule that
 is not yet the final method.
 
-- Slides 1 and 2 are a wish. Own lines, upright surfaces and what stands upright are placed by hand; the inflation
+- Slides 1 to 3 are a wish. Own lines, upright surfaces and what stands upright are placed by hand; the inflation
   is part B's (a place is as high as it is far from the edge), so shapes touch and do not run into each other.
-- Slide 3 works the own lines out. The middle bulb's own line joins its root (the point of its edge the formula
+- Slide 2 is a choice that is still open. Slide 1 rotates a bulb a quarter round its own line, so every point goes
+  up over the nearest point of that line. That is the same from both sides only where the two sides of a bulb lie
+  straight across its own line from each other. *Partner points* say what lies across from what: two points of a
+  bulb's edge, one on each side, that the 2D formula counts alike from the end where the bulb hangs on
+  (`wish.pairs`: found on the middle bulb by steps back from its root, and on every other bulb by taking those
+  back through the formula). For the Basilica the stretch between partners is square to the own line, for the
+  Rabbit within a degree of it, for Twisted about 50 degrees off it on every large bulb: there the upright bulb
+  leans. The three ways (`wish.WAYS`, `wish.plan`): way 1 is slide 1's; way 2 slides each side bulb along the own
+  line to the middle between the point under it and the point under its partner, and to the mean of their heights;
+  way 3 does the same and rotates each side bulb in the upright surface until the stretch to its partner stands
+  upright. For the Basilica the three give the same shape and for the Rabbit nearly (0.0034 apart at most), so a
+  page holds the shapes of ways 2 and 3 for Twisted only (`WAY_FRACTALS` in `ways.py`), and the Way buttons rest
+  on the other two fractals. The tool remembers the way picked, like the fractal, and slide 3 shows it. Slides 5
+  to 7 tell the rule of way 1 and say so; they are to follow the way that is chosen.
+- A bulb's own line is drawn, and the upright surface stands, where `lines.py` finds the line. For 42 bulbs of
+  Twisted that line hooks at its ends, and measuring from it there is not possible; `wish.py` measures those bulbs
+  from a line eased at the ends (`geo`: `line`) and lays what it measured onto the line as found (`shown`), by
+  length along it.
+- Slide 4 works the own lines out. The middle bulb's own line joins its root (the point of its edge the formula
   leaves where it is) and its middle. Step 2 tries the straight stretch between them and takes it back through the
   formula, once round the bulbs of the cycle; step 3 shows what that settles on. `c3/frames.py` measures what the
   pictures' labels say: for the Basilica the stretch comes back onto itself, for the Rabbit it moves by 0.0015 and
@@ -91,9 +111,9 @@ is not yet the final method.
   middle, and there the line is read from the bulb's shape (`lines.warm_arm`). Every other own line is the middle
   bulb's taken back through the formula: each line of levels 1 to 9 lands on a line of the level before to within
   0.0023 (the script stops if it finds more than 0.004).
-- Slide 4 states the hand construction of slide 1 as a rule and runs it. The rule has to be given each bulb's own
+- Slide 5 states the hand construction of slide 1 as a rule and runs it. The rule has to be given each bulb's own
   line and has to be told which places belong to which bulb.
-- Slide 5 lets the point find the line: the own line of the bulb under it. A point that part B's rule does not keep
+- Slide 6 lets the point find the line: the own line of the bulb under it. A point that part B's rule does not keep
   is rotated a quarter round that line (it lies down) and is asked again, with the bulb that is under it then. It
   lies down only beside the line itself and only if it comes down over the bulb or over what hangs on the bulb's
   sides, and never round the same line twice running, so it stops by itself. `c5/frames.py` follows two points that
@@ -103,15 +123,15 @@ is not yet the final method.
   quarter circle the picture is copied and split into two side by side: the left one goes close to where the point
   was, the right one close to where it is now; for the second quarter circle the left one goes back to the wider
   picture. The slide's words say in full what part B's rule, an own line and lying down are.
-- Slide 6 is that rule for every point (`lie.py`). Run on a grid of space 0.006 apart (34 to 53 million points),
+- Slide 7 is that rule for every point (`lie.py`). Run on a grid of space 0.006 apart (34 to 53 million points),
   about 81 to 91% of the kept points never lie down (part B's shape), 9 to 19% lie down once (the vertical bulbs),
   about 0.1% twice (the bulbs on bulbs), and three times only for the Basilica: further rounds are smaller than
-  the grid's points are apart. Of the places inside the pieces slide 2 places by hand the rule keeps 100.0% for
+  the grid's points are apart. Of the places inside the pieces slide 3 places by hand the rule keeps 100.0% for
   the Basilica, 99.8% for the Rabbit and 92.5% for Twisted, whose own lines bend sharply. The slide's solids are
   drawn from those pieces, not from the grid, so for Twisted they show a little more than the rule keeps.
   The slide's words state the rule in full, with the quarter circle in numbers: a point that is s along the own
   line, a beside it and h high goes to (s, h, -a), or to (s, -h, a) for a bulb whose copy rose from the other side.
-  Still read from the flat fractal's tables, not found by a point itself: where each own line runs (slide 3) and
+  Still read from the flat fractal's tables, not found by a point itself: where each own line runs (slide 4) and
   which bulbs hang on a bulb's sides. And the rule is not a step of squaring in space: the 2D formula is used on
   the flat plane only. That is what the later slides have to answer.
 
@@ -129,16 +149,21 @@ page. So it can be rotated by hand at any moment, also while the slide plays, mo
 Zoom out), set back to the slide's own eye (Reset view), and drawn finer: the menu Resolution has Standard, High and
 Highest. While a step plays the picture is drawn at Standard, so that the motion runs; the finer picture comes when
 the slide rests. A page opens with Standard, unless its slide names another choice (`OPENS_WITH` in its
-`slide_common.py`): part C's slide 5 opens with Highest, because two of its steps end close to a small bulb.
+`slide_common.py`): part C's slide 6 opens with Highest, because two of its steps end close to a small bulb.
 
 - Part C (`cslide_view.js`, needs WebGL 2). `cslide.py` asks the slide's `frames.py` for every frame with nothing
   drawn and records its shapes (`wish.REC`): solids, lines, upright surfaces, dots, labels. A piece that moves is
   another solid in every frame; of those only a few are kept, and every other one is the blend of up to four of
   them that comes closest (no place further off than 0.003 units of space). The graphics card does the blending.
+  A blend needs the same patches in every solid of a rise. Ways 2 and 3 stretch patches little by little, so there
+  `wish.py` asks once which patches are torn, of the piece upright and thin (`_mesh`), and a rising place goes a
+  path that is a sum of four of its places (`_rise`).
+  A slide with Way buttons holds, for Twisted, the shapes of ways 2 and 3 beside those of way 1 (`shapes_3w2.json`,
+  `shapes_3w3.json`), with High as the finest solid: the choice Highest shows High in those ways.
   A solid takes every third place of the grid it is worked out on. For the frame each step ends on, the page also
   holds the solid from every second place (High) and from every place (Highest). A label is fastened to the place
   of space it points at, so it stays on its thing when the picture is rotated; words that name no place (the
-  numbers of slide 6's last step) stay in their corner of the frame. A line or a dot that belongs inside a solid
+  numbers of slide 7's last step) stay in their corner of the frame. A line or a dot that belongs inside a solid
   (an own line under a swollen bulb, a point that is kept, its way there) is recorded as seen through
   (`wish.rec`): it is drawn once more, faint, over the solid that hides it.
   A frame's view says where the eye stands: how high above the plate and, if the slide wants it, how far round to
@@ -182,8 +207,10 @@ script host that comes with Windows.
     python slides/mset.py                   # the Mandelbrot set's shapes and their checks: slide 10 draws them
     python slides/make_all.py               # slides 2 and 3
     python slides/s4/make_slide.py          # and so on for s5 to s11
-    python slides/lie.py                    # the rule of slides 5 and 6 on a grid of space, and its numbers
-    python slides/cslide.py c1              # and so on for c2 to c6; add --look to try the built page in a browser
+    python slides/lie.py                    # the rule of part C's slides 6 and 7 on a grid of space, and its numbers
+    python slides/cslide.py cw --way 2      # a slide with Way buttons (cw, c2): Twisted's shapes in way 2, and the
+    python slides/cslide.py cw --way 3      # same in way 3, before the slide itself is built
+    python slides/cslide.py c1              # and so on for cw and c2 to c6; add --look to try the built page in a browser
                                             # --page: only the page anew, from the shapes that are kept
                                             # --fine: only the finer solids (High, Highest) anew, then the page
                                             # --pictures: the drawing code's own pictures as well, into c1/frames/
@@ -192,7 +219,7 @@ script host that comes with Windows.
     python check.py
     python try_tool.py
 
-A slide of part C takes 1 to 6 minutes on four processes. Slide 4 shows slide 2's last picture again, so it needs `c2/` as well. The first one also finds what they all share (the lines,
+A slide of part C takes 1 to 6 minutes on four processes. Slide 5 shows slide 3's last picture again, so it needs `c2/` as well. The first one also finds what they all share (the lines,
 the bodies, what the rule keeps), which takes a few minutes more and is kept in `slides/cache/`. Part C's slides
 need nothing that part B's scripts make: they can be built before them or without them.
 `python slides/cslide.py c3 --only 0,40,92` draws those frames as pictures, into `slides/c3/ftrial/`, for a first look.
@@ -211,4 +238,4 @@ again, so it needs slide 1's frames too.
 Only the scripts, their notes and `frame.html` are kept here. Everything the scripts make is left out by
 `.gitignore`, because it is large and can be made again: the frames, the counted shapes, the animated pictures, the
 slide pages (part A's 0.3 MB each, part B's 1 to 20 MB, part C's 2 to 30 MB) and the built tool (about 110 MB with
-part B's slides, about 73 MB more with part C's).
+part B's slides, about 146 MB more with part C's).

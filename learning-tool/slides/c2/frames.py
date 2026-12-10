@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 2, "bulbs on bulbs". Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 3, "bulbs on bulbs". Run by cslide.py (one folder up):
 
     python ..\\cslide.py c2               the whole slide          python ..\\cslide.py c2 --only 0,16,45    a first look
 
@@ -11,7 +11,7 @@ line ends highest above the plate when the middle body is stood upright. The clo
 picture points long, but is at most NEAR_MOST times as large as the picture of the whole fractal (the grid is no finer).
 
 The five steps (the numbers of frames are the same for the three fractals):
-    0  one frame: the last picture of slide 1 (the flat fractal and the copies of the spine, swollen)
+    0  one frame: the last picture of slide 2 (the flat fractal and the copies of the spine, swollen)
     1  the picture goes close to the bulb; its own line comes in, standing upright, and its label
     2  the label goes; a copy of what hangs on the bulb's sides rotates up about that line, thin, then swells; its label
     3  the label and the line go; every other body gets its copy the same way, all at once (three rounds: a copy
@@ -41,24 +41,27 @@ BULB_HIGH = 210.0                    # how long the bulb's line is in the close 
 NEAR_MOST = 5.5                      # the close picture is at most this many times as large as the whole one
 POINTED = 1.0                        # what the solids swell into (wish.Scene.swell_to): 1 part B's shape, 0 the rounded bodies made by hand
 TAG = 'c2'                           # the name the labels' places are kept under
-VERSION = 'c2 5'
+VERSION = 'c2 6'
 _targets = {}
 
 
 def target(k):
     """the bulb the slide goes close to: {'body', 'chain' (the body it stands on, the bulb), 'at' (the plate place
     under the middle of its line when it stands), 'up' (how high that middle is), 'pxu' (the close picture's measure)}"""
-    if k not in _targets:
+    if (k, W.WAY) not in _targets:
         G = W.geo(k); Sc = W.Scene(k, W.View(k)); Sc.swell_to(POINTED); best = None
+        # the bulb is the same in every way of standing bulbs upright (the one that rises highest in the first way); where it stands is the way's
+        Sc.way = 1
         for b in (G['mid'],):
             for t, at, how in G['bodies'][b]['kids']:
                 if how != 'side' or t not in G['bodies']: continue
-                z = G['bodies'][t]['line']; q, h = Sc.stand((b,), (1.0,), 1.0, z, np.full(len(z), t))
-                if best is None or h[-1] > best[0]: best = (float(h[-1]), b, t, complex(q[len(z) // 2]), float(h[len(z) // 2]))
-        rises, b, t, at, up = best
-        _targets[k] = {'body': t, 'chain': (b, t), 'at': at, 'up': up,
-                       'pxu': min(NEAR_MOST * W.fit(k)[0], BULB_HIGH / (G['bodies'][t]['long'] * math.cos(math.radians(W.EYE))))}
-    return _targets[k]
+                z = W.drawn(G['bodies'][t]); q, h = Sc.stand((b,), (1.0,), 1.0, z, np.full(len(z), t))
+                if best is None or h[-1] > best[0]: best = (float(h[-1]), b, t)
+        rises, b, t = best; Sc.way = W.WAY
+        z = W.drawn(G['bodies'][t]); q, h = Sc.stand((b,), (1.0,), 1.0, z, np.full(len(z), t)); at = complex(q[len(z) // 2]); up = float(h[len(z) // 2])
+        _targets[(k, W.WAY)] = {'body': t, 'chain': (b, t), 'at': at, 'up': up,
+                                'pxu': min(NEAR_MOST * W.fit(k)[0], BULB_HIGH / (G['bodies'][t]['long'] * math.cos(math.radians(W.EYE))))}
+    return _targets[(k, W.WAY)]
 
 
 def view(k, near):
@@ -92,7 +95,7 @@ def state(i):
 
 def bulb_line(k, Sc):
     """the bulb's own line as it stands on the middle body: (plate places, heights)"""
-    T = target(k); z = W.geo(k)['bodies'][T['body']]['line']
+    T = target(k); z = W.drawn(W.geo(k)['bodies'][T['body']])
     return Sc.stand((T['chain'][0],), (1.0,), 1.0, z, np.full(len(z), T['body']))
 
 
@@ -153,11 +156,12 @@ def _front(k, Sc, v):
 
 
 def label(k, name):
-    """a label's place: kept in cache\\<TAG>_labels_<k>.json, so that every process draws it at the same place"""
-    if k not in _labels:
-        sig = '%s|%s|%r|%r|%g|%g' % (VERSION, W._sig(k), [(n, text(n)) for n in NAMES], sorted(PARTS.items()), BULB_HIGH * 1000 + NEAR_MOST, POINTED)
-        _labels[k] = C.kept_labels(TAG, k, sig, lambda: _find(k))
-    return _labels[k][name]
+    """a label's place: kept in cache\\<TAG>_labels_<k>.json (a file of its own for each way of standing bulbs upright
+    but the first), so that every process draws it at the same place"""
+    if (k, W.WAY) not in _labels:
+        sig = '%s|%s|%r|%r|%g|%g|%d' % (VERSION, W._sig(k), [(n, text(n)) for n in NAMES], sorted(PARTS.items()), BULB_HIGH * 1000 + NEAR_MOST, POINTED, W.WAY)
+        _labels[(k, W.WAY)] = C.kept_labels(TAG + C.way_tag(W.WAY), k, sig, lambda: _find(k))
+    return _labels[(k, W.WAY)][name]
 
 
 def prepare(k):

@@ -48,11 +48,12 @@ SLIDES_A = [
 # part C's slides (their pages are made by slides\cslide.py: python slides\cslide.py c1, and so on)
 SLIDES_C = [
     (1, 'c1', 'what-we-expect-slide.html', 'What we expect', 'plays'),
-    (2, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
-    (3, 'c3', 'where-the-own-lines-come-from-slide.html', 'Where the own lines come from', 'plays'),
-    (4, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
-    (5, 'c5', 'which-own-line-slide.html', 'Which own line', 'plays'),
-    (6, 'c6', 'one-rule-for-every-point-slide.html', 'One rule for every point', 'plays'),
+    (2, 'cw', 'three-ways-to-stand-a-bulb-upright-slide.html', 'Three ways', 'plays'),
+    (3, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
+    (4, 'c3', 'where-the-own-lines-come-from-slide.html', 'Where the own lines come from', 'plays'),
+    (5, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
+    (6, 'c5', 'which-own-line-slide.html', 'Which own line', 'plays'),
+    (7, 'c6', 'one-rule-for-every-point-slide.html', 'One rule for every point', 'plays'),
 ]
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
 # the parts told as slides: the part's key in the frame page, the folder its slide pages go to, its letter, its
@@ -67,7 +68,7 @@ for key, folder, letter, rows, after in SETS:
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
           'Part A gives the 2D formula in playing slides, part B tells in slides how a point in space gets a sphere and which choices that brings, '
-          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its own line, where the own lines come from, what rule gives the vertical bulbs '
+          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its own line, three ways to do that, where the own lines come from, what rule gives the vertical bulbs '
           'and how a point of space finds its own line, '
           'and the later parts go on with bulbs on top of the bodies and bulbs all over their surface.')
 assert len(SEARCH) < 600
@@ -111,7 +112,7 @@ HELPER = u"""<script>
   /* The tool shows this slide's buttons in its own bar, which stays in sight while the page is scrolled. What the
      buttons say goes to the tool whenever it changes; a press on the bar comes back as a press here. Once the tool
      says that it shows the bar, the buttons are not shown a second time in the slide. */
-  var ROWS = ['fractals', 'views', 'stages'], sent = '', due = 0, barred = false;
+  var ROWS = ['fractals', 'ways', 'views', 'stages'], sent = '', due = 0, barred = false;
   /* a row's buttons and menus, in their order. A menu (a select in a label) goes to the tool as its label's word,
      its choices and the one chosen */
   function buttons(id) { var r = document.getElementById(id); return r ? [].slice.call(r.querySelectorAll('button, select')) : []; }
@@ -163,10 +164,14 @@ HELPER = u"""<script>
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('#fractals button') : null;
     if (b) parent.postMessage({ ltSlide: 1, fractal: b.getAttribute('data-k') }, '*');
+    /* a slide with ways of standing a bulb upright: the way the reader picks goes along to the other slides */
+    b = e.target && e.target.closest ? e.target.closest('#ways button') : null;
+    if (b && !b.disabled) parent.postMessage({ ltSlide: 1, way: b.getAttribute('data-w') }, '*');
   }, true);
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || d.ltTool !== 1 || e.source !== window.parent) return;
     var b;
+    if (d.way != null && window.SLIDE_WAY) window.SLIDE_WAY(String(d.way).replace(/[^0-9]/g, ''));
     if (d.fractal != null && String(d.fractal) !== shown()) {
       b = document.querySelector('#fractals button[data-k="' + String(d.fractal).replace(/[^0-9]/g, '') + '"]');
       if (b) { veil(); b.click(); }
@@ -273,7 +278,7 @@ SCRIPT = u"""<script>
    SETS: by the part's key, the folder of its slide pages (dir), its letter, the words on its slides' buttons (names),
    and where Next leads after the last slide (next: that part's key, after: the words on the button). */
 (function () {
-  var SETS = __SETS__, PG = window.__ltpage || (window.__ltpage = {}), key = null, set = null, SL = [], cur = 1, fractal = null, on = false;
+  var SETS = __SETS__, PG = window.__ltpage || (window.__ltpage = {}), key = null, set = null, SL = [], cur = 1, fractal = null, way = null, on = false;
   /* pool: the slides that are loaded now, by number. The one shown, the next one (loaded ahead while the shown one
      is looked at, so that Next shows it at once), and on a roomy machine the one just left (so that Back does too). */
   var pool = {}, ahead = 0;
@@ -281,6 +286,8 @@ SCRIPT = u"""<script>
   var $ = function (i) { return document.getElementById(i); };
   var bs = $('bs'), body = $('ybody'), wrap = document.querySelector('.wrap'), box = $('bsw'), rot = $('lede-rot'), wait = $('bsq');
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3') fractal = f; } catch (e) {}
+  /* the way of standing a bulb upright the reader picked on a slide of part C that has Way buttons */
+  try { var wy = localStorage.getItem('lt-c-way'); if (wy === '1' || wy === '2' || wy === '3') way = wy; } catch (e) {}
   /* the slide a part was left on */
   function left(k) {
     var c = 1;
@@ -311,14 +318,14 @@ SCRIPT = u"""<script>
     var h = $('ysr'); if (h && on) h.textContent = name(cur);
   }
   function say(it, what) {
-    what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal;
+    what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal; if (way != null) what.way = way;
     try { it.frame.contentWindow.postMessage(what, '*'); } catch (e) {}
   }
   /* The buttons of the slide that shows, as the slide's page says them (a slide page made before the bar says nothing:
      it keeps its own buttons, and the rows stay away). The fractal buttons and the picture's own buttons and menus
      stand in a row at the top, under Back and Next; the steps and Play in the row at the bottom of the window.
      A row is made anew only when its buttons are other buttons; else what they say is brought up to date in place. */
-  var TOP = { fractals: 1, views: 1 }, rowOf = {};
+  var TOP = { fractals: 1, ways: 1, views: 1 }, rowOf = {};
   function fill(row, n, B) {
     var shape, bs, j = 0, any = false;
     if (!B.length) { row.hidden = true; row.textContent = ''; rowOf[row.id] = ''; return; }
@@ -376,8 +383,8 @@ SCRIPT = u"""<script>
     it.wrap.className = 'bsh';
     it.frame.title = name(n);
     it.frame.addEventListener('load', function () { arrived(it); });
-    /* the slide opens on the fractal the reader has chosen: it reads it from the end of its address */
-    it.frame.src = set.dir + '/slide-' + (n < 10 ? '0' : '') + n + '.html' + (fractal != null ? '#k=' + fractal : '');
+    /* the slide opens on the fractal the reader has chosen, and in the way picked: it reads them from the end of its address */
+    it.frame.src = set.dir + '/slide-' + (n < 10 ? '0' : '') + n + '.html' + (fractal != null || way != null ? '#' + [fractal != null ? 'k=' + fractal : '', way != null ? 'w=' + way : ''].filter(Boolean).join('&') : '');
     it.wrap.appendChild(it.frame); box.appendChild(it.wrap); pool[n] = it;
     return it;
   }
@@ -467,6 +474,11 @@ SCRIPT = u"""<script>
       /* the slides that wait change to it now, so that its pictures are unpacked before they are shown */
       Object.keys(pool).forEach(function (k) { var o = pool[k]; if (o !== it && o.ready && o.held) say(o, { hold: 1 }); });
     }
+    /* and the way of standing a bulb upright picked on it: the slides that wait are told at once */
+    if (d.way != null && !d.ready && it.n === cur && /^[1-3]$/.test(String(d.way))) {
+      way = String(d.way); try { localStorage.setItem('lt-c-way', way); } catch (e3) {}
+      Object.keys(pool).forEach(function (k) { var o = pool[k]; if (o !== it && o.ready && o.held) say(o, { hold: 1 }); });
+    }
   });
   var width = window.innerWidth;
   window.addEventListener('resize', function () {
@@ -495,7 +507,7 @@ SCRIPT = u"""<script>
     state: function () {
       var it = pool[cur], p = {};
       Object.keys(pool).forEach(function (k) { var o = pool[k]; p[k] = !o.ready ? 'loading' : o.held ? 'waiting' : 'shown'; });
-      return { on: on, part: on ? key : null, cur: cur, fractal: fractal, tallest: it ? it.tallest : 0, frame: !!it, ready: !!(it && it.ready), pool: p, wait: !wait.hidden };
+      return { on: on, part: on ? key : null, cur: cur, fractal: fractal, way: way, tallest: it ? it.tallest : 0, frame: !!it, ready: !!(it && it.ready), pool: p, wait: !wait.hidden };
     }
   };
 })();

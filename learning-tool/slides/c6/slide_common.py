@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's slide 6, "one rule for every point of space". The pictures:
+"""slide_common.py : the fixed words of part C's slide 7, "one rule for every point of space". The pictures:
 frames.py; everything else a slide of part C needs: cslide.py, one folder up.
 
-The rule of slide 5, taken for every point: lie.py runs it on a grid of space and measures it against the pieces
-slide 2 placed by hand. The numbers of each fractal stand in the pictures (frames.py takes them from lie.numbers)."""
+The rule of slide 6, taken for every point: lie.py runs it on a grid of space and measures it against the pieces
+slide 3 placed by hand. The numbers of each fractal stand in the pictures (frames.py takes them from lie.numbers)."""
 
 NAME = 'one-rule-for-every-point'
 HEADING = 'One rule for every point of space'
-UNDER = ('Slides 1 to 5 as one rule. A point of space is a place z of the flat plane together with a height h above or below it. '
+UNDER = ('Slides 1 to 6 as one rule, with bulbs stood upright as in way 1 of slide 2. A point of space is a place z of the flat plane together with a height h above or below it. '
          '(1) Part B\'s rule: if z is inside the flat fractal and at least as far from the fractal\'s edge as the point is high, the point is kept: it belongs to the 3D shape. '
          '(2) If not, the point lies down. It takes the own line of the bulb that z is in (the line through the middle of that bulb, from one end to the other, '
          'round which slide 1 rotated the bulb\'s copy up) and goes a quarter circle round it. In numbers: a point that is s along that line, a beside it and h high '
@@ -16,7 +16,7 @@ UNDER = ('Slides 1 to 5 as one rule. A point of space is a place z of the flat p
 # what the slide is: its kind ('wish' placed by hand, 'worked' worked out, 'rule' a rule that is not the last word), its first words, the rest
 STATUS = ('rule', 'A rule, run for every point.',
           'Nothing is placed by hand. It is not yet a step of squaring in space: the 2D formula is used on the flat plane only. '
-          'Two things are worked out beforehand from the flat fractal: the own line of every bulb (slide 3 shows how the 2D formula gives it) and which smaller bulbs hang on which bulb.')
+          'Two things are worked out beforehand from the flat fractal: the own line of every bulb (slide 4 shows how the 2D formula gives it) and which smaller bulbs hang on which bulb.')
 STAGE_LINE = {
     0: 'The flat fractal. Every point of space is asked the rule above; the steps show the points it keeps, sorted by how often they lay down first.',
     1: ('1. Kept by (1) at once, never lying down: every point whose place z is inside the flat fractal and at least as far from its edge as the point is high. '
@@ -24,13 +24,13 @@ STAGE_LINE = {
     2: ('2. Kept after lying down once: the points that (1) does not keep where they are, but does keep after their quarter circle round the own line of the bulb under them. '
         'They are the vertical bulbs, on every bulb. The picture shows the quarter circle the other way round: each bulb\'s copy rises from the flat fractal to where those points are.'),
     3: ('3. Kept after lying down twice: after the first quarter circle (1) still does not keep them, so they lie down again, '
-        'round the own line of the bulb that is under them then. They are the bulbs on bulbs of slide 2.'),
+        'round the own line of the bulb that is under them then. They are the bulbs on bulbs of slide 3.'),
     4: ('4. And so on, with no count set. A point stops when (1) keeps it. It is not part of the shape if it cannot lie down: '
         'no bulb is under it, or it is beyond the ends of that bulb\'s own line, or the place it would come down on is not part of that bulb or of what hangs on it, '
         'or the line would be the one it has just gone round. Drawn here: up to three times.'),
-    5: ('5. Measured: the rule was run for every point of a grid of space. The picture draws the pieces that slide 2 placed by hand, which are finer than the grid; '
+    5: ('5. Measured: the rule was run for every point of a grid of space. The picture draws the pieces that slide 3 placed by hand, which are finer than the grid; '
         'the number says what share of the places inside them the rule keeps. Where the two differ, an own line is bent there. '
-        'The likely reason: slide 2 rotated a small bulb up as a stiff piece, round the straight line that touches the own line where the small bulb hangs, '
+        'The likely reason: slide 3 rotated a small bulb up as a stiff piece, round the straight line that touches the own line where the small bulb hangs, '
         'while the rule looks straight down from the point for the line, and beside a bend finds another place of it. What squaring in space would do instead is still open.'),
 }
 STAGE_BUTTON = {0: 'Flat', 1: '1 Part B\'s rule', 2: '2 Lying down once', 3: '3 Twice', 4: '4 As often as it takes', 5: '5 Measured'}

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 6, "one rule for every point of space". Run by cslide.py:
+"""frames.py : the pictures of part C's slide 7, "one rule for every point of space". Run by cslide.py:
 
     python ..\\cslide.py c6               the whole slide          python ..\\cslide.py c6 --only 0,15,35    a first look
 
 The rule is lie.py's: part B's rule, and a point that is not kept lies down round the own line of the bulb under it
 and is asked again. lie.volume runs it for every point of a grid of space; lie.against measures it against the
-pieces slide 2 placed by hand. The numbers in the pictures are lie.numbers(k), the fractal's own.
+pieces slide 3 placed by hand. The numbers in the pictures are lie.numbers(k), the fractal's own.
 
 WHAT IS DRAWN. The solids are wish's pieces (the flat fractal and every chain of up to ROUNDS bulbs stood upright,
 swollen as part B's rule swells them): the points kept after lying down n times are the points of the chains of n
@@ -16,7 +16,7 @@ The six steps (the numbers of frames are the same for the three fractals):
     0  one frame: the flat fractal, thin
     1  it swells into part B's shape; the share of the kept points that never lie down
     2  every bulb's vertical bulbs rise (chains of one bulb); the share kept after lying down once
-    3  the picture comes close to the bulb slide 2 goes close to; the bulbs on bulbs rise (chains of two); the share
+    3  the picture comes close to the bulb slide 3 goes close to; the bulbs on bulbs rise (chains of two); the share
     4  the chains of three rise; the picture goes back to the whole fractal; the share kept after three times and more
     5  the eye goes higher; the grid the rule was run on and what it keeps of the pieces placed by hand: two lines
        of words in a free corner of the frame, with no line to anything (they name no place)
@@ -41,18 +41,18 @@ PARTS = {
     5: (('go', 3), ('above', 12), ('label', 4)),
 }
 BOARD = C.Board(PARTS)
-ROUNDS = 3                           # the chains have at most this many bulbs (as slide 2)
+ROUNDS = 3                           # the chains have at most this many bulbs (as slide 3)
 EL_ABOVE = 60.0                      # degrees the eye stands above the plate in the last step
 ROW = 34.0                           # how far the last step's two lines of words are apart (picture points)
 CORNER = (40.0, 46.0)                # how far from the frame's corner the last step's words begin (picture points); and where words go that find no free ground near what they name
 VERSION = 'c6 6'
 
 
-def F2(): return C._module(os.path.join(HERE, '..', 'c2'), 'frames')          # slide 2: the bulb it goes close to, and its close view
+def F2(): return C._module(os.path.join(HERE, '..', 'c2'), 'frames')          # slide 3: the bulb it goes close to, and its close view
 
 
 def state(i):
-    """what frame i shows: near (0 the whole fractal, 1 close to slide 2's bulb), el (the eye's height), flat (how
+    """what frame i shows: near (0 the whole fractal, 1 close to slide 3's bulb), el (the eye's height), flat (how
     swollen the flat fractal is), rise (how far the chains of one, two and three bulbs have risen), the labels"""
     n, name, j, c = BOARD.where(i); t = j / float(c)
     st = {'near': 0.0, 'el': float(W.EYE), 'flat': 0.0, 'rise': (0.0, 0.0, 0.0), 'labels': {}}
