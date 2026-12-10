@@ -318,6 +318,8 @@ def load_timeline(S, folder, k, pictures=True):
 #   a line, the foot of an upright surface, the rim of a patch: its places as x, y, height (2 bytes each)
 #   a label: its words, where its line begins and ends in the finished picture, the side its words stand on. The 3D
 #     view writes it while its eye is the picture's own
+#   a frame: [its view, its set of shapes], and a third number when the picture is split into two views side by side
+#     (wish.View's pane): the view of the second one. Both show the same shapes.
 # A piece that moves is another solid in every frame. Of those only a few are kept, the key solids: every solid of a
 # frame is given as a blend of key solids, {'t': 'm', 'r': its run, 'k': [key solids], 'w': [how much of each]}.
 SCALE3, SHIFT3 = 13000.0, 2.5
@@ -445,11 +447,16 @@ def pack_shapes(folder, k):
         return meshes[key]
 
     for i, got in enumerate(frames):
-        view = None; items = []
+        view = None; view2 = None; items = []
         for it in got:
             kind = it['kind']
             if kind == 'view':
-                view = view or {'pxu': round(it['pxu'], 3), 'xc': round(it['xc'], 5), 'yc': round(it['yc'], 5), 'mid': [round(v, 2) for v in it['mid']], 'el': round(float(it['el']), 3)}
+                vw = {'pxu': round(it['pxu'], 3), 'xc': round(it['xc'], 5), 'yc': round(it['yc'], 5), 'mid': [round(v, 2) for v in it['mid']], 'el': round(float(it['el']), 3)}
+                if it.get('pane'): vw['pane'] = [round(float(x), 2) for x in it['pane']]
+                if it.get('az'): vw['az'] = round(float(it['az']), 3)                # the eye stands round to the side (wish.View)
+                # a picture split into two views side by side: the first view with a pane, and the next with another pane
+                if view is None: view = vw
+                elif view2 is None and 'pane' in view and 'pane' in vw and vw['pane'] != view['pane']: view2 = vw
                 continue
             if kind == 'solid': r, keys, ws = how[it['key']]; item = {'t': 'm', 'r': r, 'k': [mesh(q) for q in keys], 'w': ws}
             elif kind == 'line':
@@ -465,7 +472,7 @@ def pack_shapes(folder, k):
             if kind in ('line', 'dot') and it.get('through'): item['g'] = 1          # seen through the solids (wish.rec)
             items.append(one('items', item))
         if view is None: raise SystemExit('frame %d of fractal %d: no view among its shapes' % (i, k))
-        table['frames'].append([one('views', view), one('sets', items)])
+        table['frames'].append([one('views', view), one('sets', items)] + ([one('views', view2)] if view2 else []))
     return table, PK
 
 

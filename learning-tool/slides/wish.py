@@ -375,20 +375,32 @@ def fit(k):
 
 class View:
     """Where a place of space goes in a frame, for the whole fractal: base's View with a measure of its own. k: the
-    fractal; el: degrees the eye stands above the plate (90: straight above). Places are in DRAWN points."""
-    def __init__(self, k, el=EYE, pxu=None, mid=MID, centre=None):
+    fractal; el: degrees the eye stands above the plate (90: straight above). Places are in DRAWN points.
+    pane: (from, to) across the finished picture, when the picture is split into two views side by side: this view
+    has that stretch (its `mid` is then the middle of the stretch); the 3D view of the page draws each in its stretch.
+    az: degrees the eye stands round to the side, about the upright line through the view's centre (0: it looks
+    straight along the plate's own way up the picture)."""
+    def __init__(self, k, el=EYE, pxu=None, mid=MID, centre=None, pane=None, az=0.0):
         f = fit(k); self.k = k; self.row = B.F[k]; self.el = float(el); self.e = math.radians(self.el)
         self.pxu = float(pxu or f[0]); self.u = self.pxu * SS; self.mid = tuple(mid)
+        self.pane = None if pane is None else (float(pane[0]), float(pane[1]))      # the picture is split: this view has the stretch from pane[0] to pane[1] across it (finished points)
         self.xc, self.yc = centre or f[1]; self.rot = B._rot(k); self.sin, self.cos = math.sin(self.e), math.cos(self.e)
+        self.az = float(az); self.ca, self.sa = math.cos(math.radians(self.az)), math.sin(math.radians(self.az))
+
+    def across(self, x, y):
+        """a place of the rotated plate (x, y) as the eye has it: (across the picture, away from the eye), in units from the view's centre"""
+        dx = np.asarray(x) - self.xc; dy = np.asarray(y) - self.yc
+        if self.az == 0.0: return dx, dy
+        return dx * self.ca - dy * self.sa, dx * self.sa + dy * self.ca
 
     def pxy(self, p, up=0.0):
         """a place p of the ROTATED plate (complex, or an array), up units above it -> (x, y) drawn points"""
-        p = np.asarray(p)
-        return self.mid[0] * SS + (p.real - self.xc) * self.u, self.mid[1] * SS - (p.imag - self.yc) * self.u * self.sin - np.asarray(up) * self.u * self.cos
+        p = np.asarray(p); ax, ay = self.across(p.real, p.imag)
+        return self.mid[0] * SS + ax * self.u, self.mid[1] * SS - ay * self.u * self.sin - np.asarray(up) * self.u * self.cos
 
     def far(self, p, up=0.0):
         """how far the place is from the eye (units; only differences count)"""
-        return (np.asarray(p).imag - self.yc) * self.cos - np.asarray(up) * self.sin
+        p = np.asarray(p); return self.across(p.real, p.imag)[1] * self.cos - np.asarray(up) * self.sin
 
     def xy(self, z, up=0.0): return self.pxy(np.asarray(z) * self.rot, up)
 
@@ -403,7 +415,7 @@ class View:
 
     def on_plate(self, a):
         """the direction at angle a (radians) across the picture's plate, as a step of the fractal's own plane of length 1 (as base's View gives it)"""
-        return complex(math.cos(a), math.sin(a)) / self.rot
+        return complex(math.cos(a), math.sin(a)) * complex(self.ca, -self.sa) / self.rot
 
 
 # ========================================================================================================== the drawing
@@ -437,6 +449,12 @@ def rec(kind, **what):
     REC.append(dict(what, kind=kind)); return True
 
 
+def rec_view(v):
+    """while shapes are recorded: the view of the picture (the first one recorded is the picture's; one more with
+    another pane is the second view of a split picture, which shows the same shapes)"""
+    return rec('view', k=v.k, pxu=v.pxu, xc=float(v.xc), yc=float(v.yc), mid=(float(v.mid[0]), float(v.mid[1])), el=v.el, pane=getattr(v, 'pane', None), az=float(getattr(v, 'az', 0.0)))
+
+
 class Scene:
     """One picture of fractal k from the view v. What is drawn first does not matter: of all that is drawn, every
     place of the picture shows what is nearest to the eye.
@@ -460,7 +478,7 @@ class Scene:
         self.heights = self.G['rise']                                     # how high a body stands over each of its places when swollen (see swell_to)
         self.squeeze = 1.0                                                # how far a swollen copy is pressed down onto the ridge of its body (see _piece)
         self.pointed = 0.0
-        rec('view', k=k, pxu=v.pxu, xc=float(v.xc), yc=float(v.yc), mid=(float(v.mid[0]), float(v.mid[1])), el=v.el)
+        rec_view(v)
 
     def swell_to(self, pointed=0.0):
         """what the bodies swell into from here on: 0 the rounded bodies made by hand (rise), 1 the bodies of part B's
@@ -597,9 +615,10 @@ class Scene:
             nx = (br * cc - cr * bc) * sign; ny = (cr * ac - ar * cc) * sign; nz = (ar * bc - br * ac) * sign
             nn = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-20; nx /= nn; ny /= nn; nz /= nn
             shade = np.clip(0.50 + 0.50 * (nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / LIGHT[2], 0.38, 1.06).astype(np.float32)
-            face = -ny * v.cos + nz * v.sin                                   # more than 0: it faces the eye
-            sx = (v.mid[0] * SS + (X - v.xc) * v.u).astype(np.float32); sy = (v.mid[1] * SS - (Y - v.yc) * v.u * v.sin - T * v.u * v.cos).astype(np.float32)
-            dep = ((Y - v.yc) * v.cos - T * v.sin).astype(np.float32)
+            AX, AY = v.across(X, Y)                                          # across the picture and away from the eye
+            face = -(nx * v.sa + ny * v.ca) * v.cos + nz * v.sin              # more than 0: it faces the eye
+            sx = (v.mid[0] * SS + AX * v.u).astype(np.float32); sy = (v.mid[1] * SS - AY * v.u * v.sin - T * v.u * v.cos).astype(np.float32)
+            dep = (AY * v.cos - T * v.sin).astype(np.float32)
             seen = quad & (np.maximum(np.maximum(face[:-1, :-1], face[:-1, 1:]), np.maximum(face[1:, :-1], face[1:, 1:])) > 0)
             qi, qj = np.nonzero(seen)
             if not len(qi): continue

@@ -75,8 +75,8 @@ line, with the slide it comes from where another slide refers to it.
 | 2 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its own line, and so on | Placed by hand (`wish.py`) |
 | 3 | `c3/` | Where the own lines come from: the middle bulb's own line, and every other own line as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py` |
 | 4 | `c4/` | Where the vertical bulbs come from: a point is rotated down round the bulb's own line onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated | The rule, with each bulb's own line given to it |
-| 5 | `c5/` | Which own line a point takes: the one of the bulb under it. A point of a bulb on a bulb finds two own lines that way, one after the other | Two points followed with the rule (`lie.steps`); the solids are the pieces of slides 1 and 2 |
-| 6 | `c6/` | One rule for every point of space: part B's rule, lying down as often as it takes. The shares of the kept points that lie down never, once, twice and more, and how much of the hand-placed pieces the rule keeps | The rule run on a grid of space (`lie.volume`, `lie.against`); the solids are drawn from the pieces of slide 2 |
+| 5 | `c5/` | Which own line a point takes: the one of the bulb straight under it. A point of a bulb on a bulb finds two own lines that way, one after the other; the picture splits in two to show where it was and where it is now | Two points followed with the rule (`lie.steps`); the solids are the pieces of slides 1 and 2 |
+| 6 | `c6/` | One rule for every point of space, stated in full: part B's rule, lying down as often as it takes. The shares of the kept points that lie down never, once, twice and more, and how much of the hand-placed pieces the rule keeps | The rule run on a grid of space (`lie.volume`, `lie.against`); the solids are drawn from the pieces of slide 2 |
 
 Each slide says under its heading what it is (`STATUS` in its `slide_common.py`): a wish, worked out, or a rule that
 is not yet the final method.
@@ -98,13 +98,19 @@ is not yet the final method.
   lies down only beside the line itself and only if it comes down over the bulb or over what hangs on the bulb's
   sides, and never round the same line twice running, so it stops by itself. `c5/frames.py` follows two points that
   way and stops the build if they do not go as the slide says (once round the middle bulb's own line; then twice,
-  the second time round the own line of the bulb that was stood upright).
+  the second time round the own line of the bulb that was stood upright). Its close pictures are seen from round
+  to the side, so that a quarter circle shows as a curve and not from its edge. After the second point's first
+  quarter circle the picture is copied and split into two side by side: the left one goes close to where the point
+  was, the right one close to where it is now; for the second quarter circle the left one goes back to the wider
+  picture. The slide's words say in full what part B's rule, an own line and lying down are.
 - Slide 6 is that rule for every point (`lie.py`). Run on a grid of space 0.006 apart (34 to 53 million points),
   about 81 to 91% of the kept points never lie down (part B's shape), 9 to 19% lie down once (the vertical bulbs),
   about 0.1% twice (the bulbs on bulbs), and three times only for the Basilica: further rounds are smaller than
   the grid's points are apart. Of the places inside the pieces slide 2 places by hand the rule keeps 100.0% for
   the Basilica, 99.8% for the Rabbit and 92.5% for Twisted, whose own lines bend sharply. The slide's solids are
   drawn from those pieces, not from the grid, so for Twisted they show a little more than the rule keeps.
+  The slide's words state the rule in full, with the quarter circle in numbers: a point that is s along the own
+  line, a beside it and h high goes to (s, h, -a), or to (s, -h, a) for a bulb whose copy rose from the other side.
   Still read from the flat fractal's tables, not found by a point itself: where each own line runs (slide 3) and
   which bulbs hang on a bulb's sides. And the rule is not a step of squaring in space: the 2D formula is used on
   the flat plane only. That is what the later slides have to answer.
@@ -135,6 +141,11 @@ the slide rests. A page opens with Standard, unless its slide names another choi
   numbers of slide 6's last step) stay in their corner of the frame. A line or a dot that belongs inside a solid
   (an own line under a swollen bulb, a point that is kept, its way there) is recorded as seen through
   (`wish.rec`): it is drawn once more, faint, over the solid that hides it.
+  A frame's view says where the eye stands: how high above the plate and, if the slide wants it, how far round to
+  the side (`wish.View`'s `az`). A frame may have two views (`wish.View`'s `pane`, each with its stretch across
+  the picture): then the same shapes are drawn twice, side by side, each with its own eye and measure, with a thin
+  line between them; a label belongs to the view its line begins in. What the reader rotates, moves or zooms goes
+  for both.
 - Part A (`alive.py`, `alive.js`). A slide is one step of `frame.html`'s part A, or two of them one after the
   other, with the step's slider moved by the slide's player. The slide's page carries the engine of `frame.html`
   (its script up to the end of part A, about 0.27 MB) and the engine draws each frame when it is due.

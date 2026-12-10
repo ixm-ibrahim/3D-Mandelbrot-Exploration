@@ -24,7 +24,9 @@
   var fines = {}, fineNow = {};              // k and the choice -> the finer solids: the promise of them, and they themselves once unpacked
   var level = pick ? Math.max(0, pick.selectedIndex) : 0;     // the choice of the Resolution menu: 0 the solids the slide plays with
   var cam = { az: 0, el: EYE0, zoom: 1, sx: 0, sy: 0, st: 0, own: false };     // own: the reader has rotated or moved it
-  var home = null, placed = '', due = 0, drag = null, pinch = null, touches = {};
+  var home = null, homes = [], placed = '', due = 0, drag = null, pinch = null, touches = {}, stamp = 0;
+  // home: where the frame's own picture looks. A frame may be split into two views side by side (panes), which show
+  // the same shapes: homes has one for each, home is the first. What the reader rotates, moves or zooms goes for both.
 
   function rad(d) { return d * Math.PI / 180; }
 
@@ -345,14 +347,22 @@
   // the frame that shows: the one the slide has told, or the last frame of the step
   function frameOf(T) { return (now.f >= 0 && now.f < T.frames.length) ? now.f : T.steps[now.n]; }
   // the eye: the rotation R, the place of space that stands in the picture's middle, how many picture points a unit is
-  function aim(R, pivot, s) {
+  // h: the pane it is drawn in (its stretch across the picture)
+  function aim(R, pivot, s, h) {
     gl.uniformMatrix3fv(loc.R, true, new Float32Array(R));
     gl.uniform3f(loc.pivot, pivot[0], pivot[1], pivot[2]);
-    gl.uniform2f(loc.size, s / (W / 2), s / (H / 2));
+    gl.uniform2f(loc.size, s / ((h.x1 - h.x0) / 2), s / (H / 2));
+  }
+  // the card draws in the pane's stretch of the picture only; false: the stretch is too thin to show anything
+  function pane(h) {
+    var u = glc.width / W, a = Math.round(h.x0 * u), b = Math.round(h.x1 * u);
+    if (b - a < 2) { return false; }
+    gl.viewport(a, 0, b - a, glc.height); gl.scissor(a, 0, b - a, glc.height);
+    return true;
   }
   // all the shapes of a frame. Bf: its finer solids, if they are to be shown. probe: 0 the picture; 1 and 2 how deep
   // every place lies, without and with the surfaces that are seen through
-  function scene(B, f, Bf, probe) {
+  function scene(B, f, Bf, probe, h) {
     var T = B.table, list = T.sets[T.frames[f][1]], i, it, run, mk, id, w, ids;
     gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(loc.probe, probe ? 1 : 0);
@@ -376,12 +386,11 @@
       }
     }
     gl.uniform4f(loc.wts, 1, 0, 0, 0); gl.uniform2f(loc.whole, 1, 0);
-    id = T.frames[f][1] + ' ' + home.pxu;
-    if (!B.marks || B.marks.id !== id) {
-      if (B.marks) { drop(B.marks.hard); drop(B.marks.soft); drop(B.marks.round); drop(B.marks.rims); drop(B.marks.ghost); drop(B.marks.ghostRims); }
-      B.marks = marks(B, T.frames[f][1], home.pxu);
-    }
-    mk = B.marks;
+    // the marks are as thick as the picture has them: made for the pane's measure, and kept while a picture needs them (see swept)
+    id = T.frames[f][1] + ' ' + h.pxu;
+    if (!B.marks) { B.marks = {}; }
+    if (!B.marks[id]) { B.marks[id] = marks(B, T.frames[f][1], h.pxu); }
+    mk = B.marks[id]; mk.stamp = stamp;
     if (!probe) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
     // the rim of a dot: the bigger ball behind it, set back by its own size
     if (mk.rims) { gl.uniform1f(loc.lift, LIFT - DEEP * mk.back); gl.uniform1f(loc.plain, 0.9); gl.bindVertexArray(mk.rims.vao); gl.drawElements(gl.TRIANGLES, mk.rims.count, gl.UNSIGNED_INT, 0); }
@@ -409,67 +418,94 @@
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
   }
+  // the marks no pane of the picture just drawn needed are given back
+  function swept(B) {
+    Object.keys(B.marks || {}).forEach(function (id) {
+      var mk = B.marks[id];
+      if (mk.stamp === stamp) { return; }
+      drop(mk.hard); drop(mk.soft); drop(mk.round); drop(mk.rims); drop(mk.ghost); drop(mk.ghostRims); delete B.marks[id];
+    });
+  }
+  // the pane a label belongs to: the one its line begins in
+  function paneOf(it) {
+    var i;
+    for (i = homes.length - 1; i > 0; i--) { if (it.f[0] >= homes[i].x0) { return i; } }
+    return 0;
+  }
   // Where the labels of a frame point, as places of space. A label is given for the frame's own picture: the place of
   // the picture its line begins at. The thing that shows there, seen with the picture's own eye, is the place of space
   // the label belongs to (asked of the card: how deep the nearest thing lies there). With it the label goes along
   // when the reader rotates. A label that points at nothing stays in the upright plane through the picture's middle.
   function anchors(B, f) {
-    var T = B.table, F = T.frames[f], list = T.sets[F[1]], id = F[0] + ' ' + F[1], out, todo = [], R0, u, pass, i, j, it, px, py, r, buf, best, x, y, d, at, q;
+    var T = B.table, F = T.frames[f], list = T.sets[F[1]], id = F[0] + ' ' + F[1] + ' ' + (F.length > 2 ? F[2] : ''), out, all = [], u, r, buf, i, it;
     if (B.anch[id]) { return B.anch[id]; }
     out = [];
-    for (i = 0; i < list.length; i++) { it = T.items[list[i]]; if (it.t === 'n' && it.a > 0) { out.push(null); todo.push([out.length - 1, it]); } }
+    for (i = 0; i < list.length; i++) { it = T.items[list[i]]; if (it.t === 'n' && it.a > 0) { out.push(null); all.push([out.length - 1, it, paneOf(it)]); } }
     B.anch = {}; B.anch[id] = out;
-    if (!todo.length) { return out; }
-    R0 = rows(0, home.el); u = glc.width / W; r = Math.max(2, Math.round(3 * u));
-    aim(R0, [home.x, home.y, home.t], home.pxu);
-    buf = new Uint8Array((2 * r + 1) * (2 * r + 1) * 4);
-    for (pass = 1; pass <= 2 && todo.length; pass++) {
-      scene(B, f, null, pass);
-      todo = todo.filter(function (e) {
-        it = e[1]; px = Math.round(it.f[0] * u); py = glc.height - 1 - Math.round(it.f[1] * u); best = null;
-        if (px - r < 0 || py - r < 0 || px + r >= glc.width || py + r >= glc.height) { return true; }
-        gl.readPixels(px - r, py - r, 2 * r + 1, 2 * r + 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-        for (y = -r; y <= r; y++) {
-          for (x = -r; x <= r; x++) {
-            j = ((y + r) * (2 * r + 1) + (x + r)) * 4;
-            if (buf[j + 2] > 127) { continue; }
-            d = x * x + y * y;
-            if (!best || d < best[0]) { best = [d, (buf[j] + buf[j + 1] / 255) / 255, x, y]; }
-          }
+    if (!all.length) { return out; }
+    u = glc.width / W; r = Math.max(2, Math.round(3 * u)); buf = new Uint8Array((2 * r + 1) * (2 * r + 1) * 4);
+    homes.forEach(function (h, hi) {
+      var todo = all.filter(function (e) { return e[2] === hi; }), R0 = rows(h.az, h.el), cx = (h.x0 + h.x1) / 2, pass, px, py, best, x, y, j, d, q, lo = Math.round(h.x0 * u), hi2 = Math.round(h.x1 * u);
+      if (!todo.length) { return; }
+      if (pane(h)) {
+        aim(R0, [h.x, h.y, h.t], h.pxu, h);
+        for (pass = 1; pass <= 2 && todo.length; pass++) {
+          scene(B, f, null, pass, h);
+          todo = todo.filter(function (e) {
+            it = e[1]; px = Math.round(it.f[0] * u); py = glc.height - 1 - Math.round(it.f[1] * u); best = null;
+            if (px - r < lo || py - r < 0 || px + r >= hi2 || py + r >= glc.height) { return true; }
+            gl.readPixels(px - r, py - r, 2 * r + 1, 2 * r + 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+            for (y = -r; y <= r; y++) {
+              for (x = -r; x <= r; x++) {
+                j = ((y + r) * (2 * r + 1) + (x + r)) * 4;
+                if (buf[j + 2] > 127) { continue; }
+                d = x * x + y * y;
+                if (!best || d < best[0]) { best = [d, (buf[j] + buf[j + 1] / 255) / 255, x, y]; }
+              }
+            }
+            if (!best) { return true; }
+            q = [(it.f[0] + best[2] / u - cx) / h.pxu, (H / 2 - it.f[1] + best[3] / u) / h.pxu, -(2 * best[1] - 1) / DEEP];
+            out[e[0]] = [h.x + R0[0] * q[0] + R0[3] * q[1] + R0[6] * q[2], h.y + R0[1] * q[0] + R0[4] * q[1] + R0[7] * q[2], h.t + R0[2] * q[0] + R0[5] * q[1] + R0[8] * q[2]];
+            return false;
+          });
         }
-        if (!best) { return true; }
-        q = [(it.f[0] + best[2] / u - W / 2) / home.pxu, (H / 2 - it.f[1] + best[3] / u) / home.pxu, -(2 * best[1] - 1) / DEEP];
-        out[e[0]] = [home.x + R0[0] * q[0] + R0[3] * q[1] + R0[6] * q[2], home.y + R0[1] * q[0] + R0[4] * q[1] + R0[7] * q[2], home.t + R0[2] * q[0] + R0[5] * q[1] + R0[8] * q[2]];
-        return false;
+      }
+      todo.forEach(function (e) {
+        q = [(e[1].f[0] - cx) / h.pxu, (H / 2 - e[1].f[1]) / h.pxu, 0];
+        out[e[0]] = [h.x + R0[0] * q[0] + R0[3] * q[1], h.y + R0[1] * q[0] + R0[4] * q[1], h.t + R0[2] * q[0] + R0[5] * q[1]];
       });
-    }
-    todo.forEach(function (e) {
-      q = [(e[1].f[0] - W / 2) / home.pxu, (H / 2 - e[1].f[1]) / home.pxu, 0];
-      out[e[0]] = [home.x + R0[0] * q[0] + R0[3] * q[1], home.y + R0[1] * q[0] + R0[4] * q[1], home.t + R0[2] * q[0] + R0[5] * q[1]];
     });
     return out;
   }
   function paint(B) {
-    var T = B.table, f = frameOf(T), R, R0, L, lz, Bf, at;
+    var T = B.table, f = frameOf(T), R, R0, L, lz, Bf, at, u;
     if (!gl || f === undefined) { return; }
-    fit(); gl.viewport(0, 0, glc.width, glc.height);
-    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(prog);
+    fit(); stamp++;
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.SCISSOR_TEST); gl.useProgram(prog);
     R = rows(cam.az, cam.el); R0 = rows(0, EYE0); lz = LIGHT[2] / Math.sqrt(LIGHT[0] * LIGHT[0] + LIGHT[1] * LIGHT[1] + LIGHT[2] * LIGHT[2]);
     L = norm([R0[0] * LIGHT[0] + R0[1] * LIGHT[1] + R0[2] * LIGHT[2], R0[3] * LIGHT[0] + R0[4] * LIGHT[1] + R0[5] * LIGHT[2], R0[6] * LIGHT[0] + R0[7] * LIGHT[1] + R0[8] * LIGHT[2]]);
     gl.uniform3f(loc.light, L[0], L[1], L[2]); gl.uniform1f(loc.lz, lz);
     at = anchors(B, f);
     Bf = finer(now.k, f);
     if (!Bf && level < 1) { release(null); }
-    aim(R, [home.x - cam.sx, home.y - cam.sy, home.t - cam.st], home.pxu * cam.zoom);
-    scene(B, f, Bf, 0);
+    homes.forEach(function (h) {
+      if (!pane(h)) { return; }
+      aim(R, [h.x - cam.sx, h.y - cam.sy, h.t - cam.st], h.pxu * cam.zoom, h);
+      scene(B, f, Bf, 0, h);
+    });
+    gl.disable(gl.SCISSOR_TEST); swept(B);
     pen.drawImage(glc, 0, 0);
+    // between two panes: a thin upright line
+    u = cv.width / W; pen.fillStyle = 'rgb(200,205,212)';
+    homes.forEach(function (h, i) { if (i > 0 && h.x1 - h.x0 > 1) { pen.fillRect(Math.round(h.x0 * u - u), 0, Math.max(1, Math.round(2 * u)), cv.height); } });
     names(T, T.sets[T.frames[f][1]], at, R);
     cv.setAttribute('data-shown', now.k + ' ' + now.n); cv.setAttribute('data-frame', String(f)); cv.setAttribute('data-fine', Bf ? String(level) : '0');
+    cv.setAttribute('data-panes', String(homes.length));
   }
   // the labels of the frame: a thin line from the thing (see anchors) to the words, which stand on white as far beside
   // the thing as the frame's own picture has them
   function names(T, list, at, R) {
-    var u = cv.width / W, i, it, tw, x, y, size = 24 * u, n = 0, j = 0, a, q, ax, ay, still, s = home.pxu * cam.zoom, px = [home.x - cam.sx, home.y - cam.sy, home.t - cam.st];
+    var u = cv.width / W, i, it, tw, x, y, size = 24 * u, n = 0, j = 0, a, q, ax, ay, still, s, px, h;
     pen.save();
     pen.font = size + 'px ' + (window.getComputedStyle(doc.body).fontFamily || 'sans-serif'); pen.textBaseline = 'middle';
     for (i = 0; i < list.length; i++) {
@@ -478,13 +514,15 @@
       a = at[j++];
       if (!a) { continue; }
       still = it.f[0] === it.o[0] && it.f[1] === it.o[1];      // words that name no place: they stay where the frame has them, with no line
+      h = homes[paneOf(it)]; s = h.pxu * cam.zoom; px = [h.x - cam.sx, h.y - cam.sy, h.t - cam.st];
       q = [a[0] - px[0], a[1] - px[1], a[2] - px[2]];
-      ax = (W / 2 + (R[0] * q[0] + R[1] * q[1] + R[2] * q[2]) * s) * u; ay = (H / 2 - (R[3] * q[0] + R[4] * q[1] + R[5] * q[2]) * s) * u;
+      ax = ((h.x0 + h.x1) / 2 + (R[0] * q[0] + R[1] * q[1] + R[2] * q[2]) * s) * u; ay = (H / 2 - (R[3] * q[0] + R[4] * q[1] + R[5] * q[2]) * s) * u;
       if (still) { ax = it.f[0] * u; ay = it.f[1] * u; }
       tw = pen.measureText(it.x).width;
       x = ax + (it.o[0] - it.f[0]) * u; y = ay + (it.o[1] - it.f[1]) * u;
       x = it.s === 'l' ? x + 6 * u : x - 6 * u - tw;
-      x = Math.max(6 * u, Math.min(cv.width - tw - 6 * u, x)); y = Math.max(size * 0.7, Math.min(cv.height - size * 0.7, y));
+      // the words stay inside the pane the label belongs to
+      x = Math.max(h.x0 * u + 6 * u, Math.min(h.x1 * u - tw - 6 * u, x)); y = Math.max(size * 0.7, Math.min(cv.height - size * 0.7, y));
       pen.globalAlpha = Math.min(1, it.a);
       pen.strokeStyle = 'rgb(110,114,120)'; pen.lineWidth = 1.4 * u;
       if (!still) { pen.beginPath(); pen.moveTo(ax, ay); pen.lineTo(it.s === 'l' ? x - 6 * u : x + tw + 6 * u, y); pen.stroke(); }
@@ -495,30 +533,32 @@
     pen.restore();
     cv.setAttribute('data-names', String(n));
   }
-  // where a frame's own picture looks: the place of space that stands in the middle of the picture, and its measure
+  // where a view of a frame's own picture looks: the place of space that stands in the middle of its pane (the whole
+  // picture, or its stretch of it: x0 to x1), its measure, and the eye: el degrees above the plate, az round to the side
   function homeOf(v) {
-    var e = rad(v.el), dx = v.mid[0] - W / 2, dy = v.mid[1] - H / 2, t = Math.abs(Math.cos(e)) > 0.2 ? dy / (v.pxu * Math.cos(e)) : 0;
-    return { pxu: v.pxu, x: v.xc - dx / v.pxu, y: Math.abs(Math.cos(e)) > 0.2 ? v.yc : v.yc + dy / v.pxu, t: t, el: v.el };
+    var e = rad(v.el), a = rad(v.az || 0), ca = Math.cos(a), sa = Math.sin(a), p = v.pane || [0, W], low = Math.abs(Math.cos(e)) > 0.2;
+    var dx = (v.mid[0] - (p[0] + p[1]) / 2) / v.pxu, dy = v.mid[1] - H / 2, back = low ? 0 : dy / v.pxu;
+    return { pxu: v.pxu, x: v.xc - dx * ca + back * sa, y: v.yc + dx * sa + back * ca, t: low ? dy / (v.pxu * Math.cos(e)) : 0, el: v.el, az: v.az || 0, x0: p[0], x1: p[1] };
   }
   function draw() {
     due = 0;
     if (failed || now.k === null || now.n < 0) { return; }
     var k = now.k, n = now.n, f = now.f;
     block(k).then(function (B) {
-      var T = B.table, at, h;
+      var T = B.table, at, h, F;
       if (now.k !== k || now.n !== n || now.f !== f) { return; }
       if (!start()) { fail(); return; }
       at = frameOf(T);
       if (at === undefined) { return; }
-      h = homeOf(T.views[T.frames[at][0]]);
+      F = T.frames[at]; h = homeOf(T.views[F[0]]);
       // the eye follows the slide's own until the reader has rotated; what the reader has moved or zoomed stays through
       // the frames of a step and is given up when another step looks elsewhere
-      if (!cam.own) { cam.el = h.el; cam.az = 0; }
+      if (!cam.own) { cam.el = h.el; cam.az = h.az; }
       if (placed !== k + ' ' + n) {
         if (!home || home.pxu !== h.pxu || home.x !== h.x || home.y !== h.y || home.t !== h.t) { cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; }
         placed = k + ' ' + n;
       }
-      home = h;
+      home = h; homes = F.length > 2 ? [h, homeOf(T.views[F[2]])] : [h];
       paint(B);
     }, fail);
   }
