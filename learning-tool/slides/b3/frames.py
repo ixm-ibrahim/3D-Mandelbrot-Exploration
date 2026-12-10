@@ -28,7 +28,7 @@ def state(i): return {'i': int(i), 'labels': {}}
 
 def picture(k, st, labels=True):
     """frame st['i'] of fractal k (RGBA at drawn size); while shapes are recorded, its shapes go on wish.REC"""
-    return OLD.draw(k, st['i'])
+    with BS.live(): return OLD.draw(k, st['i'])
 
 
 def draw(k, i): return OLD.draw(k, i)

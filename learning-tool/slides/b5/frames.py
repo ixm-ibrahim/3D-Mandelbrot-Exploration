@@ -45,13 +45,14 @@ def _ready(k):
 def picture(k, st, labels=True):
     """frame st['i'] of fractal k (RGBA at drawn size); while shapes are recorded, its shapes go on wish.REC"""
     i = st['i']; s = OLD.state(i); n = M.N[k]; _ready(k)
-    if 'point' in s: return OLD.point_frame(k, OLD.height_of(k, i), s['labels'], s['line'])
-    if 'cross' in s:
-        t = s['cross']
-        with BS.fade(1.0 - t): img = OLD.point_frame(k, n['top'], ALL)
-        with BS.fade(t): OLD.stack_frame(k, 0.0)
-        return img
-    return OLD.stack_frame(k, None if s['rising'] is None else n['peak'] * s['rising'], s['label'])
+    with BS.live():
+        if 'point' in s: return OLD.point_frame(k, OLD.height_of(k, i), s['labels'], s['line'])
+        if 'cross' in s:
+            t = s['cross']
+            with BS.fade(1.0 - t): img = OLD.point_frame(k, n['top'], ALL)
+            with BS.fade(t): OLD.stack_frame(k, 0.0)
+            return img
+        return OLD.stack_frame(k, None if s['rising'] is None else n['peak'] * s['rising'], s['label'])
 
 
 def draw(k, i): return OLD.draw(k, i)

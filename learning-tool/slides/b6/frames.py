@@ -41,7 +41,12 @@ def picture(k, st, labels=True):
     """the shapes of frame st['i'] of fractal k go on wish.REC (while shapes are recorded; nothing is drawn here)"""
     n_, part, t = OLD.where(st['i']); n = M.N[k]; img = B.frame()
     el = OLD.eye_at(t) if part == 'eye' else 0.0 if part in ('under', 'plane') else D.EYE
-    v = D.view(k, el); BS.see(v)
+    v = D.view(k, el)
+    with BS.live(): return _shapes(k, n_, part, t, n, el, v, img)
+
+
+def _shapes(k, n_, part, t, n, el, v, img):
+    BS.see(v)
     if not BS.on(): return img
     if n_ == 0 or part == 'foot':
         B.plate(img, v)

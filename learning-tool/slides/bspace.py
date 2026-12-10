@@ -8,8 +8,9 @@ list (see wish.rec and cslide.shapes). This file makes the pieces of part B do t
 
     import bspace as BS
     BS.install()                 once: every piece of base.py, more.py and warp.py listed in PIECES is replaced by
-                                 one that, while wish.REC is a list, puts its shape of space on the list (and draws
-                                 as before if BS.DRAW is True); while wish.REC is None it only draws, as before
+                                 one that, inside `with BS.live():` and while wish.REC is a list, puts its shape of
+                                 space on the list (and draws as before if BS.DRAW is True); else it only draws, as before
+    with BS.live(): ...          a slide's picture() draws inside this
     F = BS.load('s2')            the slide's own frames.py (its folder is put on sys.path for what stands beside it)
     with BS.fade(0.4): ...       everything recorded inside is that much fainter (for a picture that is the blend
                                  of two pictures)
@@ -49,11 +50,27 @@ FLOOR = 0.0015           # a mark that lies on the plate is recorded this far ab
 SOFT = 0.34              # how much of a see-through patch the 3D view shows (cslide_view.js lays every patch on at this strength)
 SPECK = 5                # a part of a sheet with fewer places of the taken grid than this is left out
 NET = (8, 3)             # the net of a carried sphere: so many lines over the top, so many level lines
+RIM_APART = 2.5          # the places of a long rim that are recorded are this many picture points apart, or more
+RIM_MOST = 64            # a line of the 3D view has at most this many places (cslide.LINE_MOST)
 _FADE = [1.0]
 _OLD = {}
 
 
-def on(): return W.REC is not None
+_LIVE = [0]
+
+
+def on():
+    """are shapes recorded now, for a part B slide? (only inside `with live():`, so that a slide of another part that
+    is read by the same process and uses a piece of base.py is drawn and recorded as ever)"""
+    return W.REC is not None and _LIVE[0] > 0
+
+
+@contextlib.contextmanager
+def live():
+    """a part B slide's picture() draws inside this: there the pieces record (while wish.REC is a list)"""
+    _LIVE[0] += 1
+    try: yield
+    finally: _LIVE[0] -= 1
 
 
 @contextlib.contextmanager
@@ -246,7 +263,32 @@ def rim_line(img, v, z, stays, strong=1.0, closed=True, longest=None):
     if longest is not None: there &= np.abs(q[idx[1:]] - q[idx[:-1]]) * v.pxu <= longest
     for stay, col in ((True, B.INK), (False, M.RED)):
         take = there & (kind == stay); ends = np.flatnonzero(np.diff(np.concatenate([[0], take.astype(np.int8), [0]])))
-        for a, b in zip(ends[::2], ends[1::2]): _line(v, q[idx[a:b + 1]], FLOOR, col, M.RIM_WIDE, st)
+        for a, b in zip(ends[::2], ends[1::2]):
+            for part in stretches(q[idx[a:b + 1]], v.pxu): _line(v, part, FLOOR, col, M.RIM_WIDE, st)
+
+
+def stretches(q, pxu, apart=RIM_APART, most=RIM_MOST):
+    """a line of many places -> the same line in stretches of at most `most` places that are `apart` picture points
+    and more from one another (a stretch begins on the place the one before ends on): cslide.py takes at most 64
+    places of a line, so a long rim is given to it piece by piece"""
+    q = np.asarray(q, complex)
+    if len(q) > 2:
+        d = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(q)))]) * pxu; n = int(d[-1] / apart) + 2
+        if n < len(q): q = q[np.unique(np.searchsorted(d, np.linspace(0.0, d[-1], n)).clip(0, len(q) - 1))]
+    return [q[i:i + most] for i in range(0, max(1, len(q) - 1), most - 1)]
+
+
+def net(view, w, up, ok, strong, colour=None, width=1.6):
+    """a see-through surface as a net of lines: w, up, ok are grids (the flat place each corner stands over, its
+    height, is it there); every row and every column of the grid is a line, broken where a corner is not there"""
+    see(view)
+    if strong <= 0.02: return
+    with np.errstate(all='ignore'):
+        q = _q(view, w); up = np.asarray(up, float); ok = np.asarray(ok, bool) & np.isfinite(q.real) & np.isfinite(q.imag) & np.isfinite(up) & (np.abs(np.nan_to_num(q)) < 2.4) & (np.abs(np.nan_to_num(up)) < 2.4)
+    for Q, U, O in [(q[i], up[i], ok[i]) for i in range(q.shape[0])] + [(q[:, j], up[:, j], ok[:, j]) for j in range(q.shape[1])]:
+        ends = np.flatnonzero(np.diff(np.concatenate([[0], O.astype(np.int8), [0]])))
+        for a, b in zip(ends[::2], ends[1::2]):
+            if b - a >= 2 and (np.abs(np.diff(Q[a:b])).sum() + np.abs(np.diff(U[a:b])).sum()) * view.pxu > 2.0: _line(view, Q[a:b], U[a:b], colour or B.BALL, width, strong)
 
 
 def point_dot(img, v, z, up, kept=True, strong=1.0):
@@ -267,12 +309,15 @@ def outline(img, v, k, strong=1.0): see(v)
 
 
 # ---------------------------------------------------------------------------------------- warp.ball, recorded
+def net_strength(strong): return min(1.0, 0.25 + 2.2 * strong)       # a net of thin lines stands for a surface that is `strong` solid
+
+
 def carried_ball(img, view, z0, size, sq=0.0, mv=0.0, strong=1.0):
     """the sphere carried and warped with its circle, as a net of see-through lines: lines over the top from rim to
     rim and level lines, each the places warp.carried gives for the sphere's own places"""
     see(view); st = _s(strong)
     if st <= 0.02 or size <= 0: return
-    k = view.k; st = min(1.0, 0.25 + 2.2 * st); t = np.linspace(-1.0, 1.0, 41)
+    k = view.k; st = net_strength(st); t = np.linspace(-1.0, 1.0, 41)
     for j in range(NET[0]):
         d = view.on_plate(math.pi * j / NET[0]); p, h = WARP.carried(k, z0, size, z0 + size * t * d, sq, mv)
         _line(view, _q(view, p), np.asarray(h, float), B.BALL, 1.6, st)
@@ -305,6 +350,7 @@ def _quiet(old):
     piece.__name__ = old.__name__; piece.__doc__ = old.__doc__; return piece
 
 
+quiet = _quiet
 QUIET = ((M, '_free'),)      # these draw a picture of their own to measure it: nothing of it is recorded
 
 
