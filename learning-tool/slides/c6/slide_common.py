@@ -5,7 +5,7 @@ frames.py; everything else a slide of part C needs: cslide.py, one folder up.
 The rule of slide 6, taken for every point: lie.py runs it on a grid of space and measures it against the pieces
 slide 3 placed by hand. The numbers of each fractal stand in the pictures (frames.py takes them from lie.numbers)."""
 
-from ways import WAY_MENU, WAYS, WAY_FRACTALS, WAY_FINE, LIE_LINE as WAY_LINE, LIE_SAME as WAY_SAME        # the Way menu of slide 2: the rule follows the way picked
+from ways import WAY_MENU, WAYS, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF, LIE_LINE as WAY_LINE        # the Way menu of slide 2: the rule follows the way picked
 NAME = 'one-rule-for-every-point'
 HEADING = 'One rule for every point of space'
 UNDER = ('Slides 1 to 6 as one rule, with bulbs stood upright in the way picked on slide 2 (the menu changes it here too). A point of space is a place z of the flat plane together with a height h above or below it. '

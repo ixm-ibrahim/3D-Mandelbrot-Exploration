@@ -56,10 +56,17 @@ print('   the note for searches: %d letters' % len(re.findall(r'claude:search" c
 #    engine it is taken out before the page is read, as the frame page's own lines are in index.html; any other
 #    script in its place is read like the rest of the page
 ENGINE = '<script id="live-engine">\n%s\n</script>\n' % alive.engine()
+FILE_MOST = 32 * 1048576                 # no file of the tool may be bigger
+ALL_MOST = 256 * 1048576                 # ... and all of them together no bigger than this, in the place the tool is published to
+READS = 'window.fetch(S.from)'           # the one thing a slide page may read (slides/cslide_view.js): a file of shapes beside it that it names itself
 for folder in ('a', 'b', 'c'):
     if not os.path.isdir(os.path.join(SITE, folder)): continue
-    for name in sorted(os.listdir(os.path.join(SITE, folder))):
-        p = os.path.join(SITE, folder, name); t = io.open(p, encoding='utf-8').read(); name = folder + '/' + name
+    here = sorted(os.listdir(os.path.join(SITE, folder))); named = set()
+    for name in here:
+        p = os.path.join(SITE, folder, name)
+        if os.path.getsize(p) > FILE_MOST: print('   TOO BIG: %s/%s, %d bytes' % (folder, name, os.path.getsize(p))); found += 1
+        if not name.endswith('.html'): continue
+        t = io.open(p, encoding='utf-8').read(); stem = name[:-5]; name = folder + '/' + name
         engine = t.count(ENGINE); f = 0
         if engine > 1 or ('id="live-engine"' in t and not engine): print('   ENGINE in', name, ': not the frame page\'s engine for part A, once'); f += 1
         seen = re.sub(r'[A-Za-z0-9+/=]{200,}', '', t.replace(ENGINE, '')); low = seen.lower()
@@ -69,10 +76,21 @@ for folder in ('a', 'b', 'c'):
             for m in re.finditer(r'\b' + re.escape(w) + r'\b', low):
                 print('   WORD in %s: %s | %s' % (name, w, seen[max(0, m.start() - 40):m.end() + 30].replace('\n', ' '))); f += 1
         for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', seen): print('   LINK OUT in', name, ':', m); f += 1
-        for m in re.findall(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', seen): print('   REACHES OUT in', name, ':', m); f += 1
+        for m in re.findall(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', seen.replace(READS, '', 1)): print('   REACHES OUT in', name, ':', m); f += 1
+        # the files of shapes the page names: files of this page, beside it, and shapes
+        for m in re.findall(r'"from"\s*:\s*"([^"]*)"', seen):
+            named.add(m)
+            if not re.match(re.escape(stem) + r'\.\d+w\d+\.json$', m) or m not in here: print('   NAMES A FILE in %s that is not its own, beside it: %s' % (name, m)); f += 1; continue
+            q = io.open(os.path.join(SITE, folder, m), encoding='utf-8').read()
+            if not re.match(r'^\{"block":"",("under":"\d+",)?"fine":\[(\{"block":""\},?)*\]\}$', re.sub(r'[A-Za-z0-9+/=]{200,}', '', q)):
+                print('   NOT SHAPES: %s/%s' % (folder, m)); f += 1
         print('%s %10d bytes; without the frames%s %6d letters; literal data: %d; helper lines: %d; found %d'
               % (name, os.path.getsize(p), ' and the engine' if engine else '', len(seen), t.count('data:image'), t.count('ltSlide'), f))
         found += f
+    for name in here:
+        if not name.endswith('.html') and name not in named: print('   A FILE no page names: %s/%s' % (folder, name)); found += 1
+    if named: print('%s/ %d files of shapes beside their pages, %.1f MB (the largest %.1f MB)' % (folder, len(named), sum(os.path.getsize(os.path.join(SITE, folder, n)) for n in named if n in here) / 1e6,
+                                                                                               max(os.path.getsize(os.path.join(SITE, folder, n)) for n in named if n in here) / 1e6))
 # 3. the Python that works a slide out for a fractal of the reader's own (site\py\, laid out by pyrun.py), if the build has
 #    it: only files of the kinds a page may load, each of them what its name says; nothing private in the slides'
 #    programs or the worker; nothing in the worker that reaches beyond the page's own files, but for Pyodide's two
@@ -105,4 +123,9 @@ if os.path.isdir(PY):
     print('py/ %d files, %.1f MB (the largest %.1f MB); found %d' % (len(names), sum(os.path.getsize(os.path.join(PY, n)) for n in names) / 1e6,
                                                                     max(os.path.getsize(os.path.join(PY, n)) for n in names) / 1e6, f))
     found += f
+# 4. all of it together. (Where slides 1 and 11 of part B are stand-ins here, the published ones are bigger: OTHER, if given)
+OTHER = int(sys.argv[sys.argv.index('--other') + 1]) if '--other' in sys.argv else 0     # so many bytes more than site/ holds, for files published from elsewhere
+whole = sum(os.path.getsize(os.path.join(d, n)) for d, _, fs in os.walk(SITE) for n in fs) + OTHER
+print('together %.1f MiB of the %d a published tool may hold%s' % (whole / 1048576.0, ALL_MOST // 1048576, ' (with %.1f MiB from elsewhere)' % (OTHER / 1048576.0) if OTHER else ''))
+if whole > ALL_MOST: print('   TOO BIG together: %d bytes over' % (whole - ALL_MOST)); found += 1
 print('found:', found)

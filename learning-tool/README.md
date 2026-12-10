@@ -13,7 +13,7 @@ tool together. The other parts come as they are from `frame.html`.
 | Path | What it is |
 | --- | --- |
 | `build.py` | Puts the tool together: `frame.html` with a slide viewer in parts A, B and C and a bar that stays in sight, and each slide page as `site/a/slide-NN.html`, `site/b/slide-NN.html` or `site/c/slide-NN.html` |
-| `check.py` | Reads the built `site/` for words that name a machine or a person, for anything that reaches outside, and lists what `build.py` changed in the frame page |
+| `check.py` | Reads the built `site/` for words that name a machine or a person, for anything that reaches outside, lists what `build.py` changed in the frame page, and holds the files against the sizes the place the tool is published to takes (32 MiB a file, 256 MiB together) |
 | `try_tool.py` | Opens the built tool in a headless browser, goes through the parts and the slides, photographs them and prints what the page reports as a problem |
 | `frame.html` | The tool with its parts A and C to F: the page that `build.py` starts from. Its parts A and C are shown only when the tool is built without their slides. Every slide of part A carries its engine and its part A, which draw the slide's picture live |
 | `pyrun_given.py` | Written by `pyrun.py --pins DIR`: the five files of Pyodide a reader hands to the page where the tool may not carry Python, each with size and sha256, and the lock entries of the three packages. |
@@ -41,6 +41,7 @@ In `slides/`:
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
 | `ways.py` | The words of the three ways to stand a bulb upright, for the slides of part C that have the Way menu |
 | `ways_study.py` | The three ways measured against each other on each fractal, and slide 7's rule run in each way. No slide is made from it |
+| `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a bulb's spine, which an earlier slide ran; no slide uses that rule now |
 | `lie.py` | Part C's rule for every point of space, run: part B's rule, and a point that is not kept lies down (is rotated a quarter round the spine of the bulb under it; in ways 2 and 3 of slide 2 it is slid back as well) and is asked again, in each of the three ways of standing a bulb upright. It runs the rule on a grid of space and measures it against the pieces slide 3 places by hand. Slides 5 to 7 stand on it |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
@@ -112,9 +113,13 @@ is not yet the final method.
   leans. The three ways (`wish.WAYS`, `wish.plan`): way 1 is slide 1's; way 2 slides each side bulb along the
   spine to the middle between the point under it and the point under its partner, and to the mean of their heights;
   way 3 does the same and rotates each side bulb in the upright surface until the stretch to its partner stands
-  upright. For the Basilica the three give the same shape and for the Rabbit nearly (0.0034 apart at most), so a
-  page holds the shapes of ways 2 and 3 for Twisted only (`WAY_FRACTALS` in `ways.py`), and the Way menu rests
-  on the other two fractals. The tool remembers the way picked, like the fractal, and slides 3 and 5 to 7 show it: on
+  upright. For the Basilica the three give the same shape and for the Rabbit nearly. Every way is worked out for
+  every fractal all the same (`WAY_FRACTALS` in `ways.py`), each with its own steps, and the Way menu works on all
+  three: that the Basilica and the Rabbit come out alike three times is the check that each way is carried out
+  right. `python slides/ways_same.py` makes that check on what the pages show: the solids each slide keeps for ways
+  2 and 3, held against those of way 1 at the end of every step. On every slide the Basilica's are 0.0004 units of
+  space apart at most (a hundredth of a percent of the picture), the Rabbit's 0.011 (0.4 percent), Twisted's 0.16
+  (6 percent). The tool remembers the way picked, like the fractal, and slides 3 and 5 to 7 show it: on
   slides 5 to 7 a point lies down in that way (`LIE_LINE` in `ways.py`), the way's standing in reverse.
 - The three ways, measured (`python slides/ways_study.py`, about two minutes; its head says what each number is).
   On the 30 longest bulbs of Twisted, way 1 / way 2 / way 3:
@@ -214,12 +219,28 @@ the slide rests. A page opens with Standard, unless its slide names another choi
   A blend needs the same patches in every solid of a rise. Ways 2 and 3 stretch patches little by little, so there
   `wish.py` asks once which patches are torn, of the piece upright and thin (`_mesh`), and a rising place goes a
   path that is a sum of four of its places (`_rise`).
-  A slide with the Way menu holds, for Twisted, the shapes of ways 2 and 3 beside those of way 1 (`shapes_3w2.json`,
-  `shapes_3w3.json`), with High as the finest solid: the choice Highest shows High in those ways. A slide can keep
-  fewer finer solids (`FINE` in its `slide_common.py`; `WAY_FINE` for the other ways, one row for all of them or
-  `{way: row}`), and a shape with fewer finer solids than the menu shows its finest for the choices beyond it. One
-  file of an artifact is at most 32 MiB: slide 5, whose every frame holds the whole swollen shape, has no Highest
-  for that reason, and in way 2 only Standard (way 3 has High).
+  A slide with the Way menu holds, for every fractal, the shapes of ways 2 and 3 beside those of way 1
+  (`shapes_<k>w2.json`, `shapes_<k>w3.json`), with High as the finest solid: the choice Highest shows High in those
+  ways. A slide can keep fewer finer solids (`FINE` in its `slide_common.py`; `WAY_FINE` for the other ways, one
+  row for all of them or `{way: row}`; `WAY_FINE_OF`, `{fractal: row}`, for one fractal's other ways), and a shape
+  with fewer finer solids than the menu shows its finest for the choices beyond it. Slide 5, whose every frame
+  holds the whole swollen shape, has no Highest, and in way 2 only Standard (way 3 has High).
+  The place the tool is published to takes 32 MiB a file and 256 MiB for all files together, and every fractal
+  three times is more than either. Two things make it fit.
+  The shapes of another way are *pared* against the first way's of the same fractal (`pared` in `cslide.py`):
+  every piece of them that way 1 holds byte for byte is left out, and the viewer lays the two blocks one after the
+  other (`under`). What does not stand upright is the same in every way, so this takes out three fifths of the
+  numbers before packing: the other ways of all slides are 73 MB in place of 104, and the Basilica's ways 2 and 3,
+  which are way 1 to the last bit nearly everywhere, 2 MB. The page check makes every pared block whole again and
+  holds it against the kept one. The menus of part B's slides 7 to 10 are pared the same way.
+  And in the tool, `build.py` takes the shapes of ways 2 and 3 out of a page over 20 MiB (`apart`) and writes each
+  as a file beside the page (`slide-03.3w2.json`: slide 3, Twisted, way 2). The page keeps the file's name in the
+  shapes' place (`from`), and the viewer reads the file when that way of that fractal is first shown (`whole` in
+  `cslide_view.js`): the picture dims while it is read, and a read that fails is tried twice more. The slide's own
+  page, as `cslide.py` makes it, is still one file with everything inside. `check.py` holds each such file against
+  the page that names it and adds all files up: the tool stands at 252 of the 256 MiB (`python check.py --other N`
+  counts N bytes more, for slides 1 and 11 of part B where they are stand-ins here). `WAY_FINE_OF = {1: ()}` in
+  `ways.py` would free 9 MiB, at the price of the Rabbit's ways 2 and 3 in Standard only.
   A solid takes every third place of the grid it is worked out on. For the frame each step ends on, the page also
   holds the solid from every second place (High) and from every place (Highest). A label is fastened to the place
   of space it points at, so it stays on its thing when the picture is rotated; words that name no place (the
@@ -315,11 +336,22 @@ and the button Work out. The page holds no shapes for such a fractal. Two things
 Custom is pressed and for every c a slider passes while it is dragged (`cModel` in `cslide_script.js`, drawn by
 `cslide_view.js`'s `live`). It is the flat fractal of that c, as high over each place and as deep under it as the
 place is far from the fractal's edge: the shape part B's rule gives, on a grid of 160 places across while a slider
-moves and 400 at rest (`CUSTOM_LIVE` in `cslide.py`), 10 to 200 milliseconds a shape. The bulbs have the slides'
+moves and 400 at rest (`CUSTOM_LIVE` in `cslide.py`), 10 to 350 milliseconds a shape. The bulbs have the slides'
 colours (which bulb a place lies in is read from the point of the cycle its path comes to), and the plate is rotated
-as `custom.py` rotates it. It can be rotated, moved and zoomed as any picture. It is the same on every slide: it is
-not the slide's own picture, has no steps and no labels, and part C's vertical bulbs are not in it. The words over the
-row say so.
+as `custom.py` rotates it. It can be rotated, moved and zoomed as any picture.
+
+On part C's slides the coarse shape has the vertical bulbs too (`cStood`): the middle bulb and the bulbs that hang
+on it end to end, each stood upright about its spine with all that hangs on its sides, above the plate and below,
+as slide 1 places them (way 1, whatever the Way menu says). The page finds the spines itself, the way `lines.py`
+does but on its coarse grid. The middle bulb's root is the point of its edge that comes back to itself after one
+round of the cycle, found by steps back that stay in the bulb. Its spine is the line of steepest warmth from the
+root to 0 (the bulb warm at 0 and cold at its edge), and on through 0 as its mirror image. Every other bulb's
+spine is that line taken back through the formula, and a bulb hangs where the first end of its spine meets another
+spine's end or another bulb's side. A bulb for which the page finds no such place stays flat: where bulbs do not
+meet end to end (c = -1.31, for one) some do, and at c = -1.7549 only the middle bulb stands upright.
+
+It is the same on every slide of a part: it is not the slide's own picture and has no steps and no labels. The
+words over the row say what it shows, and say so when nothing stands upright.
 
 **Worked out.** Work out makes the slide's own steps for that c. The slides' own programs work the slide out, in the
 reader's browser: the tool's page starts Python there (Pyodide) in a worker and runs `custom_page.py`. When the

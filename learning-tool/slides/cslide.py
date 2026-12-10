@@ -9,10 +9,11 @@ with
                         of shapes of space: then the page holds a picture of every frame; OPENS_WITH, the choice of
                         the Resolution menu the page opens with, if not the first; WAYS, if the reader picks on it
                         how a bulb is stood upright: ((1, the button's word), (2, ...), ...), with WAY_LINE {way: the
-                        line that says what it does}, WAY_SAME (the line in their place for a fractal on which the
-                        ways give the same) and WAY_FRACTALS (the fractals on which they differ: only for those does
-                        the page hold the shapes of each way); WAY_FINE: the finer solids kept for the other ways,
-                        if fewer than FINE (or {way: those of that way}). The menu can hold other choices than ways of standing a bulb upright (the
+                        line that says what it does}, WAY_SAME (the line in their place for a fractal that is not
+                        among WAY_FRACTALS) and WAY_FRACTALS (the fractals the page holds the shapes of each way
+                        for: pared against the first way's, see pared); WAY_FINE: the finer solids kept for the
+                        other ways, if fewer than FINE (or {way: those of that way}), WAY_FINE_OF: {a fractal: no
+                        more than these in its other ways}. The menu can hold other choices than ways of standing a bulb upright (the
                         five picks of part B's slide 7): WAY_MENU is its word; such a slide may leave WAY_LINE and
                         WAY_SAME out, and has no line for its choices then; WAY_GROUPS = ((a group's words, how
                         many choices), ...) sets the menu's choices in groups; AUTOPLAY = False: the page rests on its
@@ -61,7 +62,7 @@ A slide with VIEW3D = False holds a picture of every frame in place of the shape
     python cslide.py a1 --budget 20      its page may be this many MB (unless given: BUDGET_MB of the slide's
                                          slide_common.py, or 13)
 """
-import os, sys, io, json, re, time, base64, html, importlib.util
+import os, sys, io, json, re, time, base64, html, zlib, importlib.util
 from html.parser import HTMLParser
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -87,12 +88,19 @@ CUSTOM_PREVIEW = 'The flat fractal of this c'
 CUSTOM_C = (0.3795, 0.3349)          # the c the row opens with
 CUSTOM_BOX = (-2.0, 0.6, -1.2, 1.2)  # c stays in this box: x from, to, y from, to
 CUSTOM_LIVE = (160, 400)             # the coarse shape the page makes at once: places across the fractal while a slider moves, and at rest
+# what the row says of the coarse shape (the page's script puts the one that holds where the row's words have @):
+# on a slide of part B, on a slide of part C, and on a slide of part C when no bulb was found to stand upright
 CUSTOM_COARSE = ('The picture shows it at once, coarsely: the flat fractal of this c, as high over each place and as deep under it '
-                 'as the place is far from the fractal\'s edge (part B\'s rule). Drag a slider and it follows.')
+                 'as the place is far from the fractal\'s edge (part B\'s rule). Drag a slider and it follows.',
+                 'The picture shows it at once, coarsely: the flat fractal of this c, inflated by part B\'s rule, and its bulbs stood upright '
+                 'about their spines as slide 1 places them (way 1). Drag a slider and it follows.',
+                 'The picture shows it at once, coarsely: the flat fractal of this c, inflated by part B\'s rule. The bulbs\' spines were not found '
+                 'for this c here, so nothing stands upright in this picture. Drag a slider and it follows.')
 CUSTOM_WORDS = {                     # what the row says (in the page's data: the script shows the one that holds)
-    'idle': 'A fractal of your own: set c = x + y i. ' + CUSTOM_COARSE + ' Work out makes this slide\'s own steps for it, here in your browser: '
+    'idle': 'A fractal of your own: set c = x + y i. @ Work out makes this slide\'s own steps for it, here in your browser: '
             'that takes from a few seconds to about two minutes a slide.',
-    'alone': 'A fractal of your own: set c = x + y i. ' + CUSTOM_COARSE + ' The steps of this slide are not worked out for it here: that takes Python, which this page does not have.',
+    'alone': 'A fractal of your own: set c = x + y i. @ The steps of this slide are not worked out for it here: that takes Python, which this page does not have.',
+    'coarse': list(CUSTOM_COARSE),
     'working': 'Working it out:',
     'done': 'Worked out for @.',
     'dust': 'With this c the fractal falls to dust and has no bulbs. Pick a c whose small picture has a dark inside.'}
@@ -144,12 +152,16 @@ def words(folder):
     S.FOLDER = os.path.basename(os.path.normpath(folder))       # the slide's name among the slides: c1, cw, b2 ...
     if S.WAYS:
         if not getattr(S, 'WAY_LINE', None): S.WAY_LINE = None            # a menu whose choices have no line of their own
-        for need in ('WAY_MENU', 'WAY_FRACTALS') + (('WAY_SAME',) if S.WAY_LINE else ()):
+        for need in ('WAY_MENU', 'WAY_FRACTALS'):
             if not hasattr(S, need): raise SystemExit('%s: slide_common.py has WAYS but no %s' % (folder, need))
+        # WAY_SAME is needed only where a fractal of the slide is not among WAY_FRACTALS (the ways give it one shape)
+        rests = [k for k, name, word in S.FRACTALS if k not in S.WAY_FRACTALS]
+        if not (S.WAY_LINE and rests): S.WAY_SAME = None
+        elif not getattr(S, 'WAY_SAME', None): raise SystemExit('%s: the ways give %s one shape, and slide_common.py has no WAY_SAME' % (folder, rests))
         if S.WAYS[0][0] != 1 or (S.WAY_LINE and set(S.WAY_LINE) != {w for w, word in S.WAYS}) or not S.VIEW3D: raise SystemExit('%s: WAYS begin with way 1, each has its WAY_LINE, and the slide has VIEW3D' % folder)
         if S.WAY_LINE:
             for w, word in S.WAYS: first_words(S.WAY_LINE[w])
-            first_words(S.WAY_SAME)
+            if S.WAY_SAME: first_words(S.WAY_SAME)
     if S.STATUS is not None and (len(S.STATUS) != 3 or S.STATUS[0] not in STATUS_KINDS): raise SystemExit('%s: STATUS is (one of %s, its first words, the rest)' % (folder, ', '.join(STATUS_KINDS)))
     if not (set(S.STAGE_LINE) == set(S.STAGE_BUTTON) == set(S.HOLD_MS) == set(S.STAGES)) or tuple(S.STAGES) != tuple(range(len(S.STAGES))):
         raise SystemExit('%s: the steps of STAGE_LINE, STAGE_BUTTON and HOLD_MS are not the steps 0, 1, ... of STAGES' % folder)
@@ -329,12 +341,15 @@ def _shapes_job(job):
     return k
 
 
-def way_fine(S, way=1):
+def way_fine(S, way=1, k=None):
     """the finer solids a slide keeps for a way: FINE, and for another way than the first WAY_FINE if the slide has it
-    (one row of them for every other way, or {way: its row} where a page has room for the finer solids of some ways only)"""
+    (one row of them for every other way, or {way: its row} where a page has room for the finer solids of some ways only).
+    k: of this fractal; a fractal that the slide's WAY_FINE_OF names keeps, in another way, no more than its row there"""
     fine = tuple(getattr(S, 'FINE', FINE)); other = getattr(S, 'WAY_FINE', fine)
     if int(way) == 1: return fine
-    return tuple(other.get(int(way), ())) if isinstance(other, dict) else tuple(other)
+    row = tuple(other.get(int(way), ())) if isinstance(other, dict) else tuple(other); of = getattr(S, 'WAY_FINE_OF', None) or {}
+    if k is not None and int(k) in of: row = tuple(r for r in row if tuple(r) in [tuple(x) for x in of[int(k)]])
+    return row
 
 
 def make_shapes(folder, ks, only_fine=False, procs=PROCS, way=1):
@@ -343,7 +358,7 @@ def make_shapes(folder, ks, only_fine=False, procs=PROCS, way=1):
     way: the way bulbs are stood upright in (wish.WAYS); another way than the first has files of its own."""
     _in_way(way); F = _module(folder, 'frames'); S = words(folder); t0 = time.time()
     if tuple(F.BOARD.steps) != tuple(S.STAGES): raise SystemExit('%s: frames.py has the steps %s, slide_common.py %s' % (folder, F.BOARD.steps, tuple(S.STAGES)))
-    jobs = [(folder, k, only_fine, way_fine(S, way), way) for k in ks]
+    jobs = [(folder, k, only_fine, way_fine(S, way, k), way) for k in ks]
     if len(jobs) == 1 or procs <= 1: [_shapes_job(j) for j in jobs]
     else:
         import multiprocessing as mp
@@ -579,6 +594,55 @@ def shapes_table(block64):
     return json.loads(raw[4:4 + n].decode('utf-8'))
 
 
+def _pieces(table, data):
+    """the pieces of a block's bytes, as its table names them: ([(what holds the place of a piece, the key it holds it
+    under)], {place: the piece's bytes}). Every piece is named by the table, so one ends where the next begins."""
+    refs = []
+    for m in table.get('meshes', ()):
+        refs.append((m, 'need')); refs.append((m, 'col'))
+        for side in m['sides']: refs.append((side, 'at')); refs.append((side, 'ok'))
+    for it in table.get('items', ()):
+        if it.get('t') in ('l', 'f', 'w'): refs.append((it['p'], 0))
+    cuts = sorted({h[key] for h, key in refs}) + [len(data)]
+    return refs, {a: data[a:b] for a, b in zip(cuts, cuts[1:])}
+
+
+def pared(block64, under64):
+    """a packed block without the pieces that the block under64 holds byte for byte (the shapes of another way of
+    standing a bulb upright, against those of the first way: what does not stand upright is the same in both).
+    Its table says so with 'under', the number of bytes the other block has: a place below that number lies in the
+    other block's bytes, a place from it on in the block's own. The 3D view lays the two one after the other."""
+    import zlib
+
+    def parts(b64):
+        raw = zlib.decompress(base64.b64decode(b64)); n = int.from_bytes(raw[:4], 'little')
+        return json.loads(raw[4:4 + n].decode('utf-8')), raw[4 + n:]
+
+    T0, D0 = parts(under64); T, D = parts(block64)
+    if 'under' in T0 or 'under' in T: raise SystemExit('a block that is pared already')
+    have = {}
+    for at, piece in sorted(_pieces(T0, D0)[1].items()): have.setdefault(piece, at)
+    refs, pieces = _pieces(T, D); new = {}; own = []; size = 0
+    for at in sorted(pieces):
+        piece = pieces[at]
+        if piece in have: new[at] = have[piece]
+        else: new[at] = len(D0) + size; own.append(piece); size += len(piece)
+    for h, key in refs: h[key] = new[h[key]]
+    T['under'] = len(D0)
+    head = json.dumps(T, separators=(',', ':')).encode('utf-8')
+    return base64.b64encode(zlib.compress(len(head).to_bytes(4, 'little') + head + b''.join(own), 9)).decode('ascii')
+
+
+def unpared(block64, under64):
+    """a pared block whole again (the reverse of pared, for the check of a page): -> (its table, its bytes), the
+    places of the table counting in those bytes"""
+    import zlib
+    raw0 = zlib.decompress(base64.b64decode(under64)); n0 = int.from_bytes(raw0[:4], 'little')
+    raw = zlib.decompress(base64.b64decode(block64)); n = int.from_bytes(raw[:4], 'little'); T = json.loads(raw[4:4 + n].decode('utf-8'))
+    if T.get('under') != len(raw0) - 4 - n0: raise SystemExit('a pared block does not fit the block it is pared against')
+    return T, raw0[4 + n0:] + raw[4 + n:]
+
+
 def kept_shapes(folder, k, anew=False, way=1):
     """the shapes of fractal k for the page's 3D view, {'block'}: kept in the slide's folder as shapes_<k>.json beside
     its timelines, and made anew with the frames. way: of another way than the first, shapes_<k>w<way>.json; those
@@ -745,8 +809,9 @@ def custom_row():
 def custom_data(S):
     """what the page's script needs of the reader's own fractal (SLIDE_DATA.custom)"""
     import custom
+    # stood: the coarse shape of a slide of part C also holds the bulbs stood upright (cslide_script.js, cStood)
     return {'k': str(custom_k()), 'slide': S.FOLDER, 'x': CUSTOM_C[0], 'y': CUSTOM_C[1], 'box': list(CUSTOM_BOX), 'words': CUSTOM_WORDS,
-            'live': list(CUSTOM_LIVE), 'colours': [list(c) for c in custom.colours(64)]}
+            'live': list(CUSTOM_LIVE), 'stood': S.FOLDER.startswith('c'), 'colours': [list(c) for c in custom.colours(64)]}
 
 
 def view_row(levels, chosen=None):
@@ -786,7 +851,7 @@ def page_html(S, D, picture, views='', source=''):
             for g, n in S.WAY_GROUPS: grouped.append('<optgroup label="%s">%s</optgroup>' % (html.escape(g, quote=True), ''.join(choices[at:at + n]))); at += n
             choices = grouped
         way_row = '<div class="row" id="ways">\n<label class="pick">%s <select id="waypick">%s</select></label>\n</div>\n' % (html.escape(S.WAY_MENU), ''.join(choices))
-        both = [(w, S.WAY_LINE[w]) for w, word in S.WAYS] + [(0, S.WAY_SAME)] if S.WAY_LINE else []
+        both = [(w, S.WAY_LINE[w]) for w, word in S.WAYS] + ([(0, S.WAY_SAME)] if S.WAY_SAME else []) if S.WAY_LINE else []
         if both: way_lines = '<div class="lines" id="waylines">\n%s\n</div>\n' % '\n'.join(
             '<p data-w="%d"%s><b>%s</b>%s</p>' % (w, ' class="on"' if w == 1 else '', html.escape(first_words(t) + t[len(first_words(t))]), html.escape(t[len(first_words(t)) + 1:])) for w, t in both)
     data = json.dumps(D, separators=(',', ':')).replace('</', '<\\/'); page = PAGE
@@ -868,10 +933,11 @@ def expected_words(S):
     if S.VIEW3D: w += [HINT3D, NONE3D]
     if S.LIVE: w += [ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION] + levels(S) + [_alive().HINT]
     if getattr(S, 'PICTURE_WORDS', None): w += list(S.PICTURE_WORDS)
-    ways = [S.WAY_LINE[way] for way, word in S.WAYS] + [S.WAY_SAME] if S.WAYS and S.WAY_LINE else []
+    ways = [S.WAY_LINE[way] for way, word in S.WAYS] + ([S.WAY_SAME] if S.WAY_SAME else []) if S.WAYS and S.WAY_LINE else []
     return ' '.join(w + [S.STAGE_LINE[n] for n in S.STAGES] + ways + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
 
 
+READS = 'window.fetch(S.from)'
 BAD = ('http:', 'https:', 'ftp:', 'file:', 'url(', '@import', '@font-face', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(',
        'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource', 'importScripts', 'window.open', '<link', '<iframe', '<object', '<embed', 'eval(')
 
@@ -917,12 +983,31 @@ def check_page(S, path, size, counts, mime):
             T3 = shapes_table(blocks[0]); ends = sorted(str(v) for v in set(T3['steps'].values()))
             if sorted(T3['steps']) != sorted(str(n) for n in S.STAGES): faults.append('fractal %s: the shapes have the steps %s' % (k3, sorted(T3['steps'])))
             if k not in counts or len(T3['frames']) != counts[k] or D['set'][k].get('count') != counts[k]: faults.append('fractal %s: the shapes are of %d frames, the timeline of %s' % (k3, len(T3['frames']), counts.get(k))); continue
-            most = len(levels(S)) if k3 == k else 1 + len(way_fine(S, int(str(k3).split('w')[1])))
+            most = len(levels(S)) if k3 == k else 1 + len(way_fine(S, int(str(k3).split('w')[1]), int(k)))
             if len(blocks) != most: faults.append('fractal %s: %d kinds of solids, %d expected' % (k3, len(blocks), most))
             for b in blocks[1:]:
                 if sorted(shapes_table(b)['at']) != ends: faults.append('fractal %s: finer solids for the frames %s, the steps end on %s' % (k, sorted(shapes_table(b)['at']), ends))
+            if k3 != k:
+                # the shapes of another way are pared against the first way's (pared): whole again, every piece of
+                # them has to be the piece of the shapes kept in the slide's folder
+                w = int(str(k3).split('w')[1]); folder = os.path.dirname(path); mine = getattr(S, 'FINE', FINE)
+                lows = [D3[k]['block']] + [D3[k]['fine'][i]['block'] if i < len(mine) and i < len(D3[k].get('fine', [])) and mine[i][0] == n else None for i, (n, word) in enumerate(way_fine(S, w, int(k)))]
+                kept = [kept_shapes(folder, int(k), way=w)['block']] + [kept_fine(folder, int(k), n, way=w)['block'] for n, word in way_fine(S, w, int(k))]
+                if D3[k3].get('under') != k: faults.append('fractal %s: its shapes do not say which shapes they are pared against' % k3)
+                for b, low, whole in zip(blocks, lows, kept):
+                    if 'under' not in shapes_table(b):
+                        if b != whole: faults.append('fractal %s: shapes that are not pared and not the kept ones' % k3)
+                        continue
+                    if low is None: faults.append('fractal %s: shapes pared against nothing' % k3); continue
+                    T1, D1 = unpared(b, low); raw = zlib.decompress(base64.b64decode(whole)); n = int.from_bytes(raw[:4], 'little')
+                    T2 = json.loads(raw[4:4 + n].decode('utf-8')); refs2, P2 = _pieces(T2, raw[4 + n:]); refs1 = _pieces(T1, D1)[0]
+                    if len(refs1) != len(refs2) or any(D1[h1[k1]:h1[k1] + len(P2[h2[k2]])] != P2[h2[k2]] for (h1, k1), (h2, k2) in zip(refs1, refs2)):
+                        faults.append('fractal %s: pared shapes that are not the kept ones when made whole' % k3)
+    # the one thing a page reads: a file of shapes beside it that it names itself (cslide_view.js, whole: the tool's
+    # build puts the shapes of the other ways there). Once, in the viewer, and nothing else
+    reads = rest.replace(READS, '', 1) if S.VIEW3D else rest
     for bad in BAD:
-        if bad in rest: faults.append('found %r in the page outside the frames' % bad)
+        if bad in reads: faults.append('found %r in the page outside the frames' % bad)
     if re.search(r'\blab\b', rest, re.I): faults.append('the word "lab" is in the page')
     bare = re.sub(r'data:image/[a-z]+;base64,[A-Za-z0-9+/=]+', '', rest)             # the first picture is written into the page itself
     if '<!--' in bare or '/*' in bare or '//' in bare: faults.append('a comment is in the page (its source holds a sentence that is not one of the fixed words)')
@@ -961,7 +1046,12 @@ def make_space_page(folder):
         D['ways'] = [w for w, word in S.WAYS]
         for k in S.WAY_FRACTALS:
             for w, word in S.WAYS[1:]:
-                every['%dw%d' % (k, w)] = dict(kept_shapes(folder, k, way=w), fine=[kept_fine(folder, k, stride, way=w) for stride, word2 in way_fine(S, w)])
+                # (pared against the first way's shapes of the same fractal: what is the same in both is held once)
+                # (its finer solids against the first way's of the same choice of the Resolution menu, if those are from the same places)
+                low = every[str(k)]; lows = [f['block'] if i < len(fine) and fine[i][0] == stride else None for i, (stride, word2) in enumerate(way_fine(S, w, k)) for f in low['fine'][i:i + 1]]
+                mine = [kept_fine(folder, k, stride, way=w)['block'] for stride, word2 in way_fine(S, w, k)]; lows += [None] * (len(mine) - len(lows))
+                every['%dw%d' % (k, w)] = {'block': pared(kept_shapes(folder, k, way=w)['block'], low['block']), 'under': str(k),
+                                           'fine': [{'block': pared(b, under) if under else b} for b, under in zip(mine, lows)]}
     F = _module(folder, 'frames')
     if hasattr(F, 'lines'):
         # lines of the slide's own for a fractal and a choice of its menu, each as (its first words with their mark, the rest)

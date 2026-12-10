@@ -9,7 +9,7 @@ lines below say). The solids are the pieces of slides 1 and 3, swollen as part B
 The words say what each thing is where it is first used: part B's rule, a bulb spine, lying down (the reader of
 this slide may not have the other slides in mind)."""
 
-from ways import WAY_MENU, WAYS, WAY_FRACTALS, WAY_FINE, LIE_LINE as WAY_LINE, LIE_SAME as WAY_SAME        # the Way menu of slide 2: the rule follows the way picked
+from ways import WAY_MENU, WAYS, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF, LIE_LINE as WAY_LINE        # the Way menu of slide 2: the rule follows the way picked
 NAME = 'which-bulb-spine'
 HEADING = 'Which bulb spine a point takes: the one of the bulb straight under it'
 UNDER = ('Part B\'s rule keeps a point of space (it belongs to the 3D shape) if the place straight under it is inside the flat fractal '

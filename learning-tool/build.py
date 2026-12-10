@@ -812,6 +812,26 @@ SHELL_HEAD = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport
               'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
 SHELL_FOOT = '\n</body></html>'
 
+# A slide page with a menu of ways holds the shapes of every way (SLIDE_SHAPES: way 1 under the fractal's number, another
+# way under <k>w<way>). A page over APART_OVER bytes has the shapes of the other ways put into files beside it,
+# slide-NN.<k>w<way>.json: the page keeps { from: the file's name } for each and reads the file when that way is first
+# picked (slides/cslide_view.js). So the page stays under what a file of the tool may weigh, and opens with way 1 alone.
+APART_OVER = 20 * 1048576
+FILE_MOST = 32 * 1048576                 # no file of the tool may be bigger
+
+
+def apart(s, stem):
+    """-> (the page with the shapes of its other ways taken out, {file name: what the file holds})"""
+    m = re.search(r'var SLIDE_SHAPES = (\{.*?\});\n</script>', s, re.S)
+    if not m: return s, {}
+    every = json.loads(m.group(1)); out = {}
+    for k3 in list(every):
+        if re.match(r'\d+w\d+$', k3):
+            name = '%s.%s.json' % (stem, k3); out[name] = json.dumps(every[k3], separators=(',', ':')); every[k3] = {'from': name}
+    if not out: return s, {}
+    return s[:m.start(1)] + json.dumps(every, separators=(',', ':')) + s[m.end(1):], out
+
+
 if os.path.isdir(SITE): shutil.rmtree(SITE)
 os.makedirs(SITE)
 page = SHELL_HEAD + build() + SHELL_FOOT
@@ -834,10 +854,18 @@ for key, folder, letter, rows, after in SETS:
         s = s.replace(FIRST_OLD, FIRST_NEW, 1)
         # only a slide that plays is started and stopped from outside
         s = s.replace('</body>', HELPER.replace('__AUTO__', 'true' if kind == 'plays' else 'false') + '</body>', 1)
+        beside = {}
+        if len(s) > APART_OVER: s, beside = apart(s, 'slide-%02d' % n)
         out = os.path.join(SITE, folder, 'slide-%02d.html' % n)
         io.open(out, 'w', encoding='utf-8', newline='\n').write(s)
         total += os.path.getsize(out); files += 1
         print('%s/slide-%02d.html %10d bytes  %-24s %s' % (folder, n, os.path.getsize(out), w, re.findall(r'<title>(.*?)</title>', s[:3000])[0]))
+        for name in sorted(beside):
+            io.open(os.path.join(SITE, folder, name), 'w', encoding='utf-8', newline='\n').write(beside[name])
+            total += len(beside[name]); files += 1
+        if beside: print('   beside it, the shapes of the other ways: %d files, %.1f MB' % (len(beside), sum(len(v) for v in beside.values()) / 1e6))
+        for name in ['slide-%02d.html' % n] + sorted(beside):
+            if os.path.getsize(os.path.join(SITE, folder, name)) > FILE_MOST: raise SystemExit('%s/%s is over %d bytes: too big for a file of the tool' % (folder, name, FILE_MOST))
 print('together %.1f MB in %d files' % (total / 1e6, files))
 if PYG:
     import pyrun

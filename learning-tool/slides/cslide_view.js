@@ -3,6 +3,11 @@
   // SLIDE_SHAPES: { k: { block: base64 of the deflated bytes, fine: [the same for each finer choice of the Resolution menu] } }
   // A slide with ways of standing a bulb upright holds, for a fractal on which the ways differ, the shapes of each
   // other way as well, under k + 'w' + the way: the same frames, other shapes (and maybe fewer finer choices).
+  // The shapes of another way are pared (cslide.pared): they name the fractal's first shapes (under: its k) and
+  // leave out every piece those hold byte for byte. Such a block's table has under, the number of bytes of the
+  // block it is pared against: the two blocks' bytes are laid one after the other, that block's first.
+  // In the tool's build the shapes of another way lie in a file beside the page: SLIDE_SHAPES holds { from: the
+  // file's name } for them, and the file ({ block, fine, under }) is read when that way is first asked for.
   // as cslide.kept_shapes and cslide.kept_fine make them: the length of the table (4 bytes), the table (which shapes
   // each frame has), then the numbers of the shapes.
   // A place of space is (x, y, height): x across the picture, y away from the eye, as the slide's pictures have it.
@@ -42,14 +47,52 @@
     for (i = 0; i < n; i++) { u[i] = bin.charCodeAt(i); }
     return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
   }
-  function opened(b64) {
+  // under: for a pared block, a function that gives (a promise of) the bytes of the block it is pared against
+  function opened(b64, under) {
     return inflate(b64).then(function (buf) {
-      var u = new Uint8Array(buf), n = u[0] + u[1] * 256 + u[2] * 65536 + u[3] * 16777216;
-      return { table: JSON.parse(new TextDecoder('utf-8').decode(u.subarray(4, 4 + n))), bytes: u.subarray(4 + n), keys: [], runs: {}, marks: null, anch: {} };
+      var u = new Uint8Array(buf), n = u[0] + u[1] * 256 + u[2] * 65536 + u[3] * 16777216, own = u.subarray(4 + n);
+      var B = { table: JSON.parse(new TextDecoder('utf-8').decode(u.subarray(4, 4 + n))), bytes: own, keys: [], runs: {}, marks: null, anch: {} };
+      if (B.table.under == null) { return B; }
+      if (!under) { throw new Error('pared against nothing'); }
+      return under().then(function (low) {
+        if (!low || low.length !== B.table.under) { throw new Error('pared against other shapes'); }
+        B.bytes = new Uint8Array(low.length + own.length); B.bytes.set(low, 0); B.bytes.set(own, low.length);
+        return B;
+      });
     });
   }
+  // the shapes of k, read from their file beside the page first if they lie there (a file that cannot be read is
+  // asked for again at the next call, MOST times at most)
+  var asked = {}, tries = {}, MOST = 3;
+  function whole(k) {
+    var S = SH[k];
+    if (!S.from || S.block) { return Promise.resolve(S); }
+    if (!asked[k]) {
+      if (!/^[A-Za-z0-9.-]+[.]json$/.test(S.from)) { return Promise.reject(new Error('not a file beside the page')); }
+      tries[k] = (tries[k] || 0) + 1;
+      if (now.k === k) { cv.style.opacity = '0.55'; }
+      asked[k] = window.fetch(S.from).then(function (r) { if (!r.ok) { throw new Error('not read'); } return r.json(); }).then(function (J) {
+        if (!J || typeof J.block !== 'string') { throw new Error('not shapes'); }
+        S.block = J.block; S.fine = J.fine || []; S.under = J.under; return S;
+      });
+      asked[k].then(null, function () { delete asked[k]; delete blocks[k]; });
+    }
+    return asked[k];
+  }
+  // a file of shapes was not read: true if it is asked for again in a moment (false: the picture cannot be shown)
+  function again(k) {
+    if (!SH[k] || !SH[k].from || SH[k].block || (tries[k] || 0) >= MOST) { return false; }
+    window.setTimeout(show, 2500); return true;
+  }
+  // the fractal's first shapes, which the shapes of k are pared against (null: k's shapes are whole)
+  function lower(k) { var u = SH[k] && SH[k].under; return u != null && SH[u] && String(u) !== String(k) ? u : null; }
   function block(k) {
-    if (!blocks[k]) { blocks[k] = opened(SH[k].block); }
+    if (!blocks[k]) {
+      blocks[k] = whole(k).then(function (S) {
+        var u = lower(k);
+        return opened(S.block, u === null ? null : function () { return block(u).then(function (B0) { return B0.bytes; }); });
+      });
+    }
     return blocks[k];
   }
   // the finer solids of the frame f of fractal k, if the reader has chosen finer ones, the page holds them for this
@@ -57,15 +100,17 @@
   // (shapes that have fewer finer choices than the menu show their finest for the choices beyond it)
   function finer(k, f) {
     var list = SH[k].fine, lv = list ? Math.min(level, list.length) : 0, id = k + ' ' + lv;
-    if (lv < 1 || !list[lv - 1]) { return null; }
+    if (lv < 1 || !list[lv - 1] || !list[lv - 1].block) { return null; }
     if (fineNow[id]) { return fineNow[id].table.at[String(f)] ? fineNow[id] : null; }
-    if (!fines[id]) { fines[id] = unpackFine(k, id, list[lv - 1].block); }
+    if (!fines[id]) { fines[id] = unpackFine(k, id, list[lv - 1].block, lv); }
     return null;
   }
   // (finer solids that are unpacked after the fractal's shapes have become other shapes are not taken: see forget)
-  function unpackFine(k, id, b64) {
-    var age = ages[k] || 0;
-    return opened(b64).then(function (B) { if ((ages[k] || 0) !== age) { return null; } fineNow[id] = B; show(); return B; }, function () { return null; });
+  // (finer solids that are pared lie over the first shapes' finer solids of the same choice)
+  function unpackFine(k, id, b64, lv) {
+    var age = ages[k] || 0, u = lower(k), low = u !== null && SH[u].fine ? SH[u].fine[lv - 1] : null;
+    var under = low && low.block ? function () { var had = fineNow[u + ' ' + lv]; return had ? Promise.resolve(had.bytes) : opened(low.block).then(function (B0) { return B0.bytes; }); } : null;
+    return opened(b64, under).then(function (B) { if ((ages[k] || 0) !== age) { return null; } fineNow[id] = B; show(); return B; }, function () { return null; });
   }
   // what the card holds of finer solids is given back: of all of them but `keep`
   function release(keep) {
@@ -541,7 +586,7 @@
     }
     gl.disable(gl.SCISSOR_TEST);
     pen.drawImage(glc, 0, 0);
-    cv.setAttribute('data-shown', 'live ' + live.k); cv.setAttribute('data-live', String(live.i.length / 3)); cv.setAttribute('data-names', '0');
+    cv.setAttribute('data-shown', 'live ' + live.k); cv.setAttribute('data-live', String(live.i.length / 3)); cv.setAttribute('data-stood', String(live.stood)); cv.setAttribute('data-names', '0');
     cv.setAttribute('data-fine', '0'); cv.setAttribute('data-panes', '1');
   }
   function paint(B) {
@@ -563,7 +608,7 @@
     u = cv.width / W; pen.fillStyle = 'rgb(200,205,212)';
     homes.forEach(function (h, i) { if (i > 0 && h.x1 - h.x0 > 1) { pen.fillRect(Math.round(h.x0 * u - u), 0, Math.max(1, Math.round(2 * u)), cv.height); } });
     names(T, T.sets[T.frames[f][1]], at, R);
-    cv.setAttribute('data-shown', now.k + ' ' + now.n); cv.setAttribute('data-frame', String(f)); cv.setAttribute('data-fine', Bf ? String(level) : '0'); cv.removeAttribute('data-live');
+    cv.setAttribute('data-shown', now.k + ' ' + now.n); cv.setAttribute('data-frame', String(f)); cv.setAttribute('data-fine', Bf ? String(level) : '0'); cv.removeAttribute('data-live'); cv.removeAttribute('data-stood');
     cv.setAttribute('data-panes', String(homes.length));
   }
   // the labels of the frame: a thin line from the thing (see anchors) to the words, which stand on white as far beside
@@ -611,7 +656,7 @@
     // a fractal of the reader's own has no shapes until they are worked out: till then its picture is the coarse
     // shape made in the page, if there is one (live), or empty
     if (live && live.k === now.base && (live.over || !SH[k])) { if (start()) { paintLive(); } else { fail(); } return; }
-    if (!SH[k]) { if (start()) { fit(); pen.clearRect(0, 0, cv.width, cv.height); cv.setAttribute('data-shown', ''); cv.setAttribute('data-names', '0'); cv.removeAttribute('data-live'); } return; }
+    if (!SH[k]) { if (start()) { fit(); pen.clearRect(0, 0, cv.width, cv.height); cv.setAttribute('data-shown', ''); cv.setAttribute('data-names', '0'); cv.removeAttribute('data-live'); cv.removeAttribute('data-stood'); } return; }
     block(k).then(function (B) {
       var T = B.table, at, h, F;
       if (now.k !== k || now.n !== n || now.f !== f) { return; }
@@ -627,8 +672,9 @@
         placed = k + ' ' + n;
       }
       home = h; homes = F.length > 2 ? [h, homeOf(T.views[F[2]])] : [h];
+      if (cv.style.opacity) { cv.style.opacity = ''; }
       paint(B);
-    }, fail);
+    }, function () { if (!again(k)) { fail(); } });
   }
   function show() { if (!due) { due = window.requestAnimationFrame ? window.requestAnimationFrame(draw) : window.setTimeout(draw, 16); } }
   function fail() {
@@ -687,12 +733,14 @@
   // A fractal of the reader's own: put(k, shapes) gives its shapes once they are worked out (as SLIDE_SHAPES holds a
   // fractal's: { block, fine }), or takes them away (null): its picture is empty until they are given.
   // live(k, model, over) gives a coarse shape of it that the page made itself (cslide_script.js, cModel: the places
-  // p, the way each faces n, the colours c, the triangles i, and view: where the picture looks). It shows while the
+  // p, the way each faces n, the colours c, the triangles i, view: where the picture looks, and stood: how many
+  // bulbs stand upright in it). It shows while the
   // page holds no shapes of k (over: also while it does, as long as the reader moves a slider); null takes it away.
   window.SLIDE_SOURCE = {
     ready: function (k) {
       if (!SH[idOf(k)]) { return Promise.resolve(true); }
-      return block(idOf(k)).then(function () { if (!start()) { fail(); } return true; }, function () { fail(); return true; });
+      var id = idOf(k);
+      return block(id).then(function () { if (!start()) { fail(); } return true; }, function () { if (!again(id)) { fail(); } return true; });
     },
     put: function (k, shapes) {
       k = String(k); forget(k); placed = '';
@@ -701,7 +749,7 @@
     },
     live: function (k, model, over) {
       if (live) { drop(live.buf); }
-      live = model ? { k: String(k), p: model.p, n: model.n, c: model.c, i: model.i, view: model.view, over: !!over, buf: null } : null;
+      live = model ? { k: String(k), p: model.p, n: model.n, c: model.c, i: model.i, view: model.view, stood: model.stood || 0, over: !!over, buf: null } : null;
       show();
     },
     follow: function (k, n, f) { now.base = String(k); now.k = idOf(k); now.n = n; now.f = (typeof f === 'number') ? f : -1; show(); },

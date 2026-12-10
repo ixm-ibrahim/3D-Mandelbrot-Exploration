@@ -2,7 +2,7 @@
 """slide_common.py : the fixed words of part C's slide 3, "bulbs on bulbs". The pictures: frames.py; everything
 else a slide of part C needs: cslide.py, one folder up. The bulbs are stood upright in the way the reader picked on
 slide 2 (the Way menu, ways.py); the page holds the shapes of each way for the fractals on which the ways differ."""
-from ways import WAY_MENU, WAYS, WAY_LINE, WAY_SAME, WAY_FRACTALS, WAY_FINE
+from ways import WAY_MENU, WAYS, WAY_LINE, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF
 
 NAME = 'bulbs-on-bulbs'
 HEADING = 'Not only on top: every bulb carries bulbs of its own, all round'

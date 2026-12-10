@@ -1,8 +1,15 @@
 # -*- coding: utf-8 -*-
 """ways.py : the fixed words of the ways to stand a bulb upright (wish.WAYS), for the slides of part C on which the
 reader picks one: the slide that shows the ways (cw) and the slides after it that draw bulbs stood upright by hand.
-A slide's slide_common.py takes them from here (WAY_MENU, WAYS, WAY_LINE, WAY_SAME, WAY_FRACTALS, WAY_FINE; cslide.py
-reads them; the slides that tell the rule, 5 to 7, take LIE_LINE and LIE_SAME as their WAY_LINE and WAY_SAME). The ways are picked from a menu: WAY_MENU is the word before it, WAYS has the word of each choice.
+A slide's slide_common.py takes them from here (WAY_MENU, WAYS, WAY_LINE, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF; cslide.py reads
+them; the slides that tell the rule, 5 to 7, take LIE_LINE as their WAY_LINE). The ways are picked from a menu:
+WAY_MENU is the word before it, WAYS has the word of each choice.
+
+Every way is worked out for every fractal, also where the ways must agree. On the Basilica and the Rabbit partner
+points lie straight across the bulb spine, so the three ways give the same shape there, or very nearly: on the
+Basilica they agree to a third of a grid step, on the Rabbit a place stands about a hundredth of its bulb's length
+apart from way to way (at most a twenty-fifth), on Twisted a fifteenth (at most a quarter). That the page shows the
+same shape three times there is the check that each way is carried out right (slide 2 says so under its heading).
 
 Partner points are the tool's word for two points of a bulb's edge, one on each side of its spine, that the 2D
 formula counts alike from the end where the bulb hangs on (wish._edge_pairs): the points at the angles t and 1 - t
@@ -18,11 +25,6 @@ WAY_LINE = {
         'Partner points then stand one over the other. The side bulbs keep their slant.'),
     3: ('Way 3. As way 2, and each side bulb is also rotated in the upright surface, until the line from where it hangs to the partner point stands upright.'),
 }
-# the line in their place for a fractal on which the three ways give the same shape, or so nearly that the page holds
-# one shape for the three: on the Basilica they agree to a third of a grid step, on the Rabbit a place stands about a
-# hundredth of its bulb's length apart from way to way (at most a twenty-fifth), on Twisted a fifteenth (at most a quarter)
-WAY_SAME = ('The three ways give the same shape here, or very nearly: on the Rabbit a place moves by about a hundredth of its bulb\'s length from way to way, on the Basilica not at all. '
-            'The picture shows way 1. On this fractal partner points lie straight across the bulb spine; on Twisted they lie aslant.')
 # the same for the slides that tell the rule (5 to 7), where a point lies down: the way's standing in reverse
 LIE_LINE = {
     1: ('Way 1. A point lies down by a quarter circle round the bulb spine, and nothing more: what stands over a point of the spine comes down beside that point.'),
@@ -31,6 +33,10 @@ LIE_LINE = {
         'For that the rule needs each bulb\'s partner points as well, and it takes a side bulb back as the stiff piece it was stood up as.'),
     3: ('Way 3. As way 2, and the rotation of each side bulb in the upright surface is taken back as well.'),
 }
-LIE_SAME = ('The three ways give the same shape here, or very nearly (slide 2). The picture shows way 1: a point lies down by a quarter circle round the bulb spine.')
-WAY_FRACTALS = (3,)                  # the fractals on which the ways differ: a page holds the shapes of each way for these only
+WAY_FRACTALS = (0, 1, 3)             # the fractals a page holds the shapes of each way for: all of them
 WAY_FINE = ((2, 'High'),)            # the finer solids a page holds for ways 2 and 3 (the choices of the Resolution menu beyond them show these)
+# ... and for a fractal named here no more than its row: {fractal: row}. None is named now. A version of the tool may
+# hold 256 MiB in all (check.py adds it up), and with every way of every fractal it stands a few MiB under that:
+# {1: ()} here keeps the Rabbit's ways 2 and 3 at Standard and frees about 9 MiB. (The Basilica's three ways are
+# the same bytes nearly everywhere, so its other ways cost next to nothing: see cslide.pared.)
+WAY_FINE_OF = {}

@@ -32,7 +32,7 @@
   var cPrev = doc.getElementById('cprev'), cIn = { x: doc.getElementById('cx'), y: doc.getElementById('cy'), xn: doc.getElementById('cxn'), yn: doc.getElementById('cyn') };
   // tool: what asks the tool; key: the c and the way the shapes that are here were worked out for; asked: the ones asked for;
   // go: the tool says this c is in use (the reader had it worked out), so it is asked for without a press; heard: the c the tool said last
-  var cust = { tool: null, x: CU ? CU.x : 0, y: CU ? CU.y : 0, state: 'idle', key: '', asked: '', said: '', why: '', t0: 0, clock: 0, go: false, inside: true, heard: '', live: false, moved: false, peek: true };
+  var cust = { tool: null, x: CU ? CU.x : 0, y: CU ? CU.y : 0, state: 'idle', key: '', asked: '', said: '', why: '', t0: 0, clock: 0, go: false, inside: true, heard: '', live: false, stood: false, moved: false, peek: true };
   var LEAD = 350;          // a button that plays its part: how long the end of the part before is shown before the part begins
   var LONGEST = 250;       // the longest step of the screen's clock that counts in full; a longer one is a pause
   var GUARD = 1500;        // a loaded frame whose decoding does not answer is taken as ready after this long
@@ -189,10 +189,320 @@
   // of a coarse grid that stays when it is squared and moved by c over and over, as high above the plane (and as
   // deep under it) as the place is far from the fractal's edge: the shape part B's rule of the circle gives.
   // across: how many places of the grid lie across the fractal. pal: the bulbs' colours ([r, g, b] each).
+  // stood (a slide of part C): the shape also holds the bulbs stood upright about their spines, as part C's first
+  // slide places them by hand (cStood finds them; in way 1 of standing a bulb upright).
   // -> null (the path of 0 flies off: dust), or { p, n, c, i: the triangles as cslide_view.js takes a batch,
-  //    view: where the picture looks, period: how many bulbs the path of 0 goes round (0: none found), places }
+  //    view: where the picture looks, period: how many bulbs the path of 0 goes round (0: none found), places,
+  //    stood: how many bulbs stand upright in it (0: none, or none asked for), upright: the triangles of those }
   // The plate is rotated as custom.py rotates it: the fractal's long axis across the picture, c towards the eye.
-  function cModel(cx, cy, across, pal) {
+  // ------------------------------------------------------------- the bulbs of the coarse shape, stood upright
+  // What part C's first slide places by hand, found here in the page on the coarse grid E of cModel:
+  //   1. the middle bulb: the places joined to the place of 0 that have its colour
+  //   2. its root: steps back that stay in the middle bulb come to the one point of its edge that p steps bring
+  //      back to itself
+  //   3. its spine: the middle bulb is warmed at 0 while its edge is held cold; the spine is the way from the root
+  //      up the warmth to 0, and its mirror image through 0
+  //   4. every other bulb and its spine: a step back from a bulb gives the two bulbs that land on it, spines and all
+  //   5. the bulb of every place: its steps on to the middle bulb, followed back from bulb to bulb
+  //   6. who hangs on whom: a bulb hangs by the first end of its spine, at an end of another bulb's spine or on its side
+  //   7. the chain: the middle bulb and every bulb reached from it end to end. Each of these stands upright about
+  //      its spine, with everything that hangs on its sides (which keeps its shape)
+  // -> null (not found), or { who: the bulb of every place (-1: none), at(b, rx, ry): how a place of bulb b stands
+  //    upright -> null (it does not), or [the place of the spine it stands over (x, y), the direction to the spine's
+  //    left (x, y), how far to the left of the spine it lies, which side goes up (1 the left, -1 the right), the
+  //    number of the stiff piece it is part of], count: how many bulbs stand upright }
+  function cStood(E) {
+    var cx = E.cx, cy = E.cy, p = E.p, cyc = E.cyc, ca = E.ca, sa = E.sa, X0 = E.X0, Y0 = E.Y0, cell = E.cell, nx = E.nx, ny = E.ny, ins = E.ins, col = E.col, N = nx * ny;
+    var i, j, k, n, t, x, y, a, b, q, d, e;
+    if (!p) { return null; }
+    function sq(ax, ay) {
+      var m = Math.sqrt(ax * ax + ay * ay), u = Math.sqrt((m + ax) / 2), v = Math.sqrt(Math.max(0, (m - ax) / 2));
+      return ay < 0 ? [u, -v] : [u, v];
+    }
+    // 1. the middle bulb
+    var mid = new Uint8Array(N), beside = new Uint8Array(N), todo = [], count = 0, a0 = nx, a1 = -1, b0 = ny, b1 = -1;
+    a = Math.floor(-X0 / cell); b = Math.floor(-Y0 / cell);
+    if (a < 1 || b < 1 || a >= nx - 1 || b >= ny - 1 || !ins[b * nx + a] || col[b * nx + a] !== 0) { return null; }
+    k = b * nx + a; mid[k] = 1; todo.push(k);
+    while (todo.length) {
+      k = todo.pop(); i = k % nx; j = (k - i) / nx; count++;
+      if (i < a0) { a0 = i; } if (i > a1) { a1 = i; } if (j < b0) { b0 = j; } if (j > b1) { b1 = j; }
+      beside[k] = 1;
+      if (i > 0) { beside[k - 1] = 1; if (!mid[k - 1] && ins[k - 1] && col[k - 1] === 0) { mid[k - 1] = 1; todo.push(k - 1); } }
+      if (i < nx - 1) { beside[k + 1] = 1; if (!mid[k + 1] && ins[k + 1] && col[k + 1] === 0) { mid[k + 1] = 1; todo.push(k + 1); } }
+      if (j > 0) { beside[k - nx] = 1; if (!mid[k - nx] && ins[k - nx] && col[k - nx] === 0) { mid[k - nx] = 1; todo.push(k - nx); } }
+      if (j < ny - 1) { beside[k + nx] = 1; if (!mid[k + nx] && ins[k + nx] && col[k + nx] === 0) { mid[k + nx] = 1; todo.push(k + nx); } }
+    }
+    if (count < 12) { return null; }
+    function inMid(zx, zy) {
+      var rx = zx * ca - zy * sa, ry = zx * sa + zy * ca, u = Math.floor((rx - X0) / cell), v = Math.floor((ry - Y0) / cell);
+      return u >= 0 && v >= 0 && u < nx && v < ny && beside[v * nx + u] === 1;
+    }
+    // 2. the root of the middle bulb: p steps back from a place of the middle bulb, each into the bulb of the cycle
+    //    before (on the side of that bulb's point of the cycle), the last on the side the steps began on
+    function backIn(bx, by) {
+      var zx = bx, zy = by, s, m;
+      for (m = p - 1; m >= 0; m--) {
+        s = sq(zx - cx, zy - cy); zx = s[0]; zy = s[1];
+        if (m > 0 ? (zx * cyc[2 * m] + zy * cyc[2 * m + 1] < 0) : (zx * bx + zy * by < 0)) { zx = -zx; zy = -zy; }
+      }
+      return [zx, zy];
+    }
+    var roots = [], best, bk, r = null, s, dirs = 8, rx, ry;
+    for (q = 0; q < dirs; q++) {
+      best = -1e9; bk = -1; x = Math.cos(q * 2 * Math.PI / dirs); y = Math.sin(q * 2 * Math.PI / dirs);
+      for (j = b0; j <= b1; j++) { for (i = a0; i <= a1; i++) { if (mid[j * nx + i]) { d = (X0 + (i + 0.5) * cell) * x + (Y0 + (j + 0.5) * cell) * y; if (d > best) { best = d; bk = j * nx + i; } } } }
+      i = bk % nx; j = (bk - i) / nx; rx = 0.6 * (X0 + (i + 0.5) * cell); ry = 0.6 * (Y0 + (j + 0.5) * cell);
+      s = [rx * ca + ry * sa, -rx * sa + ry * ca];
+      if (s[0] * s[0] + s[1] * s[1] < 1e-12) { continue; }
+      for (n = 0; n < 240; n++) { s = backIn(s[0], s[1]); }
+      t = backIn(s[0], s[1]);
+      if (Math.abs(t[0] - s[0]) + Math.abs(t[1] - s[1]) > 1e-7) { continue; }
+      x = s[0]; y = s[1];
+      for (n = 0; n < p; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; }
+      if (Math.abs(x - s[0]) + Math.abs(y - s[1]) > 1e-5 || Math.abs(s[0] - cyc[0]) + Math.abs(s[1] - cyc[1]) < 1e-6) { continue; }
+      for (n = 0; n < roots.length; n++) { if (Math.abs(roots[n][0] - s[0]) + Math.abs(roots[n][1] - s[1]) < 1e-5) { roots[n][2]++; break; } }
+      if (n === roots.length) { roots.push([s[0], s[1], 1]); }
+    }
+    for (n = 0; n < roots.length; n++) { if (!r || roots[n][2] > r[2]) { r = roots[n]; } }
+    if (!r) { return null; }
+    // 3. the spine of the middle bulb: the warmth on a grid of its own (every `st`-th place), then the way up it
+    var st = Math.max(1, Math.ceil(Math.max(a1 - a0 + 1, b1 - b0 + 1) / 80)), Ww = Math.floor((a1 - a0) / st) + 3, Hw = Math.floor((b1 - b0) / st) + 3;
+    var wm = new Uint8Array(Ww * Hw), wu = new Float64Array(Ww * Hw), src, om, sweeps, arm = [];
+    for (j = 1; j < Hw - 1; j++) { for (i = 1; i < Ww - 1; i++) { a = a0 + (i - 1) * st; b = b0 + (j - 1) * st; if (a < nx && b < ny && mid[b * nx + a]) { wm[j * Ww + i] = 1; } } }
+    function toWarm(px, py) { return [((px - X0) / cell - 0.5 - a0) / st + 1, ((py - Y0) / cell - 0.5 - b0) / st + 1]; }
+    function fromWarm(gx, gy) { return [X0 + (a0 + (gx - 1) * st + 0.5) * cell, Y0 + (b0 + (gy - 1) * st + 0.5) * cell]; }
+    s = toWarm(0, 0); i = Math.round(s[0]); j = Math.round(s[1]);
+    if (i < 1 || j < 1 || i >= Ww - 1 || j >= Hw - 1) { return null; }
+    src = j * Ww + i; wm[src] = 1;
+    om = 2 / (1 + Math.sin(Math.PI / Math.max(Ww, Hw))); sweeps = Math.min(400, Math.max(60, 3 * Math.max(Ww, Hw)));
+    for (n = 0; n < sweeps; n++) {
+      for (k = Ww; k < Ww * (Hw - 1); k++) { if (wm[k]) { wu[k] += om * ((wu[k - 1] + wu[k + 1] + wu[k - Ww] + wu[k + Ww] + (k === src ? 1 : 0)) / 4 - wu[k]); } }
+    }
+    function slope(gx, gy) {
+      var u = Math.floor(gx), v = Math.floor(gy), fx = gx - u, fy = gy - v, sx = 0, sy = 0, m, w2, uu, vv, kk;
+      for (m = 0; m < 4; m++) {
+        uu = u + (m & 1); vv = v + (m >> 1); w2 = ((m & 1) ? fx : 1 - fx) * ((m >> 1) ? fy : 1 - fy);
+        if (uu < 1 || vv < 1 || uu >= Ww - 1 || vv >= Hw - 1) { continue; }
+        kk = vv * Ww + uu; sx += w2 * (wu[kk + 1] - wu[kk - 1]); sy += w2 * (wu[kk + Ww] - wu[kk - Ww]);
+      }
+      return [sx, sy];
+    }
+    (function () {
+      var g0 = toWarm(r[0] * ca - r[1] * sa, r[0] * sa + r[1] * ca), radii = [2, 3.5, 5, 7, 10], m, u, v, top = 0, at = null, g1, g2, l, gx, gy, sx = src % Ww, sy = (src - src % Ww) / Ww, most;
+      for (m = 0; m < radii.length && !at; m++) {
+        for (v = Math.max(1, Math.floor(g0[1] - radii[m])); v <= Math.min(Hw - 2, Math.ceil(g0[1] + radii[m])); v++) {
+          for (u = Math.max(1, Math.floor(g0[0] - radii[m])); u <= Math.min(Ww - 2, Math.ceil(g0[0] + radii[m])); u++) {
+            if (wm[v * Ww + u] && wu[v * Ww + u] > top && (u - g0[0]) * (u - g0[0]) + (v - g0[1]) * (v - g0[1]) <= radii[m] * radii[m]) { top = wu[v * Ww + u]; at = [u, v]; }
+          }
+        }
+      }
+      arm.push(g0);
+      if (at) {
+        gx = at[0]; gy = at[1]; arm.push([gx, gy]); most = 8 * (Ww + Hw);
+        for (m = 0; m < most; m++) {
+          if ((gx - sx) * (gx - sx) + (gy - sy) * (gy - sy) < 1.5) { break; }
+          g1 = slope(gx, gy); l = Math.sqrt(g1[0] * g1[0] + g1[1] * g1[1]);
+          if (!(l > 0)) { m = most; break; }
+          g2 = slope(gx + 0.25 * g1[0] / l, gy + 0.25 * g1[1] / l); l = Math.sqrt(g2[0] * g2[0] + g2[1] * g2[1]);
+          if (!(l > 0)) { g2 = g1; l = Math.sqrt(g1[0] * g1[0] + g1[1] * g1[1]); }
+          gx += 0.5 * g2[0] / l; gy += 0.5 * g2[1] / l; arm.push([gx, gy]);
+        }
+        if (m >= most) { arm = [g0]; }
+      }
+      arm.push([sx, sy]);
+    }());
+    // the arm as NA places evenly apart, from the root to 0, not rotated; the spine: the arm and its mirror image
+    var NA = 24, NS = 2 * NA - 1, sp0 = new Float64Array(2 * NS), run = [0], total, want;
+    for (n = 0; n < arm.length; n++) { s = fromWarm(arm[n][0], arm[n][1]); arm[n] = [s[0] * ca + s[1] * sa, -s[0] * sa + s[1] * ca]; }
+    arm[0] = [r[0], r[1]]; arm[arm.length - 1] = [0, 0];
+    for (n = 1; n < arm.length; n++) { run.push(run[n - 1] + Math.sqrt((arm[n][0] - arm[n - 1][0]) * (arm[n][0] - arm[n - 1][0]) + (arm[n][1] - arm[n - 1][1]) * (arm[n][1] - arm[n - 1][1]))); }
+    total = run[run.length - 1];
+    if (!(total > 0)) { return null; }
+    for (n = 0, q = 0; n < NA; n++) {
+      want = total * n / (NA - 1);
+      while (q < arm.length - 2 && run[q + 1] < want) { q++; }
+      t = run[q + 1] > run[q] ? (want - run[q]) / (run[q + 1] - run[q]) : 0;
+      x = arm[q][0] + t * (arm[q + 1][0] - arm[q][0]); y = arm[q][1] + t * (arm[q + 1][1] - arm[q][1]);
+      sp0[2 * n] = x; sp0[2 * n + 1] = y; sp0[2 * (NS - 1 - n)] = -x; sp0[2 * (NS - 1 - n) + 1] = -y;
+    }
+    sp0[2 * (NA - 1)] = 0; sp0[2 * (NA - 1) + 1] = 0;
+    // the two arms meet at 0 without a bend: the places between the ends are evened out a little (three rounds)
+    for (q = 0; q < 3; q++) {
+      for (n = 1, x = sp0[0], y = sp0[1]; n < NS - 1; n++) {
+        a = (x + 2 * sp0[2 * n] + sp0[2 * n + 2]) / 4; b = (y + 2 * sp0[2 * n + 1] + sp0[2 * n + 3]) / 4;
+        x = sp0[2 * n]; y = sp0[2 * n + 1]; sp0[2 * n] = a; sp0[2 * n + 1] = b;
+      }
+    }
+    sp0[2 * (NA - 1)] = 0; sp0[2 * (NA - 1) + 1] = 0;
+    // 4. the bulbs, each with its spine (not rotated), how long that is, how many steps take the bulb onto the
+    //    middle bulb, which bulb of the cycle it is (-1: none), and the two bulbs that land on it (the second is the
+    //    mirror image of the first)
+    var SP = [sp0], LEN = [], DEP = [0], CYC = [0], KID = [-1], SHORT = 1.0 * cell, MOST = 6000;
+    function lengthOf(z) { var m, l = 0; for (m = 2; m < z.length; m += 2) { l += Math.sqrt((z[m] - z[m - 2]) * (z[m] - z[m - 2]) + (z[m + 1] - z[m - 1]) * (z[m + 1] - z[m - 1])); } return l; }
+    function gapTo(z, sign, px, py) { var m, l = 1e18, u; for (m = 0; m < z.length; m += 4) { u = (sign * z[m] - px) * (sign * z[m] - px) + (sign * z[m + 1] - py) * (sign * z[m + 1] - py); if (u < l) { l = u; } } return l; }
+    LEN.push(lengthOf(sp0));
+    for (q = 0; q < SP.length && SP.length < MOST; q++) {
+      if (CYC[q] === 1 % p || DEP[q] >= 48) { continue; }
+      var z = SP[q], w = new Float64Array(2 * NS), w2 = new Float64Array(2 * NS), before, own, l;
+      for (n = 0; n < NS; n++) {
+        s = sq(z[2 * n] - cx, z[2 * n + 1] - cy);
+        if (n && (s[0] - w[2 * n - 2]) * (s[0] - w[2 * n - 2]) + (s[1] - w[2 * n - 1]) * (s[1] - w[2 * n - 1]) > (s[0] + w[2 * n - 2]) * (s[0] + w[2 * n - 2]) + (s[1] + w[2 * n - 1]) * (s[1] + w[2 * n - 1])) { s[0] = -s[0]; s[1] = -s[1]; }
+        w[2 * n] = s[0]; w[2 * n + 1] = s[1]; w2[2 * n] = -s[0]; w2[2 * n + 1] = -s[1];
+      }
+      l = lengthOf(w);
+      if (l < SHORT) { continue; }
+      before = CYC[q] < 0 ? -1 : (CYC[q] + p - 1) % p; own = -1;
+      if (before >= 0) { own = gapTo(w, 1, cyc[2 * before], cyc[2 * before + 1]) <= gapTo(w, -1, cyc[2 * before], cyc[2 * before + 1]) ? 0 : 1; }
+      KID[q] = SP.length;
+      SP.push(w); LEN.push(l); DEP.push(DEP[q] + 1); CYC.push(own === 0 ? before : -1); KID.push(-1);
+      SP.push(w2); LEN.push(l); DEP.push(DEP[q] + 1); CYC.push(own === 1 ? before : -1); KID.push(-1);
+    }
+    var M = SP.length;
+    // 5. the bulb of every place
+    var who = new Int32Array(N), px = new Float64Array(64), py = new Float64Array(64), node, hit, DEEP = 60;
+    for (k = 0; k < N; k++) {
+      who[k] = -1;
+      if (!ins[k]) { continue; }
+      if (mid[k]) { who[k] = 0; continue; }
+      i = k % nx; j = (k - i) / nx; rx = X0 + (i + 0.5) * cell; ry = Y0 + (j + 0.5) * cell; x = rx * ca + ry * sa; y = -rx * sa + ry * ca;
+      hit = -1;
+      for (n = 0; n <= DEEP; n++) {
+        px[n] = x; py[n] = y;
+        if (n > 0 && (n - col[k]) % p === 0 && inMid(x, y)) { hit = n; break; }
+        t = x * x - y * y + cx; y = 2 * x * y + cy; x = t;
+      }
+      if (hit < 0) { continue; }
+      node = 0;
+      for (n = hit - 1; n >= 0 && node >= 0; n--) {
+        a = KID[node];
+        if (a < 0) { node = -1; break; }
+        node = gapTo(SP[a], 1, px[n], py[n]) <= gapTo(SP[a], -1, px[n], py[n]) ? a : a + 1;
+      }
+      if (node > 0) {
+        d = Math.sqrt(gapTo(SP[node], 1, px[0], py[0]));
+        if (d <= 0.8 * LEN[node] + 2 * cell) { who[k] = node; }
+      }
+    }
+    // 6. who hangs on whom. PAR: the bulb a bulb hangs on (-1: none found); HOW: 0 at the beginning of that bulb's
+    //    spine, 1 at its end, 2 on its side
+    var PAR = new Int32Array(M), HOW = new Int8Array(M), ends = {}, key, u, v, seen, cand, bestN, bestL;
+    function keyOf(zx, zy, du, dv) { return (Math.round(zx * 1e5) + du) + ',' + (Math.round(zy * 1e5) + dv); }
+    for (q = 0; q < M; q++) { ends[keyOf(SP[q][2 * NS - 2], SP[q][2 * NS - 1], 0, 0)] = q; }
+    for (q = 1; q < M; q++) {
+      PAR[q] = -1; x = SP[q][0]; y = SP[q][1];
+      if (Math.abs(x - r[0]) + Math.abs(y - r[1]) < 1e-6) { PAR[q] = 0; HOW[q] = 0; continue; }
+      for (u = -1; u <= 1 && PAR[q] < 0; u++) { for (v = -1; v <= 1; v++) { a = ends[keyOf(x, y, u, v)]; if (a !== undefined && a !== q) { PAR[q] = a; HOW[q] = 1; break; } } }
+      if (PAR[q] >= 0) { continue; }
+      rx = x * ca - y * sa; ry = x * sa + y * ca; i = Math.floor((rx - X0) / cell); j = Math.floor((ry - Y0) / cell); seen = {}; cand = -1; bestN = 0; bestL = 0;
+      for (v = Math.max(0, j - 2); v <= Math.min(ny - 1, j + 2); v++) {
+        for (u = Math.max(0, i - 2); u <= Math.min(nx - 1, i + 2); u++) {
+          a = who[v * nx + u];
+          if (a < 0 || a === q || Math.abs(SP[a][0] - x) + Math.abs(SP[a][1] - y) < 1e-4) { continue; }
+          seen[a] = (seen[a] || 0) + 1;
+          if (seen[a] > bestN || (seen[a] === bestN && LEN[a] > bestL)) { bestN = seen[a]; bestL = LEN[a]; cand = a; }
+        }
+      }
+      if (cand >= 0) { PAR[q] = cand; HOW[q] = 2; }
+    }
+    PAR[0] = -1;
+    // 7. the chain, and what stands upright with each of its bulbs
+    var kids = [], chain = [0], upOf = new Int8Array(M), inChain = new Uint8Array(M), FAM = new Int32Array(M), PIECE = new Int32Array(M), frames = [], plate = {}, LEAST = 2.5 * cell, stoodN = 0;
+    for (q = 0; q < M; q++) { kids.push(null); FAM[q] = -1; PIECE[q] = -1; }
+    for (q = 1; q < M; q++) { if (PAR[q] >= 0) { if (!kids[PAR[q]]) { kids[PAR[q]] = []; } kids[PAR[q]].push(q); } }
+    upOf[0] = 1; inChain[0] = 1;
+    for (n = 0; n < chain.length; n++) {
+      b = chain[n];
+      for (q = 0; kids[b] && q < kids[b].length; q++) {
+        a = kids[b][q];
+        if (HOW[a] !== 2 && !inChain[a]) { inChain[a] = 1; upOf[a] = upOf[b] * (HOW[a] === 1 ? 1 : -1); chain.push(a); }
+      }
+    }
+    // a bulb's spine on the rotated plate (P), with the directions along it at its places (T), and the line the
+    // bulb is laid by (E, with its directions F): the spine with its bends evened out until none is sharper than
+    // the bulb is wide there, so that no place of the bulb is torn from its neighbours when the bulb stands up
+    function along(P) {
+      var T = new Float64Array(2 * NS), m, m0, m1, l2;
+      for (m = 0; m < NS; m++) {
+        m0 = Math.max(0, m - 1); m1 = Math.min(NS - 1, m + 1); l2 = Math.sqrt((P[2 * m1] - P[2 * m0]) * (P[2 * m1] - P[2 * m0]) + (P[2 * m1 + 1] - P[2 * m0 + 1]) * (P[2 * m1 + 1] - P[2 * m0 + 1])) || 1;
+        T[2 * m] = (P[2 * m1] - P[2 * m0]) / l2; T[2 * m + 1] = (P[2 * m1 + 1] - P[2 * m0 + 1]) / l2;
+      }
+      return T;
+    }
+    function plateOf(bb) {
+      var zz = SP[bb], P = new Float64Array(2 * NS), Ee, m, round, ok, ax, ay, bx, by, l2, wide, seg = LEN[bb] / (NS - 1), pass, ux, uy, vx, vy;
+      for (m = 0; m < NS; m++) { P[2 * m] = zz[2 * m] * ca - zz[2 * m + 1] * sa; P[2 * m + 1] = zz[2 * m] * sa + zz[2 * m + 1] * ca; }
+      Ee = new Float64Array(P);
+      for (round = 0; round < 60; round++) {
+        ok = true;
+        for (m = 1; m < NS - 1 && ok; m++) {
+          ax = Ee[2 * m] - Ee[2 * m - 2]; ay = Ee[2 * m + 1] - Ee[2 * m - 1]; bx = Ee[2 * m + 2] - Ee[2 * m]; by = Ee[2 * m + 3] - Ee[2 * m + 1];
+          l2 = 0.5 * (Math.sqrt(ax * ax + ay * ay) + Math.sqrt(bx * bx + by * by)); wide = Math.min(0.45 * LEN[bb], seg * Math.min(m, NS - 1 - m));
+          if (Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by)) * wide > 0.9 * l2) { ok = false; }
+        }
+        if (ok) { break; }
+        for (pass = 0; pass < 4; pass++) {
+          for (m = 1, ux = Ee[0], uy = Ee[1]; m < NS - 1; m++) {
+            vx = (ux + 2 * Ee[2 * m] + Ee[2 * m + 2]) / 4; vy = (uy + 2 * Ee[2 * m + 1] + Ee[2 * m + 3]) / 4;
+            ux = Ee[2 * m]; uy = Ee[2 * m + 1]; Ee[2 * m] = vx; Ee[2 * m + 1] = vy;
+          }
+        }
+      }
+      return { P: P, T: along(P), E: Ee, F: along(Ee) };
+    }
+    // a place seen from the line a bulb is laid by: the nearest place of that line (carried on straight past its
+    // ends if `past`). -> [the place of the spine that goes with it (x, y), the direction to the spine's left there
+    // (x, y), how far to the left of the line the place lies, the place of the line (x, y), the direction to the
+    // line's left there (x, y)]
+    function chart(L, qx, qy, past) {
+      var P = L.P, T = L.T, Ee = L.E, F = L.F, m, ex, ey, l2, f, dx, dy, dd, bestD = 1e18, bm = 0, bf = 0, tx, ty, l3, fx, fy, g;
+      for (m = 0; m < NS - 1; m++) {
+        ex = Ee[2 * m + 2] - Ee[2 * m]; ey = Ee[2 * m + 3] - Ee[2 * m + 1]; l2 = ex * ex + ey * ey;
+        if (!(l2 > 0)) { continue; }
+        f = ((qx - Ee[2 * m]) * ex + (qy - Ee[2 * m + 1]) * ey) / l2;
+        if (!(past && m === 0) && f < 0) { f = 0; }
+        if (!(past && m === NS - 2) && f > 1) { f = 1; }
+        dx = qx - Ee[2 * m] - f * ex; dy = qy - Ee[2 * m + 1] - f * ey; dd = dx * dx + dy * dy;
+        if (dd < bestD) { bestD = dd; bm = m; bf = f; }
+      }
+      g = Math.min(1, Math.max(0, bf));
+      fx = F[2 * bm] * (1 - g) + F[2 * bm + 2] * g; fy = F[2 * bm + 1] * (1 - g) + F[2 * bm + 3] * g; l3 = Math.sqrt(fx * fx + fy * fy) || 1; fx /= l3; fy /= l3;
+      ex = Ee[2 * bm] + bf * (Ee[2 * bm + 2] - Ee[2 * bm]); ey = Ee[2 * bm + 1] + bf * (Ee[2 * bm + 3] - Ee[2 * bm + 1]);
+      tx = T[2 * bm] * (1 - g) + T[2 * bm + 2] * g; ty = T[2 * bm + 1] * (1 - g) + T[2 * bm + 3] * g; l3 = Math.sqrt(tx * tx + ty * ty) || 1; tx /= l3; ty /= l3;
+      return [P[2 * bm] + bf * (P[2 * bm + 2] - P[2 * bm]), P[2 * bm + 1] + bf * (P[2 * bm + 3] - P[2 * bm + 1]), -ty, tx, (qx - ex) * -fy + (qy - ey) * fx, ex, ey, -fy, fx];
+    }
+    for (n = 0; n < chain.length; n++) {
+      b = chain[n];
+      if (LEN[b] < LEAST) { continue; }
+      FAM[b] = b; plate[b] = plateOf(b); stoodN++;
+      for (q = 0; kids[b] && q < kids[b].length; q++) {
+        a = kids[b][q];
+        if (HOW[a] !== 2) { continue; }
+        x = SP[a][0]; y = SP[a][1]; s = chart(plate[b], x * ca - y * sa, x * sa + y * ca, false);
+        frames.push(s[0], s[1], s[2], s[3], s[5], s[6], s[7], s[8]); todo = [a];
+        while (todo.length) {
+          e = todo.pop();
+          if (inChain[e] || FAM[e] >= 0) { continue; }
+          FAM[e] = b; PIECE[e] = frames.length / 8 - 1;
+          for (i = 0; kids[e] && i < kids[e].length; i++) { todo.push(kids[e][i]); }
+        }
+      }
+    }
+    return {
+      who: who, count: stoodN,
+      at: function (bb, qx, qy) {
+        var f = bb >= 0 ? FAM[bb] : -1, m, c2, far2, gx, gy, hx2, hy2;
+        if (f < 0) { return null; }
+        m = PIECE[bb];
+        if (m < 0) { c2 = chart(plate[f], qx, qy, true); return [c2[0], c2[1], c2[2], c2[3], c2[4], upOf[f], f * 4096]; }
+        // a stiff piece: where it lies beside the line it is laid by, it stands beside the spine
+        gx = frames[8 * m + 6]; gy = frames[8 * m + 7]; hx2 = frames[8 * m + 2]; hy2 = frames[8 * m + 3];
+        far2 = (qx - frames[8 * m + 4]) * gy + (qy - frames[8 * m + 5]) * -gx;
+        return [frames[8 * m] + far2 * hy2, frames[8 * m + 1] + far2 * -hx2, hx2, hy2, (qx - frames[8 * m + 4]) * gx + (qy - frames[8 * m + 5]) * gy, upOf[f], f * 4096 + m + 1];
+      }
+    };
+  }
+  function cModel(cx, cy, across, pal, stood) {
     var x = 0, y = 0, t, n, i, j, k, p = 0, zx, zy, cyc = [], M, ca = 1, sa = 0;
     for (n = 0; n < 3000; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (x * x + y * y > 16) { return null; } }
     // the cycle the path of 0 settles on, if it has settled: its points, the first the one the path comes to every p steps
@@ -228,8 +538,8 @@
       if (rx < X0) { X0 = rx; } if (rx > X1) { X1 = rx; } if (ry < Y0) { Y0 = ry; } if (ry > Y1) { Y1 = ry; }
     }
     X0 -= 0.06 + g; X1 += 0.06 + g; half = Math.max(Math.abs(Y0), Math.abs(Y1)) + 0.06 + g; Y0 = -half; Y1 = half;
-    // the grid on the rotated plate: which places stay, and the colour of the bulb each lies in (how many steps
-    // take the bulb onto the bulb that holds 0, counted round the cycle)
+    // the grid on the rotated plate: which places stay, and for the bulb each lies in how many steps take it onto
+    // the bulb that holds 0, counted round the cycle (the bulb's colour follows from that number: hue)
     var cell = (X1 - X0) / across, nx = across, ny = Math.max(2, Math.ceil((Y1 - Y0) / cell)), N = nx * ny;
     var ins = new Uint8Array(N), col = new Uint8Array(N), far = new Float32Array(N), d, best, q;
     for (j = 0; j < ny; j++) {
@@ -269,14 +579,16 @@
     }
     // the shape: a place of the grid that stays, or lies beside one, is a corner; above and below
     var at = new Int32Array(N), P = [], Nn = [], C = [], I = [], count = 0, hx, hy, l, c3, b, i0, i1, j0, j1, places = 0, k2, grey = pal[0];
+    // a bulb's colour is the slides' own: the number of the cycle's bulb its places come to, which is the steps onto the middle bulb counted back round the cycle
+    function hue(kk) { return pal[(p > 1 ? (p - col[kk]) % p : 0) % pal.length]; }
     for (k = 0; k < N; k++) { at[k] = -1; }
     for (j = 0; j < ny; j++) {
       for (i = 0; i < nx; i++) {
-        k = j * nx + i; b = ins[k]; c3 = b ? pal[col[k] % pal.length] : null;
+        k = j * nx + i; b = ins[k]; c3 = b ? hue(k) : null;
         if (b) { places++; }
         if (!b) {
           for (j0 = Math.max(0, j - 1); j0 <= Math.min(ny - 1, j + 1) && !c3; j0++) {
-            for (i0 = Math.max(0, i - 1); i0 <= Math.min(nx - 1, i + 1); i0++) { k2 = j0 * nx + i0; if (ins[k2]) { c3 = pal[col[k2] % pal.length]; break; } }
+            for (i0 = Math.max(0, i - 1); i0 <= Math.min(nx - 1, i + 1); i0++) { k2 = j0 * nx + i0; if (ins[k2]) { c3 = hue(k2); break; } }
           }
           if (!c3) { continue; }
         }
@@ -296,8 +608,47 @@
       }
     }
     if (!I.length) { return null; }
+    // the bulbs stood upright (part C): every place that stands upright with a bulb of the chain is there a second
+    // time, rotated a quarter round that bulb's spine: over the place of the spine it lay beside, as high as it lay
+    // to the spine's left, and as thick there as it is high on the plate
+    var S = stood ? cStood({ cx: cx, cy: cy, p: p, cyc: cyc, ca: ca, sa: sa, X0: X0, Y0: Y0, cell: cell, nx: nx, ny: ny, ins: ins, col: col }) : null;
+    var high = 0, flatN = I.length, A, at2, id2, h, tx, ty, an, at3, e0, e1, e2, e3, lim, src;
+    if (S) {
+      at2 = new Int32Array(N); id2 = new Int32Array(N); lim = 9 * cell * cell;
+      for (k = 0; k < N; k++) {
+        at2[k] = -1;
+        if (at[k] < 0) { continue; }
+        i = k % nx; j = (k - i) / nx; src = ins[k] ? S.who[k] : -1;
+        if (!ins[k]) {
+          for (j0 = Math.max(0, j - 1); j0 <= Math.min(ny - 1, j + 1) && src < 0; j0++) {
+            for (i0 = Math.max(0, i - 1); i0 <= Math.min(nx - 1, i + 1); i0++) { k2 = j0 * nx + i0; if (ins[k2] && S.who[k2] >= 0) { src = S.who[k2]; break; } }
+          }
+        }
+        rx = X0 + (i + 0.5) * cell; ry = Y0 + (j + 0.5) * cell; A = S.at(src, rx, ry);
+        if (!A) { continue; }
+        h = far[k]; b = at[k]; tx = A[3]; ty = -A[2];
+        at3 = Nn[3 * b] * tx + Nn[3 * b + 1] * ty; an = Nn[3 * b] * A[2] + Nn[3 * b + 1] * A[3];
+        at2[k] = count; id2[k] = A[6]; count += 2;
+        P.push(A[0] - A[5] * h * A[2], A[1] - A[5] * h * A[3], A[5] * A[4], A[0] + A[5] * h * A[2], A[1] + A[5] * h * A[3], A[5] * A[4]);
+        Nn.push(at3 * tx - A[5] * Nn[3 * b + 2] * A[2], at3 * ty - A[5] * Nn[3 * b + 2] * A[3], A[5] * an, at3 * tx + A[5] * Nn[3 * b + 2] * A[2], at3 * ty + A[5] * Nn[3 * b + 2] * A[3], A[5] * an);
+        C.push(C[4 * b], C[4 * b + 1], C[4 * b + 2], 255, C[4 * b], C[4 * b + 1], C[4 * b + 2], 255);
+        if (Math.abs(A[4]) + h > high) { high = Math.abs(A[4]) + h; }
+      }
+      // a square of the grid stands upright if its four corners do, as one piece, and it is not torn on the way
+      function apart(u, v) { return (P[3 * u] - P[3 * v]) * (P[3 * u] - P[3 * v]) + (P[3 * u + 1] - P[3 * v + 1]) * (P[3 * u + 1] - P[3 * v + 1]) + (P[3 * u + 2] - P[3 * v + 2]) * (P[3 * u + 2] - P[3 * v + 2]) > lim; }
+      for (j = 0; j < ny - 1; j++) {
+        for (i = 0; i < nx - 1; i++) {
+          k = j * nx + i; e0 = at2[k]; e1 = at2[k + 1]; e2 = at2[k + nx]; e3 = at2[k + nx + 1];
+          if (e0 < 0 || e1 < 0 || e2 < 0 || e3 < 0 || id2[k] !== id2[k + 1] || id2[k] !== id2[k + nx] || id2[k] !== id2[k + nx + 1]) { continue; }
+          if (!(ins[k] || ins[k + 1] || ins[k + nx] || ins[k + nx + 1])) { continue; }
+          if (apart(e0, e1) || apart(e1, e3) || apart(e3, e2) || apart(e2, e0) || apart(e0 + 1, e1 + 1) || apart(e1 + 1, e3 + 1) || apart(e3 + 1, e2 + 1) || apart(e2 + 1, e0 + 1)) { continue; }
+          I.push(e0, e1, e3, e0, e3, e2, e0 + 1, e3 + 1, e1 + 1, e0 + 1, e2 + 1, e3 + 1);
+        }
+      }
+    }
     return { p: new Float32Array(P), n: new Float32Array(Nn), c: new Uint8Array(C), i: new Uint32Array(I), period: p, places: places, rot: rot,
-             view: { pxu: Math.min(866 / (X1 - X0), 430 / (Y1 - Y0)), xc: (X0 + X1) / 2, yc: 0, mid: [480, 300], el: 38, az: 0 } };
+             stood: S ? S.count : 0, upright: (I.length - flatN) / 3,
+             view: { pxu: Math.min(866 / (X1 - X0), 430 / (Y1 - Y0), 500 / ((Y1 - Y0) * 0.62 + 2 * high * 0.79)), xc: (X0 + X1) / 2, yc: 0, mid: [480, 300], el: 38, az: 0 } };
   }
   // the coarse shape of c = x + y i goes to the picture (once for all that is asked before the page next draws).
   // moving: a slider is being moved: fewer places, and the shape shows also over the shapes worked out for the c before
@@ -307,8 +658,9 @@
     liveAsk = [x, y, moving];
     if (liveDue) { return; }
     liveDue = window.setTimeout(function () {
-      var a = liveAsk, m = chosen === CK ? cModel(a[0], a[1], CU.live[a[2] ? 0 : 1], CU.colours) : null;
+      var a = liveAsk, m = chosen === CK ? cModel(a[0], a[1], CU.live[a[2] ? 0 : 1], CU.colours, !!CU.stood) : null;
       liveDue = 0; SOURCE.live(CK, m, a[2]);
+      if (cust.stood !== !!(m && m.stood)) { cust.stood = !!(m && m.stood); cShow(); }
       if (cust.live !== !!m) { cust.live = !!m; cShow(); }
     }, 0);
   }
@@ -324,7 +676,8 @@
     else if (cust.state === 'asked') { t = W.working + (cust.said ? ' ' + cust.said : '') + ' (' + Math.round((new Date().getTime() - cust.t0) / 1000) + ' s)'; }
     else if (cust.state === 'failed') { t = cust.why; }
     else if (cHas()) { t = W.done.split('@').join(cName()); }
-    else { t = cust.tool ? W.idle : W.alone; }
+    // (the sentence on the coarse shape: the flat fractal alone, with its bulbs stood upright, or with none found to stand)
+    else { t = (cust.tool ? W.idle : W.alone).split('@').join(W.coarse[CU.stood ? (cust.stood ? 1 : 2) : 0]); }
     if (cNote && cNote.textContent !== t) { cNote.textContent = t; }
     // the words also stand over the picture while it is empty; over the coarse shape they would hide it
     if (cWait) { i = off && !cust.live; if (cWait.textContent !== (i ? t : '')) { cWait.textContent = i ? t : ''; } cWait.hidden = !i; }

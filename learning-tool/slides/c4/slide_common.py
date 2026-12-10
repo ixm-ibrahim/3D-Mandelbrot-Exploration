@@ -7,7 +7,7 @@ belong to a body. Everything else is worked out: a point of an upright surface i
 line onto one flat point, and the 2D formula decides whether that one stays; the swelling is part B's rule of slide 4
 (the whole circle has to stay), with the upright surface in the flat plane's place."""
 
-from ways import WAY_MENU, WAYS, WAY_FRACTALS, LIE_LINE as WAY_LINE, LIE_SAME as WAY_SAME        # the Way menu of slide 2: the rule follows the way picked
+from ways import WAY_MENU, WAYS, WAY_FRACTALS, WAY_FINE_OF, LIE_LINE as WAY_LINE        # the Way menu of slide 2: the rule follows the way picked
 NAME = 'where-the-vertical-bulbs-come-from'
 HEADING = 'Where the vertical bulbs come from: a rule round each bulb spine'
 UNDER = ('With a bulb\'s spine given, its vertical bulbs need no placing by hand: a point is laid down round the spine onto the flat plane, '
@@ -39,7 +39,8 @@ FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted',
 STAGES = (0, 1, 2, 3, 4, 5, 6)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2500, 1: 4500, 2: 5000, 3: 5000, 4: 6000, 5: 6000, 6: 6000}      # how long the last frame of each step stays
-# The page holds Twisted three times (once for each way) and may be 32 MiB at most: of every fractal the solids from
-# every second place of the grid and no finer ones, and of the other ways those of way 3 only (way 2 shows Standard)
+# Every frame of this slide holds the whole swollen shape, and the page holds every fractal three times (once for each
+# way): the solids from every second place of the grid and no finer ones, and of the other ways those of way 3 only
+# (way 2 shows Standard): a version of the tool may hold 256 MiB in all
 FINE = ((2, 'High'),)
 WAY_FINE = {2: (), 3: ((2, 'High'),)}
