@@ -9,7 +9,7 @@
 #   python build.py --upto 7      -> of part B only the slides 1 to 7
 #   python build.py --without-a   -> part A stays as the frame page has it (its slides are not needed then)
 #   python build.py --without-c   -> part C stays as the frame page has it (its slides are not needed then)
-#   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b6, DIR\s7 ... DIR\s11 and DIR\c1 ... (unless given: slides\)
+#   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b7, DIR\s8 ... DIR\s11 and DIR\c1 ... (unless given: slides\)
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
 #                                    button of the slides in space): DIR holds Pyodide's files, pyrun.py lays them out
 #                                    as site\py\. Without it the tool has no such button.
@@ -32,8 +32,9 @@ assert PYG or not PYJS, '--py-js goes with --py-given'
 #   'plays'   it has steps and plays by itself: the tool starts it when it is shown and stops it when it is left
 #   'waits'   it has fractal buttons and a play button, but waits for the reader: it is not started or stopped from outside
 #   'still'   one shape whatever the fractal, and nothing plays: no fractal buttons, no steps, no play button
-# slides 2 to 6 are told as shapes in space: their pages are made by slides\cslide.py from slides\b2 ... b6, which
-# draw with the old slides' own code (slides\bspace.py): python slides\cslide.py b2, and so on
+# slides 2 to 7 are told as shapes in space: their pages are made by slides\cslide.py from slides\b2 ... b7, which
+# draw with the old slides' own code (slides\bspace.py): python slides\cslide.py b2, and so on (slide 7 has a menu of
+# its five picks: python slides\cslide.py b7 --way 2 ... --way 5 first, see slides\b7\frames.py)
 SLIDES_B = [
     (1, 's1', 'three-wishes-slide.html', 'What we want', 'plays'),
     (2, 'b2', 'straight-down-slide.html', 'Straight down', 'plays'),
@@ -41,7 +42,7 @@ SLIDES_B = [
     (4, 'b4', 'stay-or-fly-off-slide.html', 'Stay or fly off', 'plays'),
     (5, 'b5', 'two-ends-slide.html', 'The two ends', 'plays'),
     (6, 'b6', 'the-3d-shape-slide.html', 'The 3D shape', 'plays'),
-    (7, 's7', 'the-reset-slide.html', 'A reset', 'plays'),
+    (7, 'b7', 'the-reset-slide.html', 'A reset', 'plays'),
     (8, 's8', 'two-points-slide.html', 'Two points', 'plays'),
     (9, 's9', 'every-option-slide.html', 'Every option', 'waits'),
     (10, 's10', 'its-own-c-slide.html', 'The Mandelbrot set', 'still'),
@@ -368,7 +369,10 @@ SCRIPT = u"""<script>
   var GIVEN = __GIVEN__, PYF = { have: {}, ok: false, reading: false, used: false, late: [] }, bsp = $('bsp');
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3' || (PYTHON && f === CUSTOM_K)) fractal = f; } catch (e) {}
   try { var cu = JSON.parse(localStorage.getItem('lt-custom') || 'null'); if (cu && isFinite(+cu.x) && isFinite(+cu.y)) cust = { x: +cu.x, y: +cu.y, go: !!cu.go }; } catch (e) {}
-  /* the way of standing a bulb upright the reader picked on a slide of part C that has the Way menu */
+  /* the way of standing a bulb upright the reader picked on a slide of part C that has the Way menu. It belongs to
+     part C alone (WAYED): a slide of another part with a menu of its own choices (part B's slide 7, the new point)
+     keeps what is picked on it to itself */
+  function wayed() { return !!set && set.dir === 'c'; }
   try { var wy = localStorage.getItem('lt-c-way'); if (wy === '1' || wy === '2' || wy === '3') way = wy; } catch (e) {}
   /* the slide a part was left on */
   function left(k) {
@@ -400,7 +404,7 @@ SCRIPT = u"""<script>
     var h = $('ysr'); if (h && on) h.textContent = name(cur);
   }
   function say(it, what) {
-    what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal; if (way != null) what.way = way;
+    what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal; if (way != null && wayed()) what.way = way;
     if (PYTHON) { what.py = 1; if (cust) what.cust = cust; }
     try { it.frame.contentWindow.postMessage(what, '*'); } catch (e) {}
   }
@@ -467,7 +471,7 @@ SCRIPT = u"""<script>
     it.frame.title = name(n);
     it.frame.addEventListener('load', function () { arrived(it); });
     /* the slide opens on the fractal the reader has chosen, and in the way picked: it reads them from the end of its address */
-    it.frame.src = set.dir + '/slide-' + (n < 10 ? '0' : '') + n + '.html' + (fractal != null || way != null ? '#' + [fractal != null ? 'k=' + fractal : '', way != null ? 'w=' + way : ''].filter(Boolean).join('&') : '');
+    it.frame.src = set.dir + '/slide-' + (n < 10 ? '0' : '') + n + '.html' + (fractal != null || (way != null && wayed()) ? '#' + [fractal != null ? 'k=' + fractal : '', way != null && wayed() ? 'w=' + way : ''].filter(Boolean).join('&') : '');
     it.wrap.appendChild(it.frame); box.appendChild(it.wrap); pool[n] = it;
     return it;
   }
@@ -706,7 +710,7 @@ SCRIPT = u"""<script>
       Object.keys(pool).forEach(function (k) { var o = pool[k]; if (o !== it && o.ready && o.held) say(o, { hold: 1 }); });
     }
     /* and the way of standing a bulb upright picked on it: the slides that wait are told at once */
-    if (d.way != null && !d.ready && it.n === cur && /^[1-3]$/.test(String(d.way))) {
+    if (d.way != null && !d.ready && it.n === cur && wayed() && /^[1-3]$/.test(String(d.way))) {
       way = String(d.way); try { localStorage.setItem('lt-c-way', way); } catch (e3) {}
       Object.keys(pool).forEach(function (k) { var o = pool[k]; if (o !== it && o.ready && o.held) say(o, { hold: 1 }); });
     }

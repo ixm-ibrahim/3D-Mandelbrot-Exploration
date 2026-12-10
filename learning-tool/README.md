@@ -30,8 +30,9 @@ In `slides/`:
 | `mend/more_facts.py` | A few more numbers of those shapes that the sentences of slides 8 and 9 are chosen by |
 | `mset.py` | Every point its own c: the Mandelbrot set as one more flat shape beside the three fractals, and the count of the 3D shape each of the twelve options gives on it (slide 10) |
 | `s1/` to `s11/` | One folder for each slide of part B |
-| `bspace.py` | Part B's slides as shapes in space: while a slide of `b2/` to `b6/` is made, what `base.py`, `more.py` and `warp.py` draw is recorded as shapes of space (the plate, solids, spheres, circles, lines, labels) for the 3D view, in place of being drawn |
+| `bspace.py` | Part B's slides as shapes in space: while a slide of `b2/` to `b7/` is made, what `base.py`, `more.py` and `warp.py` draw is recorded as shapes of space (the plate, solids, spheres, circles, lines, labels) for the 3D view, in place of being drawn |
 | `b2/` to `b6/` | Slides 2 to 6 of part B in the form of part C's slides (`python slides/cslide.py b2`, about three minutes each): each draws with the old slide's own code, from `s2/` to `s6/`, and takes its words from there |
+| `b7/` | Slide 7 of part B (a reset after each iteration) in the same form, drawn with the code and the count of `s7/` and the counted shapes of `pickshape.py`. Its five picks are the choices of a menu on the page (for `cslide.py` they are the slide's ways): `python slides/pickshape.py --count` once (about three minutes), then `python slides/cslide.py b7 --way 2` and so on up to `--way 5`, then `python slides/cslide.py b7`. The head of `b7/frames.py` says what is not as in the old slide |
 | `make_all.py` | Makes slides 2 and 3 |
 | `lines.py` | Every body's own line, from the point where the body hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
@@ -210,8 +211,10 @@ the slide rests. A page opens with Standard, unless its slide names another choi
   frame can be set from outside, and the Rabbit gets a step with 36 pages. Slides of one fractal only show no
   fractal buttons, and the one slide with a single picture shows no step buttons.
 
-Slides 2 to 6 of part B are shapes in space like part C's (`b2/` to `b6/`, see the table above), with the Resolution
-menu. What the old pictures had and these do not: the height gauge at the side (slides 4 and 5), the slider of
+Slides 2 to 7 of part B are shapes in space like part C's (`b2/` to `b7/`, see the table above), with the Resolution
+menu. On slide 7 the five picks of the new point are a menu beside the fractal buttons; the tool keeps part C's Way
+menu to part C, so the two do not change one another. Slide 7's lines no longer hold counted numbers (a page of
+`cslide.py` has one fixed line for a step and one for a choice of its menu): the numbers stand in the picture's labels. What the old pictures had and these do not: the height gauge at the side (slides 4 and 5), the slider of
 slide 4 (its last step now plays every height, one after the other), the haze and its switch of slide 6 (that step
 is left out), and anything faint or see-through other than a whole sphere (a solid is there or not; the sphere that
 is carried along with its circle is a net of lines). Slides 1 and 7 to 11 still show finished pictures, from one
