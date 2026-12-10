@@ -32,6 +32,7 @@ In `slides/`:
 | `lines.py` | Every body's own line, from the point where the body hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
 | `ways.py` | The words of the three ways to stand a bulb upright, for the slides of part C that have the Way menu |
+| `ways_study.py` | The three ways measured against each other on each fractal, and slide 7's rule run in each way. No slide is made from it |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a body's own line, which an earlier slide ran; no slide uses that rule now |
 | `lie.py` | Part C's rule for every point of space, run: part B's rule, and a point that is not kept lies down (is rotated a quarter round the own line of the bulb under it) and is asked again. It runs the rule on a grid of space and measures it against the pieces slide 2 places by hand. Slides 5 and 6 stand on it |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
@@ -99,6 +100,31 @@ is not yet the final method.
   page holds the shapes of ways 2 and 3 for Twisted only (`WAY_FRACTALS` in `ways.py`), and the Way menu rests
   on the other two fractals. The tool remembers the way picked, like the fractal, and slide 3 shows it. Slides 5
   to 7 tell the rule of way 1 and say so; they are to follow the way that is chosen.
+- The three ways, measured (`python slides/ways_study.py`, about two minutes; its head says what each number is).
+  On the 30 longest bulbs of Twisted, way 1 / way 2 / way 3:
+
+  | | Way 1 | Way 2 | Way 3 |
+  |---|---|---|---|
+  | Partner points upright: how far from one straight over the other (share of their distance; middle bulb, median of the bulbs) | 0.75, 0.76 | 0.035, 0.15 | 0.035, 0.15 |
+  | The half above against the half below mirrored (1: a mirror image; middle bulb, median) | 0.57, 0.59 | 0.73, 0.74 | 0.78, 0.76 |
+  | The same after a half rotation (middle bulb) | 0.945 | 0.930 | 0.925 |
+  | Neighbouring places of a bulb stretched or pressed by more than half | 4.9% | 32.7% | 32.7% |
+  | A side bulb against the edge it hangs on (grid steps; median, most) | 0.14, 1.4 | 0.16, 4.3 | 0.00, 2.9 |
+  | The 2D formula carries "one over the other" to the next bulb (0: exactly; median) | 0.026 | 0.060 | 0.060 |
+  | Slide 7's rule, run in that way, keeps of the places inside the pieces placed by hand | 96.2% | 97.5% | 97.2% |
+
+  What they say. Partner points lie 45 degrees off "straight across the own line" on Twisted's middle bulb (0 on
+  the Basilica, 0.3 on the Rabbit's). The two sides of a bulb of Twisted are one shape rotated by half a rotation
+  (squaring cannot tell z from -z), not mirror images: after a half rotation the middle bulb's upper half is its
+  lower half to 93 to 95 parts in 100 in every way, and no way that carries the side bulbs as they are can make
+  the two halves mirror images in detail. Ways 2 and 3 put partner points over each other and pay with stretch
+  inside the bulb; way 3 also closes the joints of the side bulbs. Inside a bulb the 2D formula carries way 1's
+  "straight across the line" along better than the even share of the edge's shift that ways 2 and 3 give the
+  places between line and edge; at the edge itself it carries partner points exactly. The rule of slide 7 works in
+  each way (`ways_study.once`: lying down is the way's standing turned round): way 1 needs the own lines only and
+  lies down in one step that can be written out, ways 2 and 3 also need each bulb's partner points and find the
+  flat place by steps (`Scene.flat_of`). On the Rabbit the ways stand a place 0.8% of its bulb's length apart as
+  the mean (4% at most), on the Basilica 0.1% (0.3 grid steps).
 - A bulb's own line is drawn, and the upright surface stands, where `lines.py` finds the line. For 42 bulbs of
   Twisted that line hooks at its ends, and measuring from it there is not possible; `wish.py` measures those bulbs
   from a line eased at the ends (`geo`: `line`) and lays what it measured onto the line as found (`shown`), by

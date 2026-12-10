@@ -17,7 +17,10 @@ WAY_LINE = {
         'Partner points then stand one over the other. The side bulbs keep their slant.'),
     3: ('Way 3. As way 2, and each side bulb is also rotated in the upright surface, until the line from where it hangs to the partner point stands upright.'),
 }
-# the line in their place for a fractal on which the three ways give the same shape
-WAY_SAME = 'The three ways give the same shape here. On this fractal partner points lie straight across the own line; on Twisted they do not.'
+# the line in their place for a fractal on which the three ways give the same shape, or so nearly that the page holds
+# one shape for the three: on the Basilica they agree to a third of a grid step, on the Rabbit a place stands about a
+# hundredth of its bulb's length apart from way to way (at most a twenty-fifth), on Twisted a fifteenth (at most a quarter)
+WAY_SAME = ('The three ways give the same shape here, or very nearly: on the Rabbit a place moves by about a hundredth of its bulb\'s length from way to way, on the Basilica not at all. '
+            'The picture shows way 1. On this fractal partner points lie straight across the own line; on Twisted they lie aslant.')
 WAY_FRACTALS = (3,)                  # the fractals on which the ways differ: a page holds the shapes of each way for these only
 WAY_FINE = ((2, 'High'),)            # the finer solids a page holds for ways 2 and 3 (the choices of the Resolution menu beyond them show these)
