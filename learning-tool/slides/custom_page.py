@@ -37,7 +37,7 @@ def make(folder, x, y, way=1):
     import cslide as C
     if not folder.startswith('b'):                       # a slide of part B stands nothing upright: it needs the flat fractal alone
         import lines as L, wish as W
-        _say('every bulb\'s own line'); L.lines(K)
+        _say('every bulb\'s spine'); L.lines(K)
         _say('which bulb hangs on which'); W.geo(K)
     C._in_way(int(way)); F = C._module(folder, 'frames'); S = C.words(folder)
     _say('the slide\'s shapes')

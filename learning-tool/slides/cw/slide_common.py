@@ -3,23 +3,23 @@
 frames.py read). The folder is cw: the slide was put in after slide 1, and the folders c2 to c6 hold slides 3 to 7.
 
 Everything on this slide is PLACED BY HAND (wish.py, one folder up), as on slide 1. Slide 1 rotates each bulb a
-quarter round its own line. That is the same from both sides only where the two sides of a bulb lie straight across
-its own line from each other, and on Twisted they do not. The slide shows what the formula says lies across from
+quarter round its spine. That is the same from both sides only where the two sides of a bulb lie straight across
+its spine from each other, and on Twisted they do not. The slide shows what the formula says lies across from
 what (partner points, wish._edge_pairs) and three ways to stand a bulb upright (wish.WAYS): the reader picks one
 from the Way menu, and the pick goes along to the slides after this one that have that menu."""
 import ways as _ways
 
 NAME = 'three-ways-to-stand-a-bulb-upright'
 HEADING = 'Standing a bulb upright: three ways to choose from'
-UNDER = ('Slide 1 rotates each bulb a quarter round its own line. On Twisted the upright bulb then leans: the two sides of a bulb do not lie straight across its own line from each other. '
-         'Two other ways take the lean out. Pick one from the menu; slide 3 shows the way picked here.')
+UNDER = ('Slide 1 rotates each bulb a quarter round its spine. On Twisted the upright bulb then leans: the two sides of a bulb do not lie straight across its spine from each other. '
+         'Two other ways take the lean out. Pick one from the menu; slide 3 and slides 5 to 7 follow the way picked here.')
 # what the slide is: its kind ('wish' placed by hand, 'worked' worked out, 'rule' a rule that is not the last word), its first words, the rest
-STATUS = ('wish', 'A choice still to be made.', 'Everything on this slide is placed by hand. Slides 5 to 7 tell the rule of way 1 only.')
+STATUS = ('wish', 'A choice still to be made.', 'Everything on this slide is placed by hand. Slides 5 to 7 tell the rule for the way picked.')
 STAGE_LINE = {
-    0: 'The flat fractal from above, with the own lines of its biggest bulbs.',
-    1: ('1. Partner points. The 2D formula numbers the points of a bulb\'s edge, counted from the end where the bulb hangs on, both ways round. '
-        'A point of one side and the point of the other side with the same number are partners; the biggest side bulbs hang at such points. '
-        'The red lines join some partners: on the Basilica and the Rabbit they cross the own line squarely, on Twisted they slant.'),
+    0: 'The flat fractal from above, with the spines of its biggest bulbs.',
+    1: ('1. Partner points. The 2D formula gives every point of a bulb\'s edge an angle: a share of a full circle from 0 to 1, counted round the edge from the root (0), where the bulb hangs on; the far end is at 1/2. '
+        'The points at an angle t and at 1 - t, one on each side, are partners; the biggest side bulbs hang at such points. '
+        'The red lines join some partners: on the Basilica and the Rabbit they cross the bulb spine squarely, on Twisted they slant.'),
     2: ('2. Stood upright, in the way picked. The red lines stand up with the bulbs. '
         'Where they lean, the bulbs on top are not over the bulbs underneath.'),
     3: ('3. From the side: the upright bulbs seen face on. '

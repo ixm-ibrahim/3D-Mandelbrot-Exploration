@@ -13,6 +13,9 @@ far from the flat fractal's edge, part B's shape of slide 6, in place of the rou
      with everything that hangs on its sides: not what hangs at the two ends of its line, which lies on from there.
      The SPINE is the middle body with every body reached from it end to end (for the Basilica: the bodies along the
      x-axis). Every body with a line is in the family of exactly one body of the spine, or is one.
+     THE SLIDES' WORDS. A body is a bulb. A body's own line is its "bulb spine" on the slides: the line through the
+     bulb's middle out to where the bulb ends, on both sides; in the 0-to-1 angles of internal rays it goes out at
+     0 (the root, where the bulb hangs) and at 1/2. That is not the SPINE of this file, which is a chain of bodies.
   3. A SECOND COPY, UPRIGHT. A family is rotated a quarter of the way round about its body's own line, so that it
      stands upright on the line: what lay on one side of the line is above it, what lay on the other is under it.
      Then it swells as the flat one did, sideways out of its upright surface. A line that bends carries a surface

@@ -12,7 +12,7 @@ with
                         line that says what it does}, WAY_SAME (the line in their place for a fractal on which the
                         ways give the same) and WAY_FRACTALS (the fractals on which they differ: only for those does
                         the page hold the shapes of each way); WAY_FINE: the finer solids kept for the other ways,
-                        if fewer than FINE. The menu can hold other choices than ways of standing a bulb upright (the
+                        if fewer than FINE (or {way: those of that way}). The menu can hold other choices than ways of standing a bulb upright (the
                         five picks of part B's slide 7): WAY_MENU is its word; such a slide may leave WAY_LINE and
                         WAY_SAME out, and has no line for its choices then; WAY_GROUPS = ((a group's words, how
                         many choices), ...) sets the menu's choices in groups; AUTOPLAY = False: the page rests on its
@@ -326,8 +326,11 @@ def _shapes_job(job):
 
 
 def way_fine(S, way=1):
-    """the finer solids a slide keeps for a way: FINE, and for another way than the first WAY_FINE if the slide has it"""
-    fine = tuple(getattr(S, 'FINE', FINE)); return fine if int(way) == 1 else tuple(getattr(S, 'WAY_FINE', fine))
+    """the finer solids a slide keeps for a way: FINE, and for another way than the first WAY_FINE if the slide has it
+    (one row of them for every other way, or {way: its row} where a page has room for the finer solids of some ways only)"""
+    fine = tuple(getattr(S, 'FINE', FINE)); other = getattr(S, 'WAY_FINE', fine)
+    if int(way) == 1: return fine
+    return tuple(other.get(int(way), ())) if isinstance(other, dict) else tuple(other)
 
 
 def make_shapes(folder, ks, only_fine=False, procs=PROCS, way=1):
@@ -908,7 +911,7 @@ def check_page(S, path, size, counts, mime):
             T3 = shapes_table(blocks[0]); ends = sorted(str(v) for v in set(T3['steps'].values()))
             if sorted(T3['steps']) != sorted(str(n) for n in S.STAGES): faults.append('fractal %s: the shapes have the steps %s' % (k3, sorted(T3['steps'])))
             if k not in counts or len(T3['frames']) != counts[k] or D['set'][k].get('count') != counts[k]: faults.append('fractal %s: the shapes are of %d frames, the timeline of %s' % (k3, len(T3['frames']), counts.get(k))); continue
-            most = len(levels(S)) if k3 == k else 1 + len(way_fine(S, 2))
+            most = len(levels(S)) if k3 == k else 1 + len(way_fine(S, int(str(k3).split('w')[1])))
             if len(blocks) != most: faults.append('fractal %s: %d kinds of solids, %d expected' % (k3, len(blocks), most))
             for b in blocks[1:]:
                 if sorted(shapes_table(b)['at']) != ends: faults.append('fractal %s: finer solids for the frames %s, the steps end on %s' % (k, sorted(shapes_table(b)['at']), ends))

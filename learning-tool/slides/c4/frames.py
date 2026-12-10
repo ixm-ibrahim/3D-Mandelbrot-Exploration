@@ -36,6 +36,7 @@ import base as B
 import more as M
 import wish as W
 import rules as R
+import lie as LI
 import cslide as C
 import custom
 
@@ -69,29 +70,38 @@ _site = {}
 
 def site(k):
     """the point of the middle body's upright surface the slide follows: 'q' the place of the line under it, 'h' its
-    height, 'n' the direction across the line to the side its flat point lies on, 'p' its flat point, 'r' the size
+    height, 'n' the direction across the surface to the side its flat point lies on, 'p' its flat point, 'r' the size
     of the sphere round it, 'front' the direction from it across the surface toward the eye, 'sense' (1: the point
     stands above the line as wish stands its flat point up; -1: wish stands that side underneath, which is as good
     where the two sides of the line are alike), 'pxu' and 'mid' the close view: picture points to a unit, and where
-    the line's place q stands in the frame"""
-    if k in _site: return _site[k]
+    the line's place q stands in the frame. In another way than the first (wish.WAY) the point stands where that way
+    stands its flat point up, and the point has to come back to its flat point when the rule lays it down (lie.lay)."""
+    way = int(W.WAY); key = (k, way)
+    if key in _site: return _site[key]
     G = W.geo(k); mid = G['mid']; Bm = G['bodies'][mid]; f = W.fit(k); e = math.radians(EYE); cs, sn = math.cos(e), math.sin(e)
     ys, xs = np.nonzero(Bm['member'][G['full']] & G['inside']); P = (G['x0'] + xs * G['step']) + 1j * (G['y0'] - ys * G['step']); labs = G['full'][ys, xs]
-    Lz, n, off = W.lay(Bm, P, labs); h = np.abs(off); n = n * np.where(off >= 0, 1.0, -1.0); sense = np.where(off * Bm['up'] >= 0, 1.0, -1.0)
     r = SHARE * G['far'][ys, xs].astype(np.float64)
-    # where the two sides of the line are alike, either side may be the one that stands above
-    alike = float(R.look(G, G['inside'], Lz - h * n, False).mean()) >= ALIKE
+    if way == 1:
+        Lz, n, off = W.lay(Bm, P, labs); h = np.abs(off); n = n * np.where(off >= 0, 1.0, -1.0); sense = np.where(off * Bm['up'] >= 0, 1.0, -1.0)
+        # where the two sides of the line are alike, either side may be the one that stands above
+        alike = float(R.look(G, G['inside'], Lz - h * n, False).mean()) >= ALIKE
+        true = np.abs(Lz + h * n - P) < 2 * G['step']; d = h * n
+    else:
+        Sc = LI.scene(k, way); Lz, hr = Sc.stand((mid,), (1.0,), 0.0, P, labs); h = np.abs(hr); sense = np.where(hr >= 0, 1.0, -1.0); alike = False
+        out = Sc.stand((mid,), (1.0,), 0.0, P, labs, h=1e-4)[0] - Lz; n = out / np.maximum(np.abs(out), 1e-300); d = P - Lz
+        n = n * np.where((d * np.conj(n)).real >= 0, 1.0, -1.0)
+        done, back, _t = LI.lay(k, mid, Lz, hr, way); true = done & (np.abs(back - P) < 2 * G['step'])
     # in the picture, in units from the line's place (right, up): the point at (0, h cs), its flat point at (dx, py)
-    dx = h * n.real; py = h * n.imag * sn; dy = h * cs - py
+    dx = d.real; py = d.imag * sn; dy = h * cs - py
     apart = np.maximum(np.abs(dy) - r * (1.0 + sn), np.abs(dx) - 2.0 * r)
     top = h * cs + r; low = np.minimum(0.0, py - r * sn); left = np.minimum(-r, dx - r); right = np.maximum(r, dx + r)
     pxu = np.minimum(NEAR_MOST * f[0], np.minimum(ROOM[0] / np.maximum(right - left, 1e-9), ROOM[1] / np.maximum(top - low, 1e-9)))
-    ok = (r > 0) & (h >= CLEAR * r) & (apart >= APART * r) & (np.abs(Lz + h * n - P) < 2 * G['step']) & ((sense > 0) | alike)
+    ok = (r > 0) & (h >= CLEAR * r) & (apart >= APART * r) & true & ((sense > 0) | alike)
     if not ok.any(): raise SystemExit('fractal %d: no point of the middle body\'s surface has room for its sphere' % k)
     i = int(np.argmax(np.where(ok, r * pxu, -1.0))); u = max(f[0], min(float(pxu[i]), BALL_MOST / float(r[i]))); cx = float(left[i] + right[i]) / 2.0; cy = float(top[i] + low[i]) / 2.0
-    nn = complex(n[i]); T = {'q': complex(Lz[i]), 'h': float(h[i]), 'n': nn, 'p': complex(Lz[i] + h[i] * n[i]), 'r': float(r[i]), 'body': mid, 'lab': int(labs[i]),
+    nn = complex(n[i]); T = {'q': complex(Lz[i]), 'h': float(h[i]), 'n': nn, 'p': complex(P[i]) if way != 1 else complex(Lz[i] + h[i] * n[i]), 'r': float(r[i]), 'body': mid, 'lab': int(labs[i]),
                              'sense': float(sense[i]), 'front': nn if nn.imag < 0 else -nn, 'pxu': u, 'mid': (W.MID[0] - cx * u, W.MID[1] + cy * u)}
-    _site[k] = T; return T
+    _site[key] = T; return T
 
 
 def view(k, near=0.0):
@@ -115,8 +125,14 @@ def arc(Sc, T, f0, f1, n=61):
 
 
 def rim(Sc, T, f, size, n=181):
-    """the circle of the given size round the point, rotated as in rotated() -> (plate places, heights)"""
-    a = np.linspace(0.0, 2 * math.pi, n); return rotated(Sc, T, T['p'] + size * np.exp(1j * a), f)
+    """the circle of the given size round the point, rotated as in rotated() -> (plate places, heights). In the first
+    way: the places of the flat circle, each rotated up as the surface is. In another way a bulb's own places are
+    slid by different amounts, which would bend the circle: there the true circle is carried along with its middle,
+    in a plane that turns from the flat plane (f = 0) to the upright surface (f = 1)."""
+    a = np.linspace(0.0, 2 * math.pi, n)
+    if Sc.way == 1: return rotated(Sc, T, T['p'] + size * np.exp(1j * a), f)
+    q, h = rotated(Sc, T, T['p'], f); th = float(f) * math.pi / 2.0; t = -1j * T['n']
+    return complex(q[0]) + size * (np.cos(a) * t + np.sin(a) * math.cos(th) * T['n']), float(h[0]) + size * np.sin(a) * math.sin(th)
 
 
 # ================================================================================================== the storyboard
@@ -300,6 +316,10 @@ def _find(k):
         elif name == 'middle': anchors = [at(v, T['q'], T['h'])]
         else: anchors = [at(v, T['p'] + T['r'] * v.on_plate(a) * v.rot) for a in (-math.pi / 2, 0.0, math.pi, math.pi / 2)]      # on the rim of the circle laid flat
         L = M.white_place(img, anchors, text, gauge=False)
+        if name == 'middle' and L is None:
+            # no free ground near the sphere in this close view: beside the sphere, on a white ground of its own
+            wide = B.SS * (M._text_wide(text) + 16); x0, y0 = anchors[0]; reach = T['r'] * v.u + 22 * B.SS; right = x0 + reach + wide < B.SIZE[0] * B.SS
+            L = {'text': text, 'frm': (x0, y0), 'to': (x0 + 0.87 * reach * (1 if right else -1), y0 - 0.5 * reach), 'side': 'l' if right else 'r'}
         if name == 'kept':
             # beside the circle laid flat, on a white ground of its own: free ground is far away in the close view
             wide = B.SS * (M._text_wide(text) + 16); x0, y0 = at(v, T['p']); reach = T['r'] * v.u + 22 * B.SS; right = x0 + reach + wide < B.SIZE[0] * B.SS
@@ -313,8 +333,12 @@ _labels = {}
 
 
 def label(k, name):
-    if k not in _labels: _labels[k] = C.kept_labels('c4', k, '%s|%s|%r' % (VERSION, R._sig(k), sorted(PARTS.items())), lambda: _find(k))
-    return _labels[k][name]
+    """a label's place: kept in the cache, in a file of its own for each way of standing bulbs upright"""
+    key = (k, int(W.WAY))
+    if key not in _labels:
+        sig = '%s|%s|%r' % (VERSION, R._sig(k), sorted(PARTS.items())) + ('' if W.WAY == 1 else '|way %d' % W.WAY)
+        _labels[key] = C.kept_labels('c4' + C.way_tag(W.WAY), k, sig, lambda: _find(k))
+    return _labels[key][name]
 
 
 def prepare(k):

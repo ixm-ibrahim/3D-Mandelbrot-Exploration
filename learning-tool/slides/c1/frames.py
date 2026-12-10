@@ -40,7 +40,7 @@ BOARD = C.Board(PARTS)
 EYE_TOP, EYE_LOW = 90.0, float(W.EYE)
 SURFACE_LEAST = 0.1                  # bodies of the spine with a line shorter than this get no surface drawn (their copies stand up all the same)
 POINTED = 1.0                        # what the solids swell into (wish.Scene.swell_to): 1 part B's shape, 0 the rounded bodies made by hand
-VERSION = 'c1 labels 4'
+VERSION = 'c1 labels 5'
 
 
 def state(i):
@@ -51,11 +51,11 @@ def state(i):
     if n == 0: st.update(el=EYE_TOP)
     elif n == 1:
         st.update(el=EYE_TOP, lines=1.0 if name == 'label' else t, dots=1.0 if name == 'label' else t)
-        if name == 'label': st['labels'] = {'line': t}
+        if name == 'label': st['labels'] = {'line': t, 'root': t, 'far': t}
     elif n == 2:
         st.update(lines=1.0, dots=1.0)
         if name == 'eye':
-            st.update(el=EYE_TOP + (EYE_LOW - EYE_TOP) * C.ease(t)); st['labels'] = {'line': max(0.0, 1.0 - j / 3.0)}
+            st.update(el=EYE_TOP + (EYE_LOW - EYE_TOP) * C.ease(t)); st['labels'] = {name_: max(0.0, 1.0 - j / 3.0) for name_ in ('line', 'root', 'far')}
         else:
             st.update(walls=1.0, grown=C.ease(t) if name == 'surfaces' else 1.0)
             if name == 'label': st['labels'] = {'surface': t}
@@ -95,14 +95,20 @@ def draw(k, i): return picture(k, state(i))
 
 
 # ================================================================================================================ the labels
-TEXT = {'line': S.LABEL_LINE, 'surface': S.LABEL_SURFACE, 'copy': S.LABEL_COPY, 'bulb': S.LABEL_BULB}
+TEXT = {'line': S.LABEL_LINE, 'root': S.LABEL_ROOT, 'far': S.LABEL_FAR, 'surface': S.LABEL_SURFACE, 'copy': S.LABEL_COPY, 'bulb': S.LABEL_BULB}
 _labels = {}
 
 
 def _anchor(k, name, v):
-    """where a label's line begins (drawn points): on the middle body's line a third of the way along; at the upper
-    rim of its surface; at the top of its upright copy"""
+    """where a label's line begins (drawn points): on the middle body's line a third of the way along; at that line's
+    two ends (the root: the end the 2D formula leaves in place, at the angle 0 of the bulb's edge; the far end, at
+    1/2); at the upper rim of its surface; at the top of its upright copy"""
     G = W.geo(k); Bd = G['bodies'][G['mid']]
+    if name in ('root', 'far'):
+        import lines as L
+        z = W.drawn(Bd); root = complex(L.lines(k)['roots'][0]) * W.View(k).rot; ends = sorted((complex(z[0]), complex(z[-1])), key=lambda e: abs(e - root))
+        if abs(ends[0] - root) > 0.02: raise SystemExit('fractal %d: neither end of the middle bulb\'s line is its root (%.3f apart)' % (k, abs(ends[0] - root)))
+        return [v.ppts(np.array([ends[0 if name == 'root' else 1]]), W.PLATE / 2.0)[0]]
     if name == 'line': return [v.ppts(W.along_line(Bd, np.array([f * Bd['long']]))[0], W.PLATE / 2.0)[0] for f in (0.3, 0.5, 0.7)]
     if name == 'surface':
         zz, reach, ids = next(w for w in W.surfaces(G, SURFACE_LEAST) if G['mid'] in w[2])
@@ -114,10 +120,11 @@ def _anchor(k, name, v):
 def _find(k):
     """every label's place, found once on the frame in which what it names is whole (by more.py's rule: the shortest
     line to a place where the words have white ground)"""
-    out = {}
-    for name, step, part in (('line', 1, 'lines'), ('surface', 2, 'surfaces'), ('copy', 3, 'rotate'), ('bulb', 4, 'swell')):
+    out = {}; taken = {}
+    for name, step, part in (('line', 1, 'lines'), ('root', 1, 'lines'), ('far', 1, 'lines'), ('surface', 2, 'surfaces'), ('copy', 3, 'rotate'), ('bulb', 4, 'swell')):
         st = state(BOARD.last_of(step, part)); img = picture(k, st, labels=False)
-        anchors = _anchor(k, name, W.View(k, st['el'])); L = custom.label(k, M.white_place(img, anchors, TEXT[name], gauge=False), anchors, TEXT[name])
+        anchors = _anchor(k, name, W.View(k, st['el']))            # the labels of one step keep clear of each other
+        L = custom.label(k, M.white_place(img, anchors, TEXT[name], taken=taken.get(step, ()), gauge=False), anchors, TEXT[name]); taken.setdefault(step, []).append(L)
         out[name] = {'text': L['text'], 'frm': list(L['frm']), 'to': list(L['to']), 'side': L['side']}
     return out
 

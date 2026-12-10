@@ -24,11 +24,17 @@ point of a bulb on a bulb of slide 3, and so on: no rounds are counted by hand.
 What is still read from the flat fractal's tables (wish.geo): where each bulb's own line runs (slide 4 finds the
 lines from the 2D formula) and which bulbs hang on a bulb's sides.
 
+THE WAYS. Slide 2 has three ways to stand a bulb upright (wish.WAYS). Lying down is the way's standing turned round:
+in way 1 the quarter rotation alone (_once), in ways 2 and 3 the rotation and then the slide along the line (and the
+rotation in the surface) taken back (_once_way, with wish.plan and Scene.flat_of). Every function here takes the way
+as `way`; without it, the way that is set as wish.WAY. The slides call a bulb's own line its bulb spine.
+
     import lie as LI
     LI.kept(k, p, h)                 # plate places p (ROTATED plate, complex) at the heights h (with their sign)
+                                     # (way=2: lying down in that way; so for all of these)
                                      # -> (kept, how many times each kept point lay down)
     LI.steps(k, p, h)                # one point followed (see there)
-    LI.volume(k)                     # the rule on a grid of space (kept in cache\\lie_space_<k>.npz)
+    LI.volume(k)                     # the rule on a grid of space (kept in cache\\lie_space_<k>.npz; another way: ..._<k>w<way>.npz)
     LI.against(k)                    # the rule against the pieces slide 3 placed by hand: numbers
     LI.numbers(k)                    # what the slides say of both (kept in cache\\lie_numbers_<k>.json)
 
@@ -88,15 +94,65 @@ def _once(G, Bd, p, h):
     return done, q, t
 
 
+_scenes = {}
+
+
+def _way(way): return int(W.WAY if way is None else way)
+
+
+def _tag(k, way): return '%d%s' % (k, '' if way == 1 else 'w%d' % way)
+
+
+def scene(k, way=None):
+    """a scene of fractal k that stands bulbs upright in the way `way`: for its plans and its flat_of"""
+    way = _way(way)
+    if (k, way) not in _scenes:
+        was, W.WAY = W.WAY, way; rec, W.REC = W.REC, None                  # no picture: nothing of it is recorded as a shape
+        try: _scenes[(k, way)] = W.Scene(k, W.View(k))
+        finally: W.WAY = was; W.REC = rec
+    return _scenes[(k, way)]
+
+
+def _once_way(G, Sc, b, p, h):
+    """_once for body number b in the scene's way: the way's standing (wish.plan) turned round -> (did it lie down,
+    the new places, the new heights). A place of the bulb itself: Scene.flat_of. What hangs on a side: each side bulb
+    with all that hangs on it as one piece, back the way Scene._carried took it."""
+    Bd = G['bodies'][b]; Pl = W.plan(G, b, Sc.way); u = Bd['up']
+    if Pl is None: return _once(G, Bd, p, h)
+    if 'shown' in Bd: Bs, xs, ys = W._shown(Bd); s1, a, ok = W.chart(Bs, p); s1 = np.interp(s1, ys, xs)
+    else: s1, a, ok = W.chart(Bd, p)
+    want = ok & (s1 >= 0.0) & (s1 <= Bd['long']) & R.look(G, G['inside'], p, False)
+    q = p.copy(); t = h.copy(); done = np.zeros(len(p), bool)
+    if not want.any(): return done, q, t
+    i = np.nonzero(want)[0]; s0, b0 = Sc.flat_of(b, s1[i], u * h[i]); Lz, n = W.on_line(Bd, s0); q0 = Lz + b0 * n
+    lab = R.look(G, G['full'], q0, 0); own = R.look(G, G['inside'], q0, False) & Bd['member'][lab] & ~Bd['rigid'][lab]
+    j = i[own]; q[j] = q0[own]; t[j] = -u * a[j]; done[j] = True; rest = i[~own]
+    if len(rest):
+        C = Pl['C']; DL = Pl['DL']; F = Pl['F']; AD = Pl['AD']; pr = p[rest]; hr = h[rest]; left = np.ones(len(rest), bool)
+        for c, at, kind in Bd['kids']:
+            if kind != 'side' or not left.any(): continue
+            m = np.nonzero(left)[0]; rel = pr[m] - F[c]; v = (rel * np.conj(AD[c])).real; th = -u * (rel * np.conj(1j * AD[c])).real; off = u * hr[m]
+            q1 = C[c] + v * (-1j * DL[c]) + off * DL[c]; lab1 = R.look(G, G['full'], q1, 0)
+            good = R.look(G, G['inside'], q1, False) & Bd['rigid'][lab1] & (np.abs(C[lab1] - C[c]) < 1e-9) & (np.abs(F[lab1] - F[c]) < 1e-9)
+            if good.any(): mm = m[good]; jj = rest[mm]; q[jj] = q1[good]; t[jj] = th[good]; done[jj] = True; left[mm] = False
+    return done, q, t
+
+
+def lay(k, b, p, h, way=None):
+    """the points over body number b's reach laid down once, in the way `way` -> (did it lie down, the new places, the new heights)"""
+    way = _way(way); G = W.geo(k)
+    return _once(G, G['bodies'][b], p, h) if way == 1 else _once_way(G, scene(k, way), b, p, h)
+
+
 def passes(G, p, h):
     """part B's rule of its slide 4: the place under the point is at least as far from the flat fractal's edge as the point is high"""
     return R.look(G, G['inside'], p, False) & (np.abs(h) <= R.look(G, G['far'], p, 0.0))
 
 
-def kept(k, p, h, most=MOST):
+def kept(k, p, h, most=MOST, way=None):
     """the whole rule for the points over the plate places p (ROTATED plate, complex) at the heights h (with their
     sign) -> (kept, how many times each kept point lay down before it passed)"""
-    G = W.geo(k); own = owner(k); p = np.array(p, complex).ravel(); h = np.array(h, float).ravel() + 0.0
+    way = _way(way); G = W.geo(k); own = owner(k); p = np.array(p, complex).ravel(); h = np.array(h, float).ravel() + 0.0
     yes = np.zeros(len(p), bool); times = np.zeros(len(p), np.int64); last = np.zeros(len(p), np.int64); live = np.arange(len(p))
     for r in range(most + 1):
         if not len(live): break
@@ -107,21 +163,22 @@ def kept(k, p, h, most=MOST):
             if b == 0: continue
             m = live[lab == b]; m = m[last[m] != b]                        # not round the same line twice running
             if not len(m): continue
-            done, q, t = _once(G, G['bodies'][int(b)], p[m], h[m])
+            done, q, t = lay(k, int(b), p[m], h[m], way)
             if done.any(): mm = m[done]; p[mm] = q[done]; h[mm] = t[done]; times[mm] += 1; last[mm] = b; nxt.append(mm)
         live = np.concatenate(nxt) if nxt else np.zeros(0, np.int64)
     return yes, np.where(yes, times, 0)
 
 
-def steps(k, p, h, most=MOST):
+def steps(k, p, h, most=MOST, way=None):
     """one point followed -> [(place, height, passes, body, line place, left)]: where it is before each lying down,
     whether part B's rule keeps it there, the body whose line it lies down round next, the place of that line under
-    it and the direction to the side it comes down on; the last entry is where it ends (body None)"""
-    G = W.geo(k); own = owner(k); p = np.array([complex(p)]); h = np.array([float(h)]); out = []; last = 0
+    it and the direction to the side it comes down on; the last entry is where it ends (body None). In another way
+    than the first the point does not come down where its quarter circle round that place ends: the next entry says where."""
+    way = _way(way); G = W.geo(k); own = owner(k); p = np.array([complex(p)]); h = np.array([float(h)]); out = []; last = 0
     for r in range(most + 1):
         ok = bool(passes(G, p, h)[0]); b = int(own[R.look(G, G['full'], p, 0)[0]])
         if ok or r == most or not b or b == last: out.append((complex(p[0]), float(h[0]), ok, None, None, None)); break
-        Bd = G['bodies'][b]; done, q, t = _once(G, Bd, p, h)
+        Bd = G['bodies'][b]; done, q, t = lay(k, b, p, h, way)
         if not done[0]: out.append((complex(p[0]), float(h[0]), ok, None, None, None)); break
         lab = int(R.look(G, G['full'], q, 0)[0])
         if Bd['rigid'][lab]: fl = Bd['fl'][lab]; n = Bd['fn'][lab]; tt = -1j * n; Lz = fl + ((p[0] - fl) * np.conj(tt)).real * tt
@@ -130,28 +187,29 @@ def steps(k, p, h, most=MOST):
     return out
 
 
-def _sig(k): return '%s|%s|%d|%g|%g|%d' % (VERSION, W._sig(k), MOST, STEP_SPACE, MARGIN, NEAREST)
+def _sig(k, way=1): return '%s|%s|%d|%g|%g|%d' % (VERSION, W._sig(k), MOST, STEP_SPACE, MARGIN, NEAREST) + ('' if way == 1 else '|way %d' % way)
 
 
-def _cached(name, k, make):
-    path = os.path.join(B.CACHE, 'lie_%s_%d.npz' % (name, k))
+def _cached(name, k, make, way=1):
+    path = os.path.join(B.CACHE, 'lie_%s_%s.npz' % (name, _tag(k, way)))
     if os.path.isfile(path):
         try:
             Z = dict(np.load(path, allow_pickle=False))
-            if str(Z['sig']) == _sig(k): return Z
+            if str(Z['sig']) == _sig(k, way): return Z
         except Exception: pass
-    Z = make(); Z['sig'] = _sig(k); os.makedirs(B.CACHE, exist_ok=True); tmp = os.path.join(B.CACHE, 'lie_%s_%d.%d.part.npz' % (name, k, os.getpid()))
+    Z = make(); Z['sig'] = _sig(k, way); os.makedirs(B.CACHE, exist_ok=True); tmp = os.path.join(B.CACHE, 'lie_%s_%s.%d.part.npz' % (name, _tag(k, way), os.getpid()))
     np.savez_compressed(tmp, **Z); os.replace(tmp, path); return Z
 
 
 _volume = {}
 
 
-def volume(k):
+def volume(k, way=None):
     """the rule on a grid of space: {'V' [down the plate, across, height] (bool; the height index 'nh' - 1 is the
     plate), 'N' (how many times each kept place lay down), 'x0', 'y1' (the plate place of V[0, 0]), 'step',
     'by' (how many kept places lay down 0, 1, 2, ... times)}"""
-    if k in _volume: return _volume[k]
+    way = _way(way)
+    if (k, way) in _volume: return _volume[(k, way)]
 
     def make():
         G = W.geo(k); ys, xs = np.nonzero(G['inside']); gs = G['step']; step = STEP_SPACE
@@ -160,28 +218,32 @@ def volume(k):
         X = x0 + np.arange(nx) * step; Y = y1 - np.arange(ny) * step; Hh = (np.arange(2 * nh - 1) - (nh - 1)) * step
         V = np.zeros((ny, nx, 2 * nh - 1), bool); N = np.zeros(V.shape, np.uint8)
         for j in range(ny):
-            P = (X[:, None] + 1j * Y[j]) + 0 * Hh[None, :]; kp, n = kept(k, P.ravel(), np.broadcast_to(Hh[None, :], P.shape).ravel())
+            P = (X[:, None] + 1j * Y[j]) + 0 * Hh[None, :]; kp, n = kept(k, P.ravel(), np.broadcast_to(Hh[None, :], P.shape).ravel(), way=way)
             V[j] = kp.reshape(P.shape); N[j] = n.reshape(P.shape)
         return {'V': np.packbits(V), 'N': N, 'shape': np.array(V.shape), 'x0': np.array(x0), 'y1': np.array(y1), 'step': np.array(step), 'nh': np.array(nh)}
-    Z = _cached('space', k, make); shape = tuple(int(a) for a in Z['shape'])
+    Z = _cached('space', k, make, way); shape = tuple(int(a) for a in Z['shape'])
     V = np.unpackbits(Z['V'])[:shape[0] * shape[1] * shape[2]].reshape(shape).astype(bool)
-    _volume[k] = {'V': V, 'N': Z['N'], 'x0': float(Z['x0']), 'y1': float(Z['y1']), 'step': float(Z['step']), 'nh': int(Z['nh']), 'k': k,
+    _volume[(k, way)] = {'V': V, 'N': Z['N'], 'x0': float(Z['x0']), 'y1': float(Z['y1']), 'step': float(Z['step']), 'nh': int(Z['nh']), 'k': k,
                   'by': [int((V & (Z['N'] == i)).sum()) for i in range(MOST + 1)]}
-    return _volume[k]
+    return _volume[(k, way)]
 
 
 _against = {}
 
 
-def against(k, rounds=ROUNDS, most=4000, inside=0.85, outside=1.25):
+def against(k, rounds=ROUNDS, most=4000, inside=0.85, outside=1.25, way=None):
     """the rule against the pieces placed by hand (the flat fractal swollen as part B's rule swells it, and every
     chain of up to `rounds` bulbs stood up, as slide 3 places them): places of each piece's two sides are taken at
     `inside` times their height from the piece's middle surface (inside the piece) and at `outside` times.
     -> {'pieces', 'places', 'in' (the share of the places inside a piece that the rule keeps), 'out' (the share of
-    the places outside their piece that the rule does not keep; such a place may lie inside another piece)}"""
-    key = (k, rounds)
+    the places outside their piece that the rule does not keep; such a place may lie inside another piece)}.
+    The pieces are placed by hand in the way `way`, and the rule lies down in that way."""
+    way = _way(way); key = (k, rounds, way)
     if key in _against: return _against[key]
-    G = W.geo(k); v = W.View(k); Sc = W.Scene(k, v); Sc.swell_to(1.0); step = G['step']; rng = np.random.default_rng(3)
+    G = W.geo(k); was, W.WAY = W.WAY, way
+    try: Sc = W.Scene(k, W.View(k))
+    finally: W.WAY = was
+    Sc.swell_to(1.0); step = G['step']; rng = np.random.default_rng(3)
     n_in = k_in = n_out = k_out = 0; pieces = 0
     for chain in [()] + list(W.chains(G, rounds)):
         if chain: mem = G['inside'] & G['bodies'][chain[-1]]['member'][G['full']]
@@ -194,26 +256,26 @@ def against(k, rounds=ROUNDS, most=4000, inside=0.85, outside=1.25):
             for share, isin in ((inside, True), (outside, False)):
                 if chain: q, h = Sc.stand(chain, (1.0,) * len(chain), 1.0, P, labs, sign * share * w)
                 else: q, h = P, sign * share * w
-                kp, n = kept(k, q, h)
+                kp, n = kept(k, q, h, way=way)
                 if isin: n_in += len(kp); k_in += int(kp.sum())
                 else: n_out += len(kp); k_out += int((~kp).sum())
     _against[key] = {'pieces': pieces, 'places': n_in, 'in': k_in / max(1, n_in), 'out': k_out / max(1, n_out)}
     return _against[key]
 
 
-def numbers(k):
+def numbers(k, way=None):
     """what the slides say of the rule's run: {'places' (of the grid of space), 'apart', 'kept' (places), 'by' (the
     shares of the kept places that lay down 0, 1, 2, 3 and more times), 'most' (times), 'pieces', 'in' (the share of
     the places inside the pieces placed by hand that the rule keeps)}; kept in cache\\lie_numbers_<k>.json"""
     import json
-    path = os.path.join(B.CACHE, 'lie_numbers_%d.json' % k)
+    way = _way(way); path = os.path.join(B.CACHE, 'lie_numbers_%s.json' % _tag(k, way))
     if os.path.isfile(path):
         try:
             Z = json.load(open(path))
-            if Z.get('sig') == _sig(k): return Z
+            if Z.get('sig') == _sig(k, way): return Z
         except Exception: pass
-    vol = volume(k); A = against(k); by = vol['by']; tot = max(1, sum(by))
-    Z = {'sig': _sig(k), 'places': int(vol['V'].size), 'apart': STEP_SPACE, 'kept': int(tot), 'by': [by[0] / tot, by[1] / tot, by[2] / tot, sum(by[3:]) / tot],
+    vol = volume(k, way); A = against(k, way=way); by = vol['by']; tot = max(1, sum(by))
+    Z = {'sig': _sig(k, way), 'places': int(vol['V'].size), 'apart': STEP_SPACE, 'kept': int(tot), 'by': [by[0] / tot, by[1] / tot, by[2] / tot, sum(by[3:]) / tot],
          'most': max(i for i, b in enumerate(by) if b), 'pieces': A['pieces'], 'in': A['in']}
     os.makedirs(B.CACHE, exist_ok=True); tmp = path + '.%d.part' % os.getpid(); json.dump(Z, open(tmp, 'w')); os.replace(tmp, path); return Z
 

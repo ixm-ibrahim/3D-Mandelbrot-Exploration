@@ -6,17 +6,17 @@ from ways import WAY_MENU, WAYS, WAY_LINE, WAY_SAME, WAY_FRACTALS, WAY_FINE
 
 NAME = 'bulbs-on-bulbs'
 HEADING = 'Not only on top: every bulb carries bulbs of its own, all round'
-UNDER = ('The vertical bulbs of slide 1 are not the end. Each of them is a bulb with its own line, and the same is done to it: '
-         'the bulbs on its sides are rotated a quarter round that line. And so on, for the bulbs that gives. '
+UNDER = ('The vertical bulbs of slide 1 are not the end. Each of them is a bulb with a spine of its own, and the same is done to it: '
+         'the bulbs on its sides are rotated a quarter round that spine. And so on, for the bulbs that gives. '
          'Every bulb is stood upright in the way picked on slide 2; the menu changes it here too.')
 STATUS = ('wish', 'A wish.', 'Everything on this slide is placed by hand. Nothing is computed yet.')
 STAGE_LINE = {
     0: 'The flat fractal with its vertical bulbs, inflated: the last picture of slide 2, in the way picked there.',
-    1: ('1. Closer: a vertical bulb on the middle bulb. It is a bulb like any other, with smaller bulbs on its two sides and its own line: '
+    1: ('1. Closer: a vertical bulb on the middle bulb. It is a bulb like any other, with smaller bulbs on its two sides and a spine: '
         'from the point where it stands to the point opposite.'),
-    2: ('2. So the same is done to it: the bulbs on its sides are rotated a quarter round its own line. '
+    2: ('2. So the same is done to it: the bulbs on its sides are rotated a quarter round its spine. '
         'They stand out to the front and to the back, and are inflated like the others.'),
-    3: '3. The same for every bulb: each bulb of the flat fractal and each bulb that was stood up has its own line, and its side bulbs are rotated round it.',
+    3: '3. The same for every bulb: each bulb of the flat fractal and each bulb that was stood up has a spine, and its side bulbs are rotated round it.',
     4: ('4. The whole fractal that way: bulbs standing on bulbs, all round, and on those again, as far down as one looks. '
         'Drawn here as far as the picture can show: three rounds.'),
 }
@@ -24,7 +24,7 @@ STAGE_BUTTON = {0: 'Vertical bulbs', 1: '1 Closer', 2: '2 Bulbs of its own', 3: 
 PLAY = 'Play'
 
 # the lettering inside the pictures
-LABEL_LINE = "the bulb's own line"
+LABEL_LINE = "the bulb's spine"
 LABEL_OWN = 'its own bulbs, rotated to the front'
 
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word

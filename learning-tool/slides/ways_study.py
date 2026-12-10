@@ -28,8 +28,8 @@ For each fractal, on its longest bulbs that have partner points (wish.pairs):
              hand that it keeps, and of the places just outside their piece that it leaves out (lie.against's
              numbers, for each way).
 
-once(), kept() and against() are lie.py's _once, kept and against with the way's own standing turned round: what
-slides 5 to 7 need when they are to follow another way than way 1.
+The rule in a way is lie.py's (lie.lay, lie.kept, lie.against with `way`): lying down is the way's own standing
+turned round. Slides 5 to 7 follow the way picked with the same functions.
 """
 import os, sys, math, time
 import numpy as np
@@ -134,67 +134,9 @@ def carried(k, way):
 
 
 # ------------------------------------------------------------------------------------------ slide 7's rule, in each way
-def once(G, Sc, b, p, h):
-    """the points (plate places p, heights h) over body b's reach, laid down once in the scene's way where the rule
-    allows it: lie._once, with the way's standing (wish.plan) turned round -> (did it lie down, the new places, the
-    new heights). A place of the bulb itself: Scene.flat_of. What hangs on a side: each side bulb with all that hangs
-    on it as one piece, back the way Scene._carried took it."""
-    Bd = G['bodies'][b]; Pl = W.plan(G, b, Sc.way); u = Bd['up']
-    if Pl is None: return LI._once(G, Bd, p, h)
-    if 'shown' in Bd: Bs, xs, ys = W._shown(Bd); s1, a, ok = W.chart(Bs, p); s1 = np.interp(s1, ys, xs)
-    else: s1, a, ok = W.chart(Bd, p)
-    want = ok & (s1 >= 0.0) & (s1 <= Bd['long']) & R.look(G, G['inside'], p, False)
-    q = p.copy(); t = h.copy(); done = np.zeros(len(p), bool)
-    if not want.any(): return done, q, t
-    i = np.nonzero(want)[0]; s0, b0 = Sc.flat_of(b, s1[i], u * h[i]); Lz, n = W.on_line(Bd, s0); q0 = Lz + b0 * n
-    lab = R.look(G, G['full'], q0, 0); own = R.look(G, G['inside'], q0, False) & Bd['member'][lab] & ~Bd['rigid'][lab]
-    j = i[own]; q[j] = q0[own]; t[j] = -u * a[j]; done[j] = True; rest = i[~own]
-    if len(rest):
-        C = Pl['C']; DL = Pl['DL']; F = Pl['F']; AD = Pl['AD']; pr = p[rest]; hr = h[rest]; left = np.ones(len(rest), bool)
-        for c, at, kind in Bd['kids']:
-            if kind != 'side' or not left.any(): continue
-            m = np.nonzero(left)[0]; rel = pr[m] - F[c]; v = (rel * np.conj(AD[c])).real; th = -u * (rel * np.conj(1j * AD[c])).real; off = u * hr[m]
-            q1 = C[c] + v * (-1j * DL[c]) + off * DL[c]; lab1 = R.look(G, G['full'], q1, 0)
-            good = R.look(G, G['inside'], q1, False) & Bd['rigid'][lab1] & (np.abs(C[lab1] - C[c]) < 1e-9) & (np.abs(F[lab1] - F[c]) < 1e-9)
-            if good.any(): mm = m[good]; jj = rest[mm]; q[jj] = q1[good]; t[jj] = th[good]; done[jj] = True; left[mm] = False
-    return done, q, t
-
-
-def kept(G, Sc, p, h, most=LI.MOST):
-    """lie.kept, lying down in the scene's way"""
-    own = LI.owner(G['k']); p = np.array(p, complex).ravel(); h = np.array(h, float).ravel() + 0.0
-    yes = np.zeros(len(p), bool); times = np.zeros(len(p), np.int64); last = np.zeros(len(p), np.int64); live = np.arange(len(p))
-    for r in range(most + 1):
-        if not len(live): break
-        ok = LI.passes(G, p[live], h[live]); yes[live[ok]] = True; live = live[~ok]
-        if r == most or not len(live): break
-        lab = own[R.look(G, G['full'], p[live], 0)]; nxt = []
-        for b in np.unique(lab):
-            if b == 0: continue
-            m = live[lab == b]; m = m[last[m] != b]
-            if not len(m): continue
-            done, q, t = once(G, Sc, int(b), p[m], h[m])
-            if done.any(): mm = m[done]; p[mm] = q[done]; h[mm] = t[done]; times[mm] += 1; last[mm] = b; nxt.append(mm)
-        live = np.concatenate(nxt) if nxt else np.zeros(0, np.int64)
-    return yes, np.where(yes, times, 0)
-
-
 def against(k, way, rounds=LI.ROUNDS, most=1500, inside=0.85, outside=1.25):
     """lie.against for one way: the pieces are placed by hand in that way, and the rule lies down in that way"""
-    W.WAY = way; G = W.geo(k); Sc = W.Scene(k, W.View(k)); Sc.swell_to(1.0); W.WAY = 1; step = G['step']; rng = np.random.default_rng(3); n_in = k_in = n_out = k_out = 0; pieces = 0
-    for chain in [()] + list(W.chains(G, rounds)):
-        mem = G['inside'] & G['bodies'][chain[-1]]['member'][G['full']] if chain else G['inside']
-        ys, xs = np.nonzero(mem & (G['far'] > 3 * step))
-        if not len(ys): continue
-        pick = rng.choice(len(ys), size=min(len(ys), most), replace=False); ys, xs = ys[pick], xs[pick]
-        P = (G['x0'] + xs * step) + 1j * (G['y0'] - ys * step); w = G['far'][ys, xs].astype(np.float64); labs = G['full'][ys, xs]; pieces += 1
-        for sign in (1.0, -1.0):
-            for share, isin in ((inside, True), (outside, False)):
-                q, h = Sc.stand(chain, (1.0,) * len(chain), 1.0, P, labs, sign * share * w) if chain else (P, sign * share * w)
-                kp, n = kept(G, Sc, q, h)
-                if isin: n_in += len(kp); k_in += int(kp.sum())
-                else: n_out += len(kp); k_out += int((~kp).sum())
-    return {'pieces': pieces, 'places': n_in, 'in': k_in / max(1, n_in), 'out': k_out / max(1, n_out)}
+    return LI.against(k, rounds, most, inside, outside, way=way)
 
 
 if __name__ == '__main__':

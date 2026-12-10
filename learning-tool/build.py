@@ -69,9 +69,9 @@ SLIDES_C = [
     (1, 'c1', 'what-we-expect-slide.html', 'What we expect', 'plays'),
     (2, 'cw', 'three-ways-to-stand-a-bulb-upright-slide.html', 'Three ways', 'plays'),
     (3, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
-    (4, 'c3', 'where-the-own-lines-come-from-slide.html', 'Where the own lines come from', 'plays'),
+    (4, 'c3', 'where-the-bulb-spines-come-from-slide.html', 'Where the bulb spines come from', 'plays'),
     (5, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
-    (6, 'c5', 'which-own-line-slide.html', 'Which own line', 'plays'),
+    (6, 'c5', 'which-bulb-spine-slide.html', 'Which bulb spine', 'plays'),
     (7, 'c6', 'one-rule-for-every-point-slide.html', 'One rule for every point', 'plays'),
 ]
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
@@ -87,8 +87,8 @@ for key, folder, letter, rows, after in SETS:
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
           'Part A gives the 2D formula in playing slides, part B tells in slides how a point in space gets a sphere and which choices that brings, '
-          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its own line, three ways to do that, where the own lines come from, what rule gives the vertical bulbs '
-          'and how a point of space finds its own line, '
+          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its spine, three ways to do that, where the bulb spines come from, what rule gives the vertical bulbs '
+          'and how a point of space finds its bulb spine, '
           'and the later parts go on with bulbs on top of the bodies and bulbs all over their surface.')
 assert len(SEARCH) < 600
 

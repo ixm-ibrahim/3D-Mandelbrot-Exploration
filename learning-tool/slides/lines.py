@@ -6,6 +6,10 @@ Each body has a line of its own: through its middle, from the point where it han
 point opposite. The 2D formula lays each line onto another one, and the lines of the bodies of the cycle onto each
 other in turn. For the Basilica the lines of the big bodies make up the x-axis; for the Rabbit and Twisted they bend.
 
+The slides call a body a bulb and its own line its BULB SPINE. In the words of the literature: where the cycle pulls
+straight in (the Basilica, the Rabbit) a line is the body's two internal rays of angle 0 (to the root) and 1/2 (to
+the point opposite), joined at the middle: a regulated arc; an arm (step 3) is the internal ray of angle 0.
+
 The lines are found from the 2D formula alone, the way the page of the formulas finds them (its file 09-lines.js;
 this is that file's lnCycle, lnRoot, lnBack and lnCurves, line for line where it matters):
 

@@ -5,7 +5,8 @@
 
 The rule is lie.py's: part B's rule, and a point that is not kept lies down round the own line of the bulb under it
 and is asked again. lie.volume runs it for every point of a grid of space; lie.against measures it against the
-pieces slide 3 placed by hand. The numbers in the pictures are lie.numbers(k), the fractal's own.
+pieces slide 3 placed by hand. The numbers in the pictures are lie.numbers(k), the fractal's own, in the way of
+standing bulbs upright that is picked (wish.WAY): the pieces stand in that way and the rule lies down in that way.
 
 WHAT IS DRAWN. The solids are wish's pieces (the flat fractal and every chain of up to ROUNDS bulbs stood upright,
 swollen as part B's rule swells them): the points kept after lying down n times are the points of the chains of n
@@ -145,13 +146,18 @@ def _find(k):
 
 
 def label(k, name):
-    """a label's place: kept in cache\\c6_labels_<k>.json, so that every process draws it at the same place"""
-    if k not in _labels:
-        sig = '%s|%s|%s|%r|%r|%r' % (VERSION, W._sig(k), LI._sig(k), [(n, text(k, n)) for n in NAMES], sorted(PARTS.items()), (ROUNDS, EL_ABOVE))
-        _labels[k] = C.kept_labels('c6', k, sig, lambda: _find(k))
-    return _labels[k][name]
+    """a label's place: kept in cache\\c6_labels_<k>.json (a file of its own for each way of standing bulbs upright),
+    so that every process draws it at the same place"""
+    key = (k, int(W.WAY))
+    if key not in _labels:
+        sig = '%s|%s|%s|%r|%r|%r' % (VERSION, W._sig(k), LI._sig(k, int(W.WAY)), [(n, text(k, n)) for n in NAMES], sorted(PARTS.items()), (ROUNDS, EL_ABOVE))
+        _labels[key] = C.kept_labels('c6' + C.way_tag(W.WAY), k, sig, lambda: _find(k))
+    return _labels[key][name]
 
 
 def prepare(k):
     """before the frames are drawn by several processes: what they share is worked out once"""
-    W.geo(k); LI.numbers(k); F2().target(k); [label(k, name) for name in NAMES]
+    W.geo(k); N = LI.numbers(k); F2().target(k); [label(k, name) for name in NAMES]
+    # the last step's line says that on Twisted ways 2 and 3 keep more of the pieces placed by hand than way 1
+    if k == 3 and W.WAY != 1 and not N['in'] > LI.numbers(k, 1)['in']:
+        raise SystemExit('Twisted, way %d: the rule keeps %.1f%% of the pieces placed by hand, way 1 keeps %.1f%%: the last step\'s line says more' % (W.WAY, 100 * N['in'], 100 * LI.numbers(k, 1)['in']))

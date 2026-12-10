@@ -4,7 +4,9 @@
     python ..\\cslide.py c5               the whole slide          python ..\\cslide.py c5 --only 0,24,45    a first look
 
 Two points are followed with the rule of lie.py (lie.steps): each time the point is not kept by part B's rule, it
-takes the own line of the bulb under it and is rotated a quarter round that line.
+takes the own line of the bulb under it and is rotated a quarter round that line. Bulbs stand upright and points lie
+down in the way picked on slide 2 (wish.WAY): in another way than the first a point is slid as it lies down, so the
+way it is drawn along ends where the rule has it (_arc).
 
     the first point    a point of the vertical bulb slide 3 goes close to (the bulb that stands highest on the middle
                        bulb), on the eye's side of its upright surface. It has to lie down once, round the middle
@@ -81,18 +83,23 @@ def F4(): return C._module(os.path.join(HERE, '..', 'c4'), 'frames')          # 
 _journey = {}
 
 
-def _arc(step, f0=0.0, f1=1.0, n=49):
-    """the quarter circle of one lying down (an entry of lie.steps with a body), from the share f0 of it to f1
-    -> (plate places, heights)"""
+def _arc(step, f0=0.0, f1=1.0, n=49, to=None):
+    """the way of one lying down (an entry of lie.steps with a body), from the share f0 of it to f1 -> (plate
+    places, heights). to: the entry after it. In the first way the point comes down where its quarter circle round
+    the line ends. In another way it is slid as well: what is between the circle's end and the place the next entry
+    names is added evenly along the way, so that the point ends where the rule has it."""
     p, h, ok, b, Lz, nn = step; a0 = ((p - Lz) * np.conj(nn)).real; Hh = abs(h); sg = 1.0 if h >= 0 else -1.0
-    ph = np.linspace(f0, f1, max(2, int(n * abs(f1 - f0)) + 1)) * math.pi / 2.0
-    return Lz + (a0 * np.cos(ph) + Hh * np.sin(ph)) * nn, sg * (Hh * np.cos(ph) - a0 * np.sin(ph))
+    f = np.linspace(f0, f1, max(2, int(n * abs(f1 - f0)) + 1)); ph = f * math.pi / 2.0
+    q, hh = Lz + (a0 * np.cos(ph) + Hh * np.sin(ph)) * nn, sg * (Hh * np.cos(ph) - a0 * np.sin(ph))
+    if to is not None: q = q + f * (to[0] - (Lz + Hh * nn)); hh = hh + f * (to[1] + sg * a0)
+    return q, hh
 
 
 def journey(k):
     """the two points of the slide: {'mid', 't' (the middle bulb, the bulb that was stood upright), 'a', 'b': the
     points' steps (lie.steps), 'top' (the plate place and height of the top of the vertical bulb)}"""
-    if k in _journey: return _journey[k]
+    key = (k, int(W.WAY))
+    if key in _journey: return _journey[key]
     G = W.geo(k); T = F2().target(k); mid, t = T['chain']; Bt = G['bodies'][t]; step = G['step']
     v = W.View(k, EL_NEAR); Sc = W.Scene(k, v); Sc.swell_to(1.0)
     ys, xs = np.nonzero((G['full'] == t) & G['inside']); P = (G['x0'] + xs * step) + 1j * (G['y0'] - ys * step); far = G['far'][ys, xs]
@@ -115,8 +122,8 @@ def journey(k):
         if best is not None or len(seen) >= TRY_B: break
     if best is None: raise SystemExit('fractal %d: no point of a bulb on the vertical bulb lies down twice (the middle bulb\'s own line, then that bulb\'s) and stays' % k)
     z = Bt['line']; q, h = Sc.stand((mid,), (1.0,), 1.0, z[-1:], np.array([t]))
-    _journey[k] = {'mid': mid, 't': t, 'a': a, 'b': best, 'top': (complex(q[0]), float(h[0]))}
-    return _journey[k]
+    _journey[key] = {'mid': mid, 't': t, 'a': a, 'b': best, 'top': (complex(q[0]), float(h[0]))}
+    return _journey[key]
 
 
 # ============================================================================================================= the views
@@ -151,16 +158,17 @@ def cams(k):
     split frame; 'from' close to where the second point was (the bulb that was stood upright, as it stands on the
     middle bulb, with the point beside it); 'to' close to where it is after its first quarter circle (the same
     bulb as it lies in the flat fractal, with the point over it)"""
-    if k not in _cams:
+    key = (k, int(W.WAY))
+    if key not in _cams:
         J = journey(k); G = W.geo(k); t = J['t']; z = G['bodies'][t]['line']; a0, a1 = J['a']; b0, b1, b2 = J['b']; az = _az(k); step = G['step']
         pa = [(a0[0], a0[1]), (a0[0], 0.0), (a1[0], a1[1]), J['top'], (complex(z[0]), 0.0), (complex(z[-1]), 0.0), (b0[0], b0[1]), (b1[0], b1[1])]
         ys, xs = np.nonzero((G['full'] == t) & G['inside']); P = ((G['x0'] + xs * step) + 1j * (G['y0'] - ys * step))[::7]      # the bulb's own places
         Sc = W.Scene(k, W.View(k, EL_NEAR)); Sc.swell_to(1.0); q, h = Sc.stand((J['mid'],), (1.0,), 1.0, P, np.full(len(P), t))
         pf = list(zip(q.tolist(), h.tolist())) + [(b0[0], b0[1])]
         pt = [(complex(p), 0.0) for p in P] + [(b1[0], b1[1] * 1.3), (b1[0], 0.0), (b2[0], b2[1]), (2 * b1[0] - b2[0], 0.0)]
-        _cams[k] = {'whole': _whole(k), 'a': _fit(k, pa, MOST_A, ROOM, az), 'a2': _fit(k, pa, MOST_A, ROOM_HALF, az),
+        _cams[key] = {'whole': _whole(k), 'a': _fit(k, pa, MOST_A, ROOM, az), 'a2': _fit(k, pa, MOST_A, ROOM_HALF, az),
                     'from': _fit(k, pf, MOST_B, ROOM_HALF, az), 'to': _fit(k, pt, MOST_B, ROOM_HALF, az)}
-    return _cams[k]
+    return _cams[key]
 
 
 def view(k, cam, pane=None):
@@ -236,9 +244,9 @@ def own_line(img, Sc, b, strong):
     for i in (0, -1): Sc.dot(img, z[i], up, W.LINE, 4.0, strong, slack=10.0)
 
 
-def lying(img, v, step, share, strong):
-    """one lying down: the quarter circle as far as the point has gone (dashed) and the point where it is on it"""
-    D = F4(); q, h = _arc(step, 0.0, share)
+def lying(img, v, step, share, strong, to):
+    """one lying down: its way as far as the point has gone (dashed) and the point where it is on it. to: the entry after it"""
+    D = F4(); q, h = _arc(step, 0.0, share, to=to)
     if share > 0: D.dashes(img, v.ppts(q, h), W.LINE, 2.2, 4, 3, strong, space=(q, h))
     return complex(q[-1]), float(h[-1])
 
@@ -298,7 +306,7 @@ def _marks(img, k, st, v, Sc, J):
         s0, s1 = J['a']; own_line(img, Sc, mid, a['line'] * a['show'])
         D.down_line(img, v, s0[0], s0[1], a['show']); D.flat_spot(img, v, s0[0], a['show'])
         if a['arc'] is not None:
-            q, h = lying(img, v, s0, a['arc'], a['show']); D.point_at(img, v, s0[0], s0[1], a['show'], ink=0.45); D.point_at(img, v, q, h, a['show'])
+            q, h = lying(img, v, s0, a['arc'], a['show'], s1); D.point_at(img, v, s0[0], s0[1], a['show'], ink=0.45); D.point_at(img, v, q, h, a['show'])
         else: D.point_at(img, v, s0[0], s0[1], a['show'])
     b = st['b']
     if b is not None and b['show'] > 0:
@@ -307,12 +315,12 @@ def _marks(img, k, st, v, Sc, J):
             D.down_line(img, v, s0[0], s0[1], b['show']); D.flat_spot(img, v, s0[0], b['show']); D.point_at(img, v, s0[0], s0[1], b['show'])
         else:
             if b['arc2'] is None and b['arc'] < 1: D.down_line(img, v, s0[0], s0[1], b['show']); D.flat_spot(img, v, s0[0], b['show'])
-            q, h = lying(img, v, s0, b['arc'], b['show']); D.point_at(img, v, s0[0], s0[1], b['show'], ink=0.45)
+            q, h = lying(img, v, s0, b['arc'], b['show'], s1); D.point_at(img, v, s0[0], s0[1], b['show'], ink=0.45)
             if b['arc2'] is None:
                 if b['arc'] >= 1 and b['line2'] > 0: D.down_line(img, v, s1[0], s1[1], b['line2'] * b['show']); D.flat_spot(img, v, s1[0], b['line2'] * b['show'])
                 D.point_at(img, v, q, h, b['show'])
             else:
-                q, h = lying(img, v, s1, b['arc2'], b['show']); D.point_at(img, v, s1[0], s1[1], b['show'], ink=0.45); D.point_at(img, v, q, h, b['show'])
+                q, h = lying(img, v, s1, b['arc2'], b['show'], s2); D.point_at(img, v, s1[0], s1[1], b['show'], ink=0.45); D.point_at(img, v, q, h, b['show'])
 
 
 def draw(k, i): return picture(k, state(i))
@@ -357,11 +365,13 @@ def _find(k):
 
 
 def label(k, name):
-    """a label's place: kept in cache\\c5_labels_<k>.json, so that every process draws it at the same place"""
-    if k not in _labels:
+    """a label's place: kept in cache\\c5_labels_<k>.json (a file of its own for each way of standing bulbs upright),
+    so that every process draws it at the same place"""
+    key = (k, int(W.WAY))
+    if key not in _labels:
         sig = '%s|%s|%s|%r|%r|%r' % (VERSION, W._sig(k), LI.VERSION, [(n, text(n)) for n in NAMES], sorted(PARTS.items()), (EL_NEAR, OPEN, ROOM, ROOM_HALF, MOST_A, MOST_B, SHARE_A, SHARE_B))
-        _labels[k] = C.kept_labels('c5', k, sig, lambda: _find(k))
-    return _labels[k][name]
+        _labels[key] = C.kept_labels('c5' + C.way_tag(W.WAY), k, sig + ('' if W.WAY == 1 else '|way %d' % W.WAY), lambda: _find(k))
+    return _labels[key][name]
 
 
 def prepare(k):
