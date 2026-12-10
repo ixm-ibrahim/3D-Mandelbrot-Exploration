@@ -10,7 +10,8 @@ The five picks of the old slide's list are the choices of the page's menu: for c
 shapes of every pick for every fractal and the reader changes between them at any step.
 
 What is shown is what ..\\s7\\frames.py draws, from its own pieces and its own count, as shapes of space (..\\bspace.py);
-the pieces the old slide draws by hand are recorded here (the amber dot, the hops, the upright line, the labels).
+the pieces the old slide draws by hand are recorded (the amber dot here; the hops, the upright line and the labels
+by ..\\bspace.py, for this slide and the next).
     0  the point with its see-through sphere and its circle
     1  one iteration in two moves, the sphere carried with its circle and its top; a pale copy stays where they
        were; then two labels
@@ -64,7 +65,6 @@ PARTS = {0: (('still', 1),),
          5: (('cut', 2), ('eye', 8), ('line', 2))}
 BOARD = C.Board(PARTS)
 SLICE_EYE = 10.0                     # step 5: from this many degrees down only the slice along the cut is there
-NUMBER_GAP = 2.0                     # a hop's number: its label's line ends this far before its words' ground
 
 
 def pick_now():
@@ -103,68 +103,6 @@ def _ghost_line(img, v, z0, size, strong=1.0): pass
 
 
 for _name, _new in (('pick_dot', _pick_dot), ('ghost_line', _ghost_line)): setattr(OLD, _name, BS._both(getattr(OLD, _name), _new))
-
-
-def put(L, strong=1.0):
-    """a found label of the old slide (its places in drawn points) goes on the list"""
-    if L is not None and strong > 0: BS.label(None, L['frm'], L['to'], L['text'], L['side'], strong)
-
-
-def number(N, strong=1.0):
-    """a hop's small number as a label: a short line from its dot to its words"""
-    x, y = N['at']; b = N['box']; cy = (b[1] + b[3]) / 2.0; left = (b[0] + b[2]) / 2.0 >= x
-    to = (b[0] - NUMBER_GAP, cy) if left else (b[2] + NUMBER_GAP, cy); L = math.hypot(to[0] - x, to[1] - y) or 1.0; r = min(B.R_POINT + 1.0, L)
-    W.rec('label', text=N['text'], frm=[x + (to[0] - x) / L * r, y + (to[1] - y) / L * r], to=[float(to[0]), float(to[1])], side='l' if left else 'r', strong=float(strong))
-
-
-def hop(v, a, b, grown=1.0):
-    """a thin line from the place of space a to the place b ((place of the rotated plate, height) each), clear of
-    their dots, drawn `grown` of its way, with a small arrowhead at OLD.HOP_HEAD_AT of the whole way"""
-    A = np.array([a[0].real, a[0].imag, a[1]], float); Bp = np.array([b[0].real, b[0].imag, b[1]], float); d = Bp - A; L = float(np.linalg.norm(d))
-    room = (B.R_POINT + OLD.HOP_ROOM) / v.pxu
-    if L <= 2 * room + 3.0 / v.pxu or grown <= 0: return
-    d /= L; A = A + d * room; way = L - 2 * room; end = A + d * way * min(1.0, grown)
-    BS._line(v, [complex(A[0], A[1]), complex(end[0], end[1])], np.array([A[2], end[2]]), B.INK, OLD.HOP_WIDE, 1.0)
-    if grown < OLD.HOP_HEAD_AT: return
-    tip = A + d * way * OLD.HOP_HEAD_AT; hd = min(OLD.HOP_HEAD / v.pxu, 0.8 * way); flat = math.hypot(d[0], d[1])
-    n = np.array([-d[2] * d[0] / flat, -d[2] * d[1] / flat, flat]) if flat > 1e-6 else np.array([1.0, 0.0, 0.0])
-    m = np.cross(d, n); q = []; h = []
-    for w in (n, -n, m, -m):
-        for f in (0.4, 0.2):
-            e = tip - d * hd + w * hd * f; q += [complex(tip[0], tip[1]), complex(e[0], e[1])]; h += [tip[2], e[2]]
-    BS._line(v, q, np.array(h), B.INK, OLD.HOP_WIDE, 1.0)
-
-
-def column(v, cs, pick, strong):
-    """the upright line over the starting spot, from the plate to the height of the old frame's upper edge: ink at the
-    heights where a point started there is kept, red where it is discarded"""
-    if strong <= 0: return
-    q = cs[pick]; p = complex(BS._q(v, cs['z0'])); hh = q['col_h']; kp = q['col_k']
-    ends = np.flatnonzero(np.diff(np.concatenate([[2], kp.astype(np.int8), [2]]))); least = 1.0 / v.pxu
-    for a, b in zip(ends[:-1], ends[1:]):
-        lo = 0.0 if a == 0 else (hh[a - 1] + hh[a]) / 2.0; hi = float(cs['edge']) if b == len(kp) else (hh[b - 1] + hh[b]) / 2.0
-        if hi - lo >= least or a == 0: BS._line(v, [p, p], np.array([lo, hi]), B.INK if kp[a] else M.RED, OLD.COLUMN_WIDE, strong)
-
-
-def hops(img, v, k, cs, pick, upto, grown=1.0, verdict=False, col=0.0, NP=()):
-    """step 3: the point after 0 .. upto iterations, each a ringed dot on its dashed line down to its spot, joined in
-    order by a thin line with a small arrowhead, at each dot its height; the hop to dot upto + 1 drawn `grown` of
-    its way (1: none). A dot above the old frame's upper edge stands at that edge's height, with an arrow up."""
-    q = cs[pick]; zs, hs = q['zs'], q['hs']; B.plate(img, v); column(v, cs, pick, col)
-    edge = [(OLD.fin(v.at(z))[1] - (OLD.ABOVE + 16.0)) / (v.pxu * v.cos) for z in zs]; above = [h > e for h, e in zip(hs, edge)]
-    at = [(complex(BS._q(v, z)), float(min(h, e))) for z, h, e in zip(zs, hs, edge)]
-    for i in range(upto): hop(v, at[i], at[i + 1])
-    if upto < HOPS and grown < 1.0: hop(v, at[upto], at[upto + 1], grown)
-    for i in range(upto + 1): B.spot(img, v, zs[i])
-    for i in range(upto + 1): B.line_down(img, v, zs[i], at[i][1], ink=M.LINE_INK, trim=(B.R_POINT, B.R_SPOT))
-    for i in range(upto + 1):
-        if above[i]:
-            p, h = at[i]; w = 7.0 / v.pxu; up = 13.0 / (v.pxu * v.cos)
-            BS._line(v, [p - w, p, p + w, p], np.array([h, h + up, h, h + up]), B.INK, 2.2, 1.0)
-        elif i == 0: M.point_dot(img, v, zs[0], hs[0], kept=not (verdict and not q['kept']))
-        else: B.point(img, v, zs[i], hs[i])
-    for i in range(upto + 1):
-        if i < len(NP): number(NP[i])
 
 
 # ====================================================================================================== the labels
@@ -243,7 +181,7 @@ def _shapes(k, i):
         zt, ht = WARP.top(k, z0, h0, sq, mv); OLD.point_at(img, v, zt, ht)
     elif n == 1:
         OLD.reset_picture(img, v, k, cs, None, OLD.reset_state(None), 1.0)
-        for L in labels1(k): put(L, t)
+        for L in labels1(k): BS.found(L, t)
     elif n == 2 or part == 'go':
         circled = pick in ('far', 'side', 'near')
         if part == 'near': zv = near(k, B.ease(t)); st = OLD.reset_state(None)
@@ -253,16 +191,16 @@ def _shapes(k, i):
         else: zv = near(k, 1.0 - B.ease(t)); st = last_reset(pick)                  # step 3 begins: the eye goes back
         see(zv); OLD.reset_picture(img, zv, k, cs, None, st, 1.0)
         if part == 'labels':
-            for L in labels2(k, pick): put(L)
+            for L in labels2(k, pick): BS.found(L)
     elif n == 3:
         NP, Lv, Lc = labels3(k, pick)
         if part == 'hops':
             done = (j - 1) // HOP_FRAMES; g = ((j - 1) % HOP_FRAMES + 1) / float(HOP_FRAMES)
-            if g >= 1.0: hops(img, v, k, cs, pick, done + 1, NP=NP)
-            else: hops(img, v, k, cs, pick, done, grown=g, NP=NP)
+            if g >= 1.0: BS.hops(OLD, img, v, k, cs, pick, done + 1, NP=NP)
+            else: BS.hops(OLD, img, v, k, cs, pick, done, grown=g, NP=NP)
         else:
-            hops(img, v, k, cs, pick, HOPS, verdict=True, col=t if part == 'column' else 0.0, NP=NP); put(Lv)
-            if part == 'column' and last: put(Lc)
+            BS.hops(OLD, img, v, k, cs, pick, HOPS, verdict=True, col=t if part == 'column' else 0.0, NP=NP); BS.found(Lv)
+            if part == 'column' and last: BS.found(Lc)
     elif n == 4:
         v4 = OS.view(k); BS.see(v4)
         OS.put(k, pick, None if part == 'top' else OS.top(k, pick) * t, tag='pick')

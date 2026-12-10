@@ -9,7 +9,7 @@
 #   python build.py --upto 7      -> of part B only the slides 1 to 7
 #   python build.py --without-a   -> part A stays as the frame page has it (its slides are not needed then)
 #   python build.py --without-c   -> part C stays as the frame page has it (its slides are not needed then)
-#   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b7, DIR\s8, DIR\b9, DIR\b10, DIR\s11 and DIR\c1 ... (unless given: slides\)
+#   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b10, DIR\s11 and DIR\c1 ... (unless given: slides\)
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
 #                                    button of the slides in space): DIR holds Pyodide's files, pyrun.py lays them out
 #                                    as site\py\. Without it the tool has no such button.
@@ -46,7 +46,7 @@ SLIDES_B = [
     (5, 'b5', 'two-ends-slide.html', 'The two ends', 'plays'),
     (6, 'b6', 'the-3d-shape-slide.html', 'The 3D shape', 'plays'),
     (7, 'b7', 'the-reset-slide.html', 'A reset', 'plays'),
-    (8, 's8', 'two-points-slide.html', 'Two points', 'plays'),
+    (8, 'b8', 'two-points-slide.html', 'Two points', 'plays'),
     (9, 'b9', 'every-option-slide.html', 'Every option', 'steps'),
     (10, 'b10', 'its-own-c-slide.html', 'The Mandelbrot set', 'steps'),
     (11, 's11', 'on-to-part-c-slide.html', 'On to part C', 'plays'),
