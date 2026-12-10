@@ -13,12 +13,21 @@
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
 #                                    button of the slides in space): DIR holds Pyodide's files, pyrun.py lays them out
 #                                    as site\py\. Without it the tool has no such button.
+#   python build.py --py-given    -> with that button, for a place where the tool may not carry Python: site\py\ holds the
+#                                    slides' programs and the worker only, and the READER hands Pyodide's files to the
+#                                    page, once (a box above the slide; pyrun.py and pyrun_given.py say which files)
+#   python build.py --py-given --py-js DIR   -> the same, with Pyodide's two programs taken from DIR into site\py\ and not
+#                                    from Pyodide's public place: to try the handing over on a machine without the net
 import io, os, re, sys, json, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
 SITE = os.path.join(HERE, 'site')
 PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os.path.join(HERE, 'slides')
 PY = sys.argv[sys.argv.index('--py') + 1] if '--py' in sys.argv else None
+PYG = '--py-given' in sys.argv
+PYJS = sys.argv[sys.argv.index('--py-js') + 1] if '--py-js' in sys.argv else None
+assert not (PY and PYG), 'either --py DIR (the tool carries Python) or --py-given (the reader hands it over)'
+assert PYG or not PYJS, '--py-js goes with --py-given'
 # number, the slide's folder, its page there, the words on its button, and how the slide is run:
 #   'plays'   it has steps and plays by itself: the tool starts it when it is shown and stops it when it is left
 #   'waits'   it has fractal buttons and a play button, but waits for the reader: it is not started or stopped from outside
@@ -278,6 +287,17 @@ background:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;overf
 #bsw .bsh.on{height:auto;overflow:visible;visibility:visible}
 #bsq{display:flex;align-items:center;justify-content:center;min-height:420px;font-size:15px;color:#555}
 #bsq[hidden]{display:none}
+/* the box in which a reader hands Python's files to the page (a build that may not carry Python) */
+#bsp{margin:0 0 8px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--panel);font-size:13px;line-height:1.5}
+#bsp[hidden]{display:none}
+#bsp.over{border-color:var(--accent);background:var(--accent-soft)}
+#bsp p{margin:0 0 6px}
+#bsp ol{margin:0 0 6px;padding-left:1.5em}
+#bsp li{margin:0 0 4px}
+#bsp a{overflow-wrap:anywhere}
+#bsp .got{color:var(--text-secondary)}
+#bsp #bspn{font-weight:600;margin:0}
+#bsp button{padding:3px 9px;font-size:13px;line-height:1.35;margin-left:6px}
 #bs button[disabled]{opacity:.45;cursor:default}
 @media (max-width:540px){
 .wrap.bs-on .part{padding-left:6px;padding-right:6px}
@@ -285,6 +305,19 @@ background:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;overf
 }
 </style>
 """
+
+
+# the box in which a reader hands Python's files to the page; the names of the files are put in by the script
+PANEL = (u'<div id="bsp" hidden>\n'
+         u'<p><b>Python for a fractal of your own.</b> A slide is worked out for your c by the slides\' own programs, in Python that runs in this browser '
+         u'(Pyodide __V__). This page may not fetch Python by itself, so you hand it over, once:</p>\n'
+         u'<ol id="bspo">\n'
+         u'<li>Download these five files (__MB__ MB together): <span id="bspl"></span></li>\n'
+         u'<li><label for="bspf">Choose all five here, or drop them on this box:</label> <input type="file" id="bspf" multiple></li>\n'
+         u'</ol>\n'
+         u'<p id="bspn" role="status"></p>\n'
+         u'<p id="bsps" class="got">The files go nowhere: they stay in this browser, which keeps them for your next visit where it can.</p>\n'
+         u'</div>\n')
 
 
 def viewer_markup():
@@ -295,6 +328,7 @@ def viewer_markup():
             u'<div class="bsb-row"><button id="bsk">&larr; Back</button><span id="bsm"></span><span id="bsn"></span><span class="push"></span><button id="bsf">Next &rarr;</button></div>\n'
             u'<div class="bsb-row" id="bst" role="group" aria-label="The fractal and the picture of this slide" hidden></div>\n'
             u'</div>\n'
+            + (PANEL if PYG else u'') +
             u'<div id="bsw"><div id="bsq" role="status" hidden></div></div>\n'
             u'<div id="bsd">\n'
             u'<div class="bsb-row" id="bsr" role="group" aria-label="The steps of this slide" hidden></div>\n'
@@ -319,10 +353,19 @@ SCRIPT = u"""<script>
   var bs = $('bs'), body = $('ybody'), wrap = document.querySelector('.wrap'), box = $('bsw'), rot = $('lede-rot'), wait = $('bsq');
   /* A fractal of the reader's own (the Custom button of the slides in space): c = x + y i, and whether the reader had
      it worked out (go: a slide that opens on it asks for it by itself). The slides' own programs work a slide out for
-     it, in Python that runs in a worker of this page (py/worker.mjs, laid out by pyrun.py; PYTHON: this build has it).
+     it, in Python that runs in a worker of this page (py/worker.mjs, laid out by pyrun.py). PYTHON: 'own' where the
+     build carries Python, 'given' where the reader hands it to the page, false where the build has no such button.
      One worker holds one c: another c is another worker. What was worked out is kept (the last KEEP answers), so
      that a slide that is opened again has its shapes at once. */
   var PYTHON = __PY__, CUSTOM_K = '4', cust = null, PYW = { w: null, c: '', jobs: [], n: 0, kept: {}, keys: [] }, KEEP = 14;
+  /* A build that may not carry Python (PYTHON is 'given'): the reader hands Pyodide's files to this page, once. GIVEN:
+     the place they are downloaded from, where Pyodide's two programs are loaded from (at), the five files with size
+     and sha256, and what Pyodide is told about the packages among them. A file that is chosen or dropped is taken
+     if its size and its sha256 are those of one of the five; what is taken is kept in the browser for the next
+     visit, where the browser has such a store. PYF: the files that are here (have), whether all five are (ok),
+     whether the store is still being read (reading; what a slide asks meanwhile waits in late), and whether Python
+     was started from them (used: the box has done its work). */
+  var GIVEN = __GIVEN__, PYF = { have: {}, ok: false, reading: false, used: false, late: [] }, bsp = $('bsp');
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3' || (PYTHON && f === CUSTOM_K)) fractal = f; } catch (e) {}
   try { var cu = JSON.parse(localStorage.getItem('lt-custom') || 'null'); if (cu && isFinite(+cu.x) && isFinite(+cu.y)) cust = { x: +cu.x, y: +cu.y, go: !!cu.go }; } catch (e) {}
   /* the way of standing a bulb upright the reader picked on a slide of part C that has the Way menu */
@@ -524,12 +567,112 @@ SCRIPT = u"""<script>
       all.forEach(function (j) { tell(j, { failed: { x: j.x, y: j.y, way: j.way, why: 'Python could not start in this browser (' + String(d.broken).slice(0, 160) + ').' } }); });
     }
   }
+  /* ---- the box for Python's files */
+  function pyDb() {   /* the browser's store for the files, or null where it has none */
+    return new Promise(function (res) {
+      var r; try { r = indexedDB.open('lt-python', 1); } catch (e) { res(null); return; }
+      r.onupgradeneeded = function () { try { r.result.createObjectStore('files'); } catch (e) {} };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { res(null); }; r.onblocked = function () { res(null); };
+    });
+  }
+  function pyStore(write, f) {   /* f(the store) inside one go at the browser's store; -> what f left in its answer */
+    return pyDb().then(function (d) {
+      if (!d) return null;
+      return new Promise(function (res) {
+        var tx, out = {};
+        try { tx = d.transaction('files', write ? 'readwrite' : 'readonly'); f(tx.objectStore('files'), out); }
+        catch (e) { try { d.close(); } catch (e2) {} res(null); return; }
+        tx.oncomplete = function () { d.close(); res(out); };
+        tx.onerror = tx.onabort = function () { try { d.close(); } catch (e3) {} res(null); };
+      });
+    });
+  }
+  function pySum(blob) {
+    return blob.arrayBuffer().then(function (b) { return crypto.subtle.digest('SHA-256', b); })
+      .then(function (h) { return [].map.call(new Uint8Array(h), function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); });
+  }
+  /* files that were chosen, dropped or kept: one whose size is that of one of the five is summed and, with the right
+     sum, taken (fresh: and kept in the browser). -> a promise of the names of those that are none of the five */
+  function pyTake(list, fresh) {
+    var odd = [], jobs = [];
+    [].forEach.call(list, function (f) {
+      var rows = GIVEN.files.filter(function (F) { return F.size === f.size; });
+      if (!rows.length) { odd.push(f.name || 'a kept file'); return; }
+      jobs.push(pySum(f).then(function (s) {
+        var F = rows.filter(function (R) { return R.sha256 === s; })[0];
+        if (!F) { odd.push(f.name || 'a kept file'); return; }
+        if (PYF.have[F.name]) return;
+        PYF.have[F.name] = f;
+        if (fresh) pyStore(true, function (st) { st.put(f, F.name); });
+      }, function () { odd.push(f.name || 'a kept file'); }));
+    });
+    return Promise.all(jobs).then(function () {
+      PYF.ok = GIVEN.files.every(function (F) { return !!PYF.have[F.name]; });
+      return odd;
+    });
+  }
+  function pyForget() {
+    PYF.have = {}; PYF.ok = false; PYF.used = false; pyStop();
+    pyStore(true, function (st) { st.clear(); });
+    pyPanel();
+  }
+  /* the box shows while the reader's own fractal is chosen and Python was not started yet */
+  function pyPanel(odd) {
+    var n, miss, t, b;
+    if (!bsp) return;
+    bsp.hidden = !(PYTHON === 'given' && on && fractal === CUSTOM_K && !PYF.used && !PYF.reading);
+    if (bsp.hidden) return;
+    miss = GIVEN.files.filter(function (F) { return !PYF.have[F.name]; }).map(function (F) { return F.name; }); n = GIVEN.files.length - miss.length;
+    [].forEach.call($('bspl').querySelectorAll('span'), function (s) { s.textContent = PYF.have[s.getAttribute('data-f')] ? ' \u2713' : ''; });
+    $('bspo').hidden = PYF.ok;
+    t = PYF.ok ? 'All five files are here. Press Work out on the slide.'
+      : !n ? 'None of the five is here yet.'
+      : n + ' of 5 are here. Still to come: ' + miss.join(', ') + '.';
+    if (odd && odd.length) t += ' Not taken: ' + odd.join(', ') + ' (not one of the five files of this version of Pyodide).';
+    $('bspn').textContent = t;
+    if (PYF.ok) {
+      b = document.createElement('button'); b.textContent = 'Remove them from this browser'; b.addEventListener('click', pyForget);
+      $('bspn').appendChild(b);
+    }
+  }
+  if (PYTHON === 'given' && bsp) {
+    try { GIVEN.at = new URL(GIVEN.at, document.baseURI).href; } catch (e) {}
+    GIVEN.files.forEach(function (F, i) {
+      var l = $('bspl'), a = document.createElement('a'), s = document.createElement('span');
+      if (i) l.appendChild(document.createTextNode(', '));
+      a.href = GIVEN.place + F.name; a.rel = 'noopener'; a.textContent = F.name;
+      l.appendChild(a); l.appendChild(document.createTextNode(' (' + (F.size / 1048576).toFixed(1) + ' MB)'));
+      s.className = 'got'; s.setAttribute('data-f', F.name); l.appendChild(s);
+    });
+    $('bspf').addEventListener('change', function () { var fs = [].slice.call(this.files || []); this.value = ''; pyTake(fs, true).then(pyPanel); });
+    bsp.addEventListener('dragover', function (e) { e.preventDefault(); bsp.classList.add('over'); });
+    bsp.addEventListener('dragleave', function () { bsp.classList.remove('over'); });
+    bsp.addEventListener('drop', function (e) {
+      e.preventDefault(); bsp.classList.remove('over');
+      if (e.dataTransfer && e.dataTransfer.files) pyTake([].slice.call(e.dataTransfer.files), true).then(pyPanel);
+    });
+    /* what the browser keeps from a visit before */
+    PYF.reading = true;
+    pyStore(false, function (st, out) { var q = st.getAll(); q.onsuccess = function () { out.all = q.result || []; }; })
+      .then(function (o) { return pyTake(o && o.all ? o.all : [], false); })
+      .then(null, function () {})
+      .then(function () {
+        var late = PYF.late; PYF.reading = false; PYF.late = [];
+        pyPanel(); late.forEach(function (a) { custom(a[0], a[1]); });
+      });
+  }
   function custom(it, c) {
     var x = +c.x, y = +c.y, w, key, job, i;
     if (!PYTHON || !isFinite(x) || !isFinite(y)) return;
     if (c.set) { cust = { x: x, y: y, go: false }; try { localStorage.setItem('lt-custom', JSON.stringify(cust)); } catch (e) {} waiting(it); return; }
     if (!c.ask || !/^[bc][0-9w]$/.test(String(c.slide))) return;
     w = /^[1-3]$/.test(String(c.way)) ? +c.way : 1;
+    if (PYTHON === 'given' && !PYF.ok) {
+      if (PYF.reading) { PYF.late.push([it, c]); return; }
+      say(it, { custom: { failed: { x: x, y: y, way: w, why: 'Python is not here yet: hand its five files to this page first, in the box above the slide, then press Work out again.' } } });
+      pyPanel(); return;
+    }
     cust = { x: x, y: y, go: true }; try { localStorage.setItem('lt-custom', JSON.stringify(cust)); } catch (e2) {}
     waiting(it);
     key = c.slide + '|' + x + '|' + y + '|' + w;
@@ -541,6 +684,8 @@ SCRIPT = u"""<script>
       catch (e3) { PYW.w = null; say(it, { custom: { failed: { x: x, y: y, way: w, why: 'Python could not start in this browser.' } } }); return; }
       PYW.c = x + ',' + y; PYW.w.onmessage = pyHeard;
       PYW.w.onerror = function (e4) { pyHeard({ data: { broken: (e4 && e4.message) || 'its files did not load' } }); };
+      PYW.w.postMessage({ start: PYTHON === 'given' ? { at: GIVEN.at, files: PYF.have, lock: GIVEN.lock, packages: GIVEN.packages } : {} });
+      if (!PYF.used) { PYF.used = true; pyPanel(); }
     }
     job = { id: ++PYW.n, it: it, n: it.n, key: key, x: x, y: y, way: w };
     PYW.jobs.push(job); PYW.w.postMessage({ make: { id: job.id, slide: String(c.slide), x: x, y: y, way: w } });
@@ -556,6 +701,7 @@ SCRIPT = u"""<script>
     /* only the slide that is shown says which fractal the reader chose */
     else if (d.fractal != null && it.n === cur) {
       fractal = String(d.fractal); try { localStorage.setItem('lt-b-fractal', fractal); } catch (e2) {}
+      pyPanel();
       /* the slides that wait change to it now, so that its pictures are unpacked before they are shown */
       Object.keys(pool).forEach(function (k) { var o = pool[k]; if (o !== it && o.ready && o.held) say(o, { hold: 1 }); });
     }
@@ -583,6 +729,7 @@ SCRIPT = u"""<script>
     if (rot) rot.style.display = on ? 'none' : '';
     if (on) { mark(); show(); }
     else clear();
+    pyPanel();
   };
   PG.onstep = function (id) { if (onstep) onstep(id); if (on) mark(); };
   window.__ltslides = {
@@ -593,7 +740,8 @@ SCRIPT = u"""<script>
       var it = pool[cur], p = {};
       Object.keys(pool).forEach(function (k) { var o = pool[k]; p[k] = !o.ready ? 'loading' : o.held ? 'waiting' : 'shown'; });
       return { on: on, part: on ? key : null, cur: cur, fractal: fractal, way: way, tallest: it ? it.tallest : 0, frame: !!it, ready: !!(it && it.ready), pool: p, wait: !wait.hidden,
-               python: PYTHON, cust: cust, jobs: PYW.jobs.length, kept: PYW.keys.length };
+               python: PYTHON, cust: cust, jobs: PYW.jobs.length, kept: PYW.keys.length,
+               files: Object.keys(PYF.have).length, handed: PYF.ok, box: !!bsp && !bsp.hidden };
     }
   };
 })();
@@ -623,7 +771,14 @@ def build():
     sets = json.dumps({key: {'dir': folder, 'letter': letter, 'names': [w for n, p, w, kind in rows], 'next': after[0], 'after': after[1]}
                        for key, folder, letter, rows, after in SETS}, ensure_ascii=False, sort_keys=True)
     old = u'<script data-lt-first>'
-    t = once(old, STYLE + SCRIPT.replace(u'__SETS__', sets).replace(u'__PY__', u'true' if PY else u'false') + old)
+    given = u'null'
+    if PYG:
+        import pyrun_given
+        G = pyrun_given.GIVEN
+        given = json.dumps({'place': G['place'], 'at': u'py/' if PYJS else G['place'], 'files': G['files'], 'lock': G['lock'], 'packages': G['packages']},
+                           ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+        t = t.replace(u'__V__', G['version']).replace(u'__MB__', u'%d' % round(sum(f['size'] for f in G['files']) / 1048576.0))
+    t = once(old, STYLE + SCRIPT.replace(u'__SETS__', sets).replace(u'__PY__', u"'own'" if PY else u"'given'" if PYG else u'false').replace(u'__GIVEN__', given) + old)
     return t
 
 
@@ -661,6 +816,12 @@ for key, folder, letter, rows, after in SETS:
         total += os.path.getsize(out); files += 1
         print('%s/slide-%02d.html %10d bytes  %-24s %s' % (folder, n, os.path.getsize(out), w, re.findall(r'<title>(.*?)</title>', s[:3000])[0]))
 print('together %.1f MB in %d files' % (total / 1e6, files))
+if PYG:
+    import pyrun
+    pyrun.main(['--given', '--out', os.path.join(SITE, 'py')])
+    if PYJS:
+        for name in ('pyodide.mjs', 'pyodide.asm.mjs'): shutil.copyfile(os.path.join(PYJS, name), os.path.join(SITE, 'py', name))
+        print('NOT FOR A PLACE THAT MAY NOT CARRY PYTHON: site/py holds Pyodide\'s two programs (--py-js)')
 if PY:
     import pyrun
     pyrun.main(['--from', PY, '--out', os.path.join(SITE, 'py')])

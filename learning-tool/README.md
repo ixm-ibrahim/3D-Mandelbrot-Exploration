@@ -16,6 +16,7 @@ tool together. The other parts come as they are from `frame.html`.
 | `check.py` | Reads the built `site/` for words that name a machine or a person, for anything that reaches outside, and lists what `build.py` changed in the frame page |
 | `try_tool.py` | Opens the built tool in a headless browser, goes through the parts and the slides, photographs them and prints what the page reports as a problem |
 | `frame.html` | The tool with its parts A and C to F: the page that `build.py` starts from. Its parts A and C are shown only when the tool is built without their slides. Every slide of part A carries its engine and its part A, which draw the slide's picture live |
+| `pyrun_given.py` | Written by `pyrun.py --pins DIR`: the five files of Pyodide a reader hands to the page where the tool may not carry Python, each with size and sha256, and the lock entries of the three packages. |
 | `pyrun.py`, `pyrun_worker.js` | The Python that works a slide out for a fractal of the reader's own, inside the tool's page: `pyrun.py` lays Pyodide (Python for the browser), numpy, Pillow, the parts of scipy the slides use and the slides' own programs out as `site/py/`, `pyrun_worker.js` is the worker that runs them there (see "A fractal of the reader's own") |
 | `slides/` | The scripts of the slides |
 
@@ -251,7 +252,7 @@ script host that comes with Windows.
                                             # --pictures: the drawing code's own pictures as well, into c1/frames/
     python slides/cslide.py a1              # and so on for a2 to a9: a second each, nothing is drawn for them
     python build.py                         # --without-a, --without-c: that part as frame.html has it
-                                            # --py DIR: with the Custom button (see "A fractal of the reader's own")
+                                            # --py DIR or --py-given: with the Custom button (see "A fractal of the reader's own")
     python check.py
     python try_tool.py
 
@@ -287,6 +288,23 @@ A page of the tool may load only some kinds of file, and no archive. So Python's
 go into the site as text in JSON files, the packages' compiled modules as the WebAssembly files they are, and the
 worker puts them together again in the browser.
 
+That is the build that carries Python (`build.py --py DIR`). There is a second one, for a place where the tool may
+hold this project's own files only, and where a page may not fetch from another place either:
+
+    python build.py --py-given                           # site/py/ holds slides.json and worker.mjs, nothing else
+    python build.py --py-given --py-js DIR               # to try it without the net (not for such a place)
+    python try_tool.py --py DIR                          # the trial of that second form: hands the five files over
+    python pyrun.py --pins DIR                           # writes pyrun_given.py, once for a version of Pyodide
+
+In that build the READER hands Python to the page, once. While Custom is chosen and Python is not there, a box above
+the slide names five files of Pyodide's public place (`pyodide.asm.wasm`, `python_stdlib.zip` and the three packages,
+29 MB together), each as a link to download, and takes them from a file chooser or a drop. A file is taken only if
+its size and its sha256 are those in `pyrun_given.py`; what is taken is kept in the browser (IndexedDB, where the
+browser has it), so the next visit has Python at once, and the box has a button that removes it again. Pyodide's two
+programs (`pyodide.mjs`, `pyodide.asm.mjs`) are loaded by the worker from that public place, which a page may load
+programs from; whatever Pyodide then asks for is answered from the five files, and nothing else is asked of a place
+that is not the page's own. With `--py-js DIR` the two programs are taken from DIR into `site/py/` instead.
+
 - What it takes, measured in a headless browser on four cores: Python is ready after 5 seconds. The first slide of a
   new c takes about 25 seconds in part B and about 90 in part C (the bulbs' own lines are found once for a c), each
   slide after it 1 to 15 seconds in part B and 10 to 110 in part C. The tool keeps what was worked out, so a slide
@@ -302,6 +320,9 @@ worker puts them together again in the browser.
   Basilica and the Rabbit only. The slides of part B that still show finished pictures (1 and 7 to 11) do not have it
   either.
 - A slide page that is opened by itself, outside the tool, keeps the button hidden: it has no Python.
+- Checked for the build with `--py-given`: in a browser here, with the two programs from the public place; in the
+  viewer the tool is published to, with the two programs from `site/py/` (that check's own net does not reach the
+  public place, so the loading of the two programs from there is the one step not seen in the viewer).
 
 ## What is kept and what is not
 

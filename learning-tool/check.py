@@ -37,6 +37,19 @@ for w in WORDS:
         if 'Squaring Lab Learning Tool' in ctx: continue                # the page's own title, as published
         print('   WORD in what was added to index.html: %s | %s' % (w, ctx)); found += 1
 for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', added): print('   LINK OUT:', m); found += 1
+# how the build has the Python for a fractal of the reader's own: 'own' (the tool carries it), 'given' (the reader hands
+# it over), or not at all. A place outside is named only in a build of the second kind, and then only the one place
+# the reader downloads Pyodide's files from (and the page loads Pyodide's two programs from): pyrun_given.py's
+MODE = (re.findall(r"var PYTHON = ('own'|'given'|false),", added) or ['?'])[0].strip("'")
+PLACE = None
+if MODE == 'given':
+    sys.path.insert(0, HERE); import pyrun_given
+    PLACE = pyrun_given.GIVEN['place']
+    if not re.match(r'https://cdn\.jsdelivr\.net/pyodide/v[0-9.]+/full/$', PLACE): print('   PLACE: not Pyodide\'s public place:', PLACE); found += 1
+for m in sorted(set(re.findall(r'https?://[^\s"\'<>)]+', added))):
+    if m != PLACE: print('   NAMES A PLACE OUTSIDE:', m); found += 1
+print('   Python for a fractal of the reader\'s own: %s%s' % ({'own': 'the tool carries it', 'given': 'the reader hands it over', 'false': 'none'}.get(MODE, MODE),
+                                                              '; the one place named: ' + PLACE if PLACE else ''))
 print('   the note for searches: %d letters' % len(re.findall(r'claude:search" content="([^"]*)"', new)[0]))
 # 2. every slide page (part A's in a\, part B's in b\, part C's in c\): its words (frames taken out), private words, links out, and
 #    the added lines. A slide of part A carries the frame page's engine (slides\alive.py): where a page holds exactly that
@@ -62,7 +75,9 @@ for folder in ('a', 'b', 'c'):
         found += f
 # 3. the Python that works a slide out for a fractal of the reader's own (site\py\, laid out by pyrun.py), if the build has
 #    it: only files of the kinds a page may load, each of them what its name says; nothing private in the slides'
-#    programs or the worker; nothing in the worker that reaches beyond the page's own files
+#    programs or the worker; nothing in the worker that reaches beyond the page's own files, but for Pyodide's two
+#    programs where the reader hands Python over. A build of that kind holds the slides' programs and the worker
+#    only: nothing that is not this project's own
 PY = os.path.join(SITE, 'py')
 if os.path.isdir(PY):
     import json
@@ -82,6 +97,11 @@ if os.path.isdir(PY):
     for m in re.findall(r'https?:[^\s\'"]+', worker): print('   LINK OUT in py/worker.mjs:', m); f += 1
     for m in re.findall(r'\b(?:XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', worker): print('   REACHES OUT in py/worker.mjs:', m); f += 1
     if 'fetch(BASE + name)' not in worker or worker.count('fetch(') != 1: print('   py/worker.mjs loads something other than its own files'); f += 1
+    if sorted(re.findall(r'\bimport\(([^)]*)\)', worker)) != ["BASE + 'pyodide.mjs'", "g.at + 'pyodide.mjs'"] or re.search(r'^\s*import\s', worker, re.M):
+        print('   py/worker.mjs loads a program other than Pyodide\'s'); f += 1
+    if (MODE == 'given') != (names == ['slides.json', 'worker.mjs']):
+        print('   py/ does not go with the build (%s): %s' % (MODE, ', '.join(names[:6]))); f += 1
+    if MODE not in ('own', 'given'): print('   py/ is there, but the page does not use it'); f += 1
     print('py/ %d files, %.1f MB (the largest %.1f MB); found %d' % (len(names), sum(os.path.getsize(os.path.join(PY, n)) for n in names) / 1e6,
                                                                     max(os.path.getsize(os.path.join(PY, n)) for n in names) / 1e6, f))
     found += f

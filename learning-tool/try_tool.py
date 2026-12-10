@@ -3,13 +3,17 @@
 # changed; no bytecode written beside it). It opens the page from a small local server on this machine (so that the
 # frames and their pages are served as on the real place), goes through the parts and the slides of parts A, B and C,
 # and photographs. What the page logs as a problem is printed.
-#   python try_tool.py [width height]      -> shots\t19_<width>_*.png
+#   python try_tool.py [width height] [--py DIR]     -> shots\t19_<width>_*.png
+# --py DIR: for a build in which the reader hands Python over (build.py --py-given --py-js DIR): Pyodide's five files
+# are taken from DIR and handed to the page as a reader would; without it that build's box is looked at and no more.
 import os, sys, time, json, threading, functools, http.server, socketserver
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
 import shot
 SITE = os.path.join(HERE, 'site'); OUT = os.path.join(HERE, 'shots'); os.makedirs(OUT, exist_ok=True)
+PYDIR = sys.argv[sys.argv.index('--py') + 1] if '--py' in sys.argv else None
+if PYDIR: i = sys.argv.index('--py'); del sys.argv[i:i + 2]
 W = int(sys.argv[1]) if len(sys.argv) > 2 else 1200
 H = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
 NS = len([f for f in os.listdir(os.path.join(SITE, 'b')) if f.startswith('slide-')])
@@ -251,6 +255,28 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         print('Custom on slide 2 of part B | on the bar: %s | %s' % (on_bar, c0))
         if on_bar != 1 or c0['pressed'] != 'Custom' or not c0['row'] or c0['has'] or not c0['go'] or not c0['rest'] or len(set(empty.split(','))) != 1:
             bad += 1; print('  FAULT: the Custom button does not show the row for c over an empty picture')
+        if state(page)['s'].get('python') == 'given':
+            # a build in which the reader hands Python over: the box stands above the slide; Work out without Python
+            # says what to do; a file that is none of the five is not taken; with all five the box says so
+            BOX = "var p=document.getElementById('bsp'),s=window.__ltslides.state();return JSON.stringify({box:!p.hidden,list:!document.getElementById('bspo').hidden,note:document.getElementById('bspn').textContent,links:p.querySelectorAll('a').length,files:s.files,handed:s.handed})"
+            b0 = json.loads(page.js(BOX)); inner(page, "d.getElementById('cgo').click(); return 1"); time.sleep(1); c9 = cust()
+            print('  the box for Python | %s | Work out without it: %s' % (b0, c9['note']))
+            if not b0['box'] or not b0['list'] or b0['links'] != 5 or b0['handed'] or 'hand its five files' not in (c9['note'] or ''):
+                bad += 1; print('  FAULT: the box for Python does not show, or Work out does not say that Python is missing')
+            if not PYDIR:
+                print('  not tried further: no --py DIR to take Pyodide\'s five files from')
+                inner(page, "d.querySelector('#fractals button[data-k=\"1\"]').click(); return 1"); time.sleep(2)
+                raise SystemExit('faults: %d; took %.0f s (the handing over was not tried)' % (bad, time.time() - t0))
+            sys.path.insert(0, HERE); import pyrun_given
+            def hand(names):
+                o = page.call('Runtime.evaluate', expression="document.getElementById('bspf')")['result']['objectId']
+                page.call('DOM.setFileInputFiles', files=[os.path.abspath(os.path.join(PYDIR, n)) for n in names], objectId=o); time.sleep(2.5)
+                return json.loads(page.js(BOX))
+            five = [f['name'] for f in pyrun_given.GIVEN['files']]
+            b1 = hand(['pyodide-lock.json']); b2 = hand(five[:2]); b3 = hand(five[2:])
+            print('  a file that is none of the five: %s | two of them: %s | all five: %s' % (b1['note'], b2['note'][:20], b3))
+            if b1['files'] or 'Not taken: pyodide-lock.json' not in b1['note'] or b2['files'] != 2 or not b3['handed'] or b3['list'] or not b3['box']:
+                bad += 1; print('  FAULT: the box does not take the five files, and only them')
         SETC = "var a=d.getElementById('cxn'),b=d.getElementById('cyn');a.value='%s';a.dispatchEvent(new w.Event('change'));b.value='%s';b.dispatchEvent(new w.Event('change'));return 1"
         inner(page, SETC % ('0.5', '0.5')); time.sleep(0.5); c1 = cust()
         print('  c = 0.5 + 0.5i | %s' % c1)

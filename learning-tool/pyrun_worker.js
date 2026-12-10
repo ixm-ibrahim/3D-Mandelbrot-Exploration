@@ -1,14 +1,19 @@
 // pyrun_worker.js : the worker that works out a slide for a fractal of the reader's own (site/py/worker.mjs; see pyrun.py).
-// It starts Python (Pyodide) from the files beside it and runs the slides' own programs. One worker holds ONE c: the
-// programs keep what they have worked out for a fractal, so the tool makes a new worker when the reader changes c.
+// It starts Python (Pyodide) and runs the slides' own programs. One worker holds ONE c: the programs keep what they
+// have worked out for a fractal, so the tool makes a new worker when the reader changes c.
+// Python comes in one of two ways, as the tool's page says in its first message:
+//   { start: {} }           from the files beside this one (a build that carries Python: pyrun.py --from DIR)
+//   { start: { at, files: { name: Blob }, lock, packages } }
+//                           from files the reader handed to the page (a build that may not carry Python): Pyodide's two
+//                           programs are loaded from at (a place a page may load programs from), and whatever Pyodide
+//                           then asks for there (its WebAssembly, Python's own library, the packages named in lock)
+//                           is answered from files. Nothing else is asked of a place that is not the page's own.
 //
 //   in:   { make: { id, slide, x, y, way } }     slide: the slide's folder (c1, cw, b2 ...)
 //   out:  { say: text }                          a line of progress
 //         { made: id, data: {...} }              what the slide's page needs for the fractal (custom_page.make's answer)
 //         { failed: id, why: text }              it cannot be worked out, and why
 //         { ready: 1 } / { broken: why }         Python has started / could not start
-import { loadPyodide } from './pyodide.mjs';
-
 const BASE = new URL('./', import.meta.url).href;
 const say = t => postMessage({ say: String(t) });
 let py = null, waiting = [], busy = false;
@@ -47,9 +52,10 @@ function put(FS, path, data) {
   FS.writeFile(path, data);
 }
 
-async function start() {
-  say('Python is loading');
-  const [std, site, slides] = await Promise.all([own('stdlib.json'), own('site.json'), own('slides.json')]);
+// Python from the files beside this one
+async function beside() {
+  const { loadPyodide } = await import(BASE + 'pyodide.mjs');
+  const [std, site] = await Promise.all([own('stdlib.json'), own('site.json')]);
   const lib = URL.createObjectURL(stored(std));
   py = await loadPyodide({ indexURL: BASE, stdLibURL: lib, stdout: say, stderr: say });
   URL.revokeObjectURL(lib);
@@ -58,6 +64,25 @@ async function start() {
   const names = Object.keys(site.wasm);
   const got = await Promise.all(names.map(n => own(site.wasm[n], 'bytes')));
   names.forEach((n, i) => put(FS, dir + n, got[i]));
+}
+// Python from the files the reader handed over: what Pyodide asks for under g.at is answered from them
+async function handed(g) {
+  const ask = self.fetch.bind(self), F = g.files;
+  self.fetch = (what, how) => {
+    const url = String(what && what.url ? what.url : what), name = url.indexOf(g.at) === 0 ? url.slice(g.at.length).split('?')[0] : '';
+    if (name && F[name]) return Promise.resolve(new Response(F[name], { status: 200, headers: { 'Content-Type': name.slice(-5) === '.wasm' ? 'application/wasm' : 'application/octet-stream' } }));
+    if (url.indexOf(BASE) === 0) return ask(what, how);
+    return Promise.reject(new TypeError('not asked of another place: ' + url.slice(0, 120)));
+  };
+  const { loadPyodide } = await import(g.at + 'pyodide.mjs');
+  py = await loadPyodide({ indexURL: g.at, stdLibURL: g.at + 'python_stdlib.zip', lockFileContents: g.lock, packageBaseUrl: g.at, stdout: say, stderr: say });
+  await py.loadPackage(g.packages, { messageCallback: () => {}, errorCallback: say });
+}
+
+async function start(g) {
+  say('Python is loading');
+  if (g && g.files) await handed(g); else await beside();
+  const slides = await own('slides.json'), FS = py.FS;
   for (const name of Object.keys(slides)) put(FS, '/slides/' + name, slides[name]);
   py.runPython("import sys, os\nsys.path.insert(0, '/slides'); os.chdir('/slides')\nimport custom_page");
   postMessage({ ready: 1 });
@@ -75,5 +100,9 @@ async function next() {
   busy = false; next();
 }
 
-onmessage = e => { const d = e.data; if (d && d.make) { waiting.push(d.make); next(); } };
-start().then(next, e => postMessage({ broken: String(e && e.message || e).slice(0, 300) }));
+let started = false;
+onmessage = e => {
+  const d = e.data; if (!d) return;
+  if (d.start && !started) { started = true; start(d.start).then(next, x => postMessage({ broken: String(x && x.message || x).slice(0, 300) })); }
+  if (d.make) { waiting.push(d.make); next(); }
+};
