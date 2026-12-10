@@ -21,6 +21,10 @@
   var playButton = doc.getElementById('play');
   var wayPick = doc.getElementById('waypick'), wayChoices = wayPick ? wayPick.options : [];
   var wayLines = doc.getElementById('waylines') ? doc.getElementById('waylines').getElementsByTagName('p') : [];
+  // A slide whose lines hold counted numbers has lines of its own for a fractal and for a choice of its menu
+  // (SLIDE_DATA.lines: { '<k>' or '<k>w<way>': { step: [its first words, the rest] } }): they stand in place of the
+  // fixed lines of the page (fixedLines: those, kept as they were).
+  var fixedLines = [];
   var order = DATA.order;
   var CU = DATA.custom || null, CK = CU ? String(CU.k) : null;
   var cRow = doc.getElementById('custom'), cGo = doc.getElementById('cgo'), cNote = doc.getElementById('cnote'), cWait = doc.getElementById('cwait');
@@ -140,6 +144,22 @@
       wayPick.disabled = !d;
     }
     for (i = 0; i < wayLines.length; i++) { wayLines[i].className = (wayLines[i].getAttribute('data-w') === want) ? 'on' : ''; }
+    ownLines(d);
+  }
+  function ownLines(d) {
+    var i, b, p, L;
+    if (!DATA.lines) { return; }
+    if (!fixedLines.length) {
+      for (i = 0; i < lines.length; i++) { b = lines[i].getElementsByTagName('b')[0]; fixedLines.push([b ? b.textContent : '', b && b.nextSibling ? b.nextSibling.nodeValue : '']); }
+    }
+    L = DATA.lines[String(chosen) + (d && String(way) !== '1' ? 'w' + way : '')];
+    for (i = 0; i < lines.length; i++) {
+      p = (L && L[lines[i].getAttribute('data-n')]) || fixedLines[i];
+      if (lines[i].lineShown === p) { continue; }
+      lines[i].lineShown = p;
+      while (lines[i].firstChild) { lines[i].removeChild(lines[i].firstChild); }
+      b = doc.createElement('b'); b.textContent = p[0]; lines[i].appendChild(b); lines[i].appendChild(doc.createTextNode(p[1]));
+    }
   }
   // (the tool tells the way with everything it says to a slide: a way that is picked already changes nothing)
   function setWay(w, first) {

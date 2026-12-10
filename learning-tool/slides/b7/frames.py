@@ -343,6 +343,13 @@ def _shapes(k, i):
     return img
 
 
+def lines(k, way):
+    """the old slide's lines for fractal k and the menu's choice `way`, with their counted numbers: the page shows
+    them in place of the fixed lines (..\\s7\\slide_common.stage_line, from the facts ..\\s7\\frames.py counts)"""
+    p = int(way) - 1; pick = PICKS[p]; t = PS.top(pick, k); f = OLD.facts(OLD.context(k)['count'], pick, None if t is None else float(t[0]))
+    return {n: OLD.S.stage_line(n, p, f) for n in S.STAGES}
+
+
 def draw(k, i):
     """this slide has no drawn pictures of its own (the old slide's are ..\\s7\\frames.py's): an empty frame"""
     return B.frame()

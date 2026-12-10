@@ -213,8 +213,9 @@ the slide rests. A page opens with Standard, unless its slide names another choi
 
 Slides 2 to 7 of part B are shapes in space like part C's (`b2/` to `b7/`, see the table above), with the Resolution
 menu. On slide 7 the five picks of the new point are a menu beside the fractal buttons; the tool keeps part C's Way
-menu to part C, so the two do not change one another. Slide 7's lines no longer hold counted numbers (a page of
-`cslide.py` has one fixed line for a step and one for a choice of its menu): the numbers stand in the picture's labels. What the old pictures had and these do not: the height gauge at the side (slides 4 and 5), the slider of
+menu to part C, so the two do not change one another. Slide 7's lines are the old slide's, with their counted numbers: a
+slide's `frames.py` may give `lines(k, way)`, the lines for a fractal and a choice of its menu, and the page shows
+them in place of the fixed lines. What the old pictures had and these do not: the height gauge at the side (slides 4 and 5), the slider of
 slide 4 (its last step now plays every height, one after the other), the haze and its switch of slide 6 (that step
 is left out), and anything faint or see-through other than a whole sphere (a solid is there or not; the sphere that
 is carried along with its circle is a net of lines). Slides 1 and 7 to 11 still show finished pictures, from one

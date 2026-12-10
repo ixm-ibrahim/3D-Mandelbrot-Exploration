@@ -12,9 +12,13 @@ with
                         line that says what it does}, WAY_SAME (the line in their place for a fractal on which the
                         ways give the same) and WAY_FRACTALS (the fractals on which they differ: only for those does
                         the page hold the shapes of each way); WAY_FINE: the finer solids kept for the other ways,
-                        if fewer than FINE)
+                        if fewer than FINE. The menu can hold other choices than ways of standing a bulb upright (the
+                        five picks of part B's slide 7): WAY_MENU is its word; such a slide may leave WAY_LINE and
+                        WAY_SAME out, and has no line for its choices then)
     frames.py           the slide's pictures: PARTS (how many frames each part of each step takes) and
-                        draw(k, i) -> frame i of fractal k (RGBA at drawn size, as base.frame() gives it)
+                        draw(k, i) -> frame i of fractal k (RGBA at drawn size, as base.frame() gives it);
+                        and, for a slide whose lines hold counted numbers, lines(k, way) -> {step: its line for
+                        fractal k and the menu's choice `way`}: the page shows them in place of the fixed lines
 
 and everything else is here, the same for every slide:
 
@@ -131,11 +135,13 @@ def words(folder):
     if S.CUSTOM and not S.VIEW3D: raise SystemExit('%s: a slide with CUSTOM has VIEW3D' % folder)
     S.FOLDER = os.path.basename(os.path.normpath(folder))       # the slide's name among the slides: c1, cw, b2 ...
     if S.WAYS:
-        for need in ('WAY_MENU', 'WAY_LINE', 'WAY_SAME', 'WAY_FRACTALS'):
+        if not getattr(S, 'WAY_LINE', None): S.WAY_LINE = None            # a menu whose choices have no line of their own
+        for need in ('WAY_MENU', 'WAY_FRACTALS') + (('WAY_SAME',) if S.WAY_LINE else ()):
             if not hasattr(S, need): raise SystemExit('%s: slide_common.py has WAYS but no %s' % (folder, need))
-        if S.WAYS[0][0] != 1 or set(S.WAY_LINE) != {w for w, word in S.WAYS} or not S.VIEW3D: raise SystemExit('%s: WAYS begin with way 1, each has its WAY_LINE, and the slide has VIEW3D' % folder)
-        for w, word in S.WAYS: first_words(S.WAY_LINE[w])
-        first_words(S.WAY_SAME)
+        if S.WAYS[0][0] != 1 or (S.WAY_LINE and set(S.WAY_LINE) != {w for w, word in S.WAYS}) or not S.VIEW3D: raise SystemExit('%s: WAYS begin with way 1, each has its WAY_LINE, and the slide has VIEW3D' % folder)
+        if S.WAY_LINE:
+            for w, word in S.WAYS: first_words(S.WAY_LINE[w])
+            first_words(S.WAY_SAME)
     if S.STATUS is not None and (len(S.STATUS) != 3 or S.STATUS[0] not in STATUS_KINDS): raise SystemExit('%s: STATUS is (one of %s, its first words, the rest)' % (folder, ', '.join(STATUS_KINDS)))
     if not (set(S.STAGE_LINE) == set(S.STAGE_BUTTON) == set(S.HOLD_MS) == set(S.STAGES)) or tuple(S.STAGES) != tuple(range(len(S.STAGES))):
         raise SystemExit('%s: the steps of STAGE_LINE, STAGE_BUTTON and HOLD_MS are not the steps 0, 1, ... of STAGES' % folder)
@@ -761,8 +767,8 @@ def page_html(S, D, picture, views='', source=''):
         # way picked (data-w 0: the line for a fractal on which the ways give the same)
         way_row = '<div class="row" id="ways">\n<label class="pick">%s <select id="waypick">%s</select></label>\n</div>\n' % (
             html.escape(S.WAY_MENU), ''.join('<option value="%d"%s>%s</option>' % (w, ' selected' if w == 1 else '', html.escape(word)) for w, word in S.WAYS))
-        both = [(w, S.WAY_LINE[w]) for w, word in S.WAYS] + [(0, S.WAY_SAME)]
-        way_lines = '<div class="lines" id="waylines">\n%s\n</div>\n' % '\n'.join(
+        both = [(w, S.WAY_LINE[w]) for w, word in S.WAYS] + [(0, S.WAY_SAME)] if S.WAY_LINE else []
+        if both: way_lines = '<div class="lines" id="waylines">\n%s\n</div>\n' % '\n'.join(
             '<p data-w="%d"%s><b>%s</b>%s</p>' % (w, ' class="on"' if w == 1 else '', html.escape(first_words(t) + t[len(first_words(t))]), html.escape(t[len(first_words(t)) + 1:])) for w, t in both)
     data = json.dumps(D, separators=(',', ':')).replace('</', '<\\/'); page = PAGE
     for key, val in (('@PICTURE@', picture), ('@HEADING@', html.escape(S.HEADING)), ('@UNDER@', html.escape(S.UNDER)),
@@ -843,7 +849,7 @@ def expected_words(S):
     if S.VIEW3D: w += [HINT3D, NONE3D]
     if S.LIVE: w += [ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION] + levels(S) + [_alive().HINT]
     if getattr(S, 'PICTURE_WORDS', None): w += list(S.PICTURE_WORDS)
-    ways = [S.WAY_LINE[way] for way, word in S.WAYS] + [S.WAY_SAME] if S.WAYS else []
+    ways = [S.WAY_LINE[way] for way, word in S.WAYS] + [S.WAY_SAME] if S.WAYS and S.WAY_LINE else []
     return ' '.join(w + [S.STAGE_LINE[n] for n in S.STAGES] + ways + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
 
 
@@ -936,6 +942,14 @@ def make_space_page(folder):
         for k in S.WAY_FRACTALS:
             for w, word in S.WAYS[1:]:
                 every['%dw%d' % (k, w)] = dict(kept_shapes(folder, k, way=w), fine=[kept_fine(folder, k, stride, way=w) for stride, word2 in way_fine(S, w)])
+    F = _module(folder, 'frames')
+    if hasattr(F, 'lines'):
+        # lines of the slide's own for a fractal and a choice of its menu, each as (its first words with their mark, the rest)
+        D['lines'] = {}
+        for k, name, word in S.FRACTALS:
+            for w in [1] + ([way for way, word2 in S.WAYS[1:]] if S.WAYS and k in S.WAY_FRACTALS else []):
+                own = {str(n): [t[:len(first_words(t)) + 1], t[len(first_words(t)) + 1:]] for n, t in (F.lines(k, w) or {}).items()}
+                if own: D['lines']['%d%s' % (k, way_tag(w))] = own
     shapes3 = json.dumps(every, separators=(',', ':'))
     source = '<script>\nvar SLIDE_SHAPES = %s;\n</script>\n<script>\n%s\n</script>\n' % (shapes3, page_script('cslide_view.js'))
     page = page_html(S, D, SPACE.replace('@HINT@', html.escape(HINT3D)).replace('@NONE@', html.escape(NONE3D)), view_row(levels(S), getattr(S, 'OPENS_WITH', None)), source)
