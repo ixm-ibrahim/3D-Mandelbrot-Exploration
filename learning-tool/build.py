@@ -164,9 +164,11 @@ HELPER = u"""<script>
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('#fractals button') : null;
     if (b) parent.postMessage({ ltSlide: 1, fractal: b.getAttribute('data-k') }, '*');
-    /* a slide with ways of standing a bulb upright: the way the reader picks goes along to the other slides */
-    b = e.target && e.target.closest ? e.target.closest('#ways button') : null;
-    if (b && !b.disabled) parent.postMessage({ ltSlide: 1, way: b.getAttribute('data-w') }, '*');
+  }, true);
+  /* a slide with ways of standing a bulb upright: the way the reader picks from its menu goes along to the other slides */
+  document.addEventListener('change', function (e) {
+    var b = e.target;
+    if (b && b.id === 'waypick' && !b.disabled) parent.postMessage({ ltSlide: 1, way: b.value }, '*');
   }, true);
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || d.ltTool !== 1 || e.source !== window.parent) return;
@@ -202,8 +204,8 @@ STYLE = u"""<style>
 /* what stays in sight while the page is scrolled: at the top the parts on one row (once the parts' own buttons are
    out of sight) and under it the open part's bar: for a part told as slides Back, the slides and Next, for any other
    part its row with Back, the step and Next, and under that the fractal buttons and the picture's own buttons of
-   the slide that shows; at the bottom of the window that slide's steps and Play, until the page is scrolled to the
-   slide's end, where they stand under it */
+   the slide that shows; at the bottom of the window that slide's steps and Play and, under them, Back and Next once
+   more, until the page is scrolled to the slide's end, where they stand under it */
 :root{--lt-fill:#9ad6bf}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lt-fill:#2f7d63}}
 :root[data-theme="dark"]{--lt-fill:#2f7d63}
@@ -217,20 +219,20 @@ background:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;overf
 #ybody>div:first-child{padding:6px 0;margin-top:-6px!important;margin-bottom:4px!important}
 #bsb{margin:0 -6px 8px;padding:6px 6px 2px;border-bottom:1px solid var(--line)}
 #bs .bsb-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
-#bsb button,#bsr button{padding:4px 9px;font-size:13px;line-height:1.35;flex:0 0 auto}
+#bsb button,#bsd button{padding:4px 9px;font-size:13px;line-height:1.35;flex:0 0 auto}
 #bsb button[aria-pressed="true"],#bsr button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 #bsr button.go{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600;min-width:4.6em}
 #bs .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 3px}
 #bs .pick{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);flex:0 0 auto}
 #bs select{font:inherit;font-size:13px;line-height:1.35;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit}
 #bs #bst[hidden]{display:none}
-#bs #bsr{position:sticky;bottom:0;z-index:20;background:var(--panel);margin:0 -6px;padding:7px 6px;border-top:1px solid var(--line);box-shadow:0 -3px 8px -6px rgba(0,0,0,.35)}
+#bs #bsd{position:sticky;bottom:0;z-index:20;background:var(--panel);margin:0 -6px;padding:7px 6px 1px;border-top:1px solid var(--line);box-shadow:0 -3px 8px -6px rgba(0,0,0,.35)}
 #bs #bsr[hidden]{display:none}
 #bsn{font-size:13px;color:var(--text-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 #bsm{display:none;gap:4px;flex-wrap:wrap}
 #bsb.far #bsm{display:inline-flex}
 #bsm button{min-width:2.1em;padding:4px 6px;text-align:center}
-#bsb .push{flex:1 1 0}
+#bsb .push,#bsd .push{flex:1 1 0}
 @media (max-width:700px){
 #bs .bsb-row{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
 #bsm{flex-wrap:nowrap}
@@ -240,7 +242,6 @@ background:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;overf
 #bsl button b{font-weight:600}
 #bsl button span{overflow-wrap:anywhere}
 #bsl button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
-#bsf2{display:flex;justify-content:flex-end;gap:10px;margin:10px 0 0}
 #bsw{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
 #bsw iframe{display:block;width:100%;height:1040px;border:0;background:#fff}
 /* a slide loaded ahead waits here, laid out at its real width but not shown */
@@ -266,8 +267,10 @@ def viewer_markup():
             u'<div class="bsb-row" id="bst" role="group" aria-label="The fractal and the picture of this slide" hidden></div>\n'
             u'</div>\n'
             u'<div id="bsw"><div id="bsq" role="status" hidden></div></div>\n'
+            u'<div id="bsd">\n'
             u'<div class="bsb-row" id="bsr" role="group" aria-label="The steps of this slide" hidden></div>\n'
-            u'<div id="bsf2"><button id="bsk2">&larr; Back</button><button id="bsf3">Next &rarr;</button></div>\n'
+            u'<div class="bsb-row" id="bsf2"><button id="bsk2">&larr; Back</button><span class="push"></span><button id="bsf3">Next &rarr;</button></div>\n'
+            u'</div>\n'
             u'</div>\n')
 
 
@@ -286,7 +289,7 @@ SCRIPT = u"""<script>
   var $ = function (i) { return document.getElementById(i); };
   var bs = $('bs'), body = $('ybody'), wrap = document.querySelector('.wrap'), box = $('bsw'), rot = $('lede-rot'), wait = $('bsq');
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3') fractal = f; } catch (e) {}
-  /* the way of standing a bulb upright the reader picked on a slide of part C that has Way buttons */
+  /* the way of standing a bulb upright the reader picked on a slide of part C that has the Way menu */
   try { var wy = localStorage.getItem('lt-c-way'); if (wy === '1' || wy === '2' || wy === '3') way = wy; } catch (e) {}
   /* the slide a part was left on */
   function left(k) {

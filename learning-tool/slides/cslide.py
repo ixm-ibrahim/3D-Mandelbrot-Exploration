@@ -115,7 +115,7 @@ def words(folder):
     if S.LIVE and (S.VIEW3D or not hasattr(S, 'STEP')): raise SystemExit('%s: a slide with LIVE has VIEW3D = False and STEP, the step of the engine it shows' % folder)
     if not hasattr(S, 'WAYS'): S.WAYS = None                             # a slide on which the reader picks how a bulb is stood upright has them
     if S.WAYS:
-        for need in ('WAY_LINE', 'WAY_SAME', 'WAY_FRACTALS'):
+        for need in ('WAY_MENU', 'WAY_LINE', 'WAY_SAME', 'WAY_FRACTALS'):
             if not hasattr(S, need): raise SystemExit('%s: slide_common.py has WAYS but no %s' % (folder, need))
         if S.WAYS[0][0] != 1 or set(S.WAY_LINE) != {w for w, word in S.WAYS} or not S.VIEW3D: raise SystemExit('%s: WAYS begin with way 1, each has its WAY_LINE, and the slide has VIEW3D' % folder)
         for w, word in S.WAYS: first_words(S.WAY_LINE[w])
@@ -699,10 +699,10 @@ def page_html(S, D, picture, views='', source=''):
     sb += '\n<button type="button" id="play" class="play" data-pause="%s"%s>%s</button>' % (html.escape(PAUSE), ' hidden' if one_step else '', html.escape(S.PLAY))
     way_row = way_lines = ''
     if S.WAYS:
-        # the ways of standing a bulb upright: a button each, and under the step's line the line of the way picked
-        # (data-w 0: the line for a fractal on which the ways give the same)
-        way_row = '<div class="row" id="ways">\n%s\n</div>\n' % '\n'.join(
-            '<button type="button" data-w="%d" aria-pressed="%s">%s</button>' % (w, 'true' if w == 1 else 'false', html.escape(word)) for w, word in S.WAYS)
+        # the ways of standing a bulb upright: a menu with a choice each, and under the step's line the line of the
+        # way picked (data-w 0: the line for a fractal on which the ways give the same)
+        way_row = '<div class="row" id="ways">\n<label class="pick">%s <select id="waypick">%s</select></label>\n</div>\n' % (
+            html.escape(S.WAY_MENU), ''.join('<option value="%d"%s>%s</option>' % (w, ' selected' if w == 1 else '', html.escape(word)) for w, word in S.WAYS))
         both = [(w, S.WAY_LINE[w]) for w, word in S.WAYS] + [(0, S.WAY_SAME)]
         way_lines = '<div class="lines" id="waylines">\n%s\n</div>\n' % '\n'.join(
             '<p data-w="%d"%s><b>%s</b>%s</p>' % (w, ' class="on"' if w == 1 else '', html.escape(first_words(t) + t[len(first_words(t))]), html.escape(t[len(first_words(t)) + 1:])) for w, t in both)
@@ -778,7 +778,7 @@ def expected_words(S):
     """every word a reader meets, in the page's order: the title, the heading, the line under it, the fractal buttons,
     the picture's own buttons and words, the steps' lines, the steps' buttons, Play"""
     w = [S.HEADING, S.HEADING, S.UNDER] + (list(S.STATUS[1:]) if S.STATUS else []) + [name for k, name, word in S.FRACTALS]
-    if S.WAYS: w += [word for way, word in S.WAYS]
+    if S.WAYS: w += [S.WAY_MENU] + [word for way, word in S.WAYS]
     if S.VIEW3D: w += [ZOOM_OUT, ZOOM_IN, RESET3D] + ([RESOLUTION] + levels(S) if len(levels(S)) > 1 else []) + [HINT3D, NONE3D]
     if S.LIVE: w += [ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION] + levels(S) + [_alive().HINT]
     if getattr(S, 'PICTURE_WORDS', None): w += list(S.PICTURE_WORDS)

@@ -181,34 +181,46 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         if st['s']['part'] != 'd' or st['s']['cur'] != NC or not (st['src'] or '').startswith('c/slide-%02d' % NC) or st['seen'] != 1 or st['frames'] > 3:
             bad += 1; print('  FAULT: part C did not come back on the slide it was left on')
         page.shot(os.path.join(OUT, 't19_%d_c_again.png' % W))
-        # a slide with Way buttons (the ways of standing a bulb upright): they stand on the tool's bar, the way picked
-        # there shows another shape on the Twisted fractal and goes along to the next slide that has the buttons; on a
-        # fractal on which the ways give the same shape the buttons rest
-        WAYS = "var b=d.querySelector('#ways button[aria-pressed=\"true\"]'),l=d.querySelector('#waylines p.on');return (b?b.textContent:'none')+' | '+(l?l.textContent.slice(0,6):'none')"
+        # a slide with the Way menu (the ways of standing a bulb upright): the menu stands on the tool's bar, the way
+        # picked there shows another shape on the Twisted fractal and goes along to the next slide that has the menu;
+        # on a fractal on which the ways give the same shape the menu rests
+        WAYS = "var b=d.getElementById('waypick'),l=d.querySelector('#waylines p.on');return (b?'Way '+b.options[b.selectedIndex].textContent.slice(0,1):'none')+' | '+(l?l.textContent.slice(0,6):'none')"
+        ON_BAR = "var b=document.querySelectorAll('select[data-g=\"ways\"]');return b.length+' on the bar with '+(b.length?b[0].options.length:0)+' choices, '+[].filter.call(b,function(x){return x.disabled}).length+' at rest, '+document.querySelectorAll('button[data-g=\"ways\"]').length+' buttons'"
+        PICK = "var b=document.querySelector('select[data-g=\"ways\"]');b.selectedIndex=%d;b.dispatchEvent(new Event('change',{bubbles:true}));return 1"
         page.js("window.__ltslides.open(2, 0); return 1"); shown(page); time.sleep(2)
-        if inner(page, "return d.querySelectorAll('#ways button').length"):
+        if inner(page, "return d.querySelectorAll('#waypick').length"):
             inner(page, "d.querySelector('#fractals button[data-k=\"3\"]').click(); return 1"); time.sleep(3)
             inner(page, "d.querySelector('#stages button[data-n=\"2\"]').click(); return 1"); time.sleep(12)
-            on_bar = page.js("var b=document.querySelectorAll('button[data-g=\"ways\"]');return b.length+' on the bar, '+[].filter.call(b,function(x){return x.disabled}).length+' at rest'")
-            page.js("document.querySelector('button[data-g=\"ways\"][data-i=\"0\"]').click(); return 1"); time.sleep(2.5); sig1 = inner(page, SIG); got1 = inner(page, WAYS)
-            page.js("document.querySelector('button[data-g=\"ways\"][data-i=\"1\"]').click(); return 1"); time.sleep(2.5); sig2 = inner(page, SIG); got2 = inner(page, WAYS)
+            on_bar = page.js(ON_BAR)
+            page.js(PICK % 0); time.sleep(2.5); sig1 = inner(page, SIG); got1 = inner(page, WAYS)
+            page.js(PICK % 1); time.sleep(2.5); sig2 = inner(page, SIG); got2 = inner(page, WAYS)
             st = state(page); page.shot(os.path.join(OUT, 't19_%d_c02_way2.png' % W))
             print('slide 2 of part C, Twisted | %s | way 1: %s | way 2: %s | another picture: %s | the tool holds way %s' % (on_bar, got1, got2, sig1 != sig2, st['s']['way']))
-            if on_bar != '3 on the bar, 0 at rest' or not got1.startswith('Way 1 | Way 1.') or not got2.startswith('Way 2 | Way 2.') or sig1 == sig2 or st['s']['way'] != '2':
-                bad += 1; print('  FAULT: the Way buttons do not pick the way')
+            if on_bar != '1 on the bar with 3 choices, 0 at rest, 0 buttons' or not got1.startswith('Way 1 | Way 1.') or not got2.startswith('Way 2 | Way 2.') or sig1 == sig2 or st['s']['way'] != '2':
+                bad += 1; print('  FAULT: the Way menu does not pick the way')
+            # the bar at the bottom: the steps, and under them Back and Next; at the bottom of the window while the slide
+            # goes on below it, under the slide where the slide ends above it
+            low = page.js("var s=document.getElementById('bsw').getBoundingClientRect();window.scrollBy(0,s.top-120);"
+                          "var r=document.getElementById('bsr').getBoundingClientRect(),f=document.getElementById('bsk2').getBoundingClientRect(),g=document.getElementById('bsf3').getBoundingClientRect(),"
+                          "w=document.getElementById('bsw').getBoundingClientRect();"
+                          "return [Math.round(r.top),Math.round(r.bottom),Math.round(f.top),Math.round(f.bottom),Math.round(g.bottom),window.innerHeight,Math.round(w.bottom),Math.round(f.left),Math.round(g.left)]")
+            print('  the bottom bar | steps %d to %d | Back %d to %d | Next ends at %d | window %d | the slide ends at %d' % tuple(low[:7]))
+            if not (low[1] <= low[2] + 1 and low[3] <= low[5] + 1 and low[4] <= low[5] + 1 and low[0] > 0 and low[7] < low[8]
+                    and (low[3] >= low[5] - 12 if low[6] > low[5] - 60 else low[0] <= low[6] + 30)):
+                bad += 1; print('  FAULT: Back and Next do not stay at the bottom, under the steps')
             page.wait("window.__ltslides.state().pool['3'] === 'waiting'", timeout=40)
             page.js("document.getElementById('bsf').click(); return 1"); shown(page); time.sleep(3)
             st = state(page); got3 = inner(page, WAYS); fr = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return b?b.textContent:'none'")
             print('  Next | %s | %s | %s' % (st['n'], fr, got3))
             if st['s']['cur'] != 3 or fr != 'Twisted' or not got3.startswith('Way 2 | Way 2.'): bad += 1; print('  FAULT: the way picked did not go along to the next slide')
             inner(page, "d.querySelector('#fractals button[data-k=\"0\"]').click(); return 1"); time.sleep(3)
-            on_bar = page.js("var b=document.querySelectorAll('button[data-g=\"ways\"]');return b.length+' on the bar, '+[].filter.call(b,function(x){return x.disabled}).length+' at rest'")
+            on_bar = page.js(ON_BAR)
             got0 = inner(page, WAYS); print('  on the Basilica | %s | %s' % (on_bar, got0))
-            if on_bar != '3 on the bar, 3 at rest' or not got0.endswith('| The th'): bad += 1; print('  FAULT: the Way buttons do not rest where the ways give the same shape')
+            if on_bar != '1 on the bar with 3 choices, 1 at rest, 0 buttons' or not got0.endswith('| The th'): bad += 1; print('  FAULT: the Way menu does not rest where the ways give the same shape')
             page.shot(os.path.join(OUT, 't19_%d_c03_basilica.png' % W))
             # as it was for what follows: the Rabbit, way 1, the last slide
             inner(page, "d.querySelector('#fractals button[data-k=\"3\"]').click(); return 1"); time.sleep(2)
-            page.js("document.querySelector('button[data-g=\"ways\"][data-i=\"0\"]').click(); return 1"); time.sleep(1)
+            page.js(PICK % 0); time.sleep(1)
             inner(page, "d.querySelector('#fractals button[data-k=\"1\"]').click(); return 1"); time.sleep(2)
             page.js("window.__ltslides.open(%d, 0); return 1" % NC); shown(page); time.sleep(2)
     if NA:

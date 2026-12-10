@@ -31,7 +31,7 @@ In `slides/`:
 | `make_all.py` | Makes slides 2 and 3 |
 | `lines.py` | Every body's own line, from the point where the body hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
-| `ways.py` | The words of the three ways to stand a bulb upright, for the slides of part C that have Way buttons |
+| `ways.py` | The words of the three ways to stand a bulb upright, for the slides of part C that have the Way menu |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a body's own line, which an earlier slide ran; no slide uses that rule now |
 | `lie.py` | Part C's rule for every point of space, run: part B's rule, and a point that is not kept lies down (is rotated a quarter round the own line of the bulb under it) and is asked again. It runs the rule on a grid of space and measures it against the pieces slide 2 places by hand. Slides 5 and 6 stand on it |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
@@ -73,7 +73,7 @@ line, with the slide it comes from where another slide refers to it.
 | Slide | Folder | What it tells | Where its shapes come from |
 | --- | --- | --- | --- |
 | 1 | `c1/` | What we expect: every bulb's own line, an upright surface on it, the bulb with the smaller bulbs on its sides stood upright in that surface (those are then its vertical bulbs), the same inflation as in part B | Placed by hand (`wish.py`) |
-| 2 | `cw/` | Three ways to stand a bulb upright, to choose from: the partner points of a bulb's two sides, and what each way does with them. The Way buttons pick one | Placed by hand (`wish.py`), each way |
+| 2 | `cw/` | Three ways to stand a bulb upright, to choose from: the partner points of a bulb's two sides, and what each way does with them. The Way menu picks one | Placed by hand (`wish.py`), each way |
 | 3 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its own line, and so on. In the way picked on slide 2 | Placed by hand (`wish.py`), each way |
 | 4 | `c3/` | Where the own lines come from: the middle bulb's own line, and every other own line as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py` |
 | 5 | `c4/` | Where the vertical bulbs come from: a point is rotated down round the bulb's own line onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated | The rule, with each bulb's own line given to it |
@@ -96,7 +96,7 @@ is not yet the final method.
   line to the middle between the point under it and the point under its partner, and to the mean of their heights;
   way 3 does the same and rotates each side bulb in the upright surface until the stretch to its partner stands
   upright. For the Basilica the three give the same shape and for the Rabbit nearly (0.0034 apart at most), so a
-  page holds the shapes of ways 2 and 3 for Twisted only (`WAY_FRACTALS` in `ways.py`), and the Way buttons rest
+  page holds the shapes of ways 2 and 3 for Twisted only (`WAY_FRACTALS` in `ways.py`), and the Way menu rests
   on the other two fractals. The tool remembers the way picked, like the fractal, and slide 3 shows it. Slides 5
   to 7 tell the rule of way 1 and say so; they are to follow the way that is chosen.
 - A bulb's own line is drawn, and the upright surface stands, where `lines.py` finds the line. For 42 bulbs of
@@ -158,7 +158,7 @@ the slide rests. A page opens with Standard, unless its slide names another choi
   A blend needs the same patches in every solid of a rise. Ways 2 and 3 stretch patches little by little, so there
   `wish.py` asks once which patches are torn, of the piece upright and thin (`_mesh`), and a rising place goes a
   path that is a sum of four of its places (`_rise`).
-  A slide with Way buttons holds, for Twisted, the shapes of ways 2 and 3 beside those of way 1 (`shapes_3w2.json`,
+  A slide with the Way menu holds, for Twisted, the shapes of ways 2 and 3 beside those of way 1 (`shapes_3w2.json`,
   `shapes_3w3.json`), with High as the finest solid: the choice Highest shows High in those ways.
   A solid takes every third place of the grid it is worked out on. For the frame each step ends on, the page also
   holds the solid from every second place (High) and from every place (Highest). A label is fastened to the place
@@ -192,8 +192,9 @@ expects the old Play and runs only with Windows' own script host, so `--write` r
 
 Inside the tool the slide's own buttons are shown by the tool, in two rows that stay in sight. At the top stay the
 parts on one row, under them Back, the slides and Next, and under those the fractal buttons with the picture's own
-controls (Zoom out, Zoom in, Reset view, Resolution). The steps and Play stand in a row at the bottom of the window
-while the slide runs below it, and under the slide once its end is in sight.
+controls (the Way menu on a slide that has it, Zoom out, Zoom in, Reset view, Resolution). The steps and Play stand
+in a row at the bottom of the window, with Back and Next once more in a row under them, while the slide runs below
+it, and under the slide once its end is in sight.
 
 ## Building
 
@@ -208,7 +209,7 @@ script host that comes with Windows.
     python slides/make_all.py               # slides 2 and 3
     python slides/s4/make_slide.py          # and so on for s5 to s11
     python slides/lie.py                    # the rule of part C's slides 6 and 7 on a grid of space, and its numbers
-    python slides/cslide.py cw --way 2      # a slide with Way buttons (cw, c2): Twisted's shapes in way 2, and the
+    python slides/cslide.py cw --way 2      # a slide with the Way menu (cw, c2): Twisted's shapes in way 2, and the
     python slides/cslide.py cw --way 3      # same in way 3, before the slide itself is built
     python slides/cslide.py c1              # and so on for cw and c2 to c6; add --look to try the built page in a browser
                                             # --page: only the page anew, from the shapes that are kept

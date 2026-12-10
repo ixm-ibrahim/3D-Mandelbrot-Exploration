@@ -3,7 +3,7 @@
   // The parts are numbered from 0 (the opening picture, one frame) to the last step. still: the parts whose button shows one frame.
   // A slide whose picture is its shapes in space has no frames in its data: window.SLIDE_SOURCE (cslide_view.js) draws
   // the frame that shows. ready(k) holds when the shapes of fractal k are there, follow(k, n, f) is told what shows.
-  // A slide with ways of standing a bulb upright has a row of buttons for them (#ways) and a line for each
+  // A slide with ways of standing a bulb upright has a menu of them (#waypick, in the row #ways) and a line for each
   // (#waylines): the way that is picked is told to SLIDE_SOURCE, which draws that way's shapes of the same frame.
   var DATA = SLIDE_DATA;
   var SOURCE = window.SLIDE_SOURCE || null;
@@ -14,7 +14,7 @@
   var fractalButtons = doc.getElementById('fractals').getElementsByTagName('button');
   var stageButtons = doc.getElementById('stages').getElementsByTagName('button');
   var playButton = doc.getElementById('play');
-  var wayRow = doc.getElementById('ways'), wayButtons = wayRow ? wayRow.getElementsByTagName('button') : [];
+  var wayPick = doc.getElementById('waypick'), wayChoices = wayPick ? wayPick.options : [];
   var wayLines = doc.getElementById('waylines') ? doc.getElementById('waylines').getElementsByTagName('p') : [];
   var order = DATA.order;
   var LEAD = 350;          // a button that plays its part: how long the end of the part before is shown before the part begins
@@ -35,7 +35,7 @@
   var way = (function () {
     var i, m;
     try { m = /[#&]w=([0-9])/.exec(window.location.hash || ''); } catch (e) { m = null; }
-    for (i = 0; m && i < wayButtons.length; i++) { if (wayButtons[i].getAttribute('data-w') === m[1]) { return parseInt(m[1], 10); } }
+    for (i = 0; m && i < wayChoices.length; i++) { if (wayChoices[i].value === m[1]) { return parseInt(m[1], 10); } }
     return 1;
   }());
 
@@ -112,19 +112,19 @@
   // do the ways give other shapes on fractal k? (the page holds shapes of their own for it then)
   function differs(k) {
     var i, w;
-    for (i = 0; i < wayButtons.length; i++) {
-      w = parseInt(wayButtons[i].getAttribute('data-w'), 10);
+    for (i = 0; i < wayChoices.length; i++) {
+      w = parseInt(wayChoices[i].value, 10);
       if (w > 1 && SOURCE && SOURCE.has && SOURCE.has(k, w)) { return true; }
     }
     return false;
   }
-  // the button of the way that is picked, and its line; on a fractal on which the ways give the same the buttons
-  // rest and the line that says so shows (data-w 0)
+  // the menu's choice of the way that is picked, and its line; on a fractal on which the ways give the same the menu
+  // rests and the line that says so shows (data-w 0)
   function markWay() {
     var i, d = differs(chosen), want = d ? String(way) : '0';
-    for (i = 0; i < wayButtons.length; i++) {
-      wayButtons[i].setAttribute('aria-pressed', wayButtons[i].getAttribute('data-w') === String(way) ? 'true' : 'false');
-      wayButtons[i].disabled = !d;
+    if (wayPick) {
+      if (wayPick.value !== String(way)) { wayPick.value = String(way); }
+      wayPick.disabled = !d;
     }
     for (i = 0; i < wayLines.length; i++) { wayLines[i].className = (wayLines[i].getAttribute('data-w') === want) ? 'on' : ''; }
   }
@@ -132,7 +132,7 @@
   function setWay(w, first) {
     var i, known = false;
     w = parseInt(w, 10);
-    for (i = 0; i < wayButtons.length; i++) { if (wayButtons[i].getAttribute('data-w') === String(w)) { known = true; } }
+    for (i = 0; i < wayChoices.length; i++) { if (wayChoices[i].value === String(w)) { known = true; } }
     if (!known || (w === way && !first)) { return; }
     way = w;
     if (SOURCE && SOURCE.way) { SOURCE.way(w); }
@@ -259,11 +259,10 @@
 
   function onFractal(k) { return function () { toFractal(k); }; }
   function onStage(n) { return function () { playStage(chosen, n); }; }
-  function onWay(w) { return function () { setWay(w); }; }
   (function () {
     var i, b;
     for (i = 0; i < fractalButtons.length; i++) { b = fractalButtons[i]; b.onclick = onFractal(b.getAttribute('data-k')); }
-    for (i = 0; i < wayButtons.length; i++) { b = wayButtons[i]; b.onclick = onWay(b.getAttribute('data-w')); }
+    if (wayPick) { wayPick.onchange = function () { setWay(wayPick.value); }; }
     for (i = 0; i < stageButtons.length; i++) {
       b = stageButtons[i];
       if (b.getAttribute('data-n') !== null) { b.onclick = onStage(parseInt(b.getAttribute('data-n'), 10)); }
@@ -277,7 +276,7 @@
   window.SLIDE_FOLLOW = function (f) { watchers.push(f); if (shown.n >= 0) { f(shown.k === null ? chosen : shown.k, shown.n, shown.f); } };
   // a slide with ways: the tool tells the way the reader picked on another slide
   window.SLIDE_WAY = setWay;
-  if (wayButtons.length) { setWay(way, true); }
+  if (wayPick) { setWay(way, true); }
 
   playAll(chosen);
 }());

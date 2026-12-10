@@ -6,13 +6,13 @@ Everything on this slide is PLACED BY HAND (wish.py, one folder up), as on slide
 quarter round its own line. That is the same from both sides only where the two sides of a bulb lie straight across
 its own line from each other, and on Twisted they do not. The slide shows what the formula says lies across from
 what (partner points, wish._edge_pairs) and three ways to stand a bulb upright (wish.WAYS): the reader picks one
-with the Way buttons, and the pick goes along to the slides after this one that have those buttons."""
+from the Way menu, and the pick goes along to the slides after this one that have that menu."""
 import ways as _ways
 
 NAME = 'three-ways-to-stand-a-bulb-upright'
 HEADING = 'Standing a bulb upright: three ways to choose from'
 UNDER = ('Slide 1 rotates each bulb a quarter round its own line. On Twisted the upright bulb then leans: the two sides of a bulb do not lie straight across its own line from each other. '
-         'Two other ways take the lean out. Pick one with the Way buttons; slide 3 shows the way picked here.')
+         'Two other ways take the lean out. Pick one from the menu; slide 3 shows the way picked here.')
 # what the slide is: its kind ('wish' placed by hand, 'worked' worked out, 'rule' a rule that is not the last word), its first words, the rest
 STATUS = ('wish', 'A choice still to be made.', 'Everything on this slide is placed by hand. Slides 5 to 7 tell the rule of way 1 only.')
 STAGE_LINE = {
@@ -33,5 +33,5 @@ STAGES = (0, 1, 2, 3, 4)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2000, 1: 5000, 2: 4500, 3: 4500, 4: 5000}      # how long the last frame of each step stays, in milliseconds
 # the ways of standing a bulb upright the reader picks from (ways.py), and the finer solids the page holds
-WAYS, WAY_LINE, WAY_SAME, WAY_FRACTALS, WAY_FINE = _ways.WAYS, _ways.WAY_LINE, _ways.WAY_SAME, _ways.WAY_FRACTALS, _ways.WAY_FINE
+WAY_MENU, WAYS, WAY_LINE, WAY_SAME, WAY_FRACTALS, WAY_FINE = _ways.WAY_MENU, _ways.WAYS, _ways.WAY_LINE, _ways.WAY_SAME, _ways.WAY_FRACTALS, _ways.WAY_FINE
 FINE = ((2, 'High'),)                        # of every fractal: the solids from every second place of the grid, and no finer ones (the page holds Twisted three times)
