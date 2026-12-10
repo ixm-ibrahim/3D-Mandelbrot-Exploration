@@ -2,7 +2,7 @@
 """ways.py : the fixed words of the ways to stand a bulb upright (wish.WAYS), for the slides of part C on which the
 reader picks one: the slide that shows the ways (cw) and the slides after it that draw bulbs stood upright by hand.
 A slide's slide_common.py takes them from here (WAY_MENU, WAYS, WAY_LINE, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF; cslide.py reads
-them; the slides that tell the rule, 5 to 7, take LIE_LINE as their WAY_LINE). The ways are picked from a menu:
+them; the slides that tell the test for a point, 5 to 7, take LIE_LINE as their WAY_LINE). The ways are picked from a menu:
 WAY_MENU is the word before it, WAYS has the word of each choice.
 
 Every way is worked out for every fractal, also where the ways must agree. On the Basilica and the Rabbit partner
@@ -25,12 +25,12 @@ WAY_LINE = {
         'Partner points then stand one over the other. The side bulbs keep their slant.'),
     3: ('Way 3. As way 2, and each side bulb is also rotated in the upright surface, until the line from where it hangs to the partner point stands upright.'),
 }
-# the same for the slides that tell the rule (5 to 7), where a point lies down: the way's standing in reverse
+# the same for the slides that tell the test for a point (5 to 7), where a point lies down: the way's standing in reverse
 LIE_LINE = {
     1: ('Way 1. A point lies down by a quarter circle round the bulb spine, and nothing more: what stands over a point of the spine comes down beside that point.'),
     2: ('Way 2. Standing a bulb upright also slid each side bulb along the spine (slide 2). Lying down takes that back: '
         'with the quarter circle the point is slid back along the spine, by as much as the way slid its place. '
-        'For that the rule needs each bulb\'s partner points as well, and it takes a side bulb back as the stiff piece it was stood up as.'),
+        'For that the test needs each bulb\'s partner points as well, and it takes a side bulb back as the stiff piece it was stood up as.'),
     3: ('Way 3. As way 2, and the rotation of each side bulb in the upright surface is taken back as well.'),
 }
 WAY_FRACTALS = (0, 1, 3)             # the fractals a page holds the shapes of each way for: all of them

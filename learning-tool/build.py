@@ -9,6 +9,10 @@
 #   python build.py --upto 7      -> of part B only the slides 1 to 7
 #   python build.py --without-a   -> part A stays as the frame page has it (its slides are not needed then)
 #   python build.py --without-c   -> part C stays as the frame page has it (its slides are not needed then)
+#   python build.py --only ab     -> a tool that holds parts A and B alone; --only c: part C alone. Each goes to a place of
+#                                    its own (one place may hold 256 MiB), and the parts it does not hold lead to the
+#                                    other place: --elsewhere ADDRESS says where that is (without it they say so and no more)
+#   python build.py --site DIR    -> the tool goes to DIR beside this file (unless given: site)
 #   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b10, DIR\s11 and DIR\c1 ... (unless given: slides\)
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
 #                                    button of the slides in space): DIR holds Pyodide's files, pyrun.py lays them out
@@ -21,7 +25,12 @@
 import io, os, re, sys, json, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
-SITE = os.path.join(HERE, 'site')
+SITE = os.path.join(HERE, sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else 'site')
+ONLY = sys.argv[sys.argv.index('--only') + 1].lower() if '--only' in sys.argv else None
+ELSEWHERE = sys.argv[sys.argv.index('--elsewhere') + 1] if '--elsewhere' in sys.argv else None
+assert ONLY in (None, 'ab', 'c'), '--only ab (parts A and B) or --only c (part C)'
+assert ONLY or not ELSEWHERE, '--elsewhere goes with --only'
+assert not ELSEWHERE or re.match(r'https://claude\.ai/[A-Za-z0-9/_-]+$', ELSEWHERE), '--elsewhere: the address of the other tool, without anything after it'
 PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os.path.join(HERE, 'slides')
 PY = sys.argv[sys.argv.index('--py') + 1] if '--py' in sys.argv else None
 PYG = '--py-given' in sys.argv
@@ -72,14 +81,18 @@ SLIDES_C = [
     (4, 'c3', 'where-the-bulb-spines-come-from-slide.html', 'Where the bulb spines come from', 'plays'),
     (5, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
     (6, 'c5', 'which-bulb-spine-slide.html', 'Which bulb spine', 'plays'),
-    (7, 'c6', 'one-rule-for-every-point-slide.html', 'One rule for every point', 'plays'),
+    (7, 'c6', 'one-test-for-every-point-slide.html', 'One test for every point', 'plays'),
 ]
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
 # the parts told as slides: the part's key in the frame page, the folder its slide pages go to, its letter, its
 # slides, and where Next leads after its last slide (that part's key, the words on the button)
-SETS = [] if '--without-a' in sys.argv else [('a', 'a', 'A', SLIDES_A, ('b', 'Part B'))]
-SETS.append(('b', 'b', 'B', [r for r in SLIDES_B if r[0] <= upto], ('d', 'Part C')))
-if '--without-c' not in sys.argv: SETS.append(('d', 'c', 'C', SLIDES_C, ('e', 'Part D')))
+SETS = [] if '--without-a' in sys.argv or ONLY == 'c' else [('a', 'a', 'A', SLIDES_A, ('b', 'Part B'))]
+if ONLY != 'c': SETS.append(('b', 'b', 'B', [r for r in SLIDES_B if r[0] <= upto], ('d', 'Part C')))
+if '--without-c' not in sys.argv and ONLY != 'ab': SETS.append(('d', 'c', 'C', SLIDES_C, ('e', 'Part D')))
+# the parts this tool does not hold, which stand in the other tool: the part's key -> its name and where it is
+# (the other tool's address, with the part to open named after it; None: not known yet)
+OUT_PARTS = {'ab': (('d', 'Part C'),), 'c': (('a', 'Part A'), ('b', 'Part B'))}.get(ONLY, ())
+OUT_PARTS = dict((key, {'word': word, 'at': ELSEWHERE + '#part-' + key if ELSEWHERE else None}) for key, word in OUT_PARTS)
 SETS = [(key, folder, letter, [(n, os.path.join(PAGES, d, f), w, kind) for n, d, f, w, kind in rows], after) for key, folder, letter, rows, after in SETS]
 for key, folder, letter, rows, after in SETS:
     for n, p, w, kind in rows:
@@ -87,7 +100,7 @@ for key, folder, letter, rows, after in SETS:
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
           'Part A gives the 2D formula in playing slides, part B tells in slides how a point in space gets a sphere and which choices that brings, '
-          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its spine, three ways to do that, where the bulb spines come from, what rule gives the vertical bulbs '
+          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its spine, three ways to do that, where the bulb spines come from, what test of a single point gives the vertical bulbs '
           'and how a point of space finds its bulb spine, '
           'and the later parts go on with bulbs on top of the bodies and bulbs all over their surface.')
 assert len(SEARCH) < 600
@@ -259,6 +272,19 @@ background:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;overf
 #ltp.on .ltp-in{opacity:1;pointer-events:auto}
 #ltp button{flex:0 0 auto;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:8px;padding:3px 10px;font:inherit;font-size:13px;line-height:1.4;cursor:pointer}
 #ltp button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+/* a part that stands in the other tool: its tab, its button on the one row and Next before it are links that lead there */
+#ltp a{flex:0 0 auto;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:8px;padding:3px 10px;font:inherit;font-size:13px;line-height:1.4;text-decoration:none}
+.wrap #ytabs a.lt-out{min-width:0;box-sizing:border-box;text-align:left;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
+background:transparent;color:var(--fg);font:inherit;text-decoration:none}
+.wrap #ytabs a.lt-out b{font-weight:600;font-size:15px;font-family:var(--font-display)}
+.wrap #ytabs a.lt-out span{font-size:13px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.wrap #ytabs a.lt-out:hover,#ltp a:hover,#bs a.lt-next:hover{border-color:var(--muted)}
+#bs a.lt-next{background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;text-decoration:none}
+#bs a.lt-next[hidden]{display:none}
+#bse{margin:1rem 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+#bse[hidden]{display:none}
+#bse p{margin:0 0 .5rem}
+#bse a{font-weight:600;color:var(--accent)}
 #ybody>div:first-child,#bsb{position:sticky;top:38px;z-index:20;background:var(--panel)}
 #ybody>div:first-child{padding:6px 0;margin-top:-6px!important;margin-bottom:4px!important}
 #bsb{margin:0 -6px 8px;padding:6px 6px 2px;border-bottom:1px solid var(--line)}
@@ -340,7 +366,8 @@ def viewer_markup():
             u'<div class="bsb-row" id="bsr" role="group" aria-label="The steps of this slide" hidden></div>\n'
             u'<div class="bsb-row" id="bsf2"><button id="bsk2">&larr; Back</button><span class="push"></span><button id="bsf3">Next &rarr;</button></div>\n'
             u'</div>\n'
-            u'</div>\n')
+            u'</div>\n'
+            + (u'<div id="bse" role="status" hidden></div>\n' if OUT_PARTS else u''))
 
 
 SCRIPT = u"""<script>
@@ -350,7 +377,8 @@ SCRIPT = u"""<script>
    SETS: by the part's key, the folder of its slide pages (dir), its letter, the words on its slides' buttons (names),
    and where Next leads after the last slide (next: that part's key, after: the words on the button). */
 (function () {
-  var SETS = __SETS__, PG = window.__ltpage || (window.__ltpage = {}), key = null, set = null, SL = [], cur = 1, fractal = null, way = null, on = false;
+  /* OUT: the parts that stand in the other tool, by the part's key: its name (word) and where it is (at; null: not known) */
+  var SETS = __SETS__, OUT = __OUT__, PG = window.__ltpage || (window.__ltpage = {}), key = null, set = null, SL = [], cur = 1, fractal = null, way = null, on = false;
   /* pool: the slides that are loaded now, by number. The one shown, the next one (loaded ahead while the shown one
      is looked at, so that Next shows it at once), and on a roomy machine the one just left (so that Back does too). */
   var pool = {}, ahead = 0;
@@ -405,8 +433,15 @@ SCRIPT = u"""<script>
     $('bsn').textContent = 'Slide ' + cur + ' of ' + SL.length + ': ' + SL[cur - 1];
     [].forEach.call(document.querySelectorAll('#bsl button, #bsm button'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-s') === cur ? 'true' : 'false'); });
     $('bsk').disabled = $('bsk2').disabled = cur <= 1;
-    var last = cur >= SL.length, t = last ? set.after + ' \\u2192' : 'Next \\u2192';
+    var last = cur >= SL.length, t = last ? set.after + ' \\u2192' : 'Next \\u2192', out = last && OUT[set.next] && OUT[set.next].at;
     $('bsf').textContent = t; $('bsf3').textContent = t;
+    /* after the last slide comes a part that stands in the other tool: Next is a link that leads there */
+    ['bsf', 'bsf3'].forEach(function (id) {
+      var b = $(id), a = $(id + 'a');
+      if (!a) { a = document.createElement('a'); a.id = id + 'a'; a.className = 'lt-next'; a.target = '_blank'; a.rel = 'noopener'; a.hidden = true; b.parentNode.insertBefore(a, b.nextSibling); }
+      b.hidden = !!out; a.hidden = !out;
+      if (out) { a.href = out; a.textContent = set.after + ' \\u2197'; }
+    });
     var h = $('ysr'); if (h && on) h.textContent = name(cur);
   }
   function say(it, what) {
@@ -546,14 +581,30 @@ SCRIPT = u"""<script>
   var tabs = $('ytabs'), ltp = document.createElement('div'), ltin = ltp.appendChild(document.createElement('div'));
   ltp.id = 'ltp'; ltin.className = 'ltp-in'; ltin.setAttribute('role', 'navigation'); ltin.setAttribute('aria-label', 'Parts, on one row');
   [].forEach.call(tabs.getElementsByTagName('button'), function (t) {
-    var b = document.createElement('button'), w = t.getElementsByTagName('b')[0], sub = t.getElementsByTagName('span')[0];
-    b.textContent = w ? w.textContent : t.textContent; if (sub) b.title = sub.textContent;
-    b.setAttribute('data-part', t.getAttribute('data-part')); b.setAttribute('aria-pressed', t.getAttribute('aria-pressed') || 'false');
-    b.addEventListener('click', function () { t.click(); });
+    var out = OUT[t.getAttribute('data-part')], b = document.createElement(out && out.at ? 'a' : 'button'), w = t.getElementsByTagName('b')[0], sub = t.getElementsByTagName('span')[0];
+    b.textContent = (w ? w.textContent : t.textContent) + (out && out.at ? ' \\u2197' : ''); if (sub) b.title = sub.textContent;
+    b.setAttribute('data-part', t.getAttribute('data-part'));
+    if (out && out.at) { b.href = out.at; b.target = '_blank'; b.rel = 'noopener'; }
+    else { b.setAttribute('aria-pressed', t.getAttribute('aria-pressed') || 'false'); b.addEventListener('click', function () { t.click(); }); }
     ltin.appendChild(b);
   });
+  /* the tabs themselves: the tool makes them when it starts, so the tab of a part that stands in the other tool is
+     changed for a link when the first part opens */
+  var linked = false;
+  function links() {
+    if (linked) return; linked = true;
+    Object.keys(OUT).forEach(function (k) {
+      var t = $('ytab-' + k), a, i;
+      if (!t || !OUT[k].at) return;
+      a = document.createElement('a'); a.className = 'lt-out'; a.href = OUT[k].at; a.target = '_blank'; a.rel = 'noopener'; a.id = 'ytabo-' + k;
+      for (i = 0; i < t.childNodes.length; i++) a.appendChild(t.childNodes[i].cloneNode(true));
+      i = a.getElementsByTagName('b')[0]; if (i) i.textContent += ' \\u2197';
+      t.hidden = true; t.parentNode.insertBefore(a, t.nextSibling);
+    });
+  }
   tabs.parentNode.insertBefore(ltp, tabs.nextSibling);
   function parts(k) {
+    links();
     [].forEach.call(ltin.getElementsByTagName('button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-part') === k ? 'true' : 'false'); });
   }
   /* out of sight above: the thing has been scrolled past */
@@ -718,7 +769,7 @@ SCRIPT = u"""<script>
     Object.keys(pool).forEach(function (k) { if (pool[k].frame.contentWindow === e.source) it = pool[k]; });
     if (!it) return;
     if (d.custom) custom(it, d.custom);
-    if (d.tall) { var h = Math.min(4000, Math.max(300, +d.tall || 0)); if (h > it.tallest) { it.tallest = h; it.frame.style.height = (h + 4) + 'px'; } }
+    if (d.tall) { var h = Math.min(4000, Math.max(300, +d.tall || 0)); if (h !== it.tallest) { it.tallest = h; it.frame.style.height = (h + 4) + 'px'; } }
     if (d.bar) { it.bar = d.bar; if (on && it.n === cur) bar(it); }
     if (d.ready) arrived(it);
     /* only the slide that is shown says which fractal the reader chose */
@@ -746,7 +797,17 @@ SCRIPT = u"""<script>
     on = !!SETS[k];
     /* another part's slides: what is loaded of the part before goes, the list of buttons is made anew */
     if (on && k !== key) { clear(); key = k; set = SETS[k]; SL = set.names; cur = left(k); list(); }
-    body.style.display = on ? 'none' : '';
+    /* a part that stands in the other tool: a box says so, with the link, in place of what the frame page has for it */
+    var out = OUT[k], bse = $('bse');
+    if (bse) {
+      bse.hidden = !out;
+      if (out) {
+        bse.textContent = '';
+        bse.appendChild(document.createElement('p')).textContent = out.word + ' is in a page of its own: one page cannot hold all the shapes of every part.';
+        if (out.at) { var a = bse.appendChild(document.createElement('p')).appendChild(document.createElement('a')); a.href = out.at; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open ' + out.word.charAt(0).toLowerCase() + out.word.slice(1) + ' \\u2197'; }
+      }
+    }
+    body.style.display = on || out ? 'none' : '';
     bs.hidden = !on;
     wrap.classList.toggle('bs-on', on);
     if (rot) rot.style.display = on ? 'none' : '';
@@ -786,6 +847,12 @@ def build():
     # the sentence about rotating does not hold for part B's slides: it is shown with the other parts only
     t = once(u' Every picture can be rotated. Power 2 only.</p>',
              u' <span id="lede-rot">Every picture can be rotated. </span>Power 2 only.</p>')
+    # a tool that holds some of the parts: it opens with a part it holds (the part the reader was in last counts only
+    # if it is one of them), part C's tool with part C
+    if ONLY:
+        t = once(u"if(!k){try{k=localStorage.getItem('lt-part')}catch(e){}}",
+                 u"if(!k){try{k=localStorage.getItem('lt-part')}catch(e){}if(k&&%s.indexOf(k)>=0)k=null}" % json.dumps(sorted(OUT_PARTS), separators=(',', ':')))
+        if ONLY == 'c': t = once(u"start:k||'a'", u"start:k||'d'")
     # the viewer's markup: inside the open part, after the shared panel
     old = u'<div id="ys" style="min-height:84px"></div>\n</div>\n</section>\n'
     t = once(old, u'<div id="ys" style="min-height:84px"></div>\n</div>\n' + viewer_markup() + u'</section>\n')
@@ -801,7 +868,8 @@ def build():
         given = json.dumps({'place': G['place'], 'at': u'py/' if PYJS else G['place'], 'files': G['files'], 'lock': G['lock'], 'packages': G['packages']},
                            ensure_ascii=False, sort_keys=True, separators=(',', ':'))
         t = t.replace(u'__V__', G['version']).replace(u'__MB__', u'%d' % round(sum(f['size'] for f in G['files']) / 1048576.0))
-    t = once(old, STYLE + SCRIPT.replace(u'__SETS__', sets).replace(u'__PY__', u"'own'" if PY else u"'given'" if PYG else u'false').replace(u'__GIVEN__', given) + old)
+    outs = json.dumps(OUT_PARTS, ensure_ascii=False, sort_keys=True)
+    t = once(old, STYLE + SCRIPT.replace(u'__SETS__', sets).replace(u'__OUT__', outs).replace(u'__PY__', u"'own'" if PY else u"'given'" if PYG else u'false').replace(u'__GIVEN__', given) + old)
     return t
 
 

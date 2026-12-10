@@ -100,6 +100,7 @@ def _still(z, c, n=150):
     return True
 
 
+ON_PART = None           # while the lines of a fractal are found: told how far the finding has come (0 to 1)
 GRID = 1.0 / 1000        # the middle body's own grid: one place is this wide
 NECK = 10                # a root lies within this many grid places of its body
 _bodies = {}
@@ -112,10 +113,14 @@ def body(c):
     if key in _bodies: return _bodies[key]
     from scipy import ndimage as ndi
     R = 1.3; h = GRID; n = int(round(2 * R / h)) + 1; g = -R + h * np.arange(n)
-    z = g[None, :] + 1j * g[:, None]; ins = np.ones(z.shape, bool)
-    for _ in range(300):
-        z[ins] = z[ins] * z[ins] + c; ins &= (np.abs(z) <= 2.0); z[~ins] = 0
-    del z
+    # only the places that are still in are carried on (the same places stay as when all of them are)
+    z = (g[None, :] + 1j * g[:, None]).ravel(); at = np.arange(z.size)
+    for i in range(300):
+        z = z * z + c; keep = np.abs(z) <= 2.0
+        if not keep.all(): z = z[keep]; at = at[keep]
+        if ON_PART and i % 15 == 14: ON_PART(0.5 * (i + 1) / 300.0)
+    ins = np.zeros(n * n, bool); ins[at] = True; ins = ins.reshape(n, n)
+    del z, at
     er = ndi.binary_erosion(ins, structure=np.ones((3, 3), bool))            # the bodies come apart at their pinch points
     lab, _n = ndi.label(er); i0 = int(round(R / h)); me = lab[i0, i0]
     if not me: raise SystemExit('0 is not inside a body of the flat fractal of c = %r' % (c,))
@@ -288,7 +293,9 @@ def curves(c, depth=DEPTH):
     if r is None: return 'no root'
     p = cyc['p']; m = cyc['m']; roots = [r]
     for k in range(1, p): roots.append(_f(roots[-1], c))
+    if ON_PART: ON_PART(0.55)
     a0 = formula_arm(c, cyc, r) if straight_in(cyc) else warm_arm(c, cyc, r)
+    if ON_PART: ON_PART(0.95)
     first = np.concatenate([a0, -a0[::-1][1:]])
     out = [(first, 0, 0)]; front = [(first, 0)]
     for lev in range(1, depth + 1):

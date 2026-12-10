@@ -73,28 +73,31 @@ FPS = 12
 QUALITIES = (90, 86, 82, 78, 74, 70, 66, 62, 58, 54, 50)
 BUDGET_MB = 13.0
 MARKS = '.,:;!?'
-# what a slide is, said under its heading (STATUS of its slide_common.py): placed by hand, worked out, or a rule that is not the last word
-STATUS_KINDS = ('wish', 'worked', 'rule')
+# what a slide is, said under its heading (STATUS of its slide_common.py): a wish built from pieces, worked out from
+# the 2D formula, or a test for one point of space (which is not yet a formula for space)
+STATUS_KINDS = ('wish', 'worked', 'test')
 PAUSE = 'Pause'                      # the play button's word while something plays
 # the words of the 3D view: its button, the three buttons that are there while it is on, the line in the picture, and
 # the line in its place where the browser cannot show it
 ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION = 'Zoom out', 'Zoom in', 'Reset view', 'Resolution'
-HINT3D = 'Drag to rotate. Shift and drag to move.'
+HINT3D = 'Click a surface to zoom in on it. Drag to rotate. Shift and drag to move.'
 NONE3D = 'The picture cannot be shown: this browser has no WebGL 2.'
 # A fractal of the reader's own (custom.py): a slide whose steps hold for every fractal offers it beside its fractals.
 # The page holds no shapes for it: the tool the page stands in works them out (custom_page.py, in the reader's browser).
 CUSTOM_NAME, CUSTOM_GO, CUSTOM_X, CUSTOM_Y = 'Custom', 'Work out', 'x', 'y'
 CUSTOM_PREVIEW = 'The flat fractal of this c'
+CUSTOM_BAR = 'How far the working out has come'
 CUSTOM_C = (0.3795, 0.3349)          # the c the row opens with
 CUSTOM_BOX = (-2.0, 0.6, -1.2, 1.2)  # c stays in this box: x from, to, y from, to
 CUSTOM_LIVE = (160, 400)             # the coarse shape the page makes at once: places across the fractal while a slider moves, and at rest
 # what the row says of the coarse shape (the page's script puts the one that holds where the row's words have @):
 # on a slide of part B, on a slide of part C, and on a slide of part C when no bulb was found to stand upright
 CUSTOM_COARSE = ('The picture shows it at once, coarsely: the flat fractal of this c, as high over each place and as deep under it '
-                 'as the place is far from the fractal\'s edge (part B\'s rule). Drag a slider and it follows.',
-                 'The picture shows it at once, coarsely: the flat fractal of this c, inflated by part B\'s rule, and its bulbs stood upright '
-                 'about their spines as slide 1 places them (way 1). Drag a slider and it follows.',
-                 'The picture shows it at once, coarsely: the flat fractal of this c, inflated by part B\'s rule. The bulbs\' spines were not found '
+                 'as the place is far from the fractal\'s edge (the 3D shape of part B). Drag a slider and it follows.',
+                 'The picture shows it at once, coarsely: the flat fractal of this c, inflated as in part B, with its bulbs stood upright '
+                 'about their spines as slide 1 does it. This quick picture is always way 1, whatever the Way menu says. Drag a slider and it follows; '
+                 'where the count of bulbs that the fractal goes round changes, the colours and the bulbs that stand change with it.',
+                 'The picture shows it at once, coarsely: the flat fractal of this c, inflated as in part B. The bulbs\' spines were not found '
                  'for this c here, so nothing stands upright in this picture. Drag a slider and it follows.')
 CUSTOM_WORDS = {                     # what the row says (in the page's data: the script shows the one that holds)
     'idle': 'A fractal of your own: set c = x + y i. @ Work out makes this slide\'s own steps for it, here in your browser: '
@@ -411,6 +414,9 @@ BLEND_PROBE = 4000                   # a blend is fitted on this many places of 
 def _whole(a): return np.clip(np.round((np.asarray(a, np.float64) + SHIFT3) * SCALE3), 0, 65535).astype(np.uint16)
 
 
+ON_FRAME = None                      # told how far the frames have come while shapes() and pack_fine() run: f(frames done, of how many)
+
+
 def shapes(folder, k):
     """what every picture of fractal k is made of: [[shapes of space] for each frame, in play order] (see wish.REC),
     and with them the labels the frame shows, as the picture has them (places of the finished picture)"""
@@ -418,6 +424,7 @@ def shapes(folder, k):
     import base as B
     F = _module(folder, 'frames'); out = []
     for i in range(F.BOARD.n):
+        if ON_FRAME: ON_FRAME(i, F.BOARD.n)
         st = F.state(i); W.REC = []
         try: F.picture(k, st, labels=False)
         finally: got, W.REC = W.REC, None
@@ -572,7 +579,9 @@ def pack_fine(folder, k, stride):
     table = {'scale': SCALE3, 'shift': SHIFT3, 'colours': [list(c) for c in getattr(F, 'COLOURS', B.COLOURS)], 'meshes': [], 'at': {}}; was = W.MESH_STRIDE
     try:
         W.MESH_STRIDE = int(stride)
-        for last in sorted({int(last) for n, first, last in F.BOARD.stages}):
+        ends = sorted({int(last) for n, first, last in F.BOARD.stages})
+        for done, last in enumerate(ends):
+            if ON_FRAME: ON_FRAME(done, len(ends))
             W.REC = []
             try: F.picture(k, F.state(last), labels=False)
             finally: got, W.REC = W.REC, None
@@ -696,7 +705,7 @@ h1 { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.25; font-weight: 700; }
 .status { margin: 0 0 14px; padding: 5px 10px; border-left: 4px solid #8a929b; border-radius: 0 6px 6px 0; background: #f3f5f7; color: #3a424b; font-size: 0.9375rem; }
 .status.wish { border-left-color: #b7791f; }
 .status.worked { border-left-color: #14694e; }
-.status.rule { border-left-color: #2f6fb0; }
+.status.test { border-left-color: #2f6fb0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 button, select { font: inherit; min-height: 44px; margin: 0; padding: 8px 16px; border: 1px solid #b9bec5; border-radius: 8px; background: #ffffff; color: #1f2328; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 select { padding: 8px 10px; }
@@ -722,9 +731,9 @@ button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline
 .picture p:empty { display: none; }
 [hidden] { display: none !important; }
 .top { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
-.lines { display: grid; margin: 0 0 12px; }
-.lines p { grid-area: 1 / 1; margin: 0; font-size: 1.0625rem; visibility: hidden; }
-.lines p.on { visibility: visible; }
+.lines { margin: 0 0 12px; }
+.lines p { margin: 0; font-size: 1.0625rem; display: none; }
+.lines p.on { display: block; }
 #waylines p { font-size: 0.9375rem; color: #3a424b; }
 .custom { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; max-width: 962px; margin: 10px 0 0; padding: 8px 10px; border: 1px solid #e2e4e7; border-radius: 10px; background: #f8f9fa; }
 .custom canvas { flex: 0 0 auto; width: 140px; height: 100px; border: 1px solid #d0d4d9; border-radius: 6px; background: #ffffff; }
@@ -733,6 +742,9 @@ button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline
 .custom input[type="range"] { width: 170px; }
 .custom input[type="number"] { width: 6.4em; min-height: 36px; padding: 4px 6px; border: 1px solid #b9bec5; border-radius: 8px; background: #ffffff; color: #1f2328; }
 .custom p { flex: 1 1 100%; margin: 0; font-size: 0.9375rem; color: #3a424b; }
+.custom #cbar { flex: 1 1 100%; height: 10px; border-radius: 5px; background: #e2e5e9; overflow: hidden; }
+.custom #cbar[hidden] { display: none; }
+.custom #cbar i { display: block; width: 0; height: 100%; border-radius: 5px; background: #1a906a; transition: width 0.25s linear; }
 @media (max-width: 480px) {
   main { padding: 12px 12px 18px; }
   h1 { font-size: 1.3rem; }
@@ -787,6 +799,7 @@ CUSTOM_ROW = """<div class="custom" id="custom" hidden>
 <label class="pick">@Y@ <input type="range" id="cy" min="@Y0@" max="@Y1@" step="0.001" value="@CY@"> <input type="number" id="cyn" min="@Y0@" max="@Y1@" step="0.001" value="@CY@"></label>
 <button type="button" id="cgo">@GO@</button>
 </div>
+<div id="cbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="@BAR@" hidden><i></i></div>
 <p id="cnote"></p>
 </div>
 """
@@ -799,7 +812,7 @@ def custom_k():
 
 def custom_row():
     row = CUSTOM_ROW
-    for key, val in (('@PREVIEW@', html.escape(CUSTOM_PREVIEW)), ('@X@', html.escape(CUSTOM_X)), ('@Y@', html.escape(CUSTOM_Y)), ('@GO@', html.escape(CUSTOM_GO)),
+    for key, val in (('@PREVIEW@', html.escape(CUSTOM_PREVIEW)), ('@X@', html.escape(CUSTOM_X)), ('@Y@', html.escape(CUSTOM_Y)), ('@GO@', html.escape(CUSTOM_GO)), ('@BAR@', html.escape(CUSTOM_BAR)),
                      ('@X0@', '%g' % CUSTOM_BOX[0]), ('@X1@', '%g' % CUSTOM_BOX[1]), ('@Y0@', '%g' % CUSTOM_BOX[2]), ('@Y1@', '%g' % CUSTOM_BOX[3]),
                      ('@CX@', '%g' % CUSTOM_C[0]), ('@CY@', '%g' % CUSTOM_C[1])):
         row = row.replace(key, val)
@@ -929,7 +942,7 @@ def expected_words(S):
     if S.CUSTOM: w += [CUSTOM_NAME]
     if S.WAYS: w += [S.WAY_MENU] + [word for way, word in S.WAYS]
     if S.VIEW3D: w += [ZOOM_OUT, ZOOM_IN, RESET3D] + ([RESOLUTION] + levels(S) if len(levels(S)) > 1 else [])
-    if S.CUSTOM: w += [CUSTOM_PREVIEW, CUSTOM_X, CUSTOM_Y, CUSTOM_GO]
+    if S.CUSTOM: w += [CUSTOM_PREVIEW, CUSTOM_X, CUSTOM_Y, CUSTOM_GO, CUSTOM_BAR]
     if S.VIEW3D: w += [HINT3D, NONE3D]
     if S.LIVE: w += [ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION] + levels(S) + [_alive().HINT]
     if getattr(S, 'PICTURE_WORDS', None): w += list(S.PICTURE_WORDS)

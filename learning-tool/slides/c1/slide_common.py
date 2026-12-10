@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """slide_common.py : the fixed words of part C's slide 1, "what we expect" (what cslide.py and frames.py read).
 
-Everything on this slide is PLACED BY HAND (wish.py, one folder up): no rule of squaring is used. It shows what the
+Everything on this slide is BUILT FROM PIECES (wish.py, one folder up): no formula is run in space. It shows what the
 second wish of slide 1 of part B, vertical bulbs, should come from. The bulbs swell into part B's shape.
 
 The words are those of part B's slide 1: a bulb is a coloured part of the flat fractal, vertical bulbs are the bulbs
@@ -15,8 +15,8 @@ NAME = 'what-we-expect'
 HEADING = 'What we expect: vertical bulbs, from each bulb stood upright'
 UNDER = ('The flat fractal has bulbs on its sides only. The vertical bulbs of part B\'s second wish should come from the fractal itself: '
          'each bulb, with the smaller bulbs on its sides, stood upright on its spine.')
-# what the slide is: its kind ('wish' placed by hand, 'worked' worked out, 'rule' a rule that is not the last word), its first words, the rest
-STATUS = ('wish', 'A wish.', 'Everything on this slide is placed by hand. Nothing is computed yet.')
+# what the slide is: its kind ('wish' built from pieces, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
+STATUS = ('wish', 'A wish, built from pieces.', 'A program builds this shape from pieces: it copies each bulb of the flat fractal and rotates the copy up round the bulb\'s spine, for any c. The recipe is our own choice of what the 3D shape should be: no formula is run in space.')
 STAGE_LINE = {
     0: 'The flat fractal, from above.',
     1: ('1. Every bulb has a spine: the line from its middle out to where the bulb ends, on both sides. '

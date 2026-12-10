@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 7, "one rule for every point of space". Run by cslide.py:
+"""frames.py : the pictures of part C's slide 7, "one test for every point of space". Run by cslide.py:
 
     python ..\\cslide.py c6               the whole slide          python ..\\cslide.py c6 --only 0,15,35    a first look
 
@@ -160,4 +160,4 @@ def prepare(k):
     W.geo(k); N = LI.numbers(k); F2().target(k); [label(k, name) for name in NAMES]
     # the last step's line says that on Twisted ways 2 and 3 keep more of the pieces placed by hand than way 1
     if k == 3 and W.WAY != 1 and not N['in'] > LI.numbers(k, 1)['in']:
-        raise SystemExit('Twisted, way %d: the rule keeps %.1f%% of the pieces placed by hand, way 1 keeps %.1f%%: the last step\'s line says more' % (W.WAY, 100 * N['in'], 100 * LI.numbers(k, 1)['in']))
+        raise SystemExit('Twisted, way %d: the test keeps %.1f%% of the pieces built on slide 3, way 1 keeps %.1f%%: the last step\'s line says more' % (W.WAY, 100 * N['in'], 100 * LI.numbers(k, 1)['in']))

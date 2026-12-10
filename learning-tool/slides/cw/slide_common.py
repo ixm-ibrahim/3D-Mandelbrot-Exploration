@@ -14,8 +14,8 @@ HEADING = 'Standing a bulb upright: three ways to choose from'
 UNDER = ('Slide 1 rotates each bulb a quarter round its spine. On Twisted the upright bulb then leans: the two sides of a bulb do not lie straight across its spine from each other. '
          'Two other ways take the lean out. Pick one from the menu; slide 3 and slides 5 to 7 follow the way picked here. '
          'On the Basilica and the Rabbit the two sides do lie straight across, so the three ways give the same shape there, or very nearly: that is the check that each way is carried out right.')
-# what the slide is: its kind ('wish' placed by hand, 'worked' worked out, 'rule' a rule that is not the last word), its first words, the rest
-STATUS = ('wish', 'A choice still to be made.', 'Everything on this slide is placed by hand. Slides 5 to 7 tell the rule for the way picked.')
+# what the slide is: its kind ('wish' built from pieces, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
+STATUS = ('wish', 'A choice still to be made.', 'As on slide 1, a program builds these shapes from pieces: copies of bulbs, rotated up. Slides 5 to 7 give, for the way picked, the test that says of a single point of space whether it belongs to the shape.')
 STAGE_LINE = {
     0: 'The flat fractal from above, with the spines of its biggest bulbs.',
     1: ('1. Partner points. The 2D formula gives every point of a bulb\'s edge an angle: a share of a full circle from 0 to 1, counted round the edge from the root (0), where the bulb hangs on; the far end is at 1/2. '
@@ -35,4 +35,6 @@ STILL = (0,)                                 # a press on this button shows the 
 HOLD_MS = {0: 2000, 1: 5000, 2: 4500, 3: 4500, 4: 5000}      # how long the last frame of each step stays, in milliseconds
 # the ways of standing a bulb upright the reader picks from (ways.py), and the finer solids the page holds
 WAY_MENU, WAYS, WAY_LINE, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF = _ways.WAY_MENU, _ways.WAYS, _ways.WAY_LINE, _ways.WAY_FRACTALS, _ways.WAY_FINE, _ways.WAY_FINE_OF
-FINE = ((2, 'High'),)                        # of every fractal: the solids from every second place of the grid, and no finer ones (the page holds every fractal three times)
+# of every fractal in way 1: the solids from every second place of the grid and from every place; ways 2 and 3 stop at
+# every second place (ways.WAY_FINE): the page holds every fractal three times
+FINE = ((2, 'High'), (1, 'Highest'))

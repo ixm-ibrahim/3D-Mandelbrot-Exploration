@@ -2,7 +2,7 @@
 """slide_common.py : the fixed words of part C's slide 4, "where the bulb spines come from". The pictures: frames.py;
 everything else a slide of part C needs: cslide.py, one folder up.
 
-Nothing on this slide is placed by hand. The bulb spines are the lines of lines.py: the middle bulb's spine (the
+Nothing on this slide is chosen by us. The bulb spines are the lines of lines.py: the middle bulb's spine (the
 straight stretch from its root to its middle, taken back through the 2D formula until it no longer changes; for
 Twisted, where the stretch winds round the middle instead, read from the bulb's shape), and every other spine found from it by steps back
 through the formula (z*z + c lays the spine of a bulb onto the spine of the bulb it lands on; frames.py
@@ -14,11 +14,11 @@ rotates with every round), and the spine joins the same two points of the edge t
 
 NAME = 'where-the-bulb-spines-come-from'
 HEADING = 'Where the bulb spines come from: the 2D formula'
-UNDER = ('The bulb spines of slide 1 need not be placed by hand. The 2D formula lays every bulb onto another bulb, and its spine onto that bulb\'s spine. '
+UNDER = ('The bulb spines of slide 1 are not a choice of ours. The 2D formula lays every bulb onto another bulb, and its spine onto that bulb\'s spine. '
          'So the middle bulb\'s spine gives all the others, and that one is found from the formula too. '
          'On the Basilica and the Rabbit a bulb spine is what is known as the bulb\'s two internal rays of angle 0 and 1/2, joined at its middle.')
-# what the slide is: its kind ('wish' placed by hand, 'worked' worked out, 'rule' a rule that is not the last word), its first words, the rest
-STATUS = ('worked', 'Worked out.', 'Nothing on this slide is placed by hand. One exception: for Twisted the middle bulb\'s spine is read from the bulb\'s shape (step 3).')
+# what the slide is: its kind ('wish' built from pieces, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
+STATUS = ('worked', 'Worked out from the 2D formula.', 'Every spine on this slide follows from the 2D formula. One exception: for Twisted the middle bulb\'s spine is read from the bulb\'s shape (step 3).')
 STAGE_LINE = {
     0: 'The flat fractal, from above.',
     1: ('1. The middle bulb. The formula leaves one point of its edge where it is: the root, the point at angle 0. '

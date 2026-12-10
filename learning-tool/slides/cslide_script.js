@@ -29,10 +29,13 @@
   var order = DATA.order;
   var CU = DATA.custom || null, CK = CU ? String(CU.k) : null;
   var cRow = doc.getElementById('custom'), cGo = doc.getElementById('cgo'), cNote = doc.getElementById('cnote'), cWait = doc.getElementById('cwait');
+  var cBar = doc.getElementById('cbar');
   var cPrev = doc.getElementById('cprev'), cIn = { x: doc.getElementById('cx'), y: doc.getElementById('cy'), xn: doc.getElementById('cxn'), yn: doc.getElementById('cyn') };
   // tool: what asks the tool; key: the c and the way the shapes that are here were worked out for; asked: the ones asked for;
   // go: the tool says this c is in use (the reader had it worked out), so it is asked for without a press; heard: the c the tool said last
-  var cust = { tool: null, x: CU ? CU.x : 0, y: CU ? CU.y : 0, state: 'idle', key: '', asked: '', said: '', why: '', t0: 0, clock: 0, go: false, inside: true, heard: '', live: false, stood: false, moved: false, peek: true };
+  var cust = { tool: null, x: CU ? CU.x : 0, y: CU ? CU.y : 0, state: 'idle', key: '', asked: '', said: '', share: -1, upto: 0, left: 0, heardAt: 0, bar: 0, why: '', t0: 0, clock: 0, go: false, inside: true, heard: '', live: false, stood: false, moved: false, peek: true };
+  var HEAD = 0.08;         // the bar of the working out: this much of it is Python loading, which says nothing of how far it is
+  var SLOW = 4;            // and a browser takes about this many times the seconds the work says it still takes
   var LEAD = 350;          // a button that plays its part: how long the end of the part before is shown before the part begins
   var LONGEST = 250;       // the longest step of the screen's clock that counts in full; a longer one is a pause
   var GUARD = 1500;        // a loaded frame whose decoding does not answer is taken as ready after this long
@@ -249,7 +252,33 @@
       return [zx, zy];
     }
     var roots = [], best, bk, r = null, s, dirs = 8, rx, ry;
-    for (q = 0; q < dirs; q++) {
+    // p steps from (zx, zy) come back to it: the point is made exact (Newton's way). -> the point, or null
+    function exact(zx, zy) {
+      var m, w, ux, uy, dx, dy, ex, ey, fx, fy, den, x0 = zx, y0 = zy;
+      for (w = 0; w < 30; w++) {
+        ux = zx; uy = zy; dx = 1; dy = 0;
+        for (m = 0; m < p; m++) { ex = 2 * (ux * dx - uy * dy); ey = 2 * (ux * dy + uy * dx); dx = ex; dy = ey; ex = ux * ux - uy * uy + cx; uy = 2 * ux * uy + cy; ux = ex; }
+        fx = ux - zx; fy = uy - zy; dx -= 1; den = dx * dx + dy * dy;
+        if (!(den > 1e-24)) { return null; }
+        ex = (fx * dx + fy * dy) / den; ey = (fy * dx - fx * dy) / den; zx -= ex; zy -= ey;
+        if (!(Math.abs(zx - x0) + Math.abs(zy - y0) < 0.2)) { return null; }
+        if (Math.abs(ex) + Math.abs(ey) < 1e-13) { return [zx, zy]; }
+      }
+      return null;
+    }
+    // a cycle of one bulb, or of two: the root is the point that one step brings back to itself, known outright
+    // (of the two such points, for one bulb the one that pushes off, for two bulbs the one they meet at). A longer
+    // cycle whose bulbs all meet at that point: the same.
+    s = sq(1 - 4 * cx, -4 * cy);
+    if (p === 1) { r = [0.5 + s[0] / 2, s[1] / 2, dirs]; }
+    else if (p === 2 || inMid(0.5 - s[0] / 2, -s[1] / 2)) { r = [0.5 - s[0] / 2, -s[1] / 2, dirs]; }
+    else if (p % 2 === 0) {
+      // and a cycle of an even number of bulbs whose middle bulb touches a point that two steps bring back to itself
+      s = sq(-3 - 4 * cx, -4 * cy);
+      if (inMid(-0.5 + s[0] / 2, s[1] / 2)) { r = [-0.5 + s[0] / 2, s[1] / 2, dirs]; }
+      else if (inMid(-0.5 - s[0] / 2, -s[1] / 2)) { r = [-0.5 - s[0] / 2, -s[1] / 2, dirs]; }
+    }
+    for (q = 0; q < dirs && !r; q++) {
       best = -1e9; bk = -1; x = Math.cos(q * 2 * Math.PI / dirs); y = Math.sin(q * 2 * Math.PI / dirs);
       for (j = b0; j <= b1; j++) { for (i = a0; i <= a1; i++) { if (mid[j * nx + i]) { d = (X0 + (i + 0.5) * cell) * x + (Y0 + (j + 0.5) * cell) * y; if (d > best) { best = d; bk = j * nx + i; } } } }
       i = bk % nx; j = (bk - i) / nx; rx = 0.6 * (X0 + (i + 0.5) * cell); ry = 0.6 * (Y0 + (j + 0.5) * cell);
@@ -257,7 +286,7 @@
       if (s[0] * s[0] + s[1] * s[1] < 1e-12) { continue; }
       for (n = 0; n < 240; n++) { s = backIn(s[0], s[1]); }
       t = backIn(s[0], s[1]);
-      if (Math.abs(t[0] - s[0]) + Math.abs(t[1] - s[1]) > 1e-7) { continue; }
+      if (Math.abs(t[0] - s[0]) + Math.abs(t[1] - s[1]) > 1e-7) { s = exact(s[0], s[1]); if (!s) { continue; } }
       x = s[0]; y = s[1];
       for (n = 0; n < p; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; }
       if (Math.abs(x - s[0]) + Math.abs(y - s[1]) > 1e-5 || Math.abs(s[0] - cyc[0]) + Math.abs(s[1] - cyc[1]) < 1e-6) { continue; }
@@ -266,6 +295,9 @@
     }
     for (n = 0; n < roots.length; n++) { if (!r || roots[n][2] > r[2]) { r = roots[n]; } }
     if (!r) { return null; }
+    // a c without an i-part: the fractal is its own mirror image in the x-axis, so the root lies on that axis and
+    // the spine of the middle bulb along it
+    var level = Math.abs(cy) < 1e-12 && Math.abs(sa) < 1e-12 && Math.abs(r[1]) < 1e-9;
     // 3. the spine of the middle bulb: the warmth on a grid of its own (every `st`-th place), then the way up it
     var st = Math.max(1, Math.ceil(Math.max(a1 - a0 + 1, b1 - b0 + 1) / 80)), Ww = Math.floor((a1 - a0) / st) + 3, Hw = Math.floor((b1 - b0) / st) + 3;
     var wm = new Uint8Array(Ww * Hw), wu = new Float64Array(Ww * Hw), src, om, sweeps, arm = [];
@@ -298,7 +330,7 @@
         }
       }
       arm.push(g0);
-      if (at) {
+      if (at && !level) {
         gx = at[0]; gy = at[1]; arm.push([gx, gy]); most = 8 * (Ww + Hw);
         for (m = 0; m < most; m++) {
           if ((gx - sx) * (gx - sx) + (gy - sy) * (gy - sy) < 1.5) { break; }
@@ -327,8 +359,14 @@
       sp0[2 * n] = x; sp0[2 * n + 1] = y; sp0[2 * (NS - 1 - n)] = -x; sp0[2 * (NS - 1 - n) + 1] = -y;
     }
     sp0[2 * (NA - 1)] = 0; sp0[2 * (NA - 1) + 1] = 0;
+    // the way up the warmth begins beside the root, not in it, and the first stretch of the arm bends by that much:
+    // it is laid straight (places past the spine's ends are seen from the direction the spine ends in)
+    for (n = 1; n < 4; n++) {
+      sp0[2 * n] = sp0[0] + (sp0[8] - sp0[0]) * n / 4; sp0[2 * n + 1] = sp0[1] + (sp0[9] - sp0[1]) * n / 4;
+      sp0[2 * (NS - 1 - n)] = -sp0[2 * n]; sp0[2 * (NS - 1 - n) + 1] = -sp0[2 * n + 1];
+    }
     // the two arms meet at 0 without a bend: the places between the ends are evened out a little (three rounds)
-    for (q = 0; q < 3; q++) {
+    for (q = 0; q < 3 && !level; q++) {
       for (n = 1, x = sp0[0], y = sp0[1]; n < NS - 1; n++) {
         a = (x + 2 * sp0[2 * n] + sp0[2 * n + 2]) / 4; b = (y + 2 * sp0[2 * n + 1] + sp0[2 * n + 3]) / 4;
         x = sp0[2 * n]; y = sp0[2 * n + 1]; sp0[2 * n] = a; sp0[2 * n + 1] = b;
@@ -433,7 +471,10 @@
       var zz = SP[bb], P = new Float64Array(2 * NS), Ee, m, round, ok, ax, ay, bx, by, l2, wide, seg = LEN[bb] / (NS - 1), pass, ux, uy, vx, vy;
       for (m = 0; m < NS; m++) { P[2 * m] = zz[2 * m] * ca - zz[2 * m + 1] * sa; P[2 * m + 1] = zz[2 * m] * sa + zz[2 * m + 1] * ca; }
       Ee = new Float64Array(P);
-      for (round = 0; round < 60; round++) {
+      // a cycle of one bulb: the bulb is the whole fractal, far wider than a bulb of a longer cycle is beside its
+      // spine, and it is laid by the straight line between the spine's ends
+      if (p === 1) { for (m = 0; m < NS; m++) { Ee[2 * m] = P[0] + (P[2 * NS - 2] - P[0]) * m / (NS - 1); Ee[2 * m + 1] = P[1] + (P[2 * NS - 1] - P[1]) * m / (NS - 1); } }
+      for (round = 0; round < 60 && p > 1; round++) {
         ok = true;
         for (m = 1; m < NS - 1 && ok; m++) {
           ax = Ee[2 * m] - Ee[2 * m - 2]; ay = Ee[2 * m + 1] - Ee[2 * m - 1]; bx = Ee[2 * m + 2] - Ee[2 * m]; by = Ee[2 * m + 3] - Ee[2 * m + 1];
@@ -488,6 +529,19 @@
         }
       }
     }
+    // a place whose bulb was not found, or whose bulb hangs on nothing that was found, goes with the nearest place
+    // whose bulb stands upright: on this coarse grid the small bulbs are not told apart (nor always joined), and
+    // they would lie flat beside the bulbs that stand
+    var line = new Int32Array(N), head = 0, tail = 0, near, got = new Int32Array(N);
+    for (k = 0; k < N; k++) { if (who[k] >= 0 && FAM[who[k]] >= 0) { got[k] = who[k]; line[tail++] = k; } else { got[k] = -2; } }
+    while (head < tail) {
+      k = line[head++]; i = k % nx; j = (k - i) / nx;
+      for (n = 0; n < 4; n++) {
+        near = n === 0 ? (i > 0 ? k - 1 : -1) : n === 1 ? (i < nx - 1 ? k + 1 : -1) : n === 2 ? (j > 0 ? k - nx : -1) : (j < ny - 1 ? k + nx : -1);
+        if (near >= 0 && got[near] === -2) { got[near] = got[k]; line[tail++] = near; }
+      }
+    }
+    for (k = 0; k < N; k++) { who[k] = ins[k] && got[k] >= 0 ? got[k] : -1; }
     return {
       who: who, count: stoodN,
       at: function (bb, qx, qy) {
@@ -503,14 +557,18 @@
     };
   }
   function cModel(cx, cy, across, pal, stood) {
-    var x = 0, y = 0, t, n, i, j, k, p = 0, zx, zy, cyc = [], M, ca = 1, sa = 0;
-    for (n = 0; n < 3000; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (x * x + y * y > 16) { return null; } }
-    // the cycle the path of 0 settles on, if it has settled: its points, the first the one the path comes to every p steps
-    zx = x; zy = y;
-    for (n = 1; n <= 64; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (Math.abs(x - zx) + Math.abs(y - zy) < 1e-6) { p = n; break; } }
-    if (p) {
+    var x = 0, y = 0, t, n, i, j, k, p = 0, zx, zy, cyc = [], M, ca = 1, sa = 0, look, steps = 0;
+    // the cycle the path of 0 settles on, if it has settled: its points, the first the one the path comes to every p steps.
+    // Where one cycle is about to give way to another the path settles slowly: it is followed further before it is given up.
+    var LOOKS = [3000, 20000, 200000], NEAR = [1e-6, 1e-6, 3e-6];
+    for (look = 0; look < LOOKS.length && !p; look++) {
+      for (n = 0; n < LOOKS[look]; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (x * x + y * y > 16) { return null; } }
+      steps += LOOKS[look]; zx = x; zy = y;
+      for (n = 1; n <= 64; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (Math.abs(x - zx) + Math.abs(y - zy) < NEAR[look]) { p = n; break; } }
       x = zx; y = zy;
-      for (n = 0; n < (p - 3000 % p) % p; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; }
+    }
+    if (p) {
+      for (n = 0; n < (p - steps % p) % p; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; }
       for (n = 0; n < p; n++) { cyc.push(x, y); t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; }
     }
     M = p ? p * Math.ceil(200 / p) : 200;
@@ -608,6 +666,17 @@
       }
     }
     if (!I.length) { return null; }
+    // where the picture looks: the places that stay, with room about them (taken from this grid, not from the first
+    // look, whose places are far apart: the picture would change its size in steps as c moves)
+    var V0 = 1e9, V1 = -1e9, VH = 0;
+    for (j = 0; j < ny; j++) {
+      for (i = 0; i < nx; i++) {
+        if (!ins[j * nx + i]) { continue; }
+        rx = X0 + (i + 0.5) * cell; ry = Math.abs(Y0 + (j + 0.5) * cell);
+        if (rx < V0) { V0 = rx; } if (rx > V1) { V1 = rx; } if (ry > VH) { VH = ry; }
+      }
+    }
+    V0 -= 0.12; V1 += 0.12; VH += 0.12;
     // the bulbs stood upright (part C): every place that stands upright with a bulb of the chain is there a second
     // time, rotated a quarter round that bulb's spine: over the place of the spine it lay beside, as high as it lay
     // to the spine's left, and as thick there as it is high on the plate
@@ -648,7 +717,7 @@
     }
     return { p: new Float32Array(P), n: new Float32Array(Nn), c: new Uint8Array(C), i: new Uint32Array(I), period: p, places: places, rot: rot,
              stood: S ? S.count : 0, upright: (I.length - flatN) / 3,
-             view: { pxu: Math.min(866 / (X1 - X0), 430 / (Y1 - Y0), 500 / ((Y1 - Y0) * 0.62 + 2 * high * 0.79)), xc: (X0 + X1) / 2, yc: 0, mid: [480, 300], el: 38, az: 0 } };
+             view: { pxu: Math.min(866 / (V1 - V0), 430 / (2 * VH), 500 / (2 * VH * 0.62 + 2 * high * 0.79)), xc: (V0 + V1) / 2, yc: 0, mid: [480, 300], el: 38, az: 0 } };
   }
   // the coarse shape of c = x + y i goes to the picture (once for all that is asked before the page next draws).
   // moving: a slider is being moved: fewer places, and the shape shows also over the shapes worked out for the c before
@@ -666,7 +735,7 @@
   }
   // what the row says, and which buttons rest
   function cShow() {
-    var i, off, t, W;
+    var i, off, t, W, far;
     if (CK === null) { return; }
     W = CU.words; off = cResting();
     if (cRow) { cRow.hidden = chosen !== CK; }
@@ -679,13 +748,31 @@
     // (the sentence on the coarse shape: the flat fractal alone, with its bulbs stood upright, or with none found to stand)
     else { t = (cust.tool ? W.idle : W.alone).split('@').join(W.coarse[CU.stood ? (cust.stood ? 1 : 2) : 0]); }
     if (cNote && cNote.textContent !== t) { cNote.textContent = t; }
+    if (cBar) {
+      i = cust.state === 'asked' && chosen === CK;
+      if (cBar.hidden !== !i) { cBar.hidden = !i; }
+      if (i) { far = Math.round(cFar() * 1000) / 10; cBar.firstChild.style.width = far + '%'; cBar.setAttribute('aria-valuenow', String(Math.round(far))); }
+    }
     // the words also stand over the picture while it is empty; over the coarse shape they would hide it
     if (cWait) { i = off && !cust.live; if (cWait.textContent !== (i ? t : '')) { cWait.textContent = i ? t : ''; } cWait.hidden = !i; }
   }
-  // while the tool works, the row counts the seconds
+  // how far the working out has come, 0 to 1: what the work said last, moved on by the time since (towards the end of
+  // the part it is in, which it nears and does not reach); before the work says anything, Python loads. Never back.
+  function cFar() {
+    var now = new Date().getTime(), s;
+    if (cust.share < 0) { s = HEAD * (1 - Math.exp((cust.t0 - now) / 8000)); }
+    else {
+      s = cust.share;
+      if (cust.upto > s && cust.left > 0) { s += (cust.upto - s) * 0.9 * (1 - Math.exp((cust.heardAt - now) / (cust.left * SLOW * 1000))); }
+      s = HEAD + (1 - HEAD) * s;
+    }
+    if (s > cust.bar) { cust.bar = s; }
+    return Math.min(0.99, cust.bar);
+  }
+  // while the tool works, the row counts the seconds and the bar moves
   function cClock(going) {
     if (cust.clock) { window.clearInterval(cust.clock); cust.clock = 0; }
-    if (going) { cust.clock = window.setInterval(cShow, 1000); }
+    if (going) { cust.clock = window.setInterval(cShow, 250); }
   }
   // the shapes of the reader's own fractal go (they are of another c, or of another way): its picture is empty
   function cDrop() {
@@ -697,6 +784,7 @@
   function cAsk() {
     if (CK === null || !cust.tool || !cust.inside || cHas() || (cust.state === 'asked' && cust.asked === cKey())) { return; }
     cust.state = 'asked'; cust.asked = cKey(); cust.said = ''; cust.why = ''; cust.t0 = new Date().getTime(); cust.go = true;
+    cust.share = -1; cust.upto = 0; cust.left = 0; cust.bar = 0;
     cClock(true); cShow();
     cust.tool.ask(CU.slide, cust.x, cust.y, way);
   }
@@ -923,7 +1011,15 @@
           if (x === cust.x && y === cust.y) { cust.go = !!go; }
           cAuto();
         },
-        said: function (text) { if (cust.state === 'asked') { cust.said = String(text); cShow(); } },
+        // what the work says: words, and after them, each behind a bar, how far it has come (0 to 1), how far it
+        // will have come when this part ends, and the seconds the part still takes where it was measured
+        said: function (text) {
+          var p = String(text).split('|'), a = parseFloat(p[1]), b = parseFloat(p[2]), c = parseFloat(p[3]);
+          if (cust.state !== 'asked') { return; }
+          cust.said = p[0];
+          if (a >= 0 && a <= 1) { cFar(); cust.share = a; cust.upto = b >= a && b <= 1 ? b : a; cust.left = c > 0 ? c : 0; cust.heardAt = new Date().getTime(); }
+          cShow();
+        },
         made: function (x, y, w, data) {
           if (x + ',' + y + ',' + w !== cKey() || !data || !data.set || !data.shapes) { return; }
           delete ready[CK]; delete pictures[CK];

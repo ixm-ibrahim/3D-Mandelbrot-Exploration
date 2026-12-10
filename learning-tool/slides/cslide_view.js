@@ -24,6 +24,7 @@
   var LIGHT = [-0.40, -0.45, 0.80], EYE0 = 38, LIFT = 0.004, NL = String.fromCharCode(10);
   var WALL = [96, 132, 190], EDGE = [104, 134, 186];
   var DEEP = 0.16;                           // a unit of space toward the eye is this much of the card's depth
+  var ZOOM_MOST = 120;                       // how many times nearer than the slide's own picture the reader can come
   var GHOST = 0.5;                           // how strong a line or dot shows where a solid hides it, if it is one that is seen through
   var gl = null, prog = null, loc = {}, failed = false;
   var now = { k: null, n: -1, f: -1, base: null };      // k: whose shapes show (a fractal, or a fractal in another way); base: the fractal
@@ -36,6 +37,9 @@
   var cam = { az: 0, el: EYE0, zoom: 1, sx: 0, sy: 0, st: 0, own: false };     // own: the reader has rotated or moved it
   var home = null, homes = [], placed = '', due = 0, drag = null, pinch = null, touches = {}, stamp = 0;
   var live = null;                           // a fractal of the reader's own, coarse and at once (see live below): { k, p, n, c, i, view, over, buf }
+  var probeOf = null;                        // draws what shows into a pane so that every place says how deep it lies (see spot)
+  var fly = null;                            // the eye on its way to a place the reader clicked: { t0, ms, a: [sx, sy, st, zoom] it leaves, b: where it comes to }
+  var tap = null;                            // a press that has not moved yet: let go at once, it is a click
   // home: where the frame's own picture looks. A frame may be split into two views side by side (panes), which show
   // the same shapes: homes has one for each, home is the first. What the reader rotates, moves or zooms goes for both.
 
@@ -565,6 +569,16 @@
     gl.uniform3f(loc.light, L[0], L[1], L[2]); gl.uniform1f(loc.lz, lz);
     return rows(cam.az, cam.el);
   }
+  // The eye on its way to a place the reader clicked (see spot): each picture takes it a little further, evenly at
+  // first and at last, and asks for the next picture until it is there.
+  function flying() {
+    var t, e;
+    if (!fly) { return; }
+    t = Math.min(1, (new Date().getTime() - fly.t0) / fly.ms); e = t * t * (3 - 2 * t);
+    cam.sx = fly.a[0] + (fly.b[0] - fly.a[0]) * e; cam.sy = fly.a[1] + (fly.b[1] - fly.a[1]) * e; cam.st = fly.a[2] + (fly.b[2] - fly.a[2]) * e;
+    cam.zoom = fly.a[3] * Math.pow(fly.b[3] / fly.a[3], e);
+    if (t >= 1) { fly = null; } else { show(); }
+  }
   // a fractal of the reader's own before its shapes are worked out: the coarse shape the slide's script made of it
   // (live). It is one solid, with no labels; the reader rotates, moves and zooms it as any picture, and what the
   // reader has set stays when another c gives another shape.
@@ -573,9 +587,17 @@
     if (!gl) { return; }
     fit(); stamp++;
     if (!cam.own) { cam.el = h.el; cam.az = h.az; }
-    if (placed !== 'live ' + live.k) { cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; placed = 'live ' + live.k; }
+    if (placed !== 'live ' + live.k) { cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; fly = null; placed = 'live ' + live.k; }
     home = h; homes = [h];
     if (!live.buf) { live.buf = buffers(live.p, live.n, live.c, live.i); }
+    flying();
+    probeOf = function () {
+      gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform1f(loc.probe, 1); gl.uniform1f(loc.alpha, 1); gl.uniform1f(loc.plain, 0); gl.uniform1f(loc.lift, 0); gl.disable(gl.BLEND); gl.depthMask(true);
+      gl.uniform4f(loc.wts, 1, 0, 0, 0); gl.uniform2f(loc.whole, 1, 0);
+      gl.bindVertexArray(live.buf.vao); gl.drawElements(gl.TRIANGLES, live.buf.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
+      gl.uniform1f(loc.probe, 0);
+    };
     R = lit();
     if (pane(h)) {
       aim(R, [h.x - cam.sx, h.y - cam.sy, h.t - cam.st], h.pxu * cam.zoom, h);
@@ -588,15 +610,18 @@
     pen.drawImage(glc, 0, 0);
     cv.setAttribute('data-shown', 'live ' + live.k); cv.setAttribute('data-live', String(live.i.length / 3)); cv.setAttribute('data-stood', String(live.stood)); cv.setAttribute('data-names', '0');
     cv.setAttribute('data-fine', '0'); cv.setAttribute('data-panes', '1');
+    cv.setAttribute('data-zoom', cam.zoom.toFixed(3));
   }
   function paint(B) {
     var T = B.table, f = frameOf(T), R, Bf, at, u;
     if (!gl || f === undefined) { return; }
     fit(); stamp++;
+    flying();
     R = lit();
     at = anchors(B, f);
     Bf = finer(now.k, f);
     if (!Bf && level < 1) { release(null); }
+    probeOf = function (h) { scene(B, f, Bf, 1, h); gl.uniform1f(loc.probe, 0); };
     homes.forEach(function (h) {
       if (!pane(h)) { return; }
       aim(R, [h.x - cam.sx, h.y - cam.sy, h.t - cam.st], h.pxu * cam.zoom, h);
@@ -610,6 +635,7 @@
     names(T, T.sets[T.frames[f][1]], at, R);
     cv.setAttribute('data-shown', now.k + ' ' + now.n); cv.setAttribute('data-frame', String(f)); cv.setAttribute('data-fine', Bf ? String(level) : '0'); cv.removeAttribute('data-live'); cv.removeAttribute('data-stood');
     cv.setAttribute('data-panes', String(homes.length));
+    cv.setAttribute('data-zoom', cam.zoom.toFixed(3));
   }
   // the labels of the frame: a thin line from the thing (see anchors) to the words, which stand on white as far beside
   // the thing as the frame's own picture has them
@@ -668,7 +694,7 @@
       // the frames of a step and is given up when another step looks elsewhere
       if (!cam.own) { cam.el = h.el; cam.az = h.az; }
       if (placed !== k + ' ' + n) {
-        if (!home || home.pxu !== h.pxu || home.x !== h.x || home.y !== h.y || home.t !== h.t) { cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; }
+        if (!home || home.pxu !== h.pxu || home.x !== h.x || home.y !== h.y || home.t !== h.t) { cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; fly = null; }
         placed = k + ' ' + n;
       }
       home = h; homes = F.length > 2 ? [h, homeOf(T.views[F[2]])] : [h];
@@ -684,8 +710,46 @@
   }
 
   // --------------------------------------------------------------------------------------------- the reader's hand
+  // The place of space that shows at a point of the page (the nearest surface there), with the pane it shows in:
+  // what shows is drawn once more so that every place says how deep it lies, and the point is read. null: nothing there.
+  function spot(x0, y0) {
+    var r = cv.getBoundingClientRect(), x = (x0 - r.left) * W / r.width, y = (y0 - r.top) * H / r.height, h = null, i, j, u, rr, buf, R, P, px, py, xx, yy, d, best = null, s, mid, q;
+    if (!gl || failed || !probeOf || !homes.length || !(r.width > 0)) { return null; }
+    for (i = homes.length - 1; i >= 0; i--) { if (x >= homes[i].x0 && x <= homes[i].x1) { h = homes[i]; break; } }
+    if (!h) { return null; }
+    u = glc.width / W; rr = Math.max(2, Math.round(5 * u)); buf = new Uint8Array((2 * rr + 1) * (2 * rr + 1) * 4);
+    px = Math.round(x * u); py = glc.height - 1 - Math.round(y * u);
+    if (px - rr < Math.round(h.x0 * u) || py - rr < 0 || px + rr >= Math.round(h.x1 * u) || py + rr >= glc.height) { return null; }
+    R = lit(); P = [h.x - cam.sx, h.y - cam.sy, h.t - cam.st]; s = h.pxu * cam.zoom;
+    if (!pane(h)) { gl.disable(gl.SCISSOR_TEST); return null; }
+    aim(R, P, s, h); probeOf(h);
+    gl.readPixels(px - rr, py - rr, 2 * rr + 1, 2 * rr + 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    gl.disable(gl.SCISSOR_TEST);
+    for (yy = -rr; yy <= rr; yy++) {
+      for (xx = -rr; xx <= rr; xx++) {
+        j = ((yy + rr) * (2 * rr + 1) + (xx + rr)) * 4;
+        if (buf[j + 2] > 127) { continue; }
+        d = xx * xx + yy * yy;
+        if (!best || d < best[0]) { best = [d, (buf[j] + buf[j + 1] / 255) / 255, xx, yy]; }
+      }
+    }
+    if (!best) { return null; }
+    mid = (h.x0 + h.x1) / 2; q = [(x + best[2] / u - mid) / s, (H / 2 - y + best[3] / u) / s, -(2 * best[1] - 1) / DEEP];
+    return { h: h, at: [P[0] + R[0] * q[0] + R[3] * q[1] + R[6] * q[2], P[1] + R[1] * q[0] + R[4] * q[1] + R[7] * q[2], P[2] + R[2] * q[0] + R[5] * q[1] + R[8] * q[2]] };
+  }
+  // a click on a surface: the eye goes to that place and twice as near (with Shift, or the other button: half as near)
+  function clicked(x0, y0, out) {
+    var S = spot(x0, y0), z;
+    show();
+    if (!S) { return; }
+    z = Math.max(0.3, Math.min(ZOOM_MOST, cam.zoom * (out ? 0.5 : 2)));
+    fly = { t0: new Date().getTime(), ms: 450, a: [cam.sx, cam.sy, cam.st, cam.zoom], b: [S.h.x - S.at[0], S.h.y - S.at[1], S.h.t - S.at[2], z] };
+    cam.own = true; cv.setAttribute('data-clicked', S.at.map(function (v) { return v.toFixed(4); }).join(' '));
+    show();
+  }
   function moved(dx, dy, shift) {
     var r = cv.getBoundingClientRect(), u = (W / r.width) / (home ? home.pxu * cam.zoom : 300), R;
+    fly = null;
     if (shift) {
       // the picture is moved: the place in the middle goes the other way, across and up the picture
       R = rows(cam.az, cam.el);
@@ -695,13 +759,17 @@
     }
     cam.own = true; show();
   }
-  function zoom(f) { cam.zoom = Math.max(0.3, Math.min(40, cam.zoom * f)); cam.own = true; show(); }
+  function zoom(f) { fly = null; cam.zoom = Math.max(0.3, Math.min(ZOOM_MOST, cam.zoom * f)); cam.own = true; show(); }
   cv.addEventListener('pointerdown', function (e) {
     touches[e.pointerId] = [e.clientX, e.clientY];
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     var ids = Object.keys(touches);
-    if (ids.length === 2) { pinch = { d: Math.hypot(touches[ids[0]][0] - touches[ids[1]][0], touches[ids[0]][1] - touches[ids[1]][1]) }; drag = null; }
-    else { drag = { x: e.clientX, y: e.clientY, shift: e.shiftKey || e.button === 2 || e.button === 1 }; }
+    if (ids.length === 2) { pinch = { d: Math.hypot(touches[ids[0]][0] - touches[ids[1]][0], touches[ids[0]][1] - touches[ids[1]][1]) }; drag = null; tap = null; }
+    else {
+      drag = { x: e.clientX, y: e.clientY, shift: e.shiftKey || e.button === 2 || e.button === 1 };
+      // a press is a click until it has moved a little way: only then does it rotate or move the picture
+      tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: new Date().getTime(), out: drag.shift };
+    }
     e.preventDefault();
   });
   cv.addEventListener('pointermove', function (e) {
@@ -712,14 +780,20 @@
       d = Math.hypot(touches[ids[0]][0] - touches[ids[1]][0], touches[ids[0]][1] - touches[ids[1]][1]);
       if (pinch.d > 0 && d > 0) { zoom(d / pinch.d); }
       pinch.d = d;
-    } else if (drag) { moved(e.clientX - drag.x, e.clientY - drag.y, drag.shift); drag.x = e.clientX; drag.y = e.clientY; }
+    } else if (drag) {
+      if (tap) { if (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 5) { return; } tap = null; drag.x = e.clientX; drag.y = e.clientY; return; }
+      moved(e.clientX - drag.x, e.clientY - drag.y, drag.shift); drag.x = e.clientX; drag.y = e.clientY;
+    }
   });
-  function up(e) { delete touches[e.pointerId]; drag = null; if (Object.keys(touches).length < 2) { pinch = null; } }
+  function up(e) {
+    var t = tap;
+    delete touches[e.pointerId]; drag = null; tap = null; if (Object.keys(touches).length < 2) { pinch = null; }
+    if (t && e.type === 'pointerup' && t.id === e.pointerId && new Date().getTime() - t.t < 600) { clicked(t.x, t.y, t.out); }
+  }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  cv.addEventListener('dblclick', function () { back(); });
   cv.addEventListener('wheel', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0015)); } }, { passive: false });
-  function back() { cam.own = false; cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; show(); }
+  function back() { fly = null; cam.own = false; cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; show(); }
   if (zoomIn) { zoomIn.onclick = function () { zoom(1.3); }; }
   if (zoomOut) { zoomOut.onclick = function () { zoom(1 / 1.3); }; }
   if (resetButton) { resetButton.onclick = back; }

@@ -28,7 +28,7 @@ FRAME_PAGE = os.path.join(HERE, '..', 'frame.html')
 SIZE = (680, 380)                    # the engine's picture, in its own units
 # the Resolution menu: (its word, how many places of the picture the engine draws per unit, how much denser a flat page is drawn)
 LEVELS = (('Standard', 2, 1), ('High', 3, 1.5), ('Highest', 4, 2))
-HINT = 'Drag to rotate. Double-click a place to zoom in on it.'
+HINT = 'Click a place to zoom in on it. Drag to rotate.'
 
 _BEGIN = "(function(){\nconst PF='y'"
 _END = '// ---- part_b_help.js'

@@ -2,11 +2,14 @@
 # check.py : what build.py has made (site\): nothing that names a machine or a person, nothing that reaches outside,
 # and what was changed against the frame page, in full.
 #   python check.py        -> prints; the changed lines of index.html are written to site_diff.txt beside this file
+#   python check.py --site DIR --link ADDRESS    -> the tool in DIR beside this file (build.py --only ... --site DIR),
+#                              which may name one place outside: the other tool's address (build.py --elsewhere)
 import io, os, re, sys, difflib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(HERE, 'slides'))
 import alive
-SITE = os.path.join(HERE, 'site'); BASE = os.path.join(HERE, 'frame.html')
+SITE = os.path.join(HERE, sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else 'site'); BASE = os.path.join(HERE, 'frame.html')
+LINK = sys.argv[sys.argv.index('--link') + 1] if '--link' in sys.argv else None          # the other tool's address, where the parts this tool does not hold stand
 PRIV = ['users\\', 'users/', 'appdata', 'documents', 'c:\\', 'c:/', 'scratchpad', 'github', '/home/', '/tmp/', '/root/']
 # and the names of this machine and of who works on it
 PRIV += [v.lower() for v in (os.environ.get('USERNAME', ''), os.environ.get('USER', ''), os.environ.get('COMPUTERNAME', '')) if len(v) > 2]
@@ -23,9 +26,9 @@ base = HEAD + base + '\n</body></html>'          # the frame page as a whole doc
 new = io.open(os.path.join(SITE, 'index.html'), encoding='utf-8').read()
 # 1. index.html: only what build.py adds may differ from the frame page
 d = [l for l in difflib.unified_diff(base.split('\n'), new.split('\n'), lineterm='', n=0) if not l.startswith(('---', '+++', '@@'))]
-io.open(os.path.join(HERE, 'site_diff.txt'), 'w', encoding='utf-8').write('\n'.join(d) + '\n')
+io.open(os.path.join(HERE, os.path.basename(SITE) + '_diff.txt'), 'w', encoding='utf-8').write('\n'.join(d) + '\n')
 minus = [l for l in d if l.startswith('-')]; plus = [l for l in d if l.startswith('+')]
-print('index.html: %d lines taken out, %d put in (site_diff.txt)' % (len(minus), len(plus)))
+print('index.html: %d lines taken out, %d put in (%s_diff.txt)' % (len(minus), len(plus), os.path.basename(SITE)))
 for l in minus: print('   OUT:', l[:200])
 added = '\n'.join(l[1:] for l in plus)
 low = added.lower()
@@ -37,6 +40,11 @@ for w in WORDS:
         if 'Squaring Lab Learning Tool' in ctx: continue                # the page's own title, as published
         print('   WORD in what was added to index.html: %s | %s' % (w, ctx)); found += 1
 for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', added): print('   LINK OUT:', m); found += 1
+# the parts that stand in the other tool: their addresses are that tool's own, with the part to open and nothing else
+OUTS = sorted(set(re.findall(r'"at": "([^"]*)"', (re.findall(r'OUT = (\{.*?\}), PG = ', added) or [''])[0])))
+for m in OUTS:
+    if not LINK or not re.match(re.escape(LINK) + r'#part-[a-z]$', m): print('   LEADS ELSEWHERE:', m); found += 1
+if OUTS: print('   the parts that stand in the other tool lead to: %s' % ', '.join(OUTS))
 # how the build has the Python for a fractal of the reader's own: 'own' (the tool carries it), 'given' (the reader hands
 # it over), or not at all. A place outside is named only in a build of the second kind, and then only the one place
 # the reader downloads Pyodide's files from (and the page loads Pyodide's two programs from): pyrun_given.py's
@@ -47,7 +55,7 @@ if MODE == 'given':
     PLACE = pyrun_given.GIVEN['place']
     if not re.match(r'https://cdn\.jsdelivr\.net/pyodide/v[0-9.]+/full/$', PLACE): print('   PLACE: not Pyodide\'s public place:', PLACE); found += 1
 for m in sorted(set(re.findall(r'https?://[^\s"\'<>)]+', added))):
-    if m != PLACE: print('   NAMES A PLACE OUTSIDE:', m); found += 1
+    if m != PLACE and m not in OUTS: print('   NAMES A PLACE OUTSIDE:', m); found += 1
 print('   Python for a fractal of the reader\'s own: %s%s' % ({'own': 'the tool carries it', 'given': 'the reader hands it over', 'false': 'none'}.get(MODE, MODE),
                                                               '; the one place named: ' + PLACE if PLACE else ''))
 print('   the note for searches: %d letters' % len(re.findall(r'claude:search" content="([^"]*)"', new)[0]))
