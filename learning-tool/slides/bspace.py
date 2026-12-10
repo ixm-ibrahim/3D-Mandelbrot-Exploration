@@ -94,12 +94,14 @@ def _q(view, z): return np.asarray(z, complex) * view.rot
 
 
 # ------------------------------------------------------------------------------------------------------- solids
-def mesh(k, tag, a, mem, up, lo, mid, extra=None):
+def mesh(k, tag, a, mem, up, lo, mid, extra=None, num=None):
     """a solid over the places `mem` of base's grid (bool, [down, across]) as a surface of space, in the form of
     wish.Scene._mesh, from every wish.MESH_STRIDE-th row and column. up, lo: how high its upper and its lower side
     stand (a number, or a grid); mid: how high both stand at the rim (the places next to mem, where the sides meet).
     tag: what the solid is (solids with the same tag that follow one another with the same places are played as one
-    run by cslide.blends); a: the number that tells the solids of a tag apart. -> the record, or None"""
+    run by cslide.blends); a: the number that tells the solids of a tag apart. num: the colour number of every place
+    (a grid; without it base's bulb numbers), for a slide whose colours are more than base's (its frames.COLOURS).
+    -> the record, or None"""
     S = B.shape(k); s = int(W.MESH_STRIDE); sl = (slice(None, None, s), slice(None, None, s)); m = np.asarray(mem, bool)[sl]
     if not m.any(): return None
     need = ndi.binary_dilation(m, structure=np.ones((3, 3), bool)); nr, nc = m.shape
@@ -107,10 +109,10 @@ def mesh(k, tag, a, mem, up, lo, mid, extra=None):
     def grid(v): return np.broadcast_to(np.asarray(v, np.float64), S['inside'].shape)[sl] if np.ndim(v) else np.full(m.shape, float(v))
     X = np.where(need, (S['x0'] + np.arange(nc) * s * S['step'])[None, :], 0.0).astype(np.float32)
     Y = np.where(need, (S['y0'] - np.arange(nr) * s * S['step'])[:, None], 0.0).astype(np.float32)
-    quad = m[:-1, :-1] | m[:-1, 1:] | m[1:, :-1] | m[1:, 1:]; num = S['num'][sl]
+    quad = m[:-1, :-1] | m[:-1, 1:] | m[1:, :-1] | m[1:, 1:]; most = len(B.COLOURS) - 1 if num is None else 255; num = (S['num'] if num is None else np.asarray(num))[sl]
     numq = np.where(m[:-1, :-1], num[:-1, :-1], np.where(m[:-1, 1:], num[:-1, 1:], np.where(m[1:, :-1], num[1:, :-1], num[1:, 1:])))
     sides = [(X, Y, np.where(need, np.where(m, grid(t), grid(mid)), 0.0).astype(np.float32), quad.copy()) for t in (up, lo)]
-    return {'kind': 'solid', 'key': (k, tuple(tag), (), round(float(a), 7), 0, extra), 'need': need, 'sides': sides, 'numq': np.clip(numq, 0, len(B.COLOURS) - 1).astype(np.uint8)}
+    return {'kind': 'solid', 'key': (k, tuple(tag), (), round(float(a), 7), 0, extra), 'need': need, 'sides': sides, 'numq': np.clip(numq, 0, most).astype(np.uint8)}
 
 
 def put(m):

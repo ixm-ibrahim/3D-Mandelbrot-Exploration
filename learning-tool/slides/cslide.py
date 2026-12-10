@@ -14,7 +14,10 @@ with
                         the page hold the shapes of each way); WAY_FINE: the finer solids kept for the other ways,
                         if fewer than FINE. The menu can hold other choices than ways of standing a bulb upright (the
                         five picks of part B's slide 7): WAY_MENU is its word; such a slide may leave WAY_LINE and
-                        WAY_SAME out, and has no line for its choices then)
+                        WAY_SAME out, and has no line for its choices then; WAY_GROUPS = ((a group's words, how
+                        many choices), ...) sets the menu's choices in groups; AUTOPLAY = False: the page rests on its
+                        first picture until the reader plays it); COLOURS in frames.py: the colours
+                        its solids' colour numbers mean, where they are more than base's (optshape.COLOURS)
     frames.py           the slide's pictures: PARTS (how many frames each part of each step takes) and
                         draw(k, i) -> frame i of fractal k (RGBA at drawn size, as base.frame() gives it);
                         and, for a slide whose lines hold counted numbers, lines(k, way) -> {step: its line for
@@ -129,6 +132,7 @@ def words(folder):
     if not hasattr(S, 'LIVE'): S.LIVE = False                            # True: a slide of part A, its picture is drawn live by the frame page's engine (alive.py)
     if not hasattr(S, 'VIEW3D'): S.VIEW3D = not S.LIVE                   # False: its pictures are not made of shapes of space, the page has no 3D view
     if S.LIVE and (S.VIEW3D or not hasattr(S, 'STEP')): raise SystemExit('%s: a slide with LIVE has VIEW3D = False and STEP, the step of the engine it shows' % folder)
+    if not hasattr(S, 'AUTOPLAY'): S.AUTOPLAY = True                     # False: the page rests on its first picture until the reader plays it
     if not hasattr(S, 'WAYS'): S.WAYS = None                             # a slide on which the reader picks how a bulb is stood upright has them
     # a slide whose steps hold for every fractal offers one of the reader's own (CUSTOM = False in its slide_common.py: it does not)
     if not hasattr(S, 'CUSTOM'): S.CUSTOM = bool(S.VIEW3D and len(S.FRACTALS) > 1)
@@ -481,7 +485,7 @@ def pack_shapes(folder, k):
     import base as B
     F = _module(folder, 'frames'); frames = shapes(folder, k); solids, how = blends(frames)
     PK = _Pack(); put = PK.put; meshes = {}; once = {}
-    table = {'scale': SCALE3, 'shift': SHIFT3, 'colours': [list(c) for c in B.COLOURS], 'meshes': [], 'views': [], 'items': [], 'sets': [], 'frames': [],
+    table = {'scale': SCALE3, 'shift': SHIFT3, 'colours': [list(c) for c in getattr(F, 'COLOURS', B.COLOURS)], 'meshes': [], 'views': [], 'items': [], 'sets': [], 'frames': [],
              'steps': {str(n): int(last) for n, first, last in F.BOARD.stages}}
 
     def one(name, thing):
@@ -543,7 +547,7 @@ def pack_fine(folder, k, stride):
     import wish as W
     import base as B
     F = _module(folder, 'frames'); PK = _Pack(); meshes = {}
-    table = {'scale': SCALE3, 'shift': SHIFT3, 'colours': [list(c) for c in B.COLOURS], 'meshes': [], 'at': {}}; was = W.MESH_STRIDE
+    table = {'scale': SCALE3, 'shift': SHIFT3, 'colours': [list(c) for c in getattr(F, 'COLOURS', B.COLOURS)], 'meshes': [], 'at': {}}; was = W.MESH_STRIDE
     try:
         W.MESH_STRIDE = int(stride)
         for last in sorted({int(last) for n, first, last in F.BOARD.stages}):
@@ -765,8 +769,14 @@ def page_html(S, D, picture, views='', source=''):
     if S.WAYS:
         # the ways of standing a bulb upright: a menu with a choice each, and under the step's line the line of the
         # way picked (data-w 0: the line for a fractal on which the ways give the same)
-        way_row = '<div class="row" id="ways">\n<label class="pick">%s <select id="waypick">%s</select></label>\n</div>\n' % (
-            html.escape(S.WAY_MENU), ''.join('<option value="%d"%s>%s</option>' % (w, ' selected' if w == 1 else '', html.escape(word)) for w, word in S.WAYS))
+        choices = ['<option value="%d"%s>%s</option>' % (w, ' selected' if w == 1 else '', html.escape(word)) for w, word in S.WAYS]
+        if getattr(S, 'WAY_GROUPS', None):
+            # the menu's choices in groups, each under its own words: WAY_GROUPS = ((the group's words, how many choices), ...)
+            if sum(n for g, n in S.WAY_GROUPS) != len(choices): raise SystemExit('%s: WAY_GROUPS hold other than the %d choices of WAYS' % (S.FOLDER, len(choices)))
+            at = 0; grouped = []
+            for g, n in S.WAY_GROUPS: grouped.append('<optgroup label="%s">%s</optgroup>' % (html.escape(g, quote=True), ''.join(choices[at:at + n]))); at += n
+            choices = grouped
+        way_row = '<div class="row" id="ways">\n<label class="pick">%s <select id="waypick">%s</select></label>\n</div>\n' % (html.escape(S.WAY_MENU), ''.join(choices))
         both = [(w, S.WAY_LINE[w]) for w, word in S.WAYS] + [(0, S.WAY_SAME)] if S.WAY_LINE else []
         if both: way_lines = '<div class="lines" id="waylines">\n%s\n</div>\n' % '\n'.join(
             '<p data-w="%d"%s><b>%s</b>%s</p>' % (w, ' class="on"' if w == 1 else '', html.escape(first_words(t) + t[len(first_words(t))]), html.escape(t[len(first_words(t)) + 1:])) for w, t in both)
@@ -937,6 +947,7 @@ def make_space_page(folder):
          'set': {str(T['k']): {'fps': T['fps'], 'stages': T['stages'], 'hold': [T['hold'][n] for n in S.STAGES], 'count': len(T['names'])} for T in TL}}
     every = {str(k): dict(kept_shapes(folder, k), fine=[kept_fine(folder, k, stride) for stride, word in fine]) for k, name, word in S.FRACTALS}
     if S.CUSTOM: D['custom'] = custom_data(S)
+    if not S.AUTOPLAY: D['rest'] = 1
     if S.WAYS:
         D['ways'] = [w for w, word in S.WAYS]
         for k in S.WAY_FRACTALS:
@@ -945,10 +956,11 @@ def make_space_page(folder):
     F = _module(folder, 'frames')
     if hasattr(F, 'lines'):
         # lines of the slide's own for a fractal and a choice of its menu, each as (its first words with their mark, the rest)
+        # (a line that frames.lines gives as a pair is parted as given)
         D['lines'] = {}
         for k, name, word in S.FRACTALS:
             for w in [1] + ([way for way, word2 in S.WAYS[1:]] if S.WAYS and k in S.WAY_FRACTALS else []):
-                own = {str(n): [t[:len(first_words(t)) + 1], t[len(first_words(t)) + 1:]] for n, t in (F.lines(k, w) or {}).items()}
+                own = {str(n): (list(t) if isinstance(t, (tuple, list)) else [t[:len(first_words(t)) + 1], t[len(first_words(t)) + 1:]]) for n, t in (F.lines(k, w) or {}).items()}
                 if own: D['lines']['%d%s' % (k, way_tag(w))] = own
     shapes3 = json.dumps(every, separators=(',', ':'))
     source = '<script>\nvar SLIDE_SHAPES = %s;\n</script>\n<script>\n%s\n</script>\n' % (shapes3, page_script('cslide_view.js'))

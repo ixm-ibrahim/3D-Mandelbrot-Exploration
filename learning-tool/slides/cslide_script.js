@@ -449,5 +449,6 @@
     }());
   }
 
-  playAll(chosen);
+  // a slide that waits for the reader (its menu says what is shown) rests on its first picture; any other plays
+  if (DATA.rest) { run(chosen, [{ f: DATA.set[chosen].stages[0].first, n: 0, ms: 0 }]); } else { playAll(chosen); }
 }());

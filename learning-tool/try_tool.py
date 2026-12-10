@@ -83,9 +83,10 @@ def walk(page, letter, last):
         time.sleep(5.5); s_late = step_now(page)
         st = state(page)
         got = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return d.title+' | pressed '+(b?b.textContent:'none')+' | main '+Math.ceil(d.querySelector('main').getBoundingClientRect().height)+' | frame '+w.innerHeight+' | wide '+d.documentElement.scrollWidth+' of '+w.innerWidth")
-        # what kind of slide it is, read from its page: one with steps plays by itself; one without fractal buttons
+        # what kind of slide it is, read from its page: one with steps plays by itself (unless the tool leaves it to
+        # the reader: data-auto 0, a slide with a menu of what is shown); one without fractal buttons
         # shows one shape whatever the fractal
-        plays = inner(page, "return d.querySelectorAll('#stages button[data-n]').length") > 1; one_shape = inner(page, "return d.getElementById('fractals')?0:1") == 1
+        plays = inner(page, "return d.querySelectorAll('#stages button[data-n]').length") > 1 and inner(page, "return d.documentElement.getAttribute('data-auto')") != '0'; one_shape = inner(page, "return d.getElementById('fractals')?0:1") == 1
         # a slide that has no button for the chosen fractal (some of part A are of one fractal only) keeps its own
         has_rabbit = inner(page, "return d.querySelector('#fractals button[data-k=\"1\"]')?1:0") == 1
         print('slide %d | %s | %s | height %s | ahead %s, in view at once %s | step after 0.5 s: %s, after 6 s: %s | loaded now %s | %s'

@@ -9,7 +9,7 @@
 #   python build.py --upto 7      -> of part B only the slides 1 to 7
 #   python build.py --without-a   -> part A stays as the frame page has it (its slides are not needed then)
 #   python build.py --without-c   -> part C stays as the frame page has it (its slides are not needed then)
-#   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b7, DIR\s8 ... DIR\s11 and DIR\c1 ... (unless given: slides\)
+#   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b7, DIR\s8, DIR\b9, DIR\b10, DIR\s11 and DIR\c1 ... (unless given: slides\)
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
 #                                    button of the slides in space): DIR holds Pyodide's files, pyrun.py lays them out
 #                                    as site\py\. Without it the tool has no such button.
@@ -31,10 +31,13 @@ assert PYG or not PYJS, '--py-js goes with --py-given'
 # number, the slide's folder, its page there, the words on its button, and how the slide is run:
 #   'plays'   it has steps and plays by itself: the tool starts it when it is shown and stops it when it is left
 #   'waits'   it has fractal buttons and a play button, but waits for the reader: it is not started or stopped from outside
+#   'steps'   it has steps and a play button like a slide that plays, but waits for the reader as well (a slide on which
+#             the reader chooses in a menu what is shown: part B's slides 9 and 10)
 #   'still'   one shape whatever the fractal, and nothing plays: no fractal buttons, no steps, no play button
-# slides 2 to 7 are told as shapes in space: their pages are made by slides\cslide.py from slides\b2 ... b7, which
-# draw with the old slides' own code (slides\bspace.py): python slides\cslide.py b2, and so on (slide 7 has a menu of
-# its five picks: python slides\cslide.py b7 --way 2 ... --way 5 first, see slides\b7\frames.py)
+# slides 2 to 7, 9 and 10 are told as shapes in space: their pages are made by slides\cslide.py from slides\b2 ... b7,
+# b9 and b10, which draw with the old slides' own code (slides\bspace.py) and show the counted shapes as solids
+# (slides\optshape.py): python slides\cslide.py b2, and so on. Slides 7, 9 and 10 have a menu (the five picks, the
+# twelve options): python slides\cslide.py b7 --way 2 ... first, see slides\b7\frames.py, b9\frames.py, b10\frames.py
 SLIDES_B = [
     (1, 's1', 'three-wishes-slide.html', 'What we want', 'plays'),
     (2, 'b2', 'straight-down-slide.html', 'Straight down', 'plays'),
@@ -44,8 +47,8 @@ SLIDES_B = [
     (6, 'b6', 'the-3d-shape-slide.html', 'The 3D shape', 'plays'),
     (7, 'b7', 'the-reset-slide.html', 'A reset', 'plays'),
     (8, 's8', 'two-points-slide.html', 'Two points', 'plays'),
-    (9, 's9', 'every-option-slide.html', 'Every option', 'waits'),
-    (10, 's10', 'its-own-c-slide.html', 'The Mandelbrot set', 'still'),
+    (9, 'b9', 'every-option-slide.html', 'Every option', 'steps'),
+    (10, 'b10', 'its-own-c-slide.html', 'The Mandelbrot set', 'steps'),
     (11, 's11', 'on-to-part-c-slide.html', 'On to part C', 'plays'),
 ]
 # part A's slides: the steps of part A in the frame page, each shown as a slide whose picture the frame page's engine
@@ -101,6 +104,7 @@ HELPER = u"""<script>
 (function () {
   if (window.parent === window) return;
   var last = 0, AUTO = __AUTO__;   /* AUTO: this slide plays by itself when it opens */
+  document.documentElement.setAttribute('data-auto', AUTO ? '1' : '0');
   function tall() {
     var m = document.querySelector('main'); if (!m) return;
     var h = Math.ceil(m.getBoundingClientRect().height);
@@ -129,9 +133,10 @@ HELPER = u"""<script>
      buttons say goes to the tool whenever it changes; a press on the bar comes back as a press here. Once the tool
      says that it shows the bar, the buttons are not shown a second time in the slide. */
   var ROWS = ['fractals', 'ways', 'views', 'stages'], sent = '', due = 0, barred = false;
-  /* a row's buttons and menus, in their order. A menu (a select in a label) goes to the tool as its label's word,
-     its choices and the one chosen */
-  function buttons(id) { var r = document.getElementById(id); return r ? [].slice.call(r.querySelectorAll('button, select')) : []; }
+  /* a row's buttons and menus, in their order (a row the page itself does not show, the one fractal button of a slide
+     with one shape, has none). A menu (a select in a label) goes to the tool as its label's word, its choices, their
+     groups and the one chosen */
+  function buttons(id) { var r = document.getElementById(id); return r && !r.hidden ? [].slice.call(r.querySelectorAll('button, select')) : []; }
   function bar() {
     var out = [], t;
     due = 0;
@@ -140,7 +145,7 @@ HELPER = u"""<script>
         var w = b.parentNode.firstChild;
         if (b.tagName === 'SELECT') {
           return { t: (w && w.nodeType === 3 ? w.nodeValue : '').trim(), menu: [].map.call(b.options, function (o) { return o.textContent; }), at: b.selectedIndex,
-                   off: !!b.disabled, gone: !!b.hidden };
+                   groups: [].map.call(b.querySelectorAll('optgroup'), function (g) { return [g.label, g.children.length]; }), off: !!b.disabled, gone: !!b.hidden };
         }
         return { t: b.textContent, on: b.getAttribute('aria-pressed') === 'true', p: b.getAttribute('data-p'), play: b.id === 'play',
                  going: b.getAttribute('data-going') === '1', off: !!b.disabled, gone: !!b.hidden };
@@ -426,7 +431,18 @@ SCRIPT = u"""<script>
           if (x.menu) {
             l = document.createElement('label'); l.className = 'pick'; l.appendChild(document.createTextNode(x.t + ' '));
             b = document.createElement('select');
-            x.menu.forEach(function (w) { b.appendChild(document.createElement('option')).textContent = w; });
+            if (x.groups && x.groups.length) {
+              /* a menu whose choices stand in groups: each group under its own words, as on the slide's page */
+              (function () {
+                var at = 0;
+                x.groups.forEach(function (g) {
+                  var og = b.appendChild(document.createElement('optgroup')), j2;
+                  og.label = g[0];
+                  for (j2 = 0; j2 < g[1] && at < x.menu.length; j2++, at++) og.appendChild(document.createElement('option')).textContent = x.menu[at];
+                });
+                for (; at < x.menu.length; at++) b.appendChild(document.createElement('option')).textContent = x.menu[at];
+              })();
+            } else x.menu.forEach(function (w) { b.appendChild(document.createElement('option')).textContent = w; });
             l.appendChild(b); row.appendChild(l);
           } else {
             b = document.createElement('button'); if (x.play) b.className = 'go';
@@ -803,12 +819,12 @@ for key, folder, letter, rows, after in SETS:
     os.makedirs(os.path.join(SITE, folder))
     for n, p, w, kind in rows:
         s = io.open(p, encoding='utf-8').read()
-        assert kind in ('plays', 'waits', 'still'), (n, kind)
+        assert kind in ('plays', 'steps', 'waits', 'still'), (n, kind)
         assert s.count('</body>') == 1 and 'ltSlide' not in s, p
         # a still slide has neither fractal buttons nor a play button; a slide that plays has its steps
         assert s.count('id="fractals"') == (0 if kind == 'still' else 1), p
         assert s.count('id="play"') == (0 if kind == 'still' else 1), p
-        assert s.count('id="stages"') == (1 if kind == 'plays' else 0), p
+        assert s.count('id="stages"') == (1 if kind in ('plays', 'steps') else 0), p
         # the slide's first fractal: the one named at the end of its address (#k=1), else its own first one (a still
         # slide has one shape only, which is its own first one)
         assert s.count(FIRST_OLD) == 1, (p, s.count(FIRST_OLD))

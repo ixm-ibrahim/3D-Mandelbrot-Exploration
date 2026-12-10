@@ -28,8 +28,9 @@ What is not as in the old slide, and why:
     - a hop takes HOP_FRAMES frames (the old slide lets a frame of the hops stay 450 ms; cslide.py has no slow frames)
     - the warped sphere on its way to a ghost is a net of lines that goes faint; the pale line round its outline is
       left out
-    - the steps 4 and 5 show the counted shape itself, not a picture of it. It is counted on the part of the grid the
-      old pictures show (pickshape.win): the shape, and with it the plate, ends where that part ends. Over a spot it
+    - the steps 4 and 5 show the counted shape itself (..\\optshape.py), not a picture of it, and the whole of it: the
+      old pictures show the part of the fractal that was counted (pickshape.win), the rest is taken from the places
+      opposite through the fractal's middle, and the eye stands back far enough to show it. Over a spot the shape
       stands as high as the unbroken stretch of kept heights from the plate ('high'); what is kept above a gap (some
       spots of "the highest place") is left out, the old picture draws it
     - step 5 has no mirror under the flat plane, and what is kept on the cut is a slice of the solid, as fine as the
@@ -46,6 +47,7 @@ import wish as W
 import cslide as C
 import bspace as BS
 import pickshape as PS
+import optshape as OS
 
 S = C.words(HERE)
 BS.install()
@@ -63,7 +65,6 @@ PARTS = {0: (('still', 1),),
 BOARD = C.Board(PARTS)
 SLICE_EYE = 10.0                     # step 5: from this many degrees down only the slice along the cut is there
 NUMBER_GAP = 2.0                     # a hop's number: its label's line ends this far before its words' ground
-LABEL_UP = (34.0, 40.0)              # steps 4 and 5: a label's line goes this far right (or left) and up from its place
 
 
 def pick_now():
@@ -91,15 +92,6 @@ def see(v):
     i = v.inner; mid = ((v.to[0] + v.times * (i.mid[0] * SS - v.about[0])) / SS, (v.to[1] + v.times * (i.mid[1] * SS - v.about[1])) / SS)
     W.rec('view', k=i.k, pxu=float(v.pxu), xc=float(i.xc), yc=float(i.yc), mid=(float(mid[0]), float(mid[1])), el=i.el, pane=None, az=0.0)
     W.REC.insert(0, W.REC.pop())
-
-
-def side_view(k, t):
-    """the view of steps 4 and 5: pickshape's view of the solid (t = 0), the eye brought down to 0 degrees (t = 1)
-    and the shape lowered so that a cut CUT high stands in the frame's middle"""
-    v = PS.view(k)
-    if t <= 0: return v
-    low = B.SIZE[1] / 2.0 + PS.CUT[k] * v.pxu / 2.0
-    return B.View(k, v.el * (1.0 - t), (v.mid[0], v.mid[1] + (low - v.mid[1]) * t))
 
 
 # ============================================================================= the old slide's hand-drawn pieces, recorded
@@ -228,59 +220,7 @@ def labels3(k, pick):
 
 
 # ====================================================================================================== the counted shape
-_solids = {}
-
-
-def solid(k, pick):
-    """the counted shape of the pick on base's grid: (the places it stands on, how high it stands over each, is it
-    cut off there (kept at every counted height), the height it is cut off at or its highest)"""
-    if (k, pick) not in _solids:
-        d = PS.count(pick, k); w = PS.win(k); shape = B.shape(k)['inside'].shape; a, b, PH, PW = w['iy0'], w['ix0'], w['PH'], w['PW']
-        mem = np.zeros(shape, bool); H = np.zeros(shape, np.float32); whole = np.zeros(shape, bool); on = w['ins'] & d['flat']
-        mem[a:a + PH, b:b + PW] = on; H[a:a + PH, b:b + PW] = np.where(on, np.minimum(d['high'], PS.CUT[k]), 0.0); whole[a:a + PH, b:b + PW] = on & d['whole']
-        _solids[(k, pick)] = (mem, H, whole, float(H.max()))
-    return _solids[(k, pick)]
-
-
-def solid_mesh(k, pick, level=None, only=None, tag='pick'):
-    mem, H, whole, top = solid(k, pick)
-    return BS.mesh(k, (tag, pick), 9.0 if level is None else float(level), mem if only is None else mem & only, H if level is None else np.minimum(H, float(level)), -W.PLATE, -W.PLATE / 2.0)
-
-
-def six_line(k, v, strong):
-    """the shape of slide 6 on the cut, as a blue line just before the cut: over each place of the cut that the counted
-    shape stands on as high as the place is far from the flat fractal's edge, and down to the plate at the ends"""
-    if strong <= 0.02: return
-    Sh = B.shape(k); r = BS.cut_rows(k)[0]; mem = solid(k, pick_now())[0][r]; E = M.edge(k)[r]; y = Sh['y0'] - (r + 1) * Sh['step']
-    ends = np.flatnonzero(np.diff(np.concatenate([[0], mem.astype(np.int8), [0]]))); every = max(1, int(round(BS.RIM_APART / (Sh['step'] * v.pxu))))
-    for a, b in zip(ends[::2], ends[1::2]):
-        if b - a < 2: continue
-        cols = np.unique(np.concatenate([np.arange(a, b, every), [b - 1]])); x = Sh['x0'] + cols * Sh['step']; h = E[cols].astype(float)
-        x = np.concatenate([[x[0]], x, [x[-1]]]); h = np.concatenate([[0.0], h, [0.0]])
-        for i in range(0, max(1, len(x) - 1), BS.RIM_MOST - 1):
-            BS._line(v, x[i:i + BS.RIM_MOST] + 1j * y, h[i:i + BS.RIM_MOST], PS.SIX_COLOUR, PS.LINE_SIX, strong, through=True)
-
-
-def up_label(v, place, height, text, strong, left=False, higher=0.0):
-    """a label for the place of space (flat place, height): its line goes LABEL_UP from it, its words stand at the end"""
-    x, y = OLD.fin(v.at(place, height)); dx = -LABEL_UP[0] if left else LABEL_UP[0]
-    W.rec('label', text=text, frm=[x, y], to=[x + dx, max(20.0, y - LABEL_UP[1] - higher)], side='r' if left else 'l', strong=float(strong))
-
-
-def shape_labels(k, pick, v, strong, cut=False):
-    """the labels of the counted shape: its highest place with its height, or 'cut off here' where it goes on above
-    the height it is cut off at (and 'no top' for the old top). cut: of the slice along the cut."""
-    mem, H, whole, top = solid(k, pick); r = BS.cut_rows(k)[0]
-    if cut: mem = mem & BS.cut_rows(k)[2]; whole = whole & BS.cut_rows(k)[2]
-    if not mem.any(): return
-    if whole.any():
-        iy, ix = np.nonzero(whole); order = np.argsort(ix); j = order[int(0.7 * (len(order) - 1))]
-        up_label(v, M.plane_place(k, ix[j], iy[j]), PS.CUT[k], PS.TEXT_CUT_OFF, strong)
-        if pick == 'top':
-            j = order[int(0.3 * (len(order) - 1))]; up_label(v, M.plane_place(k, ix[j], iy[j]), PS.CUT[k], PS.TEXT_NO_TOP, strong, left=True)
-        return
-    t = PS.top_on_cut(pick, k) if cut else PS.top(pick, k)
-    if t is not None: up_label(v, t[1], t[0], PS.TEXT_HIGH % t[0], strong)
+def high_of(t): return None if t is None else float(t[0])
 
 
 # ====================================================================================================== one frame
@@ -324,22 +264,20 @@ def _shapes(k, i):
             hops(img, v, k, cs, pick, HOPS, verdict=True, col=t if part == 'column' else 0.0, NP=NP); put(Lv)
             if part == 'column' and last: put(Lc)
     elif n == 4:
-        v4 = side_view(k, 0.0); BS.see(v4); top = solid(k, pick)[3]
-        BS.put(solid_mesh(k, pick, None if part == 'top' else top * t))
-        if part == 'top': shape_labels(k, pick, v4, 1.0)
+        v4 = OS.view(k); BS.see(v4)
+        OS.put(k, pick, None if part == 'top' else OS.top(k, pick) * t, tag='pick')
+        if part == 'top': OS.labels(k, pick, v4, high_of(PS.top(pick, k)))
     else:
         r, behind, on_it = BS.cut_rows(k)
         el = PS.EYE * (1.0 - B.ease(t)) if part == 'eye' else PS.EYE if part == 'cut' else 0.0
-        v5 = side_view(k, 1.0 - el / PS.EYE); BS.see(v5)
-        if part == 'cut' and j == 1: BS.put(solid_mesh(k, pick))
-        elif el > SLICE_EYE: BS.put(solid_mesh(k, pick, only=behind, tag='pick half'))
-        else: BS.put(solid_mesh(k, pick, only=on_it, tag='pick slice'))
+        v5 = OS.view(k, el); BS.see(v5)
+        if part == 'cut' and j == 1: OS.put(k, pick, tag='pick')
+        elif el > SLICE_EYE: OS.put(k, pick, only=behind, tag='pick half')
+        else: OS.put(k, pick, only=on_it, tag='pick slice')
         if part == 'line':
-            six_line(k, v5, t)
+            OS.six_line(k, pick, v5, t)
             if last:
-                shape_labels(k, pick, v5, 1.0, cut=True)
-                E = np.where(solid(k, pick)[0][r], M.edge(k)[r], 0.0); col = int(np.argmax(E))
-                if E[col] > 8.0 / v5.pxu: up_label(v5, M.plane_place(k, col, r), float(E[col]), PS.TEXT_SIX, 1.0, left=True, higher=26.0)
+                OS.labels(k, pick, v5, high_of(PS.top_on_cut(pick, k)), only=on_it); OS.six_label(k, pick, v5)
     return img
 
 
