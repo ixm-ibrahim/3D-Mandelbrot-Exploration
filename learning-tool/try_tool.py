@@ -240,11 +240,12 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         if st['pressed'] != 'ytab-b' or st['s']['part'] != 'b': bad += 1; print('  FAULT: part B is not open after part A')
     if os.path.isdir(os.path.join(SITE, 'py')):
         # A fractal of the reader's own (the Custom button of a slide in space): the button stands on the tool's bar; with
-        # it pressed the slide shows the row for c and an empty picture, and its steps rest; a c whose fractal is dust
-        # cannot be worked out; Work out has the tool's own Python work the slide out, and the picture shows; the next
-        # slide asks for the same c by itself; a slide that is opened again has its shapes at once.
+        # it pressed the slide shows the row for c and, at once, a coarse shape of the fractal that the page makes
+        # itself (the picture's data-live), and its steps rest; a c whose fractal is dust has an empty picture and
+        # cannot be worked out; Work out has the tool's own Python work the slide out, and the slide's own picture shows;
+        # the next slide asks for the same c by itself; a slide that is opened again has its shapes at once.
         CUST = ("var s=w.SLIDE_DATA.set['4'],n=d.getElementById('cnote'),g=d.getElementById('cgo'),r=d.getElementById('custom'),b=d.querySelector('#fractals button[aria-pressed=\"true\"]');"
-                "return JSON.stringify({has:!!s,row:r?!r.hidden:null,go:g?!g.disabled:null,note:n?n.textContent:null,pressed:b?b.textContent:'none',"
+                "return JSON.stringify({has:!!s,row:r?!r.hidden:null,go:g?!g.disabled:null,note:n?n.textContent:null,pressed:b?b.textContent:'none',live:d.getElementById('pic3d').getAttribute('data-live'),"
                 "rest:[].filter.call(d.querySelectorAll('#stages button'),function(x){return x.disabled}).length})")
         cust = lambda: json.loads(inner(page, CUST))
         HAS = "(function(){var f=window.__ltslides.frame();return !!(f&&f.contentWindow.SLIDE_DATA&&f.contentWindow.SLIDE_DATA.set['4'])})()"
@@ -254,8 +255,8 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         on_bar = page.js("var b=[].filter.call(document.querySelectorAll('#bst button'),function(x){return x.textContent==='Custom'&&x.style.display!=='none'});if(b.length)b[0].click();return b.length")
         time.sleep(1.5); c0 = cust(); empty = inner(page, SIG).split('|')[2]
         print('Custom on slide 2 of part B | on the bar: %s | %s' % (on_bar, c0))
-        if on_bar != 1 or c0['pressed'] != 'Custom' or not c0['row'] or c0['has'] or not c0['go'] or not c0['rest'] or len(set(empty.split(','))) != 1:
-            bad += 1; print('  FAULT: the Custom button does not show the row for c over an empty picture')
+        if on_bar != 1 or c0['pressed'] != 'Custom' or not c0['row'] or c0['has'] or not c0['go'] or not c0['rest'] or not c0['live'] or len(set(empty.split(','))) < 2:
+            bad += 1; print('  FAULT: the Custom button does not show the row for c over a coarse shape of the fractal')
         if state(page)['s'].get('python') == 'given':
             # a build in which the reader hands Python over: the box stands above the slide; Work out without Python
             # says what to do; a file that is none of the five is not taken; with all five the box says so
@@ -279,15 +280,19 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
             if b1['files'] or 'Not taken: pyodide-lock.json' not in b1['note'] or b2['files'] != 2 or not b3['handed'] or b3['list'] or not b3['box']:
                 bad += 1; print('  FAULT: the box does not take the five files, and only them')
         SETC = "var a=d.getElementById('cxn'),b=d.getElementById('cyn');a.value='%s';a.dispatchEvent(new w.Event('change'));b.value='%s';b.dispatchEvent(new w.Event('change'));return 1"
-        inner(page, SETC % ('0.5', '0.5')); time.sleep(0.5); c1 = cust()
+        inner(page, SETC % ('0.5', '0.5')); time.sleep(0.5); c1 = cust(); empty = inner(page, SIG).split('|')[2]
         print('  c = 0.5 + 0.5i | %s' % c1)
-        if c1['go'] or 'dust' not in (c1['note'] or ''): bad += 1; print('  FAULT: a c whose fractal is dust can be asked for')
+        if c1['go'] or 'dust' not in (c1['note'] or '') or c1['live'] or len(set(empty.split(','))) != 1: bad += 1; print('  FAULT: a c whose fractal is dust can be asked for, or has a picture')
+        # a slider that is being moved: the coarse shape follows before the slider is let go
+        inner(page, "var a=d.getElementById('cx');a.value='-1';a.dispatchEvent(new w.Event('input'));a=d.getElementById('cy');a.value='0';a.dispatchEvent(new w.Event('input'));return 1"); time.sleep(0.5); c5 = cust()
+        print('  the sliders moved to -1 and 0, not let go | %s' % {k: c5[k] for k in ('live', 'note')})
+        if not c5['live']: bad += 1; print('  FAULT: the coarse shape does not follow a slider that is being moved')
         inner(page, SETC % ('-0.123', '0.745')); time.sleep(0.5)
         t1 = time.time(); inner(page, "d.getElementById('cgo').click(); return 1"); time.sleep(2); c2 = cust()
         made = page.wait(HAS, timeout=300); took = time.time() - t1; time.sleep(4); c3 = cust(); sig = inner(page, SIG); st = state(page)
         print('  c = -0.123 + 0.745i, Work out | while it works: %s | worked out: %s after %.0f s | %s | the tool: %s' % (c2['note'], made, took, c3, {k: st['s'].get(k) for k in ('fractal', 'cust', 'jobs', 'kept')}))
         page.shot(os.path.join(OUT, 't19_%d_b02_custom.png' % W))
-        if (not made or not c3['has'] or c3['rest'] or 'Worked out for c = ' not in (c3['note'] or '') or len(set(sig.split('|')[2].split(','))) < 2
+        if (not made or not c3['has'] or c3['rest'] or c3['live'] or 'Worked out for c = ' not in (c3['note'] or '') or len(set(sig.split('|')[2].split(','))) < 2
                 or st['s'].get('fractal') != '4' or not (st['s'].get('cust') or {}).get('go')):
             bad += 1; print('  FAULT: the slide was not worked out for the c that was set')
         if not c2['note'].startswith('Working it out:'): bad += 1; print('  FAULT: the row does not say that the slide is being worked out')

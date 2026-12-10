@@ -30,6 +30,7 @@
   var level = pick ? Math.max(0, pick.selectedIndex) : 0;     // the choice of the Resolution menu: 0 the solids the slide plays with
   var cam = { az: 0, el: EYE0, zoom: 1, sx: 0, sy: 0, st: 0, own: false };     // own: the reader has rotated or moved it
   var home = null, homes = [], placed = '', due = 0, drag = null, pinch = null, touches = {}, stamp = 0;
+  var live = null;                           // a fractal of the reader's own, coarse and at once (see live below): { k, p, n, c, i, view, over, buf }
   // home: where the frame's own picture looks. A frame may be split into two views side by side (panes), which show
   // the same shapes: homes has one for each, home is the first. What the reader rotates, moves or zooms goes for both.
 
@@ -363,7 +364,7 @@
     sh = ['R', 'pivot', 'size', 'lift', 'light', 'lz', 'alpha', 'plain', 'wts', 'whole', 'probe'];
     sh.forEach(function (name) { loc[name] = gl.getUniformLocation(prog, name); });
     loc.ps = [0, 1, 2, 3]; loc.ns = [4, 5, 6, 7]; loc.p = 0; loc.n = 4; loc.c = 8;
-    glc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); blocks = {}; fines = {}; fineNow = {}; gl = null; prog = null; });
+    glc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); blocks = {}; fines = {}; fineNow = {}; if (live) { live.buf = null; } gl = null; prog = null; });
     glc.addEventListener('webglcontextrestored', function () { show(); });
     return true;
   }
@@ -510,14 +511,44 @@
     });
     return out;
   }
-  function paint(B) {
-    var T = B.table, f = frameOf(T), R, R0, L, lz, Bf, at, u;
-    if (!gl || f === undefined) { return; }
-    fit(); stamp++;
+  // the card is set for a picture: the light, as the frame's own pictures have it -> the eye's rotation
+  function lit() {
+    var R0, L, lz;
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.SCISSOR_TEST); gl.useProgram(prog);
-    R = rows(cam.az, cam.el); R0 = rows(0, EYE0); lz = LIGHT[2] / Math.sqrt(LIGHT[0] * LIGHT[0] + LIGHT[1] * LIGHT[1] + LIGHT[2] * LIGHT[2]);
+    R0 = rows(0, EYE0); lz = LIGHT[2] / Math.sqrt(LIGHT[0] * LIGHT[0] + LIGHT[1] * LIGHT[1] + LIGHT[2] * LIGHT[2]);
     L = norm([R0[0] * LIGHT[0] + R0[1] * LIGHT[1] + R0[2] * LIGHT[2], R0[3] * LIGHT[0] + R0[4] * LIGHT[1] + R0[5] * LIGHT[2], R0[6] * LIGHT[0] + R0[7] * LIGHT[1] + R0[8] * LIGHT[2]]);
     gl.uniform3f(loc.light, L[0], L[1], L[2]); gl.uniform1f(loc.lz, lz);
+    return rows(cam.az, cam.el);
+  }
+  // a fractal of the reader's own before its shapes are worked out: the coarse shape the slide's script made of it
+  // (live). It is one solid, with no labels; the reader rotates, moves and zooms it as any picture, and what the
+  // reader has set stays when another c gives another shape.
+  function paintLive() {
+    var h = homeOf(live.view), R;
+    if (!gl) { return; }
+    fit(); stamp++;
+    if (!cam.own) { cam.el = h.el; cam.az = h.az; }
+    if (placed !== 'live ' + live.k) { cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; placed = 'live ' + live.k; }
+    home = h; homes = [h];
+    if (!live.buf) { live.buf = buffers(live.p, live.n, live.c, live.i); }
+    R = lit();
+    if (pane(h)) {
+      aim(R, [h.x - cam.sx, h.y - cam.sy, h.t - cam.st], h.pxu * cam.zoom, h);
+      gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform1f(loc.probe, 0); gl.uniform1f(loc.alpha, 1); gl.uniform1f(loc.plain, 0); gl.uniform1f(loc.lift, 0); gl.disable(gl.BLEND); gl.depthMask(true);
+      gl.uniform4f(loc.wts, 1, 0, 0, 0); gl.uniform2f(loc.whole, 1, 0);
+      gl.bindVertexArray(live.buf.vao); gl.drawElements(gl.TRIANGLES, live.buf.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
+    }
+    gl.disable(gl.SCISSOR_TEST);
+    pen.drawImage(glc, 0, 0);
+    cv.setAttribute('data-shown', 'live ' + live.k); cv.setAttribute('data-live', String(live.i.length / 3)); cv.setAttribute('data-names', '0');
+    cv.setAttribute('data-fine', '0'); cv.setAttribute('data-panes', '1');
+  }
+  function paint(B) {
+    var T = B.table, f = frameOf(T), R, Bf, at, u;
+    if (!gl || f === undefined) { return; }
+    fit(); stamp++;
+    R = lit();
     at = anchors(B, f);
     Bf = finer(now.k, f);
     if (!Bf && level < 1) { release(null); }
@@ -532,7 +563,7 @@
     u = cv.width / W; pen.fillStyle = 'rgb(200,205,212)';
     homes.forEach(function (h, i) { if (i > 0 && h.x1 - h.x0 > 1) { pen.fillRect(Math.round(h.x0 * u - u), 0, Math.max(1, Math.round(2 * u)), cv.height); } });
     names(T, T.sets[T.frames[f][1]], at, R);
-    cv.setAttribute('data-shown', now.k + ' ' + now.n); cv.setAttribute('data-frame', String(f)); cv.setAttribute('data-fine', Bf ? String(level) : '0');
+    cv.setAttribute('data-shown', now.k + ' ' + now.n); cv.setAttribute('data-frame', String(f)); cv.setAttribute('data-fine', Bf ? String(level) : '0'); cv.removeAttribute('data-live');
     cv.setAttribute('data-panes', String(homes.length));
   }
   // the labels of the frame: a thin line from the thing (see anchors) to the words, which stand on white as far beside
@@ -577,8 +608,10 @@
     due = 0;
     if (failed || now.k === null || now.n < 0) { return; }
     var k = now.k, n = now.n, f = now.f;
-    // a fractal of the reader's own has no shapes until they are worked out: its picture is empty till then
-    if (!SH[k]) { if (start()) { fit(); pen.clearRect(0, 0, cv.width, cv.height); cv.setAttribute('data-names', '0'); } return; }
+    // a fractal of the reader's own has no shapes until they are worked out: till then its picture is the coarse
+    // shape made in the page, if there is one (live), or empty
+    if (live && live.k === now.base && (live.over || !SH[k])) { if (start()) { paintLive(); } else { fail(); } return; }
+    if (!SH[k]) { if (start()) { fit(); pen.clearRect(0, 0, cv.width, cv.height); cv.setAttribute('data-shown', ''); cv.setAttribute('data-names', '0'); cv.removeAttribute('data-live'); } return; }
     block(k).then(function (B) {
       var T = B.table, at, h, F;
       if (now.k !== k || now.n !== n || now.f !== f) { return; }
@@ -653,6 +686,9 @@
   // way(w) is told the way that is picked: the frame that shows is drawn anew from that way's shapes.
   // A fractal of the reader's own: put(k, shapes) gives its shapes once they are worked out (as SLIDE_SHAPES holds a
   // fractal's: { block, fine }), or takes them away (null): its picture is empty until they are given.
+  // live(k, model, over) gives a coarse shape of it that the page made itself (cslide_script.js, cModel: the places
+  // p, the way each faces n, the colours c, the triangles i, and view: where the picture looks). It shows while the
+  // page holds no shapes of k (over: also while it does, as long as the reader moves a slider); null takes it away.
   window.SLIDE_SOURCE = {
     ready: function (k) {
       if (!SH[idOf(k)]) { return Promise.resolve(true); }
@@ -661,6 +697,11 @@
     put: function (k, shapes) {
       k = String(k); forget(k); placed = '';
       if (shapes) { SH[k] = shapes; } else { delete SH[k]; }
+      show();
+    },
+    live: function (k, model, over) {
+      if (live) { drop(live.buf); }
+      live = model ? { k: String(k), p: model.p, n: model.n, c: model.c, i: model.i, view: model.view, over: !!over, buf: null } : null;
       show();
     },
     follow: function (k, n, f) { now.base = String(k); now.k = idOf(k); now.n = n; now.f = (typeof f === 'number') ? f : -1; show(); },

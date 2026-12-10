@@ -8,8 +8,9 @@
   // A slide whose steps hold for every fractal offers one more, of the reader's own (DATA.custom: its number k, the
   // slide's folder, the c it opens with, the box c stays in, the words): c = x + y i, set in the row #custom. Its shapes
   // are not in the page. The tool the page stands in works them out when asked (window.SLIDE_CUSTOM.on is called with
-  // what asks it) and gives them back (made); until then its picture is empty and the steps rest. A page that stands
-  // alone keeps the button of that fractal hidden.
+  // what asks it) and gives them back (made); until then the steps rest, and the picture shows a coarse shape of the
+  // fractal that this script makes at once, with no tool (cModel; DATA.custom.live: how many places across, while a
+  // slider moves and at rest; DATA.custom.colours: the bulbs' colours). A page that stands alone shows that shape too.
   var DATA = SLIDE_DATA;
   var SOURCE = window.SLIDE_SOURCE || null;
   var doc = document;
@@ -31,7 +32,7 @@
   var cPrev = doc.getElementById('cprev'), cIn = { x: doc.getElementById('cx'), y: doc.getElementById('cy'), xn: doc.getElementById('cxn'), yn: doc.getElementById('cyn') };
   // tool: what asks the tool; key: the c and the way the shapes that are here were worked out for; asked: the ones asked for;
   // go: the tool says this c is in use (the reader had it worked out), so it is asked for without a press; heard: the c the tool said last
-  var cust = { tool: null, x: CU ? CU.x : 0, y: CU ? CU.y : 0, state: 'idle', key: '', asked: '', said: '', why: '', t0: 0, clock: 0, go: false, inside: true, heard: '' };
+  var cust = { tool: null, x: CU ? CU.x : 0, y: CU ? CU.y : 0, state: 'idle', key: '', asked: '', said: '', why: '', t0: 0, clock: 0, go: false, inside: true, heard: '', live: false, moved: false, peek: true };
   var LEAD = 350;          // a button that plays its part: how long the end of the part before is shown before the part begins
   var LONGEST = 250;       // the longest step of the screen's clock that counts in full; a longer one is a pause
   var GUARD = 1500;        // a loaded frame whose decoding does not answer is taken as ready after this long
@@ -183,6 +184,134 @@
     var m = String.fromCharCode(8722);
     return 'c = ' + (cust.x < 0 ? m : '') + Math.abs(cust.x).toFixed(4) + (cust.y < 0 ? ' ' + m + ' ' : ' + ') + Math.abs(cust.y).toFixed(4) + 'i';
   }
+  // --------------------------------------------------------------- a fractal of the reader's own, at once and coarse
+  // The flat fractal of c = cx + cy i as a shape of space, worked out here in the page with no Python: every place
+  // of a coarse grid that stays when it is squared and moved by c over and over, as high above the plane (and as
+  // deep under it) as the place is far from the fractal's edge: the shape part B's rule of the circle gives.
+  // across: how many places of the grid lie across the fractal. pal: the bulbs' colours ([r, g, b] each).
+  // -> null (the path of 0 flies off: dust), or { p, n, c, i: the triangles as cslide_view.js takes a batch,
+  //    view: where the picture looks, period: how many bulbs the path of 0 goes round (0: none found), places }
+  // The plate is rotated as custom.py rotates it: the fractal's long axis across the picture, c towards the eye.
+  function cModel(cx, cy, across, pal) {
+    var x = 0, y = 0, t, n, i, j, k, p = 0, zx, zy, cyc = [], M, ca = 1, sa = 0;
+    for (n = 0; n < 3000; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (x * x + y * y > 16) { return null; } }
+    // the cycle the path of 0 settles on, if it has settled: its points, the first the one the path comes to every p steps
+    zx = x; zy = y;
+    for (n = 1; n <= 64; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (Math.abs(x - zx) + Math.abs(y - zy) < 1e-6) { p = n; break; } }
+    if (p) {
+      x = zx; y = zy;
+      for (n = 0; n < (p - 3000 % p) % p; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; }
+      for (n = 0; n < p; n++) { cyc.push(x, y); t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; }
+    }
+    M = p ? p * Math.ceil(200 / p) : 200;
+    // a first look, coarser still: where the fractal lies and which way it is long
+    var g = 0.04, m = 101, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, cnt = 0, pts = [], a, rot, rots, X0, X1, Y0, Y1, rx, ry, half;
+    for (j = 0; j < m; j++) {
+      for (i = 0; i < m; i++) {
+        x = -2 + i * g; y = -2 + j * g; zx = x; zy = y;
+        for (n = 0; n < 120; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (x * x + y * y > 16) { break; } }
+        if (n >= 120) { pts.push(zx, zy); sx += zx; sy += zy; cnt++; }
+      }
+    }
+    if (cnt < 12) { return null; }
+    sx /= cnt; sy /= cnt;
+    for (i = 0; i < cnt; i++) { x = pts[2 * i] - sx; y = pts[2 * i + 1] - sy; sxx += x * x; syy += y * y; sxy += x * y; }
+    sxx /= cnt; syy /= cnt; sxy /= cnt; rot = 0;
+    if (Math.abs(cy) >= 1e-9 && !(Math.abs(sxx - syy) < 1e-4 * (sxx + syy) && Math.abs(sxy) < 1e-4 * (sxx + syy))) {
+      a = 0.5 * Math.atan2(2 * sxy, sxx - syy) * 180 / Math.PI; rots = [((-a) % 360 + 360) % 360, ((180 - a) % 360 + 360) % 360]; rot = Math.round(rots[0]);
+      for (i = 0; i < 2; i++) { t = rots[i] * Math.PI / 180; if (cx * Math.sin(t) + cy * Math.cos(t) <= 0) { rot = Math.round(rots[i]); break; } }
+    }
+    ca = Math.cos(rot * Math.PI / 180); sa = Math.sin(rot * Math.PI / 180);
+    X0 = 1e9; X1 = -1e9; Y0 = 1e9; Y1 = -1e9;
+    for (i = 0; i < cnt; i++) {
+      rx = pts[2 * i] * ca - pts[2 * i + 1] * sa; ry = pts[2 * i] * sa + pts[2 * i + 1] * ca;
+      if (rx < X0) { X0 = rx; } if (rx > X1) { X1 = rx; } if (ry < Y0) { Y0 = ry; } if (ry > Y1) { Y1 = ry; }
+    }
+    X0 -= 0.06 + g; X1 += 0.06 + g; half = Math.max(Math.abs(Y0), Math.abs(Y1)) + 0.06 + g; Y0 = -half; Y1 = half;
+    // the grid on the rotated plate: which places stay, and the colour of the bulb each lies in (how many steps
+    // take the bulb onto the bulb that holds 0, counted round the cycle)
+    var cell = (X1 - X0) / across, nx = across, ny = Math.max(2, Math.ceil((Y1 - Y0) / cell)), N = nx * ny;
+    var ins = new Uint8Array(N), col = new Uint8Array(N), far = new Float32Array(N), d, best, q;
+    for (j = 0; j < ny; j++) {
+      for (i = 0; i < nx; i++) {
+        rx = X0 + (i + 0.5) * cell; ry = Y0 + (j + 0.5) * cell; x = rx * ca + ry * sa; y = -rx * sa + ry * ca;
+        for (n = 0; n < M; n++) { t = x * x - y * y + cx; y = 2 * x * y + cy; x = t; if (x * x + y * y > 16) { break; } }
+        if (n < M) { continue; }
+        k = j * nx + i; ins[k] = 1;
+        if (p > 1) {
+          best = 1e9; q = 0;
+          for (n = 0; n < p; n++) { d = (x - cyc[2 * n]) * (x - cyc[2 * n]) + (y - cyc[2 * n + 1]) * (y - cyc[2 * n + 1]); if (d < best) { best = d; q = n; } }
+          col[k] = (p - q) % p;
+        }
+      }
+    }
+    // how far each place is from the nearest place that does not stay (in grid steps, squared): two sweeps
+    var INF = 1e12, f = new Float64Array(Math.max(nx, ny)), dd = new Float64Array(Math.max(nx, ny)), v = new Int32Array(Math.max(nx, ny)), z = new Float64Array(Math.max(nx, ny) + 1), sq = new Float64Array(N);
+    function sweep(len) {
+      var kk = 0, qq, s;
+      v[0] = 0; z[0] = -INF; z[1] = INF;
+      for (qq = 1; qq < len; qq++) {
+        do { s = ((f[qq] + qq * qq) - (f[v[kk]] + v[kk] * v[kk])) / (2 * qq - 2 * v[kk]); } while (s <= z[kk] && --kk >= 0);
+        kk++; v[kk] = qq; z[kk] = s; z[kk + 1] = INF;
+      }
+      kk = 0;
+      for (qq = 0; qq < len; qq++) { while (z[kk + 1] < qq) { kk++; } dd[qq] = (qq - v[kk]) * (qq - v[kk]) + f[v[kk]]; }
+    }
+    for (i = 0; i < nx; i++) {
+      for (j = 0; j < ny; j++) { f[j] = ins[j * nx + i] ? INF : 0; }
+      sweep(ny);
+      for (j = 0; j < ny; j++) { sq[j * nx + i] = dd[j]; }
+    }
+    for (j = 0; j < ny; j++) {
+      for (i = 0; i < nx; i++) { f[i] = sq[j * nx + i]; }
+      sweep(nx);
+      for (i = 0; i < nx; i++) { far[j * nx + i] = ins[j * nx + i] ? Math.max(0, Math.sqrt(dd[i]) - 0.5) * cell : 0; }
+    }
+    // the shape: a place of the grid that stays, or lies beside one, is a corner; above and below
+    var at = new Int32Array(N), P = [], Nn = [], C = [], I = [], count = 0, hx, hy, l, c3, b, i0, i1, j0, j1, places = 0, k2, grey = pal[0];
+    for (k = 0; k < N; k++) { at[k] = -1; }
+    for (j = 0; j < ny; j++) {
+      for (i = 0; i < nx; i++) {
+        k = j * nx + i; b = ins[k]; c3 = b ? pal[col[k] % pal.length] : null;
+        if (b) { places++; }
+        if (!b) {
+          for (j0 = Math.max(0, j - 1); j0 <= Math.min(ny - 1, j + 1) && !c3; j0++) {
+            for (i0 = Math.max(0, i - 1); i0 <= Math.min(nx - 1, i + 1); i0++) { k2 = j0 * nx + i0; if (ins[k2]) { c3 = pal[col[k2] % pal.length]; break; } }
+          }
+          if (!c3) { continue; }
+        }
+        i0 = Math.max(0, i - 1); i1 = Math.min(nx - 1, i + 1); j0 = Math.max(0, j - 1); j1 = Math.min(ny - 1, j + 1);
+        hx = (far[j * nx + i1] - far[j * nx + i0]) / ((i1 - i0) * cell); hy = (far[j1 * nx + i] - far[j0 * nx + i]) / ((j1 - j0) * cell);
+        l = Math.sqrt(hx * hx + hy * hy + 1); rx = X0 + (i + 0.5) * cell; ry = Y0 + (j + 0.5) * cell;
+        at[k] = count; count += 2;
+        P.push(rx, ry, far[k], rx, ry, -far[k]); Nn.push(-hx / l, -hy / l, 1 / l, -hx / l, -hy / l, -1 / l);
+        C.push(c3[0], c3[1], c3[2], 255, c3[0], c3[1], c3[2], 255);
+      }
+    }
+    for (j = 0; j < ny - 1; j++) {
+      for (i = 0; i < nx - 1; i++) {
+        k = j * nx + i; i0 = at[k]; i1 = at[k + 1]; j0 = at[k + nx]; j1 = at[k + nx + 1];
+        if (i0 < 0 || i1 < 0 || j0 < 0 || j1 < 0 || !(ins[k] || ins[k + 1] || ins[k + nx] || ins[k + nx + 1])) { continue; }
+        I.push(i0, i1, j1, i0, j1, j0, i0 + 1, j1 + 1, i1 + 1, i0 + 1, j0 + 1, j1 + 1);
+      }
+    }
+    if (!I.length) { return null; }
+    return { p: new Float32Array(P), n: new Float32Array(Nn), c: new Uint8Array(C), i: new Uint32Array(I), period: p, places: places, rot: rot,
+             view: { pxu: Math.min(866 / (X1 - X0), 430 / (Y1 - Y0)), xc: (X0 + X1) / 2, yc: 0, mid: [480, 300], el: 38, az: 0 } };
+  }
+  // the coarse shape of c = x + y i goes to the picture (once for all that is asked before the page next draws).
+  // moving: a slider is being moved: fewer places, and the shape shows also over the shapes worked out for the c before
+  var liveDue = 0, liveAsk = null;
+  function cLive(x, y, moving) {
+    if (CK === null || !SOURCE || !SOURCE.live || !CU.live) { return; }
+    liveAsk = [x, y, moving];
+    if (liveDue) { return; }
+    liveDue = window.setTimeout(function () {
+      var a = liveAsk, m = chosen === CK ? cModel(a[0], a[1], CU.live[a[2] ? 0 : 1], CU.colours) : null;
+      liveDue = 0; SOURCE.live(CK, m, a[2]);
+      if (cust.live !== !!m) { cust.live = !!m; cShow(); }
+    }, 0);
+  }
   // what the row says, and which buttons rest
   function cShow() {
     var i, off, t, W;
@@ -191,13 +320,14 @@
     if (cRow) { cRow.hidden = chosen !== CK; }
     for (i = 0; i < stageButtons.length; i++) { stageButtons[i].disabled = off; }
     if (cGo) { cGo.disabled = !cust.tool || !cust.inside || cust.state === 'asked' || cHas(); }
-    if (!cust.inside) { t = W.dust; }
+    if (cust.moved ? !cust.peek : !cust.inside) { t = W.dust; }           // a slider that is being moved: the c it passes
     else if (cust.state === 'asked') { t = W.working + (cust.said ? ' ' + cust.said : '') + ' (' + Math.round((new Date().getTime() - cust.t0) / 1000) + ' s)'; }
     else if (cust.state === 'failed') { t = cust.why; }
     else if (cHas()) { t = W.done.split('@').join(cName()); }
-    else { t = W.idle; }
+    else { t = cust.tool ? W.idle : W.alone; }
     if (cNote && cNote.textContent !== t) { cNote.textContent = t; }
-    if (cWait) { if (cWait.textContent !== (off ? t : '')) { cWait.textContent = off ? t : ''; } cWait.hidden = !off; }
+    // the words also stand over the picture while it is empty; over the coarse shape they would hide it
+    if (cWait) { i = off && !cust.live; if (cWait.textContent !== (i ? t : '')) { cWait.textContent = i ? t : ''; } cWait.hidden = !i; }
   }
   // while the tool works, the row counts the seconds
   function cClock(going) {
@@ -253,13 +383,13 @@
       if (cust.key || DATA.set[CK]) { cDrop(); }
       if (mine && cust.tool) { cust.tool.set(x, y); }
     }
-    cFields(x, y); cust.inside = cDraw(x, y); cShow();
+    cust.moved = false; cFields(x, y); cust.inside = cDraw(x, y); cShow(); cLive(x, y, false);
   }
-  // a slider that is being moved: the small picture and the number follow, c is set when the slider is let go
+  // a slider that is being moved: the small picture, the number and the coarse shape follow, c is set when the slider is let go
   function cPeek() {
     var x = cBox(cIn.x.value, CU.box[0], CU.box[1], cust.x), y = cBox(cIn.y.value, CU.box[2], CU.box[3], cust.y);
     if (cIn.xn) { cIn.xn.value = String(x); } if (cIn.yn) { cIn.yn.value = String(y); }
-    cDraw(x, y);
+    cust.moved = true; cust.peek = cDraw(x, y); cShow(); cLive(x, y, true);
   }
 
   // the button of the part that plays fills from the left as the part's time goes by; data-p says how far (0 to 1)
@@ -372,7 +502,7 @@
   function toFractal(k) {
     var set, was, n, last, going, off, list;
     // the reader's own fractal, not worked out: its picture is empty, and it is asked for if the tool says its c is in use
-    if (k === CK && !cHas()) { command++; halt(); chosen = k; markFractal(k); shown.k = k; shown.f = -1; progress(); word(); told(); cAuto(); return; }
+    if (k === CK && !cHas()) { command++; halt(); chosen = k; markFractal(k); shown.k = k; shown.f = -1; progress(); word(); told(); cLive(cust.x, cust.y, false); cAuto(); return; }
     set = DATA.set[k]; was = shown.k !== null ? DATA.set[shown.k] : null; n = shown.n; last = set.stages.length - 1; going = !!(seq && timer);
     if (!was || n < 0 || n > last || !was.stages[n]) { playAll(k); return; }
     off = Math.min(Math.max(shown.f - was.stages[n].first, 0), set.stages[n].last - set.stages[n].first);
@@ -412,11 +542,20 @@
       if (cIn.x && cIn.y) {
         cIn.x.oninput = cPeek; cIn.y.oninput = cPeek;
         cIn.x.onchange = function () { cSet(cIn.x.value, cust.y, true); }; cIn.y.onchange = function () { cSet(cust.x, cIn.y.value, true); };
+        // a slider let go where it was taken up tells no change: a moment later, if no change came, the picture is
+        // again that of the c that is set
+        cIn.x.onpointerup = cIn.y.onpointerup = cIn.x.onkeyup = cIn.y.onkeyup = cIn.x.onblur = cIn.y.onblur = function () {
+          window.setTimeout(function () { if (cust.moved) { cSet(cust.x, cust.y, false); } }, 60);
+        };
       }
       if (cIn.xn) { cIn.xn.onchange = function () { cSet(cIn.xn.value, cust.y, true); }; }
       if (cIn.yn) { cIn.yn.onchange = function () { cSet(cust.x, cIn.yn.value, true); }; }
       if (cGo) { cGo.onclick = cAsk; }
       cFields(cust.x, cust.y); cust.inside = cDraw(cust.x, cust.y); cShow();
+      // the coarse shape needs no tool: a page that can draw it offers the reader's own fractal also when it stands alone
+      if (SOURCE && SOURCE.live && CU.live) {
+        for (i = 0; i < fractalButtons.length; i++) { if (fractalButtons[i].getAttribute('data-k') === CK) { fractalButtons[i].hidden = false; } }
+      }
       // tool: { ask(slide, x, y, way), set(x, y), held() -> is this slide waiting, not shown }
       window.SLIDE_CUSTOM = {
         on: function (tool) {

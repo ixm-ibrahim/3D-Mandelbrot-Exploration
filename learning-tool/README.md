@@ -309,8 +309,22 @@ again, so it needs slide 1's frames too.
 
 The slides whose picture is shapes in space (part B's 2 to 6, all of part C) have one more fractal button, **Custom**.
 It opens a row with x and y, each on a slider and as a number, a small picture of the flat fractal of c = x + y i,
-and the button Work out. The page holds no shapes for such a fractal. The slides' own programs work the slide out for
-it, in the reader's browser: the tool's page starts Python there (Pyodide) in a worker and runs `custom_page.py`.
+and the button Work out. The page holds no shapes for such a fractal. Two things give it a picture.
+
+**At once, coarsely.** The page itself makes a coarse shape of the fractal, with no Python, and shows it as soon as
+Custom is pressed and for every c a slider passes while it is dragged (`cModel` in `cslide_script.js`, drawn by
+`cslide_view.js`'s `live`). It is the flat fractal of that c, as high over each place and as deep under it as the
+place is far from the fractal's edge: the shape part B's rule gives, on a grid of 160 places across while a slider
+moves and 400 at rest (`CUSTOM_LIVE` in `cslide.py`), 10 to 200 milliseconds a shape. The bulbs have the slides'
+colours (which bulb a place lies in is read from the point of the cycle its path comes to), and the plate is rotated
+as `custom.py` rotates it. It can be rotated, moved and zoomed as any picture. It is the same on every slide: it is
+not the slide's own picture, has no steps and no labels, and part C's vertical bulbs are not in it. The words over the
+row say so.
+
+**Worked out.** Work out makes the slide's own steps for that c. The slides' own programs work the slide out, in the
+reader's browser: the tool's page starts Python there (Pyodide) in a worker and runs `custom_page.py`. When the
+shapes are there they take the coarse shape's place; while a slider is dragged again the coarse shape shows over
+them, and a c that was changed drops them.
 
     python slides/custom_page.py c1 0.3795 0.3349        # the same, here: slide c1 for c = 0.3795 + 0.3349i
     python pyrun.py --from DIR                           # lays the Python out as site/py/ (build.py --py DIR does it)
@@ -354,7 +368,8 @@ that is not the page's own. With `--py-js DIR` the two programs are taken from D
 - Part A's slides do not have the button: their picture is drawn live by the engine of `frame.html`, which knows the
   Basilica and the Rabbit only. The slides of part B that still show finished pictures (1 and 7 to 11) do not have it
   either.
-- A slide page that is opened by itself, outside the tool, keeps the button hidden: it has no Python.
+- A slide page that is opened by itself, outside the tool, has the button too, with the coarse shape alone: Work out
+  rests there, because the page has no Python.
 - Checked for the build with `--py-given`: in a browser here, with the two programs from the public place; in the
   viewer the tool is published to, with the two programs from `site/py/` (that check's own net does not reach the
   public place, so the loading of the two programs from there is the one step not seen in the viewer).

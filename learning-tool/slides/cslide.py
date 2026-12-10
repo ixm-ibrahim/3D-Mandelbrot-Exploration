@@ -86,9 +86,13 @@ CUSTOM_NAME, CUSTOM_GO, CUSTOM_X, CUSTOM_Y = 'Custom', 'Work out', 'x', 'y'
 CUSTOM_PREVIEW = 'The flat fractal of this c'
 CUSTOM_C = (0.3795, 0.3349)          # the c the row opens with
 CUSTOM_BOX = (-2.0, 0.6, -1.2, 1.2)  # c stays in this box: x from, to, y from, to
+CUSTOM_LIVE = (160, 400)             # the coarse shape the page makes at once: places across the fractal while a slider moves, and at rest
+CUSTOM_COARSE = ('The picture shows it at once, coarsely: the flat fractal of this c, as high over each place and as deep under it '
+                 'as the place is far from the fractal\'s edge (part B\'s rule). Drag a slider and it follows.')
 CUSTOM_WORDS = {                     # what the row says (in the page's data: the script shows the one that holds)
-    'idle': 'A fractal of your own: set c = x + y i and press Work out. Each slide is worked out for it here, in your browser: '
+    'idle': 'A fractal of your own: set c = x + y i. ' + CUSTOM_COARSE + ' Work out makes this slide\'s own steps for it, here in your browser: '
             'that takes from a few seconds to about two minutes a slide.',
+    'alone': 'A fractal of your own: set c = x + y i. ' + CUSTOM_COARSE + ' The steps of this slide are not worked out for it here: that takes Python, which this page does not have.',
     'working': 'Working it out:',
     'done': 'Worked out for @.',
     'dust': 'With this c the fractal falls to dust and has no bulbs. Pick a c whose small picture has a dark inside.'}
@@ -740,7 +744,9 @@ def custom_row():
 
 def custom_data(S):
     """what the page's script needs of the reader's own fractal (SLIDE_DATA.custom)"""
-    return {'k': str(custom_k()), 'slide': S.FOLDER, 'x': CUSTOM_C[0], 'y': CUSTOM_C[1], 'box': list(CUSTOM_BOX), 'words': CUSTOM_WORDS}
+    import custom
+    return {'k': str(custom_k()), 'slide': S.FOLDER, 'x': CUSTOM_C[0], 'y': CUSTOM_C[1], 'box': list(CUSTOM_BOX), 'words': CUSTOM_WORDS,
+            'live': list(CUSTOM_LIVE), 'colours': [list(c) for c in custom.colours(64)]}
 
 
 def view_row(levels, chosen=None):
