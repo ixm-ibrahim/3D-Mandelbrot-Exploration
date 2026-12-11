@@ -14,26 +14,33 @@ the body at the end of the spine (E: the body the bulb hangs on, or the one that
 Slide 2 sets each of the three lines into the triangle again and again. Nothing there makes two lines agree on the
 bulb at the place where they cross. The ways here put ONE bulb at a place, of one size.
 
-THE SIZES are the flat fractal's own. On the flat edge, between the bulb halfway along the spine and the end of the
-spine, hangs a smaller bulb; between that one and either neighbour a smaller one again; and so on. Count them by
-levels (flat_bulbs): the bulb halfway along the spine is of level 2, the biggest between it and an end of level 3,
-the biggest between two neighbours of levels up to L of level L + 1. A bulb of the skin that stands between bulbs
-of levels up to L is a copy of a flat bulb of level L + 1, as long as that one is: the one that hangs as far from
-the end of the spine as the place on the skin lies (level_long). So the bulb in the middle of a triangle is the
-flat bulb between the halfway bulb and the end of the spine.
+    1  FILLING THE SPACE. A bare triangle is a gap between three lines of bulbs. The widest bulb that fits stands
+       in it, then the widest that fits in what is left, and so on, until the bulbs are small (tight_packing).
+       What fits: a bulb stands on one point (its root) and is widest halfway up, so a smaller bulb has room
+       under a larger one. Two bulbs of one shape that stand side by side touch all along their sides when their
+       roots are as far apart as the smaller one is wide. So the smaller bulbs crowd towards the roots of the
+       larger ones, as the flat fractal's bulbs crowd towards the root of a larger bulb, and from outside hardly
+       any bare skin is left to see. The bulbs come in rounds (the first bulb: round 1; a bulb that touches bulbs
+       of the rounds up to r: round r + 1). A bulb as wide as its room is longer than the flat fractal has it
+       there: the first one comes out longer than the vertical bulbs.
+    2  SPLIT IN FOUR, SIZED BY THE FLAT FRACTAL. A bulb stands in the middle of the triangle (level 3, see THE
+       SIZES). On each side of the triangle the biggest bulb between its two corners stands in the side's middle
+       (in the flat fractal: at the angle halfway; level 3 too). The three are joined: four triangles, each again
+       between three bulbs. Each gets a bulb in its middle (level 4; the middle one of the four has the first bulb
+       there) and is split again. Where a joining line is cut in its middle by the next split a bulb stands too,
+       of the level of that split's middles.
+    3  A BULB IN EVERY GAP, SIZED BY THE FLAT FRACTAL. The largest circle that touches the triangle's three sides,
+       then the largest in each of the three gaps it leaves, and so on (packing); the bulb on the first circle is
+       of level 3, the three of the gaps it leaves of level 4, and so on.
 
-    1  SPLIT IN FOUR. A bulb stands in the middle of the triangle (level 3). On each side of the triangle the
-       biggest bulb between its two corners stands in the side's middle (in the flat fractal: at the angle halfway;
-       level 3 too). The three are joined: four triangles, each again between three bulbs. Each gets a bulb in its
-       middle (level 4; the middle one of the four has the first bulb there) and is split again. Where a joining
-       line is cut in its middle by the next split a bulb stands too, of the level of that split's middles.
-    2  A BULB IN EVERY GAP, AS LARGE AS FITS. A bare triangle is a gap between three lines. The largest bulb that
-       fits stands in it: its foot is the circle that touches all three. That leaves three gaps, each between three
-       walls again (lines or bulbs), and the largest bulb that fits stands in each. Again and again. A bulb is as
-       long as its foot is wide (SHARE). The sizes come from fitting alone: nothing of the flat fractal is in
-       them, and the first bulb comes out more than twice as long as the vertical bulbs.
-    3  A BULB IN EVERY GAP, SIZED BY THE FLAT FRACTAL. The places of 2; the first bulb is of level 3, the three
-       of the gaps it leaves of level 4, and so on.
+THE SIZES of ways 2 and 3 are the flat fractal's own. On the flat edge, between the bulb halfway along the spine and
+the end of the spine, hangs a smaller bulb; between that one and either neighbour a smaller one again; and so on.
+Count them by levels (flat_bulbs): the bulb halfway along the spine is of level 2, the biggest between it and an end
+of level 3, the biggest between two neighbours of levels up to L of level L + 1. A bulb of the skin that stands
+between bulbs of levels up to L is a copy of a flat bulb of level L + 1, as long as that one is: the one that hangs
+as far from the end of the spine as the place on the skin lies (level_long). So the bulb in the middle of a triangle
+is the flat bulb between the halfway bulb and the end of the spine. These bulbs are far narrower than the room they
+stand in: most of the skin stays bare.
 
 How they are placed (a proof of concept):
 
@@ -50,17 +57,29 @@ How they are placed (a proof of concept):
                 that are as long as the bulb wanted, the one nearest along the edge; where the flat fractal's bulb
                 of that level is too small to have a spine of its own, a larger one, made as small as wanted (a
                 level down: rho times as long, as level 3 is against level 2). Its root stands on the skin, it
-                stands straight out of the skin, and it is flat along the line it cuts (way 1's bulbs on the
-                joining lines) or along the spine (all others).
-    ways 2, 3   are worked out in a flat triangle with the three sides' lengths (the straight stretches between the
-                corners in space), and the circles are laid into the chart from there. A triangle of skin is not
-                flat (its three corners are right angles), so a foot is a circle only nearly. How wide a foot is,
-                is read from the flat triangle: on a rough skin the circle laid into the chart runs up and down.
+                stands straight out of the skin, and it is flat along the line it cuts (way 2's bulbs on the
+                joining lines) or along the spine (all others). Way 1: of the flat bulbs that are at least as
+                wide as wanted, the one nearest along the edge, made as small (or as large: the first bulbs are
+                wider than any flat side bulb) as wanted.
+    ways 1, 3   are worked out in a flat triangle with the three sides' lengths (the straight stretches between the
+                corners in space), and the places and circles are laid into the chart from there. A triangle of
+                skin is not flat (its three corners are right angles), so a circle is one only nearly. How wide
+                it is, is read from the flat triangle: on a rough skin the circle laid into the chart runs up and
+                down. (Way 1 draws, about every root, the circle that is as wide as the bulb: the circles of
+                neighbours overlap, as the bulbs stand over one another. Way 3: the circle the bulb's gap has.)
+    the ROOM    of way 1 (tight_packing tells the count in full). The bulbs that stand on the three sides already
+                take part with their own widths: the xy bulbs of the flat edge, the xz bulbs over the spine, the
+                yz bulbs of slide 1's line (line_bulbs), and the body at the end of the spine. A new bulb also
+                keeps half its width inside each side: the triangle across the side is filled the same way. All
+                of it is counted in the flat triangle, where the skin is taken for flat and the bulbs for
+                standing side by side: where the skin bends away from itself the bulbs stand a little apart,
+                and what hangs on a bulb's own edge (on the Rabbit and the Twisted: long side bulbs) reaches
+                past its neighbours.
 
     import fill
     skin.raise_skin(Sc, b, across=True)      # the skin, into the Scene Sc
-    B = fill.bulbs(G, b, 1)                  # way 1: every bulb, with the step it comes with ('round')
-    fill.put(Sc, b, 1, upto=3)               # ... into the Scene, as far as the third step
+    B = fill.bulbs(G, b, 1)                  # way 1: every bulb, with the round it comes with ('round')
+    fill.put(Sc, b, 1, upto=3)               # ... into the Scene, as far as the third round (None: all)
     fill.net(G, b, 1, eighth, upto=2)        # the lines to draw on one triangle: [(plate places, heights, the round)]
 """
 import os, sys, math
@@ -73,9 +92,13 @@ import skin
 
 WAY = skin.WAY               # the approach the vertical bulbs are stood upright by (wish.WAYS)
 DEPTH = 5                    # a triangle's sides are read at 2 ** DEPTH + 1 points
-SPLITS = 3                   # way 1: how often a triangle is split into four (the triangles of the last split get their middles too)
-ROUNDS = 4                   # ways 2 and 3: how many rounds of gaps get a bulb
-SHARE = 1.0                  # way 2: a bulb is this share as long as its foot is wide
+SPLITS = 3                   # way 2: how often a triangle is split into four (the triangles of the last split get their middles too)
+ROUNDS = 4                   # way 3: how many rounds of gaps get a bulb
+SHARE = 1.0                  # (gap_bulbs, not sized: a bulb is this share as long as its foot is wide)
+TIGHT_GRID = 320             # way 1: the flat triangle is asked at this many places along its longest stretch
+TIGHT_LEAST = 0.07           # ... a bulb narrower than this share of the first bulb is not made
+TIGHT_MOST = 90              # ... and at most this many bulbs stand on a triangle
+TIGHT_SHOWN = 3              # ... the slide's steps show the rounds up to this one by one, then all
 LEAST = 0.004                # a bulb shorter than this (units) is not made
 ARC = (257, 65)              # the cut across the spine is measured at this many places along the spine, and at this many across
 WAYS = (1, 2, 3)
@@ -102,12 +125,12 @@ def sides(G, b, eighth, n, way=WAY):
     ES = np.array([skin._edge(G, b, float(x), way) for x in t])
     # the line over the spine: where the pair that hangs at the chord x has its vertical bulbs, and how high
     x = 0.5 * N * lam if not e else N - 0.5 * N * lam
-    ET = (W._over(Bd, np.interp(x, K['x'], K['cc']))[0], u * np.interp(x, K['x'], K['wm']))
+    cc = np.interp(x, K['x'], K['cc']); ET = (W._over(Bd, cc)[0], u * np.interp(cc, *skin.crest(G, b, way)))
     # the line of slide 1: the bulb's own edge as slide 1 laid it, from the flat bulb's root (its angle 0.5 on the
     # left, 0 on the right) a quarter round to the vertical bulb's root (0.25: the left bulb's, 0.75: the right one's)
     mine = (u == _upper(G, b, way))
     r = (0.5 - 0.25 * lam if mine else 0.5 + 0.25 * lam) if s > 0 else (0.25 * lam if mine else 1.0 - 0.25 * lam)
-    ST = skin._in_first(G, b, np.array([skin._edge(G, b, float(x), way) for x in r]), way)
+    ST = skin.first_at(G, b, r, way)
     return {'ES': (ES, np.zeros(n + 1)), 'ET': ET, 'ST': (np.asarray(ST[0], complex), np.asarray(ST[1], float))}
 
 
@@ -220,9 +243,30 @@ def out_of(G, b, Ch, i, j, way=WAY, d=0.75):
 
 
 # ------------------------------------------------------------------------------------------------ a bulb of the skin
+def _across(G, q, at, d):
+    """how far body q's own places reach to the right (the first number, below 0) and to the left (the second) of
+    the line through the plate place `at` in the direction d (length 1)"""
+    iy, ix = np.nonzero((G['full'] == q) & G['inside'])
+    if not len(iy): return 0.0, 0.0
+    v = (((G['x0'] + ix * G['step']) + 1j * (G['y0'] - iy * G['step']) - at) * np.conj(d)).imag; return float(v.min()), float(v.max())
+
+
+def _width(G, q):
+    """how wide body q is: across its own spine, if it has one; else by the largest circle that fits in it"""
+    kept = G.setdefault('_fillwidth', {})
+    if q not in kept:
+        Bs = G['bodies']; Bq = (Bs.get(q) if isinstance(Bs, dict) else (Bs[q] if 0 <= q < len(Bs) else None)); ln = Bq.get('line') if isinstance(Bq, dict) else None
+        if ln is not None and len(ln) >= 2 and abs(complex(ln[-1]) - complex(ln[0])) > 2.0 * G['step']:
+            d = complex(ln[-1]) - complex(ln[0]); lo, hi = _across(G, q, complex(ln[0]), d / abs(d)); kept[q] = hi - lo
+        else:
+            m = (G['full'] == q) & G['inside']; kept[q] = 2.4 * float(G['far'][m].max()) if m.any() else 0.0
+    return kept[q]
+
+
 def flat_bulbs(G, b, way=WAY):
     """the flat side bulbs on the left of body b that have a spine of their own -> {'cols': [{'t', 'q', 'at' (its
-    root), 'dir' (the direction it stands out in, in the plate), 'size', 'level'}] by t, 'rho'}.
+    root), 'dir' (the direction it stands out in, in the plate), 'size', 'level', 'wide' (how wide its own body
+    is across that direction), 'mid' (how far to the left of its root the middle of that width lies)}] by t, 'rho'}.
     level: the bulb at the edge angle t = an odd number / 2 ** level. The bulb across from the spine's middle
     (t 1/4) has level 2; the biggest between it and an end of the spine (t 1/8, 3/8) level 3; the biggest between
     two neighbours of the levels up to L has level L + 1.
@@ -234,8 +278,8 @@ def flat_bulbs(G, b, way=WAY):
             if c['side'] < 0: continue
             lev = next((n for n in range(1, 11) if abs(c['t'] * 2 ** n - round(c['t'] * 2 ** n)) < 2 ** n * skin.PAIR_T and int(round(c['t'] * 2 ** n)) & 1), None)
             if lev is None: continue
-            ln = G['bodies'][c['q']]['line']; d = complex(ln[-1]) - complex(c['at'])
-            cols.append({'t': float(c['t']), 'q': int(c['q']), 'at': complex(c['at']), 'dir': d / abs(d), 'size': float(c['size']), 'level': lev})
+            ln = G['bodies'][c['q']]['line']; d = complex(ln[-1]) - complex(c['at']); lo, hi = _across(G, int(c['q']), complex(c['at']), d / abs(d))
+            cols.append({'t': float(c['t']), 'q': int(c['q']), 'at': complex(c['at']), 'dir': d / abs(d), 'size': float(c['size']), 'level': lev, 'wide': hi - lo, 'mid': 0.5 * (hi + lo)})
         two = [c['size'] for c in cols if c['level'] == 2]; three = [c['size'] for c in cols if c['level'] == 3]
         Bd[key] = {'cols': cols, 'rho': float(np.mean(three) / np.mean(two)) if two and three else 0.42}
     return Bd[key]
@@ -293,7 +337,7 @@ def _flat_along(N, D):
     A = D - np.dot(D, N) * N; ln = float(np.linalg.norm(A)); return A / ln if ln > 1e-9 else None
 
 
-# ------------------------------------------------------------------------------------------------ way 1: split in four
+# ------------------------------------------------------------------------------------------------ way 2: split in four
 def split_bulbs(G, b, way=WAY):
     """the bulbs of the splits -> [{'eighth', 'round' (the step it comes with: 1, 2, ...), 'level' (the flat bulb's
     it is a copy of), 'kind', 'at' (its counts in the chart), 't', 'V', 'N', 'A', 'long'}]. Two kinds:
@@ -341,7 +385,7 @@ def split_net(G, b, eighth, upto, way=WAY):
     return out
 
 
-# ------------------------------------------------------------------------------------------------ way 2: a bulb in every gap
+# ------------------------------------------------------------------------------------------------ way 3: a bulb in every gap
 def _touch(walls, seed):
     """the circle that touches three walls from the side the seed lies on -> (its middle, its radius), or None.
     A wall: ('l', a point of the line, the direction to the inside (length 1)) or ('c', a circle's middle, its radius)"""
@@ -423,16 +467,103 @@ def gap_bulbs(G, b, way=WAY, sized=False):
     return out
 
 
+# ------------------------------------------------------------------------------------------------ way 1: filling the space
+def side_bulbs(G, b, eighth, way=WAY):
+    """the yz bulbs that stand on the triangle's side S - T (slide 1's line) -> [(how far along the side they
+    stand: 0 at S, 1 at T; how wide they are as slide 1 laid them)]"""
+    e, s, u = eighth; So = skin.source(G, b, way); Kd = So['kids']; mine = (u == _upper(G, b, way))
+    qi = (0 if mine else 3) if s > 0 else (1 if mine else 2)                # the quarter of the copy that lies on this side (skin.SECS)
+    P0, Cp = skin.fit4(G, b, skin._pair_ln(G, b, skin.top_pair(G, b, way)), way, own=skin.own_frame(G, b, way)); out = []
+    for i in np.nonzero(Kd['quarter'] == qi)[0]:
+        qs = np.nonzero(So['kid'] == i)[0]
+        if not len(qs): continue
+        q = max(qs, key=lambda q: float(((G['full'] == q) & G['inside']).sum()))          # the bulb itself, of all that hangs on it
+        out.append((float(Kd['lam'][i]), float(np.linalg.norm(Cp['tab'][i][:, 0])) * _width(G, int(q))))
+    return out
+
+
+def tight_packing(E, S, T, feet=(), grid=TIGHT_GRID, least=TIGHT_LEAST, most=TIGHT_MOST):
+    """the bulbs that fill a flat triangle with the corners E, S, T (complex), among the bulbs that stand already
+    (`feet`: [(where its root stands, how wide it is)]): the widest that fits, then the widest that fits in what
+    is left, and so on, until one is narrower than `least` of the first or there are `most` -> [(the round, where
+    its root stands, half its width)].
+    What fits. A bulb stands on one point and is widest halfway up, so a smaller bulb finds room under a larger
+    one: two bulbs of one shape that stand side by side touch all along their sides when their roots are as far
+    apart as the smaller one is wide. So a bulb w wide fits at a place if (1) every bulb at least as wide has its
+    root w or more away, (2) the place is not nearer to a smaller bulb's root than that one is wide, and (3) the
+    place is w / 2 or more inside the triangle's three sides (the triangle across a side is filled the same way,
+    and its bulbs come as near to the side).
+    The round of a bulb: 1 + the highest round among the bulbs it touches (the first one: 1; `feet`: 0).
+    Found on a grid of places (`grid` along the triangle's longest stretch): a root stands on a grid place."""
+    pts = np.array([E, S, T]); x0, x1 = pts.real.min(), pts.real.max(); y0, y1 = pts.imag.min(), pts.imag.max(); h = max(x1 - x0, y1 - y0) / float(grid)
+    X, Y = np.meshgrid(np.arange(x0, x1 + h, h), np.arange(y0, y1 + h, h)); P = X + 1j * Y; c = (E + S + T) / 3.0; d = np.full(P.shape, np.inf)
+    for a, e_ in ((E, S), (S, T), (T, E)):
+        nrm = 1j * (e_ - a) / abs(e_ - a); nrm = nrm if ((c - a) * np.conj(nrm)).real >= 0 else -nrm; d = np.minimum(d, 2.0 * ((P - a) * np.conj(nrm)).real)
+    there = []
+
+    def stood(m, w, rd):
+        nonlocal d
+        far = np.abs(P - m); d = np.where(far < w, np.minimum(d, far), d); there.append((complex(m), float(w), rd))
+    for m, w in feet: stood(m, w, 0)
+    out = []; first = None
+    while len(out) < most:
+        i = int(np.argmax(d)); w = float(d.flat[i])
+        if w <= 2.0 * h or (first is not None and w < least * first): break
+        m = complex(P.flat[i]); first = w if first is None else first
+        rd = 1 + max([g for mm, ww, g in there if abs(m - mm) < min(w, ww) + 2.5 * h] + [0])
+        out.append((rd, m, 0.5 * w)); stood(m, w, rd)
+    return out
+
+
+def template_wide(G, b, wide, t=0.25, way=WAY):
+    """the flat side bulb of body b a bulb `wide` wide is copied from (flat_bulbs' entry): of the narrowest that
+    are at least as wide as wanted (the widest, if none is), the one nearest the edge angle t"""
+    cols = flat_bulbs(G, b, way)['cols']; fit = [c for c in cols if c['wide'] >= wide * (1.0 - 1e-6)]
+    if not fit: return max(cols, key=lambda c: c['wide'])
+    least = min(c['wide'] for c in fit); return min((c for c in fit if c['wide'] <= 1.15 * least), key=lambda c: abs(c['t'] - t))
+
+
+def line_bulbs(G, b, eighth, tri, way=WAY):
+    """the bulbs that stand on the triangle's three sides already, in the flat triangle tri -> [(where its root
+    stands, how wide it is)]: the xy bulbs of the flat edge E - S, the xz bulbs over the spine E - T (as wide as
+    the xy bulbs at the same edge angle: they are copies of them), the yz bulbs of slide 1's line S - T, and the
+    body at E (wider than anything that comes)"""
+    E, S, T = tri; e = eighth[0]; out = [(E, 4.0 * abs(S - E))]
+    for c in flat_bulbs(G, b, way)['cols']:
+        lam = (0.5 - c['t']) / 0.25 if e else c['t'] / 0.25
+        if not -1e-6 < lam < 1.0 + 1e-6: continue
+        out += [(E + lam * (S - E), c['wide']), (E + lam * (T - E), c['wide'])]
+    out += [(S + lam * (T - S), wide) for lam, wide in side_bulbs(G, b, eighth, way) if 0.02 < lam < 0.98]
+    return out
+
+
+def tight_bulbs(G, b, way=WAY):
+    """the bulbs that fill the skin -> [{'eighth', 'round', 'level', 't', 'V', 'N', 'A', 'long', 'wide', 'tpl' (the
+    flat bulb it is a copy of), 'foot': (plate places, heights) of the circle about its root that is as wide as
+    the bulb}]"""
+    out = []; ring = np.exp(2j * math.pi * np.arange(49) / 48.0)
+    for eighth in eighths(G, b, way):
+        Ch = chart(G, b, eighth, way); tri = _flat_triangle(G, b, Ch, way); E, S, T = tri
+        for rd, c, r in tight_packing(E, S, T, line_bulbs(G, b, eighth, tri, way)):
+            i, j = _counts(Ch, tri, c); i = float(i); j = float(j); V = space(G, b, Ch, i, j, way); fi, fj = _counts(Ch, tri, c + r * ring); foot = place(G, b, Ch, fi, fj, way)
+            N = out_of(G, b, Ch, i, j, way); A = _along_spine(G, b, Ch, i, j, N)
+            if A is None: continue
+            t = _lat(Ch, i, j); tpl = template_wide(G, b, 2.0 * r, t, way); f = 2.0 * r / tpl['wide']
+            if f * tpl['size'] < LEAST: continue
+            out.append({'eighth': eighth, 'round': rd, 'level': rd + 2, 't': t, 'V': V, 'N': N, 'A': A, 'long': f * tpl['size'], 'wide': 2.0 * r, 'tpl': tpl, 'foot': foot})
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ both
 def bulbs(G, b, which, way=WAY):
-    """every bulb of the filling `which` (1: split in four, 2: a bulb in every gap, as large as fits, 3: a bulb in
-    every gap, sized as the flat fractal sizes its bulbs) on body b, kept"""
+    """every bulb of the filling `which` (1: filling the space, 2: split in four, 3: a bulb in every gap; the last
+    two sized as the flat fractal sizes its bulbs) on body b, kept"""
     Bd = G['bodies'][b]; which = int(which); key = '_fillbulbs%d_%d' % (which, way)
-    if key not in Bd: Bd[key] = split_bulbs(G, b, way) if which == 1 else gap_bulbs(G, b, way, sized=(which == 3))
+    if key not in Bd: Bd[key] = tight_bulbs(G, b, way) if which == 1 else (split_bulbs(G, b, way) if which == 2 else gap_bulbs(G, b, way, sized=True))
     return Bd[key]
 
 
-def rounds(which): return SPLITS + 1 if int(which) == 1 else ROUNDS
+def rounds(which): return TIGHT_SHOWN + 1 if int(which) == 1 else (SPLITS + 1 if int(which) == 2 else ROUNDS)
 
 
 def put(Sc, b, which, upto=None, way=WAY):
@@ -440,14 +571,16 @@ def put(Sc, b, which, upto=None, way=WAY):
     G = Sc.G
     for n, B in enumerate(bulbs(G, b, which, way)):
         if upto is not None and B['round'] > upto: continue
-        c = template(G, b, B['long'], B['t'], way)
-        Sc.graft(b, c['q'], stand(c, B['V'], B['N'], B['A'], B['long'] / c['size']), ('fill', int(b), int(which), n, way), 1.0)
+        c = B.get('tpl') or template(G, b, B['long'], B['t'], way)
+        f = B['long'] / c['size']                                             # how large the copy is against the flat bulb: its surface for the 3D view from the places that suit that (wish.Scene.graft)
+        Sc.graft(b, c['q'], stand(c, B['V'], B['N'], B['A'], f), ('fill', int(b), int(which), n, way), 1.0, size=f)
 
 
 def net(G, b, which, eighth, upto, way=WAY):
-    """the lines to draw on one triangle for the rounds up to `upto` -> [(plate places, heights, the round)]: way 1
-    the lines of the splits, way 2 the circles the bulbs' feet touch the walls on"""
-    if int(which) == 1: return split_net(G, b, eighth, min(int(upto), SPLITS), way)
+    """the lines to draw on one triangle for the rounds up to `upto` -> [(plate places, heights, the round)]: way 2
+    the lines of the splits, way 1 the circles about the roots that are as wide as the bulbs, way 3 the circles
+    of the gaps"""
+    if int(which) == 2: return split_net(G, b, eighth, min(int(upto), SPLITS), way)
     return [B['foot'] + (B['round'],) for B in bulbs(G, b, which, way) if B['eighth'] == eighth and B['round'] <= upto]
 
 

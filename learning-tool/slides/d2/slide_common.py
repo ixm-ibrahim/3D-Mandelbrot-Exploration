@@ -10,15 +10,15 @@ across from it; then the skin itself is raised to them. The slide has no menu; t
 approach 3 throughout."""
 NAME = 'filling-the-skin-between-the-lines'
 HEADING = 'Filling the skin between the lines'
-UNDER = ("Three lines of bulbs now bound a bare triangle of skin. "
+UNDER = ("Three lines of bulbs now bound a bare triangle of skin: the xy bulbs, the xz bulbs and the yz bulbs. "
          "Each of the three is set into the triangle again and again, smaller towards the corner across from it. Then the skin is raised to them.")
 STATUS = ('wish', 'A wish, made by the manual approach.',
-          "Copies of the bulb, with the bulbs on its edge, set into the bulb by hand in three directions, and the skin raised to them. The vertical bulbs are made by approach 3 of part C. No formula is run in space.")
+          "Copies of the bulb, with the bulbs on its edge, set into the bulb by hand in three directions, and the skin raised to them. The vertical bulbs (the xz bulbs) are made by approach 3 of part C. No formula is run in space.")
 STAGE_LINE = {
-    0: 'Where slide 1 ended: a bare triangle of skin (red), between the flat edge, the line the vertical bulbs stand on, and the line of slide 1.',
-    1: '1. The line of slide 1, again: across the spine, for every pair of flat bulbs. The copies get smaller towards the end of the spine.',
-    2: '2. The line the vertical bulbs stand on, again: along the spine, moved to either side. The copies get smaller towards the flat bulb.',
-    3: '3. The flat edge, again: level with the plate, lifted and lowered. The copies get smaller towards the vertical bulb.',
+    0: 'Where slide 1 ended: a bare triangle of skin (red), between the flat edge (xy bulbs), the line over the spine (xz bulbs), and the line of slide 1 (yz bulbs).',
+    1: '1. The line of the yz bulbs, again: across the spine, for every pair of xy bulbs. The copies get smaller towards the end of the spine.',
+    2: '2. The line of the xz bulbs, again: along the spine, moved to either side. The copies get smaller towards the xy bulb.',
+    3: '3. The line of the xy bulbs, again: level with the plate, lifted and lowered. The copies get smaller towards the xz bulb.',
     4: '4. All three at once, and the skin is raised to them. Bulbs now hang along lines in three directions.',
 }
 STAGE_BUTTON = {0: 'The triangle', 1: '1 Across', 2: '2 Along', 3: '3 Level', 4: '4 The skin'}

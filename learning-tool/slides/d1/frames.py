@@ -36,7 +36,7 @@ NEAR_MOST = 4.0                      # the close picture is at most this many ti
 EYE_CUT = (14.0, 14.0)               # the eye that looks at the cut: (degrees off the spine's direction, degrees above the plate)
 EYE_OVER = (90.0, 68.0)              # the eye that looks down on the bulb, its spine across the picture
 APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 8 settles on
-VERSION = 'd1 4'
+VERSION = 'd1 5'
 
 
 def view(k, near, over=0.0):
@@ -68,7 +68,7 @@ def picture(k, st, labels=True):
     Sc = W.Scene(k, view(k, st['near'], st['over'])); Sc.way = APPROACH; Sc.swell_to(1.0); G = Sc.G; Sc.flat(1.0); mid = G['mid']
     for b in W.spine(G): Sc.copy((b,), 1.0, 1.0)
     tp = skin.top_pair(G, mid)
-    if st['turn'] is not None: skin.put(Sc, mid, tp, turn=st['turn'])
+    if st['turn'] is not None: skin.put(Sc, mid, tp, turn=st['turn'], moves=True)
     img = B.frame(); img.alpha_composite(Sc.image())
     if st['seam'] > 0: q, h = skin.seam(tp, 1, 1, G['bodies'][mid]['up']); Sc.curve(img, q, h, skin.RED, 2.6, st['seam'], slack=0.02)
     if st['edge'] > 0: Sc.curve(img, skin.rim(G, mid, 1, 1), 0.0, skin.RED, 2.6 if st['edge'] >= 1 else 1.6, st['edge'], slack=0.02)

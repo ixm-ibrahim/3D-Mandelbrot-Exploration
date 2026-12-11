@@ -822,6 +822,7 @@ LINE = (38, 74, 150)                 # the colour of a body's own line
 # nothing: what it is asked to draw is put on the list as a shape of space (a dict with its 'kind').
 REC = None
 MESH_STRIDE = 3                      # a solid's surface for the 3D view takes every so many-th row and column of the grid
+LAID_LEAST = 8                       # a piece laid small (graft) keeps at least this many of its rows and of its columns
 MESH_TORN = 10.0 * B.GRID            # a patch of it longer than this many of its own grid steps is a tear: left out
 MESH_STRETCH = 3.0                   # ... on a surface of every place of the grid only if it is also this many times as long as it lies on the flat solid
 
@@ -845,6 +846,16 @@ def rec_view(v):
     """while shapes are recorded: the view of the picture (the first one recorded is the picture's; one more with
     another pane is the second view of a split picture, which shows the same shapes)"""
     return rec('view', k=v.k, pxu=v.pxu, xc=float(v.xc), yc=float(v.yc), mid=(float(v.mid[0]), float(v.mid[1])), el=v.el, pane=getattr(v, 'pane', None), az=float(getattr(v, 'az', 0.0)))
+
+
+def laid_stride(size, rows, cols):
+    """every so many-th row and column of the grid for the 3D view's surface of a piece that is laid `size` times as
+    large as it lies in the flat fractal (Scene.graft), its part of the grid rows by cols places: MESH_STRIDE for a
+    piece laid as large; for one laid smaller more (but so that LAID_LEAST of its rows and columns are left), for
+    one laid larger fewer"""
+    want = max(1, int(round(MESH_STRIDE / max(float(size), 1e-6))))
+    if want <= MESH_STRIDE: return want
+    return max(MESH_STRIDE, min(want, min(int(rows), int(cols)) // LAID_LEAST))
 
 
 class Scene:
@@ -958,7 +969,7 @@ class Scene:
         if self._put is not None: q, h = self._put[0](q, h, labs)
         return q, h
 
-    def graft(self, b, q, where, tag, a=1.0, part=None, phase=0.0):
+    def graft(self, b, q, where, tag, a=1.0, part=None, phase=0.0, size=1.0):
         """the side bulb q of body b with all that hangs on it, as it lies in the flat fractal and swollen by a, put
         somewhere else as a solid of its own: where(P, h, labs) -> (plate places, heights) says where its places of
         space go (plate places P with the heights h; labs: the number of the body each belongs to, and round the
@@ -966,7 +977,11 @@ class Scene:
         part of the solid's key). part: in place of the bulb q, any places of body b's family: (a grid of the flat
         fractal (bool), the part of the grid they lie in, as _box gives it). phase: a number that tells the pictures
         of one placing on its way apart (the 3D view plays the way from a few of them, as it plays a bulb standing
-        up). skin.py lays a bulb's rim and the bulbs on it across the bulb with it (part D)."""
+        up). size: how large the piece is laid against how large it lies in the flat fractal (1: as large; the same
+        for every picture of one placing). The 3D view's surface of a piece laid smaller is made from fewer places
+        of the grid, that of one laid larger from more (laid_stride): its patches are then about as large in space
+        as any other solid's, and a page holds no more places of a small copy than it shows. skin.py lays a bulb's
+        rim and the bulbs on it across the bulb with it (part D)."""
         G = self.G; kept = G.setdefault('_under', {})
         if part is None:
             if q not in kept:
@@ -975,7 +990,7 @@ class Scene:
                 m = np.isin(G['full'], sub) & G['inside']; rows = np.nonzero(m.any(axis=1))[0]; cols = np.nonzero(m.any(axis=0))[0]
                 kept[q] = (m, (max(rows[0] - 3, 0), min(rows[-1] + 4, m.shape[0]), max(cols[0] - 3, 0), min(cols[-1] + 4, m.shape[1])) if len(rows) else (0, 0, 0, 0))
             part = kept[q]
-        m, box = part; self._put = (where, tag, box, float(phase))
+        m, box = part; self._put = (where, tag, box, float(phase), max(float(size), 1e-6))
         try: self._piece((int(b),), (0.0,), float(a), m)
         finally: self._put = None
 
@@ -1051,6 +1066,8 @@ class Scene:
         fine as base's (see finer): the same solid, the parts of it that are asked for -> a list, one for each window."""
         G = self.G; s = MESH_STRIDE; step = G['step']; r0, r1, c0, c1 = self._box(chain[-1] if chain else None)
         if r1 <= r0: return None
+        size = 1.0 if self._put is None else self._put[4]                     # a piece put elsewhere: how large it is laid,
+        if self._put is not None: s = laid_stride(size, r1 - r0, c1 - c0)     # and its surface from the places that suit that
         sl = (slice(r0, r1, s), slice(c0, c1, s)); ins = G['inside'][sl]; full = G['full'][sl]
         mem = ins & G['bodies'][chain[-1]]['member'][full] if chain else ins.copy()
         if only is not None: mem = mem & only[sl]
@@ -1105,11 +1122,13 @@ class Scene:
             X[ys, xs] = q.real; Y[ys, xs] = q.imag; T[ys, xs] = h
             return (X, Y, T) if zoom else (X.astype(np.float32), Y.astype(np.float32), T.astype(np.float32))
 
+        dl = ds * size                                                        # how far apart a laid piece's places lie where they are laid
+
         def torn(X, Y, T, thick_):
             AT = [(X[c], Y[c], T[c], thick_[c]) for c in cor]
 
             def apart(i, j): return np.sqrt((AT[i][0] - AT[j][0]) ** 2 + (AT[i][1] - AT[j][1]) ** 2 + (AT[i][2] - AT[j][2]) ** 2)
-            if s > 1 and not zoom: bad = np.maximum(np.maximum(apart(0, 1), apart(2, 3)), np.maximum(apart(0, 2), apart(1, 3))) > MESH_TORN * ds
+            if s > 1 and not zoom: bad = np.maximum(np.maximum(apart(0, 1), apart(2, 3)), np.maximum(apart(0, 2), apart(1, 3))) > MESH_TORN * dl
             else:
                 # From every place of the grid a patch at a rim is many grid steps long though nothing is torn: it goes
                 # up the steep side of the swollen shape (the finer the grid, the steeper the first patch). So there a
@@ -1117,12 +1136,12 @@ class Scene:
                 # grid step across and its two places' heights apart. (The coarser surfaces keep the rule they were made with.)
                 bad = np.zeros(len(qi), bool)
                 for i, j in ((0, 1), (2, 3), (0, 2), (1, 3)):
-                    d = apart(i, j); bad |= (d > MESH_TORN * ds) & (d > MESH_STRETCH * np.sqrt(ds ** 2 + (AT[i][3] - AT[j][3]) ** 2))
+                    d = apart(i, j); bad |= (d > MESH_TORN * dl) & (d > MESH_STRETCH * size * np.sqrt(ds ** 2 + (AT[i][3] - AT[j][3]) ** 2))
             for i in range(4):                                                # a corner outside the family, laid far from the family's own corners (see _piece)
                 near = np.full(len(qi), np.inf)
                 for j in range(4):
-                    if j != i: near = np.where(IN[j], np.minimum(near, apart(i, j) - AT[j][3]), near)
-                bad |= ~IN[i] & (near > STRAY * ds)
+                    if j != i: near = np.where(IN[j], np.minimum(near, apart(i, j) - size * AT[j][3]), near)
+                bad |= ~IN[i] & (near > STRAY * dl)
             return bad
 
         # Ways 2 and 3 stretch patches little by little while a bulb rises and swells, so asked of each frame other
