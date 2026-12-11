@@ -16,6 +16,9 @@ PRIV += [v.lower() for v in (os.environ.get('USERNAME', ''), os.environ.get('USE
 # 'mandelbrot' is not among them: the slide that shows the Mandelbrot set names it
 WORDS = ['lab', 'julia', 'mandelbulb', 'quaternion', 'douady', 'limacon', 'turn', 'turns', 'turned', 'trial',
          'approach', 'derivative', 'multiplier', 'orbit']
+# but: "the manual approach" is part C's own name for what its slides 1 to 3 do (copies of bulbs, rotated up to where
+# we say they go), so that word passes where it stands behind "manual"
+def manual(text, m): return m.group(0) == 'approach' and text[max(0, m.start() - 7):m.start()] == 'manual '
 found = 0
 base = io.open(BASE, encoding='utf-8').read()
 HEAD = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
@@ -37,7 +40,7 @@ for w in PRIV:
 for w in WORDS:
     for m in re.finditer(r'\b' + re.escape(w) + r'\b', low):
         ctx = added[max(0, m.start() - 40):m.end() + 30].replace('\n', ' ')
-        if 'Squaring Lab Learning Tool' in ctx: continue                # the page's own title, as published
+        if 'Squaring Lab Learning Tool' in ctx or manual(low, m): continue                # the page's own title, as published
         print('   WORD in what was added to index.html: %s | %s' % (w, ctx)); found += 1
 for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', added): print('   LINK OUT:', m); found += 1
 # the parts that stand in the other tool: their addresses are that tool's own, with the part to open and nothing else
@@ -82,6 +85,7 @@ for folder in ('a', 'b', 'c'):
             if w in low: print('   PRIVATE in', name, ':', w); f += 1
         for w in WORDS:
             for m in re.finditer(r'\b' + re.escape(w) + r'\b', low):
+                if manual(low, m): continue
                 print('   WORD in %s: %s | %s' % (name, w, seen[max(0, m.start() - 40):m.end() + 30].replace('\n', ' '))); f += 1
         for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', seen): print('   LINK OUT in', name, ':', m); f += 1
         for m in re.findall(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', seen.replace(READS, '', 1)): print('   REACHES OUT in', name, ':', m); f += 1

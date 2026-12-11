@@ -2,7 +2,7 @@
 """slide_common.py : the fixed words of part C's slide 2, "three ways to stand a bulb upright" (what cslide.py and
 frames.py read). The folder is cw: the slide was put in after slide 1, and the folders c2 to c6 hold slides 3 to 7.
 
-Everything on this slide is PLACED BY HAND (wish.py, one folder up), as on slide 1. Slide 1 rotates each bulb a
+Everything on this slide is THE MANUAL APPROACH (wish.py, one folder up), as on slide 1. Slide 1 rotates each bulb a
 quarter round its spine. That is the same from both sides only where the two sides of a bulb lie straight across
 its spine from each other, and on Twisted they do not. The slide shows what the formula says lies across from
 what (partner points, wish._edge_pairs) and three ways to stand a bulb upright (wish.WAYS): the reader picks one
@@ -14,8 +14,8 @@ HEADING = 'Standing a bulb upright: three ways to choose from'
 UNDER = ('Slide 1 rotates each bulb a quarter round its spine. On Twisted the upright bulb then leans: the two sides of a bulb do not lie straight across its spine from each other. '
          'Two other ways take the lean out. Pick one from the menu; slide 3 and slides 5 to 7 follow the way picked here. '
          'On the Basilica and the Rabbit the two sides do lie straight across, so the three ways give the same shape there, or very nearly: that is the check that each way is carried out right.')
-# what the slide is: its kind ('wish' built from pieces, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
-STATUS = ('wish', 'A choice still to be made.', 'As on slide 1, a program builds these shapes from pieces: copies of bulbs, rotated up. Slides 5 to 7 give, for the way picked, the test that says of a single point of space whether it belongs to the shape.')
+# what the slide is: its kind ('wish' the manual approach, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
+STATUS = ('wish', 'A choice still to be made.', 'Still the manual approach of slide 1: copies of bulbs, rotated up to where we say they go. The three ways are three versions of it. Slides 5 to 7 give, for the way picked, the test that says of a single point of space whether it belongs to the shape.')
 STAGE_LINE = {
     0: 'The flat fractal from above, with the spines of its biggest bulbs.',
     1: ('1. Partner points. The 2D formula gives every point of a bulb\'s edge an angle: a share of a full circle from 0 to 1, counted round the edge from the root (0), where the bulb hangs on; the far end is at 1/2. '

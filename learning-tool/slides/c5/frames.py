@@ -3,10 +3,10 @@
 
     python ..\\cslide.py c5               the whole slide          python ..\\cslide.py c5 --only 0,24,45    a first look
 
-Two points are followed with the rule of lie.py (lie.steps): each time the point is not kept by part B's rule, it
+Two points are followed with the test of lie.py (lie.steps): each time the point is not kept by part B's sphere test, it
 takes the own line of the bulb under it and is rotated a quarter round that line. Bulbs stand upright and points lie
 down in the way picked on slide 2 (wish.WAY): in another way than the first a point is slid as it lies down, so the
-way it is drawn along ends where the rule has it (_arc).
+way it is drawn along ends where the test has it (_arc).
 
     the first point    a point of the vertical bulb slide 3 goes close to (the bulb that stands highest on the middle
                        bulb), on the eye's side of its upright surface. It has to lie down once, round the middle
@@ -16,8 +16,8 @@ way it is drawn along ends where the rule has it (_arc).
                        bulb that was stood upright.
 
 journey(k) finds the two points and stops the build if they do not go that way. The solids are the pieces of
-slides 1 and 3 (wish.Scene), swollen as part B's rule swells them (swell_to(1)); lie.against measures that the
-rule keeps the places inside them.
+slides 1 and 3 (wish.Scene), swollen as part B's sphere test swells them (swell_to(1)); lie.against measures that the
+test keeps the places inside them.
 
 The eye of the close pictures stands round to the side (_az), so that a quarter circle is seen as a curve and not
 from its edge; to the side on which the point comes down on the right of the place it left.
@@ -87,7 +87,7 @@ def _arc(step, f0=0.0, f1=1.0, n=49, to=None):
     """the way of one lying down (an entry of lie.steps with a body), from the share f0 of it to f1 -> (plate
     places, heights). to: the entry after it. In the first way the point comes down where its quarter circle round
     the line ends. In another way it is slid as well: what is between the circle's end and the place the next entry
-    names is added evenly along the way, so that the point ends where the rule has it."""
+    names is added evenly along the way, so that the point ends where the test has it."""
     p, h, ok, b, Lz, nn = step; a0 = ((p - Lz) * np.conj(nn)).real; Hh = abs(h); sg = 1.0 if h >= 0 else -1.0
     f = np.linspace(f0, f1, max(2, int(n * abs(f1 - f0)) + 1)); ph = f * math.pi / 2.0
     q, hh = Lz + (a0 * np.cos(ph) + Hh * np.sin(ph)) * nn, sg * (Hh * np.cos(ph) - a0 * np.sin(ph))

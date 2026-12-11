@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """ways.py : the fixed words of the ways to stand a bulb upright (wish.WAYS), for the slides of part C on which the
-reader picks one: the slide that shows the ways (cw) and the slides after it that draw bulbs stood upright by hand.
+reader picks one: the slide that shows the ways (cw) and the slides after it that draw bulbs stood upright by the manual approach.
 A slide's slide_common.py takes them from here (WAY_MENU, WAYS, WAY_LINE, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF; cslide.py reads
 them; the slides that tell the test for a point, 5 to 7, take LIE_LINE as their WAY_LINE). The ways are picked from a menu:
 WAY_MENU is the word before it, WAYS has the word of each choice.

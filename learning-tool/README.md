@@ -47,7 +47,7 @@ In `slides/`:
 | `ways_study.py` | The three ways measured against each other on each fractal, and slide 7's test run in each way. No slide is made from it |
 | `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a bulb's spine, which an earlier slide ran; no slide uses that rule now |
-| `lie.py` | Part C's test for one point of space, run for every point: part B's sphere test, and a point that is not kept lies down (is rotated a quarter round the spine of the bulb under it; in ways 2 and 3 of slide 2 it is slid back as well) and is asked again, in each of the three ways of standing a bulb upright. It runs the test on a grid of space and measures it against the pieces slide 3 builds. Slides 5 to 7 stand on it |
+| `lie.py` | Part C's test for one point of space, run for every point: part B's sphere test, and a point that is not kept lies down (is rotated a quarter round the spine of the bulb under it; in ways 2 and 3 of slide 2 it is slid back as well) and is asked again, in each of the three ways of standing a bulb upright. It runs the test on a grid of space and measures it against the manual approach's pieces of slide 3. Slides 5 to 7 stand on it |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
 | `c1/`, `cw/`, `c2/` to `c6/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `c2/` to `c6/` are slides 3 to 7) |
@@ -94,29 +94,30 @@ another slide refers to it.
 
 | Slide | Folder | What it tells | Where its shapes come from |
 | --- | --- | --- | --- |
-| 1 | `c1/` | What we expect: every bulb's spine (the middle bulb's with its two ends named by their angles: 0, the root, and 1/2, the far end), an upright surface on it, the bulb with the smaller bulbs on its sides stood upright in that surface (those are then its vertical bulbs), the same inflation as in part B | Built from pieces by a program, for any c (`wish.py`) |
-| 2 | `cw/` | Three ways to stand a bulb upright, to choose from: the partner points of a bulb's two sides, and what each way does with them. The Way menu picks one | Built from pieces (`wish.py`), each way |
-| 3 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its spine, and so on. In the way picked on slide 2 | Built from pieces (`wish.py`), each way |
+| 1 | `c1/` | What we expect: every bulb's spine (the middle bulb's with its two ends named by their angles: 0, the root, and 1/2, the far end), an upright surface on it, the bulb with the smaller bulbs on its sides stood upright in that surface (those are then its vertical bulbs), the same inflation as in part B | The manual approach: a program puts each part where we say, for any c (`wish.py`) |
+| 2 | `cw/` | Three ways to stand a bulb upright, to choose from: the partner points of a bulb's two sides, and what each way does with them. The Way menu picks one | The manual approach (`wish.py`), each way |
+| 3 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its spine, and so on. In the way picked on slide 2 | The manual approach (`wish.py`), each way |
 | 4 | `c3/` | Where the bulb spines come from: the middle bulb's spine, and every other spine as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py` |
 | 5 | `c4/` | Where the vertical bulbs come from: a point is laid down round a bulb spine onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated. In the way picked on slide 2 | The test for one point, with each bulb's spine given to it; each way |
 | 6 | `c5/` | Which bulb spine a point takes: the one of the bulb straight under it. A point of a bulb on a bulb finds two spines that way, one after the other; the picture splits in two to show where it was and where it is now. In the way picked on slide 2 | Two points followed through the test (`lie.steps`), each way; the solids are the pieces of slides 1 and 3 |
-| 7 | `c6/` | One test for every point of space, stated in full: part B's sphere test, lying down as often as it takes. The shares of the kept points that lie down never, once, twice and more, and how much of the pieces built on slide 3 the test keeps. In the way picked on slide 2 | The test run on a grid of space (`lie.volume`, `lie.against`), each way; the solids are drawn from the pieces of slide 3 |
+| 7 | `c6/` | One test for every point of space, stated in full: part B's sphere test, lying down as often as it takes. The shares of the kept points that lie down never, once, twice and more, and how much of the manual approach's shape (slide 3) the test keeps. In the way picked on slide 2 | The test run on a grid of space (`lie.volume`, `lie.against`), each way; the solids are drawn from the pieces of slide 3 |
 
 Each slide says under its heading what it is (`STATUS` in its `slide_common.py`; the kinds are `wish`, `worked` and
-`test`): a wish built from pieces, worked out from the 2D formula, or a test for one point of space that is not yet
-a formula for space.
+`test`): a wish made by the manual approach, worked out from the 2D formula, or a test for one point of space that
+is not yet a formula for space.
 
-What the words mean, because "rule" said too little and the slides no longer use it. *Built from pieces* (slides 1
-to 3): a program copies each bulb and rotates the copy up round the bulb's spine, for any c; the recipe is our own
-choice, and no formula is run in space. Nothing is placed by a person. *A test for one point of space* (slides 5 to
+What the words mean, because "rule" said too little and the slides no longer use it. *The manual approach* (slides
+1 to 3): we say ourselves where each part of the 3D shape goes. A program copies each bulb and rotates the copy up
+round the bulb's spine, for any c; no formula is run in space. It is the shape we want a formula to give, not a
+shape a formula gave. (`check.py` lets the word "approach" through only behind "manual".) *A test for one point of space* (slides 5 to
 7): a fixed procedure that takes one point of space and answers whether it belongs to the 3D shape, the same steps
-for every point and for any c. It gives back the shape that slides 1 to 3 build (slide 7 says how closely). It is
+for every point and for any c. It gives back the shape of the manual approach (slide 7 says how closely). It is
 not yet *a formula for space*: one formula repeated on the point in space, as squaring and adding c is on the flat
 plane. The test still looks things up that are worked out beforehand on the flat fractal (the spines, which bulb
 hangs on which, the partner points).
 
-- Slides 1 to 3 are a wish. Bulb spines, upright surfaces and what stands upright are built from pieces by
-  `wish.py`; the inflation
+- Slides 1 to 3 are a wish, made by the manual approach (`wish.py`): bulb spines, upright surfaces and what stands
+  upright are put where we say; the inflation
   is part B's (a place is as high as it is far from the edge), so shapes touch and do not run into each other.
 - Slide 2 is a choice that is still open. Slide 1 rotates a bulb a quarter round its spine, so every point goes
   up over the nearest point of that spine. That is the same from both sides only where the two sides of a bulb lie
@@ -147,7 +148,7 @@ hangs on which, the partner points).
   | Neighbouring places of a bulb stretched or pressed by more than half | 4.9% | 32.7% | 32.7% |
   | A side bulb against the edge it hangs on (grid steps; median, most) | 0.14, 1.4 | 0.16, 4.3 | 0.00, 2.9 |
   | The 2D formula carries "one over the other" to the next bulb (0: exactly; median) | 0.026 | 0.060 | 0.060 |
-  | Slide 7's test, run in that way, keeps of the places inside the pieces built on slide 3 (`lie.numbers`, all 218 pieces) | 92.5% | 96.9% | 96.7% |
+  | Slide 7's test, run in that way, keeps of the places inside the manual approach's pieces of slide 3 (`lie.numbers`, all 218 pieces) | 92.5% | 96.9% | 96.7% |
   | The same for the bulbs on bulbs alone (the pieces of the second round) | 36% | 98% | 96% |
 
   What they say. Partner points lie 45 degrees off "straight across the spine" on Twisted's middle bulb (0 on
@@ -164,7 +165,7 @@ hangs on which, the partner points).
   two rows of the table come from. Way 1 looks straight down from the point for the nearest place of the spine;
   beside a bend that is another place than the one the side bulb was stood up at, and of Twisted's bulbs on bulbs
   most of the places are lost. Ways 2 and 3 try every side bulb of the bulb under the point and take the point back
-  as part of the stiff piece that bulb was stood up as (`lie._once_way`), which is the building of slide 3 in
+  as part of the stiff piece that bulb was stood up as (`lie._once_way`), which is the manual approach of slide 3 in
   reverse, exactly; it is also more that the test is told. On the Rabbit the ways stand a place 0.8% of its bulb's length apart as
   the mean (4% at most), on the Basilica 0.1% (0.3 grid steps).
 - A bulb's spine is drawn, and the upright surface stands, where `lines.py` finds the line. For 42 bulbs of
@@ -179,7 +180,7 @@ hangs on which, the partner points).
   middle, and there the line is read from the bulb's shape (`lines.warm_arm`). Every other spine is the middle
   bulb's taken back through the formula: each line of levels 1 to 9 lands on a line of the level before to within
   0.0023 (the script stops if it finds more than 0.004).
-- Slide 5 states the building of slide 1 as a test for one point and runs it. The test has to be given each bulb's
+- Slide 5 states the manual approach of slide 1 as a test for one point and runs it. The test has to be given each bulb's
   spine and has to be told which places belong to which bulb. The point it follows (`c4/frames.py`: `site`) is
   found for each way: in ways 2 and 3 it stands where the way stands its flat point up, and has to come back to
   that flat point when `lie.lay` lays it down. In those ways a bulb's own places are slid by different amounts, so
@@ -200,7 +201,7 @@ hangs on which, the partner points).
 - Slide 7 is that test for every point (`lie.py`). Run on a grid of space 0.006 apart (34 to 53 million points),
   about 81 to 91% of the kept points never lie down (part B's shape), 9 to 19% lie down once (the vertical bulbs),
   about 0.1% twice (the bulbs on bulbs), and three times only for the Basilica: further rounds are smaller than
-  the grid's points are apart. Of the places inside the pieces slide 3 builds the test keeps 100.0% for
+  the grid's points are apart. Of the places inside the manual approach's pieces of slide 3 the test keeps 100.0% for
   the Basilica, 99.8% for the Rabbit and 92.5% for Twisted, whose bulb spines bend sharply (in ways 2 and 3:
   96.9% and 96.7%, see the table above; `c6/frames.py` stops the build if they do not keep more than way 1, which
   the last step's line says). The slide's solids are drawn from those pieces, not from the grid, so for Twisted

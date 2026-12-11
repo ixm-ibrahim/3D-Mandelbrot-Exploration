@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """slide_common.py : the fixed words of part C's slide 1, "what we expect" (what cslide.py and frames.py read).
 
-Everything on this slide is BUILT FROM PIECES (wish.py, one folder up): no formula is run in space. It shows what the
+Everything on this slide is THE MANUAL APPROACH (wish.py, one folder up): we say where each part goes, and a program
+puts it there; no formula is run in space. It shows what the
 second wish of slide 1 of part B, vertical bulbs, should come from. The bulbs swell into part B's shape.
 
 The words are those of part B's slide 1: a bulb is a coloured part of the flat fractal, vertical bulbs are the bulbs
@@ -15,8 +16,8 @@ NAME = 'what-we-expect'
 HEADING = 'What we expect: vertical bulbs, from each bulb stood upright'
 UNDER = ('The flat fractal has bulbs on its sides only. The vertical bulbs of part B\'s second wish should come from the fractal itself: '
          'each bulb, with the smaller bulbs on its sides, stood upright on its spine.')
-# what the slide is: its kind ('wish' built from pieces, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
-STATUS = ('wish', 'A wish, built from pieces.', 'A program builds this shape from pieces: it copies each bulb of the flat fractal and rotates the copy up round the bulb\'s spine, for any c. The recipe is our own choice of what the 3D shape should be: no formula is run in space.')
+# what the slide is: its kind ('wish' the manual approach, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
+STATUS = ('wish', 'A wish, made by the manual approach.', 'The manual approach: we say ourselves where each part of the 3D shape goes. A program copies each bulb of the flat fractal and rotates the copy up round the bulb\'s spine, for any c. No formula is run in space: this is the shape we want a formula to give, not a shape a formula gave.')
 STAGE_LINE = {
     0: 'The flat fractal, from above.',
     1: ('1. Every bulb has a spine: the line from its middle out to where the bulb ends, on both sides. '

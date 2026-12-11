@@ -3,10 +3,10 @@
 
     python ..\\cslide.py c4               the whole slide          python ..\\cslide.py c4 --only 0,18,40    a first look
 
-Nothing is placed by hand but what the slide says it is told: each body's line, and which places of the flat fractal
+Nothing comes from the manual approach but what the slide says it is told: each body's line, and which places of the flat fractal
 belong to a body (the body with what hangs on its sides: its family). What stands on a body's upright surface: the
 places of the body's family rotated a quarter round the body's line, each kept because its flat point stays: slide
-1's second copy (wish.Scene.copy). The swelling: part B's rule of slide 4 with the upright surface in the flat
+1's second copy (wish.Scene.copy). The swelling: part B's sphere test of slide 4 with the upright surface in the flat
 plane's place, so a place of a copy reaches as far out of its surface as its flat point is from the edge of the flat
 fractal (wish.Scene.swell_to(1)).
 
@@ -24,7 +24,7 @@ The seven steps (the numbers of frames are the same for the three fractals):
     4  a copy of the circle is rotated down round the line onto the plate; the label
     5  all that goes and the picture goes back to the whole fractal; the plate swells into part B's shape, then the
        copies swell the same way
-    6  one frame: the same rule taken again round the line of every body of a copy, three rounds: the last picture
+    6  one frame: the same test taken again round the line of every body of a copy, three rounds: the last picture
        of slide 3 (its frames.py draws it)
 """
 import os, sys, math
@@ -75,7 +75,7 @@ def site(k):
     stands above the line as wish stands its flat point up; -1: wish stands that side underneath, which is as good
     where the two sides of the line are alike), 'pxu' and 'mid' the close view: picture points to a unit, and where
     the line's place q stands in the frame. In another way than the first (wish.WAY) the point stands where that way
-    stands its flat point up, and the point has to come back to its flat point when the rule lays it down (lie.lay)."""
+    stands its flat point up, and the point has to come back to its flat point when the test lays it down (lie.lay)."""
     way = int(W.WAY); key = (k, way)
     if key in _site: return _site[key]
     G = W.geo(k); mid = G['mid']; Bm = G['bodies'][mid]; f = W.fit(k); e = math.radians(EYE); cs, sn = math.cos(e), math.sin(e)
@@ -295,7 +295,7 @@ def picture(k, st, labels=True):
 
 
 def again():
-    """slide 3's frames.py: its last picture is the rule taken again round the line of every body of a copy"""
+    """slide 3's frames.py: its last picture is the test taken again round the line of every body of a copy"""
     F2 = C._module(os.path.join(HERE, '..', 'c2'), 'frames')
     if F2.POINTED != 1.0: raise SystemExit("slide 3 does not draw part B's shape (its POINTED is %g): its last picture is not what this slide's step 6 says" % F2.POINTED)
     return F2

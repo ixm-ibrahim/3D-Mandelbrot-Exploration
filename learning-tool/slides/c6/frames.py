@@ -3,15 +3,15 @@
 
     python ..\\cslide.py c6               the whole slide          python ..\\cslide.py c6 --only 0,15,35    a first look
 
-The rule is lie.py's: part B's rule, and a point that is not kept lies down round the own line of the bulb under it
+The test is lie.py's: part B's sphere test, and a point that is not kept lies down round the own line of the bulb under it
 and is asked again. lie.volume runs it for every point of a grid of space; lie.against measures it against the
-pieces slide 3 placed by hand. The numbers in the pictures are lie.numbers(k), the fractal's own, in the way of
-standing bulbs upright that is picked (wish.WAY): the pieces stand in that way and the rule lies down in that way.
+pieces of the manual approach (slide 3). The numbers in the pictures are lie.numbers(k), the fractal's own, in the way of
+standing bulbs upright that is picked (wish.WAY): the pieces stand in that way and the test lies a point down in that way.
 
 WHAT IS DRAWN. The solids are wish's pieces (the flat fractal and every chain of up to ROUNDS bulbs stood upright,
-swollen as part B's rule swells them): the points kept after lying down n times are the points of the chains of n
+swollen as part B's sphere test swells them): the points kept after lying down n times are the points of the chains of n
 bulbs, because lying down is standing upright taken back (lie._once). They are drawn from the pieces, not from the
-grid, so that they are as fine as the other slides' solids; the last step says how much of the pieces the rule keeps.
+grid, so that they are as fine as the other slides' solids; the last step says how much of the pieces the test keeps.
 
 The six steps (the numbers of frames are the same for the three fractals):
     0  one frame: the flat fractal, thin
@@ -19,7 +19,7 @@ The six steps (the numbers of frames are the same for the three fractals):
     2  every bulb's vertical bulbs rise (chains of one bulb); the share kept after lying down once
     3  the picture comes close to the bulb slide 3 goes close to; the bulbs on bulbs rise (chains of two); the share
     4  the chains of three rise; the picture goes back to the whole fractal; the share kept after three times and more
-    5  the eye goes higher; the grid the rule was run on and what it keeps of the pieces placed by hand: two lines
+    5  the eye goes higher; the grid the test was run on and what it keeps of the manual approach's pieces: two lines
        of words in a free corner of the frame, with no line to anything (they name no place)
 """
 import os, sys, math
@@ -160,4 +160,4 @@ def prepare(k):
     W.geo(k); N = LI.numbers(k); F2().target(k); [label(k, name) for name in NAMES]
     # the last step's line says that on Twisted ways 2 and 3 keep more of the pieces placed by hand than way 1
     if k == 3 and W.WAY != 1 and not N['in'] > LI.numbers(k, 1)['in']:
-        raise SystemExit('Twisted, way %d: the test keeps %.1f%% of the pieces built on slide 3, way 1 keeps %.1f%%: the last step\'s line says more' % (W.WAY, 100 * N['in'], 100 * LI.numbers(k, 1)['in']))
+        raise SystemExit('Twisted, way %d: the test keeps %.1f%% of the manual approach\'s shape, way 1 keeps %.1f%%: the last step\'s line says more' % (W.WAY, 100 * N['in'], 100 * LI.numbers(k, 1)['in']))
