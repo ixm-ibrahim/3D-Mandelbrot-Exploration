@@ -57,6 +57,7 @@ In `slides/`:
 | `alive.py`, `alive.js` | The picture of a slide of part A: the engine of `frame.html` with its part A, put into the slide's page (`alive.py`), and what sets it to the frame that shows (`alive.js`) |
 | `a1/` to `a9/` | One folder for each slide of part A |
 | `custom.py`, `custom_page.py` | A fractal of the reader's own: `custom.py` makes the row of `base.py`'s table from c alone (colours, window, where the eye stands), `custom_page.py` works one slide out for it in the form the slide's page takes |
+| `zoom.py` | A view worked out finer (the button Sharpen this view on part B's slides 2 to 6 and on the slides of parts C and D): finds what of a frame's solids a view shows, and makes only that anew from a far finer grid. See "A view worked out finer" |
 
 Every slide folder of part B has the same scripts:
 
@@ -304,7 +305,7 @@ The picture of a slide of part A or part C is drawn in the page while it shows. 
 page. So it can be rotated by hand at any moment, also while the slide plays, moved nearer and further (Zoom in,
 Zoom out), set back to the slide's own eye (Reset view), and drawn finer: the menu Resolution has Standard, High and
 Highest. A click on a surface zooms in on that place: the place comes to the middle and twice as near, over half a
-second (`clicked` and `fly` in `cslide_view.js`; up to 120 times; with Shift, or the other button, it goes back out).
+second (`clicked` and `fly` in `cslide_view.js`; up to 120 times, further after Sharpen this view; with Shift, or the other button, it goes back out).
 A press that moves more than 5 pixels or lasts longer than 0.6 seconds is a drag, not a click. Part A's pictures
 and the older parts zoom on a click the same way (`frame.html`: `zoomPick`); a double click does nothing more.
 Standard is every third place of the grid the solids are worked out on (a place is 0.0014 units of space). High is
@@ -476,7 +477,7 @@ is published is three tools, each built into a folder of its own and told where 
 
     python build.py --py-given --only ab --site site_ab --elsewhere c=ADDRESS_C,d=ADDRESS_D
     python build.py --py-given --only c  --site site_c  --elsewhere ab=ADDRESS_AB,d=ADDRESS_D
-    python build.py            --only d  --site site_d  --elsewhere ab=ADDRESS_AB,c=ADDRESS_C
+    python build.py --py-given --only d  --site site_d  --elsewhere ab=ADDRESS_AB,c=ADDRESS_C
     python check.py --site site_ab --link ADDRESS_C,ADDRESS_D --other N
     python check.py --site site_c  --link ADDRESS_AB,ADDRESS_D
     python check.py --site site_d  --link ADDRESS_AB,ADDRESS_C
@@ -612,6 +613,74 @@ with exit(1)". A start that fails all the same now carries what Python itself sa
 - Checked for the build with `--py-given`: in a browser here, with the two programs from the public place; in the
   viewer the tool is published to, with the two programs from `site/py/` (that check's own net does not reach the
   public place, so the loading of the two programs from there is the one step not seen in the viewer).
+
+## A view worked out finer
+
+The 3D picture of a slide of parts C and D, and of part B's slides 2 to 6, has one more button beside Reset view:
+**Sharpen this view**. The solids a
+page holds end where their grid ends: Highest is four times as fine as the slide's own grid, and at 100 times nearer a
+bulb is a few flat patches. The button has the part of the fractal that the picture shows just then worked out anew,
+from a grid as fine as that view needs, and nothing else of it. After that only this part is drawn, sharp, and the
+picture goes nearer than before (24 times nearer than the view that was sharpened, where 120 times was the end, and so
+on with each pressing, up to 30000 times). Going back out shows that the rest is not there: the part stands alone,
+cut off where the view ended. **Reset view** brings the whole fractal back, and so does another step or another
+fractal.
+
+    python slides/zoom.py c1 0 40 1 1000         # here: slide c1, the Basilica, frame 40, approach 1, 1000 times nearer
+
+**How it is worked out** (`slides/zoom.py`, with the slide's own programs). The page sends the view: where the eye
+looks, how the picture is rotated, how large the fractal's unit is on the screen. `zoom.py` makes the slide's frame
+several times:
+
+1. coarsely (every fourth place of the grid), and notes which patches of each solid reach into the view. The places
+   of those patches fall into groups that hang together, and each group's box on the flat grid, with a little room
+   round it, is a window;
+2. while the windows are too large for the fineness the screen asks for, again from a finer grid inside the windows
+   only (a "look", at most six), which draws the windows closer round what is seen;
+3. once more inside the windows alone, from a grid as fine as the screen asks for (a point of the new grid for each
+   point of the screen), or as fine as two million places of the grid allow, whichever is less (`BUDGET`).
+
+The fine grid is not the page's grid stretched. `wish.finer` asks the fractal itself at the new places (the flat
+fractal's own test, `base.inside_at`), level by level, each level at most eight times as fine as the one before,
+and only near the edge the level before found; the heights over the places come from the same rules as the
+slide's, run on that grid (`wish.Scene` with `wish.ZOOM` set). Which bulb a place belongs to, and so its colour and
+the line it stands upright about, is still taken from the slide's own grid.
+
+Part B's solids are made by `bspace.mesh` from grids of the slide's own. There each maker of a solid gives the same
+solid on a finer grid as well (`fine`: the plate, the fractal pushed up, the kept sheets, part B's 3D shape), from
+the fine grid's two numbers: where the fractal is, and how far the edge is. A solid whose maker gives none (the
+counted shapes of slides 7 to 10) cannot be sharpened, and those slides have no button.
+
+**In the page.** `cslide_view.js` keeps the answer as tiles of its own (`sharp`) and draws them in place of the
+frame's solids. Far in, a single-precision number no longer tells two points of a tile apart, so each tile is drawn
+from its own corner, and the corner's distance from the middle of the view is taken off before it becomes single
+precision; the depth the picture can tell apart is laid closely round the sharp part for the same reason (`deep`).
+The words at the top right of the picture say how many times as fine the part is than the slide's grid.
+
+**Python.** The slide's page holds no Python: it asks the tool round it (`SLIDE_ZOOM` in the page, `sharper` in
+`build.py`), and the tool has its worker run `zoom.answer` (through `custom_page.answer`). So the button needs the
+Python that the Custom button needs, and the tool of part D is built with it too. Where the reader hands Python to
+the page (`--py-given`), the first pressing says so and opens the box for the five files; with them there the next
+pressing works. A page that is opened by itself, outside the tool, does not show the button.
+
+- What it takes, measured in a headless browser on four cores: the first pressing 35 to 55 seconds (Python's start,
+  and the fractal's bulbs and spines, which are found once), each one after it 4 to 20 seconds. What came of it
+  there: at 32 times nearer a grid 7 to 12 times as fine as the slide's, at 512 times 210 times as fine, at 1024
+  times 240 times as fine.
+- The two million places are shared by everything in the line of sight, the far side and the layers behind as
+  well: nothing is left out for being hidden. A view with much behind it (part D's second slide) gets a coarser
+  grid than a view of one bulb. When the places do not even reach twice the fineness of the slide's own grid, the
+  words say to go nearer first.
+- The Mandelbrot set has no button (part C's slide 9, and the Mandelbrot row of any slide): every point of it is
+  its own c, and the fine grid's test is not written for that. A fractal of the reader's own has it.
+- Part B's slides 7 to 10 have no button: their shapes were counted place by place on the slide's grid (`pickshape.py`,
+  `pairshape.py`, `mset.py`), which takes minutes to hours, and are not counted anew. On slide 6 the cut through the
+  shape stays where the slide's grid has it: the cut itself is no finer.
+- Part A's picture has no solids: the engine of `frame.html` draws it point by point, and it has no such button.
+- Checked in a headless browser, on builds that carry Python: parts C and D and part B's slides 4 and 6, the
+  Basilica, the Rabbit, Twisted (in approach 3 too), a fractal of the reader's own in parts B and C, three pressings one after another down to 1024 times, the
+  part standing alone when going back out, Reset view. Not checked: a graphics card's own drawing (the browser
+  here draws in software).
 
 ## What is kept and what is not
 

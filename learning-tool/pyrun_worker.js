@@ -13,8 +13,11 @@
 //                           nothing when it cannot read it and then stops with "exit(1)".
 //
 //   in:   { make: { id, slide, x, y, way } }     slide: the slide's folder (c1, cw, b2 ...)
+//         { make: { id, zoom: 1, slide, k, frame, way, views, x, y } }      the part of a frame's solids that a 3D
+//                                                view looks at, from a finer grid (slides/zoom.py); k: the fractal
 //   out:  { say: text }                          a line of progress
-//         { made: id, data: {...} }              what the slide's page needs for the fractal (custom_page.make's answer)
+//         { made: id, data: {...} }              what the slide's page needs for the fractal (custom_page.make's answer),
+//                                                or the part's tiles (zoom.work's answer)
 //         { failed: id, why: text }              it cannot be worked out, and why
 //         { ready: 1 } / { broken: why }         Python has started / could not start
 const BASE = new URL('./', import.meta.url).href;

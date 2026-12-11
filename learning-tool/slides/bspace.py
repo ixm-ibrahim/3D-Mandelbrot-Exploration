@@ -94,14 +94,58 @@ def _q(view, z): return np.asarray(z, complex) * view.rot
 
 
 # ------------------------------------------------------------------------------------------------------- solids
-def mesh(k, tag, a, mem, up, lo, mid, extra=None, num=None):
+class Part:
+    """a window of the plate on a finer grid, for a solid's fine form: ins, far (grids: where the flat fractal is, and
+    its edge distance, both asked anew on that grid, wish.finer), X (a row) and Y (a column): the places; at: the
+    nearest place of base's grid for each (A[at] is base's grid A at the window's places); step: base's, ds: the finer one's"""
+
+
+def level(k):
+    """base's grid of fractal k as wish.finer takes it, with part B's own edge distance"""
+    S = B.shape(k); lv = W.Level(); lv.x0 = float(S['x0']); lv.y0 = float(S['y0']); lv.step = float(S['step']); lv.ins = S['inside']; lv.far = M.edge(k); lv.rise = None
+    return lv
+
+
+def _fine_mesh(k, key, win, f, fine, num):
+    """mesh() for one window of base's grid (first row, last row, first column, last column; whole or not), from a
+    grid f times as fine: the places as wish.Scene._mesh takes them there, the solid as fine(Part) says it"""
+    S = B.shape(k); step = S['step']; R0, R1, C0, C1 = [float(v) for v in win]; ds = step / f
+    lv = W.finer(k, level(k), (S['x0'] + C0 * step, S['x0'] + C1 * step, S['y0'] - R1 * step, S['y0'] - R0 * step), f, rounded=False)
+    if lv is None: return None
+    j0 = int(math.floor((S['x0'] + C0 * step - lv.x0) / ds + 1e-9)) - 1; i0 = int(math.floor((lv.y0 - (S['y0'] - R0 * step)) / ds + 1e-9)) - 1
+    wsl = (slice(max(i0, 0), i0 + int(math.ceil((R1 - R0) * f - 1e-9)) + 3), slice(max(j0, 0), j0 + int(math.ceil((C1 - C0) * f - 1e-9)) + 3))
+    P = Part(); P.ins = lv.ins[wsl]; P.far = lv.far[wsl].astype(np.float64); P.step = step; P.ds = ds
+    gx0 = lv.x0 + wsl[1].start * ds; gy0 = lv.y0 - wsl[0].start * ds; nr, nc = P.ins.shape
+    P.X = (gx0 + np.arange(nc) * ds)[None, :]; P.Y = (gy0 - np.arange(nr) * ds)[:, None]
+    P.at = np.ix_(np.clip(np.round((S['y0'] - P.Y[:, 0]) / step).astype(np.int64), 0, S['inside'].shape[0] - 1),
+                  np.clip(np.round((P.X[0] - S['x0']) / step).astype(np.int64), 0, S['inside'].shape[1] - 1))
+    m, up, lo, mid = fine(P); m = np.asarray(m, bool)
+    if not m.any(): return None
+    need = ndi.binary_dilation(m, structure=np.ones((3, 3), bool))
+
+    def grid(v): return np.asarray(v, np.float64) if np.ndim(v) else np.full(m.shape, float(v))
+    X = np.where(need, P.X, 0.0); Y = np.where(need, P.Y, 0.0)
+    quad = m[:-1, :-1] | m[:-1, 1:] | m[1:, :-1] | m[1:, 1:]; most = len(B.COLOURS) - 1 if num is None else 255; num = (S['num'] if num is None else np.asarray(num))[P.at]
+    numq = np.where(m[:-1, :-1], num[:-1, :-1], np.where(m[:-1, 1:], num[:-1, 1:], np.where(m[1:, :-1], num[1:, :-1], num[1:, 1:])))
+    sides = [(X, Y, np.where(need, np.where(m, grid(t), grid(mid)), 0.0), quad.copy()) for t in (up, lo)]
+    return {'kind': 'solid', 'key': key, 'need': need, 'sides': sides, 'numq': np.clip(numq, 0, most).astype(np.uint8), 'place': (float(gx0), float(gy0), float(ds))}
+
+
+def mesh(k, tag, a, mem, up, lo, mid, extra=None, num=None, fine=None):
     """a solid over the places `mem` of base's grid (bool, [down, across]) as a surface of space, in the form of
     wish.Scene._mesh, from every wish.MESH_STRIDE-th row and column. up, lo: how high its upper and its lower side
     stand (a number, or a grid); mid: how high both stand at the rim (the places next to mem, where the sides meet).
     tag: what the solid is (solids with the same tag that follow one another with the same places are played as one
     run by cslide.blends); a: the number that tells the solids of a tag apart. num: the colour number of every place
     (a grid; without it base's bulb numbers), for a slide whose colours are more than base's (its frames.COLOURS).
-    -> the record, or None"""
+    fine: the same solid on a finer grid, fine(Part) -> (mem, up, lo, mid) there: a solid that has it can be worked
+    out finer for the part of it a reader looks at (zoom.py), and is while wish.ZOOM names it and its windows.
+    -> the record, or None (while wish.ZOOM names solids: a list, a record for each window)"""
+    key = (k, tuple(tag), (), round(float(a), 7), 0, extra)
+    if W.ZOOM is not None and W.ZOOM.get('asks') is not None:
+        if fine is None: return None
+        got = [_fine_mesh(k, key, w, int(W.ZOOM['fine']), fine, num) for w in W.ZOOM['asks'].get(key) or ()]
+        return [r for r in got if r is not None]
     S = B.shape(k); s = int(W.MESH_STRIDE); sl = (slice(None, None, s), slice(None, None, s)); m = np.asarray(mem, bool)[sl]
     if not m.any(): return None
     need = ndi.binary_dilation(m, structure=np.ones((3, 3), bool)); nr, nc = m.shape
@@ -112,29 +156,35 @@ def mesh(k, tag, a, mem, up, lo, mid, extra=None, num=None):
     quad = m[:-1, :-1] | m[:-1, 1:] | m[1:, :-1] | m[1:, 1:]; most = len(B.COLOURS) - 1 if num is None else 255; num = (S['num'] if num is None else np.asarray(num))[sl]
     numq = np.where(m[:-1, :-1], num[:-1, :-1], np.where(m[:-1, 1:], num[:-1, 1:], np.where(m[1:, :-1], num[1:, :-1], num[1:, 1:])))
     sides = [(X, Y, np.where(need, np.where(m, grid(t), grid(mid)), 0.0).astype(np.float32), quad.copy()) for t in (up, lo)]
-    return {'kind': 'solid', 'key': (k, tuple(tag), (), round(float(a), 7), 0, extra), 'need': need, 'sides': sides, 'numq': np.clip(numq, 0, most).astype(np.uint8)}
+    out = {'kind': 'solid', 'key': key, 'need': need, 'sides': sides, 'numq': np.clip(numq, 0, most).astype(np.uint8)}
+    # (where its first place lies on the plate and how far apart its places are: only a solid that has a fine form says so)
+    if fine is not None: out['place'] = (float(S['x0']), float(S['y0']), float(s * S['step']))
+    return out
 
 
 def put(m):
-    if m is not None and on(): W.REC.append(m)
+    if m is None or not on(): return
+    if isinstance(m, list): W.REC.extend(m)
+    else: W.REC.append(m)
 
 
-def plate_mesh(k): return mesh(k, ('plate',), 0.0, B.shape(k)['inside'], 0.0, -W.PLATE, -W.PLATE / 2.0)
+def plate_mesh(k): return mesh(k, ('plate',), 0.0, B.shape(k)['inside'], 0.0, -W.PLATE, -W.PLATE / 2.0, fine=lambda P: (P.ins, 0.0, -W.PLATE, -W.PLATE / 2.0))
 
 
 def prism_mesh(k, height):
     """the flat fractal pushed straight up to `height`: its lower side is the plate's lower side"""
-    return mesh(k, ('prism',), height, B.shape(k)['inside'], float(height), -W.PLATE, -W.PLATE / 2.0)
+    return mesh(k, ('prism',), height, B.shape(k)['inside'], float(height), -W.PLATE, -W.PLATE / 2.0, fine=lambda P: (P.ins, float(height), -W.PLATE, -W.PLATE / 2.0))
 
 
 def sheet_mesh(k, h, tag=None):
     """the kept part at height h, lifted to its height: a sheet as thick as the plate, its upper side at h"""
     keep = M.kept(k, h); s = int(W.MESH_STRIDE); part, n = ndi.label(keep[::s, ::s])
-    if n:
+    if n and W.ZOOM is None:                                # (for a view that is worked out finer no speck is left out: there it is no speck)
         small = np.bincount(part.ravel()) < SPECK; small[0] = False
         if small.any():
             gone = np.zeros(keep.shape, bool); gone[::s, ::s] = small[part]; keep = keep & ~ndi.binary_dilation(gone, structure=np.ones((2 * s + 1, 2 * s + 1), bool))
-    return mesh(k, tag or ('sheet', round(float(h), 7)), h, keep, float(h), float(h) - W.PLATE, float(h) - W.PLATE / 2.0)
+    return mesh(k, tag or ('sheet', round(float(h), 7)), h, keep, float(h), float(h) - W.PLATE, float(h) - W.PLATE / 2.0,
+                fine=lambda P: (P.ins & (P.far >= h), float(h), float(h) - W.PLATE, float(h) - W.PLATE / 2.0))
 
 
 def cap_mesh(k, level=None, lower=0.0, only=None, tag=('cap',)):
@@ -144,7 +194,12 @@ def cap_mesh(k, level=None, lower=0.0, only=None, tag=('cap',)):
     places taken (a part of the shape: the half behind a cut, a thin slice)."""
     E = M.edge(k); ins = B.shape(k)['inside']; up = E if level is None else np.minimum(E, float(level)); l = float(lower)
     mem = ins if only is None else ins & only
-    return mesh(k, tag, (9.0 if level is None else float(level)) + 100.0 * l, mem, np.where(ins, up, 0.0), np.where(ins, -((1.0 - l) * W.PLATE + l * E), 0.0), -(1.0 - l) * W.PLATE / 2.0)
+
+    def fine(P):
+        # (a part of the shape is cut where base's grid says: the cut itself is no finer than that grid)
+        e = P.far; top = e if level is None else np.minimum(e, float(level))
+        return (P.ins if only is None else P.ins & np.asarray(only, bool)[P.at]), np.where(P.ins, top, 0.0), np.where(P.ins, -((1.0 - l) * W.PLATE + l * e), 0.0), -(1.0 - l) * W.PLATE / 2.0
+    return mesh(k, tag, (9.0 if level is None else float(level)) + 100.0 * l, mem, np.where(ins, up, 0.0), np.where(ins, -((1.0 - l) * W.PLATE + l * E), 0.0), -(1.0 - l) * W.PLATE / 2.0, fine=fine)
 
 
 def cut_rows(k):

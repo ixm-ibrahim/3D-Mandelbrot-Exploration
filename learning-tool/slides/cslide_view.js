@@ -23,6 +23,7 @@
   var cv = doc.getElementById('pic3d');
   var note = doc.getElementById('note3d'), none = doc.getElementById('none3d');
   var zoomIn = doc.getElementById('v3din'), zoomOut = doc.getElementById('v3dout'), resetButton = doc.getElementById('v3dreset'), pick = doc.getElementById('v3dres');
+  var fineButton = doc.getElementById('v3dfine'), fineNote = doc.getElementById('fine3d');
   if (!SH || !cv) { return; }
   // The shapes are drawn on a canvas of their own, off the page, and each finished picture is copied onto the page's canvas:
   // a 3D canvas standing in a page that is scrolled inside another page was seen to lose its lower edge.
@@ -33,6 +34,8 @@
   var WALL = [96, 132, 190], EDGE = [104, 134, 186];
   var DEEP = 0.16;                           // a unit of space toward the eye is this much of the card's depth
   var ZOOM_MOST = 120;                       // how many times nearer than the slide's own picture the reader can come
+  var ZOOM_ON = 24;                          // ... and how many times nearer than where a view was sharpened, once it is (see sharp)
+  var ZOOM_DEEPEST = 30000;                  // ... at the very most
   var GHOST = 0.5;                           // how strong a line or dot shows where a solid hides it, if it is one that is seen through
   var TILE_MOST = 8000000;                   // the finest solids show once the tiles the reader looks at hold no more places than this
   var TILE_KEEP = 14000000;                  // the card keeps at most this many places of tiles (those that show, and those last shown)
@@ -53,6 +56,13 @@
   var probeOf = null;                        // draws what shows into a pane so that every place says how deep it lies (see spot)
   var fly = null;                            // the eye on its way to a place the reader clicked: { t0, ms, a: [sx, sy, st, zoom] it leaves, b: where it comes to }
   var tap = null;                            // a press that has not moved yet: let go at once, it is a click
+  // A view that is sharpened: the tool the page stands in works the solids out anew for the part of them that shows,
+  // from a grid many times as fine (slides/zoom.py, in Python that runs in the tool's page), and that part shows in
+  // place of the solids, as tiles, until the reader asks for the slide's own view again or another frame shows.
+  var sharp = null;                          // { k, f, tiles, fine, zoom: how near the reader was } while such a part shows
+  var sharpAsk = null;                       // what is being worked out: { id, k, f, zoom, said }
+  var sharpTool = null;                      // the tool, once it says it has Python: { ask(question) }
+  var sharpN = 0, sharpNow = null, sharpWhy = '', deepNow = [0.16, 0], shownF = -1;
   // home: where the frame's own picture looks. A frame may be split into two views side by side (panes), which show
   // the same shapes: homes has one for each, home is the first. What the reader rotates, moves or zooms goes for both.
 
@@ -637,19 +647,28 @@
     }
     return all ? { grid: 1, list: all, name: '1 ' + all.length } : null;
   }
-  function tilesDrawn(TL) {
+  // P: for the tiles of a sharpened part, the place of space in the picture's middle. Such tiles are small and the
+  // reader is very near: the card's numbers (24 bits) cannot hold a place of space and the picture's middle apart.
+  // So the middle is taken off each tile's least place here, where numbers are long, and the card is given the rest.
+  function tilesDrawn(TL, P) {
     gl.uniform4f(loc.wts, 1, 0, 0, 0);
-    if (TL.under) { gl.uniform1f(loc.lift, -TILE_UNDER); tilesOn(TL.under); gl.uniform1f(loc.lift, 0); }
-    tilesOn(TL.list);
+    if (TL.under) { gl.uniform1f(loc.lift, -TILE_UNDER); tilesOn(TL.under, null); gl.uniform1f(loc.lift, 0); }
+    if (TL.sharp) { gl.uniform3f(loc.pivot, 0, 0, 0); tilesOn(TL.list, P); gl.uniform3f(loc.pivot, P[0], P[1], P[2]); }
+    else { tilesOn(TL.list, null); }
     gl.uniform3f(loc.org, 0, 0, 0);
   }
-  function tilesOn(list) {
-    var i, T, r;
+  function tilesOn(list, P) {
+    var i, T, r, o;
     for (i = 0; i < list.length; i++) {
       T = list[i]; r = T.row; T.stamp = stamp;
-      gl.uniform2f(loc.whole, 1 / r[7], 0); gl.uniform3f(loc.org, T.org[0], T.org[1], T.org[2]);
+      if (T.state !== 2) { continue; }
+      o = P ? [T.org[0] - P[0] * r[7], T.org[1] - P[1] * r[7], T.org[2] - P[2] * r[7]] : T.org;
+      gl.uniform2f(loc.whole, 1 / r[7], 0); gl.uniform3f(loc.org, o[0], o[1], o[2]);
       gl.bindVertexArray(T.vao[0]); gl.drawElements(gl.TRIANGLES, T.count[0], gl.UNSIGNED_SHORT, 0);
-      if (r[6] & 1) { gl.uniform3f(loc.flip, 1, 1, -1); gl.drawElements(gl.TRIANGLES, T.count[0], gl.UNSIGNED_SHORT, 0); gl.uniform3f(loc.flip, 1, 1, 1); }
+      if (r[6] & 1) {
+        if (P) { gl.uniform3f(loc.org, o[0], o[1], T.org[2] + P[2] * r[7]); }
+        gl.uniform3f(loc.flip, 1, 1, -1); gl.drawElements(gl.TRIANGLES, T.count[0], gl.UNSIGNED_SHORT, 0); gl.uniform3f(loc.flip, 1, 1, 1);
+      }
       else { gl.bindVertexArray(T.vao[1]); gl.drawElements(gl.TRIANGLES, T.count[1], gl.UNSIGNED_SHORT, 0); }
     }
   }
@@ -664,10 +683,11 @@
     // (a tile's places count from the tile's own least place, org, which is whole steps of the same measure: the sum is
     // exact, so a place two tiles share comes out the same in both; flip turns its heights over for the side that is left out)
     vs = ['#version 300 es', 'in vec3 p; in vec3 p1; in vec3 p2; in vec3 p3; in vec3 n; in vec3 n1; in vec3 n2; in vec3 n3; in vec4 c;',
-      'uniform mat3 R; uniform vec3 pivot; uniform vec2 size; uniform float lift; uniform vec4 wts; uniform vec2 whole; uniform vec3 org; uniform vec3 flip;', 'out vec3 vn; out vec4 vc;',
+      'uniform mat3 R; uniform vec3 pivot; uniform vec2 size; uniform float lift; uniform vec4 wts; uniform vec2 whole; uniform vec3 org; uniform vec3 flip; uniform vec2 deep;', 'out vec3 vn; out vec4 vc;',
       'void main() { vec3 at = ((wts.x * p + wts.y * p1 + wts.z * p2 + wts.w * p3 + org) * whole.x - vec3(whole.y)) * flip;',
       '  vec3 q = R * (at - pivot); vn = R * ((wts.x * n + wts.y * n1 + wts.z * n2 + wts.w * n3) * flip); vc = c;',
-      '  gl_Position = vec4(q.x * size.x, q.y * size.y, -q.z * ' + DEEP.toFixed(2) + ' - lift, 1.0); }'].join(NL);
+      // (what lies before or behind all the card's depth holds stays at its near or far end: a dot or a line beside a sharpened part is not cut off)
+      '  gl_Position = vec4(q.x * size.x, q.y * size.y, clamp((deep.y - q.z) * deep.x - lift, -1.0, 1.0), 1.0); }'].join(NL);
     // probe: in place of its colour a place says how deep it lies (for the labels, see anchors)
     fs = ['#version 300 es', 'precision highp float;', 'in vec3 vn; in vec4 vc;', 'uniform vec3 light; uniform float lz; uniform float alpha; uniform float plain; uniform float probe;', 'out vec4 o;',
       'void main() { if (probe > 0.5) { float d = gl_FragCoord.z * 255.0; o = vec4(floor(d) / 255.0, fract(d), 0.0, 1.0); return; }',
@@ -684,12 +704,14 @@
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { throw new Error(gl.getProgramInfoLog(prog)); }
     } catch (e) { failed = true; gl = null; return false; }
-    sh = ['R', 'pivot', 'size', 'lift', 'light', 'lz', 'alpha', 'plain', 'wts', 'whole', 'probe', 'org', 'flip'];
+    sh = ['R', 'pivot', 'size', 'lift', 'light', 'lz', 'alpha', 'plain', 'wts', 'whole', 'probe', 'org', 'flip', 'deep'];
     sh.forEach(function (name) { loc[name] = gl.getUniformLocation(prog, name); });
     loc.ps = [0, 1, 2, 3]; loc.ns = [4, 5, 6, 7]; loc.p = 0; loc.n = 4; loc.c = 8;
     glc.addEventListener('webglcontextlost', function (e) {
       e.preventDefault(); blocks = {}; fines = {}; fineNow = {}; if (live) { live.buf = null; }
       Object.keys(stores).forEach(function (name) { var tl = stores[name].tiles; Object.keys(tl).forEach(function (id) { tl[id].state = 0; tl[id].b = null; tl[id].vao = null; tl[id].c = null; }); });
+      if (sharp) { sharp.tiles.forEach(function (T) { T.state = 0; T.b = null; T.vao = null; T.c = null; }); sharp = null; sharpNow = null; sharpWhy = ''; if (cam.zoom > ZOOM_MOST) { cam.zoom = ZOOM_MOST; } }
+      sharpAsk = null;
       gl = null; prog = null;
     });
     glc.addEventListener('webglcontextrestored', function () { show(); });
@@ -710,9 +732,27 @@
   // the eye: the rotation R, the place of space that stands in the picture's middle, how many picture points a unit is
   // h: the pane it is drawn in (its stretch across the picture)
   function aim(R, pivot, s, h) {
+    var i, j, T, b, lo = Infinity, hi = -Infinity, z, x, y, t;
     gl.uniformMatrix3fv(loc.R, true, new Float32Array(R));
     gl.uniform3f(loc.pivot, pivot[0], pivot[1], pivot[2]);
     gl.uniform2f(loc.size, s / ((h.x1 - h.x0) / 2), s / (H / 2));
+    // The card's depth: a unit toward the eye is DEEP of it, counted from the picture's middle. A sharpened part is
+    // small and may lie far before or behind that middle: there the depth is laid round the part itself, so that
+    // its near and far places stay apart in the card's numbers however near the reader is.
+    deepNow = [DEEP, 0];
+    if (sharpNow) {
+      for (i = 0; i < sharpNow.tiles.length; i++) {
+        T = sharpNow.tiles[i]; b = T.box;
+        for (j = 0; j < 16; j++) {
+          if (j > 7 && !(T.row[6] & 1)) { break; }
+          x = b[(j & 1) ? 3 : 0] - pivot[0]; y = b[(j & 2) ? 4 : 1] - pivot[1]; t = (j > 7 ? -1 : 1) * b[(j & 4) ? 5 : 2] - pivot[2];
+          z = R[6] * x + R[7] * y + R[8] * t;
+          if (z < lo) { lo = z; } if (z > hi) { hi = z; }
+        }
+      }
+      if (hi >= lo) { deepNow = [0.9 / Math.max((hi - lo) / 2, 1e-12), (hi + lo) / 2]; }
+    }
+    gl.uniform2f(loc.deep, deepNow[0], deepNow[1]);
   }
   // the card draws in the pane's stretch of the picture only; false: the stretch is too thin to show anything
   function pane(h) {
@@ -728,7 +768,7 @@
     gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(loc.probe, probe ? 1 : 0);
     gl.uniform1f(loc.alpha, 1); gl.uniform1f(loc.plain, 0); gl.uniform1f(loc.lift, 0); gl.disable(gl.BLEND); gl.depthMask(true);
-    if (TL) { tilesDrawn(TL); }
+    if (TL) { tilesDrawn(TL, [h.x - cam.sx, h.y - cam.sy, h.t - cam.st]); }
     else if (Bf) {
       if (Bf.live !== f) { release(null); Bf.live = f; }
       ids = Bf.table.at[String(f)];
@@ -755,7 +795,7 @@
     mk = B.marks[id]; mk.stamp = stamp;
     if (!probe) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
     // the rim of a dot: the bigger ball behind it, set back by its own size
-    if (mk.rims) { gl.uniform1f(loc.lift, LIFT - DEEP * mk.back); gl.uniform1f(loc.plain, 0.9); gl.bindVertexArray(mk.rims.vao); gl.drawElements(gl.TRIANGLES, mk.rims.count, gl.UNSIGNED_INT, 0); }
+    if (mk.rims) { gl.uniform1f(loc.lift, LIFT - deepNow[0] * mk.back); gl.uniform1f(loc.plain, 0.9); gl.bindVertexArray(mk.rims.vao); gl.drawElements(gl.TRIANGLES, mk.rims.count, gl.UNSIGNED_INT, 0); }
     // lines, dots and filled circles are drawn a little toward the eye, so that one lying on a surface is not lost in it
     gl.uniform1f(loc.lift, LIFT);
     if (mk.hard) { gl.uniform1f(loc.plain, 0.75); gl.bindVertexArray(mk.hard.vao); gl.drawElements(gl.TRIANGLES, mk.hard.count, gl.UNSIGNED_INT, 0); }
@@ -826,7 +866,7 @@
               }
             }
             if (!best) { return true; }
-            q = [(it.f[0] + best[2] / u - cx) / h.pxu, (H / 2 - it.f[1] + best[3] / u) / h.pxu, -(2 * best[1] - 1) / DEEP];
+            q = [(it.f[0] + best[2] / u - cx) / h.pxu, (H / 2 - it.f[1] + best[3] / u) / h.pxu, deepNow[1] - (2 * best[1] - 1) / deepNow[0]];
             out[e[0]] = [h.x + R0[0] * q[0] + R0[3] * q[1] + R0[6] * q[2], h.y + R0[1] * q[0] + R0[4] * q[1] + R0[7] * q[2], h.t + R0[2] * q[0] + R0[5] * q[1] + R0[8] * q[2]];
             return false;
           });
@@ -865,6 +905,8 @@
     var h = homeOf(live.view), R;
     if (!gl) { return; }
     fit(); stamp++;
+    if (sharp) { sharpDrop(); }
+    sharpAsk = null; sharpNow = null; shownF = -1; sharpShow();
     if (!cam.own) { cam.el = h.el; cam.az = h.az; }
     if (placed !== 'live ' + live.k) { cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; fly = null; placed = 'live ' + live.k; }
     home = h; homes = [h];
@@ -895,11 +937,16 @@
     var T = B.table, f = frameOf(T), R, Bf, TL, at, u;
     if (!gl || f === undefined) { return; }
     fit(); stamp++;
+    // a sharpened part is of one frame of one fractal: when another shows it is given up
+    if (sharp && (sharp.k !== now.k || sharp.f !== f)) { sharpDrop(); }
+    if (sharpAsk && (sharpAsk.k !== now.k || sharpAsk.f !== f)) { sharpAsk = null; }
+    shownF = f; sharpNow = null;
     flying();
     R = lit();
     at = anchors(B, f);
+    sharpNow = sharp;
     // the tiles show only where the slide rests: at the frame a step ends on
-    TL = tiled(now.k, f, B, R);
+    TL = sharp ? { grid: 0, list: sharp.tiles, sharp: true, name: 'sharp ' + sharp.tiles.length + ' x' + sharp.fine } : tiled(now.k, f, B, R);
     Bf = TL ? null : finer(now.k, f);
     if (!Bf && (level < 1 || TL)) { release(null); }
     probeOf = function (h) { scene(B, f, Bf, 1, h, TL); gl.uniform1f(loc.probe, 0); };
@@ -918,6 +965,7 @@
     cv.setAttribute('data-tiles', TL ? TL.name : '');
     cv.setAttribute('data-panes', String(homes.length));
     cv.setAttribute('data-zoom', cam.zoom.toFixed(3));
+    sharpShow();
   }
   // the labels of the frame: a thin line from the thing (see anchors) to the words, which stand on white as far beside
   // the thing as the frame's own picture has them
@@ -988,7 +1036,7 @@
   function fail() {
     failed = true;
     cv.hidden = true; if (note) { note.hidden = true; } if (none) { none.hidden = false; }
-    [zoomIn, zoomOut, resetButton, pick].forEach(function (b) { if (b) { b.disabled = true; } });
+    [zoomIn, zoomOut, resetButton, pick, fineButton].forEach(function (b) { if (b) { b.disabled = true; } });
   }
 
   // --------------------------------------------------------------------------------------------- the reader's hand
@@ -1016,7 +1064,7 @@
       }
     }
     if (!best) { return null; }
-    mid = (h.x0 + h.x1) / 2; q = [(x + best[2] / u - mid) / s, (H / 2 - y + best[3] / u) / s, -(2 * best[1] - 1) / DEEP];
+    mid = (h.x0 + h.x1) / 2; q = [(x + best[2] / u - mid) / s, (H / 2 - y + best[3] / u) / s, deepNow[1] - (2 * best[1] - 1) / deepNow[0]];
     return { h: h, at: [P[0] + R[0] * q[0] + R[3] * q[1] + R[6] * q[2], P[1] + R[1] * q[0] + R[4] * q[1] + R[7] * q[2], P[2] + R[2] * q[0] + R[5] * q[1] + R[8] * q[2]] };
   }
   // a click on a surface: the eye goes to that place and twice as near (with Shift, or the other button: half as near)
@@ -1024,14 +1072,14 @@
     var S = spot(x0, y0), z;
     show();
     if (!S) { return; }
-    z = Math.max(0.3, Math.min(ZOOM_MOST, cam.zoom * (out ? 0.5 : 2)));
+    z = Math.max(0.3, Math.min(Math.max(zoomMost(), cam.zoom), cam.zoom * (out ? 0.5 : 2)));
     fly = { t0: new Date().getTime(), ms: 450, a: [cam.sx, cam.sy, cam.st, cam.zoom], b: [S.h.x - S.at[0], S.h.y - S.at[1], S.h.t - S.at[2], z] };
-    cam.own = true; cv.setAttribute('data-clicked', S.at.map(function (v) { return v.toFixed(4); }).join(' '));
+    cam.own = true; sharpWhy = ''; cv.setAttribute('data-clicked', S.at.map(function (v) { return v.toFixed(8); }).join(' '));
     show();
   }
   function moved(dx, dy, shift) {
     var r = cv.getBoundingClientRect(), u = (W / r.width) / (home ? home.pxu * cam.zoom : 300), R;
-    fly = null;
+    fly = null; sharpWhy = '';
     if (shift) {
       // the picture is moved: the place in the middle goes the other way, across and up the picture
       R = rows(cam.az, cam.el);
@@ -1041,7 +1089,7 @@
     }
     cam.own = true; show();
   }
-  function zoom(f) { fly = null; cam.zoom = Math.max(0.3, Math.min(ZOOM_MOST, cam.zoom * f)); cam.own = true; show(); }
+  function zoom(f) { fly = null; sharpWhy = ''; cam.zoom = Math.max(0.3, Math.min(Math.max(zoomMost(), cam.zoom), cam.zoom * f)); cam.own = true; show(); }
   cv.addEventListener('pointerdown', function (e) {
     touches[e.pointerId] = [e.clientX, e.clientY];
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
@@ -1075,7 +1123,74 @@
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   cv.addEventListener('wheel', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0015)); } }, { passive: false });
-  function back() { fly = null; cam.own = false; cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; show(); }
+  function back() { fly = null; cam.own = false; cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; sharpAsk = null; sharpWhy = ''; sharpDrop(); show(); }
+
+  // ------------------------------------------------------------------------------------------ a view that is sharpened
+  function zoomMost() { return sharp ? Math.min(ZOOM_DEEPEST, Math.max(ZOOM_MOST, sharp.zoom * ZOOM_ON)) : ZOOM_MOST; }
+  // the part is given up: the frame's own solids show again, and the reader is no nearer than those bear
+  function sharpDrop() {
+    if (!sharp) { return; }
+    sharp.tiles.forEach(unbuilt); sharp = null; sharpNow = null; sharpWhy = '';
+    if (cam.zoom > ZOOM_MOST) { cam.zoom = ZOOM_MOST; }
+    if (fly && fly.b[3] > ZOOM_MOST) { fly.b[3] = ZOOM_MOST; }
+  }
+  // can the picture that shows be sharpened? (the tool has Python, and the fractal is one the slide's programs work out finer)
+  function sharpCan() {
+    return !!(sharpTool && fineButton && gl && !failed && now.base !== null && shownF >= 0 && SH[now.k] &&
+      (' ' + (fineButton.getAttribute('data-k') || '') + ' ').indexOf(' ' + now.base + ' ') >= 0);
+  }
+  // the button, and the line under the picture that says what is being worked out or what shows
+  function sharpShow() {
+    var t = '';
+    if (!fineButton) { return; }
+    fineButton.hidden = !sharpCan(); fineButton.disabled = !!sharpAsk;
+    if (!fineNote) { return; }
+    if (sharpAsk) { t = (fineNote.getAttribute('data-busy') || '') + (sharpAsk.said ? ': ' + sharpAsk.said : '') + ' ' + String.fromCharCode(8230); }
+    else if (sharpWhy) { t = sharpWhy; }
+    else if (sharp) { t = (fineNote.getAttribute('data-done') || '').replace('@N@', String(sharp.fine)); }
+    if (fineNote.textContent !== t) { fineNote.textContent = t; }
+    fineNote.hidden = !t || fineButton.hidden;
+    cv.setAttribute('data-sharp', sharpAsk ? 'asked' : sharp ? String(sharp.fine) : sharpWhy ? 'no' : '');
+  }
+  function sharpen() {
+    var R, a;
+    if (!sharpCan() || sharpAsk) { return; }
+    R = rows(cam.az, cam.el); fly = null;
+    a = sharpAsk = { id: ++sharpN, k: now.k, f: shownF, zoom: cam.zoom, said: '' }; sharpWhy = '';
+    sharpTool.ask({ ask: 1, id: a.id, slide: fineButton.getAttribute('data-slide') || '', k: now.base, frame: shownF, way: way,
+      views: homes.map(function (h) {
+        var s = h.pxu * cam.zoom;
+        return { R: R.slice(0, 6), pivot: [h.x - cam.sx, h.y - cam.sy, h.t - cam.st], size: [s / ((h.x1 - h.x0) / 2), s / (H / 2)], pxu: s * glc.width / W };
+      }) });
+    sharpShow();
+  }
+  if (fineButton) { fineButton.onclick = sharpen; }
+  // what the tool answers: said (a line of the work), made (the part: { fine, rows: a row for every tile as
+  // cslide.tiles_of gives it, data: the tiles' bytes, base64 }), failed (why not)
+  window.SLIDE_ZOOM = {
+    on: function (tool) { sharpTool = tool; sharpShow(); },
+    said: function (text) { if (sharpAsk) { sharpAsk.said = String(text).split('|')[0]; sharpShow(); } },
+    made: function (id, data) {
+      var a = sharpAsk, list = [], u, off = 0;
+      if (!a || a.id !== id) { return; }
+      function no() { list.forEach(unbuilt); if (sharpAsk === a) { sharpAsk = null; sharpWhy = fineNote ? fineNote.getAttribute('data-fail') || '' : ''; sharpShow(); } }
+      if (!data || !data.rows || !data.rows.length || typeof data.data !== 'string' || !gl) { no(); return; }
+      block(a.k).then(function (B) {
+        u = bytesOf(data.data);
+        return Promise.all(data.rows.map(function (row) {
+          var r = [0, off].concat(row), T = { row: r, box: r.slice(8, 14), org: [Math.round(r[8] * r[7]), Math.round(r[9] * r[7]), Math.round(r[10] * r[7])], even: 2, places: r[5] * ((r[6] & 1) ? 1 : 2), state: 1, stamp: 0, fails: 0, cols: B.table.colours };
+          off += r[16]; list.push(T);
+          return inflated(u.subarray(r[1], r[1] + r[16])).then(function (raw) { if (gl && sharpAsk === a) { built(T, new Uint8Array(raw)); } });
+        }));
+      }).then(function () {
+        if (sharpAsk !== a || !gl || list.some(function (T) { return T.state !== 2; })) { no(); return; }
+        sharpAsk = null; if (sharp) { sharp.tiles.forEach(unbuilt); }
+        sharp = { k: a.k, f: a.f, tiles: list, fine: +data.fine || 1, zoom: a.zoom }; sharpWhy = '';
+        cam.own = true; show();
+      }, no);
+    },
+    failed: function (id, why) { if (sharpAsk && sharpAsk.id === id) { sharpAsk = null; sharpWhy = String(why || (fineNote ? fineNote.getAttribute('data-fail') : '') || ''); sharpShow(); } }
+  };
   if (zoomIn) { zoomIn.onclick = function () { zoom(1.3); }; }
   if (zoomOut) { zoomOut.onclick = function () { zoom(1 / 1.3); }; }
   if (resetButton) { resetButton.onclick = back; }

@@ -100,6 +100,120 @@ def rise(ins, step):
     out = np.zeros(ins.shape, np.float32); out[ins] = np.sqrt(np.maximum(u, 0)); return out
 
 
+# ------------------------------------------------------------------------------------- a part of the flat fractal, finer
+# The 3D view can ask for the part of a solid the reader looks at, from a grid finer than base's (zoom.py). The flat
+# fractal's own numbers are then worked out anew on that finer grid, for a window of the plate only:
+#   where the fractal is       asked of the formula at every place of the finer grid (base.inside_at)
+#   the edge distance          measured on the finer grid where the edge is near (nearer than FINE_NEAR[0] steps of
+#                              the coarser grid: there the window holds the nearest place of the edge for certain,
+#                              because it reaches FINE_ROOM coarser steps past what is asked for); taken from the
+#                              coarser grid where the edge is far (FINE_NEAR[1] steps and more); between the two a
+#                              mix that goes evenly from the one to the other
+#   the rounded height         rise()'s equations again, on the finer grid, for the places near the edge; the places
+#                              far from it and the window's own rim keep the coarser grid's answer
+#   which body, which colour   those of the nearest place of base's grid (wish.geo: 'full', 'num')
+# A grid is at most FINE_RATIO times as fine as the one it is made from, so a much finer one is made in steps, each
+# for a window that holds the next one's with room to spare. Every one of them holds whole places of base's grid.
+FINE_RATIO = 8
+FINE_NEAR = (2.0, 5.0)
+FINE_ROOM = 6
+FINE_DIRECT = 150000                 # the equations of a window are solved directly up to this many places
+
+
+class Level:
+    """the flat fractal's numbers on a grid: x0, y0 (the plate place of its first place, top left), step, 'ins',
+    'far', and 'rise' if asked for. Level(G) is base's own grid."""
+    def __init__(self, G=None):
+        if G is not None: self.x0 = float(G['x0']); self.y0 = float(G['y0']); self.step = float(G['step']); self.ins = G['inside']; self.far = G['far']; self.rise = G['rise']
+
+    def at(self, A, x, y):
+        """the numbers A of this grid at the plate places (x, y): between four grid places, evenly"""
+        fx = np.clip((np.asarray(x, np.float64) - self.x0) / self.step, 0.0, A.shape[1] - 1.0); fy = np.clip((self.y0 - np.asarray(y, np.float64)) / self.step, 0.0, A.shape[0] - 1.0)
+        ix = np.minimum(fx.astype(np.int64), A.shape[1] - 2); iy = np.minimum(fy.astype(np.int64), A.shape[0] - 2); tx = fx - ix; ty = fy - iy
+        return (A[iy, ix] * (1 - tx) + A[iy, ix + 1] * tx) * (1 - ty) + (A[iy + 1, ix] * (1 - tx) + A[iy + 1, ix + 1] * tx) * ty
+
+
+def _rise_part(ins, known, u0, step):
+    """rise()'s equations for a part of a grid: u at the places `ins & ~known`; at the places `known` it is u0 (and
+    outside the fractal 0). u0 is also where the answer is looked for from. -> u (a grid)"""
+    from scipy import sparse
+    free = ins & ~known; n = int(free.sum()); u = np.where(ins, u0, 0.0).astype(np.float64)
+    if not n: return u
+    Hh, Ww = ins.shape; num = -np.ones(ins.shape, np.int64); num[free] = np.arange(n)
+    rows = [np.arange(n)]; cols = [np.arange(n)]; vals = [np.full(n, 4.0)]; rhs = np.full(n, 4.0 * step * step); given = np.where(ins & known, u0, 0.0)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        nb = np.full(ins.shape, -1, np.int64); gv = np.zeros(ins.shape)
+        a = (slice(max(-dy, 0), Hh + min(-dy, 0)), slice(max(-dx, 0), Ww + min(-dx, 0))); b = (slice(max(dy, 0), Hh + min(dy, 0)), slice(max(dx, 0), Ww + min(dx, 0)))
+        nb[a] = num[b]; gv[a] = given[b]
+        ok = free & (nb >= 0); rows.append(num[ok]); cols.append(nb[ok]); vals.append(np.full(int(ok.sum()), -1.0)); rhs += gv[free]
+    A = sparse.csc_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n))
+    if n <= FINE_DIRECT:
+        from scipy.sparse.linalg import splu
+        x = splu(A).solve(rhs)
+    else:
+        from scipy.sparse.linalg import cg, LinearOperator, splu
+        A = A.tocsr(); rr, cc = np.nonzero(free)
+        agg = np.unique((rr // RISE_BLOCK).astype(np.int64) * (Ww // RISE_BLOCK + 1) + cc // RISE_BLOCK, return_inverse=True)[1]
+        P = sparse.csr_matrix((np.ones(n), (np.arange(n), agg)), shape=(n, int(agg.max()) + 1)); PT = P.T.tocsr(); lu = splu((PT @ (A @ P)).tocsc())
+
+        def before(r):
+            z = (RISE_SMOOTH / 4.0) * r; z += P @ lu.solve(PT @ (r - A @ z)); z += (RISE_SMOOTH / 4.0) * (r - A @ z); return z
+        x, bad = cg(A, rhs, x0=u[free], rtol=1e-7, maxiter=400, M=LinearOperator((n, n), matvec=before))
+    u[free] = np.maximum(x, 0.0); return u
+
+
+def ratios(fine):
+    """how a grid `fine` times as fine is come to, a finer grid at a time: the ratios of each to the one before, none
+    more than FINE_RATIO -> a list, or None (`fine` is not a product of such numbers)"""
+    out = []; f = int(fine)
+    for r in range(FINE_RATIO, 1, -1):
+        while f > 1 and f % r == 0: out.append(r); f //= r
+    return out if f == 1 else None
+
+
+def fine_at_most(x):
+    """the finest grid that finer() can make and that is at most x times as fine as base's"""
+    f = max(1, int(x))
+    while ratios(f) is None: f -= 1
+    return f
+
+
+def finer(k, G, box, fine, rounded=True):
+    """the flat fractal's numbers for the window box = (least x, most x, least y, most y) of the plate, on a grid
+    `fine` times as fine as base's (see ratios) -> a Level that holds the window (and FINE_ROOM coarser steps
+    more on every side, where its numbers are less sure), or None (row k is not a fractal of one c).
+    G: wish.geo(k), or a Level of base's grid (bspace.level: part B's, which has no rounded height)"""
+    lv = G if isinstance(G, Level) else Level(G); steps = ratios(fine); step0 = lv.step
+    # the windows, from the last one back: each holds the next with its room, and one coarser step more
+    boxes = [tuple(float(v) for v in box)]
+    for j in range(len(steps) - 1, 0, -1):
+        st = step0 / float(np.prod(steps[:j])); xa, xb, ya, yb = boxes[0]; m = (FINE_ROOM + 2) * st
+        boxes.insert(0, (xa - m, xb + m, ya - m, yb + m))
+    for r, (xa, xb, ya, yb) in zip(steps, boxes):
+        P = lv.step; cs = P / r; m = FINE_ROOM * P
+        j0 = int(np.floor((xa - m - lv.x0) / P)); i0 = int(np.floor((lv.y0 - (yb + m)) / P))
+        j1 = int(np.ceil((xb + m - lv.x0) / P)); i1 = int(np.ceil((lv.y0 - (ya - m)) / P))
+        ch = Level(); ch.step = cs; ch.x0 = lv.x0 + j0 * P; ch.y0 = lv.y0 - i0 * P; nc = (j1 - j0) * r + 1; nr = (i1 - i0) * r + 1
+        X = ch.x0 + np.arange(nc) * cs; Y = ch.y0 - np.arange(nr) * cs
+        ins = B.inside_at(k, X[None, :] + 1j * Y[:, None])
+        if ins is None: return None
+        ch.ins = ins
+        d = ndi.distance_transform_edt(ins) * cs if not ins.all() else np.full(ins.shape, np.inf)
+        fp = lv.at(lv.far, X[None, :], Y[:, None]); t = np.clip((fp / P - FINE_NEAR[0]) / (FINE_NEAR[1] - FINE_NEAR[0]), 0.0, 1.0)
+        ch.far = np.where(ins, np.where(t >= 1.0, fp, (1.0 - t) * np.minimum(d, 1e9) + t * fp), 0.0).astype(np.float32)
+        if rounded:
+            up = lv.at(lv.rise.astype(np.float64) ** 2, X[None, :], Y[:, None]); known = t >= 1.0
+            known[0, :] = True; known[-1, :] = True; known[:, 0] = True; known[:, -1] = True
+            # (from where the answer is looked for: the coarser grid's, but 0 at the finer grid's own edge)
+            ch.rise = np.sqrt(_rise_part(ins, known, np.where(known, up, np.minimum(up, 4.0 * ch.far.astype(np.float64) ** 2 + up * (ch.far > 0))), cs)).astype(np.float32)
+        else: ch.rise = None
+        lv = ch
+    return lv
+
+
+ZOOM = None                          # while parts of the solids are worked out finer (zoom.py): {'asks': {a solid's key: its windows of base's grid, each (first row, last row, first column, last column), whole or not}, 'fine': how many times as fine}
+
+
 def _even(z, share):
     """the line z with its bends evened out over a share of its length (0: as it is; 1: the straight line between its
     ends), its two ends kept. Place for place: every place of it belongs to the place of z with the same number."""
@@ -925,12 +1039,15 @@ class Scene:
         # as _rise: the place it stands over and the direction it is laid along go evenly from the flat ones to the upright ones
         return C + tau * (F - C) + v * (A0 + tau * (A1 - A0)) + cs * off * (1j * A0) - sn * h * (1j * A1), off * sn + h * cs
 
-    def _mesh(self, chain, turns, a, only=None):
+    def _mesh(self, chain, turns, a, only=None, win=None):
         """the solid _piece draws, as a surface of space for the 3D view, from every MESH_STRIDE-th row and column of
         the grid -> None, or {'kind': 'solid', 'key' (what it depends on), 'need' (bool grid: the grid places it has
         a place of space for), 'sides': [(X, Y, T, ok)] for the upper and the lower side (X, Y, T: grids of the
         places of space; ok: bool grid of the patches, each between a grid place and its neighbours down and across),
-        'numq' (the colour number of each patch)}"""
+        'numq' (the colour number of each patch), 'grid' (the place of base's grid its first place is, and the stride)}
+        'place' (where its first grid place lies on the plate, x and y, and how far apart its places are).
+        While ZOOM names solids: only those, each only in its windows of the grid, from a grid ZOOM['fine'] times as
+        fine as base's (see finer): the same solid, the parts of it that are asked for -> a list, one for each window."""
         G = self.G; s = MESH_STRIDE; step = G['step']; r0, r1, c0, c1 = self._box(chain[-1] if chain else None)
         if r1 <= r0: return None
         sl = (slice(r0, r1, s), slice(c0, c1, s)); ins = G['inside'][sl]; full = G['full'][sl]
@@ -938,29 +1055,55 @@ class Scene:
         if only is not None: mem = mem & only[sl]
         if not mem.any(): return None
         a_all = tuple(float(x) for x in a) if isinstance(a, (tuple, list)) else float(a); a = a_all[-1] if isinstance(a_all, tuple) else a_all
-        hts = self.heights[sl]; thick = np.where(mem, np.maximum((1.0 - a) * PLATE / 2.0, a * hts), 0.0)
+        mark = None if only is None else hash(np.packbits(only[sl]).tobytes())
+        if self._put is not None: mark = (mark, self._put[1])                 # a bulb put elsewhere (graft): each placing is a solid of its own
+        # (a piece on its way to another place, graft: its phase stands where the turns stand, which are none)
+        key = (self.k, tuple(chain), tuple(float(t) for t in turns) if self._put is None else (self._put[3],), a_all, self.pointed, mark, self.way)
+        zoom = ZOOM is not None and ZOOM.get('asks') is not None
+        if zoom:
+            if win is None:
+                got = [self._mesh(chain, turns, a_all, only, w) for w in ZOOM['asks'].get(key) or ()]
+                return [m for m in got if m is not None]
+            f = int(ZOOM['fine']); R0, R1, C0, C1 = [float(v) for v in win]; ds = step / f
+            lv = finer(self.k, G, (G['x0'] + C0 * step, G['x0'] + C1 * step, G['y0'] - R1 * step, G['y0'] - R0 * step), f, rounded=self.pointed < 1)
+            if lv is None: return None
+            # the window's places on the finer grid, and one more all round; of base's grid: which body, which colour
+            j0 = int(math.floor((G['x0'] + C0 * step - lv.x0) / ds + 1e-9)) - 1; i0 = int(math.floor((lv.y0 - (G['y0'] - R0 * step)) / ds + 1e-9)) - 1
+            wsl = (slice(max(i0, 0), i0 + int(math.ceil((R1 - R0) * f - 1e-9)) + 3), slice(max(j0, 0), j0 + int(math.ceil((C1 - C0) * f - 1e-9)) + 3)); ins = lv.ins[wsl]
+            gx0 = lv.x0 + wsl[1].start * ds; gy0 = lv.y0 - wsl[0].start * ds
+            bi = np.clip(np.round((G['y0'] - (gy0 - np.arange(ins.shape[0]) * ds)) / step).astype(np.int64), 0, G['inside'].shape[0] - 1)
+            bj = np.clip(np.round((gx0 + np.arange(ins.shape[1]) * ds - G['x0']) / step).astype(np.int64), 0, G['inside'].shape[1] - 1); at = np.ix_(bi, bj)
+            full = G['full'][at]; num = G['num'][at]
+            mem = ins & G['bodies'][chain[-1]]['member'][full] if chain else ins.copy()
+            if only is not None: mem = mem & only[at]
+            if not mem.any(): return None
+            p = self.pointed; hts = lv.far[wsl] if p >= 1 else (lv.rise[wsl] if p <= 0 else (1.0 - p) * lv.rise[wsl] + p * lv.far[wsl])
+        else:
+            ds = s * step; gx0 = G['x0'] + c0 * step; gy0 = G['y0'] - r0 * step; hts = self.heights[sl]; num = G['num'][sl]
+        thick = np.where(mem, np.maximum((1.0 - a) * PLATE / 2.0, a * hts), 0.0)
         if chain and self.squeeze > 0 and a > 0:
             own = mem & ~G['bodies'][chain[-1]]['rigid'][full]
             if a >= 1 and self.squeeze >= 1: mem = mem & ~own; thick = np.where(mem, thick, 0.0)
             else: thick = np.where(own, np.maximum((1.0 - a) * PLATE / 2.0, a * (1.0 - self.squeeze) * hts), thick)
             if not mem.any(): return None
         need = ndi.binary_dilation(mem, structure=np.ones((3, 3), bool))
-        ys, xs = np.nonzero(need); P = (G['x0'] + (c0 + xs * s) * step) + 1j * (G['y0'] - (r0 + ys * s) * step); w = thick[ys, xs].astype(np.float64)
-        quad = mem[:-1, :-1] | mem[:-1, 1:] | mem[1:, :-1] | mem[1:, 1:]; num = G['num'][sl]
+        ys, xs = np.nonzero(need); P = (gx0 + xs * ds) + 1j * (gy0 - ys * ds); w = thick[ys, xs].astype(np.float64)
+        quad = mem[:-1, :-1] | mem[:-1, 1:] | mem[1:, :-1] | mem[1:, 1:]
         numq = np.where(mem[:-1, :-1], num[:-1, :-1], np.where(mem[:-1, 1:], num[:-1, 1:], np.where(mem[1:, :-1], num[1:, :-1], num[1:, 1:])))
         labs = full[ys, xs] if chain else None; sides = []; qi, qj = np.nonzero(quad); cor = [(qi, qj), (qi, qj + 1), (qi + 1, qj), (qi + 1, qj + 1)]
         IN = [mem[c] for c in cor]
 
         def laid(turns_, a_, w_):
             q, h = self.stand(chain, turns_, a_, P, labs, w_)
-            X = np.zeros(need.shape, np.float32); Y = np.zeros(need.shape, np.float32); T = np.zeros(need.shape, np.float32)
-            X[ys, xs] = q.real; Y[ys, xs] = q.imag; T[ys, xs] = h; return X, Y, T
+            X = np.zeros(need.shape, np.float64); Y = np.zeros(need.shape, np.float64); T = np.zeros(need.shape, np.float64)
+            X[ys, xs] = q.real; Y[ys, xs] = q.imag; T[ys, xs] = h
+            return (X, Y, T) if zoom else (X.astype(np.float32), Y.astype(np.float32), T.astype(np.float32))
 
         def torn(X, Y, T, thick_):
             AT = [(X[c], Y[c], T[c], thick_[c]) for c in cor]
 
             def apart(i, j): return np.sqrt((AT[i][0] - AT[j][0]) ** 2 + (AT[i][1] - AT[j][1]) ** 2 + (AT[i][2] - AT[j][2]) ** 2)
-            if s > 1: bad = np.maximum(np.maximum(apart(0, 1), apart(2, 3)), np.maximum(apart(0, 2), apart(1, 3))) > MESH_TORN * s * step
+            if s > 1 and not zoom: bad = np.maximum(np.maximum(apart(0, 1), apart(2, 3)), np.maximum(apart(0, 2), apart(1, 3))) > MESH_TORN * ds
             else:
                 # From every place of the grid a patch at a rim is many grid steps long though nothing is torn: it goes
                 # up the steep side of the swollen shape (the finer the grid, the steeper the first patch). So there a
@@ -968,12 +1111,12 @@ class Scene:
                 # grid step across and its two places' heights apart. (The coarser surfaces keep the rule they were made with.)
                 bad = np.zeros(len(qi), bool)
                 for i, j in ((0, 1), (2, 3), (0, 2), (1, 3)):
-                    d = apart(i, j); bad |= (d > MESH_TORN * s * step) & (d > MESH_STRETCH * np.sqrt((s * step) ** 2 + (AT[i][3] - AT[j][3]) ** 2))
+                    d = apart(i, j); bad |= (d > MESH_TORN * ds) & (d > MESH_STRETCH * np.sqrt(ds ** 2 + (AT[i][3] - AT[j][3]) ** 2))
             for i in range(4):                                                # a corner outside the family, laid far from the family's own corners (see _piece)
                 near = np.full(len(qi), np.inf)
                 for j in range(4):
                     if j != i: near = np.where(IN[j], np.minimum(near, apart(i, j) - AT[j][3]), near)
-                bad |= ~IN[i] & (near > STRAY * s * step)
+                bad |= ~IN[i] & (near > STRAY * ds)
             return bad
 
         # Ways 2 and 3 stretch patches little by little while a bulb rises and swells, so asked of each frame other
@@ -982,23 +1125,21 @@ class Scene:
         once = None
         if chain and self.way > 1 and self.squeeze == 0 and self._put is None:
             ck = (self.k, tuple(chain), tuple(t > 0 for t in turns), s, None if only is None else hash(np.packbits(only[sl]).tobytes()), self.way)
-            if ck not in _TORN:
+            if zoom or ck not in _TORN:
                 thin = np.where(mem, PLATE / 2.0, 0.0); w0 = thin[ys, xs].astype(np.float64); up_ = tuple(1.0 if t > 0 else 0.0 for t in turns)
-                _TORN[ck] = [torn(*laid(up_, 0.0, sign * w0), thin) for sign in (1.0, -1.0)]
-            once = _TORN[ck]
+                once = [torn(*laid(up_, 0.0, sign * w0), thin) for sign in (1.0, -1.0)]
+                if not zoom: _TORN[ck] = once
+            else: once = _TORN[ck]
         for n_, sign in enumerate((1.0, -1.0)):
             X, Y, T = laid(turns, a_all, sign * w); bad = once[n_] if once is not None else torn(X, Y, T, thick)
             ok = np.zeros(quad.shape, bool); ok[qi, qj] = ~bad; sides.append((X, Y, T, ok))
-        mark = None if only is None else hash(np.packbits(only[sl]).tobytes())
-        if self._put is not None: mark = (mark, self._put[1])                 # a bulb put elsewhere (graft): each placing is a solid of its own
-        # (a piece on its way to another place, graft: its phase stands where the turns stand, which are none)
-        key = (self.k, tuple(chain), tuple(float(t) for t in turns) if self._put is None else (self._put[3],), a_all, self.pointed, mark, self.way)
-        return {'kind': 'solid', 'key': key, 'need': need, 'sides': sides, 'numq': numq.astype(np.uint8)}
+        return {'kind': 'solid', 'key': key, 'need': need, 'sides': sides, 'numq': numq.astype(np.uint8), 'grid': (int(r0), int(c0), int(s)), 'place': (float(gx0), float(gy0), float(ds))}
 
     def _piece(self, chain, turns, a, only=None):
         if REC is not None:
             m = self._mesh(chain, turns, a, only)
-            if m is not None: REC.append(m)
+            if isinstance(m, list): REC.extend(m)
+            elif m is not None: REC.append(m)
             return
         G = self.G; v = self.v; step = G['step']; r0, r1, c0, c1 = self._box(chain[-1] if chain else None)
         if r1 <= r0: return

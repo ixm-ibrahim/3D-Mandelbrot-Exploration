@@ -307,8 +307,15 @@ def raise_skin(Sc, b, rise=1.0, way=WAY):
     if Lf is None: return
     over, under = Lf; step = G['step']; shape = over.shape; r = min(1.0, max(0.0, float(rise)))
 
+    Lv = W.Level(G); fine = W.ZOOM is not None and W.ZOOM.get('asks') is not None
+
     def fn(P, h, labs):
-        P = np.asarray(P, complex); ix = np.clip(np.round((P.real - G['x0']) / step).astype(np.int64), 0, shape[1] - 1); iy = np.clip(np.round((G['y0'] - P.imag) / step).astype(np.int64), 0, shape[0] - 1)
-        h = np.broadcast_to(np.asarray(h, float), P.shape)
-        return P, (1.0 - r) * h + r * np.where(h > 0, over[iy, ix], np.where(h < 0, -under[iy, ix], 0.0))
+        P = np.asarray(P, complex); h = np.broadcast_to(np.asarray(h, float), P.shape)
+        if fine:
+            # places of a finer grid (zoom.py): between four places of the grid evenly, so that they do not stand in steps
+            o = Lv.at(over, P.real, P.imag); u = Lv.at(under, P.real, P.imag)
+        else:
+            ix = np.clip(np.round((P.real - G['x0']) / step).astype(np.int64), 0, shape[1] - 1); iy = np.clip(np.round((G['y0'] - P.imag) / step).astype(np.int64), 0, shape[0] - 1)
+            o = over[iy, ix]; u = under[iy, ix]
+        return P, (1.0 - r) * h + r * np.where(h > 0, o, np.where(h < 0, -u, 0.0))
     Sc.graft(b, None, fn, ('loft', int(b), way), 1.0, part=(So['own'], _box(So['own'])), phase=r)

@@ -93,6 +93,14 @@ PAUSE = 'Pause'                      # the play button's word while something pl
 # the line in its place where the browser cannot show it
 ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION = 'Zoom out', 'Zoom in', 'Reset view', 'Resolution'
 HINT3D = 'Click a surface to zoom in on it. Drag to rotate. Shift and drag to move.'
+# a view that is sharpened (cslide_view.js, zoom.py): the button, and what the line in the picture says while the part
+# in view is worked out, when it shows (@N@: how many times as fine its grid is), and when it could not be worked out
+SHARPEN = 'Sharpen this view'
+SHARP_BUSY = 'Working out this view'
+SHARP_DONE = 'Only this part is worked out, from a grid @N@ times as fine. Reset view shows the whole fractal again.'
+SHARP_FAIL = 'This view could not be worked out finer.'
+SHARP_NOT = (9,)                     # the shape where every point is its own c is not worked out finer (base.inside_at)
+SHARP_B = ('b2', 'b3', 'b4', 'b5', 'b6')   # part B's slides whose solids all have a fine form (bspace.mesh): the counted shapes of slides 7 to 10 have none
 NONE3D = 'The picture cannot be shown: this browser has no WebGL 2.'
 # A fractal of the reader's own (custom.py): a slide whose steps hold for every fractal offers it beside its fractals.
 # The page holds no shapes for it: the tool the page stands in works them out (custom_page.py, in the reader's browser).
@@ -165,6 +173,12 @@ def words(folder):
     if not hasattr(S, 'CUSTOM'): S.CUSTOM = bool(S.VIEW3D and len(S.FRACTALS) > 1)
     if S.CUSTOM and not S.VIEW3D: raise SystemExit('%s: a slide with CUSTOM has VIEW3D' % folder)
     S.FOLDER = os.path.basename(os.path.normpath(folder))       # the slide's name among the slides: c1, cw, b2 ...
+    # A slide whose solids are bulbs stood upright (wish.py: parts C and D), or part B's own with a fine form (SHARP_B),
+    # can have the part of them that is in view
+    # worked out finer (zoom.py): the fractals it can be asked for (SHARPEN = False in its slide_common.py: none).
+    # The button shows only where the tool the page stands in has Python.
+    if not hasattr(S, 'SHARPEN'): S.SHARPEN = bool(S.VIEW3D and (S.FOLDER[:1] in ('c', 'd') or S.FOLDER in SHARP_B))
+    S.SHARP_K = [k for k, name, word in S.FRACTALS if k not in SHARP_NOT] + ([custom_k()] if S.CUSTOM else []) if S.SHARPEN else []
     if S.WAYS:
         if not getattr(S, 'WAY_LINE', None): S.WAY_LINE = None            # a menu whose choices have no line of their own
         for need in ('WAY_MENU', 'WAY_FRACTALS'):
@@ -910,6 +924,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline
 .picture p { position: absolute; left: 10px; bottom: 8px; margin: 0; padding: 2px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.85); color: #4a535d; font-size: 0.8125rem; line-height: 1.35; pointer-events: none; }
 .picture p.none, .picture p.wait { left: 0; right: 0; bottom: auto; top: 45%; text-align: center; background: none; font-size: 1rem; }
 .picture p.wait { top: 38%; padding: 0 12%; }
+.picture p.fine { bottom: auto; top: 8px; right: 10px; left: auto; max-width: 70%; }
 .picture p:empty { display: none; }
 [hidden] { display: none !important; }
 .top { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
@@ -968,7 +983,7 @@ PICTURES = """<div class="picture">
 # the picture of a slide whose picture is its shapes in space (cslide_view.js draws it)
 SPACE = """<div class="picture space">
 <canvas id="pic3d" role="img" aria-labelledby="lines"></canvas>
-<p id="note3d" hidden>@HINT@</p>
+<p id="note3d" hidden>@HINT@</p>@SHARP@
 <p id="none3d" class="none" hidden>@NONE@</p>
 <p id="cwait" class="wait" hidden></p>
 </div>"""
@@ -1009,11 +1024,13 @@ def custom_data(S):
             'live': list(CUSTOM_LIVE), 'stood': S.FOLDER.startswith('c'), 'colours': [list(c) for c in custom.colours(64)]}
 
 
-def view_row(levels, chosen=None):
+def view_row(levels, chosen=None, sharp=None):
     """the buttons of a picture in space: nearer, further, the slide's own eye again, and which solids it shows.
     levels: the words of the Resolution menu; chosen: the one the page opens with (the first unless given: a slide
-    whose steps end close to small bulbs names a finer one as OPENS_WITH in its slide_common.py)"""
+    whose steps end close to small bulbs names a finer one as OPENS_WITH in its slide_common.py); sharp: (the slide's
+    folder, the fractals) of a slide whose view can be sharpened"""
     out = ['<button type="button" id="%s">%s</button>' % (i, html.escape(w)) for i, w in (('v3dout', ZOOM_OUT), ('v3din', ZOOM_IN), ('v3dreset', RESET3D))]
+    if sharp: out.append('<button type="button" id="v3dfine" data-slide="%s" data-k="%s" hidden>%s</button>' % (html.escape(sharp[0]), ' '.join(str(k) for k in sharp[1]), html.escape(SHARPEN)))
     if chosen is not None and chosen not in levels: raise SystemExit('OPENS_WITH is %r, the Resolution menu has %s' % (chosen, ', '.join(levels)))
     if len(levels) > 1:
         out.append('<label class="pick">%s <select id="v3dres">%s</select></label>' % (
@@ -1137,7 +1154,7 @@ def expected_words(S):
     if S.CUSTOM: w += [CUSTOM_NAME]
     if S.WAYS: w += [S.WAY_MENU] + [word for way, word in S.WAYS]
     if S.WAY2: w += [S.WAY2_MENU] + [word for n, word in S.WAY2]
-    if S.VIEW3D: w += [ZOOM_OUT, ZOOM_IN, RESET3D] + ([RESOLUTION] + levels(S) if len(levels(S)) > 1 else [])
+    if S.VIEW3D: w += [ZOOM_OUT, ZOOM_IN, RESET3D] + ([SHARPEN] if S.SHARP_K else []) + ([RESOLUTION] + levels(S) if len(levels(S)) > 1 else [])
     if S.CUSTOM: w += [CUSTOM_PREVIEW, CUSTOM_X, CUSTOM_Y, CUSTOM_GO, CUSTOM_BAR]
     if S.VIEW3D: w += [HINT3D, NONE3D]
     if S.LIVE: w += [ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION] + levels(S) + [_alive().HINT]
@@ -1285,7 +1302,9 @@ def make_space_page(folder):
                 if own: D['lines']['%d%s' % (k, way_tag(w))] = own
     shapes3 = json.dumps(every, separators=(',', ':'))
     source = '<script>\nvar SLIDE_SHAPES = %s;\n</script>\n<script>\n%s\n</script>\n' % (shapes3, page_script('cslide_view.js'))
-    page = page_html(S, D, SPACE.replace('@HINT@', html.escape(HINT3D)).replace('@NONE@', html.escape(NONE3D)), view_row(levels(S), getattr(S, 'OPENS_WITH', None)), source)
+    sharp_line = '\n<p id="fine3d" class="fine" role="status" data-busy="%s" data-done="%s" data-fail="%s" hidden></p>' % tuple(html.escape(t, quote=True) for t in (SHARP_BUSY, SHARP_DONE, SHARP_FAIL)) if S.SHARP_K else ''
+    page = page_html(S, D, SPACE.replace('@HINT@', html.escape(HINT3D)).replace('@NONE@', html.escape(NONE3D)).replace('@SHARP@', sharp_line),
+                     view_row(levels(S), getattr(S, 'OPENS_WITH', None), (S.FOLDER, S.SHARP_K) if S.SHARP_K else None), source)
     path = os.path.join(folder, S.NAME + '-slide.html')
     with open(path, 'w', encoding='utf-8', newline='\n') as fh: fh.write(page)
     faults = check_page(S, path, size, {str(T['k']): len(T['names']) for T in TL}, None)

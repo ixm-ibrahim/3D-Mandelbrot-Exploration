@@ -134,6 +134,9 @@ def make(folder, x, y, way=1):
 def answer(ask):
     """what the worker asks: {'slide', 'x', 'y', 'way'} -> JSON of make()'s answer, or of {'why': why not}"""
     ask = dict(ask)
+    if ask.get('zoom'):
+        import zoom
+        return zoom.answer(ask)
     try: return json.dumps(make(str(ask['slide']), ask['x'], ask['y'], ask.get('way') or 1), separators=(',', ':'))
     except custom.NoBulbs as e: return json.dumps({'why': 'This c gives a fractal without bulbs: there is nothing to stand upright.', 'more': str(e)})
     except SystemExit as e:

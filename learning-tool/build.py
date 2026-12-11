@@ -246,12 +246,22 @@ HELPER = u"""<script>
       held: function () { return held; }
     });
   }
+  /* A slide whose view can be sharpened (its button "Sharpen this view"): the tool works the part of the solids
+     that is in view out anew, from a finer grid, in the same Python. The button shows once the tool says it has it. */
+  var ZM = window.SLIDE_ZOOM || null, zoomOn = false;
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || d.ltTool !== 1 || e.source !== window.parent) return;
     var b, c;
     if (d.hold) held = true;
     if (d.show) held = false;
     if (CU && d.py) offer();
+    if (ZM && d.py && !zoomOn) { zoomOn = true; ZM.on({ ask: function (q) { parent.postMessage({ ltSlide: 1, zoom: q }, '*'); } }); }
+    if (ZM && zoomOn && d.zoom) {
+      c = d.zoom;
+      if (c.say != null) ZM.said(String(c.say).slice(0, 160));
+      if (c.made) ZM.made(+c.made.id, c.made.data);
+      if (c.failed) ZM.failed(+c.failed.id, String(c.failed.why).slice(0, 400));
+    }
     if (CU && offered && d.cust) CU.take(+d.cust.x, +d.cust.y, !!d.cust.go);
     if (d.way != null && window.SLIDE_WAY) window.SLIDE_WAY(String(d.way).replace(/[^0-9]/g, ''));
     if (d.fractal != null && String(d.fractal) !== shown()) {
@@ -371,7 +381,7 @@ background:transparent;color:var(--fg);font:inherit;text-decoration:none}
 
 # the box in which a reader hands Python's files to the page; the names of the files are put in by the script
 PANEL = (u'<div id="bsp" hidden>\n'
-         u'<p><b>Python for a fractal of your own.</b> A slide is worked out for your c by the slides\' own programs, in Python that runs in this browser '
+         u'<p><b>Python for this page.</b> A fractal of your own, and a view that you sharpen, are worked out by the slides\' own programs, in Python that runs in this browser '
          u'(Pyodide __V__). This page may not fetch Python by itself, so you hand it over, once:</p>\n'
          u'<ol id="bspo">\n'
          u'<li>Download these five files (__MB__ MB together): <span id="bspl"></span></li>\n'
@@ -430,7 +440,7 @@ SCRIPT = u"""<script>
      Python is started from these, so no file is read a second time), whether all five are (ok),
      whether the store is still being read (reading; what a slide asks meanwhile waits in late), and whether Python
      was started from them (used: the box has done its work). */
-  var GIVEN = __GIVEN__, PYF = { have: {}, bytes: {}, ok: false, reading: false, used: false, late: [] }, bsp = $('bsp');
+  var GIVEN = __GIVEN__, PYF = { have: {}, bytes: {}, ok: false, reading: false, used: false, asked: false, late: [] }, bsp = $('bsp');
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3' || (PYTHON && f === CUSTOM_K)) fractal = f; } catch (e) {}
   try { var cu = JSON.parse(localStorage.getItem('lt-custom') || 'null'); if (cu && isFinite(+cu.x) && isFinite(+cu.y)) cust = { x: +cu.x, y: +cu.y, go: !!cu.go }; } catch (e) {}
   /* the way of standing a bulb upright the reader picked on a slide that has the menu "Vertical bulbs" (set.ways says
@@ -671,7 +681,7 @@ SCRIPT = u"""<script>
   past(tabs, function (gone) { ltp.classList.toggle('on', gone); ltin.setAttribute('aria-hidden', gone ? 'false' : 'true'); });
   past($('bsl'), function (gone) { $('bsb').classList.toggle('far', gone); });
   /* what a slide asked for goes back to the page that asked, if that page is still there */
-  function tell(job, what) { var it = pool[job.n]; if (it && it === job.it && it.ready) say(it, { custom: what }); }
+  function tell(job, what) { var it = pool[job.n]; if (it && it === job.it && it.ready) say(it, job.zoom ? { zoom: what } : { custom: what }); }
   function waiting(it) { Object.keys(pool).forEach(function (k) { var o = pool[k]; if (o !== it && o.ready && o.held) say(o, { hold: 1 }); }); }
   function pyStop() { if (PYW.w) { try { PYW.w.terminate(); } catch (e) {} } PYW.w = null; PYW.c = ''; PYW.jobs = []; }
   function pyHeard(e) {
@@ -682,7 +692,8 @@ SCRIPT = u"""<script>
       id = d.made != null ? d.made : d.failed; job = null;
       for (i = 0; i < PYW.jobs.length; i++) if (PYW.jobs[i].id === id) { job = PYW.jobs[i]; PYW.jobs.splice(i, 1); break; }
       if (!job) return;
-      if (d.made != null) {
+      if (job.zoom) tell(job, d.made != null ? { made: { id: job.zid, data: d.data } } : { failed: { id: job.zid, why: String(d.why || 'This view could not be worked out finer.') } });
+      else if (d.made != null) {
         PYW.kept[job.key] = d.data; PYW.keys.push(job.key);
         while (PYW.keys.length > KEEP) delete PYW.kept[PYW.keys.shift()];
         tell(job, { made: { x: job.x, y: job.y, way: job.way, data: d.data } });
@@ -690,7 +701,7 @@ SCRIPT = u"""<script>
     }
     if (d.broken != null) {
       all = PYW.jobs; pyStop();
-      all.forEach(function (j) { tell(j, { failed: { x: j.x, y: j.y, way: j.way, why: 'Python could not start in this browser (' + String(d.broken).slice(0, 400) + ').' } }); });
+      all.forEach(function (j) { tell(j, { failed: { id: j.zid, x: j.x, y: j.y, way: j.way, why: 'Python could not start in this browser (' + String(d.broken).slice(0, 400) + ').' } }); });
     }
   }
   /* ---- the box for Python's files */
@@ -745,16 +756,16 @@ SCRIPT = u"""<script>
     pyStore(true, function (st) { st.clear(); });
     pyPanel();
   }
-  /* the box shows while the reader's own fractal is chosen and Python was not started yet */
+  /* the box shows while the reader's own fractal is chosen, or a view was to be sharpened (asked), and Python was not started yet */
   function pyPanel(odd) {
     var n, miss, t, b;
     if (!bsp) return;
-    bsp.hidden = !(PYTHON === 'given' && on && fractal === CUSTOM_K && !PYF.used && !PYF.reading);
+    bsp.hidden = !(PYTHON === 'given' && on && (fractal === CUSTOM_K || PYF.asked) && !PYF.used && !PYF.reading);
     if (bsp.hidden) return;
     miss = GIVEN.files.filter(function (F) { return !PYF.have[F.name]; }).map(function (F) { return F.name; }); n = GIVEN.files.length - miss.length;
     [].forEach.call($('bspl').querySelectorAll('span'), function (s) { s.textContent = PYF.have[s.getAttribute('data-f')] ? ' \u2713' : ''; });
     $('bspo').hidden = PYF.ok;
-    t = PYF.ok ? 'All five files are here. Press Work out on the slide.'
+    t = PYF.ok ? (PYF.asked && fractal !== CUSTOM_K ? 'All five files are here. Press Sharpen this view on the slide again.' : 'All five files are here. Press Work out on the slide.')
       : !n ? 'None of the five is here yet.'
       : n + ' of 5 are here. Still to come: ' + miss.join(', ') + '.';
     if (odd && odd.length) t += ' Not taken: ' + odd.join(', ') + ' (not one of the five files of this version of Pyodide).';
@@ -805,24 +816,53 @@ SCRIPT = u"""<script>
     waiting(it);
     key = c.slide + '|' + x + '|' + y + '|' + w;
     if (PYW.kept[key]) { say(it, { custom: { made: { x: x, y: y, way: w, data: PYW.kept[key] } } }); return; }
-    if (PYW.c !== x + ',' + y) pyStop();
+    /* (a worker that has only sharpened views of the three fractals holds no c yet: it takes this one) */
+    if (PYW.c && PYW.c !== x + ',' + y) pyStop();
     for (i = 0; i < PYW.jobs.length; i++) if (PYW.jobs[i].key === key) { PYW.jobs[i].it = it; PYW.jobs[i].n = it.n; return; }
-    if (!PYW.w) {
-      try { PYW.w = new Worker('py/worker.mjs', { type: 'module' }); }
-      catch (e3) { PYW.w = null; say(it, { custom: { failed: { x: x, y: y, way: w, why: 'Python could not start in this browser.' } } }); return; }
-      PYW.c = x + ',' + y; PYW.w.onmessage = pyHeard;
-      PYW.w.onerror = function (e4) { pyHeard({ data: { broken: (e4 && e4.message) || 'its files did not load' } }); };
-      PYW.w.postMessage({ start: PYTHON === 'given' ? { at: GIVEN.at, files: PYF.bytes, lib: 'python_stdlib.zip', lock: GIVEN.lock, packages: GIVEN.packages } : {} });
-      if (!PYF.used) { PYF.used = true; pyPanel(); }
-    }
+    if (!pyStart()) { say(it, { custom: { failed: { x: x, y: y, way: w, why: 'Python could not start in this browser.' } } }); return; }
+    PYW.c = x + ',' + y;
     job = { id: ++PYW.n, it: it, n: it.n, key: key, x: x, y: y, way: w };
     PYW.jobs.push(job); PYW.w.postMessage({ make: { id: job.id, slide: String(c.slide), x: x, y: y, way: w } });
+  }
+  /* the worker, started if there is none -> is there one */
+  function pyStart() {
+    if (PYW.w) return true;
+    try { PYW.w = new Worker('py/worker.mjs', { type: 'module' }); }
+    catch (e3) { PYW.w = null; return false; }
+    PYW.w.onmessage = pyHeard;
+    PYW.w.onerror = function (e4) { pyHeard({ data: { broken: (e4 && e4.message) || 'its files did not load' } }); };
+    PYW.w.postMessage({ start: PYTHON === 'given' ? { at: GIVEN.at, files: PYF.bytes, lib: 'python_stdlib.zip', lock: GIVEN.lock, packages: GIVEN.packages } : {} });
+    if (!PYF.used) { PYF.used = true; pyPanel(); }
+    return true;
+  }
+  /* A slide's 3D view asks for the part of its solids that it looks at, worked out from a finer grid (slides/zoom.py):
+     q = { ask, id, slide, k, frame, way, views: for each pane { R, pivot, size, pxu } }. The same worker works it out;
+     the reader's own fractal is asked with the c the tool holds. The answer goes back under the slide's own id. */
+  function sharper(it, q) {
+    var id = +q.id, k = String(q.k), own = k === CUSTOM_K, w = /^[1-9]$/.test(String(q.way)) ? +q.way : 1, x = own && cust ? +cust.x : 0, y = own && cust ? +cust.y : 0, V, bad = false, job;
+    function no(why) { say(it, { zoom: { failed: { id: id, why: why } } }); }
+    function nums(a, n) { var o = []; if (!Array.isArray(a) || a.length !== n) { bad = true; return o; } a.forEach(function (v) { if (!isFinite(+v)) bad = true; o.push(+v); }); return o; }
+    if (!PYTHON || !q.ask || !isFinite(id)) return;
+    V = (Array.isArray(q.views) ? q.views : []).slice(0, 2).map(function (v) { v = v || {}; return { R: nums(v.R, 6), pivot: nums(v.pivot, 3), size: nums(v.size, 2), pxu: isFinite(+v.pxu) ? +v.pxu : 0 }; });
+    if (bad || !V.length || !/^[bcd][0-9w]$/.test(String(q.slide)) || !/^[0-9]$/.test(k) || !(+q.frame >= 0) || (own && !cust)) { no('This view cannot be worked out finer.'); return; }
+    if (PYTHON === 'given' && !PYF.ok) {
+      PYF.asked = true;
+      no(PYF.reading ? 'The files of Python are still being read: press the button again in a moment.'
+        : 'Python is not here yet: hand its five files to this page first, in the box above the slide, then press the button again.');
+      pyPanel(); return;
+    }
+    if (own && PYW.c && PYW.c !== x + ',' + y) pyStop();
+    if (!pyStart()) { no('Python could not start in this browser.'); return; }
+    if (own) PYW.c = x + ',' + y;
+    job = { id: ++PYW.n, it: it, n: it.n, zoom: true, zid: id };
+    PYW.jobs.push(job); PYW.w.postMessage({ make: { id: job.id, zoom: 1, slide: String(q.slide), k: +k, frame: Math.floor(+q.frame), way: w, views: V, x: x, y: y } });
   }
   window.addEventListener('message', function (e) {
     var d = e.data, it = null; if (!d || d.ltSlide !== 1) return;
     Object.keys(pool).forEach(function (k) { if (pool[k].frame.contentWindow === e.source) it = pool[k]; });
     if (!it) return;
     if (d.custom) custom(it, d.custom);
+    if (d.zoom) sharper(it, d.zoom);
     if (d.tall) { var h = Math.min(4000, Math.max(300, +d.tall || 0)); if (h !== it.tallest) { it.tallest = h; it.frame.style.height = (h + 4) + 'px'; } }
     if (d.bar) { it.bar = d.bar; if (on && it.n === cur) bar(it); }
     if (d.ready) arrived(it);

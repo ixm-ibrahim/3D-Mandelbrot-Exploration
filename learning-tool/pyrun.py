@@ -2,7 +2,7 @@
 """pyrun.py : the Python that works out a fractal of the reader's own INSIDE THE TOOL'S PAGE, laid out as files a page
 may load.
 
-The slides of parts B and C are worked out ahead by the programs in slides/ (numpy, scipy, PIL) for three fractals.
+The slides of parts B, C and D are worked out ahead by the programs in slides/ (numpy, scipy, PIL) for three fractals.
 For a c of the reader's own the same programs run in the reader's browser, on Pyodide (Python made for the browser).
 A page of the tool may only load its own files, and of those not every kind: no archive (.zip, .whl). So what Pyodide
 needs is laid out here as files of kinds a page may load, each of them what its name says:
@@ -45,7 +45,7 @@ SCIPY = ('scipy/__init__.py', 'scipy/__config__.py', 'scipy/_distributor_init.py
          'scipy/_lib/', 'scipy/_external/', 'scipy/constants/', 'scipy/fft/', 'scipy/linalg/', 'scipy/ndimage/', 'scipy/sparse/',
          'scipy/spatial/', 'scipy/special/', 'scipy.libs/')
 # the programs of slides/ that work a slide out: every program beside cslide.py, and each slide's own two
-SLIDES = ('*.py', '[bc][0-9w]/frames.py', '[bc][0-9w]/slide_common.py', 's[0-9]*/*.py')
+SLIDES = ('*.py', '[bcd][0-9w]/frames.py', '[bcd][0-9w]/slide_common.py', 's[0-9]*/*.py')
 NOT_SLIDES = ('make_', 'try_', 'look_')
 SITE = 'lib/python3.14/site-packages/'
 # what the reader hands over where the tool may not carry Python: Pyodide's WebAssembly, Python's own library, the packages

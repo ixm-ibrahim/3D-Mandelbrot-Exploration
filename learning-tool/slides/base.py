@@ -218,6 +218,20 @@ def is_inside(k, z):
     return ok & S['inside'][np.clip(iy, 0, S['inside'].shape[0] - 1), np.clip(ix, 0, S['inside'].shape[1] - 1)]
 
 
+def inside_at(k, p):
+    """is the place p of the ROTATED plate in the flat fractal, asked of the formula itself and not of the grid?
+    (array in, array out; the grid's own places are asked the same way: _work_out). None: row k is not a fractal of
+    one c (the shape where every point is its own c)"""
+    c = F[k]['c']
+    if not isinstance(c, (int, float, complex)): return None
+    z = (np.asarray(p, complex) / _rot(k)).copy(); inside = np.ones(z.shape, bool)
+    for _ in range(240):
+        z[inside] = z[inside] * z[inside] + c
+        inside &= (np.abs(z) <= 2.0)
+        z[~inside] = 0
+    return inside
+
+
 _crops = {}
 
 
