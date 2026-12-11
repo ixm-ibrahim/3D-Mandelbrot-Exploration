@@ -55,6 +55,8 @@ PLATE = B.THICK / (math.cos(math.radians(B.EYE_LOW)) * 656.0)      # how thick t
 END_STEPS = 6.0 * B.GRID             # a body hangs "at an end" of a line when its pinch point is within this many grid steps of that end,
 END_NEAR = 0.02                      # or within this share of the line's length, whichever is more
 LEAST = 0.02                         # a body with a line shorter than this carries nothing worth standing up
+LEAST_OWN = 0.0186                   # the same for the shape where every point is its own c (mset.py): set between two lengths its
+                                     # bulbs have, so that the two bulbs a third of the way round a bulb to either side are both kept
 EASE = 4.0 * B.GRID                  # a line carries its body without a tear when neighbouring places lie at most this many grid steps apart along it
 EASES = (0, 0.02, 0.04, 0.07, 0.11, 0.16, 0.24, 0.36, 1)      # the shares of a line's length its bends are evened out over, tried in turn
 
@@ -131,7 +133,7 @@ NECK = 3.0 * B.GRID                  # two bodies touch where the gap between th
 NECK_FAR = 8.0 * B.GRID              # a body that touches nothing that way hangs on the body nearest to it, if that is within this many grid steps
 
 
-def _tree(S, out):
+def _tree(S, out, lab=None):
     """the bodies of the flat fractal and who hangs on whom. out: how far every place outside is from the fractal
     (grid steps; 0 inside). -> full (the body's number at every place of the grid; outside the fractal: of the
     nearest body), parent (by body number; 0 for the middle body and for bodies that hang on nothing found), where
@@ -140,11 +142,14 @@ def _tree(S, out):
     Two bodies meet at a pinch point, where the neck between them is thinner than a grid place: so two bodies touch
     when two neighbouring places of the grid, one nearest to each, both lie within NECK steps of the fractal. The
     pinch point is where that gap is smallest. From the middle body outward every body hangs on the body through
-    which it was reached first (a big body before a small one)."""
+    which it was reached first (a big body before a small one).
+    lab: the bodies, where the caller knows them (_own_bodies): the body's number at every place of the fractal."""
     ins = S['inside']; step = S['step']
-    # (on a finer grid, base.GRID, the same necks come apart: the grid steps named here are the pictures' grid's)
-    er = ndi.binary_erosion(ins, structure=ndi.generate_binary_structure(2, 1), iterations=B.GRID)
-    lab, n = ndi.label(er)
+    if lab is None:
+        # (on a finer grid, base.GRID, the same necks come apart: the grid steps named here are the pictures' grid's)
+        er = ndi.binary_erosion(ins, structure=ndi.generate_binary_structure(2, 1), iterations=B.GRID)
+        lab, n = ndi.label(er)
+    else: n = int(lab.max())
     idx = ndi.distance_transform_edt(lab == 0, return_distances=False, return_indices=True)
     full = lab[idx[0], idx[1]]; del idx
     best = {}                                                       # (p, q) -> [smallest gap, x, y of it]
@@ -183,7 +188,22 @@ def _tree(S, out):
     return full, parent, where, mid, size
 
 
-def _sig(k): return B._sig(k) + '|' + L._sig(k) + '|wish 8|%g|%g|%g|%g|%g|%g|%r' % (END_STEPS, END_NEAR, LEAST, NECK, NECK_FAR, EASE, EASES)
+def _own_bodies(k):
+    """the bodies of the shape where every point is its own c (mset.py). Where a bulb hangs on a bulb the cycles
+    pull in so weakly that the grid keeps a neck many places wide, and thinning the shape does not part the two. The
+    bulbs differ in something else: in how many iterations bring a point back. The joined places with one such number
+    are one body."""
+    import mset as MS
+    per = MS.back(); lab = np.zeros(per.shape, np.int32); n = 0
+    for p in np.unique(per[per > 0]):
+        l, m = ndi.label(per == p); lab[l > 0] = l[l > 0] + n; n += m
+    return lab
+
+
+def least(k): return LEAST_OWN if L.own_c(k) else LEAST
+
+
+def _sig(k): return B._sig(k) + '|' + L._sig(k) + '|wish 8|%g|%g|%g|%g|%g|%g|%r' % (END_STEPS, END_NEAR, least(k), NECK, NECK_FAR, EASE, EASES)
 
 
 _geo = {}
@@ -195,7 +215,7 @@ def _raw_lines(k, G, parent, where, mid):
     longest line."""
     ins = G['inside']; full = G['full']; step = G['step']; rot = B._rot(k); T = L.lines(k); got = {}
     for ln in T['lines']:
-        if ln['long'] < LEAST: continue
+        if ln['long'] < least(k): continue
         z = ln['z'] * rot; m = len(z); inner = z[m // 5: m - m // 5]
         ix = np.clip(np.round((inner.real - G['x0']) / step).astype(int), 0, ins.shape[1] - 1)
         iy = np.clip(np.round((G['y0'] - inner.imag) / step).astype(int), 0, ins.shape[0] - 1)
@@ -262,7 +282,7 @@ def geo(k):
     if Z is None:
         far = (ndi.distance_transform_edt(np.pad(ins, 1))[1:-1, 1:-1] * step).astype(np.float32)
         out = (ndi.distance_transform_edt(~ins) * step).astype(np.float32)
-        full, parent, where, mid, size = _tree(S, out / step); G['full'] = full
+        full, parent, where, mid, size = _tree(S, out / step, _own_bodies(k) if L.own_c(k) else None); G['full'] = full
         own = _own_lines(k, G, parent, where, mid); ids = sorted(own)
         Z = {'sig': _sig(k), 'far': far, 'out': out, 'rise': rise(ins, step), 'full': full.astype(np.int32), 'parent': parent, 'where': where, 'mid': mid,
              'line_of': np.array(ids, np.int64), 'line_n': np.array([len(own[b][0]) for b in ids], np.int64), 'line_eased': np.array([own[b][1] for b in ids]),
@@ -450,13 +470,21 @@ def pairs(G, b):
     the same steps back, each time into the body the way goes through."""
     Bd = G['bodies'][b]
     if '_pairs' in Bd: return Bd['_pairs']
-    k = G['k']; rot = B._rot(k); c = B.F[k]['c']; step = G['step']; mid = G['mid']; zl, zr = _edge_pairs(k); Bd['_pairs'] = None
+    k = G['k']; rot = B._rot(k); c = B.F[k]['c']; step = G['step']; mid = G['mid']; Bd['_pairs'] = None; own = L.own_c(k)
+    if not own: zl, zr = _edge_pairs(k)
 
     def body_at(z):
         w = z * rot; ix = int(round((w.real - G['x0']) / step)); iy = int(round((G['y0'] - w.imag) / step))
         if not (0 <= iy < G['inside'].shape[0] and 0 <= ix < G['inside'].shape[1]) or not G['inside'][iy, ix]: return -1
         return int(G['full'][iy, ix])
-    if b != mid:
+    if own:
+        # every point its own c (mlines.py): a bulb's partner points are the points of its edge at the same angle on
+        # either side of its root, and its line knows them. The line of body b: the one whose bulb has its middle in b
+        if '_own_pairs' not in G: G['_own_pairs'] = {}; [G['_own_pairs'].setdefault(body_at(ln['mid']), ln) for ln in sorted(L.lines(k)['lines'], key=lambda e: -e['long'])]
+        ln = G['_own_pairs'].get(b)
+        if ln is None: return None
+        zl, zr = ln['pl'], ln['pr']
+    elif b != mid:
         way = [complex(Bd['line'][len(Bd['line']) // 2] / rot)]              # a place inside the body, and where the formula takes it
         while body_at(way[-1]) != mid:
             if len(way) > BACK_MOST or abs(way[-1]) > 4: return None
@@ -729,6 +757,7 @@ class Scene:
         self.squeeze = 1.0                                                # how far a swollen copy is pressed down onto the ridge of its body (see _piece)
         self.pointed = 0.0
         self.way = WAY                                                    # the way bulbs are stood upright in this picture (WAYS)
+        self._put = None                                                  # while graft() draws: (where its places go, its tag, its part of the grid)
         rec_view(v)
 
     def swell_to(self, pointed=0.0):
@@ -744,6 +773,7 @@ class Scene:
         """the part of the grid a body's family lies in, with room round it: (first row, last row + 1, first column, last column + 1)"""
         G = self.G
         if b is None: return 0, G['inside'].shape[0], 0, G['inside'].shape[1]
+        if self._put is not None: return self._put[2]
         Bd = G['bodies'][b]
         if '_box' not in Bd:
             m = Bd['member'][G['full']] & G['inside']; rows = np.nonzero(m.any(axis=1))[0]; cols = np.nonzero(m.any(axis=0))[0]
@@ -770,6 +800,9 @@ class Scene:
             Pl = plan(G, chain[j], self.way)
             if Pl is not None:                                            # another way than lay(), or a line that is drawn as lines.py finds it
                 tau = float(turns[j]); cs, sn = math.cos(th), math.sin(th) * Bj['up']; g = self.squeeze * a * tau if (self.squeeze > 0 and a > 0) else 0.0
+                # past upright (more than a quarter round the line) the family is on its way to lying flat on the other
+                # side: it is slid and laid as far as at the same angle before upright, so that the two are mirror images
+                if tau > 1.0: tau = max(0.0, 2.0 - tau)
                 if j == len(chain) - 1:
                     key = '_laid%d' % self.way
                     if not cache: M = self._measure(chain[j], Pl, q, labs)
@@ -807,7 +840,29 @@ class Scene:
                     b_ = b_ - self.squeeze * a * turns[j] * (1.0 if fo >= 0 else -1.0) * max(0.0, abs(fo) - R)
             cs, sn = math.cos(th), math.sin(th) * Bj['up']
             q, h = Lz + (b_ * cs - h * sn) * n, b_ * sn + h * cs
+        if self._put is not None: q, h = self._put[0](q, h, labs)
         return q, h
+
+    def graft(self, b, q, where, tag, a=1.0, part=None, phase=0.0):
+        """the side bulb q of body b with all that hangs on it, as it lies in the flat fractal and swollen by a, put
+        somewhere else as a solid of its own: where(P, h, labs) -> (plate places, heights) says where its places of
+        space go (plate places P with the heights h; labs: the number of the body each belongs to, and round the
+        bulb's rim also numbers of other bodies). tag: what tells this placing from every other one of the bulb (a
+        part of the solid's key). part: in place of the bulb q, any places of body b's family: (a grid of the flat
+        fractal (bool), the part of the grid they lie in, as _box gives it). phase: a number that tells the pictures
+        of one placing on its way apart (the 3D view plays the way from a few of them, as it plays a bulb standing
+        up). skin.py lays a bulb's rim and the bulbs on it across the bulb with it (part D)."""
+        G = self.G; kept = G.setdefault('_under', {})
+        if part is None:
+            if q not in kept:
+                sub = []; stack = [int(q)]
+                while stack: x = stack.pop(); sub.append(x); stack.extend(G['kids'].get(x, ()))
+                m = np.isin(G['full'], sub) & G['inside']; rows = np.nonzero(m.any(axis=1))[0]; cols = np.nonzero(m.any(axis=0))[0]
+                kept[q] = (m, (max(rows[0] - 3, 0), min(rows[-1] + 4, m.shape[0]), max(cols[0] - 3, 0), min(cols[-1] + 4, m.shape[1])) if len(rows) else (0, 0, 0, 0))
+            part = kept[q]
+        m, box = part; self._put = (where, tag, box, float(phase))
+        try: self._piece((int(b),), (0.0,), float(a), m)
+        finally: self._put = None
 
     def _measure(self, b, Pl, P, labs):
         """the places P of body b's family as its plan Pl stands them up (see plan): 'rg' which of them hang on a side;
@@ -925,7 +980,7 @@ class Scene:
         # patches would be torn in each. There the question is asked once, of the piece upright and thin: every frame
         # of a rise then has the same patches, and the 3D view can play the rise from a few key solids (cslide.blends).
         once = None
-        if chain and self.way > 1 and self.squeeze == 0:
+        if chain and self.way > 1 and self.squeeze == 0 and self._put is None:
             ck = (self.k, tuple(chain), tuple(t > 0 for t in turns), s, None if only is None else hash(np.packbits(only[sl]).tobytes()), self.way)
             if ck not in _TORN:
                 thin = np.where(mem, PLATE / 2.0, 0.0); w0 = thin[ys, xs].astype(np.float64); up_ = tuple(1.0 if t > 0 else 0.0 for t in turns)
@@ -934,7 +989,10 @@ class Scene:
         for n_, sign in enumerate((1.0, -1.0)):
             X, Y, T = laid(turns, a_all, sign * w); bad = once[n_] if once is not None else torn(X, Y, T, thick)
             ok = np.zeros(quad.shape, bool); ok[qi, qj] = ~bad; sides.append((X, Y, T, ok))
-        key = (self.k, tuple(chain), tuple(float(t) for t in turns), a_all, self.pointed, None if only is None else hash(np.packbits(only[sl]).tobytes()), self.way)
+        mark = None if only is None else hash(np.packbits(only[sl]).tobytes())
+        if self._put is not None: mark = (mark, self._put[1])                 # a bulb put elsewhere (graft): each placing is a solid of its own
+        # (a piece on its way to another place, graft: its phase stands where the turns stand, which are none)
+        key = (self.k, tuple(chain), tuple(float(t) for t in turns) if self._put is None else (self._put[3],), a_all, self.pointed, mark, self.way)
         return {'kind': 'solid', 'key': key, 'need': need, 'sides': sides, 'numq': numq.astype(np.uint8)}
 
     def _piece(self, chain, turns, a, only=None):
@@ -1152,10 +1210,11 @@ def top_bulb(G):
     return best[1]
 
 
-def chains(G, depth, least=LEAST):
+def chains(G, depth, least=None):
     """every chain of up to `depth` bodies: the first any body with a line, each next one a body of the family of the
     one before it (not that one itself), every one with a line of `least` or longer -> a list of tuples, the short
     chains first. Stood up one after the other they give every body of every copy a copy of its own about its line."""
+    if least is None: least = globals()['least'](G['k'])
     bodies = G['bodies']; ok = [b for b in bodies if bodies[b]['long'] >= least]
     level = [(b,) for b in sorted(ok, key=lambda b: -bodies[b]['long'])]; out = list(level)
     for _ in range(depth - 1):

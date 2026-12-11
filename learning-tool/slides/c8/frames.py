@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's last slide, 9: the rows the vertical bulbs stand in, more rows, and the wish
+"""frames.py : the pictures of part C's last slide, 10: the rows the vertical bulbs stand in, more rows, and the wish
 for surface bulbs. Run by cslide.py (one folder up):
 
     python ..\\cslide.py c8               the whole slide
 
-Everything is placed by the manual approach (wish.py), in its first approach: a bulb's family is rotated round the
-bulb's spine. Scene.copy takes how far as a share of a quarter turn: 1 stands the family upright (slide 1); 0.5 and
-1.5 are an eighth and three eighths of a full turn. A copy holds both sides of the spine, so n shares between 0 and 2
-give 2 n rows of bulbs round the bulb.
+Everything is placed by the manual approach (wish.py), by approach 3 (APPROACH: what slide 8 settles on): a bulb's
+family is rotated round the bulb's spine, its side bulbs slid along the spine and straightened on the way. Scene.copy
+takes how far as a share of a quarter turn: 1 stands the family upright; 0.5 and 1.5 are an eighth and three eighths
+of a full turn, and at these a side bulb is slid and straightened by half (wish.Scene.stand: past upright as far as at
+the same angle before it). A copy holds both sides of the spine, so n shares between 0 and 2 give 2 n rows of bulbs
+round the bulb.
 
 The five steps (the numbers of frames are the same for the three fractals):
-    0  one frame: the last picture of slide 1 (the flat fractal and the copies about the spines of the middle row, inflated)
+    0  one frame: the flat fractal and the copies about the spines of the middle row, inflated (slide 1's last picture, by approach 3)
     1  the picture goes close to the middle bulb, the eye higher
     2  one frame: copies of the middle bulb's family at an eighth and three eighths (with the flat fractal and the
        upright copy: eight rows)
@@ -38,7 +40,8 @@ ROWS = {0: (), 1: (0.5, 1.5), 2: (0.25, 0.5, 0.75, 1.25, 1.5, 1.75)}      # the 
 BULB_LONG = 520.0                    # how long the middle bulb's spine is in the close picture (picture points)
 NEAR_MOST = 3.0                      # the close picture is at most this many times as large as the picture of the whole fractal
 EYE_NEAR = 40.0                      # how high the eye stands in the close picture (degrees)
-VERSION = 'c8 1'
+APPROACH = 3                         # how a bulb is stood upright (wish.WAYS): what slide 8 settles on
+VERSION = 'c8 2'
 
 
 def view(k, near):
@@ -62,7 +65,7 @@ def state(i):
 
 def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
-    Sc = W.Scene(k, view(k, st['near'])); Sc.swell_to(1.0); G = Sc.G; Sc.flat(1.0)
+    Sc = W.Scene(k, view(k, st['near'])); Sc.way = APPROACH; Sc.swell_to(1.0); G = Sc.G; Sc.flat(1.0)
     for b in W.spine(G): Sc.copy((b,), 1.0, 1.0)
     for share in ROWS[st['rows']]: Sc.copy((G['mid'],), share, 1.0)
     img = B.frame(); img.alpha_composite(Sc.image())

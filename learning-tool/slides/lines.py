@@ -340,12 +340,20 @@ def _half_width(z, c):
 _lines = {}
 
 
-def _sig(k): return '%r|%d|%d|%g|%g|%g|5' % (B.F[k]['c'], PTS, DEPTH, STEP, SHORT, GRID)
+def own_c(k):
+    """is the row k of base's table the shape where every point is its own c (mset.py)? Its lines: mlines.py"""
+    return not isinstance(B.F[k]['c'], (int, float, complex))
+
+
+def _sig(k):
+    if own_c(k): import mlines; return mlines.sig(k)
+    return '%r|%d|%d|%g|%g|%g|5' % (B.F[k]['c'], PTS, DEPTH, STEP, SHORT, GRID)
 
 
 def lines(k):
     """the lines of fractal k (a dict, see the head of this file); worked out once and kept in cache\\lines_<k>.npz"""
     if k in _lines: return _lines[k]
+    if own_c(k): import mlines; _lines[k] = mlines.lines(k); return _lines[k]
     path = os.path.join(B.CACHE, 'lines_%d.npz' % k); T = None
     if os.path.isfile(path):
         try:

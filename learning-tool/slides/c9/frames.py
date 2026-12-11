@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""frames.py : the pictures of part C's slide 9, the Mandelbrot set with vertical bulbs. Run by cslide.py (one folder up):
+
+    python ..\\cslide.py c9 --way 2      the shapes of the menu's second inflation (and so for 3 to 5)
+    python ..\\cslide.py c9              the shapes of the first inflation, the finer solids, and the page
+
+Before: python ..\\mset.py (the flat shape and the count of every option on it), as for ..\\b10.
+
+Slide 8's pictures (..\\c7\\frames.py), for the one flat shape mset.py keeps as the row 9 of base's table. What that
+shape needs of its own is in three places:
+    ..\\mlines.py     its bulbs' spines and the partner points of their edges. The three fractals' are found by steps
+                     back through the formula; this shape has none (every point is its own c). They are found from
+                     how strongly each bulb's cycle pulls in.
+    ..\\wish.py       _own_bodies: its bulbs are told apart by how many iterations bring a point back (the grid
+                     cannot part them where one hangs on another); pairs: the partner points come from mlines.py.
+    here             the inflation is the page's one menu (cslide.py's ways: wish.WAY is the inflation's number), and
+                     the bulbs are stood upright by approach 3 in every picture (APPROACH).
+
+The three steps, one frame each:
+    0  the Mandelbrot set with the inflation picked
+    1  and its vertical bulbs: the copies about the spines of the bulbs along the x-axis
+    2  and a copy about the spine of every bulb of those copies, and of every bulb of those
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import numpy as np
+import base as B
+import wish as W
+import cslide as C
+import mset as MS
+import optshape as OS
+
+S = C.words(HERE)
+MS.shape()
+PARTS = {0: (('still', 1),), 1: (('up', 1),), 2: (('all', 1),)}
+BOARD = C.Board(PARTS)
+ROUNDS = 3                           # how many bodies a chain has at most
+APPROACH = 3                         # how a bulb is stood upright (wish.WAYS): what slide 8 settles on
+EYE = 25.0                           # the eye stands this many degrees above the plate,
+ROUND = 35.0                         # and this many round to the side: the upright bulbs are seen from the side
+VERSION = 'c9 1'
+_heights = {}
+
+
+def option_now():
+    """the inflation that is recorded: the page's menu numbers them from 1 (cslide.py's ways: wish.WAY)"""
+    return S.OPTIONS[min(len(S.OPTIONS), max(1, int(getattr(W, 'WAY', 1)))) - 1]
+
+
+def heights(k, option):
+    """(how high the inflation stands over each place of the flat shape's grid, the places it stands over at all;
+    None: every place of the flat shape)"""
+    if (k, option) not in _heights:
+        G = W.geo(k)
+        if option == 'circle': got = (G['far'], None)
+        else:
+            s = W.MESH_STRIDE; W.MESH_STRIDE = 1                             # the counted shape over every place of the grid, not only over those the 3D view takes
+            try: mem, up = OS.field(k, option)
+            finally: W.MESH_STRIDE = s
+            if up.shape != G['inside'].shape: raise SystemExit('the counted shape of %s is of another grid than the flat shape' % option)
+            H = np.where(G['inside'] & mem, up, 0.0).astype(np.float32); got = (H, G['inside'] & (H > 0))
+        _heights.clear(); _heights[(k, option)] = got                        # (one at a time: a run is of one inflation)
+    return _heights[(k, option)]
+
+
+def state(i):
+    n, name, j, c = BOARD.where(i)
+    return {'n': n, 'labels': {}}
+
+
+def picture(k, st, labels=True):
+    """the frame in the state st (RGBA at drawn size)"""
+    H, only = heights(k, option_now()); Sc = W.Scene(k, W.View(k, EYE, az=ROUND)); Sc.way = APPROACH; Sc.swell_to(1.0); Sc.heights = H; G = Sc.G
+    Sc._piece((), (), 1.0, only)
+    first = [(b,) for b in W.spine(G)]
+    if st['n'] >= 1:
+        for ch in first: Sc.copy(ch, 1.0, 1.0, only=only)
+    if st['n'] >= 2:
+        for ch in W.chains(G, ROUNDS):
+            if ch not in first: Sc.piece(ch, [1.0] * len(ch), [1.0] * len(ch), only=only)
+    img = B.frame(); img.alpha_composite(Sc.image())
+    return img
+
+
+def draw(k, i): return picture(k, state(i))
+
+
+def prepare(k):
+    """before the frames are drawn by several processes: the flat shape and its bulbs are worked out once"""
+    MS.shape(); W.geo(k)

@@ -59,10 +59,27 @@
   function rad(d) { return d * Math.PI / 180; }
 
   // ------------------------------------------------------------------------------------------------ the numbers
+  // The bytes a text stands for. A text that begins with a tilde is written 13 bits to two letters of 91 (the built
+  // tool: dense.py, 7.7% shorter than base64); any other is base64 (a slide's page by itself).
+  var DENSE91 = null;                  // (build.py looks for this name before it writes a page's blocks the tight way)
+  function bytesOf(text) {
+    var s, n, u, i, o = 0, acc = 0, nb = 0, L, v;
+    if (text.charCodeAt(0) !== 126) {
+      s = window.atob(text); n = s.length; u = new Uint8Array(n);
+      for (i = 0; i < n; i++) { u[i] = s.charCodeAt(i); }
+      return u;
+    }
+    if (!DENSE91) { DENSE91 = new Uint8Array(128); for (i = 33, v = 0; i < 127; i++) { if (i !== 34 && i !== 60 && i !== 92) { DENSE91[i] = v++; } } }
+    L = text.length - 1; u = new Uint8Array(Math.floor(((L >> 1) * 13 + (L & 1) * 6) / 8));
+    for (i = 1; i + 1 <= L; i += 2) {
+      acc |= (DENSE91[text.charCodeAt(i)] + 91 * DENSE91[text.charCodeAt(i + 1)]) << nb; nb += 13;
+      while (nb >= 8) { u[o++] = acc & 255; acc >>>= 8; nb -= 8; }
+    }
+    if (L & 1) { acc |= DENSE91[text.charCodeAt(L)] << nb; nb += 6; while (nb >= 8) { u[o++] = acc & 255; acc >>>= 8; nb -= 8; } }
+    return u;
+  }
   function inflate(b64) {
-    var bin = window.atob(b64), n = bin.length, u = new Uint8Array(n), i;
-    for (i = 0; i < n; i++) { u[i] = bin.charCodeAt(i); }
-    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+    return new Response(new Blob([bytesOf(b64)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
   }
   // under: for a pared block, a function that gives (a promise of) the bytes of the block it is pared against
   function opened(b64, under) {
@@ -443,9 +460,8 @@
     list.forEach(function (T) { if (T.state === 0 && T.fails < MOST) { T.state = 1; (by[T.row[0]] = by[T.row[0]] || []).push(T); } });
     Object.keys(by).forEach(function (no) {
       read(String(S.I.files[no])).then(function (r) { return r.text(); }).then(function (text) {
-        // (a file of tiles is text: its bytes in base64)
-        var s = window.atob(text), n = s.length, u = new Uint8Array(n), i;
-        for (i = 0; i < n; i++) { u[i] = s.charCodeAt(i); }
+        // (a file of tiles is text: its bytes in base64, or written the tight way)
+        var u = bytesOf(text);
         return Promise.all(by[no].map(function (T) {
           return inflated(u.subarray(T.row[1], T.row[1] + T.row[16])).then(function (raw) { if (T.state === 1 && gl) { built(T, new Uint8Array(raw)); } else if (T.state === 1) { T.state = 0; } });
         }));

@@ -22,6 +22,10 @@ NAME = 'mix-inflations-and-vertical-bulbs'
 HEADING = 'Mix them: each inflation of part B with each approach to the vertical bulbs'
 UNDER = ('Two choices were made on the way here: how the flat fractal is inflated (part B) and how a bulb is stood upright (slide 2). '
          'Neither depends on the other. Pick one of each from the two menus.')
+# what the slide settles: the slides and the parts after this one stand bulbs upright by approach 3 only (no menu for it)
+CONCLUSION = ('Approach 3 comes out best: with every inflation it is the only one that stands every bulb upright on all three fractals. '
+              'From here on, vertical bulbs are made by approach 3.')
+UNDER = UNDER + ' ' + CONCLUSION
 STATUS = ('wish', 'A wish, made by the manual approach.',
           'As on slide 3: copies of bulbs, rotated up round bulb spines, each inflated like the bulb it is a copy of. Only the flat fractal\'s own inflation comes from a formula run in space.')
 STAGE_LINE = {

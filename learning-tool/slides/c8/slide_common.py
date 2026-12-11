@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's last slide, 9: what the vertical bulbs leave bare, and the wish for
+"""slide_common.py : the fixed words of part C's last slide, 10: what the vertical bulbs leave bare, and the wish for
 surface bulbs that the later parts take up. The pictures: frames.py; everything else: cslide.py, one folder up.
 
-The manual approach, as on slide 1, and in its first approach only (a bulb is rotated round its spine, here by
-other angles than a quarter too): the slide has no menu. The third wish is part B's (slide 1 of part B, "3. Surface
+The manual approach, as on slide 1, by approach 3 only (what slide 8 settles on; a bulb is rotated round its spine,
+here by other angles than a quarter too): the slide has no menu. The third wish is part B's (slide 1 of part B, "3. Surface
 bulbs"); the Lathe is part A's (a flat shape rotated round an axis by every angle: rings)."""
 NAME = 'the-surface-bulb-wish'
 HEADING = "Still missing: small bulbs all over each bulb's skin"
 UNDER = ("The vertical bulbs stand in rows: on top of each bulb and underneath it. "
          "Part B's third wish asks for more: small bulbs all over each bulb's skin.")
 STATUS = ('wish', 'A wish, made by the manual approach.',
-          "Copies of the middle bulb with its side bulbs, rotated round its spine by the angles named (approach 1 of slide 2). No formula is run in space.")
+          "Copies of the middle bulb with its side bulbs, rotated round its spine by the angles named (approach 3 of slide 2). No formula is run in space.")
 STAGE_LINE = {
-    0: 'The flat fractal with its vertical bulbs, inflated: the last picture of slide 1.',
+    0: 'The flat fractal with its vertical bulbs, inflated, as slide 1 ends.',
     1: ('1. Closer: the middle bulb carries bulbs in four rows. Two lie in the flat plane, on its sides. Two stand upright, on top and underneath. '
         'The skin between the rows is bare.'),
     2: '2. Eight rows: the bulb, with its side bulbs, is also rotated an eighth and three eighths round its spine.',

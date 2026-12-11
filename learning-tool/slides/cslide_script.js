@@ -948,6 +948,7 @@
   function playStage(k, n) {
     var set = DATA.set[k], before;
     if (isStill(n)) { run(k, [{ f: set.stages[n].last, n: n, ms: 0 }]); return; }
+    if (n < 1) { run(k, steps(k, n, n)); return; }               // a first part that plays: from its own first frame
     before = set.stages[n - 1].last;
     run(k, [{ f: before, n: n, ms: (shown.k === k && shown.f === before) ? 1000 / set.fps : LEAD }].concat(steps(k, n, n)));
   }

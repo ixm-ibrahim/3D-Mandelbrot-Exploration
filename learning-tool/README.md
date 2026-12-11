@@ -4,19 +4,20 @@ A page that tells, step by step and with playing pictures, how a flat fractal ma
 shape. It is published as a page of its own; this folder holds the scripts that build it. Power 2 only, three
 fractals: the Basilica, the Rabbit and one that is twisted.
 
-The tool has six parts, A to F. Part A is told as nine slides, part B as eleven and part C as nine. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
+The tool has six parts, A to F. Part A is told as nine slides, part B as eleven, part C as ten and part D as two. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
 tool together. The other parts come as they are from `frame.html`.
 
 With every way of every fractal at every resolution the slides of parts A to C are more than one published page may
-hold (256 MiB). So the tool is built as two: parts A and B in one, part C in another, each with a link to the other
-where the missing part's tab and Next button would be (see "Building").
+hold (256 MiB). So the tool is built as three: parts A and B in one, part C in another, part D in a third, each
+with links to the others where a missing part's tab and Next button would be (see "Building").
 
 ## What is here
 
 | Path | What it is |
 | --- | --- |
-| `build.py` | Puts the tool together: `frame.html` with a slide viewer in parts A, B and C and a bar that stays in sight, and each slide page as `site/a/slide-NN.html`, `site/b/slide-NN.html` or `site/c/slide-NN.html`. `--only ab` or `--only c` builds the tool with those parts' slides alone, `--site DIR` names the folder it is built into, and `--elsewhere ADDRESS` is where the other tool stands: the parts that are not here become links to it |
-| `check.py` | Reads the built `site/` (or `--site DIR`) for words that name a machine or a person, for anything that reaches outside, lists what `build.py` changed in the frame page, and holds the files against the sizes the place the tool is published to takes (32 MiB a file, 256 MiB together). `--link ADDRESS`: the one address outside the tool that its pages may lead to, the other tool's |
+| `build.py` | Puts the tool together: `frame.html` with a slide viewer in parts A, B, C and D and a bar that stays in sight, and each slide page as `site/a/slide-NN.html`, `site/b/slide-NN.html`, `site/c/slide-NN.html` or `site/d/slide-NN.html`. `--only ab`, `--only c` or `--only d` builds the tool with those parts' slides alone, `--site DIR` names the folder it is built into, and `--elsewhere ab=ADDRESS,c=ADDRESS,d=ADDRESS` says where the other tools stand: the parts that are not here become links to them |
+| `check.py` | Reads the built `site/` (or `--site DIR`) for words that name a machine or a person, for anything that reaches outside, lists what `build.py` changed in the frame page, and holds the files against the sizes the place the tool is published to takes (32 MiB a file, 256 MiB together). `--link ADDRESS,ADDRESS`: the addresses outside the tool that its pages may lead to, the other tools' |
+| `dense.py` | The text a file of tiles is written in for the built tool: 13 bits as two letters out of 91, 7.7% shorter than base64 (see "The tiles"). `slides/cslide_view.js` reads it back |
 | `try_tool.py` | Opens the built tool in a headless browser, goes through the parts and the slides, photographs them and prints what the page reports as a problem |
 | `frame.html` | The tool with its parts A and C to F: the page that `build.py` starts from. Its parts A and C are shown only when the tool is built without their slides. Every slide of part A carries its engine and its part A, which draw the slide's picture live |
 | `pyrun_given.py` | Written by `pyrun.py --pins DIR`: the five files of Pyodide a reader hands to the page where the tool may not carry Python, each with size and sha256, and the lock entries of the three packages. |
@@ -31,7 +32,7 @@ In `slides/`:
 | `picks.py`, `pickshape.py` | The five places a reset can take as the new point, and the 3D shape each gives (`PICKSHAPE.md`) |
 | `pairs.py`, `pairshape.py` | The six ways to reset with two points, their shapes, and the twelve options side by side (`PAIRSHAPE.md`) |
 | `mend/more_facts.py` | A few more numbers of those shapes that the sentences of slides 8 and 9 are chosen by |
-| `mset.py` | Every point its own c: the Mandelbrot set as one more flat shape beside the three fractals, and the count of the 3D shape each of the twelve options gives on it (slide 10) |
+| `mset.py` | Every point its own c: the Mandelbrot set as one more flat shape beside the three fractals, and the count of the 3D shape each of the twelve options gives on it (slide 10). `back()`: which iteration brings each place of it back, by which part C tells its bulbs apart |
 | `s1/` to `s11/` | One folder for each slide of part B |
 | `bspace.py` | Part B's slides as shapes in space: while a slide of `b2/` to `b10/` is made, what `base.py`, `more.py` and `warp.py` draw is recorded as shapes of space (the plate, solids, spheres, circles, lines, labels) for the 3D view, in place of being drawn. Also the hops, the upright line and the found labels of slides 7 and 8, recorded |
 | `b2/` to `b6/` | Slides 2 to 6 of part B in the form of part C's slides (`python slides/cslide.py b2`, about three minutes each): each draws with the old slide's own code, from `s2/` to `s6/`, and takes its words from there |
@@ -41,7 +42,9 @@ In `slides/`:
 | `b9/`, `b10/` | Slides 9 (every option) and 10 (the Mandelbrot set) of part B in the same form: the twelve options are a menu in three groups, the old slides' three views are the steps, the line under the picture is the old slide's for the option, fractal and view. Before: `python slides/pickshape.py --count`, `python slides/pairshape.py`, `python slides/mend/more_facts.py` (slide 9) and `python slides/mset.py` (slide 10); then `python slides/cslide.py b9 --way 2` and so on up to `--way 12`, then `python slides/cslide.py b9`, and the same for `b10`. These two pages rest on the shape until the reader presses Play or a view (`AUTOPLAY = False`) |
 | `make_all.py` | Makes slides 2 and 3 |
 | `lines.py` | Every bulb's spine (in the code: a body's own line), from the point where the bulb hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
+| `mlines.py` | The same for the Mandelbrot set (part C's slide 9): its bulbs, each bulb's spine and the partner points of its two sides, found from the pull of the bulb's cycle (the cycle's multiplier: 1 at the root, 0 at the middle, -1 at the point opposite). `python slides/mlines.py` lists the bulbs and draws them for a look |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
+| `skin.py` | Part D: the line between a flat bulb and its vertical bulb (a copy of the bulb, with the bulbs on its edge, set across it), and the skin raised to the lines of every pair (`wish.Scene.graft` puts both there). Its head tells the wish in full |
 | `ways.py` | The words of the three approaches to standing a bulb upright (in the code: ways), for the slides of part C that have the menu "Vertical bulbs" |
 | `ways_study.py` | The three ways measured against each other on each fractal, and slide 7's test run in each way. No slide is made from it |
 | `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
@@ -49,7 +52,8 @@ In `slides/`:
 | `lie.py` | Part C's test for one point of space, run for every point: part B's sphere test, and a point that is not kept lies down (is rotated a quarter round the spine of the bulb under it; in ways 2 and 3 of slide 2 it is slid back as well) and is asked again, in each of the three ways of standing a bulb upright. It runs the test on a grid of space and measures it against the manual approach's pieces of slide 3. Slides 5 to 7 stand on it |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
-| `c1/`, `cw/`, `c2/` to `c8/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `c2/` to `c8/` are slides 3 to 9) |
+| `c1/`, `cw/`, `c2/` to `c7/`, `c9/`, `c8/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `c2/` to `c7/` are slides 3 to 8, `c9/` is slide 9 and `c8/` slide 10) |
+| `d1/`, `d2/` | The two slides of part D |
 | `alive.py`, `alive.js` | The picture of a slide of part A: the engine of `frame.html` with its part A, put into the slide's page (`alive.py`), and what sets it to the frame that shows (`alive.js`) |
 | `a1/` to `a9/` | One folder for each slide of part A |
 | `custom.py`, `custom_page.py` | A fractal of the reader's own: `custom.py` makes the row of `base.py`'s table from c alone (colours, window, where the eye stands), `custom_page.py` works one slide out for it in the form the slide's page takes |
@@ -70,7 +74,7 @@ Slide 10 of part B (`s10/`) has fewer of them. It shows one shape, the Mandelbro
 the reader chooses, and nothing plays: no animated picture, no sheet, no trial on a made-up page. Its `look_page.py`
 tries the built page in a browser instead.
 
-A slide folder of part A or part C has two scripts, and `cslide.py` does the rest for every slide alike:
+A slide folder of part A, C or D has two scripts, and `cslide.py` does the rest for every slide alike:
 
 | Script | What it holds |
 | --- | --- |
@@ -100,8 +104,9 @@ another slide refers to it.
 | 5 | `c4/` | Where the vertical bulbs come from: a point is laid down round a bulb spine onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated. In the approach picked on slide 2 | The test for one point, with each bulb's spine given to it; each way |
 | 6 | `c5/` | Which bulb spine a point takes: the one of the bulb straight under it. A point of a bulb on a bulb finds two spines that way, one after the other; the picture splits in two to show where it was and where it is now. In the approach picked on slide 2 | Two points followed through the test (`lie.steps`), each way; the solids are the pieces of slides 1 and 3 |
 | 7 | `c6/` | One test for every point of space, stated in full: part B's sphere test, lying down as often as it takes: never (part B's shape), once (the vertical bulbs), twice and three times (the bulbs on bulbs). In the approach picked on slide 2 | The test is `lie.py`'s; the solids are drawn from the pieces of slide 3, each way |
-| 8 | `c7/` | The mix: each inflation of part B with each approach to the vertical bulbs. Two menus: "Vertical bulbs" (the three approaches) and "Inflation" (five of part B's twelve options: every point of the circle; the furthest point; a point at the side; the two side points; the furthest and the nearest point). Three stills: inflated, vertical bulbs, bulbs on bulbs | The manual approach (`wish.py`), each copy as thick as the inflation picked makes the part of the flat fractal it is a copy of (`optshape.field`); the fifteen pairs of choices |
-| 9 | `c8/` | Where part C ends, the surface bulb wish: the vertical bulbs stand in rows, on top of a bulb and under it. Copies at more angles give four, eight and sixteen rows, which crowd at the spine's ends and end as rings (part A's Lathe). Small bulbs all over a bulb's skin are still missing | The manual approach (`wish.py`), way 1: copies of the middle bulb with its side bulbs, rotated round its spine by the angles named |
+| 8 | `c7/` | The mix: each inflation of part B with each approach to the vertical bulbs. Two menus: "Vertical bulbs" (the three approaches) and "Inflation" (five of part B's twelve options: every point of the circle; the furthest point; a point at the side; the two side points; the furthest and the nearest point). Three stills: inflated, vertical bulbs, bulbs on bulbs. It ends on the part's choice: approach 3, which every slide after it uses | The manual approach (`wish.py`), each copy as thick as the inflation picked makes the part of the flat fractal it is a copy of (`optshape.field`); the fifteen pairs of choices |
+| 9 | `c9/` | The same for the Mandelbrot set, where every point is its own c: its bulbs have spines too, and each bulb along the x-axis is stood upright on its spine with the bulbs on its sides; then the bulbs that gives, three rounds. One menu, "Inflation" (slide 8's five) | The manual approach (`wish.py`, approach 3); the bulbs, spines and partner points of the set from `mlines.py` |
+| 10 | `c8/` | Where part C ends, the surface bulb wish: the vertical bulbs stand in rows, on top of a bulb and under it. Copies at more angles give four, eight and sixteen rows, which crowd at the spine's ends and end as rings (part A's Lathe). Small bulbs all over a bulb's skin are still missing | The manual approach (`wish.py`), approach 3: copies of the middle bulb with its side bulbs, rotated round its spine by the angles named |
 
 Each slide says under its heading what it is (`STATUS` in its `slide_common.py`; the kinds are `wish`, `worked` and
 `test`): a wish made by the manual approach, worked out from the 2D formula, or a test for one point of space that
@@ -230,15 +235,65 @@ hangs on which, the partner points).
   two that are found once and kept (they fall apart), the pair across and the pair along (each falls apart on one
   fractal), and the highest point (it looks like the whole circle, and the part's 256 MiB had no room for it). The
   slide has Standard only and no Custom: fifteen pairs for three fractals are 24.6 MB as they are.
-- Slide 9 ends the part on what is still missing. The vertical bulbs stand in rows, on top of a bulb and under it.
+- Slide 8 also makes the part's choice (`CONCLUSION` in `c7/slide_common.py`): approach 3, the only one that
+  stands every bulb upright on all three fractals with every inflation. From there on a slide stands bulbs
+  upright by approach 3 (`APPROACH = 3` in its `frames.py`, set on the `Scene`) and has no menu for it. The tool
+  carries the approach picked from slide to slide only among the slides that have the menu "Vertical bulbs".
+- Slide 9 does it all for the Mandelbrot set, the flat shape part B's slide 10 inflates (`mset.py`: one more row
+  of `base.py`'s table, on a coarser grid). Its bulbs cannot be told apart as the fractals' are, by wearing the
+  shape down until it falls into pieces: they join at their roots with broad necks. So a bulb is the places of
+  one period that hang together (`wish._own_bodies`, from `mset.back`), and its spine and partner points come
+  from the pull of its cycle (`mlines.py`): the bulb is the part of the plane where the pull is smaller than 1,
+  the spine is where the pull is a real number, from 1 (the root) through 0 (the middle) to -1 (the point
+  opposite), and partner points are the two points of the edge whose pulls are mirror images. 62 bulbs have a
+  spine of 0.012 or longer; 40 are long enough to be stood upright (`wish.LEAST_OWN`, set in a gap of the
+  lengths so that the bulbs of one ring are all in or all out). The three approaches agree on this shape: no
+  bulb is slid by more than a fortieth of its length or rotated by more than 0.6 degrees, so the slide has no
+  menu for them. Its one menu is the inflation (`cslide.py`'s ways, as on part B's slide 10): `python
+  slides/cslide.py c9 --way 2` and so on up to `--way 5`, then `python slides/cslide.py c9`.
+- Slide 10 ends the part on what is still missing. The vertical bulbs stand in rows, on top of a bulb and under it.
   The slide rotates more copies of the middle bulb with its side bulbs round its spine (`c8/frames.py`, `ROWS`:
-  the shares of a quarter turn): four rows, eight, sixteen. More rows do not give bulbs all over the skin: the rows
+  the shares of a quarter turn; by approach 3, where a copy past upright is slid and laid as its mirror image
+  before upright is, `wish.Scene.stand`): four rows, eight, sixteen. More rows do not give bulbs all over the skin: the rows
   crowd at the spine's ends, the bulb gets a ridge for each, and with every angle the ridges are rings, part A's
   Lathe. The wish itself, small bulbs all over each bulb's skin, has no picture: nothing here makes one.
 
 A slide that went before told part B's two points put across a bulb's spine. It is gone: it gives something
 upright only where the fractal mirrors itself across the line (the Basilica), and the bulb it gives is the same all
 round its line, like a shape made on a lathe, not inflated.
+
+## Part D's slides
+
+Part D asks what lies on a bulb's skin between its flat bulbs and its vertical bulbs. Both slides are a wish, made
+by the manual approach (`skin.py`, whose head says it in full; the vertical bulbs are `wish.py`'s, by approach 3).
+In the tool the part's tab says "Surface bulbs: what we expect" (`build.py` changes the frame page's words for it).
+
+| Slide | Folder | What it tells |
+| --- | --- | --- |
+| 1 | `d1/` | The seam between a flat bulb and its vertical bulb. Cut the solid across the spine through the bulbs over and under its middle: a square on its corner, with bare, straight sides (the seam, a red line). The flat fractal has nothing like it: its edge bends all the way and bulbs hang all along it (the same red line, on the edge from the bulb over the middle to the end of the spine). The wish: that edge in place of the seam. The bulb, with the bulbs on its edge, is stood upright, rotated a quarter of the way round and fitted between the two flat bulbs and the two vertical bulbs |
+| 2 | `d2/` | Filling the skin between the lines. Every pair of flat bulbs (one on either side of the spine) has its two vertical bulbs, so every pair gets the line of slide 1, made smaller. Then the skin itself is raised to the lines: every cut across the spine has the bulb's own shape, and bulbs hang all along it |
+
+- The line (`skin.fit`, `skin.where`, `skin.put`). The copy is the bulb itself with every bulb on its edge but the
+  two over and under the middle (those are the vertical bulbs already). It is stood upright about its spine, as
+  part C stands a bulb upright, then rotated a quarter round the upright line through its middle: the far end of
+  its spine comes to the flat bulb on the left, the root end to the one on the right. (The other way round gives
+  the mirror image; the choice keeps the directions spine, across, up in their order.) Then it is fitted: the bulb
+  is cut into four quarters about its middle (at the two ends of its spine and the two roots over and under the
+  middle), and each quarter is laid evenly on the triangle between the middle of the cut, a flat bulb's root and a
+  vertical bulb's root. Seen along the spine, the cut is the flat bulb's own outline again.
+- On the Basilica and the Rabbit the fitting is only a squeeze along the spine. On the Twisted fractal approach 3
+  stands a vertical bulb over another place of the spine than the one its flat bulb hangs across from, so the four
+  triangles lean, and the copy is warped with them. It is a proof of concept there, and rough.
+- The raised skin (`skin.loft`, `skin.raise_skin`). A place of the bulb lies on the chord between two partner
+  points of its edge (`wish.pairs`), at some share of the way from the chord's middle to its end. The skin stands
+  there as high as the rim of the bulb's copy would, were a pair hanging just there. The heights are evened out
+  over two grid steps (`skin.LOFT_EVEN`). While the skin rises, the copies of the bulb grow thin (their own bodies
+  would stand out of the raised skin); their bulbs stay.
+- Only side bulbs that have a spine of their own are paired (0.02 or longer): the Basilica's middle bulb has nine
+  pairs, the Rabbit's and the Twisted fractal's three each.
+- Neither slide has a menu. Both have Standard and High, and no Custom. `python slides/cslide.py d1`, then
+  `python slides/cslide.py d2`. Slide 1's first step plays (the picture goes close to the bulb), so a press on a
+  first step's button plays it from its own first frame (`cslide_script.js`, `playStage`).
 
 ## The page of a slide
 
@@ -288,8 +343,9 @@ steps end close to a small bulb.
   `cslide_view.js`): the picture dims while it is read, and a read that fails is tried twice more. The slide's own
   page, as `cslide.py` makes it, is still one file with everything inside. `check.py` holds each such file against
   the page that names it and adds all files up (`python check.py --other N` counts N bytes more, for slides 1 and
-  11 of part B where they are stand-ins here). All parts in one tool come to 375 MiB with the tiles below, 119
-  over; so the tool is built as two (see "Building"): parts A and B at 125 MiB, part C at 253 MiB of the 256.
+  11 of part B where they are stand-ins here). All parts in one tool come to 362 MiB with the tiles below, 106
+  over; so the tool is built as three (see "Building"): parts A and B at 125 MiB, part C at 236 MiB of the 256,
+  part D at 20 MiB.
   (With the finer solids in tiles, only slide 5 of part C is still over 20 MiB and has such files.)
   *The tiles.* In the tool the finer solids do not lie in the pages either. `cslide.py <slide> --tiles 1` cuts the
   solids of every place of the grid into tiles, and `--tiles 4` those of a grid four times as fine
@@ -305,8 +361,14 @@ steps end close to a small bulb.
   of a part's slides out beside its pages, each solid once however many slides, frames and ways show it:
   `c/t<k>.json` (which tiles a solid has and where their bytes lie) with `c/t<k>a-NNN.txt` (High) and
   `c/t<k>b-NNN.txt` (Highest), and takes the finer solids out of the pages. The place the tool is published to
-  serves pages, text, pictures and the like, and no file of bare bytes: so a file of tiles is text, about 0.9 MB
-  of tiles written in base64 (1.2 MB).
+  serves pages, text, pictures and the like, and no file of bare bytes: so a file of tiles is text. `dense.py`
+  writes 13 bits as two letters out of 91 (such a text begins with `~`; the viewer's `bytesOf` reads it, and
+  base64 as before): 7.7% shorter than base64, which took part C from 253 MiB to 234 with nothing lost.
+  Where part C's room goes: Highest's tiles two fifths, High's a seventh, the pages and the files of shapes
+  beside them the rest. The tiles' packing is near what it can be: second differences came out 37% larger
+  and a guess from the row before 30% larger, and LZMA, 18% smaller, has no reader in a browser. What would
+  still make room takes something away: Highest three times as fine as Standard in place of four is about
+  40 MiB less.
   High reads all the tiles of the frame that shows. A whole shape on the fine grid is 35 to 80 million places,
   more than a graphics card should be asked to hold: Highest shows the tiles of the part of the shape the reader
   looks at, once that part holds no more than 8 million places (`TILE_MOST` in `cslide_view.js`; from about six
@@ -395,30 +457,35 @@ script host that comes with Windows.
     python slides/lie.py                    # the test of part C's slides 6 and 7 on a grid of space, and its numbers
     python slides/cslide.py cw --way 2      # a slide with the menu "Vertical bulbs" (cw, c2): Twisted's shapes in way 2, and the
     python slides/cslide.py cw --way 3      # same in way 3, before the slide itself is built
-    python slides/cslide.py c1              # and so on for cw and c2 to c8; add --look to try the built page in a browser
+    python slides/cslide.py c1              # and so on for cw and c2 to c9; add --look to try the built page in a browser
+                                            #   (c7 and c9 have a menu of inflations: --way 2 and so on first)
                                             # --page: only the page anew, from the shapes that are kept
                                             # --fine: only the finer solids (High) anew, then the page
                                             # --tiles 1, --tiles 4: the tiles of the finer solids for the tool (see "the tiles");
                                             #   with --way 2 or --way 3: that way's (--tiles 1 only)
                                             # --pictures: the drawing code's own pictures as well, into c1/frames/
+    python slides/cslide.py d1              # part D: d1, then d2
     python slides/cslide.py a1              # and so on for a2 to a9: a second each, nothing is drawn for them
-    python build.py                         # --without-a, --without-c: that part as frame.html has it
+    python build.py                         # --without-a, --without-c, --without-d: that part as frame.html has it
                                             # --py DIR or --py-given: with the Custom button (see "A fractal of the reader's own")
     python check.py
     python try_tool.py
 
 The whole tool in one `site/` is for trying it here (`try_tool.py`): it is more than may be published as one. What
-is published is two tools, each built into a folder of its own and told where the other one stands:
+is published is three tools, each built into a folder of its own and told where the others stand:
 
-    python build.py --py-given --only ab --site site_ab --elsewhere ADDRESS_OF_PART_C
-    python build.py --py-given --only c  --site site_c  --elsewhere ADDRESS_OF_PARTS_A_AND_B
-    python check.py --site site_ab --link ADDRESS_OF_PART_C --other N
-    python check.py --site site_c  --link ADDRESS_OF_PARTS_A_AND_B
+    python build.py --py-given --only ab --site site_ab --elsewhere c=ADDRESS_C,d=ADDRESS_D
+    python build.py --py-given --only c  --site site_c  --elsewhere ab=ADDRESS_AB,d=ADDRESS_D
+    python build.py            --only d  --site site_d  --elsewhere ab=ADDRESS_AB,c=ADDRESS_C
+    python check.py --site site_ab --link ADDRESS_C,ADDRESS_D --other N
+    python check.py --site site_c  --link ADDRESS_AB,ADDRESS_D
+    python check.py --site site_d  --link ADDRESS_AB,ADDRESS_C
 
 In the tool of parts A and B, part C's tab, its place on the one-row bar and the Next button of part B's last slide
 are links to the other tool (`ADDRESS#part-d`; a tool opens the part its address names after `#part-`), and so the
 other way round. A reader who comes to a part that is not in the tool sees a box with the link in the part's place.
-Without `--elsewhere` those places are left out. `check.py --link` lets exactly that address through and stops
+The same holds for part D, whose tab comes after part C's. A tool whose address is not given is left out of
+`--elsewhere`, and its parts' places are left out. `check.py --link` lets exactly those addresses through and stops
 if a link leads anywhere else.
 
 The tiles of a slide's finer solids are made after the slide (`--tiles 1`, for each way of a slide with a menu, and

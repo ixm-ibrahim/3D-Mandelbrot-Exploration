@@ -1,17 +1,20 @@
 # -*- coding: utf-8 -*-
-# build.py : the learning tool, with parts A, B and C told as slides.
-# It takes the frame page (frame.html: the tool with its parts A and C to F) and changes one thing: while part A, part B
-# or part C is open, the shared panel is hidden and a slide viewer stands in its place (Back, Next, one button for each
-# slide, the slide's own page in a frame). Each slide page becomes a file of its own, a/slide-NN.html, b/slide-NN.html
-# or c/slide-NN.html, with a few lines added at its end that tell the tool how tall the slide is and which fractal is
-# shown, and take the fractal from the tool.
-#   python build.py               -> site\index.html, site\a\slide-01.html ..., site\b\..., site\c\... (the folder is made anew)
+# build.py : the learning tool, with parts A, B, C and D told as slides.
+# It takes the frame page (frame.html: the tool with its parts A and C to F) and changes one thing: while part A, B, C
+# or D is open, the shared panel is hidden and a slide viewer stands in its place (Back, Next, one button for each
+# slide, the slide's own page in a frame). Each slide page becomes a file of its own, a/slide-NN.html, b/slide-NN.html,
+# c/slide-NN.html or d/slide-NN.html, with a few lines added at its end that tell the tool how tall the slide is and
+# which fractal is shown, and take the fractal from the tool.
+#   python build.py               -> site\index.html, site\a\slide-01.html ..., site\b\..., site\c\..., site\d\... (the folder is made anew)
 #   python build.py --upto 7      -> of part B only the slides 1 to 7
 #   python build.py --without-a   -> part A stays as the frame page has it (its slides are not needed then)
 #   python build.py --without-c   -> part C stays as the frame page has it (its slides are not needed then)
-#   python build.py --only ab     -> a tool that holds parts A and B alone; --only c: part C alone. Each goes to a place of
-#                                    its own (one place may hold 256 MiB), and the parts it does not hold lead to the
-#                                    other place: --elsewhere ADDRESS says where that is (without it they say so and no more)
+#   python build.py --without-d   -> part D stays as the frame page has it (its slides are not needed then)
+#   python build.py --only ab     -> a tool that holds parts A and B alone; --only c: part C alone; --only d: part D alone.
+#                                    Each goes to a place of its own (one place may hold 256 MiB), and the parts it does
+#                                    not hold lead to the other places: --elsewhere ab=ADDRESS,c=ADDRESS,d=ADDRESS says
+#                                    where each of the other tools is (a tool that is not named: its parts say that
+#                                    they stand elsewhere and no more; one bare ADDRESS: every other tool is there)
 #   python build.py --site DIR    -> the tool goes to DIR beside this file (unless given: site)
 #   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b10, DIR\s11 and DIR\c1 ... (unless given: slides\)
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
@@ -29,14 +32,22 @@
 # tiles are text, their bytes written in base64: the place the tool is published to serves no file of bare bytes.)
 #   python build.py --without-tiles   -> the pages keep their own finer solids, and no tiles are laid out
 import io, os, re, sys, json, shutil, base64
+import dense
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
 SITE = os.path.join(HERE, sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else 'site')
 ONLY = sys.argv[sys.argv.index('--only') + 1].lower() if '--only' in sys.argv else None
 ELSEWHERE = sys.argv[sys.argv.index('--elsewhere') + 1] if '--elsewhere' in sys.argv else None
-assert ONLY in (None, 'ab', 'c'), '--only ab (parts A and B) or --only c (part C)'
+# the tools the parts are dealt out to, and the parts each holds (by the part's key in the frame page: part C is 'd', part D is 'e')
+TOOLS = (('ab', ('a', 'b')), ('c', ('d',)), ('d', ('e',)))
+PART_WORD = {'a': 'Part A', 'b': 'Part B', 'd': 'Part C', 'e': 'Part D'}
+assert ONLY in (None,) + tuple(t for t, keys in TOOLS), '--only ab (parts A and B), --only c (part C) or --only d (part D)'
 assert ONLY or not ELSEWHERE, '--elsewhere goes with --only'
-assert not ELSEWHERE or re.match(r'https://claude\.ai/[A-Za-z0-9/_-]+$', ELSEWHERE), '--elsewhere: the address of the other tool, without anything after it'
+if ELSEWHERE and '=' not in ELSEWHERE: ELSEWHERE = ','.join('%s=%s' % (t, ELSEWHERE) for t, keys in TOOLS if t != ONLY)
+ELSEWHERE = dict(item.split('=', 1) for item in ELSEWHERE.split(',')) if ELSEWHERE else {}
+for t, at in ELSEWHERE.items():
+    assert t in dict(TOOLS) and t != ONLY, '--elsewhere: %s is not another tool' % t
+    assert re.match(r'https://claude\.ai/[A-Za-z0-9/_-]+$', at), '--elsewhere: the address of the other tool, without anything after it'
 PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os.path.join(HERE, 'slides')
 PY = sys.argv[sys.argv.index('--py') + 1] if '--py' in sys.argv else None
 PYG = '--py-given' in sys.argv
@@ -89,28 +100,39 @@ SLIDES_C = [
     (6, 'c5', 'which-bulb-spine-slide.html', 'Which bulb spine', 'plays'),
     (7, 'c6', 'one-test-for-every-point-slide.html', 'One test for every point', 'plays'),
     (8, 'c7', 'mix-inflations-and-vertical-bulbs-slide.html', 'Mix: inflation and vertical bulbs', 'plays'),
-    (9, 'c8', 'the-surface-bulb-wish-slide.html', 'The surface bulb wish', 'plays'),
+    (9, 'c9', 'mandelbrot-set-with-vertical-bulbs-slide.html', 'The Mandelbrot set', 'plays'),
+    (10, 'c8', 'the-surface-bulb-wish-slide.html', 'The surface bulb wish', 'plays'),
+]
+# part D's slides (their pages are made by slides\cslide.py: python slides\cslide.py d1; d2 has a menu: also --way 2, then --page)
+SLIDES_D = [
+    (1, 'd1', 'line-between-flat-and-vertical-bulbs-slide.html', 'The line of bulbs', 'plays'),
+    (2, 'd2', 'filling-the-skin-between-the-lines-slide.html', 'Filling the skin', 'plays'),
 ]
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
 # the parts told as slides: the part's key in the frame page, the folder its slide pages go to, its letter, its
 # slides, and where Next leads after its last slide (that part's key, the words on the button)
-SETS = [] if '--without-a' in sys.argv or ONLY == 'c' else [('a', 'a', 'A', SLIDES_A, ('b', 'Part B'))]
-if ONLY != 'c': SETS.append(('b', 'b', 'B', [r for r in SLIDES_B if r[0] <= upto], ('d', 'Part C')))
-if '--without-c' not in sys.argv and ONLY != 'ab': SETS.append(('d', 'c', 'C', SLIDES_C, ('e', 'Part D')))
-# the parts this tool does not hold, which stand in the other tool: the part's key -> its name and where it is
-# (the other tool's address, with the part to open named after it; None: not known yet)
-OUT_PARTS = {'ab': (('d', 'Part C'),), 'c': (('a', 'Part A'), ('b', 'Part B'))}.get(ONLY, ())
-OUT_PARTS = dict((key, {'word': word, 'at': ELSEWHERE + '#part-' + key if ELSEWHERE else None}) for key, word in OUT_PARTS)
+SETS = [] if '--without-a' in sys.argv or ONLY not in (None, 'ab') else [('a', 'a', 'A', SLIDES_A, ('b', 'Part B'))]
+if ONLY in (None, 'ab'): SETS.append(('b', 'b', 'B', [r for r in SLIDES_B if r[0] <= upto], ('d', 'Part C')))
+if '--without-c' not in sys.argv and ONLY in (None, 'c'): SETS.append(('d', 'c', 'C', SLIDES_C, ('e', 'Part D')))
+if '--without-d' not in sys.argv and ONLY in (None, 'd'): SETS.append(('e', 'd', 'D', SLIDES_D, ('f', 'Part E')))
+# the parts this tool does not hold, which stand in another tool: the part's key -> its name and where it is
+# (that tool's address, with the part to open named after it; None: not known yet)
+OUT_PARTS = dict((key, {'word': PART_WORD[key], 'at': ELSEWHERE[t] + '#part-' + key if t in ELSEWHERE else None})
+                 for t, keys in TOOLS if ONLY and t != ONLY for key in keys)
+# part D is told anew as slides, under another name than the frame page gives it: the frame page's part D went on
+# with the vertical bulbs; the slides' part D is the wish for the bulbs on the rest of the skin
+PART_D_OLD, PART_D_NEW = u'Vertical bulbs: the options', u'Surface bulbs: what we expect'
+PART_D_SLIDES = any(key == 'e' for key, folder, letter, rows, after in SETS) or 'e' in OUT_PARTS
 SETS = [(key, folder, letter, [(n, os.path.join(PAGES, d, f), w, kind) for n, d, f, w, kind in rows], after) for key, folder, letter, rows, after in SETS]
 for key, folder, letter, rows, after in SETS:
     for n, p, w, kind in rows:
         assert os.path.exists(p), 'missing: slide %d of part %s, %s (made by %s)' % (n, letter, p, 'make_slide.py in its folder' if letter == 'B' else 'slides/cslide.py')
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
-          'Part A gives the 2D formula in playing slides, part B tells in slides how a point in space gets a sphere and which choices that brings, '
-          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its spine, three approaches to that, where the bulb spines come from, what test of a single point gives the vertical bulbs, '
-          'and each inflation mixed with each approach, '
-          'and the later parts go on with bulbs on top of the bodies and bulbs all over their surface.')
+          'Part A gives the 2D formula in playing slides, part B tells how a point in space gets a sphere and which choices that brings, '
+          'part C tells where vertical bulbs come from: each bulb stood upright on its spine, three approaches to that, what test of a point gives them, '
+          'each inflation mixed with each approach, and the same for the Mandelbrot set. '
+          'Part D begins with what we expect on the skin between the flat bulbs and the vertical bulbs; the later parts go on with bulbs all over the surface.')
 assert len(SEARCH) < 600
 
 # ---- one line of each slide page's own script is changed: which fractal it opens on
@@ -411,10 +433,10 @@ SCRIPT = u"""<script>
   var GIVEN = __GIVEN__, PYF = { have: {}, bytes: {}, ok: false, reading: false, used: false, late: [] }, bsp = $('bsp');
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3' || (PYTHON && f === CUSTOM_K)) fractal = f; } catch (e) {}
   try { var cu = JSON.parse(localStorage.getItem('lt-custom') || 'null'); if (cu && isFinite(+cu.x) && isFinite(+cu.y)) cust = { x: +cu.x, y: +cu.y, go: !!cu.go }; } catch (e) {}
-  /* the way of standing a bulb upright the reader picked on a slide of part C that has the Way menu. It belongs to
-     part C alone (WAYED): a slide of another part with a menu of its own choices (part B's slide 7, the new point)
-     keeps what is picked on it to itself */
-  function wayed() { return !!set && set.dir === 'c'; }
+  /* the way of standing a bulb upright the reader picked on a slide that has the menu "Vertical bulbs" (set.ways says
+     which slides have it). A slide with a menu of other choices (part B's slide 7, the new point; part C's slide 9,
+     the inflation) keeps what is picked on it to itself */
+  function wayed(n) { var w = set && set.ways; return !!w && !!w[(n == null ? cur : n) - 1]; }
   try { var wy = localStorage.getItem('lt-c-way'); if (wy === '1' || wy === '2' || wy === '3') way = wy; } catch (e) {}
   /* the slide a part was left on */
   function left(k) {
@@ -453,7 +475,7 @@ SCRIPT = u"""<script>
     var h = $('ysr'); if (h && on) h.textContent = name(cur);
   }
   function say(it, what) {
-    what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal; if (way != null && wayed()) what.way = way;
+    what.ltTool = 1; what.bar = 1; if (fractal != null) what.fractal = fractal; if (way != null && wayed(it.n)) what.way = way;
     if (PYTHON) { what.py = 1; if (cust) what.cust = cust; }
     try { it.frame.contentWindow.postMessage(what, '*'); } catch (e) {}
   }
@@ -555,7 +577,7 @@ SCRIPT = u"""<script>
     it.frame.title = name(n);
     it.frame.addEventListener('load', function () { arrived(it); });
     /* the slide opens on the fractal the reader has chosen, and in the way picked: it reads them from the end of its address */
-    it.frame.src = set.dir + '/slide-' + (n < 10 ? '0' : '') + n + '.html' + (fractal != null || (way != null && wayed()) ? '#' + [fractal != null ? 'k=' + fractal : '', way != null && wayed() ? 'w=' + way : ''].filter(Boolean).join('&') : '');
+    it.frame.src = set.dir + '/slide-' + (n < 10 ? '0' : '') + n + '.html' + (fractal != null || (way != null && wayed(n)) ? '#' + [fractal != null ? 'k=' + fractal : '', way != null && wayed(n) ? 'w=' + way : ''].filter(Boolean).join('&') : '');
     it.wrap.appendChild(it.frame); box.appendChild(it.wrap); pool[n] = it;
     return it;
   }
@@ -866,6 +888,9 @@ SCRIPT = u"""<script>
 """
 
 
+APPROACH_MENU = u'Vertical bulbs <select id="waypick"'          # in a slide page: its first menu picks the approach to the vertical bulbs (slides/ways.py)
+
+
 def build():
     t = io.open(BASE, encoding='utf-8').read()
 
@@ -885,13 +910,18 @@ def build():
     if ONLY:
         t = once(u"if(!k){try{k=localStorage.getItem('lt-part')}catch(e){}}",
                  u"if(!k){try{k=localStorage.getItem('lt-part')}catch(e){}if(k&&%s.indexOf(k)>=0)k=null}" % json.dumps(sorted(OUT_PARTS), separators=(',', ':')))
-        if ONLY == 'c': t = once(u"start:k||'a'", u"start:k||'d'")
+        if ONLY != 'ab': t = once(u"start:k||'a'", u"start:k||'%s'" % dict(TOOLS)[ONLY][0])
+    if PART_D_SLIDES:
+        t = once(u'<b>Part D</b><span>%s</span>' % PART_D_OLD, u'<b>Part D</b><span>%s</span>' % PART_D_NEW)
+        t = once(u"tab:'Part D',sub:'%s'" % PART_D_OLD, u"tab:'Part D',sub:'%s'" % PART_D_NEW)
     # the viewer's markup: inside the open part, after the shared panel
     old = u'<div id="ys" style="min-height:84px"></div>\n</div>\n</section>\n'
     t = once(old, u'<div id="ys" style="min-height:84px"></div>\n</div>\n' + viewer_markup() + u'</section>\n')
     # the viewer's styles and script: before the script that sets the first heading, so that the hooks are in place
     # before the tool starts
-    sets = json.dumps({key: {'dir': folder, 'letter': letter, 'names': [w for n, p, w, kind in rows], 'next': after[0], 'after': after[1]}
+    # 'ways': which of the part's slides have the menu "Vertical bulbs" (the approach picked on one goes along to the others)
+    sets = json.dumps({key: {'dir': folder, 'letter': letter, 'names': [w for n, p, w, kind in rows], 'next': after[0], 'after': after[1],
+                             'ways': [1 if APPROACH_MENU in io.open(p, encoding='utf-8').read() else 0 for n, p, w, kind in rows]}
                        for key, folder, letter, rows, after in SETS}, ensure_ascii=False, sort_keys=True)
     old = u'<script data-lt-first>'
     given = u'null'
@@ -949,6 +979,8 @@ WITHOUT_TILES = '--without-tiles' in sys.argv
 
 class Tiles:
     """the tiles of one part's slides, for one fractal"""
+    tight = False                        # the files are written the tight way (dense.py), not in base64: see tight() below
+
     def __init__(self, out, k): self.out = out; self.k = k; self.names = {}; self.solids = []; self.files = []; self.open = {}; self.size = 0; self.places = {}
 
     def solid(self, name, grid):
@@ -970,7 +1002,7 @@ class Tiles:
         for g in ([tag] if tag else sorted(self.open)):
             cur = self.open.get(g)
             if cur is not None and len(cur[1]):
-                text = base64.b64encode(bytes(cur[1])); io.open(os.path.join(self.out, self.files[cur[0]]), 'wb').write(text); self.size += len(text)
+                text = dense.write(bytes(cur[1])).encode('ascii') if self.tight else base64.b64encode(bytes(cur[1])); io.open(os.path.join(self.out, self.files[cur[0]]), 'wb').write(text); self.size += len(text)
             if tag: self.files.append('t%d%s-%03d.txt' % (self.k, g, sum(1 for f in self.files if f.startswith('t%d%s-' % (self.k, g))))); self.open[g] = [len(self.files) - 1, bytearray()]
         return self.open.get(tag)
 
@@ -1006,6 +1038,22 @@ def tiled(s, d, stores, out):
     return s[:m.start(1)] + json.dumps(every, separators=(',', ':')) + s[m.end(1):]
 
 
+# base64 loses a quarter of every letter. A page whose 3D view can read the tighter writing of dense.py (it says so:
+# the word DENSE91 in slides/cslide_view.js) has its blocks of shapes written that way here, 7.7% shorter, and the
+# files of tiles of a part are written that way when all the part's pages can read it. A slide's page by itself, as
+# slides/cslide.py makes it, stays in base64.
+def tight(s):
+    """the page with every block of its shapes written the tight way (unchanged if its 3D view cannot read that)"""
+    m = re.search(r'var SLIDE_SHAPES = (\{.*?\});\n</script>', s, re.S)
+    if not m or 'DENSE91' not in s: return s
+    every = json.loads(m.group(1))
+    for one in every.values():
+        if not isinstance(one, dict): continue
+        for e in [one] + [x for x in one.get('fine', []) if isinstance(x, dict)]:
+            if isinstance(e.get('block'), str) and e['block'][:1] != dense.MARK: e['block'] = dense.from_base64(e['block'])
+    return s[:m.start(1)] + json.dumps(every, separators=(',', ':')) + s[m.end(1):]
+
+
 if os.path.isdir(SITE): shutil.rmtree(SITE)
 os.makedirs(SITE)
 page = SHELL_HEAD + build() + SHELL_FOOT
@@ -1014,6 +1062,7 @@ print('index.html %d bytes (the frame page: %d)' % (os.path.getsize(os.path.join
 total = os.path.getsize(os.path.join(SITE, 'index.html')); files = 1
 for key, folder, letter, rows, after in SETS:
     os.makedirs(os.path.join(SITE, folder)); stores = {}
+    Tiles.tight = all('DENSE91' in io.open(p, encoding='utf-8').read() for n, p, w, kind in rows)
     for n, p, w, kind in rows:
         s = io.open(p, encoding='utf-8').read()
         assert kind in ('plays', 'steps', 'waits', 'still'), (n, kind)
@@ -1029,7 +1078,7 @@ for key, folder, letter, rows, after in SETS:
         # only a slide that plays is started and stopped from outside
         s = s.replace('</body>', HELPER.replace('__AUTO__', 'true' if kind == 'plays' else 'false') + '</body>', 1)
         beside = {}
-        s = tiled(s, os.path.basename(os.path.dirname(p)), stores, os.path.join(SITE, folder))
+        s = tight(tiled(s, os.path.basename(os.path.dirname(p)), stores, os.path.join(SITE, folder)))
         if len(s) > APART_OVER: s, beside = apart(s, 'slide-%02d' % n)
         out = os.path.join(SITE, folder, 'slide-%02d.html' % n)
         io.open(out, 'w', encoding='utf-8', newline='\n').write(s)

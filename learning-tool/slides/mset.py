@@ -241,6 +241,14 @@ def shape(fresh=False):
     B._shapes[K] = S; return S
 
 
+def back():
+    """for every place of the grid: how many iterations bring its point back to where it was (0 outside the flat
+    shape). The joined places with one number are one bulb (wish.py tells the bulbs apart by it: at this grid the
+    bulbs run into each other where one hangs on another)."""
+    shape()
+    with np.load(os.path.join(B.CACHE, 'flat_%d.npz' % K), allow_pickle=False) as Z: return Z['back']
+
+
 # ========================================================================================================== the counts
 def _pair_band(job):
     """one process: a pair's shape over the rows ra..rb of the grid's upper half, as pairshape._band counts a

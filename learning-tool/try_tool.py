@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # try_tool.py : the built tool (site\index.html) in headless Chrome, through the project's own tools/shot.py (read, not
 # changed; no bytecode written beside it). It opens the page from a small local server on this machine (so that the
-# frames and their pages are served as on the real place), goes through the parts and the slides of parts A, B and C,
+# frames and their pages are served as on the real place), goes through the parts and the slides of parts A, B, C and D,
 # and photographs. What the page logs as a problem is printed.
 #   python try_tool.py [width height] [--py DIR]     -> shots\t19_<width>_*.png
 # --py DIR: for a build in which the reader hands Python over (build.py --py-given --py-js DIR): Pyodide's five files
@@ -19,6 +19,7 @@ H = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
 NS = len([f for f in os.listdir(os.path.join(SITE, 'b')) if f.startswith('slide-') and f.endswith('.html')])
 NA = len([f for f in os.listdir(os.path.join(SITE, 'a')) if f.startswith('slide-') and f.endswith('.html')]) if os.path.isdir(os.path.join(SITE, 'a')) else 0     # 0: part A is not told as slides
 NC = len([f for f in os.listdir(os.path.join(SITE, 'c')) if f.startswith('slide-') and f.endswith('.html')]) if os.path.isdir(os.path.join(SITE, 'c')) else 0     # 0: part C is not told as slides
+ND = len([f for f in os.listdir(os.path.join(SITE, 'd')) if f.startswith('slide-') and f.endswith('.html')]) if os.path.isdir(os.path.join(SITE, 'd')) else 0     # 0: part D is not told as slides
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -180,15 +181,31 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         walk(page, 'c', NC)
         print('last slide of part C, the button says:', state(page)['next'])
         page.js("document.getElementById('bsf3').click(); return 1"); time.sleep(4)
-        st = state(page); print('Next on the last slide of part C |', st)
-        if st['pressed'] != 'ytab-e' or not st['bs'] or st['body'] == 'none' or st['s']['frame'] or st['frames']: bad += 1; print('  FAULT: part D is not open as it should be')
-        page.shot(os.path.join(OUT, 't19_%d_d.png' % W))
+        if ND:
+            # part D is told as slides too: it opens on its first slide, with the fractal chosen before; after its last
+            # slide Next leads to part E, which the frame page tells
+            shown(page); time.sleep(3); st = state(page)
+            got = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return d.title+' | pressed '+(b?b.textContent:'none')")
+            print('Next on the last slide of part C | %s | %s | %s' % (st['n'], st['src'], got))
+            if (st['pressed'] != 'ytab-e' or st['bs'] or st['s']['part'] != 'e' or st['s']['cur'] != 1 or st['seen'] != 1
+                    or not (st['src'] or '').startswith('d/slide-01') or 'pressed Rabbit' not in got):
+                bad += 1; print('  FAULT: part D does not open on its first slide as it should')
+            walk(page, 'd', ND)
+            print('last slide of part D, the button says:', state(page)['next'])
+            page.js("document.getElementById('bsf3').click(); return 1"); time.sleep(4)
+            st = state(page); print('Next on the last slide of part D |', st)
+            if st['pressed'] != 'ytab-f' or not st['bs'] or st['body'] == 'none' or st['s']['frame'] or st['frames']: bad += 1; print('  FAULT: part E is not open as it should be')
+            page.shot(os.path.join(OUT, 't19_%d_e.png' % W))
+        else:
+            st = state(page); print('Next on the last slide of part C |', st)
+            if st['pressed'] != 'ytab-e' or not st['bs'] or st['body'] == 'none' or st['s']['frame'] or st['frames']: bad += 1; print('  FAULT: part D is not open as it should be')
+            page.shot(os.path.join(OUT, 't19_%d_d.png' % W))
     else:
         st = state(page); print('Next on the last slide |', st)
         if st['pressed'] != 'ytab-d' or not st['bs'] or st['body'] == 'none' or st['s']['frame'] or st['frames']: bad += 1; print('  FAULT: part C is not open as it should be')
         page.shot(os.path.join(OUT, 't19_%d_c.png' % W))
     # the other parts still open, and the parts told as slides again remember their slides
-    for key in ('e', 'f', 'g') + (() if NA else ('a',)):
+    for key in (() if ND else ('e',)) + ('f', 'g') + (() if NA else ('a',)):
         page.js("document.getElementById('ytab-%s').click(); return 1" % key); time.sleep(2.5)
         st = state(page)
         head = page.js("return document.getElementById('yh').textContent.slice(0,70)+' | '+document.getElementById('yn').textContent")

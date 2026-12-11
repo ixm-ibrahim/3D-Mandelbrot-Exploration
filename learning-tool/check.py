@@ -2,14 +2,15 @@
 # check.py : what build.py has made (site\): nothing that names a machine or a person, nothing that reaches outside,
 # and what was changed against the frame page, in full.
 #   python check.py        -> prints; the changed lines of index.html are written to site_diff.txt beside this file
-#   python check.py --site DIR --link ADDRESS    -> the tool in DIR beside this file (build.py --only ... --site DIR),
-#                              which may name one place outside: the other tool's address (build.py --elsewhere)
+#   python check.py --site DIR --link ADDRESS[,ADDRESS]   -> the tool in DIR beside this file (build.py --only ... --site DIR),
+#                              which may name these places outside: the other tools' addresses (build.py --elsewhere)
 import io, os, re, sys, difflib
+import dense
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(HERE, 'slides'))
 import alive
 SITE = os.path.join(HERE, sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else 'site'); BASE = os.path.join(HERE, 'frame.html')
-LINK = sys.argv[sys.argv.index('--link') + 1] if '--link' in sys.argv else None          # the other tool's address, where the parts this tool does not hold stand
+LINKS = [a.split('=', 1)[-1] for a in sys.argv[sys.argv.index('--link') + 1].split(',')] if '--link' in sys.argv else []     # the other tools' addresses, where the parts this tool does not hold stand
 PRIV = ['users\\', 'users/', 'appdata', 'documents', 'c:\\', 'c:/', 'scratchpad', 'github', '/home/', '/tmp/', '/root/']
 # and the names of this machine and of who works on it
 PRIV += [v.lower() for v in (os.environ.get('USERNAME', ''), os.environ.get('USER', ''), os.environ.get('COMPUTERNAME', '')) if len(v) > 2]
@@ -19,6 +20,9 @@ WORDS = ['lab', 'julia', 'mandelbulb', 'quaternion', 'douady', 'limacon', 'turn'
 # 'approach' is not among them any more: it is part C's own word, for "the manual approach" (copies of bulbs, rotated
 # up to where we say they go) and for the three approaches to standing a bulb upright (the menu "Vertical bulbs")
 found = 0
+# a text without what is packed in it: the long runs of base64, and the runs of dense.py's tighter writing, which
+# begin with a tilde right after the quote that opens them
+def packed(text): return re.sub(r'[A-Za-z0-9+/=]{200,}', '', re.sub(r'(?<=")~' + dense.CLASS + r'{200,}(?=")', '', text))
 base = io.open(BASE, encoding='utf-8').read()
 HEAD = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
         '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
@@ -45,8 +49,8 @@ for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', added): print('
 # the parts that stand in the other tool: their addresses are that tool's own, with the part to open and nothing else
 OUTS = sorted(set(re.findall(r'"at": "([^"]*)"', (re.findall(r'OUT = (\{.*?\}), PG = ', added) or [''])[0])))
 for m in OUTS:
-    if not LINK or not re.match(re.escape(LINK) + r'#part-[a-z]$', m): print('   LEADS ELSEWHERE:', m); found += 1
-if OUTS: print('   the parts that stand in the other tool lead to: %s' % ', '.join(OUTS))
+    if not any(re.match(re.escape(link) + r'#part-[a-z]$', m) for link in LINKS): print('   LEADS ELSEWHERE:', m); found += 1
+if OUTS: print('   the parts that stand in another tool lead to: %s' % ', '.join(OUTS))
 # how the build has the Python for a fractal of the reader's own: 'own' (the tool carries it), 'given' (the reader hands
 # it over), or not at all. A place outside is named only in a build of the second kind, and then only the one place
 # the reader downloads Pyodide's files from (and the page loads Pyodide's two programs from): pyrun_given.py's
@@ -82,8 +86,10 @@ def tiles(folder, m, here):
     J = json.loads(q); f = 0; data = {}; ends = {}; n = 0
     for name in J['files']:
         if name not in here: print('   A FILE OF TILES that is not there: %s/%s' % (folder, name)); f += 1; continue
-        try: data[name] = base64.b64decode(io.open(os.path.join(SITE, folder, name), 'rb').read(), validate=True)      # (a file of tiles: its bytes as text, in base64 and nothing else)
-        except ValueError: print('   A FILE OF TILES that is not base64: %s/%s' % (folder, name)); f += 1; continue
+        # (a file of tiles: its bytes as text, in base64 or written the tight way of dense.py, and nothing else)
+        raw = io.open(os.path.join(SITE, folder, name), 'rb').read()
+        try: data[name] = dense.read(raw) if raw[:1] == b'~' else base64.b64decode(raw, validate=True)
+        except ValueError: print('   A FILE OF TILES that is neither base64 nor the tight writing: %s/%s' % (folder, name)); f += 1; continue
         ends[name] = []
     for solid in J['solids']:
         for r in solid:
@@ -105,7 +111,7 @@ def tiles(folder, m, here):
     return f, J['files'], len(J['solids']), n
 
 
-for folder in ('a', 'b', 'c'):
+for folder in ('a', 'b', 'c', 'd'):
     if not os.path.isdir(os.path.join(SITE, folder)): continue
     here = sorted(os.listdir(os.path.join(SITE, folder))); named = set(); lists = {}
     for name in here:
@@ -115,7 +121,7 @@ for folder in ('a', 'b', 'c'):
         t = io.open(p, encoding='utf-8').read(); stem = name[:-5]; name = folder + '/' + name
         engine = t.count(ENGINE); f = 0
         if engine > 1 or ('id="live-engine"' in t and not engine): print('   ENGINE in', name, ': not the frame page\'s engine for part A, once'); f += 1
-        seen = re.sub(r'[A-Za-z0-9+/=]{200,}', '', t.replace(ENGINE, '')); low = seen.lower()
+        seen = packed(t.replace(ENGINE, '')); low = seen.lower()
         for w in PRIV:
             if w in low: print('   PRIVATE in', name, ':', w); f += 1
         for w in WORDS:
@@ -132,7 +138,7 @@ for folder in ('a', 'b', 'c'):
                 if m not in lists: lists[m] = tiles(folder, m, here); f += lists[m][0]; named.update(lists[m][1])
                 continue
             if not re.match(re.escape(stem) + r'\.\d+w\d+\.json$', m) or m not in here: print('   NAMES A FILE in %s that is not its own, beside it: %s' % (name, m)); f += 1; continue
-            q = re.sub(r'[A-Za-z0-9+/=]{200,}', '', io.open(os.path.join(SITE, folder, m), encoding='utf-8').read())
+            q = packed(io.open(os.path.join(SITE, folder, m), encoding='utf-8').read())
             if not re.match(r'^\{"block":""(,"under":"\d+(w\d+)?")?(,"fine":\[(\{"block":""\},?)*\])?(,"tiles":\{"from":"t\d+\.json"(,"g[14]":\{("\d+":\[[\d,]*\],?)*\})*\})?\}$', q):
                 print('   NOT SHAPES: %s/%s' % (folder, m)); f += 1
             else: froms += re.findall(r'"from":"(t\d+\.json)"', q)
