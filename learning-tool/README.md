@@ -45,7 +45,7 @@ In `slides/`:
 | `mlines.py` | The same for the Mandelbrot set (part C's slide 9): its bulbs, each bulb's spine and the partner points of its two sides, found from the pull of the bulb's cycle (the cycle's multiplier: 1 at the root, 0 at the middle, -1 at the point opposite). `python slides/mlines.py` lists the bulbs and draws them for a look |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
 | `skin.py` | Part D: the line between a flat bulb and its vertical bulb (a copy of the bulb, with the bulbs on its edge, set across it), the lines of bulbs set into the skin in three directions, and the skin raised to them (`wish.Scene.graft` puts them there). Its head tells the wish in full |
-| `fill.py` | Part D's slide 3: other ways to put bulbs on a bulb's bare skin than `skin.py`'s lines in three directions. A chart of each of the eight triangles of skin, the bulbs of a triangle split in four again and again, the bulbs of the gaps (the largest that fits, then the largest in each gap it leaves), and a bulb stood on the skin (a copy of one of the bulb's own flat side bulbs). Its head tells the wish in full |
+| `fill.py` | Part D's slide 3: other ways to put bulbs on a bulb's bare skin than `skin.py`'s lines in three directions. A chart of each of the eight triangles of skin, the flat side bulbs by level (which one hangs between which), the bulbs of a triangle split in four again and again, the bulbs of the gaps (the largest that fits, then the largest in each gap it leaves), and a bulb stood on the skin (a copy of one of the bulb's own flat side bulbs). Its head tells the wish in full |
 | `ways.py` | The words of the three approaches to standing a bulb upright (in the code: ways), for the slides of part C that have the menu "Vertical bulbs" |
 | `ways_study.py` | The three ways measured against each other on each fractal, and slide 7's test run in each way. No slide is made from it |
 | `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
@@ -275,7 +275,7 @@ In the tool the part's tab says "Surface bulbs: what we expect" (`build.py` chan
 | --- | --- | --- |
 | 1 | `d1/` | The seam between a flat bulb and its vertical bulb. Cut the solid across the spine through the bulbs over and under its middle: a square on its corner, with bare, straight sides (the seam, a red line). The flat fractal has nothing like it: its edge bends all the way and bulbs hang all along it (the same red line, on the edge from the bulb over the middle to the end of the spine). The wish: that edge in place of the seam. The bulb, with the bulbs on its edge, is stood upright, rotated a quarter of the way round and fitted between the two flat bulbs and the two vertical bulbs |
 | 2 | `d2/` | Filling the skin between the lines. Slide 1 leaves a bare triangle of skin (red) between three lines of bulbs: the flat edge, the line over the spine that the vertical bulbs stand on, and the line of slide 1. Each of the three is set into the triangle again and again, smaller towards the corner across from it: across the spine, along the spine, and level with the plate. Then the skin itself is raised to them, and bulbs hang along lines in three directions |
-| 3 | `d3/` | Other ways to fill the skin. On slide 2 nothing makes two lines agree on the bulb at the place where they cross. Here every place gets one bulb, of one size, and the menu "Filling" chooses how. Split in four: on each side of a triangle the biggest bulb between its two corners is taken and the three are joined, which gives four triangles, and each is split again; a new bulb stands where a joining line is cut in its middle, about a tenth as long as the line. A bulb in every gap, as large as fits: the largest bulb that fits between the three lines, then the largest in each of the three gaps it leaves, and so on. A bulb in every gap, a tenth as large: the same places, each bulb about a tenth as long as its gap is wide |
+| 3 | `d3/` | Other ways to fill the skin. On slide 2 nothing makes two lines agree on the bulb at the place where they cross. Here every place gets one bulb, of one size, and the menu "Filling" chooses how. Split in four: a bulb stands in the middle of the triangle, a copy of the flat bulb that hangs between the bulb halfway along the spine and the end of the spine; the biggest bulb on each side is joined to the other two, which gives four triangles, and each is treated the same, with copies of the next smaller flat bulbs. A bulb in every gap, as large as fits: the largest bulb that fits between the three lines, then the largest in each of the three gaps it leaves, and so on. A bulb in every gap, sized by the flat fractal: the same places, the bulbs sized as in the split |
 
 - The line (`skin.fit`, `skin.where`, `skin.put`). The copy is the bulb itself with every bulb on its edge but the
   two over and under the middle (those are the vertical bulbs already). It is stood upright about its spine, as
@@ -318,29 +318,43 @@ In the tool the part's tab says "Surface bulbs: what we expect" (`build.py` chan
   along the spine it lies and how far round the spine from the flat edge, counted evenly along the skin of the cut
   across the spine. The three sides are read from what is there, at 33 points each; inside, a point halfway
   between two has the mean of their numbers.
+- The sizes are the flat fractal's own (`fill.flat_bulbs`, `fill.level_long`). Count the bulbs of the flat edge by
+  levels: the bulb halfway along the spine is of level 2, the biggest between it and an end of the spine of level
+  3, the biggest between two neighbours of levels up to L of level L + 1 (the bulb at the edge angle of an odd
+  number over 2 to the L). A triangle of skin lies between two bulbs of level 2 (the flat one and the vertical one
+  halfway along the spine) and the body at the end of the spine, so the bulb in its middle is a copy of the flat
+  bulb of level 3, as long as that one is; a bulb between bulbs of levels up to L is a copy of a flat bulb of level
+  L + 1, the one that hangs as far from the end of the spine as the place on the skin lies. On the Basilica the
+  levels 2 to 5 are 0.191, 0.081, 0.034 to 0.043 and 0.025 long. Where the flat fractal's bulb of a level is too
+  small to have a spine of its own, a larger one is made smaller: a level down is 0.42 times as long on the
+  Basilica, 0.41 on the Rabbit, 0.48 on the Twisted fractal (level 3 against level 2). A bulb shorter than 0.004
+  is not made (`fill.LEAST`).
 - A bulb on the skin (`fill.template`, `fill.stand`, `fill.put`) is a copy of one of the bulb's own flat side
-  bulbs, with all that hangs on it: the smallest that is at least as long as the bulb wanted, made as long as
-  wanted. Its root stands on the skin and it stands straight out of it.
+  bulbs, with all that hangs on it. Its root stands on the skin and it stands straight out of it.
 - Split in four (`fill.split_bulbs`, `fill.split_net`): three splits, so sixty-four small triangles in each of
-  the eight. The first split's three points are bulbs that stand already; the second adds 3 bulbs to a triangle,
-  the third 18. A bulb is `fill.kappa` times as long as the line it cuts: how long the bulb in the middle of a
-  stretch of the flat edge is against the stretch, measured in the flat fractal (0.100 on the Basilica, 0.092 on
-  the Rabbit, 0.100 on the Twisted fractal).
+  the eight. Bulbs stand in two kinds of places. In the middle of a triangle: of the whole triangle (level 3), of
+  the four the first split makes (level 4; the middle one of four has its middle where the triangle it was cut
+  from has it, and the bulb there stays), of the sixteen (level 5) and of the sixty-four (level 6). And where a
+  joining line is cut in its middle by the next split (the first split's three points are bulbs that stand
+  already, of level 3; the second split's are of level 4, the third's of level 5). That is 85 bulbs to a triangle,
+  680 on a bulb's skin.
 - A bulb in every gap (`fill.packing`, `fill.gap_bulbs`): the circles are worked out in a flat triangle with the
   three sides' lengths and laid into the chart from there (a triangle of skin is not flat, so a foot is a circle
   only nearly). Four rounds: 1, 3, 9 and 27 bulbs to a triangle. As large as fits, a bulb is as long as its circle
   is wide: the first is 2.3 times as long as the vertical bulb on the Basilica, 2.4 on the Rabbit, 2.1 on the
-  Twisted fractal, and the large bulbs run into their neighbours. A tenth as large (`fill.kappa` again), the first
-  is a quarter to a fifth as long as the vertical bulb, the bulbs of the third round are at the limit of what is made
-  (`fill.LEAST`), and most of the skin stays bare. This third choice was added to hold the places of the gaps
-  apart from their sizes.
+  Twisted fractal, and the large bulbs run into their neighbours. Sized by the flat fractal, the bulbs of the four
+  rounds are of the levels 3 to 6: the first is 0.4 times as long as the vertical bulb (0.5 on the Twisted
+  fractal).
+- With the flat fractal's sizes most of the skin stays bare: a bulb is about a tenth as long as the stretch of
+  edge it hangs in the middle of, and what is a tenth along a line is a hundredth of an area.
 - On the Twisted fractal the skin is rough (as on slide 2) and so is every filling: a proof of concept.
 - Slides 1 and 2 have no menu. Slide 3 has the menu "Filling" (for `cslide.py` its "ways": while a choice's shapes
   are recorded `wish.WAY` is its number, which `d3/frames.py` reads; every Scene there is set to approach 3). Its
-  five steps are one frame each. All three slides have Standard and High, and no Custom. `python slides/cslide.py
-  d1`, then `python slides/cslide.py d2`; `python slides/cslide.py d3`, then the same with `--way 2`, with
-  `--way 3` and with `--page`. Slide 1's first step plays (the picture goes close to the bulb), so a press on a
-  first step's button plays it from its own first frame (`cslide_script.js`, `playStage`).
+  five steps are one frame each, and its page opens with the finer solids (`OPENS_WITH`), since most of its bulbs
+  are small. All three slides have Standard and High, and no Custom. `python slides/cslide.py d1`, then
+  `python slides/cslide.py d2`; `python slides/cslide.py d3`, then the same with `--way 2`, with `--way 3` and
+  with `--page`. Slide 1's first step plays (the picture goes close to the bulb), so a press on a first step's
+  button plays it from its own first frame (`cslide_script.js`, `playStage`).
 
 ## The page of a slide
 
@@ -392,7 +406,7 @@ steps end close to a small bulb.
   the page that names it and adds all files up (`python check.py --other N` counts N bytes more, for slides 1 and
   11 of part B where they are stand-ins here). All parts in one tool come to 362 MiB with the tiles below, 106
   over; so the tool is built as three (see "Building"): parts A and B at 125 MiB, part C at 236 MiB of the 256,
-  part D at 40 MiB.
+  part D at 44 MiB.
   (With the finer solids in tiles, only slide 5 of part C is still over 20 MiB and has such files.)
   *The tiles.* In the tool the finer solids do not lie in the pages either. `cslide.py <slide> --tiles 1` cuts the
   solids of every place of the grid into tiles, and `--tiles 4` those of a grid four times as fine

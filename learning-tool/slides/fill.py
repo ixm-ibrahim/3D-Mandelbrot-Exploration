@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""fill.py : two more ways to fill a bulb's bare skin with bulbs, by the manual approach: the wish of part D's
+"""fill.py : other ways to fill a bulb's bare skin with bulbs, by the manual approach: the wish of part D's
 slide 3. (skin.py's own way, lines in three directions, is slide 2.)
 
 After slide 1 the skin of a bulb lies in eight bare triangles, each between three lines of bulbs (skin.py's head):
@@ -8,24 +8,34 @@ After slide 1 the skin of a bulb lies in eight bare triangles, each between thre
     E - T   the line over the spine, from E to the root T of the vertical bulb over (under) the middle
     S - T   the line of slide 1
 
+So a triangle lies between two big bulbs, halfway along the spine (the flat one at S, the vertical one at T), and
+the body at the end of the spine (E: the body the bulb hangs on, or the one that hangs on its far end).
+
 Slide 2 sets each of the three lines into the triangle again and again. Nothing there makes two lines agree on the
-bulb at the place where they cross. The two ways here put ONE bulb at a place, of one size:
+bulb at the place where they cross. The ways here put ONE bulb at a place, of one size.
 
-    1  SPLIT IN FOUR. On each side of a triangle the biggest bulb between its two corners stands in the side's
-       middle (in the flat fractal: at the angle halfway). The three are joined: four triangles, each again between
-       three bulbs. Again and again. Where a joining line is cut in its middle by the next split, a new bulb stands:
-       a share KAPPA as long as that line. KAPPA is measured in the flat fractal (kappa): how long the bulb in the
-       middle of a stretch of the flat edge is against the stretch. It comes to about a tenth, for every fractal
-       and every stretch tried.
-    2  A BULB IN EVERY GAP. A bare triangle is a gap between three lines. The largest bulb that fits stands in it:
-       its foot is the circle that touches all three. That leaves three gaps, each between three walls again (lines
-       or bulbs), and the largest bulb that fits stands in each. Again and again. A bulb is as long as its foot
-       is wide (SHARE). The sizes come from fitting alone: nothing of the flat fractal is in them, and the first
-       bulb comes out more than twice as long as the vertical bulbs.
-    3  the same places as 2, each bulb KAPPA as long as its foot is wide: as the flat fractal sizes a bulb against
-       the gap it stands in.
+THE SIZES are the flat fractal's own. On the flat edge, between the bulb halfway along the spine and the end of the
+spine, hangs a smaller bulb; between that one and either neighbour a smaller one again; and so on. Count them by
+levels (flat_bulbs): the bulb halfway along the spine is of level 2, the biggest between it and an end of level 3,
+the biggest between two neighbours of levels up to L of level L + 1. A bulb of the skin that stands between bulbs
+of levels up to L is a copy of a flat bulb of level L + 1, as long as that one is: the one that hangs as far from
+the end of the spine as the place on the skin lies (level_long). So the bulb in the middle of a triangle is the
+flat bulb between the halfway bulb and the end of the spine.
 
-How both are placed (a proof of concept):
+    1  SPLIT IN FOUR. A bulb stands in the middle of the triangle (level 3). On each side of the triangle the
+       biggest bulb between its two corners stands in the side's middle (in the flat fractal: at the angle halfway;
+       level 3 too). The three are joined: four triangles, each again between three bulbs. Each gets a bulb in its
+       middle (level 4; the middle one of the four has the first bulb there) and is split again. Where a joining
+       line is cut in its middle by the next split a bulb stands too, of the level of that split's middles.
+    2  A BULB IN EVERY GAP, AS LARGE AS FITS. A bare triangle is a gap between three lines. The largest bulb that
+       fits stands in it: its foot is the circle that touches all three. That leaves three gaps, each between three
+       walls again (lines or bulbs), and the largest bulb that fits stands in each. Again and again. A bulb is as
+       long as its foot is wide (SHARE). The sizes come from fitting alone: nothing of the flat fractal is in
+       them, and the first bulb comes out more than twice as long as the vertical bulbs.
+    3  A BULB IN EVERY GAP, SIZED BY THE FLAT FRACTAL. The places of 2; the first bulb is of level 3, the three
+       of the gaps it leaves of level 4, and so on.
+
+How they are placed (a proof of concept):
 
     the SKIN    is raised to the lines across the spine alone (skin.loft: every cut across the spine has the
                 bulb's own shape). It passes through all three sides of every triangle, and it is one even surface:
@@ -36,19 +46,21 @@ How both are placed (a proof of concept):
                 there (the flat edge, the vertical bulbs' roots, the line of slide 1) at 2 ** DEPTH + 1 points each,
                 evenly by the angle the flat fractal counts its bulbs by; inside, a point halfway between two points
                 has the mean of their two numbers. So the chart is itself made by splitting into four.
-    a BULB      is a copy of one of the bulb's own flat side bulbs, with all that hangs on it: the smallest that is
-                at least as long as the bulb wanted (the longest, if none is), made as long as wanted. Its root
-                stands on the skin, it stands straight out of the skin, and it is flat along the line it stands on
-                (way 1: the line it cuts; way 2: the direction of the spine).
-    way 2       is worked out in a flat triangle with the three sides' lengths (the straight stretches between the
+    a BULB      is a copy of one of the bulb's own flat side bulbs, with all that hangs on it (template): of those
+                that are as long as the bulb wanted, the one nearest along the edge; where the flat fractal's bulb
+                of that level is too small to have a spine of its own, a larger one, made as small as wanted (a
+                level down: rho times as long, as level 3 is against level 2). Its root stands on the skin, it
+                stands straight out of the skin, and it is flat along the line it cuts (way 1's bulbs on the
+                joining lines) or along the spine (all others).
+    ways 2, 3   are worked out in a flat triangle with the three sides' lengths (the straight stretches between the
                 corners in space), and the circles are laid into the chart from there. A triangle of skin is not
                 flat (its three corners are right angles), so a foot is a circle only nearly. How wide a foot is,
                 is read from the flat triangle: on a rough skin the circle laid into the chart runs up and down.
 
     import fill
     skin.raise_skin(Sc, b, across=True)      # the skin, into the Scene Sc
-    B = fill.bulbs(G, b, 1)                  # way 1: every bulb, with the split that makes it ('round')
-    fill.put(Sc, b, 1, upto=3)               # ... into the Scene, as far as the third split
+    B = fill.bulbs(G, b, 1)                  # way 1: every bulb, with the step it comes with ('round')
+    fill.put(Sc, b, 1, upto=3)               # ... into the Scene, as far as the third step
     fill.net(G, b, 1, eighth, upto=2)        # the lines to draw on one triangle: [(plate places, heights, the round)]
 """
 import os, sys, math
@@ -61,10 +73,10 @@ import skin
 
 WAY = skin.WAY               # the approach the vertical bulbs are stood upright by (wish.WAYS)
 DEPTH = 5                    # a triangle's sides are read at 2 ** DEPTH + 1 points
-SPLITS = 3                   # way 1: how often a triangle is split into four
-ROUNDS = 4                   # way 2: how many rounds of gaps get a bulb
+SPLITS = 3                   # way 1: how often a triangle is split into four (the triangles of the last split get their middles too)
+ROUNDS = 4                   # ways 2 and 3: how many rounds of gaps get a bulb
 SHARE = 1.0                  # way 2: a bulb is this share as long as its foot is wide
-LEAST = 0.005                # a bulb shorter than this (units) is not made
+LEAST = 0.004                # a bulb shorter than this (units) is not made
 ARC = (257, 65)              # the cut across the spine is measured at this many places along the spine, and at this many across
 WAYS = (1, 2, 3)
 
@@ -208,31 +220,59 @@ def out_of(G, b, Ch, i, j, way=WAY, d=0.75):
 
 
 # ------------------------------------------------------------------------------------------------ a bulb of the skin
-def kappa(G, b, way=WAY):
-    """how long the bulb in the middle of a stretch of body b's flat edge is against the stretch: the mean over its
-    four stretches from an end of the spine to the flat bulb across from the middle"""
-    Bd = G['bodies'][b]; key = '_fillkappa%d' % way
+def flat_bulbs(G, b, way=WAY):
+    """the flat side bulbs on the left of body b that have a spine of their own -> {'cols': [{'t', 'q', 'at' (its
+    root), 'dir' (the direction it stands out in, in the plate), 'size', 'level'}] by t, 'rho'}.
+    level: the bulb at the edge angle t = an odd number / 2 ** level. The bulb across from the spine's middle
+    (t 1/4) has level 2; the biggest between it and an end of the spine (t 1/8, 3/8) level 3; the biggest between
+    two neighbours of the levels up to L has level L + 1.
+    rho: how long a bulb of level 3 is against the bulb of level 2"""
+    Bd = G['bodies'][b]; key = '_fillflat%d' % way
     if key not in Bd:
-        Lo = skin.layout(G, b, way); got = []
-        for t0, t1 in ((0.0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.0)):
-            c = [c for c in Lo['cols'] if abs(c['t'] - 0.5 * (t0 + t1)) <= skin.PAIR_T]
-            if c: got.append(max(x['size'] for x in c) / abs(skin._edge(G, b, t0, way) - skin._edge(G, b, t1, way)))
-        Bd[key] = float(np.mean(got)) if got else 0.1
+        cols = []
+        for c in sorted(skin.layout(G, b, way)['cols'], key=lambda c: c['t']):
+            if c['side'] < 0: continue
+            lev = next((n for n in range(1, 11) if abs(c['t'] * 2 ** n - round(c['t'] * 2 ** n)) < 2 ** n * skin.PAIR_T and int(round(c['t'] * 2 ** n)) & 1), None)
+            if lev is None: continue
+            ln = G['bodies'][c['q']]['line']; d = complex(ln[-1]) - complex(c['at'])
+            cols.append({'t': float(c['t']), 'q': int(c['q']), 'at': complex(c['at']), 'dir': d / abs(d), 'size': float(c['size']), 'level': lev})
+        two = [c['size'] for c in cols if c['level'] == 2]; three = [c['size'] for c in cols if c['level'] == 3]
+        Bd[key] = {'cols': cols, 'rho': float(np.mean(three) / np.mean(two)) if two and three else 0.42}
     return Bd[key]
 
 
-def template(G, b, long, way=WAY):
-    """the flat side bulb of body b a bulb of the length `long` is copied from: {'q', 'at' (its root), 'dir' (the
-    direction it stands out in, in the plate), 'size'}"""
-    Bd = G['bodies'][b]; key = '_filltempl%d' % way
-    if key not in Bd:
-        got = []
-        for c in sorted(skin.layout(G, b, way)['cols'], key=lambda c: c['size']):
-            if c['side'] < 0 or any(abs(c['size'] - x['size']) < 0.15 * x['size'] for x in got): continue       # one of a size is enough
-            ln = G['bodies'][c['q']]['line']; d = complex(ln[-1]) - complex(c['at'])
-            got.append({'q': int(c['q']), 'at': complex(c['at']), 'dir': d / abs(d), 'size': float(c['size'])})
-        Bd[key] = got
-    T = Bd[key]; fit = [c for c in T if c['size'] >= long]; return fit[0] if fit else T[-1]
+def level_long(G, b, level, t, e, way=WAY):
+    """how long the flat side bulb of the level `level` is that hangs nearest the edge angle t, between the bulb
+    across from the spine's middle and the end e of the spine (1 far, 0 root) -> (its length, its edge angle).
+    Where the flat fractal's bulb there is too small to have a spine of its own, the nearest bulb one level up is
+    taken, rho times as long"""
+    F = flat_bulbs(G, b, way); level = max(int(level), 2)
+    if level == 2: return max(c['size'] for c in F['cols'] if c['level'] == 2), 0.25
+    d = 2.0 ** level; lo, hi = (0.25 * d, 0.5 * d) if e else (0.0, 0.25 * d)
+    m = min(max(2.0 * round((float(t) * d - 1.0) / 2.0) + 1.0, lo + 1.0), hi - 1.0); tt = m / d
+    got = [c for c in F['cols'] if c['level'] == level and abs(c['t'] - tt) < skin.PAIR_T]
+    if got: return got[0]['size'], tt
+    return level_long(G, b, level - 1, tt, e, way)[0] * F['rho'], tt
+
+
+def template(G, b, long, t=0.25, way=WAY):
+    """the flat side bulb of body b a bulb of the length `long` is copied from (flat_bulbs' entry): of the smallest
+    that are at least as long as wanted (the longest, if none is), the one nearest the edge angle t"""
+    cols = flat_bulbs(G, b, way)['cols']; fit = [c for c in cols if c['size'] >= long * (1.0 - 1e-6)]
+    if not fit: return max(cols, key=lambda c: c['size'])
+    least = min(c['size'] for c in fit); return min((c for c in fit if c['size'] <= 1.15 * least), key=lambda c: abs(c['t'] - t))
+
+
+def _lat(Ch, i, j):
+    """the edge angle of the place of the flat edge (left side: 0 to 0.5) that lies as far from the triangle's end
+    of the spine, against the way to the cut across the spine's middle, as the counts (i, j) do"""
+    lam = (float(i) + float(j)) / Ch['n']; return 0.5 - 0.25 * lam if Ch['eighth'][0] else 0.25 * lam
+
+
+def _along_spine(G, b, Ch, i, j, N):
+    """the direction of the spine under the counts (i, j), laid into the skin whose outward direction is N"""
+    sg, th = numbers(Ch, i, j); z, nl = W.on_line(G['bodies'][b], np.ravel(sg)[:1]); t = -1j * nl[0]
+    return _flat_along(N, np.array([t.real, t.imag, 0.0]))
 
 
 def stand(c, V, N, A, f):
@@ -255,20 +295,38 @@ def _flat_along(N, D):
 
 # ------------------------------------------------------------------------------------------------ way 1: split in four
 def split_bulbs(G, b, way=WAY):
-    """the bulbs of the splits -> [{'eighth', 'round' (the split that makes it: 2, 3, ...; the first split's three
-    points are bulbs that stand there already), 'at' (its counts in the chart), 'V', 'N', 'A', 'long'}]"""
-    out = []; kp = kappa(G, b, way)
+    """the bulbs of the splits -> [{'eighth', 'round' (the step it comes with: 1, 2, ...), 'level' (the flat bulb's
+    it is a copy of), 'kind', 'at' (its counts in the chart), 't', 'V', 'N', 'A', 'long'}]. Two kinds:
+    'middle'   in the middle of a triangle: of the whole triangle (round 1, level 3), of each triangle the first
+               split makes (round 2, level 4), and so on. (The middle one of four has its middle where the triangle
+               it was cut from has it: the bulb that stands there stays.)
+    'line'     where a joining line is cut in its middle by the next split: round 2 (level 4), round 3 ...
+               (the first split's three points are bulbs that stand there already, of level 3)"""
+    out = []
     for eighth in eighths(G, b, way):
-        Ch = chart(G, b, eighth, way); n = Ch['n']
+        Ch = chart(G, b, eighth, way); n = Ch['n']; e = eighth[0]
         for lev in range(2, SPLITS + 1):
             st = n >> lev
             for i in range(st, n, st):
                 for j in range(st, n - i, st):
                     if not ((i // st) & 1 or (j // st) & 1): continue
                     (a, c), (d, f) = _parents(i, j, st); P = space(G, b, Ch, a, c, way); Q = space(G, b, Ch, d, f, way)
-                    V = space(G, b, Ch, i, j, way); N = out_of(G, b, Ch, i, j, way); A = _flat_along(N, Q - P); long = kp * float(np.linalg.norm(Q - P))
+                    V = space(G, b, Ch, i, j, way); N = out_of(G, b, Ch, i, j, way); A = _flat_along(N, Q - P); long, t = level_long(G, b, lev + 2, _lat(Ch, i, j), e, way)
                     if A is None or long < LEAST: continue
-                    out.append({'eighth': eighth, 'round': lev, 'at': (i, j), 'V': V, 'N': N, 'A': A, 'long': long})
+                    out.append({'eighth': eighth, 'round': lev, 'level': lev + 2, 'kind': 'line', 'at': (i, j), 't': t, 'V': V, 'N': N, 'A': A, 'long': long})
+        seen = set()
+        for r in range(0, SPLITS + 1):
+            st = n >> r
+            for i in range(0, n, st):
+                for j in range(0, n - i, st):
+                    for ci, cj in [(i + st / 3.0, j + st / 3.0)] + ([(i + 2.0 * st / 3.0, j + 2.0 * st / 3.0)] if i + j + 2 * st <= n else []):
+                        key = (int(round(3 * ci)), int(round(3 * cj)))
+                        if key in seen: continue
+                        seen.add(key); long, t = level_long(G, b, r + 3, _lat(Ch, ci, cj), e, way)
+                        if long < LEAST: continue
+                        V = space(G, b, Ch, ci, cj, way); N = out_of(G, b, Ch, ci, cj, way); A = _along_spine(G, b, Ch, ci, cj, N)
+                        if A is None: continue
+                        out.append({'eighth': eighth, 'round': r + 1, 'level': r + 3, 'kind': 'middle', 'at': (ci, cj), 't': t, 'V': V, 'N': N, 'A': A, 'long': long})
     return out
 
 
@@ -346,33 +404,35 @@ def _counts(Ch, tri, p):
     return n * (np.conj(p - E) * c).imag / det, n * (np.conj(a) * (p - E)).imag / det
 
 
-def gap_bulbs(G, b, way=WAY, share=SHARE):
-    """the bulbs of the gaps -> [{'eighth', 'round', 'V', 'N', 'A', 'long', 'foot': (plate places, heights) of the
-    circle its foot touches the walls on}]. share: how long a bulb is against the width of its foot"""
-    Bd = G['bodies'][b]; out = []; ring = np.exp(2j * math.pi * np.arange(49) / 48.0)
+def gap_bulbs(G, b, way=WAY, sized=False):
+    """the bulbs of the gaps -> [{'eighth', 'round', 'level', 't', 'V', 'N', 'A', 'long', 'foot': (plate places,
+    heights) of the circle the gap's largest bulb touches the walls on}]. sized False: a bulb is SHARE times as long
+    as its foot is wide (as large as fits); True: it is as long as the flat bulb of its level (the first round's:
+    level 3, the second's 4 ...)"""
+    out = []; ring = np.exp(2j * math.pi * np.arange(49) / 48.0)
     for eighth in eighths(G, b, way):
         Ch = chart(G, b, eighth, way); tri = _flat_triangle(G, b, Ch, way)
         for rd, c, r in packing(*tri):
-            i, j = _counts(Ch, tri, c); V = space(G, b, Ch, i, j, way); fi, fj = _counts(Ch, tri, c + r * ring); foot = place(G, b, Ch, fi, fj, way)
-            long = share * 2.0 * r                                          # the foot's width in the flat triangle: on a rough skin the circle laid into the chart is longer than it is round
+            i, j = _counts(Ch, tri, c); i = float(i); j = float(j); V = space(G, b, Ch, i, j, way); fi, fj = _counts(Ch, tri, c + r * ring); foot = place(G, b, Ch, fi, fj, way)
+            long, t = level_long(G, b, rd + 2, _lat(Ch, i, j), eighth[0], way)
+            if not sized: long = SHARE * 2.0 * r                    # the foot's width in the flat triangle: on a rough skin the circle laid into the chart is longer than it is round
             if long < LEAST: continue
-            N = out_of(G, b, Ch, float(i), float(j), way); sg, th = numbers(Ch, i, j); z, nl = W.on_line(Bd, np.ravel(sg)[:1]); t = -1j * nl[0]
-            A = _flat_along(N, np.array([t.real, t.imag, 0.0]))
+            N = out_of(G, b, Ch, i, j, way); A = _along_spine(G, b, Ch, i, j, N)
             if A is None: continue
-            out.append({'eighth': eighth, 'round': rd, 'V': V, 'N': N, 'A': A, 'long': long, 'foot': foot})
+            out.append({'eighth': eighth, 'round': rd, 'level': rd + 2, 't': t, 'V': V, 'N': N, 'A': A, 'long': long, 'foot': foot})
     return out
 
 
 # ------------------------------------------------------------------------------------------------ both
 def bulbs(G, b, which, way=WAY):
-    """every bulb of the filling `which` (1: split in four, 2: a bulb in every gap, as large as fits, 3: the same,
-    sized as the flat fractal sizes its bulbs) on body b, kept"""
+    """every bulb of the filling `which` (1: split in four, 2: a bulb in every gap, as large as fits, 3: a bulb in
+    every gap, sized as the flat fractal sizes its bulbs) on body b, kept"""
     Bd = G['bodies'][b]; which = int(which); key = '_fillbulbs%d_%d' % (which, way)
-    if key not in Bd: Bd[key] = split_bulbs(G, b, way) if which == 1 else gap_bulbs(G, b, way, SHARE if which == 2 else kappa(G, b, way))
+    if key not in Bd: Bd[key] = split_bulbs(G, b, way) if which == 1 else gap_bulbs(G, b, way, sized=(which == 3))
     return Bd[key]
 
 
-def rounds(which): return SPLITS if int(which) == 1 else ROUNDS
+def rounds(which): return SPLITS + 1 if int(which) == 1 else ROUNDS
 
 
 def put(Sc, b, which, upto=None, way=WAY):
@@ -380,7 +440,7 @@ def put(Sc, b, which, upto=None, way=WAY):
     G = Sc.G
     for n, B in enumerate(bulbs(G, b, which, way)):
         if upto is not None and B['round'] > upto: continue
-        c = template(G, b, B['long'], way)
+        c = template(G, b, B['long'], B['t'], way)
         Sc.graft(b, c['q'], stand(c, B['V'], B['N'], B['A'], B['long'] / c['size']), ('fill', int(b), int(which), n, way), 1.0)
 
 

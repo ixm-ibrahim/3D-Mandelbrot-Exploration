@@ -11,20 +11,21 @@ bulbs by wish.py (approach 3), the line of slide 1 and the raised skin by skin.p
 whose head tells the wish in full.
 
 The slide's menu chooses the filling (fill.py numbers them the same):
-    1  split in four: the biggest bulb on each side of a triangle, the three joined, four triangles, again and again
+    1  split in four: a bulb in the middle of the triangle, the biggest bulb of each side joined to the other two,
+       four triangles, again and again
     2  a bulb in every gap, as large as fits
-    3  the same places, each bulb sized as the flat fractal sizes its bulbs
+    3  the same places, each bulb a copy of the flat fractal's bulb of its level
 While cslide.py records the shapes of a choice, wish.WAY is its number: `filling` reads it. (wish.WAY is made for the
 approach a bulb is stood upright by. This slide's menu is not about that: every Scene here is set to approach 3.)
 
 The five steps, one frame each (the picture stays close to the middle bulb, the eye a little off its spine; the red
 lines are those of the eighth of the skin that faces the eye, the bulbs stand on all eight):
     0  the bare triangle (red), on the skin raised to the lines across the spine
-    1  the first round: choice 1 joins the three biggest bulbs of the sides (no new bulb: those three stand already);
-       choices 2 and 3 put the first bulb into the triangle
+    1  the first round: the bulb in the middle of the triangle; choice 1 also joins the three biggest bulbs of the
+       sides (those three stand already)
     2  the second round
     3  the third round
-    4  all there is (choices 2 and 3: a fourth round), without the red lines
+    4  all there is (a fourth round), without the red lines
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,7 +52,7 @@ NEAR_MOST = 3.4                      # the picture is at most this many times as
 EYE = (38.0, 26.0)                   # the eye: (degrees off the spine's direction, degrees above the plate)
 APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 8 settles on
 WIDE = (2.6, 1.7)                    # how wide the red lines are drawn: the triangle's three sides, the lines inside it
-VERSION = 'd3 1'
+VERSION = 'd3 2'
 
 
 def filling():
@@ -106,15 +107,8 @@ def lines(k, way):
     way = int(way); L = dict(S.STEP_LINES[way])
     if way in (2, 3):
         G = W.geo(k); mid = G['mid']; up = float(G['bodies'][skin.top_pair(G, mid)[0]['q']]['long'])
-        first = float(np.mean([b['long'] for b in fill.bulbs(G, mid, way) if b['round'] == 1])) / up
-        L[1] = L[1] % (('%.1f' % first) if way == 2 else share_word(first))
+        L[1] = L[1] % ('%.1f' % (float(np.mean([b['long'] for b in fill.bulbs(G, mid, way) if b['round'] == 1])) / up))
     return L
-
-
-def share_word(x):
-    """a share in words: 'a quarter', 'a fifth' ..."""
-    names = {2: 'a half', 3: 'a third', 4: 'a quarter', 5: 'a fifth', 6: 'a sixth', 7: 'a seventh', 8: 'an eighth', 9: 'a ninth', 10: 'a tenth'}
-    n = min(max(int(round(1.0 / max(x, 1e-9))), 2), 10); return 'about ' + names[n]
 
 
 def prepare(k):
