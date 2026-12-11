@@ -22,6 +22,10 @@
   var playButton = doc.getElementById('play');
   var wayPick = doc.getElementById('waypick'), wayChoices = wayPick ? wayPick.options : [];
   var wayLines = doc.getElementById('waylines') ? doc.getElementById('waylines').getElementsByTagName('p') : [];
+  // A slide may have a second menu beside it (#way2pick, with a line for each of its choices in #way2lines), whose
+  // choice does not depend on the first's: the shapes of each pair of choices are kept under one number (pairOf).
+  var way2Pick = doc.getElementById('way2pick'), way2 = 1;
+  var way2Lines = doc.getElementById('way2lines') ? doc.getElementById('way2lines').getElementsByTagName('p') : [];
   // A slide whose lines hold counted numbers has lines of its own for a fractal and for a choice of its menu
   // (SLIDE_DATA.lines: { '<k>' or '<k>w<way>': { step: [its first words, the rest] } }): they stand in place of the
   // fixed lines of the page (fixedLines: those, kept as they were).
@@ -165,6 +169,14 @@
       b = doc.createElement('b'); b.textContent = p[0]; lines[i].appendChild(b); lines[i].appendChild(doc.createTextNode(p[1]));
     }
   }
+  // the number the shapes of the two menus' choices are kept under (cslide.py, pair_ways); with one menu: the way
+  function pairOf() { return way2Pick ? (way2 - 1) * wayChoices.length + way : way; }
+  function setWay2(n) {
+    var i;
+    way2 = parseInt(n, 10) || 1;
+    for (i = 0; i < way2Lines.length; i++) { way2Lines[i].className = (way2Lines[i].getAttribute('data-w2') === String(way2)) ? 'on' : ''; }
+    if (SOURCE && SOURCE.way) { SOURCE.way(pairOf()); }
+  }
   // (the tool tells the way with everything it says to a slide: a way that is picked already changes nothing)
   function setWay(w, first) {
     var i, known = false;
@@ -172,7 +184,7 @@
     for (i = 0; i < wayChoices.length; i++) { if (wayChoices[i].value === String(w)) { known = true; } }
     if (!known || (w === way && !first)) { return; }
     way = w;
-    if (SOURCE && SOURCE.way) { SOURCE.way(w); }
+    if (SOURCE && SOURCE.way) { SOURCE.way(pairOf()); }
     markWay();
     // the reader's own fractal was worked out in the way before: it is asked for in this one
     if (CK !== null && !first) { cust.state = 'idle'; cust.asked = ''; cClock(false); if (cust.key || DATA.set[CK]) { cDrop(); } cShow(); cAuto(); }
@@ -963,6 +975,7 @@
     var i, b;
     for (i = 0; i < fractalButtons.length; i++) { b = fractalButtons[i]; b.onclick = onFractal(b.getAttribute('data-k')); }
     if (wayPick) { wayPick.onchange = function () { setWay(wayPick.value); }; }
+    if (way2Pick) { way2Pick.onchange = function () { setWay2(way2Pick.value); }; }
     for (i = 0; i < stageButtons.length; i++) {
       b = stageButtons[i];
       if (b.getAttribute('data-n') !== null) { b.onclick = onStage(parseInt(b.getAttribute('data-n'), 10)); }

@@ -6,7 +6,7 @@
 #   python try_tool.py [width height] [--py DIR]     -> shots\t19_<width>_*.png
 # --py DIR: for a build in which the reader hands Python over (build.py --py-given --py-js DIR): Pyodide's five files
 # are taken from DIR and handed to the page as a reader would; without it that build's box is looked at and no more.
-import os, sys, time, json, threading, functools, http.server, socketserver
+import os, re, sys, time, json, threading, functools, http.server, socketserver
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
@@ -211,7 +211,7 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         # every fractal has its own shapes of every way (on the Basilica the three are the same shape, which is the
         # check of the ways). Of a page over 20 MiB the tool's build keeps the shapes of ways 2 and 3 in files beside the
         # page, which the page reads when the way is first shown; a smaller page keeps them inside and reads no file
-        WAYS = "var b=d.getElementById('waypick'),l=d.querySelector('#waylines p.on');return (b?'Way '+b.options[b.selectedIndex].textContent.slice(0,1):'none')+' | '+(l?l.textContent.slice(0,6):'none')"
+        WAYS = "var b=d.getElementById('waypick'),l=d.querySelector('#waylines p.on');return (b?'choice '+b.options[b.selectedIndex].textContent.slice(0,1):'none')+' | '+(l?l.textContent.slice(0,11):'none')"
         ON_BAR = "var b=document.querySelectorAll('select[data-g=\"ways\"]');return b.length+' on the bar with '+(b.length?b[0].options.length:0)+' choices, '+[].filter.call(b,function(x){return x.disabled}).length+' at rest, '+document.querySelectorAll('button[data-g=\"ways\"]').length+' buttons'"
         PICK = "var b=document.querySelector('select[data-g=\"ways\"]');b.selectedIndex=%d;b.dispatchEvent(new Event('change',{bubbles:true}));return 1"
         page.js("window.__ltslides.open(2, 0); return 1"); shown(page); time.sleep(2)
@@ -226,7 +226,7 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
             read = inner(page, READ)
             print('slide 2 of part C, Twisted | %s | way 1: %s | way 2: %s | another picture: %s | the tool holds way %s' % (on_bar, got1, got2, sig1 != sig2, st['s']['way']))
             print('  the shapes of way 2: their file, what the picture shows, the files read | %s' % read)
-            if on_bar != '1 on the bar with 3 choices, 0 at rest, 0 buttons' or not got1.startswith('Way 1 | Way 1.') or not got2.startswith('Way 2 | Way 2.') or sig1 == sig2 or st['s']['way'] != '2':
+            if on_bar != '1 on the bar with 3 choices, 0 at rest, 0 buttons' or not got1.startswith('choice 1 | Approach 1.') or not got2.startswith('choice 2 | Approach 2.') or sig1 == sig2 or st['s']['way'] != '2':
                 bad += 1; print('  FAULT: the Way menu does not pick the way')
             r = read.split(' | ')
             if not r[1].startswith('3w2 ') or (r[2] != '' if r[0] == 'in the page' else (r[0] != 'slide-02.3w2.json' or r[0] not in r[2] or 'w3.json' in r[2])):
@@ -245,11 +245,11 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
             page.js("document.getElementById('bsf').click(); return 1"); shown(page); time.sleep(3)
             st = state(page); got3 = inner(page, WAYS); fr = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return b?b.textContent:'none'")
             print('  Next | %s | %s | %s' % (st['n'], fr, got3))
-            if st['s']['cur'] != 3 or fr != 'Twisted' or not got3.startswith('Way 2 | Way 2.'): bad += 1; print('  FAULT: the way picked did not go along to the next slide')
+            if st['s']['cur'] != 3 or fr != 'Twisted' or not got3.startswith('choice 2 | Approach 2.'): bad += 1; print('  FAULT: the way picked did not go along to the next slide')
             inner(page, "d.querySelector('#fractals button[data-k=\"0\"]').click(); return 1"); time.sleep(4)
             on_bar = page.js(ON_BAR)
             got0 = inner(page, WAYS); shown0 = inner(page, "return d.getElementById('pic3d').getAttribute('data-shown')"); print('  on the Basilica | %s | %s | the picture shows %s' % (on_bar, got0, shown0))
-            if on_bar != '1 on the bar with 3 choices, 0 at rest, 0 buttons' or not got0.startswith('Way 2 | Way 2.') or not str(shown0).startswith('0w2 '):
+            if on_bar != '1 on the bar with 3 choices, 0 at rest, 0 buttons' or not got0.startswith('choice 2 | Approach 2.') or not str(shown0).startswith('0w2 '):
                 bad += 1; print('  FAULT: the Way menu does not show way 2 worked out for the Basilica')
             page.shot(os.path.join(OUT, 't19_%d_c03_basilica.png' % W))
             # Custom on a slide of part C: the coarse shape the page makes itself holds the bulbs stood upright
@@ -270,6 +270,25 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
                 print('  slide %d of part C in way 2: the file of its shapes, what the picture shows, the files read | %s' % (int(far[0][6:8]), ' | '.join(r)))
                 if not ok or r[0] != far[0] or far[0] not in r[2] or 'w3.json' in r[2]:
                     bad += 1; print('  FAULT: the shapes of way 2 were not read from their file beside the page')
+            # the slide with two menus (how a bulb is stood upright, and how the flat fractal is inflated): both stand on
+            # the tool's bar, every pair of choices has its own shapes (numbered (second choice - 1) * 3 + way), read
+            # from a file beside the page when the pair is first shown; the way picked before goes along (way 2 here)
+            mix = sorted(set(int(f[6:8]) for f in os.listdir(os.path.join(SITE, 'c')) if re.match(r'slide-\d\d\.3w([4-9]|\d\d)\.json$', f)))
+            if mix:
+                PICK2 = "var b=document.querySelectorAll('select[data-g=\"ways\"]')[1];b.selectedIndex=%d;b.dispatchEvent(new Event('change',{bubbles:true}));return 1"
+                SHOWN = "return d.getElementById('pic3d').getAttribute('data-shown')"
+                page.js("window.__ltslides.open(%d, 0); return 1" % mix[0]); shown(page)
+                ok = inner_wait(page, "return /^3w2 /.test(d.getElementById('pic3d').getAttribute('data-shown')||'')", timeout=60); time.sleep(8)
+                two = page.js("var b=document.querySelectorAll('select[data-g=\"ways\"]');return b.length+' menus on the bar, with '+[].map.call(b,function(x){return x.options.length}).join(' and ')+' choices'")
+                s2 = inner(page, SIG)
+                page.js(PICK2 % 2); ok8 = inner_wait(page, "return /^3w8 /.test(d.getElementById('pic3d').getAttribute('data-shown')||'')", timeout=60); time.sleep(2); s8 = inner(page, SIG)
+                page.js(PICK % 0); ok7 = inner_wait(page, "return /^3w7 /.test(d.getElementById('pic3d').getAttribute('data-shown')||'')", timeout=60); time.sleep(2); s7 = inner(page, SIG)
+                st = state(page); page.shot(os.path.join(OUT, 't19_%d_c_mix.png' % W))
+                print('  slide %d of part C, Twisted | %s | opened in way 2: %s | third inflation: %s | then way 1: %s | three pictures: %s | the tool holds way %s'
+                      % (mix[0], two, bool(ok), bool(ok8), bool(ok7), len(set((s2, s8, s7))) == 3, st['s']['way']))
+                if two != '2 menus on the bar, with 3 and 5 choices' or not (ok and ok8 and ok7) or len(set((s2, s8, s7))) != 3 or st['s']['way'] != '1':
+                    bad += 1; print('  FAULT: the two menus do not pick the shapes of their pair of choices')
+                page.js(PICK2 % 0); time.sleep(1)
             page.js(PICK % 0); time.sleep(1)
             inner(page, "d.querySelector('#fractals button[data-k=\"1\"]').click(); return 1"); time.sleep(2)
             page.js("window.__ltslides.open(%d, 0); return 1" % NC); shown(page); time.sleep(2)

@@ -82,12 +82,14 @@ SLIDES_A = [
 # part C's slides (their pages are made by slides\cslide.py: python slides\cslide.py c1, and so on)
 SLIDES_C = [
     (1, 'c1', 'what-we-expect-slide.html', 'What we expect', 'plays'),
-    (2, 'cw', 'three-ways-to-stand-a-bulb-upright-slide.html', 'Three ways', 'plays'),
+    (2, 'cw', 'three-ways-to-stand-a-bulb-upright-slide.html', 'Three approaches', 'plays'),
     (3, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
     (4, 'c3', 'where-the-bulb-spines-come-from-slide.html', 'Where the bulb spines come from', 'plays'),
     (5, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
     (6, 'c5', 'which-bulb-spine-slide.html', 'Which bulb spine', 'plays'),
     (7, 'c6', 'one-test-for-every-point-slide.html', 'One test for every point', 'plays'),
+    (8, 'c7', 'mix-inflations-and-vertical-bulbs-slide.html', 'Mix: inflation and vertical bulbs', 'plays'),
+    (9, 'c8', 'the-surface-bulb-wish-slide.html', 'The surface bulb wish', 'plays'),
 ]
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
 # the parts told as slides: the part's key in the frame page, the folder its slide pages go to, its letter, its
@@ -106,8 +108,8 @@ for key, folder, letter, rows, after in SETS:
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
           'Part A gives the 2D formula in playing slides, part B tells in slides how a point in space gets a sphere and which choices that brings, '
-          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its spine, three ways to do that, where the bulb spines come from, what test of a single point gives the vertical bulbs '
-          'and how a point of space finds its bulb spine, '
+          'part C tells in slides where vertical bulbs come from: each bulb stood upright on its spine, three approaches to that, where the bulb spines come from, what test of a single point gives the vertical bulbs, '
+          'and each inflation mixed with each approach, '
           'and the later parts go on with bulbs on top of the bodies and bulbs all over their surface.')
 assert len(SEARCH) < 600
 
@@ -298,9 +300,9 @@ background:transparent;color:var(--fg);font:inherit;text-decoration:none}
 #bsb button,#bsd button{padding:4px 9px;font-size:13px;line-height:1.35;flex:0 0 auto}
 #bsb button[aria-pressed="true"],#bsr button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 #bsr button.go{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600;min-width:4.6em}
-#bs .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 3px}
+#bs .sep{flex:0 0 1px;align-self:stretch;min-height:22px;background:var(--muted);opacity:.5;margin:0 9px}
 #bs .pick{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);flex:0 0 auto}
-#bs select{font:inherit;font-size:13px;line-height:1.35;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit}
+#bs select{font:inherit;font-size:13px;line-height:1.35;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;max-width:17em;text-overflow:ellipsis}
 #bs #bst[hidden]{display:none}
 #bs #bsd{position:sticky;bottom:0;z-index:20;background:var(--panel);margin:0 -6px;padding:7px 6px 1px;border-top:1px solid var(--line);box-shadow:0 -3px 8px -6px rgba(0,0,0,.35)}
 #bs #bsr[hidden]{display:none}
@@ -470,6 +472,8 @@ SCRIPT = u"""<script>
         if (gi) row.appendChild(document.createElement('span')).className = 'sep';
         g.items.forEach(function (x, i) {
           var b, l;
+          /* inside a group too, a line stands between its buttons and a menu, between two menus, and before Play */
+          if (i && (x.menu || g.items[i - 1].menu || x.play)) row.appendChild(document.createElement('span')).className = 'sep';
           if (x.menu) {
             l = document.createElement('label'); l.className = 'pick'; l.appendChild(document.createTextNode(x.t + ' '));
             b = document.createElement('select');
@@ -517,6 +521,28 @@ SCRIPT = u"""<script>
         else if (k.style.display !== 'none') { if (last) { last.style.display = ''; last = null; } seen = true; }
       }
     })();
+    wrapped(row);
+  }
+  /* Where the row goes on in a new line, no dividing line shows: one at the end of a line keeps its room (else what
+     follows might come up into the line, with nothing between), one at the start of a line gives its room up.
+     Worked out anew only when the row's width, its buttons or which of them show are other than before. */
+  function wrapped(row) {
+    var kids = row.children, key = row.clientWidth + '|' + rowOf[row.id] + '|', mid = [], i, k, p, q;
+    if (row.hidden || !row.clientWidth) return;
+    for (i = 0; i < kids.length; i++) key += kids[i].style.display === 'none' ? '0' : '1';
+    if (row.getAttribute('data-wrapped') === key) return;
+    row.setAttribute('data-wrapped', key);
+    for (i = 0; i < kids.length; i++) if (kids[i].className === 'sep') { kids[i].style.visibility = ''; kids[i].style.margin = ''; }
+    for (i = 0; i < kids.length; i++) mid[i] = kids[i].offsetTop + kids[i].offsetHeight / 2;
+    for (i = 0; i < kids.length; i++) {
+      k = kids[i];
+      if (k.className !== 'sep' || k.style.display === 'none') continue;
+      for (p = i - 1; p >= 0 && (kids[p].className === 'sep' || kids[p].style.display === 'none'); p--) {}
+      for (q = i + 1; q < kids.length && (kids[q].className === 'sep' || kids[q].style.display === 'none'); q++) {}
+      if (p < 0 || q >= kids.length || Math.abs(mid[p] - mid[q]) < 8) continue;
+      k.style.visibility = 'hidden';
+      if (Math.abs(mid[i] - mid[q]) < 8) k.style.margin = '0 0 0 -1px';
+    }
   }
   function bar(it) {
     var B = it && it.bar ? it.bar : [], n = it ? it.n : 0;
@@ -792,6 +818,7 @@ SCRIPT = u"""<script>
     }
   });
   var width = window.innerWidth;
+  window.addEventListener('resize', function () { wrapped($('bst')); wrapped($('bsr')); });
   window.addEventListener('resize', function () {
     if (window.innerWidth === width) return; width = window.innerWidth;
     Object.keys(pool).forEach(function (k) { var o = pool[k]; o.tallest = 0; if (o.ready) { try { o.frame.contentWindow.postMessage({ ltTool: 1, ask: 1 }, '*'); } catch (e) {} } });

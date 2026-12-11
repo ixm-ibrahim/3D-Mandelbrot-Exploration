@@ -39,7 +39,7 @@ TOOK = {'b2': {'prepare': 0.05, 'shapes': 1.1, 'fine': 0.4}, 'b3': {'prepare': 0
         'c1': {'prepare': 3.0, 'shapes': 9.5, 'fine': 1.6}, 'cw': {'prepare': 3.0, 'shapes': 13.4, 'fine': 2.0},
         'c2': {'prepare': 5.9, 'shapes': 17.6, 'fine': 2.3}, 'c3': {'prepare': 16.5, 'shapes': 4.5, 'fine': 0.7},
         'c4': {'prepare': 8.8, 'shapes': 18.0, 'fine': 2.7}, 'c5': {'prepare': 32.8, 'shapes': 24.1, 'fine': 4.0},
-        'c6': {'prepare': 31.4, 'shapes': 26.2, 'fine': 2.7}}
+        'c6': {'prepare': 6.0, 'shapes': 21.0, 'fine': 2.7}}
 WAY_MORE = {2: 20.0, 3: 75.0}
 ONCE = ('spines', 'tree')
 WORDS = {'flat': 'the flat fractal', 'spines': 'every bulb\'s spine', 'tree': 'which bulb hangs on which', 'prepare': 'what this slide measures',

@@ -15,23 +15,21 @@ Partner points are the tool's word for two points of a bulb's edge, one on each 
 formula counts alike from the end where the bulb hangs on (wish._edge_pairs): the points at the angles t and 1 - t
 of the edge, counted as a share of a full circle from the root."""
 
-WAY_MENU = 'Way'                                             # the word before the menu
-# the way (wish.WAYS), the word of its choice in the menu
+WAY_MENU = 'Vertical bulbs'                                  # the word before the menu: what its choice changes
+# the way (wish.WAYS), the word of its choice in the menu. On the slides a way is called an approach ("Way" by itself
+# says nothing of what it is a way of): the menu is named after what it changes, its lines begin "Approach 1."
 WAYS = ((1, '1: rotated'), (2, '2: slid, rotated'), (3, '3: slid, rotated, straightened'))
 WAY_LINE = {
-    1: ('Way 1. As on slide 1: each bulb is rotated a quarter round its spine, so every point goes up over the nearest point of the spine. '
-        'Partner points that lie slanted across the spine end up over different points of it: the upright bulb leans.'),
-    2: ('Way 2. Each side bulb is first slid along the spine: to the middle between the point under it and the point under its partner, and to the mean of their two heights. '
-        'Partner points then stand one over the other. The side bulbs keep their slant.'),
-    3: ('Way 3. As way 2, and each side bulb is also rotated in the upright surface, until the line from where it hangs to the partner point stands upright.'),
+    1: ('Approach 1. Each bulb is rotated a quarter round its spine, as on slide 1. '
+        'Where partner points lie slanted across the spine, the upright bulb leans.'),
+    2: ('Approach 2. Each side bulb is first slid along the spine, until partner points stand one over the other. The side bulbs keep their slant.'),
+    3: ('Approach 3. As approach 2, and each side bulb is also rotated in the upright surface until it stands upright.'),
 }
-# the same for the slides that tell the test for a point (5 to 7), where a point lies down: the way's standing in reverse
+# the same for the slides that tell the test for a point (5 to 7), where a point lies down: the approach's standing in reverse
 LIE_LINE = {
-    1: ('Way 1. A point lies down by a quarter circle round the bulb spine, and nothing more: what stands over a point of the spine comes down beside that point.'),
-    2: ('Way 2. Standing a bulb upright also slid each side bulb along the spine (slide 2). Lying down takes that back: '
-        'with the quarter circle the point is slid back along the spine, by as much as the way slid its place. '
-        'For that the test needs each bulb\'s partner points as well, and it takes a side bulb back as the stiff piece it was stood up as.'),
-    3: ('Way 3. As way 2, and the rotation of each side bulb in the upright surface is taken back as well.'),
+    1: 'Approach 1. A point lies down by a quarter circle round the bulb spine.',
+    2: 'Approach 2. With the quarter circle the point is slid back along the spine, by as much as standing upright slid its place (slide 2).',
+    3: 'Approach 3. As approach 2, and the rotation of each side bulb in the upright surface is taken back too.',
 }
 WAY_FRACTALS = (0, 1, 3)             # the fractals a page holds the shapes of each way for: all of them
 WAY_FINE = ((2, 'High'),)            # the finer solids a page holds for ways 2 and 3 (the choices of the Resolution menu beyond them show these)

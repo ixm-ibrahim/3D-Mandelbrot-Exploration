@@ -4,8 +4,7 @@ A page that tells, step by step and with playing pictures, how a flat fractal ma
 shape. It is published as a page of its own; this folder holds the scripts that build it. Power 2 only, three
 fractals: the Basilica, the Rabbit and one that is twisted.
 
-The tool has six parts, A to F. Part A is told as nine slides, part B as eleven and part C, as far as it goes, as
-seven. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
+The tool has six parts, A to F. Part A is told as nine slides, part B as eleven and part C as nine. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
 tool together. The other parts come as they are from `frame.html`.
 
 With every way of every fractal at every resolution the slides of parts A to C are more than one published page may
@@ -43,14 +42,14 @@ In `slides/`:
 | `make_all.py` | Makes slides 2 and 3 |
 | `lines.py` | Every bulb's spine (in the code: a body's own line), from the point where the bulb hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
-| `ways.py` | The words of the three ways to stand a bulb upright, for the slides of part C that have the Way menu |
+| `ways.py` | The words of the three approaches to standing a bulb upright (in the code: ways), for the slides of part C that have the menu "Vertical bulbs" |
 | `ways_study.py` | The three ways measured against each other on each fractal, and slide 7's test run in each way. No slide is made from it |
 | `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a bulb's spine, which an earlier slide ran; no slide uses that rule now |
 | `lie.py` | Part C's test for one point of space, run for every point: part B's sphere test, and a point that is not kept lies down (is rotated a quarter round the spine of the bulb under it; in ways 2 and 3 of slide 2 it is slid back as well) and is asked again, in each of the three ways of standing a bulb upright. It runs the test on a grid of space and measures it against the manual approach's pieces of slide 3. Slides 5 to 7 stand on it |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
-| `c1/`, `cw/`, `c2/` to `c6/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `c2/` to `c6/` are slides 3 to 7) |
+| `c1/`, `cw/`, `c2/` to `c8/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `c2/` to `c8/` are slides 3 to 9) |
 | `alive.py`, `alive.js` | The picture of a slide of part A: the engine of `frame.html` with its part A, put into the slide's page (`alive.py`), and what sets it to the frame that shows (`alive.js`) |
 | `a1/` to `a9/` | One folder for each slide of part A |
 | `custom.py`, `custom_page.py` | A fractal of the reader's own: `custom.py` makes the row of `base.py`'s table from c alone (colours, window, where the eye stands), `custom_page.py` works one slide out for it in the form the slide's page takes |
@@ -95,12 +94,14 @@ another slide refers to it.
 | Slide | Folder | What it tells | Where its shapes come from |
 | --- | --- | --- | --- |
 | 1 | `c1/` | What we expect: every bulb's spine (the middle bulb's with its two ends named by their angles: 0, the root, and 1/2, the far end), an upright surface on it, the bulb with the smaller bulbs on its sides stood upright in that surface (those are then its vertical bulbs), the same inflation as in part B | The manual approach: a program puts each part where we say, for any c (`wish.py`) |
-| 2 | `cw/` | Three ways to stand a bulb upright, to choose from: the partner points of a bulb's two sides, and what each way does with them. The Way menu picks one | The manual approach (`wish.py`), each way |
-| 3 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its spine, and so on. In the way picked on slide 2 | The manual approach (`wish.py`), each way |
+| 2 | `cw/` | Three approaches to standing a bulb upright, to choose from: the partner points of a bulb's two sides, and what each approach does with them. The menu "Vertical bulbs" picks one | The manual approach (`wish.py`), each way |
+| 3 | `c2/` | A vertical bulb is a bulb too: the bulbs on its sides are rotated round its spine, and so on. In the approach picked on slide 2 | The manual approach (`wish.py`), each way |
 | 4 | `c3/` | Where the bulb spines come from: the middle bulb's spine, and every other spine as a step back under the 2D formula | Worked out (`lines.py`), and measured in `c3/frames.py` |
-| 5 | `c4/` | Where the vertical bulbs come from: a point is laid down round a bulb spine onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated. In the way picked on slide 2 | The test for one point, with each bulb's spine given to it; each way |
-| 6 | `c5/` | Which bulb spine a point takes: the one of the bulb straight under it. A point of a bulb on a bulb finds two spines that way, one after the other; the picture splits in two to show where it was and where it is now. In the way picked on slide 2 | Two points followed through the test (`lie.steps`), each way; the solids are the pieces of slides 1 and 3 |
-| 7 | `c6/` | One test for every point of space, stated in full: part B's sphere test, lying down as often as it takes. The shares of the kept points that lie down never, once, twice and more, and how much of the manual approach's shape (slide 3) the test keeps. In the way picked on slide 2 | The test run on a grid of space (`lie.volume`, `lie.against`), each way; the solids are drawn from the pieces of slide 3 |
+| 5 | `c4/` | Where the vertical bulbs come from: a point is laid down round a bulb spine onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated. In the approach picked on slide 2 | The test for one point, with each bulb's spine given to it; each way |
+| 6 | `c5/` | Which bulb spine a point takes: the one of the bulb straight under it. A point of a bulb on a bulb finds two spines that way, one after the other; the picture splits in two to show where it was and where it is now. In the approach picked on slide 2 | Two points followed through the test (`lie.steps`), each way; the solids are the pieces of slides 1 and 3 |
+| 7 | `c6/` | One test for every point of space, stated in full: part B's sphere test, lying down as often as it takes: never (part B's shape), once (the vertical bulbs), twice and three times (the bulbs on bulbs). In the approach picked on slide 2 | The test is `lie.py`'s; the solids are drawn from the pieces of slide 3, each way |
+| 8 | `c7/` | The mix: each inflation of part B with each approach to the vertical bulbs. Two menus: "Vertical bulbs" (the three approaches) and "Inflation" (five of part B's twelve options: every point of the circle; the furthest point; a point at the side; the two side points; the furthest and the nearest point). Three stills: inflated, vertical bulbs, bulbs on bulbs | The manual approach (`wish.py`), each copy as thick as the inflation picked makes the part of the flat fractal it is a copy of (`optshape.field`); the fifteen pairs of choices |
+| 9 | `c8/` | Where part C ends, the surface bulb wish: the vertical bulbs stand in rows, on top of a bulb and under it. Copies at more angles give four, eight and sixteen rows, which crowd at the spine's ends and end as rings (part A's Lathe). Small bulbs all over a bulb's skin are still missing | The manual approach (`wish.py`), way 1: copies of the middle bulb with its side bulbs, rotated round its spine by the angles named |
 
 Each slide says under its heading what it is (`STATUS` in its `slide_common.py`; the kinds are `wish`, `worked` and
 `test`): a wish made by the manual approach, worked out from the 2D formula, or a test for one point of space that
@@ -109,9 +110,13 @@ is not yet a formula for space.
 What the words mean, because "rule" said too little and the slides no longer use it. *The manual approach* (slides
 1 to 3): we say ourselves where each part of the 3D shape goes. A program copies each bulb and rotates the copy up
 round the bulb's spine, for any c; no formula is run in space. It is the shape we want a formula to give, not a
-shape a formula gave. (`check.py` lets the word "approach" through only behind "manual".) *A test for one point of space* (slides 5 to
+shape a formula gave. *An approach* (slide 2 on): one
+of the three ways of standing a bulb upright. The menu that picks it is named after what it changes, "Vertical
+bulbs", and its lines begin "Approach 1."; the code calls an approach a way (`wish.WAYS`, `--way`), and so does this
+file where it speaks of the code. *A test for one point of space* (slides 5 to
 7): a fixed procedure that takes one point of space and answers whether it belongs to the 3D shape, the same steps
-for every point and for any c. It gives back the shape of the manual approach (slide 7 says how closely). It is
+for every point and for any c. It gives back the shape of the manual approach (how closely, `ways_study.py` measures; the slides do not say it,
+because the manual approach is put together by eye and is not the standard to hold the test against). It is
 not yet *a formula for space*: one formula repeated on the point in space, as squaring and adding c is on the flat
 plane. The test still looks things up that are worked out beforehand on the flat fractal (the spines, which bulb
 hangs on which, the partner points).
@@ -130,7 +135,7 @@ hangs on which, the partner points).
   spine to the middle between the point under it and the point under its partner, and to the mean of their heights;
   way 3 does the same and rotates each side bulb in the upright surface until the stretch to its partner stands
   upright. For the Basilica the three give the same shape and for the Rabbit nearly. Every way is worked out for
-  every fractal all the same (`WAY_FRACTALS` in `ways.py`), each with its own steps, and the Way menu works on all
+  every fractal all the same (`WAY_FRACTALS` in `ways.py`), each with its own steps, and the menu "Vertical bulbs" works on all
   three: that the Basilica and the Rabbit come out alike three times is the check that each way is carried out
   right. `python slides/ways_same.py` makes that check on what the pages show: the solids each slide keeps for ways
   2 and 3, held against those of way 1 at the end of every step. On every slide the Basilica's are 0.0004 units of
@@ -203,14 +208,33 @@ hangs on which, the partner points).
   about 0.1% twice (the bulbs on bulbs), and three times only for the Basilica: further rounds are smaller than
   the grid's points are apart. Of the places inside the manual approach's pieces of slide 3 the test keeps 100.0% for
   the Basilica, 99.8% for the Rabbit and 92.5% for Twisted, whose bulb spines bend sharply (in ways 2 and 3:
-  96.9% and 96.7%, see the table above; `c6/frames.py` stops the build if they do not keep more than way 1, which
-  the last step's line says). The slide's solids are drawn from those pieces, not from the grid, so for Twisted
-  they show a little more than the test keeps. For Twisted the page holds the numbers and the shapes of each way.
-  The slide's words state the test in full, with the quarter circle in numbers: a point that is s along the
-  spine, a beside it and h high goes to (s, h, -a), or to (s, -h, a) for a bulb whose copy rose from the other side.
+  96.9% and 96.7%, see the table above). The slide shows none of these numbers: the test is the standard, and the
+  manual approach, put together by eye, is nothing to measure it against (`python slides/lie.py` and `ways_study.py`
+  still print them). The slide's solids are drawn from those pieces, not from the grid, so for Twisted
+  they show a little more than the test keeps. The page holds the shapes of each way.
+  The slide's words state the test in two sentences (the quarter circle in numbers: a point that is s along the
+  spine, a beside it and h high goes to (s, h, -a), or to (s, -h, a) for a bulb whose copy rose from the other side).
   Still read from the flat fractal's tables, not found by a point itself: where each bulb spine runs (slide 4) and
   which bulbs hang on a bulb's sides. And the test is not a step of squaring in space: the 2D formula is used on
-  the flat plane only. That is what the later slides have to answer.
+  the flat plane only. That is what the later parts have to answer.
+- Slide 8 mixes the two choices made so far, which do not depend on each other: how the flat fractal is inflated
+  (part B) and how a bulb is stood upright (slide 2). The page has two menus, and `cslide.py` keeps the shapes of
+  every pair of their choices (`WAY2` in the slide's `slide_common.py`: a second menu beside `WAYS`; a pair is
+  numbered (second choice - 1) * 3 + way, its shapes are `shapes_<k>w<n>.json`, and `--way n` makes them). A pair
+  in way 2 or 3 is pared against the pair of the same inflation in way 1, not against the first pair. `c7/frames.py`
+  takes the manual approach of slide 3 and changes one thing: how thick a solid is over each place of the flat
+  grid. On slides 1 to 7 that is the place's distance to the edge; here it is how high the counted shape of the
+  inflation picked stands over the place (`optshape.field`, asked at every place of the grid), and a place the
+  inflation keeps nothing over is left out. Five of part B's twelve options are offered. Left out: the top point
+  and the nearest point (their shapes go up without end, so the copies are slabs cut at the picture's height), the
+  two that are found once and kept (they fall apart), the pair across and the pair along (each falls apart on one
+  fractal), and the highest point (it looks like the whole circle, and the part's 256 MiB had no room for it). The
+  slide has Standard only and no Custom: fifteen pairs for three fractals are 24.6 MB as they are.
+- Slide 9 ends the part on what is still missing. The vertical bulbs stand in rows, on top of a bulb and under it.
+  The slide rotates more copies of the middle bulb with its side bulbs round its spine (`c8/frames.py`, `ROWS`:
+  the shares of a quarter turn): four rows, eight, sixteen. More rows do not give bulbs all over the skin: the rows
+  crowd at the spine's ends, the bulb gets a ridge for each, and with every angle the ridges are rings, part A's
+  Lathe. The wish itself, small bulbs all over each bulb's skin, has no picture: nothing here makes one.
 
 A slide that went before told part B's two points put across a bulb's spine. It is gone: it gives something
 upright only where the fractal mirrors itself across the line (the Basilica), and the bulb it gives is the same all
@@ -244,7 +268,7 @@ steps end close to a small bulb.
   A blend needs the same patches in every solid of a rise. Ways 2 and 3 stretch patches little by little, so there
   `wish.py` asks once which patches are torn, of the piece upright and thin (`_mesh`), and a rising place goes a
   path that is a sum of four of its places (`_rise`).
-  A slide with the Way menu holds, for every fractal, the shapes of ways 2 and 3 beside those of way 1
+  A slide with the menu "Vertical bulbs" holds, for every fractal, the shapes of ways 2 and 3 beside those of way 1
   (`shapes_<k>w2.json`, `shapes_<k>w3.json`). Their finer solid in a page by itself is from every second place
   (`WAY_FINE`); in the tool they have High's tiles like way 1, and the choice Highest shows High in those ways. A
   slide can keep other finer solids (`FINE` in its `slide_common.py`; `WAY_FINE` for the other ways, one row for
@@ -264,8 +288,8 @@ steps end close to a small bulb.
   `cslide_view.js`): the picture dims while it is read, and a read that fails is tried twice more. The slide's own
   page, as `cslide.py` makes it, is still one file with everything inside. `check.py` holds each such file against
   the page that names it and adds all files up (`python check.py --other N` counts N bytes more, for slides 1 and
-  11 of part B where they are stand-ins here). All parts in one tool come to 346 MiB with the tiles below, 90
-  over; so the tool is built as two (see "Building"): parts A and B at 125 MiB, part C at 224 MiB of the 256.
+  11 of part B where they are stand-ins here). All parts in one tool come to 375 MiB with the tiles below, 119
+  over; so the tool is built as two (see "Building"): parts A and B at 125 MiB, part C at 253 MiB of the 256.
   (With the finer solids in tiles, only slide 5 of part C is still over 20 MiB and has such files.)
   *The tiles.* In the tool the finer solids do not lie in the pages either. `cslide.py <slide> --tiles 1` cuts the
   solids of every place of the grid into tiles, and `--tiles 4` those of a grid four times as fine
@@ -326,7 +350,7 @@ Slides 2 to 10 of part B are shapes in space like part C's (`b2/` to `b10/`, see
 above), with the Resolution menu where the page has room for finer solids (slides 8 and 9, with six and twelve choices for each of
 three fractals, have not). Slides 2 to 6 have Standard, High and Highest, with tiles as part C's slides have them (`b/t<k>.json`);
 slides 7 and 10 have Standard and High, and High's tiles for every choice of their menus. On slide 7 the five picks of the new point are a menu beside the fractal buttons, on slide 8
-the six entries of the two points are, on slides 9 and 10 the twelve options (in three groups); the tool keeps part C's Way menu to part C, so they do not change
+the six entries of the two points are, on slides 9 and 10 the twelve options (in three groups); the tool keeps part C's menu "Vertical bulbs" to part C, so they do not change
 one another. The counted shapes are shown whole (the old pictures show the part of the fractal that was counted).
 Slides 9 and 10 have no second shape beside the first and no picture of all twelve. The lines of slides 7 and 8 are the old slides', with their counted numbers: a
 slide's `frames.py` may give `lines(k, way)`, the lines for a fractal and a choice of its menu, and the page shows
@@ -350,7 +374,9 @@ blocks between the texts and no empty room under them.
 
 Inside the tool the slide's own buttons are shown by the tool, in two rows that stay in sight. At the top stay the
 parts on one row, under them Back, the slides and Next, and under those the fractal buttons with the picture's own
-controls (the Way menu on a slide that has it, Zoom out, Zoom in, Reset view, Resolution). The steps and Play stand
+controls (the menu "Vertical bulbs" on a slide that has it, Zoom out, Zoom in, Reset view, Resolution). A thin line
+stands between the groups of a row: between the fractal buttons, each menu and the view's buttons, and before Play;
+none where the row goes on in a new line (`wrapped` in `build.py`). The steps and Play stand
 in a row at the bottom of the window, with Back and Next once more in a row under them, while the slide runs below
 it, and under the slide once its end is in sight.
 
@@ -367,9 +393,9 @@ script host that comes with Windows.
     python slides/make_all.py               # slides 2 and 3
     python slides/s4/make_slide.py          # and so on for s5 to s11
     python slides/lie.py                    # the test of part C's slides 6 and 7 on a grid of space, and its numbers
-    python slides/cslide.py cw --way 2      # a slide with the Way menu (cw, c2): Twisted's shapes in way 2, and the
+    python slides/cslide.py cw --way 2      # a slide with the menu "Vertical bulbs" (cw, c2): Twisted's shapes in way 2, and the
     python slides/cslide.py cw --way 3      # same in way 3, before the slide itself is built
-    python slides/cslide.py c1              # and so on for cw and c2 to c6; add --look to try the built page in a browser
+    python slides/cslide.py c1              # and so on for cw and c2 to c8; add --look to try the built page in a browser
                                             # --page: only the page anew, from the shapes that are kept
                                             # --fine: only the finer solids (High) anew, then the page
                                             # --tiles 1, --tiles 4: the tiles of the finer solids for the tool (see "the tiles");
@@ -430,7 +456,7 @@ as `custom.py` rotates it. It can be rotated, moved and zoomed as any picture.
 
 On part C's slides the coarse shape has the vertical bulbs too (`cStood`): the middle bulb and the bulbs that hang
 on it end to end, each stood upright about its spine with all that hangs on its sides, above the plate and below,
-as slide 1's manual approach has them (way 1, whatever the Way menu says; the words over the row say so). The page finds the
+as slide 1's manual approach has them (way 1, whatever the menu "Vertical bulbs" says; the words over the row say so). The page finds the
 spines itself, the way `lines.py` does but on its coarse grid. The middle bulb's root is the point of its edge
 that comes back to itself after one round of the cycle. It is written out where it can be: for a cycle of one
 point and of two, for a middle bulb that the fixed point of the formula touches, and for an even cycle whose

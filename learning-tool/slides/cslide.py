@@ -17,7 +17,10 @@ with
                         the solids of a grid four times as fine (the tiles, --tiles 4). The menu can hold other choices than ways of standing a bulb upright (the
                         five picks of part B's slide 7): WAY_MENU is its word; such a slide may leave WAY_LINE and
                         WAY_SAME out, and has no line for its choices then; WAY_GROUPS = ((a group's words, how
-                        many choices), ...) sets the menu's choices in groups; AUTOPLAY = False: the page rests on its
+                        many choices), ...) sets the menu's choices in groups; WAY2 = ((1, the choice's word), ...) with
+                        WAY2_MENU (and WAY2_GROUPS, WAY2_LINE as for the first menu): a second menu beside the first,
+                        whose choice does not depend on the first's. The page holds the shapes of every pair: see
+                        pair_ways; AUTOPLAY = False: the page rests on its
                         first picture until the reader plays it); COLOURS in frames.py: the colours
                         its solids' colour numbers mean, where they are more than base's (optshape.COLOURS)
     frames.py           the slide's pictures: PARTS (how many frames each part of each step takes) and
@@ -104,7 +107,7 @@ CUSTOM_LIVE = (160, 400)             # the coarse shape the page makes at once: 
 CUSTOM_COARSE = ('The picture shows it at once, coarsely: the flat fractal of this c, as high over each place and as deep under it '
                  'as the place is far from the fractal\'s edge (the 3D shape of part B). Drag a slider and it follows.',
                  'The picture shows it at once, coarsely: the flat fractal of this c, inflated as in part B, with its bulbs stood upright '
-                 'about their spines as slide 1 does it. This quick picture is always way 1, whatever the Way menu says. Drag a slider and it follows; '
+                 'about their spines as slide 1 does it. This quick picture always rotates them (approach 1), whatever the menu says. Drag a slider and it follows; '
                  'where the count of bulbs that the fractal goes round changes, the colours and the bulbs that stand change with it.',
                  'The picture shows it at once, coarsely: the flat fractal of this c, inflated as in part B. The bulbs\' spines were not found '
                  'for this c here, so nothing stands upright in this picture. Drag a slider and it follows.')
@@ -174,6 +177,16 @@ def words(folder):
         if S.WAY_LINE:
             for w, word in S.WAYS: first_words(S.WAY_LINE[w])
             if S.WAY_SAME: first_words(S.WAY_SAME)
+    if not hasattr(S, 'WAY2'): S.WAY2 = None                             # a second menu beside the menu of ways
+    if S.WAY2:
+        if not S.WAYS or not hasattr(S, 'WAY2_MENU'): raise SystemExit('%s: WAY2 goes with WAYS and WAY2_MENU' % folder)
+        if [n for n, word in S.WAY2] != list(range(1, len(S.WAY2) + 1)) or [w for w, word in S.WAYS] != list(range(1, len(S.WAYS) + 1)):
+            raise SystemExit('%s: with WAY2, the choices of both menus are numbered 1, 2, ...' % folder)
+        if set(S.WAY_FRACTALS) != {k for k, name, word in S.FRACTALS}: raise SystemExit('%s: with WAY2, WAY_FRACTALS are all the fractals' % folder)
+        if not getattr(S, 'WAY2_LINE', None): S.WAY2_LINE = None
+        elif set(S.WAY2_LINE) != {n for n, word in S.WAY2}: raise SystemExit('%s: WAY2_LINE has a line for each choice of WAY2' % folder)
+        else:
+            for n, word in S.WAY2: first_words(S.WAY2_LINE[n])
     if S.STATUS is not None and (len(S.STATUS) != 3 or S.STATUS[0] not in STATUS_KINDS): raise SystemExit('%s: STATUS is (one of %s, its first words, the rest)' % (folder, ', '.join(STATUS_KINDS)))
     if not (set(S.STAGE_LINE) == set(S.STAGE_BUTTON) == set(S.HOLD_MS) == set(S.STAGES)) or tuple(S.STAGES) != tuple(range(len(S.STAGES))):
         raise SystemExit('%s: the steps of STAGE_LINE, STAGE_BUTTON and HOLD_MS are not the steps 0, 1, ... of STAGES' % folder)
@@ -254,17 +267,36 @@ def ease(t):
 
 
 # ================================================================================================================ the frames
-def _in_way(way):
-    """from here on this process stands bulbs upright in this way (wish.WAY)"""
+def _in_way(way, folder=None):
+    """from here on this process stands bulbs upright in this way (wish.WAY). On a slide with a second menu `way` is
+    the number of a pair (pair_ways): wish.WAY is the first menu's choice, wish.WAY2 the second's (1 on every other slide)"""
     import wish as W
-    W.WAY = int(way)
+    S = words(folder) if folder is not None else None; n = len(S.WAYS) if S is not None and getattr(S, 'WAY2', None) else 0
+    W.WAY = (int(way) - 1) % n + 1 if n else int(way); W.WAY2 = (int(way) - 1) // n + 1 if n else 1
+
+
+def pair_ways(S):
+    """the numbers the shapes of a slide with ways are kept under: its ways, or, on a slide with a second menu, one
+    for every pair of a choice of each: (the second menu's choice - 1) * the number of ways + the way. 1 is the page's
+    opening pair (the first of each); another's shapes are those of <k>w<number>"""
+    if not S.WAYS: return [1]
+    if not getattr(S, 'WAY2', None): return [w for w, word in S.WAYS]
+    return list(range(1, len(S.WAYS) * len(S.WAY2) + 1))
+
+
+def pair_under(S, n):
+    """the pair whose shapes those of pair n are pared against (None: none): on a slide with a second menu the pair
+    of the same second choice in the first way; else the first way"""
+    if not getattr(S, 'WAY2', None): return 1 if n != 1 else None
+    first = (int(n) - 1) // len(S.WAYS) * len(S.WAYS) + 1
+    return first if first != n else None
 
 
 def way_tag(way): return '' if int(way) == 1 else 'w%d' % int(way)
 
 
 def _draw_job(job):
-    folder, k, which, out, way = job; _in_way(way); F = _module(folder, 'frames'); import base as B
+    folder, k, which, out, way = job; _in_way(way, folder); F = _module(folder, 'frames'); import base as B
     t0 = time.time(); os.makedirs(os.path.join(out, str(k)), exist_ok=True)
     for i in which:
         im = B.finish(F.draw(k, i)); path = os.path.join(out, str(k), 'f_%03d.png' % i); tmp = path + '.part'
@@ -316,7 +348,7 @@ def step_sizes(folder, k, board):
 
 def make_frames(folder, ks, only=None, procs=PROCS, way=1):
     import base as B
-    _in_way(way); F = _module(folder, 'frames'); S = words(folder); board = F.BOARD
+    _in_way(way, folder); F = _module(folder, 'frames'); S = words(folder); board = F.BOARD
     if tuple(board.steps) != tuple(S.STAGES): raise SystemExit('%s: frames.py has the steps %s, slide_common.py %s' % (folder, board.steps, tuple(S.STAGES)))
     which = sorted(only) if only is not None else list(range(board.n)); out = os.path.join(folder, ('ftrial' if only is not None else 'frames') + way_tag(way))
     print('frames of %d x %d, %d a second; frames per step %s, %d in all' % (B.SIZE[0], B.SIZE[1], FPS, board.counts, board.n), flush=True)
@@ -344,7 +376,7 @@ def make_frames(folder, ks, only=None, procs=PROCS, way=1):
 
 
 def _shapes_job(job):
-    folder, k, only_fine, fine, way = job; _in_way(way); F = _module(folder, 'frames'); S = words(folder)
+    folder, k, only_fine, fine, way = job; _in_way(way, folder); F = _module(folder, 'frames'); S = words(folder)
     if hasattr(F, 'prepare'): F.prepare(k)
     if not only_fine:
         if way == 1: print('   ' + write_timeline(folder, k, F.BOARD, S.HOLD_MS), flush=True)
@@ -368,7 +400,7 @@ def make_shapes(folder, ks, only_fine=False, procs=PROCS, way=1):
     """what the page of a slide whose picture is its shapes in space is made from: the timeline, the shapes of every
     frame and the finer solids of each fractal, kept in the slide's folder. No picture is drawn for it.
     way: the way bulbs are stood upright in (wish.WAYS); another way than the first has files of its own."""
-    _in_way(way); F = _module(folder, 'frames'); S = words(folder); t0 = time.time()
+    _in_way(way, folder); F = _module(folder, 'frames'); S = words(folder); t0 = time.time()
     if tuple(F.BOARD.steps) != tuple(S.STAGES): raise SystemExit('%s: frames.py has the steps %s, slide_common.py %s' % (folder, F.BOARD.steps, tuple(S.STAGES)))
     jobs = [(folder, k, only_fine, way_fine(S, way, k), way) for k in ks]
     if len(jobs) == 1 or procs <= 1: [_shapes_job(j) for j in jobs]
@@ -799,7 +831,7 @@ def make_tiles(job):
     works on (base.GRID: cslide.py --tiles). A solid is cut and kept as soon as it is made, and then let go."""
     import wish as W
     import base as B
-    folder, k, way = job; _in_way(way); F = _module(folder, 'frames'); fine = dict(TILE_GRIDS)[B.GRID]; t0 = time.time()
+    folder, k, way = job; _in_way(way, folder); F = _module(folder, 'frames'); fine = dict(TILE_GRIDS)[B.GRID]; t0 = time.time()
     # (a slide's prepare() is not run: it finds where the labels of the pictures go, and no picture is made here)
     named = {}; at = {}; count = [0, 0, 0]; was = W.MESH_STRIDE
 
@@ -858,6 +890,8 @@ h1 { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.25; font-weight: 700; }
 button, select { font: inherit; min-height: 44px; margin: 0; padding: 8px 16px; border: 1px solid #b9bec5; border-radius: 8px; background: #ffffff; color: #1f2328; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 select { padding: 8px 10px; }
 .pick { display: inline-flex; align-items: center; gap: 8px; color: #3a424b; }
+.row > button + .pick, .row > .pick + .pick { margin-left: 8px; padding-left: 16px; border-left: 1px solid #b9bec5; }
+.row > .pick + button, .row > button + button.play { margin-left: 16px; }
 button[aria-pressed="true"] { background: #1f2328; border-color: #1f2328; color: #ffffff; }
 button.play { background: #14694e; border-color: #14694e; color: #ffffff; font-weight: 600; }
 button[disabled], select[disabled] { opacity: 0.45; cursor: default; }
@@ -878,7 +912,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #1d9e75; outline
 .picture p.wait { top: 38%; padding: 0 12%; }
 .picture p:empty { display: none; }
 [hidden] { display: none !important; }
-.top { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+.top { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
 .lines { margin: 0 0 12px; }
 .lines p { margin: 0; font-size: 1.0625rem; display: none; }
 .lines p.on { display: block; }
@@ -1011,10 +1045,23 @@ def page_html(S, D, picture, views='', source=''):
             at = 0; grouped = []
             for g, n in S.WAY_GROUPS: grouped.append('<optgroup label="%s">%s</optgroup>' % (html.escape(g, quote=True), ''.join(choices[at:at + n]))); at += n
             choices = grouped
-        way_row = '<div class="row" id="ways">\n<label class="pick">%s <select id="waypick">%s</select></label>\n</div>\n' % (html.escape(S.WAY_MENU), ''.join(choices))
+        second = ''
+        if S.WAY2:
+            # the second menu, beside the first in the same row; its line stands over the line of the way picked
+            ch2 = ['<option value="%d"%s>%s</option>' % (n, ' selected' if n == 1 else '', html.escape(word)) for n, word in S.WAY2]
+            if getattr(S, 'WAY2_GROUPS', None):
+                if sum(n for g, n in S.WAY2_GROUPS) != len(ch2): raise SystemExit('%s: WAY2_GROUPS hold other than the %d choices of WAY2' % (S.FOLDER, len(ch2)))
+                at = 0; grouped = []
+                for g, n in S.WAY2_GROUPS: grouped.append('<optgroup label="%s">%s</optgroup>' % (html.escape(g, quote=True), ''.join(ch2[at:at + n]))); at += n
+                ch2 = grouped
+            second = '\n<label class="pick">%s <select id="way2pick">%s</select></label>' % (html.escape(S.WAY2_MENU), ''.join(ch2))
+        way_row = '<div class="row" id="ways">\n<label class="pick">%s <select id="waypick">%s</select></label>%s\n</div>\n' % (html.escape(S.WAY_MENU), ''.join(choices), second)
         both = [(w, S.WAY_LINE[w]) for w, word in S.WAYS] + ([(0, S.WAY_SAME)] if S.WAY_SAME else []) if S.WAY_LINE else []
-        if both: way_lines = '<div class="lines" id="waylines">\n%s\n</div>\n' % '\n'.join(
-            '<p data-w="%d"%s><b>%s</b>%s</p>' % (w, ' class="on"' if w == 1 else '', html.escape(first_words(t) + t[len(first_words(t))]), html.escape(t[len(first_words(t)) + 1:])) for w, t in both)
+
+        def lines_of(ident, mark, rows): return '<div class="lines" id="%s">\n%s\n</div>\n' % (ident, '\n'.join(
+            '<p %s="%d"%s><b>%s</b>%s</p>' % (mark, w, ' class="on"' if w == 1 else '', html.escape(first_words(t) + t[len(first_words(t))]), html.escape(t[len(first_words(t)) + 1:])) for w, t in rows))
+        if S.WAY2 and S.WAY2_LINE: way_lines += lines_of('way2lines', 'data-w2', [(n, S.WAY2_LINE[n]) for n, word in S.WAY2])
+        if both: way_lines += lines_of('waylines', 'data-w', both)
     data = json.dumps(D, separators=(',', ':')).replace('</', '<\\/'); page = PAGE
     for key, val in (('@PICTURE@', picture), ('@HEADING@', html.escape(S.HEADING)), ('@UNDER@', html.escape(S.UNDER)),
                      ('@STATUS@', '<p class="status %s"><b>%s</b> %s</p>\n' % (S.STATUS[0], html.escape(S.STATUS[1]), html.escape(S.STATUS[2])) if S.STATUS else ''),
@@ -1089,12 +1136,14 @@ def expected_words(S):
     w = [S.HEADING, S.HEADING, S.UNDER] + (list(S.STATUS[1:]) if S.STATUS else []) + [name for k, name, word in S.FRACTALS]
     if S.CUSTOM: w += [CUSTOM_NAME]
     if S.WAYS: w += [S.WAY_MENU] + [word for way, word in S.WAYS]
+    if S.WAY2: w += [S.WAY2_MENU] + [word for n, word in S.WAY2]
     if S.VIEW3D: w += [ZOOM_OUT, ZOOM_IN, RESET3D] + ([RESOLUTION] + levels(S) if len(levels(S)) > 1 else [])
     if S.CUSTOM: w += [CUSTOM_PREVIEW, CUSTOM_X, CUSTOM_Y, CUSTOM_GO, CUSTOM_BAR]
     if S.VIEW3D: w += [HINT3D, NONE3D]
     if S.LIVE: w += [ZOOM_OUT, ZOOM_IN, RESET3D, RESOLUTION] + levels(S) + [_alive().HINT]
     if getattr(S, 'PICTURE_WORDS', None): w += list(S.PICTURE_WORDS)
     ways = [S.WAY_LINE[way] for way, word in S.WAYS] + ([S.WAY_SAME] if S.WAY_SAME else []) if S.WAYS and S.WAY_LINE else []
+    if S.WAY2 and S.WAY2_LINE: ways = [S.WAY2_LINE[n] for n, word in S.WAY2] + ways
     return ' '.join(w + [S.STAGE_LINE[n] for n in S.STAGES] + ways + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
 
 
@@ -1133,9 +1182,10 @@ def check_page(S, path, size, counts, mime):
         if not m3: faults.append('the shapes of the picture were not found in the file'); return faults
         D3 = json.loads(m3.group(1)); rest = rest[:m3.start(1)] + rest[m3.end(1):]
         # a slide with ways holds, for the fractals of its WAY_FRACTALS, the shapes of every other way too, as <k>w<way>
-        other = {'%dw%d' % (k, w): str(k) for k in S.WAY_FRACTALS for w, word in S.WAYS[1:]} if S.WAYS else {}
+        other = {'%dw%d' % (k, w): str(k) for k in S.WAY_FRACTALS for w in pair_ways(S)[1:]} if S.WAYS else {}
         if sorted(D3) != sorted(list(D['order']) + list(other)): faults.append('there are shapes for %s, the slide is of %s' % (sorted(D3), sorted(list(D['order']) + list(other))))
         if S.WAYS and (D.get('ways') != [w for w, word in S.WAYS]): faults.append('the ways are %r in the file' % (D.get('ways'),))
+        if (D.get('ways2') or None) != ([n for n, word in S.WAY2] if S.WAY2 else None): faults.append("the second menu's choices are %r in the file" % (D.get('ways2'),))
         if (D.get('custom') or None) != (custom_data(S) if S.CUSTOM else None): faults.append("the reader's own fractal is %r in the file" % (D.get('custom'),))
         if S.CUSTOM and str(custom_k()) in list(D['order']) + list(D3): faults.append("the page holds shapes under the number of the reader's own fractal")
         for k3 in D3:
@@ -1154,7 +1204,10 @@ def check_page(S, path, size, counts, mime):
                 w = int(str(k3).split('w')[1]); folder = os.path.dirname(path); mine = getattr(S, 'FINE', FINE)
                 lows = [D3[k]['block']] + [D3[k]['fine'][i]['block'] if i < len(mine) and i < len(D3[k].get('fine', [])) and mine[i][0] == n else None for i, (n, word) in enumerate(way_fine(S, w, int(k)))]
                 kept = [kept_shapes(folder, int(k), way=w)['block']] + [kept_fine(folder, int(k), n, way=w)['block'] for n, word in way_fine(S, w, int(k))]
-                if D3[k3].get('under') != k: faults.append('fractal %s: its shapes do not say which shapes they are pared against' % k3)
+                # (on a slide with a second menu: against the pair of the same second choice in the first way, which is held whole)
+                u = pair_under(S, w); low_id = None if u is None else '%s%s' % (k, way_tag(u))
+                if S.WAY2: lows = [D3[low_id]['block'] if low_id in D3 else None]
+                if D3[k3].get('under') != (low_id if S.WAY2 else k): faults.append('fractal %s: its shapes do not say which shapes they are pared against' % k3)
                 for b, low, whole in zip(blocks, lows, kept):
                     if 'under' not in shapes_table(b):
                         if b != whole: faults.append('fractal %s: shapes that are not pared and not the kept ones' % k3)
@@ -1205,8 +1258,16 @@ def make_space_page(folder):
     if not S.AUTOPLAY: D['rest'] = 1
     if S.WAYS:
         D['ways'] = [w for w, word in S.WAYS]
+        if S.WAY2: D['ways2'] = [n for n, word in S.WAY2]
         for k in S.WAY_FRACTALS:
-            for w, word in S.WAYS[1:]:
+            for w in pair_ways(S)[1:]:
+                if S.WAY2:
+                    # a slide with a second menu: a pair's shapes are pared against those of the same second choice in
+                    # the first way, which are held whole (no finer solids on such a slide)
+                    u = pair_under(S, w); mine = kept_shapes(folder, k, way=w)['block']
+                    if way_fine(S, w, k) or fine: raise SystemExit('%s: a slide with WAY2 has FINE = ()' % folder)
+                    every['%dw%d' % (k, w)] = {'block': mine, 'fine': []} if u is None else {'block': pared(mine, kept_shapes(folder, k, way=u)['block']), 'under': '%d%s' % (k, way_tag(u)), 'fine': []}
+                    continue
                 # (pared against the first way's shapes of the same fractal: what is the same in both is held once)
                 # (its finer solids against the first way's of the same choice of the Resolution menu, if those are from the same places)
                 low = every[str(k)]; lows = [f['block'] if i < len(fine) and fine[i][0] == stride else None for i, (stride, word2) in enumerate(way_fine(S, w, k)) for f in low['fine'][i:i + 1]]
@@ -1219,7 +1280,7 @@ def make_space_page(folder):
         # (a line that frames.lines gives as a pair is parted as given)
         D['lines'] = {}
         for k, name, word in S.FRACTALS:
-            for w in [1] + ([way for way, word2 in S.WAYS[1:]] if S.WAYS and k in S.WAY_FRACTALS else []):
+            for w in [1] + (pair_ways(S)[1:] if S.WAYS and k in S.WAY_FRACTALS else []):
                 own = {str(n): (list(t) if isinstance(t, (tuple, list)) else [t[:len(first_words(t)) + 1], t[len(first_words(t)) + 1:]]) for n, t in (F.lines(k, w) or {}).items()}
                 if own: D['lines']['%d%s' % (k, way_tag(w))] = own
     shapes3 = json.dumps(every, separators=(',', ':'))
@@ -1446,7 +1507,7 @@ def main(argv):
     every = ks or [k for k, name, word in S.FRACTALS]; way = int(opts.get('--way', 1))
     if way != 1:
         # another way of standing a bulb upright: only its shapes, for the fractals on which the ways differ
-        if not S.WAYS or way not in [w for w, word in S.WAYS]: raise SystemExit('%s has no way %d' % (pos[0], way))
+        if not S.WAYS or way not in pair_ways(S): raise SystemExit('%s has no way %d' % (pos[0], way))
         every = [k for k in every if k in S.WAY_FRACTALS]
     if '--tiles' in opts:
         if not S.VIEW3D or S.LIVE: raise SystemExit('%s has no solids to cut into tiles' % pos[0])
