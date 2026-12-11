@@ -37,7 +37,7 @@ In `slides/`:
 | `bspace.py` | Part B's slides as shapes in space: while a slide of `b2/` to `b10/` is made, what `base.py`, `more.py` and `warp.py` draw is recorded as shapes of space (the plate, solids, spheres, circles, lines, labels) for the 3D view, in place of being drawn. Also the hops, the upright line and the found labels of slides 7 and 8, recorded |
 | `b2/` to `b6/` | Slides 2 to 6 of part B in the form of part C's slides (`python slides/cslide.py b2`, about three minutes each): each draws with the old slide's own code, from `s2/` to `s6/`, and takes its words from there |
 | `b7/` | Slide 7 of part B (a reset after each iteration) in the same form, drawn with the code and the count of `s7/` and the counted shapes of `pickshape.py` (as solids: `optshape.py`). Its five picks are the choices of a menu on the page (for `cslide.py` they are the slide's ways): `python slides/pickshape.py --count` once (about three minutes), then `python slides/cslide.py b7 --way 2` and so on up to `--way 5`, then `python slides/cslide.py b7`. The head of `b7/frames.py` says what is not as in the old slide |
-| `optshape.py` | The counted 3D shape of each of the twelve options as solids for the 3D view: the whole circle (`more.edge`), a pick (`pickshape.count`), a pair (`pairshape.count`, as several solids, because a pair's shape may hang above a gap). The counts cover the part of a fractal the old pictures show; the rest is taken from the places opposite through the fractal's middle (a point over -z goes the way of the point over z). Also the view that shows the whole fractal, and the labels |
+| `optshape.py` | The counted 3D shape of each of the twelve options as solids for the 3D view: the whole circle (`more.edge`), a pick (`pickshape.count`), a pair (`pairshape.count`, as several solids, because a pair's shape may hang above a gap). The counts cover the part of a fractal the old pictures show; the rest is taken from the places opposite through the fractal's middle (a point over -z goes the way of the point over z). Also the view that shows the whole fractal, and the labels. For Sharpen this view the same shapes are worked out afresh from each option's own rule, without the counts (`fresh`, `fine_tops`, `fresh_field`): see "A view worked out finer" |
 | `b8/` | Slide 8 of part B (two points in place of the circle) in the same form, drawn with the code and the count of `s8/` and the counted shapes of `pairshape.py` (as solids: `optshape.py`). Its six entries are the choices of a menu on the page. Before: `python slides/pairshape.py` and `python slides/mend/more_facts.py`; then `python slides/cslide.py b8 --way 2` and so on up to `--way 6`, then `python slides/cslide.py b8` (seconds each). The head of `b8/frames.py` says what is not as in the old slide |
 | `b9/`, `b10/` | Slides 9 (every option) and 10 (the Mandelbrot set) of part B in the same form: the twelve options are a menu in three groups, the old slides' three views are the steps, the line under the picture is the old slide's for the option, fractal and view. Before: `python slides/pickshape.py --count`, `python slides/pairshape.py`, `python slides/mend/more_facts.py` (slide 9) and `python slides/mset.py` (slide 10); then `python slides/cslide.py b9 --way 2` and so on up to `--way 12`, then `python slides/cslide.py b9`, and the same for `b10`. These two pages rest on the shape until the reader presses Play or a view (`AUTOPLAY = False`) |
 | `make_all.py` | Makes slides 2 and 3 |
@@ -57,7 +57,7 @@ In `slides/`:
 | `alive.py`, `alive.js` | The picture of a slide of part A: the engine of `frame.html` with its part A, put into the slide's page (`alive.py`), and what sets it to the frame that shows (`alive.js`) |
 | `a1/` to `a9/` | One folder for each slide of part A |
 | `custom.py`, `custom_page.py` | A fractal of the reader's own: `custom.py` makes the row of `base.py`'s table from c alone (colours, window, where the eye stands), `custom_page.py` works one slide out for it in the form the slide's page takes |
-| `zoom.py` | A view worked out finer (the button Sharpen this view on part B's slides 2 to 6 and on the slides of parts C and D): finds what of a frame's solids a view shows, and makes only that anew from a far finer grid. See "A view worked out finer" |
+| `zoom.py` | A view worked out finer (the button Sharpen this view on part B's slides 2 to 10 and on the slides of parts C and D): finds what of a frame's solids a view shows, and makes only that anew from a far finer grid. See "A view worked out finer" |
 
 Every slide folder of part B has the same scripts:
 
@@ -616,7 +616,7 @@ with exit(1)". A start that fails all the same now carries what Python itself sa
 
 ## A view worked out finer
 
-The 3D picture of a slide of parts C and D, and of part B's slides 2 to 6, has one more button beside Reset view:
+The 3D picture of a slide of parts C and D, and of part B's slides 2 to 10, has one more button beside Reset view:
 **Sharpen this view**. The solids a
 page holds end where their grid ends: Highest is four times as fine as the slide's own grid, and at 100 times nearer a
 bulb is a few flat patches. The button has the part of the fractal that the picture shows just then worked out anew,
@@ -648,8 +648,37 @@ the line it stands upright about, is still taken from the slide's own grid.
 
 Part B's solids are made by `bspace.mesh` from grids of the slide's own. There each maker of a solid gives the same
 solid on a finer grid as well (`fine`: the plate, the fractal pushed up, the kept sheets, part B's 3D shape), from
-the fine grid's two numbers: where the fractal is, and how far the edge is. A solid whose maker gives none (the
-counted shapes of slides 7 to 10) cannot be sharpened, and those slides have no button.
+the fine grid's two numbers: where the fractal is, and how far the edge is.
+
+**The options' shapes** (part B's slides 7 to 10, and the inflations of part C's slides 8 and 9). Where the slides
+are made, these shapes are counted place by place for minutes to hours (`pickshape.py`, `pairshape.py`, `mset.py`),
+and the counts are not in the reader's browser. For a sharpened view they are worked out afresh from the option's
+own rule, for the places of the windows only (`optshape.py`, from "the shapes worked out afresh" on). The rule says
+of any point of space whether it is kept (`judge`: `pickshape.kept`, `pairshape._kept`, `mset.kept`).
+
+- An option that picks one point of the circle has one top over each place: the end of the unbroken kept stretch
+  from the flat plane up. `tops` finds it on a coarse grid first, going up from the plane in steps of the mesh's
+  height, and on each finer grid only between the tops of the four coarser places round a place; an end is then
+  halved down to a sixteenth of the grid's step (`EXACT`).
+- A pair of points can leave sheets that hang over a gap. `_seeds` looks through the windows on every few places,
+  at every height step, and lays the kept stretches into sheets as the counted shapes are laid (`_lay`); `_fill`
+  then follows each sheet from place to neighbouring place on the fine grid. A stretch that two sheets both reach
+  is drawn once.
+- The Mandelbrot set, where every point is its own c, says itself where it is (`mset.inside_at`), so the fine
+  grid's test holds for it as for the others.
+- While a view is sharpened, nothing reads the counts: the first coarse look works the whole shape out afresh too
+  (`W.ZOOM` is set; the slides' texts and labels, which quote the counts, are not made). That is checked with every
+  count forbidden (a copy of the programs without the counts and the stores).
+- These shapes take longer for each place, so a slide of them allows fewer places: 300,000 (`ZOOM_BUDGET`) where
+  the others have two million. A view that holds so much that this would give nothing finer is still worked out
+  twice as fine, with up to four times as many places (`STRETCH` in `zoom.py`); the words in the picture then say
+  that it takes longer.
+- What is not the same as the counted shape: a gap in a shape that is thinner than one height step of the mesh is
+  found only where a place of the coarse grid meets it; a small piece that hangs alone and lies between the places
+  the first look takes can be missed; and the colours of a sharpened part still come from the slide's own grid, so
+  the line between two colours stays as coarse as before while the surface is fine. Compared at the slide's own
+  fineness, the afresh shapes of the picks agree with the counted ones but for a few hundred places in forty
+  thousand; a pair's hanging sheets come out some percent smaller in all (1 to 20 in the cases compared).
 
 **In the page.** `cslide_view.js` keeps the answer as tiles of its own (`sharp`) and draws them in place of the
 frame's solids. Far in, a single-precision number no longer tells two points of a tile apart, so each tile is drawn
@@ -671,16 +700,25 @@ pressing works. A page that is opened by itself, outside the tool, does not show
   well: nothing is left out for being hidden. A view with much behind it (part D's second slide) gets a coarser
   grid than a view of one bulb. When the places do not even reach twice the fineness of the slide's own grid, the
   words say to go nearer first.
-- The Mandelbrot set has no button (part C's slide 9, and the Mandelbrot row of any slide): every point of it is
-  its own c, and the fine grid's test is not written for that. A fractal of the reader's own has it.
-- Part B's slides 7 to 10 have no button: their shapes were counted place by place on the slide's grid (`pickshape.py`,
-  `pairshape.py`, `mset.py`), which takes minutes to hours, and are not counted anew. On slide 6 the cut through the
-  shape stays where the slide's grid has it: the cut itself is no finer.
-- Part A's picture has no solids: the engine of `frame.html` draws it point by point, and it has no such button.
+- The Mandelbrot set has the button like every other fractal (part C's slide 9, part B's slide 10), and so has a
+  fractal of the reader's own.
+- On part B's slide 6 the cut through the shape stays where the slide's grid has it: the cut itself is no finer.
+- Part A has no such button. Its pictures are not solids kept in the page: the engine of `frame.html` draws them
+  anew for every view, up to 40 times nearer. The solid of its last slide (the inflation wish) is a drawing made
+  from a fixed grid of heights (`dgrid`, 0.005 apart, drawn from every second place), so near in its large bulbs
+  stay smooth and its smallest bulbs fray into stripes. Part C's slide 1 shows the wish, with its vertical bulbs,
+  as solids that can be sharpened.
 - Checked in a headless browser, on builds that carry Python: parts C and D and part B's slides 4 and 6, the
   Basilica, the Rabbit, Twisted (in approach 3 too), a fractal of the reader's own in parts B and C, three pressings one after another down to 1024 times, the
   part standing alone when going back out, Reset view. Not checked: a graphics card's own drawing (the browser
   here draws in software).
+- The options' shapes, checked the same way: part B's slides 7 (a pick), 8 and 9 (a pair) on the Basilica, slide 10
+  (the Mandelbrot set, a pick), part C's slide 8 (the Basilica, approach 1, an inflation of part B) and slide 9 (the
+  Mandelbrot set with vertical bulbs). A first pressing took 25 to 60 seconds, of which 6 to 9 are Python's start
+  and 17 to 36 the first coarse look at the whole shape; a pressing after it 6 to 17 seconds. A view that holds
+  much (8 to 16 times nearer) came out twice as fine after 36 to 113 seconds; 32 to 64 times nearer gave 2 to 15
+  times as fine. Looked at before and after: the blocky patches become fine surfaces and edges; whether every fold
+  of a pair's sheets is right was not checked against a count that fine.
 
 ## What is kept and what is not
 

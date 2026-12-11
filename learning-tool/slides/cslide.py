@@ -99,8 +99,8 @@ SHARPEN = 'Sharpen this view'
 SHARP_BUSY = 'Working out this view'
 SHARP_DONE = 'Only this part is worked out, from a grid @N@ times as fine. Reset view shows the whole fractal again.'
 SHARP_FAIL = 'This view could not be worked out finer.'
-SHARP_NOT = (9,)                     # the shape where every point is its own c is not worked out finer (base.inside_at)
-SHARP_B = ('b2', 'b3', 'b4', 'b5', 'b6')   # part B's slides whose solids all have a fine form (bspace.mesh): the counted shapes of slides 7 to 10 have none
+SHARP_NOT = ()                       # the fractals that are not worked out finer: none (the shape where every point is its own c says itself where it is: mset.inside_at)
+SHARP_B = ('b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10')   # part B's slides whose solids all have a fine form (bspace.mesh; the options' shapes of slides 7 to 10: optshape.fresh)
 NONE3D = 'The picture cannot be shown: this browser has no WebGL 2.'
 # A fractal of the reader's own (custom.py): a slide whose steps hold for every fractal offers it beside its fractals.
 # The page holds no shapes for it: the tool the page stands in works them out (custom_page.py, in the reader's browser).

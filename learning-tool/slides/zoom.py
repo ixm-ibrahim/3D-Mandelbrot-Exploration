@@ -23,7 +23,12 @@ How: the frame is made several times.
        enough to say where in the windows the picture lies, and the windows drawn in, once or more.
 How fine at last: a place to a point of the reader's picture, or as fine as BUDGET places for all the windows
 together allow. Part B's solids (bspace.mesh) are made finer where their maker gives a fine form (the plate, the
-solid pushed up, the kept sheets, part B's 3D shape); a slide with a solid that has none answers with the reason.
+solid pushed up, the kept sheets, part B's 3D shape, the options' shapes); a slide with a solid that has none
+answers with the reason. The options' shapes (optshape.py) are counted for hours where the slides are made, and
+the counts are not in the reader's browser: here they are worked out afresh from the option's own rule, for the
+places asked only, and a slide of them allows fewer places (its ZOOM_BUDGET). Where the picture holds so much
+that this limit would give nothing finer, it is still worked out LEAST times as fine, up to STRETCH times the limit:
+the reader waits longer and is told so.
 """
 import os, sys, json, math, base64, time
 import numpy as np
@@ -41,6 +46,7 @@ LOOK = 90000                         # ... of a look that only finds the windows
 PROBE = 4                            # the first look takes every so many-th place of base's grid
 MOST = 4096                          # a grid is at most this many times as fine as base's
 LEAST = 2                            # ... and at least: else the reader is not near enough for anything to be gained
+STRETCH = 4                          # a slide with a limit of its own (ZOOM_BUDGET) goes up to this many times over it where the picture would else not be worked out at all (LEAST times as fine: it takes longer)
 ROOM = 1.5                           # a window is this many places of the look that found it wider than what was seen, on every side
 POINT = 1.0                          # no finer than a place to this many points of the reader's picture
 GAIN = 0.7                           # a further look is taken while it can make the windows this much smaller at least
@@ -115,6 +121,9 @@ def _tight(asks, g):
 def work(folder, k, frame, way=1, views=(), budget=BUDGET, say=None):
     k = int(k); folder = os.path.basename(str(folder)); C._in_way(int(way), os.path.join(HERE, folder)); F = C._module(os.path.join(HERE, folder), 'frames')
     if B.inside_at(k, np.zeros(1, complex)) is None: raise Not('This shape is not worked out finer yet (every point of it is its own c).')
+    own = getattr(F, 'ZOOM_BUDGET', None); own = own(k) if callable(own) else own      # a slide whose solids take long to work out says from how many places at most
+    most = float(budget)
+    if own: most = min(float(budget), STRETCH * float(own)); budget = min(float(budget), float(own))
     was = W.MESH_STRIDE; t0 = time.time(); looks = 1
     try:
         W.MESH_STRIDE = PROBE; W.ZOOM = {'asks': None}      # (no windows yet: every solid whole, but its maker knows what it is for)
@@ -134,10 +143,12 @@ def work(folder, k, frame, way=1, views=(), budget=BUDGET, say=None):
             W.ZOOM = {'asks': asks, 'fine': f}; got, _ = _windows(G, views, _frame(F, k, frame)); looks += 1
             if not got: raise Not('Nothing of the solids lies in this part of the picture.')
             asks = got; g = 1.0 / f
+        wide = can < LEAST <= math.sqrt(most / area) * (1 + 1e-9)
+        if wide: can = float(LEAST)
         fine = W.fine_at_most(min(MOST, want, can))
         if fine < LEAST: raise Not('Go nearer first: from here the picture holds too much of the fractal for a finer grid to add to it.')
         n_w = sum(len(ws) for ws in asks.values())
-        if say: say('%d part%s of %d solid%s, from a grid %d times as fine' % (n_w, '' if n_w == 1 else 's', len(asks), '' if len(asks) == 1 else 's', fine))
+        if say: say('%d part%s of %d solid%s, from a grid %d times as fine%s' % (n_w, '' if n_w == 1 else 's', len(asks), '' if len(asks) == 1 else 's', fine, ' (much is in the picture: this takes longer)' if wide else ''))
         W.ZOOM = {'asks': asks, 'fine': fine}
         rows = []; blobs = []; places = 0
         for it in _frame(F, k, frame):
@@ -170,9 +181,10 @@ def answer(ask):
 def look(folder, k, frame, near=8.0, at=None):
     """the view of the frame's own picture, `near` times nearer, looking at the place `at` of space (None: the
     middle of the picture): what the 3D view would send"""
-    F = C._module(os.path.join(HERE, os.path.basename(folder)), 'frames'); W.REC = []
+    F = C._module(os.path.join(HERE, os.path.basename(folder)), 'frames'); was = W.MESH_STRIDE
+    W.REC = []; W.MESH_STRIDE = PROBE; W.ZOOM = {'asks': None}             # (as work()'s first look: nothing is read that a reader's browser has not)
     try: F.picture(int(k), F.state(int(frame)), labels=False)
-    finally: got, W.REC = W.REC, None
+    finally: got, W.REC = W.REC, None; W.MESH_STRIDE = was; W.ZOOM = None
     v = [it for it in got if it.get('kind') == 'view'][0]; a = math.radians(v.get('az', 0.0)); e = math.radians(v['el'])
     ca, sa, ce, se = math.cos(a), math.sin(a), math.cos(e), math.sin(e); s = v['pxu'] * near
     pivot = list(at) if at is not None else [v['xc'], v['yc'], 0.0]

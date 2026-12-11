@@ -106,29 +106,49 @@ def level(k):
     return lv
 
 
-def _fine_mesh(k, key, win, f, fine, num):
-    """mesh() for one window of base's grid (first row, last row, first column, last column; whole or not), from a
-    grid f times as fine: the places as wish.Scene._mesh takes them there, the solid as fine(Part) says it"""
+def part(k, win, f):
+    """a window of base's grid (first row, last row, first column, last column; whole or not) on a grid f times as
+    fine, the places as wish.Scene._mesh takes them there -> a Part ('ins', 'far' there; 'X', 'Y' the plate places
+    across and down; 'at' the nearest place of base's grid of each; 'step', 'ds'), or None (the row has no finer grid)"""
     S = B.shape(k); step = S['step']; R0, R1, C0, C1 = [float(v) for v in win]; ds = step / f
     lv = W.finer(k, level(k), (S['x0'] + C0 * step, S['x0'] + C1 * step, S['y0'] - R1 * step, S['y0'] - R0 * step), f, rounded=False)
     if lv is None: return None
     j0 = int(math.floor((S['x0'] + C0 * step - lv.x0) / ds + 1e-9)) - 1; i0 = int(math.floor((lv.y0 - (S['y0'] - R0 * step)) / ds + 1e-9)) - 1
     wsl = (slice(max(i0, 0), i0 + int(math.ceil((R1 - R0) * f - 1e-9)) + 3), slice(max(j0, 0), j0 + int(math.ceil((C1 - C0) * f - 1e-9)) + 3))
     P = Part(); P.ins = lv.ins[wsl]; P.far = lv.far[wsl].astype(np.float64); P.step = step; P.ds = ds
-    gx0 = lv.x0 + wsl[1].start * ds; gy0 = lv.y0 - wsl[0].start * ds; nr, nc = P.ins.shape
-    P.X = (gx0 + np.arange(nc) * ds)[None, :]; P.Y = (gy0 - np.arange(nr) * ds)[:, None]
+    P.gx0 = lv.x0 + wsl[1].start * ds; P.gy0 = lv.y0 - wsl[0].start * ds; nr, nc = P.ins.shape
+    P.X = (P.gx0 + np.arange(nc) * ds)[None, :]; P.Y = (P.gy0 - np.arange(nr) * ds)[:, None]
     P.at = np.ix_(np.clip(np.round((S['y0'] - P.Y[:, 0]) / step).astype(np.int64), 0, S['inside'].shape[0] - 1),
                   np.clip(np.round((P.X[0] - S['x0']) / step).astype(np.int64), 0, S['inside'].shape[1] - 1))
-    m, up, lo, mid = fine(P); m = np.asarray(m, bool)
+    return P
+
+
+def record(key, P, m, up, lo, mid, num, most=255):
+    """the solid over the places m of a Part's grid (see mesh: up, lo, mid; num: the colour number of every place
+    there, at most `most`) -> its record, or None"""
+    m = np.asarray(m, bool)
     if not m.any(): return None
     need = ndi.binary_dilation(m, structure=np.ones((3, 3), bool))
 
     def grid(v): return np.asarray(v, np.float64) if np.ndim(v) else np.full(m.shape, float(v))
     X = np.where(need, P.X, 0.0); Y = np.where(need, P.Y, 0.0)
-    quad = m[:-1, :-1] | m[:-1, 1:] | m[1:, :-1] | m[1:, 1:]; most = len(B.COLOURS) - 1 if num is None else 255; num = (S['num'] if num is None else np.asarray(num))[P.at]
+    quad = m[:-1, :-1] | m[:-1, 1:] | m[1:, :-1] | m[1:, 1:]
     numq = np.where(m[:-1, :-1], num[:-1, :-1], np.where(m[:-1, 1:], num[:-1, 1:], np.where(m[1:, :-1], num[1:, :-1], num[1:, 1:])))
     sides = [(X, Y, np.where(need, np.where(m, grid(t), grid(mid)), 0.0), quad.copy()) for t in (up, lo)]
-    return {'kind': 'solid', 'key': key, 'need': need, 'sides': sides, 'numq': np.clip(numq, 0, most).astype(np.uint8), 'place': (float(gx0), float(gy0), float(ds))}
+    return {'kind': 'solid', 'key': key, 'need': need, 'sides': sides, 'numq': np.clip(numq, 0, most).astype(np.uint8), 'place': (float(P.gx0), float(P.gy0), float(P.ds))}
+
+
+def _fine_mesh(k, key, win, f, fine, num):
+    """mesh() for one window of base's grid, from a grid f times as fine: the solid as fine(Part) says it"""
+    P = part(k, win, f)
+    if P is None: return None
+    m, up, lo, mid = fine(P); most = len(B.COLOURS) - 1 if num is None else 255
+    return record(key, P, m, up, lo, mid, (B.shape(k)['num'] if num is None else np.asarray(num))[P.at], most)
+
+
+def key_of(k, tag, a, extra=None):
+    """what a solid of mesh() is known by (wish.ZOOM names the solids by it)"""
+    return (k, tuple(tag), (), round(float(a), 7), 0, extra)
 
 
 def mesh(k, tag, a, mem, up, lo, mid, extra=None, num=None, fine=None):
@@ -141,7 +161,7 @@ def mesh(k, tag, a, mem, up, lo, mid, extra=None, num=None, fine=None):
     fine: the same solid on a finer grid, fine(Part) -> (mem, up, lo, mid) there: a solid that has it can be worked
     out finer for the part of it a reader looks at (zoom.py), and is while wish.ZOOM names it and its windows.
     -> the record, or None (while wish.ZOOM names solids: a list, a record for each window)"""
-    key = (k, tuple(tag), (), round(float(a), 7), 0, extra)
+    key = key_of(k, tag, a, extra)
     if W.ZOOM is not None and W.ZOOM.get('asks') is not None:
         if fine is None: return None
         got = [_fine_mesh(k, key, w, int(W.ZOOM['fine']), fine, num) for w in W.ZOOM['asks'].get(key) or ()]

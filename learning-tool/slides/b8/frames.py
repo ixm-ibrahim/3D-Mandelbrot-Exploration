@@ -75,6 +75,7 @@ TRACE_MOST = BS.RIM_MOST - 2         # a trace has at most this many places whil
 MARK_WIDE = 2.2                      # the cross at the fractal's middle and the diamond's rim at c: how wide their lines are
 
 _facts = {}
+_fine_count = {}
 
 
 def pair_now():
@@ -155,6 +156,18 @@ def lines(k, way):
     out[6] = S.LINE_6 + (S.ABOVE_OUTSIDE if SO.above_sentence(f) else ''); return out
 
 
+def count_of(k):
+    """the old slide's numbers of the slide's point (..\\s8\\frames.count). While a view is worked out finer (zoom.py)
+    they are got the stand-in's way: the facts' file is not read (a reader's browser has none), and what it adds
+    is for the labels and the lines, which are not made then"""
+    if W.ZOOM is None: return OLD.context(k)['count']
+    if k not in _fine_count:
+        was = OLD.shapes_module; OLD.shapes_module = lambda: (PQ, True)
+        try: _fine_count[k] = OLD.count(k)
+        finally: OLD.shapes_module = was
+    return _fine_count[k]
+
+
 # ====================================================================================================== one frame
 def picture(k, st, labels=True):
     """the shapes of frame st['i'] of fractal k go on wish.REC (while shapes are recorded; nothing is drawn here)"""
@@ -164,7 +177,8 @@ def picture(k, st, labels=True):
 def _shapes(k, i):
     n, part, j, c = BOARD.where(i); t = j / float(c); last = j == c; img = B.frame()
     if not BS.on(): return img
-    pair = pair_now(); cs = OLD.context(k)['count']; v = B.view3(k); z0, h0 = cs['z0'], cs['h0']
+    pair = pair_now(); cs = count_of(k); v = B.view3(k); z0, h0 = cs['z0'], cs['h0']
+    fine = W.ZOOM is not None                    # a view is worked out finer (zoom.py): the solids only, and nothing that reads a count
     if n == 0:
         B.plate(img, v); M.sphere(img, v, z0, h0); OLD.round_rim(img, v, k, z0, h0); OLD.point_at(img, v, z0, h0)
     elif n == 1:
@@ -172,13 +186,13 @@ def _shapes(k, i):
         elif part == 'square': a, sq, mv, copy = 1.0, B.ease(t), 0.0, min(1.0, j / 3.0)
         else: a, sq, mv, copy = 1.0, 1.0, B.ease(t), 1.0
         OLD.step1_picture(img, v, k, cs, pair, a, sq, mv, copy)
-        for L in labels1(k, pair): BS.found(L, a)
+        for L in (() if fine else labels1(k, pair)): BS.found(L, a)
     elif n == 2:
         OLD.step2_picture(img, v, k, cs, pair, t if part == 'fresh' else 1.0, 0.0 if part == 'fresh' else 1.0)
-        if part == 'labels':
+        if part == 'labels' and not fine:
             for L in labels2(k, pair): BS.found(L)
     elif n == 3:
-        NP, Lv, Lc = labels3(k, pair)
+        NP, Lv, Lc = ((), None, None) if fine else labels3(k, pair)
         if part == 'go':                                                          # the reset's picture goes, the starting point stays
             with BS.fade(1.0 - t): OLD.step2_picture(img, v, k, cs, pair, 1.0, 1.0)
             BS.hops(OLD, img, v, k, cs, pair, 0, NP=NP)
@@ -187,18 +201,20 @@ def _shapes(k, i):
             if g >= 1.0: BS.hops(OLD, img, v, k, cs, pair, done + 1, NP=NP)
             else: BS.hops(OLD, img, v, k, cs, pair, done, grown=g, NP=NP)
         else:
-            BS.hops(OLD, img, v, k, cs, pair, HOPS, verdict=True, col=t if part == 'column' else 0.0, NP=NP); BS.found(Lv)
-            if part == 'column' and last: BS.found(Lc)
+            BS.hops(OLD, img, v, k, cs, pair, HOPS, verdict=True, col=t if part == 'column' else 0.0, NP=NP)
+            if not fine:
+                BS.found(Lv)
+                if part == 'column' and last: BS.found(Lc)
     elif n == 4:
         v4 = OS.view(k, PS.EYE); BS.see(v4); OS.put(k, pair)
-        if part == 'top': OS.labels(k, pair, v4, facts(k, pair)['top'])
+        if part == 'top' and not fine: OS.labels(k, pair, v4, facts(k, pair)['top'])
     elif n == 5:
         r, behind, on_it = BS.cut_rows(k)
         v5 = OS.view(k, PS.EYE * (1.0 - B.ease(t)) if part == 'eye' else 0.0); BS.see(v5)
         if part == 'eye': OS.put(k, pair)
         else:
             OS.put(k, pair, only=on_it, tag='opt slice'); OS.six_line(k, pair, v5, t)
-            if last:
+            if last and not fine:
                 OS.labels(k, pair, v5, facts(k, pair)['cut_top'], only=on_it); OS.six_label(k, pair, v5)
     else:
         v6 = OS.view(k, PS.EYE + (90.0 - PS.EYE) * B.ease(t)); BS.see(v6); OS.put(k, pair)
@@ -208,6 +224,9 @@ def _shapes(k, i):
 def draw(k, i):
     """this slide has no drawn pictures of its own (the old slide's are ..\\s8\\frames.py's): an empty frame"""
     return B.frame()
+
+
+ZOOM_BUDGET = OS.ZOOM_BUDGET         # a view worked out finer: from how many places at most (zoom.py)
 
 
 def prepare(k): B.shape(k); M.edge(k); M.N[k]; OLD.context(k)

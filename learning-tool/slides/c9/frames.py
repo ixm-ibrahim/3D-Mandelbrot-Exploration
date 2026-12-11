@@ -50,18 +50,27 @@ def option_now():
 
 def heights(k, option):
     """(how high the inflation stands over each place of the flat shape's grid, the places it stands over at all;
-    None: every place of the flat shape)"""
-    if (k, option) not in _heights:
+    None: every place of the flat shape). While a view is worked out finer (wish.ZOOM) no count is read: the
+    heights are worked out afresh, coarsely (optshape.fresh_field), and picture() gives the Scene the finer ones."""
+    zoom = W.ZOOM is not None
+    if (k, option, zoom) not in _heights:
         G = W.geo(k)
         if option == 'circle': got = (G['far'], None)
         else:
-            s = W.MESH_STRIDE; W.MESH_STRIDE = 1                             # the counted shape over every place of the grid, not only over those the 3D view takes
-            try: mem, up = OS.field(k, option)
-            finally: W.MESH_STRIDE = s
+            if zoom: mem, up = OS.fresh_field(k, option)
+            else:
+                s = W.MESH_STRIDE; W.MESH_STRIDE = 1                         # the counted shape over every place of the grid, not only over those the 3D view takes
+                try: mem, up = OS.field(k, option)
+                finally: W.MESH_STRIDE = s
             if up.shape != G['inside'].shape: raise SystemExit('the counted shape of %s is of another grid than the flat shape' % option)
             H = np.where(G['inside'] & mem, up, 0.0).astype(np.float32); got = (H, G['inside'] & (H > 0))
-        _heights.clear(); _heights[(k, option)] = got                        # (one at a time: a run is of one inflation)
-    return _heights[(k, option)]
+        _heights.clear(); _heights[(k, option, zoom)] = got                  # (one at a time: a run is of one inflation)
+    return _heights[(k, option, zoom)]
+
+
+def ZOOM_BUDGET(k):
+    """a view worked out finer: from how many places at most (zoom.py). The whole circle needs no judging."""
+    return None if option_now() == 'circle' else OS.ZOOM_BUDGET
 
 
 def state(i):
@@ -72,6 +81,7 @@ def state(i):
 def picture(k, st, labels=True):
     """the frame in the state st (RGBA at drawn size)"""
     H, only = heights(k, option_now()); Sc = W.Scene(k, W.View(k, EYE, az=ROUND)); Sc.way = APPROACH; Sc.swell_to(1.0); Sc.heights = H; G = Sc.G
+    if W.ZOOM is not None and only is not None: Sc.fine = lambda X, Y, ask, o=option_now(): OS.fine_tops(k, o, X, Y, ask)
     Sc._piece((), (), 1.0, only)
     first = [(b,) for b in W.spine(G)]
     if st['n'] >= 1:

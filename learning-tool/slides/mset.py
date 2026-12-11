@@ -106,6 +106,16 @@ B.F[K] = {'name': NAME, 'c': OWN, 'colours': 4, 'pxu': PXU, 'angle': 0.0,
 SAME = {'cross': 'sides0', 'along': 'ends0'}     # on this shape the key is the same option as the one it names
 
 
+def inside_at(p):
+    """is the place p in the flat shape, asked of the rule itself (array in, array out)? As _work_out asks the grid's
+    own places: the upper half, and the lower half as its mirror image. For base.inside_at (a view worked out finer)"""
+    p = np.asarray(p, np.complex128); up = np.where(p.imag < 0, np.conj(p), p)
+    return np.asarray(kept('far', up, np.zeros(up.shape))).reshape(up.shape)
+
+
+B.F[K]['inside_at'] = inside_at
+
+
 # ============================================================================================================ the rule
 def step(option, z, g, c, h):
     """one iteration of the point (c, h) that stands at (z, g): the option's own step with nothing flat added, then

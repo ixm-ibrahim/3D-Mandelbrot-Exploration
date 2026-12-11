@@ -171,6 +171,7 @@ def _shapes(k, i):
     n, part, j, c = BOARD.where(i); t = j / float(c); last = j == c; img = B.frame()
     if not BS.on(): return img
     pick = pick_now(); cs = OLD.context(k)['count']; v = B.view3(k); z0, h0 = cs['z0'], cs['h0']
+    fine = W.ZOOM is not None                    # a view is worked out finer (zoom.py): the solids only, and nothing that reads a count
     if n == 0:
         B.plate(img, v); M.sphere(img, v, z0, h0); OLD.round_rim(img, v, k, z0, h0); OLD.point_at(img, v, z0, h0)
     elif n == 1 and part != 'round':
@@ -181,7 +182,7 @@ def _shapes(k, i):
         zt, ht = WARP.top(k, z0, h0, sq, mv); OLD.point_at(img, v, zt, ht)
     elif n == 1:
         OLD.reset_picture(img, v, k, cs, None, OLD.reset_state(None), 1.0)
-        for L in labels1(k): BS.found(L, t)
+        for L in (() if fine else labels1(k)): BS.found(L, t)
     elif n == 2 or part == 'go':
         circled = pick in ('far', 'side', 'near')
         if part == 'near': zv = near(k, B.ease(t)); st = OLD.reset_state(None)
@@ -190,21 +191,23 @@ def _shapes(k, i):
         elif part == 'labels': zv = near(k, 1.0); st = last_reset(pick)
         else: zv = near(k, 1.0 - B.ease(t)); st = last_reset(pick)                  # step 3 begins: the eye goes back
         see(zv); OLD.reset_picture(img, zv, k, cs, None, st, 1.0)
-        if part == 'labels':
+        if part == 'labels' and not fine:
             for L in labels2(k, pick): BS.found(L)
     elif n == 3:
-        NP, Lv, Lc = labels3(k, pick)
+        NP, Lv, Lc = ((), None, None) if fine else labels3(k, pick)
         if part == 'hops':
             done = (j - 1) // HOP_FRAMES; g = ((j - 1) % HOP_FRAMES + 1) / float(HOP_FRAMES)
             if g >= 1.0: BS.hops(OLD, img, v, k, cs, pick, done + 1, NP=NP)
             else: BS.hops(OLD, img, v, k, cs, pick, done, grown=g, NP=NP)
         else:
-            BS.hops(OLD, img, v, k, cs, pick, HOPS, verdict=True, col=t if part == 'column' else 0.0, NP=NP); BS.found(Lv)
-            if part == 'column' and last: BS.found(Lc)
+            BS.hops(OLD, img, v, k, cs, pick, HOPS, verdict=True, col=t if part == 'column' else 0.0, NP=NP)
+            if not fine:
+                BS.found(Lv)
+                if part == 'column' and last: BS.found(Lc)
     elif n == 4:
         v4 = OS.view(k); BS.see(v4)
         OS.put(k, pick, None if part == 'top' else OS.top(k, pick) * t, tag='pick')
-        if part == 'top': OS.labels(k, pick, v4, high_of(PS.top(pick, k)))
+        if part == 'top' and not fine: OS.labels(k, pick, v4, high_of(PS.top(pick, k)))
     else:
         r, behind, on_it = BS.cut_rows(k)
         el = PS.EYE * (1.0 - B.ease(t)) if part == 'eye' else PS.EYE if part == 'cut' else 0.0
@@ -212,7 +215,7 @@ def _shapes(k, i):
         if part == 'cut' and j == 1: OS.put(k, pick, tag='pick')
         elif el > SLICE_EYE: OS.put(k, pick, only=behind, tag='pick half')
         else: OS.put(k, pick, only=on_it, tag='pick slice')
-        if part == 'line':
+        if part == 'line' and not fine:
             OS.six_line(k, pick, v5, t)
             if last:
                 OS.labels(k, pick, v5, high_of(PS.top_on_cut(pick, k)), only=on_it); OS.six_label(k, pick, v5)
@@ -229,6 +232,9 @@ def lines(k, way):
 def draw(k, i):
     """this slide has no drawn pictures of its own (the old slide's are ..\\s7\\frames.py's): an empty frame"""
     return B.frame()
+
+
+ZOOM_BUDGET = OS.ZOOM_BUDGET         # a view worked out finer: from how many places at most (zoom.py)
 
 
 def prepare(k): B.shape(k); M.edge(k); M.N[k]; OLD.context(k)

@@ -870,6 +870,7 @@ class Scene:
         self.heights = self.G['rise']                                     # how high a body stands over each of its places when swollen (see swell_to)
         self.squeeze = 1.0                                                # how far a swollen copy is pressed down onto the ridge of its body (see _piece)
         self.pointed = 0.0
+        self.fine = None                                                  # a slide that sets `heights` itself: fine(X, Y, ask) -> those heights on a finer grid (X: the plate places across, Y: down; ask: the places asked), see _mesh
         self.way = WAY                                                    # the way bulbs are stood upright in this picture (WAYS)
         self._put = None                                                  # while graft() draws: (where its places go, its tag, its part of the grid)
         rec_view(v)
@@ -1075,9 +1076,14 @@ class Scene:
             bj = np.clip(np.round((gx0 + np.arange(ins.shape[1]) * ds - G['x0']) / step).astype(np.int64), 0, G['inside'].shape[1] - 1); at = np.ix_(bi, bj)
             full = G['full'][at]; num = G['num'][at]
             mem = ins & G['bodies'][chain[-1]]['member'][full] if chain else ins.copy()
-            if only is not None: mem = mem & only[at]
+            if self.fine is not None:
+                # the slide's own heights, worked out on this grid; where they are none, the place is left out (as `only` leaves it out of the coarser solid)
+                if not mem.any(): return None
+                hts = self.fine(gx0 + np.arange(ins.shape[1]) * ds, gy0 - np.arange(ins.shape[0]) * ds, mem); mem = mem & (hts > 0)
+            else:
+                if only is not None: mem = mem & only[at]
+                p = self.pointed; hts = lv.far[wsl] if p >= 1 else (lv.rise[wsl] if p <= 0 else (1.0 - p) * lv.rise[wsl] + p * lv.far[wsl])
             if not mem.any(): return None
-            p = self.pointed; hts = lv.far[wsl] if p >= 1 else (lv.rise[wsl] if p <= 0 else (1.0 - p) * lv.rise[wsl] + p * lv.far[wsl])
         else:
             ds = s * step; gx0 = G['x0'] + c0 * step; gy0 = G['y0'] - r0 * step; hts = self.heights[sl]; num = G['num'][sl]
         thick = np.where(mem, np.maximum((1.0 - a) * PLATE / 2.0, a * hts), 0.0)

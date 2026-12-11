@@ -76,9 +76,11 @@ def picture(k, st, labels=True):
 def _shapes(k, i):
     n, part, j, c = BOARD.where(i); t = j / float(c); last = j == c; img = B.frame()
     if not BS.on(): return img
-    key = option_now(); f = facts(key)
+    key = option_now(); fine = W.ZOOM is not None       # a view is worked out finer (zoom.py): the solids only, and nothing that reads a count
+    f = None if fine else facts(key)
     if n == 0:
-        v = OS.view(k, PS.EYE); BS.see(v); OS.put(k, key); OS.labels(k, key, v, f['top'])
+        v = OS.view(k, PS.EYE); BS.see(v); OS.put(k, key)
+        if not fine: OS.labels(k, key, v, f['top'])
     elif n == 1:
         r, behind, on_it = BS.cut_rows(k)
         v = OS.view(k, PS.EYE * (1.0 - B.ease(t)) if part == 'eye' else 0.0); BS.see(v)
@@ -86,7 +88,7 @@ def _shapes(k, i):
         else:
             OS.put(k, key, only=on_it, tag='opt slice')
             if key != 'circle': OS.six_line(k, key, v, t)
-            if last:
+            if last and not fine:
                 OS.labels(k, key, v, f['cut_top'], only=on_it)
                 if key != 'circle': OS.six_label(k, key, v, text=MS.TEXT_NO_RESET)
     else:
@@ -97,6 +99,11 @@ def _shapes(k, i):
 def draw(k, i):
     """this slide has no drawn pictures of its own (the old slide's are ..\\pairshape.py's): an empty frame"""
     return B.frame()
+
+
+def ZOOM_BUDGET(k):
+    """a view worked out finer: from how many places at most (zoom.py). The whole circle needs no judging."""
+    return None if option_now() == 'circle' else OS.ZOOM_BUDGET
 
 
 def prepare(k): MS.shape(); M.edge(k); M.N[k]
