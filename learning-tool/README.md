@@ -44,7 +44,7 @@ In `slides/`:
 | `lines.py` | Every bulb's spine (in the code: a body's own line), from the point where the bulb hangs on the next one to the point opposite, found from the 2D formula. Part C stands on it |
 | `mlines.py` | The same for the Mandelbrot set (part C's slide 9): its bulbs, each bulb's spine and the partner points of its two sides, found from the pull of the bulb's cycle (the cycle's multiplier: 1 at the root, 0 at the middle, -1 at the point opposite). `python slides/mlines.py` lists the bulbs and draws them for a look |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
-| `skin.py` | Part D: the line between a flat bulb and its vertical bulb (a copy of the bulb, with the bulbs on its edge, set across it), and the skin raised to the lines of every pair (`wish.Scene.graft` puts both there). Its head tells the wish in full |
+| `skin.py` | Part D: the line between a flat bulb and its vertical bulb (a copy of the bulb, with the bulbs on its edge, set across it), the lines of bulbs set into the skin in three directions, and the skin raised to them (`wish.Scene.graft` puts them there). Its head tells the wish in full |
 | `ways.py` | The words of the three approaches to standing a bulb upright (in the code: ways), for the slides of part C that have the menu "Vertical bulbs" |
 | `ways_study.py` | The three ways measured against each other on each fractal, and slide 7's test run in each way. No slide is made from it |
 | `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
@@ -272,7 +272,7 @@ In the tool the part's tab says "Surface bulbs: what we expect" (`build.py` chan
 | Slide | Folder | What it tells |
 | --- | --- | --- |
 | 1 | `d1/` | The seam between a flat bulb and its vertical bulb. Cut the solid across the spine through the bulbs over and under its middle: a square on its corner, with bare, straight sides (the seam, a red line). The flat fractal has nothing like it: its edge bends all the way and bulbs hang all along it (the same red line, on the edge from the bulb over the middle to the end of the spine). The wish: that edge in place of the seam. The bulb, with the bulbs on its edge, is stood upright, rotated a quarter of the way round and fitted between the two flat bulbs and the two vertical bulbs |
-| 2 | `d2/` | Filling the skin between the lines. Every pair of flat bulbs (one on either side of the spine) has its two vertical bulbs, so every pair gets the line of slide 1, made smaller. Then the skin itself is raised to the lines: every cut across the spine has the bulb's own shape, and bulbs hang all along it |
+| 2 | `d2/` | Filling the skin between the lines. Slide 1 leaves a bare triangle of skin (red) between three lines of bulbs: the flat edge, the line over the spine that the vertical bulbs stand on, and the line of slide 1. Each of the three is set into the triangle again and again, smaller towards the corner across from it: across the spine, along the spine, and level with the plate. Then the skin itself is raised to them, and bulbs hang along lines in three directions |
 
 - The line (`skin.fit`, `skin.where`, `skin.put`). The copy is the bulb itself with every bulb on its edge but the
   two over and under the middle (those are the vertical bulbs already). It is stood upright about its spine, as
@@ -285,13 +285,30 @@ In the tool the part's tab says "Surface bulbs: what we expect" (`build.py` chan
 - On the Basilica and the Rabbit the fitting is only a squeeze along the spine. On the Twisted fractal approach 3
   stands a vertical bulb over another place of the spine than the one its flat bulb hangs across from, so the four
   triangles lean, and the copy is warped with them. It is a proof of concept there, and rough.
-- The raised skin (`skin.loft`, `skin.raise_skin`). A place of the bulb lies on the chord between two partner
-  points of its edge (`wish.pairs`), at some share of the way from the chord's middle to its end. The skin stands
-  there as high as the rim of the bulb's copy would, were a pair hanging just there. The heights are evened out
-  over two grid steps (`skin.LOFT_EVEN`). While the skin rises, the copies of the bulb grow thin (their own bodies
-  would stand out of the raised skin); their bulbs stay.
-- Only side bulbs that have a spine of their own are paired (0.02 or longer): the Basilica's middle bulb has nine
-  pairs, the Rabbit's and the Twisted fractal's three each.
+- The three families of lines of slide 2 (`skin.pairs_of` and `skin.put`; `skin.more_lines` and `skin.put_line`).
+  Every one is the bulb's own rim again, fitted to four roots as in slide 1. Across the spine: for every pair of
+  flat bulbs, one on either side of the spine, between their two roots and the roots of their two vertical bulbs.
+  Along the spine: for two flat bulbs of one side that hang as far from the two ends of the spine, its ends on
+  their roots and its top and bottom on the line of slide 1. Level with the plate: for the same two, its ends on
+  the roots of their vertical bulbs and its sides on the line of slide 1. So one more line of each family across a
+  triangle joins the middles of its three sides.
+- The copies along the spine and the level ones are laid by the bulb's own spine (`skin.own_frame`,
+  `skin.where_own`): where the spine bends (Twisted) they bend with it. In steps 1 to 3 the copies' own bodies are
+  drawn at 0.4 of their thickness (`SLAB` in `d2/frames.py`), so that the copies of one family do not run into
+  each other.
+- The raised skin (`skin.loft`, `skin.lofts`, `skin.loft3`, `skin.raise_skin`). Across the spine: a place of the
+  bulb lies on the chord between two partner points of its edge (`wish.pairs`), at some share of the way from the
+  chord's middle to its end, and the skin stands there as high as the rim of the bulb's copy would, were a pair
+  hanging just there. For the other two families the outline of a copy is laid into the grid for every point of
+  the edge, and each place keeps the highest. The three skins are not one surface (they would be for a rim that
+  is an ellipse or a diamond), so the skin shown is the highest of the three: no copy stands out of it. On the
+  Basilica and the Rabbit the three differ by less than a tenth of the skin's mean height, and the skin shows
+  creases where one takes over from another. On the Twisted fractal they differ by about half of it and the skin
+  is rough: a proof of concept. The heights are evened out over two grid steps (`skin.LOFT_EVEN`). While the skin
+  rises, the copies of the bulb grow thin (their own bodies would stand out of the raised skin); their bulbs stay.
+- Only side bulbs that have a spine of their own get lines (0.02 or longer): the Basilica's middle bulb has nine
+  lines across the spine, eight along it and eight level ones; the Rabbit's and the Twisted fractal's three, two
+  and two.
 - Neither slide has a menu. Both have Standard and High, and no Custom. `python slides/cslide.py d1`, then
   `python slides/cslide.py d2`. Slide 1's first step plays (the picture goes close to the bulb), so a press on a
   first step's button plays it from its own first frame (`cslide_script.js`, `playStage`).
