@@ -610,10 +610,11 @@ def loft3(G, b, way=WAY):
     return Bd[key]
 
 
-def raise_skin(Sc, b, rise=1.0, way=WAY):
+def raise_skin(Sc, b, rise=1.0, way=WAY, across=False):
     """draws the skin of body b raised to its lines (loft3) into the Scene Sc: the body's own places, as high as
-    loft3 says. rise: how far it has risen, from the swollen body as it is (0) to the lines (1)"""
-    G = Sc.G; Lf = loft3(G, b, way); So = source(G, b, way)
+    loft3 says. rise: how far it has risen, from the swollen body as it is (0) to the lines (1). across: raised to
+    the lines across the spine alone (loft): one even skin, for the fillings that set no lines into it (fill.py)"""
+    G = Sc.G; Lf = loft(G, b, way) if across else loft3(G, b, way); So = source(G, b, way)
     if Lf is None: return
     over, under = Lf; step = G['step']; shape = over.shape; r = min(1.0, max(0.0, float(rise)))
 
@@ -628,4 +629,4 @@ def raise_skin(Sc, b, rise=1.0, way=WAY):
             ix = np.clip(np.round((P.real - G['x0']) / step).astype(np.int64), 0, shape[1] - 1); iy = np.clip(np.round((G['y0'] - P.imag) / step).astype(np.int64), 0, shape[0] - 1)
             o = over[iy, ix]; u = under[iy, ix]
         return P, (1.0 - r) * h + r * np.where(h > 0, o, np.where(h < 0, -u, 0.0))
-    Sc.graft(b, None, fn, ('loft', int(b), way), 1.0, part=(So['own'], _box(So['own'])), phase=r)
+    Sc.graft(b, None, fn, ('loft', int(b), way) + (('across',) if across else ()), 1.0, part=(So['own'], _box(So['own'])), phase=r)

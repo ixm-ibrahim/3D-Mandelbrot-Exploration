@@ -103,10 +103,11 @@ SLIDES_C = [
     (9, 'c9', 'mandelbrot-set-with-vertical-bulbs-slide.html', 'The Mandelbrot set', 'plays'),
     (10, 'c8', 'the-surface-bulb-wish-slide.html', 'The surface bulb wish', 'plays'),
 ]
-# part D's slides (their pages are made by slides\cslide.py: python slides\cslide.py d1; d2 has a menu: also --way 2, then --page)
+# part D's slides (their pages are made by slides\cslide.py: python slides\cslide.py d1; d3 has a menu: also --way 2 and --way 3, then --page)
 SLIDES_D = [
     (1, 'd1', 'line-between-flat-and-vertical-bulbs-slide.html', 'The line of bulbs', 'plays'),
     (2, 'd2', 'filling-the-skin-between-the-lines-slide.html', 'Filling the skin', 'plays'),
+    (3, 'd3', 'other-ways-to-fill-the-skin-slide.html', 'Other fillings', 'plays'),
 ]
 upto = int(sys.argv[sys.argv.index('--upto') + 1]) if '--upto' in sys.argv else len(SLIDES_B)
 # the parts told as slides: the part's key in the frame page, the folder its slide pages go to, its letter, its
