@@ -228,13 +228,14 @@ Highest. A click on a surface zooms in on that place: the place comes to the mid
 second (`clicked` and `fly` in `cslide_view.js`; up to 120 times; with Shift, or the other button, it goes back out).
 A press that moves more than 5 pixels or lasts longer than 0.6 seconds is a drag, not a click. Part A's pictures
 and the older parts zoom on a click the same way (`frame.html`: `zoomPick`); a double click does nothing more.
-The three levels are every third, every second and every place of the grid the solids are worked out on (a place
-is 0.0014 units of space). At the slide's own eye a place of Standard is under two pixels of the picture, so the
-levels look alike until the picture is zoomed in four times or more; at sixteen times Standard's steps are three
-times Highest's. Highest is the grid itself: a finer level needs a finer grid (`SS` in `base.py`; with `SS = 4`
-slide 1 for Twisted takes four minutes and its finest solid three times the bytes). While a step plays the picture is drawn at Standard, so that the motion runs; the finer picture comes when
-the slide rests. A page opens with Standard, unless its slide names another choice (`OPENS_WITH` in its
-`slide_common.py`): part C's slide 6 opens with Highest, because two of its steps end close to a small bulb.
+Standard is every third place of the grid the solids are worked out on (a place is 0.0014 units of space). High is
+every place of that grid. Highest, on the slides of part C and slides 2 to 6 of part B, is every place of a grid
+four times as fine (0.00035 units): twelve times Standard's fineness each way. At the slide's own eye a place of Standard is under two pixels of
+the picture, so the levels look alike until the picture is zoomed in: High tells from about four times nearer,
+Highest from about six (see "the tiles" below). While a step plays the picture is drawn at Standard, so that the
+motion runs; the finer picture comes when the slide rests. A page opens with Standard, unless its slide names
+another choice (`OPENS_WITH` in its `slide_common.py`): part C's slide 6 opens with Highest, because two of its
+steps end close to a small bulb.
 
 - Part C (`cslide_view.js`, needs WebGL 2). `cslide.py` asks the slide's `frames.py` for every frame with nothing
   drawn and records its shapes (`wish.REC`): solids, lines, upright surfaces, dots, labels. A piece that moves is
@@ -244,11 +245,11 @@ the slide rests. A page opens with Standard, unless its slide names another choi
   `wish.py` asks once which patches are torn, of the piece upright and thin (`_mesh`), and a rising place goes a
   path that is a sum of four of its places (`_rise`).
   A slide with the Way menu holds, for every fractal, the shapes of ways 2 and 3 beside those of way 1
-  (`shapes_<k>w2.json`, `shapes_<k>w3.json`), with High as the finest solid: the choice Highest shows High in those
-  ways. A slide can keep fewer finer solids (`FINE` in its `slide_common.py`; `WAY_FINE` for the other ways, one
-  row for all of them or `{way: row}`; `WAY_FINE_OF`, `{fractal: row}`, for one fractal's other ways), and a shape
-  with fewer finer solids than the menu shows its finest for the choices beyond it. Slide 5, whose every frame
-  holds the whole swollen shape, has Highest in way 1 and High in ways 2 and 3.
+  (`shapes_<k>w2.json`, `shapes_<k>w3.json`). Their finer solid in a page by itself is from every second place
+  (`WAY_FINE`); in the tool they have High's tiles like way 1, and the choice Highest shows High in those ways. A
+  slide can keep other finer solids (`FINE` in its `slide_common.py`; `WAY_FINE` for the other ways, one row for
+  all of them or `{way: row}`; `WAY_FINE_OF`, `{fractal: row}`, for one fractal's other ways), and a shape with
+  fewer finer solids than the menu shows its finest for the choices beyond it.
   The place the tool is published to takes 32 MiB a file and 256 MiB for all files together, and every fractal
   three times is more than either. Two things make it fit.
   The shapes of another way are *pared* against the first way's of the same fractal (`pared` in `cslide.py`):
@@ -258,15 +259,52 @@ the slide rests. A page opens with Standard, unless its slide names another choi
   which are way 1 to the last bit nearly everywhere, 2 MB. The page check makes every pared block whole again and
   holds it against the kept one. The menus of part B's slides 7 to 10 are pared the same way.
   And in the tool, `build.py` takes the shapes of ways 2 and 3 out of a page over 20 MiB (`apart`) and writes each
-  as a file beside the page (`slide-03.3w2.json`: slide 3, Twisted, way 2). The page keeps the file's name in the
+  as a file beside the page (`slide-05.3w2.json`: slide 5, Twisted, way 2). The page keeps the file's name in the
   shapes' place (`from`), and the viewer reads the file when that way of that fractal is first shown (`whole` in
   `cslide_view.js`): the picture dims while it is read, and a read that fails is tried twice more. The slide's own
   page, as `cslide.py` makes it, is still one file with everything inside. `check.py` holds each such file against
   the page that names it and adds all files up (`python check.py --other N` counts N bytes more, for slides 1 and
-  11 of part B where they are stand-ins here). All parts in one tool come to 282 MiB, 26 over; so the tool is
-  built as two (see "Building"): parts A and B at 76 MiB, part C at 209 MiB of the 256.
+  11 of part B where they are stand-ins here). All parts in one tool come to 346 MiB with the tiles below, 90
+  over; so the tool is built as two (see "Building"): parts A and B at 125 MiB, part C at 224 MiB of the 256.
+  (With the finer solids in tiles, only slide 5 of part C is still over 20 MiB and has such files.)
+  *The tiles.* In the tool the finer solids do not lie in the pages either. `cslide.py <slide> --tiles 1` cuts the
+  solids of every place of the grid into tiles, and `--tiles 4` those of a grid four times as fine
+  (`SLIDES_GRID`, `base.GRID`: nothing else is ever worked out on it; `wish.rise` solves the inflation of its ten
+  million places by conjugate gradients with a two-grid step before each, in half a gigabyte where the direct
+  solve takes more than eleven). A tile is 253 patches each way with a ring of one more patch all round, which
+  is not drawn: with it a place on a tile's edge faces the same way in both tiles that share it. Its places are
+  whole numbers of 16 bits, counted in steps of one lattice for the whole solid (so that a place two tiles share
+  is the same in both, to the last bit), each the difference to the one before, deflated: about 0.2 bytes a
+  place of a solid that lies flat and 0.7 of one that stands upright. A solid's tiles are kept once under
+  `slides/tiles/`, under a name made from their bytes, and a slide keeps which solids its steps end on
+  (`tiles_<k>_g1.json`, `tiles_<k>_g4.json`; `tiles_<k>w<way>_g1.json` for another way). `build.py` lays the tiles
+  of a part's slides out beside its pages, each solid once however many slides, frames and ways show it:
+  `c/t<k>.json` (which tiles a solid has and where their bytes lie) with `c/t<k>a-NNN.txt` (High) and
+  `c/t<k>b-NNN.txt` (Highest), and takes the finer solids out of the pages. The place the tool is published to
+  serves pages, text, pictures and the like, and no file of bare bytes: so a file of tiles is text, about 0.9 MB
+  of tiles written in base64 (1.2 MB).
+  High reads all the tiles of the frame that shows. A whole shape on the fine grid is 35 to 80 million places,
+  more than a graphics card should be asked to hold: Highest shows the tiles of the part of the shape the reader
+  looks at, once that part holds no more than 8 million places (`TILE_MOST` in `cslide_view.js`; from about six
+  times nearer than the slide's own eye, where a place of High is three or more pixels). It reads them when the
+  picture has stood still for a moment and shows each over High's as it comes; the card keeps 14 million
+  places of tiles at most. Ways 2 and 3 have High's tiles and no finer ones.
+  The manual approach counts several lengths in grid steps (how near two bulbs touch, how long a patch may be
+  before it counts as torn): on the finer grid they are the same lengths of space (`* B.GRID` in `wish.py`), so
+  the finer solids are the same shape, only finer. Which of the smallest bulbs are told apart still depends on
+  the grid (Twisted at the end of slide 1: 92 solids in place of 85). So a slide that chooses a bulb by measure
+  keeps the choice of the pictures' grid and follows it on the finer one (slide 3's bulb, which slides 6 and 7
+  show too: `cache/c2_target_<k>.json`, the place its spine begins), and slide 6's points, which are drawn as
+  marks and lines only, are not looked for on the finer grid at all. A bulb spine is kept as places 0.004 apart
+  with straight stretches between them, three steps of the pictures' grid; on the finer grid every stretch would
+  show on an upright wall as a flat face with a small step at its end, so there the solid is laid along the
+  spine rounded through the same places (`LINE_FINE` in `wish.py`). And a place of a tile is rounded to its
+  lattice (about a ninth of a grid step on the finest), which would show as fine streaks in the shading: the
+  view evens the directions the surface faces out over neighbouring places (`TILE_EVEN` in `cslide_view.js`).
+  A page by itself has no tiles: it holds High in itself and shows High for Highest. A fractal of the reader's
+  own has no tiles either.
   A solid takes every third place of the grid it is worked out on. For the frame each step ends on, the page also
-  holds the solid from every second place (High) and from every place (Highest). A label is fastened to the place
+  holds the solid from every place (High). A label is fastened to the place
   of space it points at, so it stays on its thing when the picture is rotated; words that name no place (the
   numbers of slide 7's last step) stay in their corner of the frame. A line or a dot that belongs inside a solid
   (a bulb spine under a swollen bulb, a point that is kept, its way there) is recorded as seen through
@@ -286,7 +324,8 @@ the slide rests. A page opens with Standard, unless its slide names another choi
 
 Slides 2 to 10 of part B are shapes in space like part C's (`b2/` to `b10/`, see the table
 above), with the Resolution menu where the page has room for finer solids (slides 8 and 9, with six and twelve choices for each of
-three fractals, have not). On slide 7 the five picks of the new point are a menu beside the fractal buttons, on slide 8
+three fractals, have not). Slides 2 to 6 have Standard, High and Highest, with tiles as part C's slides have them (`b/t<k>.json`);
+slides 7 and 10 have Standard and High, and High's tiles for every choice of their menus. On slide 7 the five picks of the new point are a menu beside the fractal buttons, on slide 8
 the six entries of the two points are, on slides 9 and 10 the twelve options (in three groups); the tool keeps part C's Way menu to part C, so they do not change
 one another. The counted shapes are shown whole (the old pictures show the part of the fractal that was counted).
 Slides 9 and 10 have no second shape beside the first and no picture of all twelve. The lines of slides 7 and 8 are the old slides', with their counted numbers: a
@@ -332,7 +371,9 @@ script host that comes with Windows.
     python slides/cslide.py cw --way 3      # same in way 3, before the slide itself is built
     python slides/cslide.py c1              # and so on for cw and c2 to c6; add --look to try the built page in a browser
                                             # --page: only the page anew, from the shapes that are kept
-                                            # --fine: only the finer solids (High, Highest) anew, then the page
+                                            # --fine: only the finer solids (High) anew, then the page
+                                            # --tiles 1, --tiles 4: the tiles of the finer solids for the tool (see "the tiles");
+                                            #   with --way 2 or --way 3: that way's (--tiles 1 only)
                                             # --pictures: the drawing code's own pictures as well, into c1/frames/
     python slides/cslide.py a1              # and so on for a2 to a9: a second each, nothing is drawn for them
     python build.py                         # --without-a, --without-c: that part as frame.html has it
@@ -353,6 +394,11 @@ are links to the other tool (`ADDRESS#part-d`; a tool opens the part its address
 other way round. A reader who comes to a part that is not in the tool sees a box with the link in the part's place.
 Without `--elsewhere` those places are left out. `check.py --link` lets exactly that address through and stops
 if a link leads anywhere else.
+
+The tiles of a slide's finer solids are made after the slide (`--tiles 1`, for each way of a slide with a menu, and
+`--tiles 4` where the slide has Highest: `FINEST` in its `slide_common.py`). `--tiles 4` takes about four minutes a
+slide and 2 GB a process, and keeps what the fine grid's slides share in `slides/cache_g4/`. `build.py` uses the tiles
+that are there: a slide without them keeps its finer solids in its page.
 
 A slide of part C takes 1 to 6 minutes on four processes. Slide 5 shows slide 3's last picture again, so it needs `c2/` as well. The first one also finds what they all share (the lines,
 the bodies, what the test keeps), which takes a few minutes more and is kept in `slides/cache/`. Part C's slides
@@ -384,7 +430,7 @@ as `custom.py` rotates it. It can be rotated, moved and zoomed as any picture.
 
 On part C's slides the coarse shape has the vertical bulbs too (`cStood`): the middle bulb and the bulbs that hang
 on it end to end, each stood upright about its spine with all that hangs on its sides, above the plate and below,
-as slide 1 builds them (way 1, whatever the Way menu says; the words over the row say so). The page finds the
+as slide 1's manual approach has them (way 1, whatever the Way menu says; the words over the row say so). The page finds the
 spines itself, the way `lines.py` does but on its coarse grid. The middle bulb's root is the point of its edge
 that comes back to itself after one round of the cycle. It is written out where it can be: for a cycle of one
 point and of two, for a middle bulb that the fixed point of the formula touches, and for an even cycle whose
@@ -458,7 +504,8 @@ with exit(1)". A start that fails all the same now carries what Python itself sa
   slide after it 1 to 15 seconds in part B and 10 to 110 in part C. The tool keeps what was worked out, so a slide
   that is opened again has its shapes at once. Another c starts Python anew.
 - The c that was worked out goes along from slide to slide, as the fractal does: the next slide asks for it by itself.
-- Only two kinds of solids are worked out: Standard and High. The Highest choice shows High.
+- Only two kinds of solids are worked out: Standard, and a finer one from every second place of the grid, which
+  shows for High and for Highest.
 - A c whose fractal is dust (the path of 0 flies off) has no bulbs: the row says so and Work out rests. A c on which
   a step of a slide does not come about (part C's slide 6 asks that a bulb's point lies down once round a bulb spine
   and stays, which does not hold for every c) gets that slide's reason in place of a picture; the other slides show.
@@ -477,5 +524,6 @@ with exit(1)". A start that fails all the same now carries what Python itself sa
 
 Only the scripts, their notes and `frame.html` are kept here. Everything the scripts make is left out by
 `.gitignore`, because it is large and can be made again: the frames, the counted shapes, the animated pictures, the
+tiles of the finer solids (`slides/tiles/`), the
 slide pages (part A's 0.3 MB each, part B's 1 to 20 MB, part C's 2 to 30 MB) and the built tool (about 110 MB with
 part B's slides, about 146 MB more with part C's).

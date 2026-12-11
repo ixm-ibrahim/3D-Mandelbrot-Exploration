@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 import base as B
 import custom
 
-FINE = (2,)                          # the finer solids worked out for the reader's own fractal: every 2nd place (the menu's second choice)
+FINE = (2,)                          # the finer solids worked out for the reader's own fractal: every 2nd place (they show for every finer choice of the menu)
 _c = None
 
 
@@ -120,7 +120,7 @@ def make(folder, x, y, way=1):
         C.write_timeline(folder, K, F.BOARD, S.HOLD_MS)
         J = C.kept_shapes(folder, K, anew=True, way=int(way))
         bar.begin('fine'); C.ON_FRAME = bar.frames('fine')
-        fine = [C.kept_fine(folder, K, stride, anew=True, way=int(way)) for stride, word in C.way_fine(S, int(way)) if stride in FINE]
+        fine = [C.kept_fine(folder, K, stride, anew=True, way=int(way)) for stride in FINE] if getattr(S, 'FINE', C.FINE) else []
         whole = True
     finally:
         C.ON_FRAME = None; bar.end(whole)

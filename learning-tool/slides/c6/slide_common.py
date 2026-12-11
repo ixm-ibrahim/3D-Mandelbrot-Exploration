@@ -49,6 +49,7 @@ LABEL_GRID = '%s million points of space, %s apart'          # step 5: the grid 
 LABEL_MEASURED = 'the test keeps %s of the manual approach\'s shape'       # step 5: the share of the places inside the pieces of slide 3 that the test keeps
 
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
+FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles)
 STAGES = (0, 1, 2, 3, 4, 5)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2500, 1: 5500, 2: 6500, 3: 5500, 4: 7000, 5: 9000}      # how long the last frame of each step stays

@@ -10,3 +10,4 @@ BS.words_of('s6', globals())
 STAGES = (0, 1, 2)
 STAGE_LINE = {n: STAGE_LINE[n] for n in STAGES}; STAGE_BUTTON = {n: STAGE_BUTTON[n] for n in STAGES}; HOLD_MS = {n: HOLD_MS[n] for n in STAGES}
 HOLD_MS[2] = 5000
+FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles)

@@ -97,9 +97,21 @@ def _arc(step, f0=0.0, f1=1.0, n=49, to=None):
 
 def journey(k):
     """the two points of the slide: {'mid', 't' (the middle bulb, the bulb that was stood upright), 'a', 'b': the
-    points' steps (lie.steps), 'top' (the plate place and height of the top of the vertical bulb)}"""
+    points' steps (lie.steps), 'top' (the plate place and height of the top of the vertical bulb)}
+    On a finer grid than the pictures' (cslide.py --tiles 4) only the solids are taken, and those need the two bulbs
+    and not the two points: there a point that does not go its way stops nothing, and 'a', 'b' and 'top' are None
+    (the test lays a point down from far above a bent line, and where that ends is a matter of a few grid places)."""
     key = (k, int(W.WAY))
     if key in _journey: return _journey[key]
+    try: _journey[key] = _points(k)
+    except SystemExit:
+        if B.GRID <= 1: raise
+        mid, t = F2().target(k)['chain']; _journey[key] = {'mid': mid, 't': t, 'a': None, 'b': None, 'top': None}
+    return _journey[key]
+
+
+def _points(k):
+    """journey(k), worked out"""
     G = W.geo(k); T = F2().target(k); mid, t = T['chain']; Bt = G['bodies'][t]; step = G['step']
     v = W.View(k, EL_NEAR); Sc = W.Scene(k, v); Sc.swell_to(1.0)
     ys, xs = np.nonzero((G['full'] == t) & G['inside']); P = (G['x0'] + xs * step) + 1j * (G['y0'] - ys * step); far = G['far'][ys, xs]
@@ -122,8 +134,7 @@ def journey(k):
         if best is not None or len(seen) >= TRY_B: break
     if best is None: raise SystemExit('fractal %d: no point of a bulb on the vertical bulb lies down twice (the middle bulb\'s own line, then that bulb\'s) and stays' % k)
     z = Bt['line']; q, h = Sc.stand((mid,), (1.0,), 1.0, z[-1:], np.array([t]))
-    _journey[key] = {'mid': mid, 't': t, 'a': a, 'b': best, 'top': (complex(q[0]), float(h[0]))}
-    return _journey[key]
+    return {'mid': mid, 't': t, 'a': a, 'b': best, 'top': (complex(q[0]), float(h[0]))}
 
 
 # ============================================================================================================= the views
@@ -269,6 +280,7 @@ def _one(k, st, v, J):
             Sc.piece(ch, [1.0 if x else r for x in had], [1.0 if x else r for x in had])
     img = B.frame(); img.alpha_composite(Sc.image())
     # the points, their dashed lines and the own lines are laid over the picture; in the 3D view they are seen through the solids
+    if J['a'] is None: return img                                       # (a finer grid: the solids alone, see journey)
     W.THROUGH = True
     try: _marks(img, k, st, v, Sc, J)
     finally: W.THROUGH = False
@@ -279,7 +291,7 @@ def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size). A split picture: each view is drawn and its
     stretch of the frame is taken from it. For the 3D view the shapes are the same in both, so they are recorded
     once, and of the second view only that it is there."""
-    J = journey(k); PV = panes(k, st)
+    J = journey(k); PV = panes(k, st) if J['a'] is not None else [(None, W.View(k))]             # (a finer grid: the solids alone, from any eye; see journey)
     if W.REC is not None:
         img = _one(k, st, PV[0][1], J)
         for pane, v in PV[1:]: W.rec_view(v)

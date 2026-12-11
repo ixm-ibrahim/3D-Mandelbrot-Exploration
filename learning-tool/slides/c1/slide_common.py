@@ -40,6 +40,7 @@ LABEL_SURFACE = 'an upright surface'                         # step 2, at the mi
 LABEL_COPY = 'the bulb, stood upright'                       # step 3, at the top of the middle bulb as it stands upright
 LABEL_BULB = 'a vertical bulb'                               # step 4, at the same place
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
+FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles)
 STAGES = (0, 1, 2, 3, 4)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2000, 1: 3500, 2: 3500, 3: 4500, 4: 5000}      # how long the last frame of each step stays, in milliseconds

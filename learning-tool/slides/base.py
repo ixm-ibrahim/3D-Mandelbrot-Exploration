@@ -23,7 +23,11 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, 'cache'); LOOKS = os.path.join(HERE, 'looks')
+# GRID: the grid the flat fractal is worked out on is this many times as fine as the pictures need (1). A finer one is
+# only for the solids of the 3D view's finest choice (cslide.py --tiles sets SLIDES_GRID before anything is worked
+# out): no picture is drawn from it. What is worked out on it is kept in a folder of its own.
+GRID = max(1, int(os.environ.get('SLIDES_GRID', '1')))
+CACHE = os.path.join(HERE, 'cache' if GRID == 1 else 'cache_g%d' % GRID); LOOKS = os.path.join(HERE, 'looks')
 
 # ====================================================================================================================
 # THE THREE FRACTALS, one row each
@@ -60,7 +64,7 @@ F = FRACTALS
 K_ALL = (0, 1, 3)
 
 SIZE = (960, 600)                    # the finished frame, every frame of both slides
-SS = 2                               # everything is drawn this many times as large and made smaller at the end
+SS = 2 * GRID                        # everything is drawn this many times as large and made smaller at the end (2); the grid's step is 1 / SS of a picture point
 EYE_LOW = 38.0                       # degrees the lowered eye stands above the plate; 90 is straight above
 INK = (31, 35, 40); WHITE = (255, 255, 255); GREY = (110, 114, 120)
 BALL = (58, 122, 204); BALL_RIM = (44, 92, 160); LIGHT = (235, 240, 248)     # the sphere, its dashed outline under the plate, what is seen through it

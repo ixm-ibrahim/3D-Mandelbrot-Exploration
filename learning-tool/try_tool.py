@@ -50,6 +50,11 @@ def inner(page, code):
     return page.js(FR + "if(!f)return 'no frame';var d=f.contentDocument,w=f.contentWindow;" + code)
 
 
+def inner_wait(page, code, timeout=60):
+    # wait until code, run inside the shown slide's frame, gives something true
+    return page.wait("(function(){" + FR + "if(!f)return false;var d=f.contentDocument,w=f.contentWindow;" + code + "})()", timeout=timeout)
+
+
 def shown(page, timeout=60):
     # the wanted slide has loaded and stands in view
     page.wait("(function(){var s=window.__ltslides.state();return s.on&&s.ready&&!s.wait})()", timeout=timeout)
@@ -157,6 +162,21 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
                 or not (st['src'] or '').startswith('c/slide-01') or lst != 'The slides of part C | %d buttons' % NC or 'pressed Rabbit' not in got):
             bad += 1; print('  FAULT: part C does not open on its first slide as it should')
         page.shot(os.path.join(OUT, 't19_%d_c01.png' % W))
+        if os.path.isfile(os.path.join(SITE, 'c', 't1.json')):
+            # the finer solids of part C lie in tiles beside the pages (build.py): at the end of a step High shows the
+            # tiles of the whole frame, and Highest those of the part in view once the reader has come near enough
+            TILES = "var c=d.getElementById('pic3d');return c?(c.getAttribute('data-tiles')||''):'no picture'"
+            PICK = "var s=d.getElementById('v3dres');s.selectedIndex=%d;s.dispatchEvent(new w.Event('change'));return s.options[s.selectedIndex].textContent"
+            inner(page, "var b=d.querySelectorAll('#stages button[data-n]');b[b.length-1].click();return 1"); time.sleep(1)
+            inner_wait(page, "var p=d.getElementById('play');return !p||p.getAttribute('data-going')!=='1'", timeout=90); time.sleep(1)
+            t1 = time.time(); w1 = inner(page, PICK % 1); ok1 = inner_wait(page, "return /^1 [1-9]/.test(d.getElementById('pic3d').getAttribute('data-tiles')||'')", timeout=90); g1 = inner(page, TILES); s1 = time.time() - t1
+            w2 = inner(page, PICK % 2); time.sleep(1); far = inner(page, TILES)
+            inner(page, "for(var i=0;i<9;i++)d.getElementById('v3din').click();return 1")
+            t1 = time.time(); ok4 = inner_wait(page, "return /^4 [1-9]/.test(d.getElementById('pic3d').getAttribute('data-tiles')||'')", timeout=120); g4 = inner(page, TILES); s4 = time.time() - t1
+            print('  the tiles | %s: %s after %.1f s | %s from afar: %s; near: %s after %.1f s' % (w1, g1, s1, w2, far, g4, s4))
+            page.shot(os.path.join(OUT, 't19_%d_c01_tiles.png' % W))
+            if not ok1 or not ok4 or not far.startswith('1 '): bad += 1; print('  FAULT: the tiles of the finer solids do not show as they should')
+            inner(page, PICK % 0); inner(page, "d.getElementById('v3dreset').click();d.querySelector('#stages button[data-n]').click();return 1"); time.sleep(2)
         walk(page, 'c', NC)
         print('last slide of part C, the button says:', state(page)['next'])
         page.js("document.getElementById('bsf3').click(); return 1"); time.sleep(4)
@@ -189,8 +209,8 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         # a slide with the Way menu (the ways of standing a bulb upright): the menu stands on the tool's bar, the way
         # picked there shows another shape on the Twisted fractal and goes along to the next slide that has the menu;
         # every fractal has its own shapes of every way (on the Basilica the three are the same shape, which is the
-        # check of the ways). The tool's build keeps the shapes of ways 2 and 3 in files beside the page, which the
-        # page reads when the way is first picked
+        # check of the ways). Of a page over 20 MiB the tool's build keeps the shapes of ways 2 and 3 in files beside the
+        # page, which the page reads when the way is first shown; a smaller page keeps them inside and reads no file
         WAYS = "var b=d.getElementById('waypick'),l=d.querySelector('#waylines p.on');return (b?'Way '+b.options[b.selectedIndex].textContent.slice(0,1):'none')+' | '+(l?l.textContent.slice(0,6):'none')"
         ON_BAR = "var b=document.querySelectorAll('select[data-g=\"ways\"]');return b.length+' on the bar with '+(b.length?b[0].options.length:0)+' choices, '+[].filter.call(b,function(x){return x.disabled}).length+' at rest, '+document.querySelectorAll('button[data-g=\"ways\"]').length+' buttons'"
         PICK = "var b=document.querySelector('select[data-g=\"ways\"]');b.selectedIndex=%d;b.dispatchEvent(new Event('change',{bubbles:true}));return 1"
@@ -208,7 +228,8 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
             print('  the shapes of way 2: their file, what the picture shows, the files read | %s' % read)
             if on_bar != '1 on the bar with 3 choices, 0 at rest, 0 buttons' or not got1.startswith('Way 1 | Way 1.') or not got2.startswith('Way 2 | Way 2.') or sig1 == sig2 or st['s']['way'] != '2':
                 bad += 1; print('  FAULT: the Way menu does not pick the way')
-            if read.split(' | ')[0] != 'slide-02.3w2.json' or not read.split(' | ')[1].startswith('3w2 ') or 'slide-02.3w2.json' not in read.split(' | ')[2] or 'w3.json' in read.split(' | ')[2]:
+            r = read.split(' | ')
+            if not r[1].startswith('3w2 ') or (r[2] != '' if r[0] == 'in the page' else (r[0] != 'slide-02.3w2.json' or r[0] not in r[2] or 'w3.json' in r[2])):
                 bad += 1; print('  FAULT: the shapes of way 2 were not read from their file beside the page, when the way was picked and no sooner')
             # the bar at the bottom: the steps, and under them Back and Next; at the bottom of the window while the slide
             # goes on below it, under the slide where the slide ends above it
@@ -240,6 +261,15 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
                 if nb != 1 or not lv['live'] or not int(lv['stood'] or 0) or 'stood upright' not in (lv['note'] or ''): bad += 1; print('  FAULT: the coarse shape of a slide of part C does not hold the bulbs stood upright')
             # as it was for what follows: the Rabbit, way 1, the last slide
             inner(page, "d.querySelector('#fractals button[data-k=\"3\"]').click(); return 1"); time.sleep(2)
+            # on the way there, a slide whose shapes of way 2 do lie in a file beside the page: opened in way 2, it
+            # reads that file and not way 3's
+            far = sorted(f for f in os.listdir(os.path.join(SITE, 'c')) if f.startswith('slide-') and f.endswith('.3w2.json'))
+            if far:
+                page.js("window.__ltslides.open(%d, 0); return 1" % int(far[0][6:8])); shown(page)
+                ok = inner_wait(page, "return /^3w2 /.test(d.getElementById('pic3d').getAttribute('data-shown')||'')", timeout=60); r = inner(page, READ).split(' | ')
+                print('  slide %d of part C in way 2: the file of its shapes, what the picture shows, the files read | %s' % (int(far[0][6:8]), ' | '.join(r)))
+                if not ok or r[0] != far[0] or far[0] not in r[2] or 'w3.json' in r[2]:
+                    bad += 1; print('  FAULT: the shapes of way 2 were not read from their file beside the page')
             page.js(PICK % 0); time.sleep(1)
             inner(page, "d.querySelector('#fractals button[data-k=\"1\"]').click(); return 1"); time.sleep(2)
             page.js("window.__ltslides.open(%d, 0); return 1" % NC); shown(page); time.sleep(2)

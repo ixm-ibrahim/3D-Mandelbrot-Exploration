@@ -22,7 +22,13 @@
 #                                    page, once (a box above the slide; pyrun.py and pyrun_given.py say which files)
 #   python build.py --py-given --py-js DIR   -> the same, with Pyodide's two programs taken from DIR into site\py\ and not
 #                                    from Pyodide's public place: to try the handing over on a machine without the net
-import io, os, re, sys, json, shutil
+# The finer solids of a slide that has tiles for them (slides\cslide.py --tiles: slides\<slide>\tiles_<k>..._g<G>.json)
+# are taken out of its page: the part's folder holds the tiles once for all its slides, t<k>.json (which tiles each
+# solid has and where their bytes lie) with t<k>a-NNN.txt (every place of the grid: the menu's High) and t<k>b-NNN.txt
+# (a grid four times as fine: Highest), and the page names the solids that show at each step's end. (The files of
+# tiles are text, their bytes written in base64: the place the tool is published to serves no file of bare bytes.)
+#   python build.py --without-tiles   -> the pages keep their own finer solids, and no tiles are laid out
+import io, os, re, sys, json, shutil, base64
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, 'frame.html')
 SITE = os.path.join(HERE, sys.argv[sys.argv.index('--site') + 1] if '--site' in sys.argv else 'site')
@@ -900,6 +906,79 @@ def apart(s, stem):
     return s[:m.start(1)] + json.dumps(every, separators=(',', ':')) + s[m.end(1):], out
 
 
+# The finer solids of a slide's 3D view (its Resolution menu) do not lie in its page here. Where a slide's folder holds
+# lists of tiles (slides/cslide.py --tiles: tiles_<k>_g<grid>.json, the tiles themselves in slides/tiles), the page's
+# own finer solids are taken out and the page is told the tiles in their place: for a fractal (and for a fractal in
+# another way) tiles: { from: t<k>.json, g1: { frame: [solids] }, g4: the same }. The tiles of all the slides of a
+# part lie beside its pages, each once: t<k>.json lists for each solid its tiles (the number of the file, where the
+# tile's bytes begin in it, the tile's row), the bytes lie in t<k>a-NNN.txt (grid 1: High) and t<k>b-NNN.txt (grid 4:
+# Highest), about TILE_FILE bytes each, written as text in base64 (a third longer: the place the tool is published
+# to serves text, pages, pictures and the like, and no file of bare bytes). The 3D view reads the list, and the
+# files of the tiles it shows.
+TILE_FILE = 900 * 1024
+TILE_LISTS = os.path.join(HERE, 'slides')
+WITHOUT_TILES = '--without-tiles' in sys.argv
+
+
+class Tiles:
+    """the tiles of one part's slides, for one fractal"""
+    def __init__(self, out, k): self.out = out; self.k = k; self.names = {}; self.solids = []; self.files = []; self.open = {}; self.size = 0; self.places = {}
+
+    def solid(self, name, grid):
+        if (name, grid) in self.names: return self.names[(name, grid)]
+        path = os.path.join(TILE_LISTS, 'tiles', name)
+        rows = json.load(io.open(path + '.json', encoding='utf-8')); data = io.open(path + '.bin', 'rb').read(); at = 0; tiles = []
+        tag = {1: 'a', 4: 'b'}[grid]
+        for row in rows:
+            cur = self.open.get(tag)
+            if cur is None or len(cur[1]) + row[-1] > TILE_FILE and len(cur[1]): cur = self.flush(tag)
+            tiles.append([cur[0], len(cur[1])] + row); cur[1].extend(data[at:at + row[-1]]); at += row[-1]
+            self.places[grid] = self.places.get(grid, 0) + row[3] * (1 if row[4] & 1 else 2)
+        assert at == len(data), name
+        self.names[(name, grid)] = len(self.solids); self.solids.append(tiles)
+        return self.names[(name, grid)]
+
+    def flush(self, tag=None):
+        """the file of tiles that is being filled is written; -> the next one of its kind: [its number, its bytes]"""
+        for g in ([tag] if tag else sorted(self.open)):
+            cur = self.open.get(g)
+            if cur is not None and len(cur[1]):
+                text = base64.b64encode(bytes(cur[1])); io.open(os.path.join(self.out, self.files[cur[0]]), 'wb').write(text); self.size += len(text)
+            if tag: self.files.append('t%d%s-%03d.txt' % (self.k, g, sum(1 for f in self.files if f.startswith('t%d%s-' % (self.k, g))))); self.open[g] = [len(self.files) - 1, bytearray()]
+        return self.open.get(tag)
+
+    def close(self):
+        self.flush()
+        name = 't%d.json' % self.k; s = json.dumps({'files': self.files, 'solids': self.solids}, separators=(',', ':'))
+        io.open(os.path.join(self.out, name), 'w', encoding='utf-8', newline='\n').write(s)
+        return name, len(s) + self.size
+
+
+def tiled(s, d, stores, out):
+    """the page s of the slide whose program lies in slides/<d>: its finer solids taken out where the slide has tiles for
+    them, and the tiles named in their place -> the page (unchanged if the slide has none)"""
+    m = re.search(r'var SLIDE_SHAPES = (\{.*?\});\n</script>', s, re.S); md = re.search(r'var SLIDE_DATA = (\{.*?\});\n</script>', s, re.S)
+    if not m or not md or WITHOUT_TILES: return s
+    every = json.loads(m.group(1)); D = json.loads(md.group(1).replace('<\\/', '</')); found = False
+    for k3 in list(every):
+        mk = re.match(r'(\d+)(w\d+)?$', k3)
+        if not mk or not isinstance(every[k3], dict): continue
+        k = int(mk.group(1)); lists = {}
+        for grid in (1, 4):
+            path = os.path.join(TILE_LISTS, d, 'tiles_%d%s_g%d.json' % (k, mk.group(2) or '', grid))
+            if os.path.isfile(path): lists[grid] = json.load(io.open(path, encoding='utf-8'))
+        if 1 not in lists: continue                                    # (the finest tiles stand in for nothing: without the others the page's own finer solids stay)
+        ends = sorted(set(str(st['last']) for st in D['set'][str(k)]['stages']))
+        for grid, L in lists.items():
+            if L.get('grid') != grid or sorted(L['at']) != ends: raise SystemExit('%s: the tiles of fractal %s (grid %d) are of the frames %s, the steps end on %s' % (d, k3, grid, sorted(L['at']), ends))
+        if k not in stores: stores[k] = Tiles(out, k)
+        T = {'from': 't%d.json' % k}
+        for grid, L in sorted(lists.items()): T['g%d' % grid] = dict((f, [stores[k].solid(name, grid) for name in names]) for f, names in L['at'].items())
+        every[k3]['tiles'] = T; every[k3].pop('fine', None); found = True
+    if not found: return s
+    return s[:m.start(1)] + json.dumps(every, separators=(',', ':')) + s[m.end(1):]
+
+
 if os.path.isdir(SITE): shutil.rmtree(SITE)
 os.makedirs(SITE)
 page = SHELL_HEAD + build() + SHELL_FOOT
@@ -907,7 +986,7 @@ io.open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8', newline='\n').w
 print('index.html %d bytes (the frame page: %d)' % (os.path.getsize(os.path.join(SITE, 'index.html')), os.path.getsize(BASE)))
 total = os.path.getsize(os.path.join(SITE, 'index.html')); files = 1
 for key, folder, letter, rows, after in SETS:
-    os.makedirs(os.path.join(SITE, folder))
+    os.makedirs(os.path.join(SITE, folder)); stores = {}
     for n, p, w, kind in rows:
         s = io.open(p, encoding='utf-8').read()
         assert kind in ('plays', 'steps', 'waits', 'still'), (n, kind)
@@ -923,6 +1002,7 @@ for key, folder, letter, rows, after in SETS:
         # only a slide that plays is started and stopped from outside
         s = s.replace('</body>', HELPER.replace('__AUTO__', 'true' if kind == 'plays' else 'false') + '</body>', 1)
         beside = {}
+        s = tiled(s, os.path.basename(os.path.dirname(p)), stores, os.path.join(SITE, folder))
         if len(s) > APART_OVER: s, beside = apart(s, 'slide-%02d' % n)
         out = os.path.join(SITE, folder, 'slide-%02d.html' % n)
         io.open(out, 'w', encoding='utf-8', newline='\n').write(s)
@@ -934,6 +1014,11 @@ for key, folder, letter, rows, after in SETS:
         if beside: print('   beside it, the shapes of the other ways: %d files, %.1f MB' % (len(beside), sum(len(v) for v in beside.values()) / 1e6))
         for name in ['slide-%02d.html' % n] + sorted(beside):
             if os.path.getsize(os.path.join(SITE, folder, name)) > FILE_MOST: raise SystemExit('%s/%s is over %d bytes: too big for a file of the tool' % (folder, name, FILE_MOST))
+    for k in sorted(stores):
+        name, size = stores[k].close(); total += size; files += 1 + len(stores[k].files)
+        print('%s/%s and %d files of tiles, %.1f MB: %s' % (folder, name, len(stores[k].files), size / 1e6, ', '.join('grid %d: %.1f million places' % (g, n / 1e6) for g, n in sorted(stores[k].places.items()))))
+        for f in stores[k].files + [name]:
+            if os.path.getsize(os.path.join(SITE, folder, f)) > FILE_MOST: raise SystemExit('%s/%s is over %d bytes: too big for a file of the tool' % (folder, f, FILE_MOST))
 print('together %.1f MB in %d files' % (total / 1e6, files))
 if PYG:
     import pyrun

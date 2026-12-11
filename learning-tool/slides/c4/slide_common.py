@@ -36,11 +36,10 @@ LABEL_MIDDLE = 'its middle: on the surface'                 # step 3, at the sph
 LABEL_KEPT = 'the whole circle stays: kept'                 # step 4, at the circle on the flat plane
 
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
+FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles)
 STAGES = (0, 1, 2, 3, 4, 5, 6)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2500, 1: 4500, 2: 5000, 3: 5000, 4: 6000, 5: 6000, 6: 6000}      # how long the last frame of each step stays
 # Every frame of this slide holds the whole swollen shape, and the page holds every fractal three times (once for each
 # way): way 1 has the solids from every second place of the grid and from every place, ways 2 and 3 from every second
 # place (a tool may hold 256 MiB in all; part C stands in a tool of its own)
-FINE = ((2, 'High'), (1, 'Highest'))
-WAY_FINE = ((2, 'High'),)

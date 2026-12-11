@@ -52,14 +52,18 @@ SS = B.SS
 SIZE = B.SIZE
 EYE = B.EYE_LOW
 PLATE = B.THICK / (math.cos(math.radians(B.EYE_LOW)) * 656.0)      # how thick the flat plate is, in units (base's plate on the Basilica)
-END_STEPS = 6.0                      # a body hangs "at an end" of a line when its pinch point is within this many grid steps of that end,
+END_STEPS = 6.0 * B.GRID             # a body hangs "at an end" of a line when its pinch point is within this many grid steps of that end,
 END_NEAR = 0.02                      # or within this share of the line's length, whichever is more
 LEAST = 0.02                         # a body with a line shorter than this carries nothing worth standing up
-EASE = 4.0                           # a line carries its body without a tear when neighbouring places lie at most this many grid steps apart along it
+EASE = 4.0 * B.GRID                  # a line carries its body without a tear when neighbouring places lie at most this many grid steps apart along it
 EASES = (0, 0.02, 0.04, 0.07, 0.11, 0.16, 0.24, 0.36, 1)      # the shares of a line's length its bends are evened out over, tried in turn
 
 
 # ====================================================================================================== the flat fractal, whole
+RISE_DIRECT = 2500000                # rise() solves its equations directly up to this many places
+RISE_BLOCK, RISE_SMOOTH = 4, 0.8     # beyond that: see rise
+
+
 def rise(ins, step):
     """the rounded height over every place of the flat fractal (units; 0 outside). It is the square root of u, where
     u is 0 at the edge and outside, and inside every place of u lies above the mean of its four neighbours by the
@@ -72,8 +76,26 @@ def rise(ins, step):
         nb = np.full(ins.shape, -1, np.int64)
         nb[max(-dy, 0):Hh + min(-dy, 0), max(-dx, 0):Ww + min(-dx, 0)] = num[max(dy, 0):Hh + min(dy, 0), max(dx, 0):Ww + min(dx, 0)]
         ok = ins & (nb >= 0); rows.append(num[ok]); cols.append(nb[ok]); vals.append(np.full(int(ok.sum()), -1.0))
-    A = sparse.csc_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n))
-    u = splu(A).solve(np.full(n, 4.0 * step * step)); out = np.zeros(ins.shape, np.float32); out[ins] = np.sqrt(np.maximum(u, 0)); return out
+    A = sparse.csc_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n)); del rows, cols, vals, nb, num
+    if n > RISE_DIRECT:
+        # too many places for the direct way's memory (a grid finer than the pictures', base.GRID): the same equations
+        # by conjugate gradients (they are symmetric and positive), to a remainder of 1e-10 of the right side. Before
+        # each step the remainder is evened out over blocks of RISE_BLOCK by RISE_BLOCK places (the equations of the
+        # blocks, one unknown each, are solved directly) and smoothed once before and once after that: a few dozen
+        # steps are enough then, and the answer is the direct way's to twelve places.
+        from scipy.sparse.linalg import cg, LinearOperator
+        A = A.tocsr(); rr, cc = np.nonzero(ins)
+        agg = np.unique((rr // RISE_BLOCK).astype(np.int64) * (Ww // RISE_BLOCK + 1) + cc // RISE_BLOCK, return_inverse=True)[1]; del rr, cc
+        P = sparse.csr_matrix((np.ones(n), (np.arange(n), agg)), shape=(n, int(agg.max()) + 1)); PT = P.T.tocsr(); lu = splu((PT @ (A @ P)).tocsc()); del agg
+
+        def before(r):
+            z = (RISE_SMOOTH / 4.0) * r; z += P @ lu.solve(PT @ (r - A @ z)); z += (RISE_SMOOTH / 4.0) * (r - A @ z); return z
+
+        u, bad = cg(A, np.full(n, 4.0 * step * step), rtol=1e-10, maxiter=2000, M=LinearOperator((n, n), matvec=before))
+        if bad: raise SystemExit('rise: the equations of %d places were not solved (%s)' % (n, bad))
+    else:
+        u = splu(A).solve(np.full(n, 4.0 * step * step))
+    out = np.zeros(ins.shape, np.float32); out[ins] = np.sqrt(np.maximum(u, 0)); return out
 
 
 def _even(z, share):
@@ -100,13 +122,13 @@ def _ease(z, P, mask, step):
         ln = float(np.abs(np.diff(cand)).sum()); cand = L.resample(cand, max(4, int(round(ln / L.STEP)) + 1))
         if share >= 1 or not mask.any(): return cand, float(share)
         Bd = {'line': cand, 'long': float(np.abs(np.diff(cand)).sum())}
-        sc = np.zeros(P.shape); sc[mask] = chart(Bd, P[mask])[0]
+        sc = np.zeros(P.shape); sc[mask] = chart(Bd, P[mask], fine=False)[0]
         jump = max(float(np.abs(np.diff(sc, axis=0))[pair_r].max()) if pair_r.any() else 0.0, float(np.abs(np.diff(sc, axis=1))[pair_c].max()) if pair_c.any() else 0.0)
         if jump <= EASE * step: return cand, float(share)
 
 
-NECK = 3.0                           # two bodies touch where the gap between them is at most this many grid steps (a neck at a pinch point is thinner than the grid)
-NECK_FAR = 8.0                       # a body that touches nothing that way hangs on the body nearest to it, if that is within this many grid steps
+NECK = 3.0 * B.GRID                  # two bodies touch where the gap between them is at most this many grid steps (a neck at a pinch point is thinner than the grid)
+NECK_FAR = 8.0 * B.GRID              # a body that touches nothing that way hangs on the body nearest to it, if that is within this many grid steps
 
 
 def _tree(S, out):
@@ -120,7 +142,8 @@ def _tree(S, out):
     pinch point is where that gap is smallest. From the middle body outward every body hangs on the body through
     which it was reached first (a big body before a small one)."""
     ins = S['inside']; step = S['step']
-    er = ndi.binary_erosion(ins, structure=ndi.generate_binary_structure(2, 1))
+    # (on a finer grid, base.GRID, the same necks come apart: the grid steps named here are the pictures' grid's)
+    er = ndi.binary_erosion(ins, structure=ndi.generate_binary_structure(2, 1), iterations=B.GRID)
     lab, n = ndi.label(er)
     idx = ndi.distance_transform_edt(lab == 0, return_distances=False, return_indices=True)
     full = lab[idx[0], idx[1]]; del idx
@@ -290,8 +313,12 @@ def geo(k):
                 a = stack.pop(); fam.append(a); rigid[a] = True; fl[a] = Lq[0]; fn[a] = nq[0]; fo[a] = oq[0]; stack.extend(kids.get(a, ()))
         Bd['family'] = np.array(sorted(fam)); Bd['rigid'] = rigid; Bd['fl'] = fl; Bd['fn'] = fn; Bd['fo'] = fo
         member = np.zeros(n + 1, bool); member[Bd['family']] = True; Bd['member'] = member
+    # (the places of a family, in the grid's order: found from the places of each body, which are looked up once for
+    #  all; asking the whole grid anew for every body takes minutes on a finer grid)
+    flat_in = np.flatnonzero(ins); lab_in = full.ravel()[flat_in]; by_lab = np.argsort(lab_in, kind='stable'); first = np.searchsorted(lab_in[by_lab], np.arange(n + 2))
     for b, Bd in bodies.items():
-        ys, xs = np.nonzero(Bd['member'][full] & ins)
+        got = [flat_in[by_lab[first[a]:first[a + 1]]] for a in Bd['family']]
+        ys, xs = np.divmod(np.sort(np.concatenate(got)) if got else np.zeros(0, np.int64), ins.shape[1])
         if len(ys):
             sub = slice(None, None, max(1, len(ys) // 20000)); ys, xs = ys[sub], xs[sub]
             Bd['reach'] = float(np.abs(lay(Bd, (G['x0'] + xs * step) + 1j * (G['y0'] - ys * step), full[ys, xs])[2]).max()) + 2 * step
@@ -341,7 +368,7 @@ WAYS = (1, 2, 3)
 WAY = 1                              # the way a Scene stands bulbs upright, taken when it is made
 PAIRS = 6                            # partner points of the middle bulb's edge: found to this many halvings of the way round it
 BACK_MOST = 60                       # the formula takes a body onto the middle body in at most this many steps, or the body has no partner points
-PAIR_NEAR = 6.0                      # a partner point found for a body lies within this many grid steps of the fractal's edge
+PAIR_NEAR = 6.0 * B.GRID             # a partner point found for a body lies within this many grid steps of the fractal's edge
 SHIFT_N = 512                        # what ways 2 and 3 shift by is kept at this many lengths along a line,
 SHIFT_SOFT = 0.012                   # evened out over this share of the line's length
 
@@ -510,26 +537,41 @@ def _rise(L0, n0, b0, L1, n1, b1, h, tau, cs, sn, fac=1.0):
 EXT = 0.6                            # a line is carried on straight past each end by this (units), so that places beyond an end have a place along it
 
 
-def _long_line(Bd):
+# A line is kept as places about lines.STEP apart with straight stretches between them: three steps of the pictures'
+# grid, which no picture can tell from a curve. On a finer grid (base.GRID) every stretch would show on an upright
+# wall as a flat face, with a small step where the direction to the left changes at its end. So there the places of
+# space are found from the line rounded through the same places (a cubic through them), LINE_FINE short stretches to
+# each stretch, with the direction to the left going evenly from one short stretch to the next. Whether a line has
+# to be made gentler (_ease) is still asked of the straight stretches, so that the same lines are drawn at every grid.
+LINE_FINE = 1 if B.GRID <= 1 else 4 * B.GRID
+
+
+def _long_line(Bd, fine=True):
     """the body's line carried on straight past both ends: (places, the length along of each, the length at which the body's line begins)"""
-    if '_ext' not in Bd:
+    key = '_extf' if fine and LINE_FINE > 1 else '_ext'
+    if key not in Bd:
         z = Bd['line']; g = Bd['long'] / (len(z) - 1); m = int(math.ceil(EXT / g))
         t0 = (z[1] - z[0]) / abs(z[1] - z[0]); t1 = (z[-1] - z[-2]) / abs(z[-1] - z[-2])
         zz = np.concatenate([z[0] - t0 * g * np.arange(m, 0, -1), z, z[-1] + t1 * g * np.arange(1, m + 1)])
         s = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(zz)))]) - m * g
-        Bd['_ext'] = (zz, s)
-    return Bd['_ext']
+        if key == '_extf':
+            from scipy.interpolate import CubicSpline
+            x = np.arange(len(zz), dtype=float); xf = np.arange((len(zz) - 1) * LINE_FINE + 1) / float(LINE_FINE)
+            zz = CubicSpline(x, zz.real, bc_type='natural')(xf) + 1j * CubicSpline(x, zz.imag, bc_type='natural')(xf); s = np.interp(xf, x, s)
+        Bd[key] = (zz, s)
+    return Bd[key]
 
 
-def chart(Bd, p):
+def chart(Bd, p, fine=True):
     """flat places p (complex array, rotated plate) seen from the body's line: -> (s, b, ok): how far along the line
     the nearest place of it lies (0 at the end the body hangs on; less than 0 or more than its length: beyond an
     end, on the line carried on straight), how far the place is from the line (left of its direction: +), and
-    whether it lies within reach of the line (not beyond the carried-on ends)."""
+    whether it lies within reach of the line (not beyond the carried-on ends). fine=False: from the line's straight
+    stretches at every grid (see LINE_FINE)."""
     from scipy.spatial import cKDTree
-    zz, s = _long_line(Bd)
-    if '_kd' not in Bd: Bd['_kd'] = cKDTree(np.c_[zz.real, zz.imag])
-    p = np.asarray(p, complex); flat = p.ravel(); _, i = Bd['_kd'].query(np.c_[flat.real, flat.imag]); n = len(zz)
+    zz, s = _long_line(Bd, fine); kd = '_kdf' if fine and LINE_FINE > 1 else '_kd'
+    if kd not in Bd: Bd[kd] = cKDTree(np.c_[zz.real, zz.imag])
+    p = np.asarray(p, complex); flat = p.ravel(); _, i = Bd[kd].query(np.c_[flat.real, flat.imag]); n = len(zz)
     best = np.full(len(flat), np.inf); bs = np.zeros(len(flat)); bd = np.zeros(len(flat))
     for a in (np.maximum(i - 1, 0), np.minimum(i, n - 2)):
         e = zz[a + 1] - zz[a]; t = np.clip(((flat - zz[a]) * np.conj(e)).real / np.abs(e) ** 2, 0, 1)
@@ -546,8 +588,14 @@ def on_line(Bd, s):
     x = np.clip((s - ss[0]) / g, 0, len(zz) - 1.000001); i = x.astype(int); f = x - i
     z = zz[i] + f * (zz[i + 1] - zz[i])
     # the direction is taken from places a little apart, so that it does not jump from one stretch to the next
-    w = max(2, int(round(0.012 / g))); a = np.clip(i - w, 0, len(zz) - 1); b = np.clip(i + 1 + w, 0, len(zz) - 1)
-    t = zz[b] - zz[a]; t = t / np.maximum(np.abs(t), 1e-300)
+    w = max(2, int(round(0.012 / g)))
+
+    def over(j):
+        t = zz[np.clip(j + 1 + w, 0, len(zz) - 1)] - zz[np.clip(j - w, 0, len(zz) - 1)]; return t / np.maximum(np.abs(t), 1e-300)
+
+    if LINE_FINE > 1:                 # and goes evenly from the middle of one short stretch to the middle of the next
+        j = np.floor(x - 0.5).astype(int); f = x - 0.5 - j; t = (1.0 - f) * over(j) + f * over(j + 1); t = t / np.maximum(np.abs(t), 1e-300)
+    else: t = over(i)
     return z, 1j * t
 
 
@@ -624,7 +672,7 @@ LIGHT = np.array([-0.40, -0.45, 0.80]) / math.sqrt(0.40 ** 2 + 0.45 ** 2 + 0.80 
 APART = 0.62                         # the places a surface is drawn from are at most this many drawn points apart
 MOST = 40                            # a patch of the surface is divided into at most this many places each way
 TORN = 90.0                          # a patch longer than this many drawn points is a tear in a bent copy: left out
-STRAY = 4.0                          # a patch at a rim with a corner laid more than this many grid steps from the family's own corners: left out
+STRAY = 4.0 * B.GRID                 # a patch at a rim with a corner laid more than this many grid steps from the family's own corners: left out
 WALL = (96, 132, 190)                # the colour of an upright surface
 LINE = (38, 74, 150)                 # the colour of a body's own line
 
@@ -632,7 +680,8 @@ LINE = (38, 74, 150)                 # the colour of a body's own line
 # nothing: what it is asked to draw is put on the list as a shape of space (a dict with its 'kind').
 REC = None
 MESH_STRIDE = 3                      # a solid's surface for the 3D view takes every so many-th row and column of the grid
-MESH_TORN = 10.0                     # a patch of it longer than this many of its own grid steps is a tear: left out
+MESH_TORN = 10.0 * B.GRID            # a patch of it longer than this many of its own grid steps is a tear: left out
+MESH_STRETCH = 3.0                   # ... on a surface of every place of the grid only if it is also this many times as long as it lies on the flat solid
 
 
 THROUGH = False                      # while True, every line and dot recorded is one that is seen through the solids (see rec)
@@ -856,7 +905,15 @@ class Scene:
             AT = [(X[c], Y[c], T[c], thick_[c]) for c in cor]
 
             def apart(i, j): return np.sqrt((AT[i][0] - AT[j][0]) ** 2 + (AT[i][1] - AT[j][1]) ** 2 + (AT[i][2] - AT[j][2]) ** 2)
-            bad = np.maximum(np.maximum(apart(0, 1), apart(2, 3)), np.maximum(apart(0, 2), apart(1, 3))) > MESH_TORN * s * step
+            if s > 1: bad = np.maximum(np.maximum(apart(0, 1), apart(2, 3)), np.maximum(apart(0, 2), apart(1, 3))) > MESH_TORN * s * step
+            else:
+                # From every place of the grid a patch at a rim is many grid steps long though nothing is torn: it goes
+                # up the steep side of the swollen shape (the finer the grid, the steeper the first patch). So there a
+                # patch is a tear only if it is also MESH_STRETCH times as long as on the solid as it lies flat: one
+                # grid step across and its two places' heights apart. (The coarser surfaces keep the rule they were made with.)
+                bad = np.zeros(len(qi), bool)
+                for i, j in ((0, 1), (2, 3), (0, 2), (1, 3)):
+                    d = apart(i, j); bad |= (d > MESH_TORN * s * step) & (d > MESH_STRETCH * np.sqrt((s * step) ** 2 + (AT[i][3] - AT[j][3]) ** 2))
             for i in range(4):                                                # a corner outside the family, laid far from the family's own corners (see _piece)
                 near = np.full(len(qi), np.inf)
                 for j in range(4):

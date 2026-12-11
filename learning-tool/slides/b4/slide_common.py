@@ -12,3 +12,4 @@ BS.words_of('s4', globals())
 STAGE_LINE = dict(STAGE_LINE); STAGE_BUTTON = dict(STAGE_BUTTON); STILL = (0,)
 STAGE_LINE[3] = '3. Every height, one after the other: the point is kept as long as its whole circle lies in the flat fractal, up to the height at which the circle touches the edge.'
 STAGE_BUTTON[3] = '3 Every height'
+FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles)

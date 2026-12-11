@@ -9,6 +9,8 @@ part B's shape (POINTED = 1), as on slide 1: shapes of that kind only touch, the
 The bulb the slide goes close to (target): of the bodies that hang on a side of the middle body, the one whose own
 line ends highest above the plate when the middle body is stood upright. The close picture shows that line BULB_HIGH
 picture points long, but is at most NEAR_MOST times as large as the picture of the whole fractal (the grid is no finer).
+On a finer grid than the pictures' (cslide.py --tiles 4, for the solids of the 3D view's finest choice) the bulb is the
+one the pictures' grid chose, found by where its line begins: on another grid another bulb can end a little higher.
 
 The five steps (the numbers of frames are the same for the three fractals):
     0  one frame: the last picture of slide 2 (the flat fractal and the copies of the spine, swollen)
@@ -18,7 +20,7 @@ The five steps (the numbers of frames are the same for the three fractals):
        about the line of every body of the flat fractal, of every body of those copies, and of every body of those)
     4  the picture goes back to the whole fractal
 """
-import os, sys, math
+import io, os, sys, json, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 import numpy as np
@@ -40,10 +42,25 @@ BOARD = C.Board(PARTS)
 ROUNDS = 3                           # how many bodies a chain has at most
 BULB_HIGH = 210.0                    # how long the bulb's line is in the close picture (picture points)
 NEAR_MOST = 5.5                      # the close picture is at most this many times as large as the whole one
+SAME_BULB = 0.02                     # on a finer grid: the pictures' bulb is the one whose line begins within this of where the pictures' begins (units)
 POINTED = 1.0                        # what the solids swell into (wish.Scene.swell_to): 1 part B's shape, 0 the rounded bodies made by hand
 TAG = 'c2'                           # the name the labels' places are kept under
 VERSION = 'c2 6'
 _targets = {}
+
+
+def _kept(k): return os.path.join(B.HERE, 'cache', 'c2_target_%s.json' % k)            # (the pictures' grid's cache, whatever grid this run works on)
+
+
+def _keep(k, z0):
+    """where the line of the bulb the slide goes close to begins is kept, for a finer grid to find the same bulb by"""
+    path = _kept(k); s = json.dumps({'begins': [round(z0.real, 6), round(z0.imag, 6)]})
+    try:
+        if os.path.isfile(path) and io.open(path, encoding='utf-8').read() == s: return
+        os.makedirs(os.path.dirname(path), exist_ok=True); tmp = '%s.%d.part' % (path, os.getpid())
+        with io.open(tmp, 'w', encoding='utf-8', newline='\n') as fh: fh.write(s)
+        os.replace(tmp, path)
+    except OSError: pass
 
 
 def target(k):
@@ -52,13 +69,19 @@ def target(k):
     if (k, W.WAY) not in _targets:
         G = W.geo(k); Sc = W.Scene(k, W.View(k)); Sc.swell_to(POINTED); best = None
         # the bulb is the same in every way of standing bulbs upright (the one that rises highest in the first way); where it stands is the way's
-        Sc.way = 1
-        for b in (G['mid'],):
-            for t, at, how in G['bodies'][b]['kids']:
-                if how != 'side' or t not in G['bodies']: continue
+        Sc.way = 1; b = G['mid']; kids = [t for t, at, how in G['bodies'][b]['kids'] if how == 'side' and t in G['bodies']]
+        if B.GRID > 1:
+            try: at0 = complex(*json.load(io.open(_kept(k), encoding='utf-8'))['begins'])
+            except (OSError, ValueError, KeyError, TypeError): raise SystemExit('fractal %d: the slide is made on the pictures\' grid first (the bulb it goes close to is kept there: %s)' % (k, _kept(k)))
+            t = min(kids, key=lambda t2: abs(W.drawn(G['bodies'][t2])[0] - at0), default=None)
+            if t is None or abs(W.drawn(G['bodies'][t])[0] - at0) > SAME_BULB:
+                raise SystemExit('fractal %d: on this grid no bulb on a side of the middle body begins where the pictures\' bulb begins (%s)' % (k, at0))
+        else:
+            for t in kids:
                 z = W.drawn(G['bodies'][t]); q, h = Sc.stand((b,), (1.0,), 1.0, z, np.full(len(z), t))
                 if best is None or h[-1] > best[0]: best = (float(h[-1]), b, t)
-        rises, b, t = best; Sc.way = W.WAY
+            rises, b, t = best; _keep(k, complex(W.drawn(G['bodies'][t])[0]))
+        Sc.way = W.WAY
         z = W.drawn(G['bodies'][t]); q, h = Sc.stand((b,), (1.0,), 1.0, z, np.full(len(z), t)); at = complex(q[len(z) // 2]); up = float(h[len(z) // 2])
         _targets[(k, W.WAY)] = {'body': t, 'chain': (b, t), 'at': at, 'up': up,
                                 'pxu': min(NEAR_MOST * W.fit(k)[0], BULB_HIGH / (G['bodies'][t]['long'] * math.cos(math.radians(W.EYE))))}

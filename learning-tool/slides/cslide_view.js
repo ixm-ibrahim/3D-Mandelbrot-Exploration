@@ -8,6 +8,14 @@
   // block it is pared against: the two blocks' bytes are laid one after the other, that block's first.
   // In the tool's build the shapes of another way lie in a file beside the page: SLIDE_SHAPES holds { from: the
   // file's name } for them, and the file ({ block, fine, under }) is read when that way is first asked for.
+  // In the tool's build the finer solids lie in files beside the page as well, cut into tiles (cslide.py, the tiles
+  // of the finer solids): SLIDE_SHAPES holds for a fractal, in place of fine, tiles: { from: the name of the list of
+  // the fractal's tiles, g1: { a frame a step ends on: [its solids, as numbers of that list] }, g4: the same for the
+  // solids of the grid four times as fine }. The list: { files: [names], solids: [[a tile: the number of its file,
+  // where its bytes begin there, then its row as cslide.tiles_of gives it]] }. The menu's second choice shows the
+  // tiles of g1, all of the frame's; its third the tiles of g4 that lie in what the reader looks at, as soon as
+  // those are few enough for the card (TILE_MOST places): while they are read, those that are there show over the
+  // second choice's, and until the reader is near enough the second choice's show alone.
   // as cslide.kept_shapes and cslide.kept_fine make them: the length of the table (4 bytes), the table (which shapes
   // each frame has), then the numbers of the shapes.
   // A place of space is (x, y, height): x across the picture, y away from the eye, as the slide's pictures have it.
@@ -26,6 +34,11 @@
   var DEEP = 0.16;                           // a unit of space toward the eye is this much of the card's depth
   var ZOOM_MOST = 120;                       // how many times nearer than the slide's own picture the reader can come
   var GHOST = 0.5;                           // how strong a line or dot shows where a solid hides it, if it is one that is seen through
+  var TILE_MOST = 8000000;                   // the finest solids show once the tiles the reader looks at hold no more places than this
+  var TILE_KEEP = 14000000;                  // the card keeps at most this many places of tiles (those that show, and those last shown)
+  var TILE_WAIT = 140;                       // the tiles the reader looks at are read once the picture has stood still for so many ms
+  var TILE_EVEN = { 1: 2, 4: 4 };            // the way a tile's places face is evened out over so many places round each, by the tiles' grid (see built)
+  var TILE_UNDER = 0.0012;                   // while the finest tiles are read, those that are there show over the others, which are set back by this much of the card's depth
   var gl = null, prog = null, loc = {}, failed = false;
   var now = { k: null, n: -1, f: -1, base: null };      // k: whose shapes show (a fractal, or a fractal in another way); base: the fractal
   var way = 1;                               // the way of standing a bulb upright that is picked (a slide with ways)
@@ -68,16 +81,20 @@
   // the shapes of k, read from their file beside the page first if they lie there (a file that cannot be read is
   // asked for again at the next call, MOST times at most)
   var asked = {}, tries = {}, MOST = 3;
+  // the one thing the page reads: a file beside it (its name: letters, digits, points and hyphens, .json or .txt)
+  function read(name) {
+    if (!/^[A-Za-z0-9.-]+[.](json|txt)$/.test(name)) { return Promise.reject(new Error('not a file beside the page')); }
+    return window.fetch(name).then(function (r) { if (!r.ok) { throw new Error('not read'); } return r; });
+  }
   function whole(k) {
     var S = SH[k];
     if (!S.from || S.block) { return Promise.resolve(S); }
     if (!asked[k]) {
-      if (!/^[A-Za-z0-9.-]+[.]json$/.test(S.from)) { return Promise.reject(new Error('not a file beside the page')); }
       tries[k] = (tries[k] || 0) + 1;
       if (now.k === k) { cv.style.opacity = '0.55'; }
-      asked[k] = window.fetch(S.from).then(function (r) { if (!r.ok) { throw new Error('not read'); } return r.json(); }).then(function (J) {
+      asked[k] = read(S.from).then(function (r) { return r.json(); }).then(function (J) {
         if (!J || typeof J.block !== 'string') { throw new Error('not shapes'); }
-        S.block = J.block; S.fine = J.fine || []; S.under = J.under; return S;
+        S.block = J.block; S.fine = J.fine || []; S.under = J.under; if (J.tiles) { S.tiles = J.tiles; } return S;
       });
       asked[k].then(null, function () { delete asked[k]; delete blocks[k]; });
     }
@@ -382,6 +399,245 @@
     return out;
   }
 
+  // ---------------------------------------------------------------------------------------------------- the tiles
+  // The finer solids of the tool, in files beside the page (see above). stores: the name of a list of tiles -> what
+  // is read of it: I its list, tiles: { 'solid tile': a tile }, lists: the tiles of a frame, once found.
+  // A tile: row (its row in the list), box (the box of space it lies in), places (how many the card holds for it),
+  // state (0 not read, 1 being read, 2 on the card), stamp (the last picture it showed in), and once on the card
+  // vao, count (for its upper and its lower side) and the buffers b.
+  var stores = {}, askTimer = 0, asking = null;
+  function store(name) {
+    var S = stores[name];
+    if (!S) { S = stores[name] = { I: null, index: null, tiles: {}, lists: {}, tries: 0 }; }
+    if (!S.I && !S.index && S.tries < MOST) {
+      S.tries++;
+      S.index = read(name).then(function (r) { return r.json(); }).then(function (J) {
+        if (!J || !J.files || !J.solids) { throw new Error('not tiles'); }
+        S.I = J; show();
+      });
+      S.index.then(null, function () { S.index = null; if (S.tries < MOST) { window.setTimeout(show, 2500); } });
+    }
+    return S;
+  }
+  // the tiles of the solids `ids` of a list (found once for a frame: `key`)
+  function tilesOf(S, key, ids, grid) {
+    var out = S.lists[key], i, j, rows, id, T, r;
+    if (out) { return out; }
+    out = [];
+    for (i = 0; i < ids.length; i++) {
+      rows = S.I.solids[ids[i]] || [];
+      for (j = 0; j < rows.length; j++) {
+        id = ids[i] + ' ' + j; T = S.tiles[id]; r = rows[j];
+        // (org: the tile's least place, in whole steps of its scale: see the vertex shader)
+        if (!T) { T = S.tiles[id] = { row: r, box: r.slice(8, 14), org: [Math.round(r[8] * r[7]), Math.round(r[9] * r[7]), Math.round(r[10] * r[7])], even: TILE_EVEN[grid] || 0, places: r[5] * ((r[6] & 1) ? 1 : 2), state: 0, stamp: 0, fails: 0 }; }
+        out.push(T);
+      }
+    }
+    S.lists[key] = out;
+    return out;
+  }
+  function inflated(u) { return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }
+  // tiles are read: each file once for all the tiles asked of it, and each tile is put on the card as soon as it is unpacked
+  function load(S, list) {
+    var by = {};
+    list.forEach(function (T) { if (T.state === 0 && T.fails < MOST) { T.state = 1; (by[T.row[0]] = by[T.row[0]] || []).push(T); } });
+    Object.keys(by).forEach(function (no) {
+      read(String(S.I.files[no])).then(function (r) { return r.text(); }).then(function (text) {
+        // (a file of tiles is text: its bytes in base64)
+        var s = window.atob(text), n = s.length, u = new Uint8Array(n), i;
+        for (i = 0; i < n; i++) { u[i] = s.charCodeAt(i); }
+        return Promise.all(by[no].map(function (T) {
+          return inflated(u.subarray(T.row[1], T.row[1] + T.row[16])).then(function (raw) { if (T.state === 1 && gl) { built(T, new Uint8Array(raw)); } else if (T.state === 1) { T.state = 0; } });
+        }));
+      }).then(function () { trim(); show(); }, function () {
+        var more = false;
+        by[no].forEach(function (T) { if (T.state === 1) { T.state = 0; T.fails++; more = more || T.fails < MOST; } });
+        if (more) { window.setTimeout(show, 2500); }
+      });
+    });
+  }
+  // the tiles of `list` that are not read are asked for: at once, or (wait) when the picture has stood still a moment
+  function ask(S, list, wait) {
+    var miss = list.filter(function (T) { return T.state === 0 && T.fails < MOST; });
+    if (!miss.length) { return; }
+    if (!wait) { load(S, miss); return; }
+    asking = { S: S, list: miss };
+    if (askTimer) { window.clearTimeout(askTimer); }
+    askTimer = window.setTimeout(function () { var a = asking; askTimer = 0; asking = null; if (a) { load(a.S, a.list); } }, TILE_WAIT);
+  }
+  // a tile's bytes -> its buffers on the card (see cslide.py, the tiles of the finer solids)
+  function built(T, by) {
+    var r = T.row, nr = r[2], nc = r[3], ring = r[4], nv = r[5], fl = r[6], mirror = fl & 1, nq = (nr - 1) * (nc - 1), ns = mirror ? 1 : 2;
+    var at = 0, need = 0, ok = [0, 0], col, i, j, s, q, v = 0, a, b, c, d, n, idx, P, P0 = null, N, F, C, I, used, cl, x1, y1, z1, x2, y2, z2, nx, ny, nz, l, draw, four, t, same = false, first = null;
+    var top = ring & 1, left = (ring >> 1) & 1, bottom = (ring >> 2) & 1, right = (ring >> 3) & 1;
+    var across, down, G, pass, e, u, w, sx, sy, sz;
+    at = (nr * nc + 7) >> 3; ok[0] = at; at += (nq + 7) >> 3;
+    if (fl & 2) { ok[1] = ok[0]; } else { ok[1] = at; at += (nq + 7) >> 3; }
+    col = at; at += nq;
+    idx = new Int32Array(nr * nc);
+    for (i = 0; i < nr * nc; i++) { idx[i] = bit(by, need, i) ? v++ : -1; }
+    if (v !== nv) { throw new Error('a tile that is not whole'); }
+    C = new Uint8Array(nv * 4);
+    T.vao = []; T.count = []; T.b = [];
+    for (s = 0; s < ns; s++) {
+      P = new Uint16Array(nv * 3);
+      for (i = 0; i < 3; i++) {
+        if (s === 1 && i === 2 && (fl & 4)) { for (j = 0; j < nv; j++) { P[j * 3 + 2] = P0[j * 3 + 2]; } continue; }
+        n = 0;
+        for (j = 0; j < nv; j++) { n = (n + by[at + j] + by[at + nv + j] * 256) & 65535; P[j * 3 + i] = n; }
+        at += 2 * nv;
+      }
+      if (s === 0) { P0 = P; }
+      // (where the lower side has the upper side's patches, the one list of them serves both)
+      F = new Float32Array(nv * 3); same = s === 1 && (fl & 2); if (!same) { I = new Uint16Array(nq * 6); used = 0; }
+      across = new Uint8Array(nr * nc); down = new Uint8Array(nr * nc);          // a grid place and the next one across / down are joined by a patch
+      for (i = 0; i < nr - 1; i++) {
+        for (j = 0; j < nc - 1; j++) {
+          q = i * (nc - 1) + j;
+          if (!bit(by, ok[s], q)) { continue; }
+          a = idx[i * nc + j]; b = idx[i * nc + j + 1]; c = idx[(i + 1) * nc + j]; d = idx[(i + 1) * nc + j + 1];
+          if (a < 0 || b < 0 || c < 0 || d < 0) { continue; }
+          // the way a patch faces goes to its four places, also from the patches of the ring, which are not drawn
+          x1 = P[d * 3] - P[a * 3]; y1 = P[d * 3 + 1] - P[a * 3 + 1]; z1 = P[d * 3 + 2] - P[a * 3 + 2]; x2 = P[c * 3] - P[b * 3]; y2 = P[c * 3 + 1] - P[b * 3 + 1]; z2 = P[c * 3 + 2] - P[b * 3 + 2];
+          nx = y1 * z2 - z1 * y2; ny = z1 * x2 - x1 * z2; nz = x1 * y2 - y1 * x2;
+          if (s === 1) { nx = -nx; ny = -ny; nz = -nz; }
+          four = [a, b, c, d];
+          for (t = 0; t < 4; t++) { F[four[t] * 3] += nx; F[four[t] * 3 + 1] += ny; F[four[t] * 3 + 2] += nz; }
+          across[i * nc + j] = 1; across[(i + 1) * nc + j] = 1; down[i * nc + j] = 1; down[i * nc + j + 1] = 1;
+          draw = i >= top && i < nr - 1 - bottom && j >= left && j < nc - 1 - right;
+          if (!draw || same) { continue; }
+          I[used * 6] = a; I[used * 6 + 1] = b; I[used * 6 + 2] = c; I[used * 6 + 3] = b; I[used * 6 + 4] = d; I[used * 6 + 5] = c; used++;
+          cl = T.cols[by[col + q]] || T.cols[0];
+          for (t = 0; t < 4; t++) { v = four[t] * 4; C[v] = cl[0]; C[v + 1] = cl[1]; C[v + 2] = cl[2]; C[v + 3] = 255; }
+        }
+      }
+      // The places are whole numbers, a few to a grid step, so the way a patch faces is a little off, in a pattern
+      // that shows as thin lines where the light grazes a surface. The way a place faces is therefore evened out:
+      // some times over, each place takes the mean of itself and the places a patch joins it to.
+      for (i = 0; i < nv; i++) {
+        l = Math.sqrt(F[i * 3] * F[i * 3] + F[i * 3 + 1] * F[i * 3 + 1] + F[i * 3 + 2] * F[i * 3 + 2]) || 1;
+        F[i * 3] /= l; F[i * 3 + 1] /= l; F[i * 3 + 2] /= l;
+      }
+      for (pass = 0; pass < T.even; pass++) {
+        G = new Float32Array(nv * 3);
+        for (i = 0; i < nr; i++) {
+          for (j = 0; j < nc; j++) {
+            e = i * nc + j; v = idx[e];
+            if (v < 0) { continue; }
+            sx = F[v * 3]; sy = F[v * 3 + 1]; sz = F[v * 3 + 2];
+            if (j + 1 < nc && across[e]) { u = idx[e + 1]; sx += F[u * 3]; sy += F[u * 3 + 1]; sz += F[u * 3 + 2]; }
+            if (j > 0 && across[e - 1]) { u = idx[e - 1]; sx += F[u * 3]; sy += F[u * 3 + 1]; sz += F[u * 3 + 2]; }
+            if (i + 1 < nr && down[e]) { u = idx[e + nc]; sx += F[u * 3]; sy += F[u * 3 + 1]; sz += F[u * 3 + 2]; }
+            if (i > 0 && down[e - nc]) { u = idx[e - nc]; sx += F[u * 3]; sy += F[u * 3 + 1]; sz += F[u * 3 + 2]; }
+            l = Math.sqrt(sx * sx + sy * sy + sz * sz) || 1;
+            G[v * 3] = sx / l; G[v * 3 + 1] = sy / l; G[v * 3 + 2] = sz / l;
+          }
+        }
+        F = G;
+      }
+      N = new Int8Array(nv * 4);
+      for (i = 0; i < nv; i++) { N[i * 4] = Math.round(127 * F[i * 3]); N[i * 4 + 1] = Math.round(127 * F[i * 3 + 1]); N[i * 4 + 2] = Math.round(127 * F[i * 3 + 2]); }
+      T.b.push([P, N, same ? null : I.subarray(0, used * 6)]); T.count.push(used * 6);
+    }
+    // (the colours are the same on both sides; the buffers are made when all the numbers are there)
+    c = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, c); gl.bufferData(gl.ARRAY_BUFFER, C, gl.STATIC_DRAW);
+    T.b = T.b.map(function (e) {
+      var o = {}, vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      o.p = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.p); gl.bufferData(gl.ARRAY_BUFFER, e[0], gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc.ps[0]); gl.vertexAttribPointer(loc.ps[0], 3, gl.UNSIGNED_SHORT, false, 0, 0);
+      o.n = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.n); gl.bufferData(gl.ARRAY_BUFFER, e[1], gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc.ns[0]); gl.vertexAttribPointer(loc.ns[0], 3, gl.BYTE, true, 4, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, c); gl.enableVertexAttribArray(loc.c); gl.vertexAttribPointer(loc.c, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+      if (e[2]) { o.i = first = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, e[2], gl.STATIC_DRAW); }
+      else { o.i = null; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, first); }
+      gl.bindVertexArray(null);
+      T.vao.push(vao);
+      return o;
+    });
+    T.c = c; T.state = 2; T.stamp = stamp;
+  }
+  function unbuilt(T) {
+    if (T.state !== 2) { return; }
+    if (gl) {
+      T.b.forEach(function (o) { gl.deleteBuffer(o.p); gl.deleteBuffer(o.n); if (o.i) { gl.deleteBuffer(o.i); } });
+      T.vao.forEach(function (v) { gl.deleteVertexArray(v); });
+      gl.deleteBuffer(T.c);
+    }
+    T.b = null; T.vao = null; T.c = null; T.state = 0;
+  }
+  // the card keeps TILE_KEEP places of tiles at most: of those that did not show in the last picture, the ones that
+  // showed longest ago go first
+  function trim() {
+    var all = [], sum = 0;
+    Object.keys(stores).forEach(function (name) {
+      var tl = stores[name].tiles;
+      Object.keys(tl).forEach(function (id) { if (tl[id].state === 2) { all.push(tl[id]); sum += tl[id].places; } });
+    });
+    if (sum <= TILE_KEEP) { return; }
+    all.sort(function (a, b) { return a.stamp - b.stamp; });
+    all.forEach(function (T) { if (sum > TILE_KEEP && T.stamp < stamp) { sum -= T.places; unbuilt(T); } });
+  }
+  // does the box of space show in a pane of the picture (and a little way round it)?
+  function seen(box, R) {
+    var hi, h, s, sx, sy, px, py, pz, i, x, y, t, qx, qy, ax, bx, ay, by2, M = 1.1;
+    for (hi = 0; hi < homes.length; hi++) {
+      h = homes[hi]; s = h.pxu * cam.zoom; sx = s / ((h.x1 - h.x0) / 2); sy = s / (H / 2); px = h.x - cam.sx; py = h.y - cam.sy; pz = h.t - cam.st;
+      ax = ay = Infinity; bx = by2 = -Infinity;
+      for (i = 0; i < 8; i++) {
+        x = box[(i & 1) ? 3 : 0] - px; y = box[(i & 2) ? 4 : 1] - py; t = box[(i & 4) ? 5 : 2] - pz;
+        qx = (R[0] * x + R[1] * y + R[2] * t) * sx; qy = (R[3] * x + R[4] * y + R[5] * t) * sy;
+        if (qx < ax) { ax = qx; } if (qx > bx) { bx = qx; } if (qy < ay) { ay = qy; } if (qy > by2) { by2 = qy; }
+      }
+      if (bx >= -M && ax <= M && by2 >= -M && ay <= M) { return true; }
+    }
+    return false;
+  }
+  // The tiles that show for the frame f of the shapes k, as the reader's choice of the menu and the eye have it:
+  // { grid, list } and, while the finest tiles of the part in view are being read, under: the tiles that show behind
+  // those of them that are there. null: none (the page's own solids show). What is missing is asked for.
+  function tiled(k, f, B, R) {
+    var Tk = SH[k] && SH[k].tiles, S, list, all = null, want, n = 0, ready = 0, i, cols = B.table.colours;
+    if (!Tk || level < 1 || !Tk.from || (!Tk.g1 && !Tk.g4)) { return null; }
+    S = store(Tk.from);
+    if (!S.I) { return null; }
+    if (Tk.g1 && Tk.g1[f]) {
+      all = tilesOf(S, k + ' 1 ' + f, Tk.g1[f], 1);
+      all.forEach(function (T) { T.cols = cols; if (T.state === 2) { ready++; T.stamp = stamp; } });
+      if (ready < all.length) { ask(S, all, false); all = null; }
+    }
+    if (level >= 2 && Tk.g4 && Tk.g4[f]) {
+      list = tilesOf(S, k + ' 4 ' + f, Tk.g4[f], 4); want = []; ready = 0;
+      for (i = 0; i < list.length; i++) {
+        // (a mirrored tile lies on both sides of the plate)
+        if (seen(list[i].row[6] & 1 ? [list[i].box[0], list[i].box[1], -list[i].box[5], list[i].box[3], list[i].box[4], list[i].box[5]] : list[i].box, R)) { want.push(list[i]); n += list[i].places; if (list[i].state === 2) { ready++; } }
+      }
+      if (n <= TILE_MOST && want.length) {
+        want.forEach(function (T) { T.cols = cols; T.stamp = stamp; });
+        if (ready === want.length) { return { grid: 4, list: want, name: '4 ' + want.length }; }
+        ask(S, want, true);
+        if (all && ready) { return { grid: 4, list: want.filter(function (T) { return T.state === 2; }), under: all, name: '1 ' + all.length + ' 4 ' + ready + ' of ' + want.length }; }
+      }
+    }
+    return all ? { grid: 1, list: all, name: '1 ' + all.length } : null;
+  }
+  function tilesDrawn(TL) {
+    gl.uniform4f(loc.wts, 1, 0, 0, 0);
+    if (TL.under) { gl.uniform1f(loc.lift, -TILE_UNDER); tilesOn(TL.under); gl.uniform1f(loc.lift, 0); }
+    tilesOn(TL.list);
+    gl.uniform3f(loc.org, 0, 0, 0);
+  }
+  function tilesOn(list) {
+    var i, T, r;
+    for (i = 0; i < list.length; i++) {
+      T = list[i]; r = T.row; T.stamp = stamp;
+      gl.uniform2f(loc.whole, 1 / r[7], 0); gl.uniform3f(loc.org, T.org[0], T.org[1], T.org[2]);
+      gl.bindVertexArray(T.vao[0]); gl.drawElements(gl.TRIANGLES, T.count[0], gl.UNSIGNED_SHORT, 0);
+      if (r[6] & 1) { gl.uniform3f(loc.flip, 1, 1, -1); gl.drawElements(gl.TRIANGLES, T.count[0], gl.UNSIGNED_SHORT, 0); gl.uniform3f(loc.flip, 1, 1, 1); }
+      else { gl.bindVertexArray(T.vao[1]); gl.drawElements(gl.TRIANGLES, T.count[1], gl.UNSIGNED_SHORT, 0); }
+    }
+  }
+
   // -------------------------------------------------------------------------------------------------- the drawing
   function start() {
     var vs, fs, sh;
@@ -389,10 +645,12 @@
     try { gl = glc.getContext('webgl2', { antialias: true, alpha: false }); pen = cv.getContext('2d'); } catch (e) { gl = null; }
     if (!gl || !pen || typeof DecompressionStream !== 'function') { failed = true; gl = null; return false; }
     // a place is the blend of up to four (p, p1, p2, p3 with the weights wts), given as whole numbers: times whole.x, less whole.y
+    // (a tile's places count from the tile's own least place, org, which is whole steps of the same measure: the sum is
+    // exact, so a place two tiles share comes out the same in both; flip turns its heights over for the side that is left out)
     vs = ['#version 300 es', 'in vec3 p; in vec3 p1; in vec3 p2; in vec3 p3; in vec3 n; in vec3 n1; in vec3 n2; in vec3 n3; in vec4 c;',
-      'uniform mat3 R; uniform vec3 pivot; uniform vec2 size; uniform float lift; uniform vec4 wts; uniform vec2 whole;', 'out vec3 vn; out vec4 vc;',
-      'void main() { vec3 at = (wts.x * p + wts.y * p1 + wts.z * p2 + wts.w * p3) * whole.x - vec3(whole.y);',
-      '  vec3 q = R * (at - pivot); vn = R * (wts.x * n + wts.y * n1 + wts.z * n2 + wts.w * n3); vc = c;',
+      'uniform mat3 R; uniform vec3 pivot; uniform vec2 size; uniform float lift; uniform vec4 wts; uniform vec2 whole; uniform vec3 org; uniform vec3 flip;', 'out vec3 vn; out vec4 vc;',
+      'void main() { vec3 at = ((wts.x * p + wts.y * p1 + wts.z * p2 + wts.w * p3 + org) * whole.x - vec3(whole.y)) * flip;',
+      '  vec3 q = R * (at - pivot); vn = R * ((wts.x * n + wts.y * n1 + wts.z * n2 + wts.w * n3) * flip); vc = c;',
       '  gl_Position = vec4(q.x * size.x, q.y * size.y, -q.z * ' + DEEP.toFixed(2) + ' - lift, 1.0); }'].join(NL);
     // probe: in place of its colour a place says how deep it lies (for the labels, see anchors)
     fs = ['#version 300 es', 'precision highp float;', 'in vec3 vn; in vec4 vc;', 'uniform vec3 light; uniform float lz; uniform float alpha; uniform float plain; uniform float probe;', 'out vec4 o;',
@@ -410,10 +668,14 @@
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { throw new Error(gl.getProgramInfoLog(prog)); }
     } catch (e) { failed = true; gl = null; return false; }
-    sh = ['R', 'pivot', 'size', 'lift', 'light', 'lz', 'alpha', 'plain', 'wts', 'whole', 'probe'];
+    sh = ['R', 'pivot', 'size', 'lift', 'light', 'lz', 'alpha', 'plain', 'wts', 'whole', 'probe', 'org', 'flip'];
     sh.forEach(function (name) { loc[name] = gl.getUniformLocation(prog, name); });
     loc.ps = [0, 1, 2, 3]; loc.ns = [4, 5, 6, 7]; loc.p = 0; loc.n = 4; loc.c = 8;
-    glc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); blocks = {}; fines = {}; fineNow = {}; if (live) { live.buf = null; } gl = null; prog = null; });
+    glc.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault(); blocks = {}; fines = {}; fineNow = {}; if (live) { live.buf = null; }
+      Object.keys(stores).forEach(function (name) { var tl = stores[name].tiles; Object.keys(tl).forEach(function (id) { tl[id].state = 0; tl[id].b = null; tl[id].vao = null; tl[id].c = null; }); });
+      gl = null; prog = null;
+    });
     glc.addEventListener('webglcontextrestored', function () { show(); });
     return true;
   }
@@ -443,14 +705,15 @@
     gl.viewport(a, 0, b - a, glc.height); gl.scissor(a, 0, b - a, glc.height);
     return true;
   }
-  // all the shapes of a frame. Bf: its finer solids, if they are to be shown. probe: 0 the picture; 1 and 2 how deep
-  // every place lies, without and with the surfaces that are seen through
-  function scene(B, f, Bf, probe, h) {
+  // all the shapes of a frame. Bf: its finer solids, if they are to be shown; TL: tiles to be shown in their place
+  // (see tiled). probe: 0 the picture; 1 and 2 how deep every place lies, without and with the surfaces that are seen through
+  function scene(B, f, Bf, probe, h, TL) {
     var T = B.table, list = T.sets[T.frames[f][1]], i, it, run, mk, id, w, ids;
     gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(loc.probe, probe ? 1 : 0);
     gl.uniform1f(loc.alpha, 1); gl.uniform1f(loc.plain, 0); gl.uniform1f(loc.lift, 0); gl.disable(gl.BLEND); gl.depthMask(true);
-    if (Bf) {
+    if (TL) { tilesDrawn(TL); }
+    else if (Bf) {
       if (Bf.live !== f) { release(null); Bf.live = f; }
       ids = Bf.table.at[String(f)];
       gl.uniform2f(loc.whole, 1 / Bf.table.scale, Bf.table.shift); gl.uniform4f(loc.wts, 1, 0, 0, 0);
@@ -533,7 +796,7 @@
       if (pane(h)) {
         aim(R0, [h.x, h.y, h.t], h.pxu, h);
         for (pass = 1; pass <= 2 && todo.length; pass++) {
-          scene(B, f, null, pass, h);
+          scene(B, f, null, pass, h, null);
           todo = todo.filter(function (e) {
             it = e[1]; px = Math.round(it.f[0] * u); py = glc.height - 1 - Math.round(it.f[1] * u); best = null;
             if (px - r < lo || py - r < 0 || px + r >= hi2 || py + r >= glc.height) { return true; }
@@ -566,7 +829,7 @@
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.SCISSOR_TEST); gl.useProgram(prog);
     R0 = rows(0, EYE0); lz = LIGHT[2] / Math.sqrt(LIGHT[0] * LIGHT[0] + LIGHT[1] * LIGHT[1] + LIGHT[2] * LIGHT[2]);
     L = norm([R0[0] * LIGHT[0] + R0[1] * LIGHT[1] + R0[2] * LIGHT[2], R0[3] * LIGHT[0] + R0[4] * LIGHT[1] + R0[5] * LIGHT[2], R0[6] * LIGHT[0] + R0[7] * LIGHT[1] + R0[8] * LIGHT[2]]);
-    gl.uniform3f(loc.light, L[0], L[1], L[2]); gl.uniform1f(loc.lz, lz);
+    gl.uniform3f(loc.light, L[0], L[1], L[2]); gl.uniform1f(loc.lz, lz); gl.uniform3f(loc.org, 0, 0, 0); gl.uniform3f(loc.flip, 1, 1, 1);
     return rows(cam.az, cam.el);
   }
   // The eye on its way to a place the reader clicked (see spot): each picture takes it a little further, evenly at
@@ -613,19 +876,21 @@
     cv.setAttribute('data-zoom', cam.zoom.toFixed(3));
   }
   function paint(B) {
-    var T = B.table, f = frameOf(T), R, Bf, at, u;
+    var T = B.table, f = frameOf(T), R, Bf, TL, at, u;
     if (!gl || f === undefined) { return; }
     fit(); stamp++;
     flying();
     R = lit();
     at = anchors(B, f);
-    Bf = finer(now.k, f);
-    if (!Bf && level < 1) { release(null); }
-    probeOf = function (h) { scene(B, f, Bf, 1, h); gl.uniform1f(loc.probe, 0); };
+    // the tiles show only where the slide rests: at the frame a step ends on
+    TL = tiled(now.k, f, B, R);
+    Bf = TL ? null : finer(now.k, f);
+    if (!Bf && (level < 1 || TL)) { release(null); }
+    probeOf = function (h) { scene(B, f, Bf, 1, h, TL); gl.uniform1f(loc.probe, 0); };
     homes.forEach(function (h) {
       if (!pane(h)) { return; }
       aim(R, [h.x - cam.sx, h.y - cam.sy, h.t - cam.st], h.pxu * cam.zoom, h);
-      scene(B, f, Bf, 0, h);
+      scene(B, f, Bf, 0, h, TL);
     });
     gl.disable(gl.SCISSOR_TEST); swept(B);
     pen.drawImage(glc, 0, 0);
@@ -634,6 +899,7 @@
     homes.forEach(function (h, i) { if (i > 0 && h.x1 - h.x0 > 1) { pen.fillRect(Math.round(h.x0 * u - u), 0, Math.max(1, Math.round(2 * u)), cv.height); } });
     names(T, T.sets[T.frames[f][1]], at, R);
     cv.setAttribute('data-shown', now.k + ' ' + now.n); cv.setAttribute('data-frame', String(f)); cv.setAttribute('data-fine', Bf ? String(level) : '0'); cv.removeAttribute('data-live'); cv.removeAttribute('data-stood');
+    cv.setAttribute('data-tiles', TL ? TL.name : '');
     cv.setAttribute('data-panes', String(homes.length));
     cv.setAttribute('data-zoom', cam.zoom.toFixed(3));
   }

@@ -30,6 +30,7 @@ STAGE_LINE = {
 STAGE_BUTTON = {0: 'Flat', 1: '1 Partner points', 2: '2 Stood upright', 3: '3 From the side', 4: '4 Inflated'}
 PLAY = 'Play'
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
+FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles)
 STAGES = (0, 1, 2, 3, 4)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2000, 1: 5000, 2: 4500, 3: 4500, 4: 5000}      # how long the last frame of each step stays, in milliseconds
@@ -37,4 +38,3 @@ HOLD_MS = {0: 2000, 1: 5000, 2: 4500, 3: 4500, 4: 5000}      # how long the last
 WAY_MENU, WAYS, WAY_LINE, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF = _ways.WAY_MENU, _ways.WAYS, _ways.WAY_LINE, _ways.WAY_FRACTALS, _ways.WAY_FINE, _ways.WAY_FINE_OF
 # of every fractal in way 1: the solids from every second place of the grid and from every place; ways 2 and 3 stop at
 # every second place (ways.WAY_FINE): the page holds every fractal three times
-FINE = ((2, 'High'), (1, 'Highest'))

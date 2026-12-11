@@ -69,10 +69,46 @@ print('   the note for searches: %d letters' % len(re.findall(r'claude:search" c
 ENGINE = '<script id="live-engine">\n%s\n</script>\n' % alive.engine()
 FILE_MOST = 32 * 1048576                 # no file of the tool may be bigger
 ALL_MOST = 256 * 1048576                 # ... and all of them together no bigger than this, in the place the tool is published to
-READS = 'window.fetch(S.from)'           # the one thing a slide page may read (slides/cslide_view.js): a file of shapes beside it that it names itself
+READS = 'window.fetch(name)'             # the one thing a slide page may read (slides/cslide_view.js): a file of shapes or of tiles beside it, by a name of letters, digits, dots and hyphens
+TILES = re.compile(r't\d+\.json$')        # a part's list of the tiles of a fractal's finer solids (build.py, class Tiles): its pages name it, and it names its files of tiles
+
+
+def tiles(folder, m, here):
+    """the list of tiles m of a part: only numbers and the names of its own files of tiles; every tile's bytes lie in
+    its file, no byte of a file belongs to two tiles or to none, and every tile unpacks to what its row says
+    -> (how many faults, the files it names, how many solids it lists, how many tiles)"""
+    import json, zlib, base64
+    q = io.open(os.path.join(SITE, folder, m), encoding='utf-8').read(); stem = m[:-5]
+    if not re.match(r'^\{"files":\[("%s[ab]-\d{3}\.txt",?)*\],"solids":\[[-\d\[\],.e]*\]\}$' % re.escape(stem), q): print('   NOT TILES: %s/%s' % (folder, m)); return 1, [], 0, 0
+    J = json.loads(q); f = 0; data = {}; ends = {}; n = 0
+    for name in J['files']:
+        if name not in here: print('   A FILE OF TILES that is not there: %s/%s' % (folder, name)); f += 1; continue
+        try: data[name] = base64.b64decode(io.open(os.path.join(SITE, folder, name), 'rb').read(), validate=True)      # (a file of tiles: its bytes as text, in base64 and nothing else)
+        except ValueError: print('   A FILE OF TILES that is not base64: %s/%s' % (folder, name)); f += 1; continue
+        ends[name] = []
+    for solid in J['solids']:
+        for r in solid:
+            n += 1
+            name = J['files'][r[0]] if 0 <= r[0] < len(J['files']) else None
+            if name not in data or len(r) != 17: f += 1; continue
+            nr, nc, nv, fl = r[2], r[3], r[5], r[6]; nq = (nr - 1) * (nc - 1)
+            want = (nr * nc + 7) // 8 + (nq + 7) // 8 * (1 if fl & 2 else 2) + nq + 2 * nv * (3 if fl & 1 else 5 if fl & 4 else 6)
+            try: got = len(zlib.decompress(data[name][r[1]:r[1] + r[16]]))
+            except zlib.error: got = -1
+            if got != want or not (0 < nr <= 256 and 0 < nc <= 256 and 0 < nv <= nr * nc): print('   A TILE that is not what its row says: %s/%s at %d' % (folder, name, r[1])); f += 1
+            ends[name].append((r[1], r[1] + r[16]))
+    for name, e in ends.items():
+        e.sort(); at = 0
+        for a, b in e:
+            if a != at: break
+            at = b
+        if at != len(data[name]): print('   BYTES no tile owns in %s/%s (at %d of %d)' % (folder, name, at, len(data[name]))); f += 1
+    return f, J['files'], len(J['solids']), n
+
+
 for folder in ('a', 'b', 'c'):
     if not os.path.isdir(os.path.join(SITE, folder)): continue
-    here = sorted(os.listdir(os.path.join(SITE, folder))); named = set()
+    here = sorted(os.listdir(os.path.join(SITE, folder))); named = set(); lists = {}
     for name in here:
         p = os.path.join(SITE, folder, name)
         if os.path.getsize(p) > FILE_MOST: print('   TOO BIG: %s/%s, %d bytes' % (folder, name, os.path.getsize(p))); found += 1
@@ -89,20 +125,28 @@ for folder in ('a', 'b', 'c'):
                 print('   WORD in %s: %s | %s' % (name, w, seen[max(0, m.start() - 40):m.end() + 30].replace('\n', ' '))); f += 1
         for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', seen): print('   LINK OUT in', name, ':', m); f += 1
         for m in re.findall(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', seen.replace(READS, '', 1)): print('   REACHES OUT in', name, ':', m); f += 1
-        # the files of shapes the page names: files of this page, beside it, and shapes
-        for m in re.findall(r'"from"\s*:\s*"([^"]*)"', seen):
-            named.add(m)
+        # the files the page names: files of shapes of this page, beside it, and shapes; and the part's lists of tiles,
+        # which a file of shapes may name as well
+        froms = re.findall(r'"from"\s*:\s*"([^"]*)"', seen)
+        while froms:
+            m = froms.pop(0); named.add(m)
+            if TILES.match(m) and m in here:
+                if m not in lists: lists[m] = tiles(folder, m, here); f += lists[m][0]; named.update(lists[m][1])
+                continue
             if not re.match(re.escape(stem) + r'\.\d+w\d+\.json$', m) or m not in here: print('   NAMES A FILE in %s that is not its own, beside it: %s' % (name, m)); f += 1; continue
-            q = io.open(os.path.join(SITE, folder, m), encoding='utf-8').read()
-            if not re.match(r'^\{"block":"",("under":"\d+",)?"fine":\[(\{"block":""\},?)*\]\}$', re.sub(r'[A-Za-z0-9+/=]{200,}', '', q)):
+            q = re.sub(r'[A-Za-z0-9+/=]{200,}', '', io.open(os.path.join(SITE, folder, m), encoding='utf-8').read())
+            if not re.match(r'^\{"block":""(,"under":"\d+")?(,"fine":\[(\{"block":""\},?)*\])?(,"tiles":\{"from":"t\d+\.json"(,"g[14]":\{("\d+":\[[\d,]*\],?)*\})*\})?\}$', q):
                 print('   NOT SHAPES: %s/%s' % (folder, m)); f += 1
+            else: froms += re.findall(r'"from":"(t\d+\.json)"', q)
         print('%s %10d bytes; without the frames%s %6d letters; literal data: %d; helper lines: %d; found %d'
               % (name, os.path.getsize(p), ' and the engine' if engine else '', len(seen), t.count('data:image'), t.count('ltSlide'), f))
         found += f
     for name in here:
         if not name.endswith('.html') and name not in named: print('   A FILE no page names: %s/%s' % (folder, name)); found += 1
-    if named: print('%s/ %d files of shapes beside their pages, %.1f MB (the largest %.1f MB)' % (folder, len(named), sum(os.path.getsize(os.path.join(SITE, folder, n)) for n in named if n in here) / 1e6,
-                                                                                               max(os.path.getsize(os.path.join(SITE, folder, n)) for n in named if n in here) / 1e6))
+    if named: print('%s/ %d files of shapes and of tiles beside their pages, %.1f MB (the largest %.1f MB)' % (folder, len(named), sum(os.path.getsize(os.path.join(SITE, folder, n)) for n in named if n in here) / 1e6,
+                                                                                                            max(os.path.getsize(os.path.join(SITE, folder, n)) for n in named if n in here) / 1e6))
+    for m, (f, files, solids, n) in sorted(lists.items()):
+        print('   %s/%s: %d solids in %d tiles, in %d files of %.1f MB' % (folder, m, solids, n, len(files), sum(os.path.getsize(os.path.join(SITE, folder, x)) for x in files if x in here) / 1e6))
 # 3. the Python that works a slide out for a fractal of the reader's own (site\py\, laid out by pyrun.py), if the build has
 #    it: only files of the kinds a page may load, each of them what its name says; nothing private in the slides'
 #    programs or the worker; nothing in the worker that reaches beyond the page's own files, but for Pyodide's two

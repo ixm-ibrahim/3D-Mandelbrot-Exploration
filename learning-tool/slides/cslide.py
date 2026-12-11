@@ -13,7 +13,8 @@ with
                         among WAY_FRACTALS) and WAY_FRACTALS (the fractals the page holds the shapes of each way
                         for: pared against the first way's, see pared); WAY_FINE: the finer solids kept for the
                         other ways, if fewer than FINE (or {way: those of that way}), WAY_FINE_OF: {a fractal: no
-                        more than these in its other ways}. The menu can hold other choices than ways of standing a bulb upright (the
+                        more than these in its other ways}; FINEST = True, if the Resolution menu has the choice of
+                        the solids of a grid four times as fine (the tiles, --tiles 4). The menu can hold other choices than ways of standing a bulb upright (the
                         five picks of part B's slide 7): WAY_MENU is its word; such a slide may leave WAY_LINE and
                         WAY_SAME out, and has no line for its choices then; WAY_GROUPS = ((a group's words, how
                         many choices), ...) sets the menu's choices in groups; AUTOPLAY = False: the page rests on its
@@ -38,6 +39,9 @@ and everything else is here, the same for every slide:
     python cslide.py c2 --way 2          a slide with WAYS: the shapes of its other ways of standing a bulb upright
                                          (wish.WAYS), one way at a run, for the fractals of its WAY_FRACTALS; no page.
                                          The page is made after them, by a run without --way (or with --page)
+    python cslide.py c1 --tiles 1        the tiles of the slide's finer solids for the tool (..\\build.py), from every
+                                         place of the grid; --tiles 4: from every place of a grid four times as fine
+                                         (the first way only; about 2 GB a process). With --way N: of that way. No page
 
 What it writes into the slide's folder:
     timeline_<k>.json             size, frames a second, the frames' names, the steps, how long each step's last frame stays
@@ -45,6 +49,9 @@ What it writes into the slide's folder:
                                   what is drawn in place of drawing it
     fine_<k>_<n>.json             the solids of the frames the steps end on, from every n-th place of the grid (FINE)
     shapes_<k>w<way>.json, fine_<k>w<way>_<n>.json      the same for another way of standing a bulb upright (--way)
+    tiles_<k>_g<G>.json, tiles_<k>w<way>_g<G>.json      (--tiles G) which solids show at the frames the steps end on, by the
+                                  names their tiles are kept under in tiles\\ beside this file (a solid lies there once,
+                                  whichever slides show it): <name>.json its tiles' rows, <name>.bin their bytes
     <NAME>-slide.html             the page: one file with everything inside it, in the form of part B's slides
   and with --pictures (or for a slide with VIEW3D = False):
     frames\\<k>\\f_000.png ...     the frames in play order, 960 x 600, white ground
@@ -56,7 +63,9 @@ words for each step, a button for each step and Play. Its script is cslide_scrip
 from the step that shows and pauses when pressed again, and the button of the step that plays fills from left to
 right. The picture is drawn by cslide_view.js: the shapes of the frame that shows, in space, to be rotated, moved and
 zoomed by hand, also while the slide plays (WebGL 2; without it the page says so). Its Resolution menu picks the
-solids that show when the slide rests at the end of a step. Nothing in the page points outside it, and the words on
+solids that show when the slide rests at the end of a step: Standard (every third place of the grid, as the slide
+plays), High (every place) and, on a slide with FINEST, Highest (every place of a grid four times as fine: in the
+tool, where the tiles lie beside the pages; a page by itself shows High for it). Nothing in the page points outside it, and the words on
 it are the slide's fixed words and no others: both are checked when the page is made.
 A slide with VIEW3D = False holds a picture of every frame in place of the shapes:
     python cslide.py a1 --budget 20      its page may be this many MB (unless given: BUDGET_MB of the slide's
@@ -348,7 +357,7 @@ def way_fine(S, way=1, k=None):
     """the finer solids a slide keeps for a way: FINE, and for another way than the first WAY_FINE if the slide has it
     (one row of them for every other way, or {way: its row} where a page has room for the finer solids of some ways only).
     k: of this fractal; a fractal that the slide's WAY_FINE_OF names keeps, in another way, no more than its row there"""
-    fine = tuple(getattr(S, 'FINE', FINE)); other = getattr(S, 'WAY_FINE', fine)
+    fine = tuple(getattr(S, 'FINE', FINE)); other = getattr(S, 'WAY_FINE', WAY_FINE if fine else ())
     if int(way) == 1: return fine
     row = tuple(other.get(int(way), ())) if isinstance(other, dict) else tuple(other); of = getattr(S, 'WAY_FINE_OF', None) or {}
     if k is not None and int(k) in of: row = tuple(r for r in row if tuple(r) in [tuple(x) for x in of[int(k)]])
@@ -563,10 +572,15 @@ def pack_shapes(folder, k):
 
 
 # The finer solids. The 3D view's own solids take every third place of the grid the pictures were drawn from (wish.
-# MESH_STRIDE). For the frame a step ends on (where the slide rests) a page also holds the solids from every second
-# place and from every place: the reader picks one of them with the page's Resolution menu, and the 3D view shows it
-# whenever such a frame shows. FINE: (every so many-th place, its word in the menu), the coarsest first.
-FINE = ((2, 'High'), (1, 'Highest'))
+# MESH_STRIDE). For the frame a step ends on (where the slide rests) a page also holds the solids from every place
+# of that grid: the reader picks them with the page's Resolution menu, and the 3D view shows them whenever such a
+# frame shows. FINE: (every so many-th place, its word in the menu), the coarsest first.
+# WAY_FINE: the same for another way of standing a bulb upright than the first: from every second place.
+# A slide with FINEST = True has one more choice in its menu, FINEST_WORD: the solids of a grid four times as fine.
+# They are far more than a page can hold; in the tool they lie in files beside the pages (see the tiles of the
+# finer solids), and a page by itself shows its finest solids for that choice.
+FINE = ((1, 'High'),)
+WAY_FINE = ((2, 'High'),)
 STANDARD = 'Standard'
 
 
@@ -684,6 +698,140 @@ def kept_fine(folder, k, stride, anew=False, way=1):
     print('   %s: %d frames, %d solids with %d places, %.2f MB (%.0f s)' % (
         name, len(table['at']), len(table['meshes']), sum(m['nv'] * len(m['sides']) for m in table['meshes']), os.path.getsize(path) / 1048576.0, time.time() - t0), flush=True)
     return J
+
+
+# ================================================================================================ the tiles of the finer solids
+# In the tool (..\build.py) the finer solids do not lie in the pages. They are cut into tiles, and the tiles lie in
+# files beside the pages: a tile lies there once, however many slides, frames and ways show it, and the 3D view reads
+# the files of the tiles it shows (cslide_view.js). There are two kinds, TILE_GRIDS:
+#   grid 1  every place of the grid the pictures were drawn from: the menu's High, in place of the page's own
+#           finer solids (FINE). The 3D view shows all the tiles of the frame.
+#   grid 4  every place of a grid four times as fine (base.GRID; nothing else is ever worked out on it): the menu's
+#           Highest (FINEST). A whole shape of it is more than a card holds, so the 3D view shows the tiles of the
+#           part of the shape the reader looks at, once the reader has come near enough for that part to be few.
+# A tile takes TILE patches of a solid each way, and with them a ring of one more patch all round, which is not
+# drawn: it is there so that a place on the tile's edge faces the same way in both tiles that share it.
+#   its bytes, deflated: which grid places it has a place of space for (one bit each); which patches there are on the
+#     upper side (one bit each), and on the lower side unless they are the same; the colour number of every patch; then
+#     for the upper side and for the lower side the x, the y and the height of its places as in a page's block (the
+#     low bytes, then the high bytes, each number the difference to the one before). A number of space is
+#     (the whole number / the tile's scale) + the tile's least x, y or height, which is itself whole steps of the
+#     scale: so a place that two tiles share is the same in both.
+#     The lower side is left out where it is the upper side with the heights turned over ('mirror': what lies flat),
+#     and its heights where they are the upper side's (what stands upright)
+#   what is known of it beside its bytes (tile_row): its measures, its scale, the box of space it lies in
+# A solid's tiles are kept in tiles/<a name made from their bytes>.bin, with .json beside it: its tiles' rows.
+# A slide keeps tiles_<k>_g<grid>.json: {'grid', 'at': {a frame its steps end on: [its solids' names]}}.
+TILE = 253
+TILE_GRIDS = ((1, 1.0), (4, 2.0))    # (the grid, how many times as fine its whole numbers of space are as SCALE3)
+FINEST_WORD = 'Highest'              # the menu's word for the tiles of the finest grid (a slide with FINEST = True)
+TILES = os.path.join(HERE, 'tiles')
+TILE_MIRROR, TILE_SAME_OK, TILE_SAME_T = 1, 2, 4
+
+
+def tiles_of(m, fine):
+    """a solid (see wish.Scene._mesh) cut into tiles -> [(the tile's row, its bytes deflated)]
+    a row: [rows of grid places, columns, ring (1 above, 2 left, 4 below, 8 right), places, flags, scale,
+            least x, y, height, most x, y, height, patches on the upper side, on the lower side, bytes]"""
+    need = m['need']; nr, nc = need.shape; (X0, Y0, T0, ok0), (X1, Y1, T1, ok1) = m['sides']; numq = m['numq']; out = []
+    for r0 in range(0, nr - 1, TILE):
+        for c0 in range(0, nc - 1, TILE):
+            r1 = min(r0 + TILE, nr - 1); c1 = min(c0 + TILE, nc - 1)
+            if not (ok0[r0:r1, c0:c1].any() or ok1[r0:r1, c0:c1].any()): continue
+            R0, R1, C0, C1 = max(r0 - 1, 0), min(r1 + 1, nr - 1), max(c0 - 1, 0), min(c1 + 1, nc - 1)
+            q0 = ok0[R0:R1, C0:C1]; q1 = ok1[R0:R1, C0:C1]; qa = q0 | q1; nd = np.zeros((R1 - R0 + 1, C1 - C0 + 1), bool)
+            nd[:-1, :-1] |= qa; nd[:-1, 1:] |= qa; nd[1:, :-1] |= qa; nd[1:, 1:] |= qa
+            sl = (slice(R0, R1 + 1), slice(C0, C1 + 1)); S = [[A[sl][nd].astype(np.float64) for A in side] for side in ((X0, Y0, T0), (X1, Y1, T1))]
+            flags = 0
+            if np.array_equal(q0, q1):
+                flags |= TILE_SAME_OK
+                if np.array_equal(S[0][0], S[1][0]) and np.array_equal(S[0][1], S[1][1]) and np.array_equal(S[0][2], -S[1][2]): flags |= TILE_MIRROR
+            sides = (0,) if flags & TILE_MIRROR else (0, 1)
+            least = [min(S[s][i].min() for s in sides) for i in range(3)]; hi = [float(np.ceil(max(S[s][i].max() for s in sides) * 1e5) / 1e5) for i in range(3)]
+            sc = float(np.floor(min(fine * SCALE3, 65534.0 / max(1e-9, max(h - l for h, l in zip(hi, least))))))
+            # a tile's numbers count from a place of its scale's own lattice (whole steps of 1 / scale from 0): so a place
+            # that two tiles share is the same place of space in both, to the last bit, and no gap shows between them
+            first = [float(np.floor(l * sc)) for l in least]; lo = [f / sc for f in first]
+            Wn = [[np.clip(np.round(S[s][i] * sc) - first[i], 0, 65535).astype(np.int64) for i in range(3)] for s in sides]
+            if len(sides) == 2 and np.array_equal(Wn[0][2], Wn[1][2]): flags |= TILE_SAME_T
+            parts = [np.packbits(nd.ravel()).tobytes(), np.packbits(q0.ravel()).tobytes()]
+            if not flags & TILE_SAME_OK: parts.append(np.packbits(q1.ravel()).tobytes())
+            parts.append(numq[R0:R1, C0:C1].ravel().astype(np.uint8).tobytes())
+            for s in sides:
+                for i in range(3):
+                    if s == 1 and i == 2 and flags & TILE_SAME_T: continue
+                    d = (np.diff(Wn[s][i], prepend=0) % 65536).astype(np.uint16)
+                    parts.append((d & 255).astype(np.uint8).tobytes()); parts.append((d >> 8).astype(np.uint8).tobytes())
+            blob = zlib.compress(b''.join(parts), 9); ring = (1 if R0 < r0 else 0) | (2 if C0 < c0 else 0) | (4 if R1 > r1 else 0) | (8 if C1 > c1 else 0)
+            # (the patches that are drawn: the tile's own, not the ring's)
+            own = (slice(r0 - R0, r1 - R0), slice(c0 - C0, c1 - C0))
+            row = [int(nd.shape[0]), int(nd.shape[1]), ring, int(nd.sum()), flags, sc] + lo + hi + [int(q0[own].sum()), int(q1[own].sum()), len(blob)]
+            out.append(((r0 // (4 * TILE), c0 // (4 * TILE), r0, c0), row, blob))
+    out.sort(key=lambda e: e[0])            # (tiles that lie near one another follow one another: sixteen to a square)
+    return [(row, blob) for at, row, blob in out]
+
+
+def tile_places(row):
+    """how many places of space the card holds for a tile"""
+    return row[3] * (1 if row[4] & TILE_MIRROR else 2)
+
+
+def keep_solid(m, fine):
+    """a solid's tiles into the folder of tiles -> the solid's name there (made from its tiles' bytes)"""
+    import hashlib
+    got = tiles_of(m, fine); h = hashlib.sha1()
+    for row, blob in got: h.update(json.dumps(row).encode('ascii')); h.update(blob)
+    name = h.hexdigest()[:20]; path = os.path.join(TILES, name)
+    if not (os.path.isfile(path + '.json') and os.path.isfile(path + '.bin')):
+        os.makedirs(TILES, exist_ok=True); tag = '.%d.part' % os.getpid()
+        with open(path + '.bin' + tag, 'wb') as fh: fh.write(b''.join(blob for row, blob in got))
+        os.replace(path + '.bin' + tag, path + '.bin')
+        with open(path + '.json' + tag, 'w', encoding='utf-8', newline='\n') as fh: json.dump([row for row, blob in got], fh, separators=(',', ':'))
+        os.replace(path + '.json' + tag, path + '.json')
+    return name, len(got), sum(tile_places(row) for row, blob in got), sum(len(blob) for row, blob in got)
+
+
+def tiles_name(k, way=1, grid=1): return 'tiles_%d%s_g%d.json' % (k, way_tag(way), grid)
+
+
+def make_tiles(job):
+    """the tiles of fractal k's finer solids at the frames its steps end on, from every place of the grid this run
+    works on (base.GRID: cslide.py --tiles). A solid is cut and kept as soon as it is made, and then let go."""
+    import wish as W
+    import base as B
+    folder, k, way = job; _in_way(way); F = _module(folder, 'frames'); fine = dict(TILE_GRIDS)[B.GRID]; t0 = time.time()
+    # (a slide's prepare() is not run: it finds where the labels of the pictures go, and no picture is made here)
+    named = {}; at = {}; count = [0, 0, 0]; was = W.MESH_STRIDE
+
+    class Sink(list):
+        def append(self, it):
+            if it.get('kind') != 'solid': return list.append(self, it)
+            if it['key'] not in named:
+                named[it['key']], n, places, size = keep_solid(it, fine); count[0] += n; count[1] += places; count[2] += size
+            self.names.append(named[it['key']])
+
+    try:
+        W.MESH_STRIDE = 1
+        for last in sorted({int(last) for n, first, last in F.BOARD.stages}):
+            W.REC = Sink(); W.REC.names = []
+            try: F.picture(k, F.state(last), labels=False)
+            finally: got, W.REC = W.REC, None
+            at[str(last)] = got.names
+    finally:
+        W.MESH_STRIDE = was
+    path = os.path.join(folder, tiles_name(k, way, B.GRID))
+    with open(path + '.part', 'w', encoding='utf-8', newline='\n') as fh: json.dump({'grid': B.GRID, 'at': at}, fh, separators=(',', ':'))
+    os.replace(path + '.part', path)
+    print('   %s: %d frames, %d solids in %d tiles with %d places, %.2f MB (%.0f s)' % (
+        os.path.basename(path), len(at), len(named), count[0], count[1], count[2] / 1048576.0, time.time() - t0), flush=True)
+    return k
+
+
+def _tiles_job(job):
+    """make_tiles for one of several processes: a slide's program that stops (SystemExit) would end its process and
+    leave the others waiting for its answer for ever; what it said comes back instead"""
+    try: make_tiles(job); return None
+    except SystemExit as e: return '%s, fractal %d: %s' % (os.path.basename(job[0]), job[1], e)
 
 
 # ================================================================================================================== the page
@@ -932,7 +1080,7 @@ def _alive():
 def levels(S):
     """the words of the slide's Resolution menu"""
     if S.LIVE: return [word for word, q, d in _alive().LEVELS]
-    return [STANDARD] + [word for stride, word in getattr(S, 'FINE', FINE)]
+    return [STANDARD] + [word for stride, word in getattr(S, 'FINE', FINE)] + ([FINEST_WORD] if getattr(S, 'FINEST', False) else [])
 
 
 def expected_words(S):
@@ -950,7 +1098,7 @@ def expected_words(S):
     return ' '.join(w + [S.STAGE_LINE[n] for n in S.STAGES] + ways + [S.STAGE_BUTTON[n] for n in S.STAGES] + [S.PLAY])
 
 
-READS = 'window.fetch(S.from)'
+READS = 'window.fetch(name)'
 BAD = ('http:', 'https:', 'ftp:', 'file:', 'url(', '@import', '@font-face', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(',
        'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource', 'importScripts', 'window.open', '<link', '<iframe', '<object', '<embed', 'eval(')
 
@@ -996,7 +1144,7 @@ def check_page(S, path, size, counts, mime):
             T3 = shapes_table(blocks[0]); ends = sorted(str(v) for v in set(T3['steps'].values()))
             if sorted(T3['steps']) != sorted(str(n) for n in S.STAGES): faults.append('fractal %s: the shapes have the steps %s' % (k3, sorted(T3['steps'])))
             if k not in counts or len(T3['frames']) != counts[k] or D['set'][k].get('count') != counts[k]: faults.append('fractal %s: the shapes are of %d frames, the timeline of %s' % (k3, len(T3['frames']), counts.get(k))); continue
-            most = len(levels(S)) if k3 == k else 1 + len(way_fine(S, int(str(k3).split('w')[1]), int(k)))
+            most = 1 + len(getattr(S, 'FINE', FINE)) if k3 == k else 1 + len(way_fine(S, int(str(k3).split('w')[1]), int(k)))
             if len(blocks) != most: faults.append('fractal %s: %d kinds of solids, %d expected' % (k3, len(blocks), most))
             for b in blocks[1:]:
                 if sorted(shapes_table(b)['at']) != ends: faults.append('fractal %s: finer solids for the frames %s, the steps end on %s' % (k, sorted(shapes_table(b)['at']), ends))
@@ -1016,8 +1164,8 @@ def check_page(S, path, size, counts, mime):
                     T2 = json.loads(raw[4:4 + n].decode('utf-8')); refs2, P2 = _pieces(T2, raw[4 + n:]); refs1 = _pieces(T1, D1)[0]
                     if len(refs1) != len(refs2) or any(D1[h1[k1]:h1[k1] + len(P2[h2[k2]])] != P2[h2[k2]] for (h1, k1), (h2, k2) in zip(refs1, refs2)):
                         faults.append('fractal %s: pared shapes that are not the kept ones when made whole' % k3)
-    # the one thing a page reads: a file of shapes beside it that it names itself (cslide_view.js, whole: the tool's
-    # build puts the shapes of the other ways there). Once, in the viewer, and nothing else
+    # the one thing a page reads: a file beside it that it names itself (cslide_view.js, read: the tool's build puts
+    # the shapes of the other ways and the tiles of the finer solids there). Once, in the viewer, and nothing else
     reads = rest.replace(READS, '', 1) if S.VIEW3D else rest
     for bad in BAD:
         if bad in reads: faults.append('found %r in the page outside the frames' % bad)
@@ -1270,7 +1418,7 @@ def font(px, bold=False):
 
 # ==================================================================================================================== the run
 def main(argv):
-    valued = ('--only', '--procs', '--budget', '--quality', '--way'); known = ('--keep-frames', '--look', '--page', '--shapes', '--pictures', '--fine')
+    valued = ('--only', '--procs', '--budget', '--quality', '--way', '--tiles'); known = ('--keep-frames', '--look', '--page', '--shapes', '--pictures', '--fine')
     pos = []; opts = {}; flags = set(); i = 0
     while i < len(argv):
         a = argv[i]
@@ -1285,6 +1433,10 @@ def main(argv):
     if not pos: raise SystemExit(__doc__)
     folder = os.path.join(HERE, pos[0]) if not os.path.isabs(pos[0]) else pos[0]
     if not os.path.isfile(os.path.join(folder, 'frames.py')): raise SystemExit('no slide in %s' % folder)
+    if '--tiles' in opts:
+        # the tiles of the finer solids, from the grid named (TILE_GRIDS): said before anything of the fractals is read
+        if int(opts['--tiles']) not in dict(TILE_GRIDS): raise SystemExit('--tiles: the grids are %s' % ', '.join(str(g) for g, fine in TILE_GRIDS))
+        os.environ['SLIDES_GRID'] = str(int(opts['--tiles']))
     import base as B
     ks = [int(a) for a in pos[1:]]; t0 = time.time(); S = words(folder)
     for k in ks:
@@ -1296,6 +1448,17 @@ def main(argv):
         # another way of standing a bulb upright: only its shapes, for the fractals on which the ways differ
         if not S.WAYS or way not in [w for w, word in S.WAYS]: raise SystemExit('%s has no way %d' % (pos[0], way))
         every = [k for k in every if k in S.WAY_FRACTALS]
+    if '--tiles' in opts:
+        if not S.VIEW3D or S.LIVE: raise SystemExit('%s has no solids to cut into tiles' % pos[0])
+        jobs = [(folder, k, way) for k in every]
+        if len(jobs) == 1 or procs <= 1: [make_tiles(j) for j in jobs]
+        else:
+            # (not multiprocessing's Pool: when one of its processes is ended from outside, for lack of memory, it waits for ever)
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(min(len(jobs), procs)) as pool: said = [s for s in pool.map(_tiles_job, jobs) if s]
+            if said: raise SystemExit('\n'.join(said))
+        print('everything took %d min %02d s' % (int(time.time() - t0) // 60, int(time.time() - t0) % 60), flush=True)
+        return 0
     if '--keep-frames' in flags or '--page' in flags or S.LIVE: pass
     elif not S.VIEW3D: make_frames(folder, every, only, procs)
     else:
