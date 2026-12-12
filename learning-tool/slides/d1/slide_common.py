@@ -23,7 +23,7 @@ STAGE_LINE = {
         'so a 45 bulb belongs halfway. Red: the flat edge from the 90 bulb to the 45 bulb. It bends all the way, and bulbs hang all along it.'),
     2: ('2. The wish: that stretch in place of the seam, twice. The bulb, with those bulbs on its edge, is stood upright and rotated a quarter of the way round: '
         'the stretch runs from the xz bulb down to the 45 bulb. Its second copy is flipped over and runs from the xy bulb up to the same 45 bulb: 90, 45, 90. '
-        'Near the plate the line follows the flat bulb’s own shape into the xy bulb (on Twisted it bends with it); at the top it stands square to the spine. '
+        'Near the xy bulb the line is shaped as the flat bulb is (on Twisted it bends with it); near the xz bulb, as the bulb stood upright is, square to the spine. '
         + NAMES),
 }
 STAGE_BUTTON = {0: 'The seam', 1: '1 The edge', 2: '2 The line'}

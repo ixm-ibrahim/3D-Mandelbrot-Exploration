@@ -668,6 +668,26 @@ def plan(G, b, way):
     Bd[key] = {'C': C, 'DL': DL, 'F': F, 'AD': AD, 'TW': TW, 'HANG': HANG, 'K': K}; return Bd[key]
 
 
+def shifted(G, b, Pl, s0, b0):
+    """a place of body b that lies s0 along its line and b0 to the left of it in the flat fractal -> (how far
+    along and to the left it lies when the plan Pl has stood the body upright, the body's half-width there)"""
+    Bd = G['bodies'][b]; s0 = np.asarray(s0, float); b0 = np.asarray(b0, float); s1, b1 = s0, b0; K = Pl['K'] if Pl is not None else None; half_wide(Bd, G, b)
+    wd = np.where(b0 >= 0, np.interp(s0, Bd['ws'], Bd['wl']), np.interp(s0, Bd['ws'], Bd['wr']))
+    if K is not None:
+        left = b0 >= 0; f = np.where((s0 >= 0) & (s0 <= Bd['long']), np.clip(np.abs(b0) / np.maximum(wd, 1e-9), 0.0, 1.0), 0.0)
+        b1 = b0 + f * np.where(left, np.interp(s0, K['s'], K['dbl']), -np.interp(s0, K['s'], K['dbr']))
+        s1 = s0 + f * np.where(left, np.interp(s0, K['s'], K['dsl']), np.interp(s0, K['s'], K['dsr']))
+    return s1, b1, wd
+
+
+def upright(G, b, way, P):
+    """the plate places P of body b itself, as approach `way` stands the body upright (the xz copy) -> (how far
+    along the body's line and how far to its left each lies in the flat fractal; the same in the upright copy:
+    how far along the line it stands, and how high)"""
+    Bd = G['bodies'][b]; s0, b0, _ok = chart(Bd, np.asarray(P, complex)); s1, b1, _wd = shifted(G, b, plan(G, b, way), s0, b0)
+    return s0, b0, s1, b1
+
+
 _TORN = {}                           # which patches of a piece are torn, asked once (Scene._mesh), by piece and way
 
 
@@ -1023,16 +1043,7 @@ class Scene:
         Bd = self.G['bodies'][b]; s0, b0, _ok = chart(Bd, P); s1, b1, wd = self._shift(b, Pl, s0, b0)
         return s0, b0, s1, b1, wd
 
-    def _shift(self, b, Pl, s0, b0):
-        """a place of body b that lies s0 along its line and b0 to the left of it in the flat fractal -> (how far
-        along and to the left it lies when the plan Pl has stood the body upright, the body's half-width there)"""
-        G = self.G; Bd = G['bodies'][b]; s0 = np.asarray(s0, float); b0 = np.asarray(b0, float); s1, b1 = s0, b0; K = Pl['K'] if Pl is not None else None; half_wide(Bd, G, b)
-        wd = np.where(b0 >= 0, np.interp(s0, Bd['ws'], Bd['wl']), np.interp(s0, Bd['ws'], Bd['wr']))
-        if K is not None:
-            left = b0 >= 0; f = np.where((s0 >= 0) & (s0 <= Bd['long']), np.clip(np.abs(b0) / np.maximum(wd, 1e-9), 0.0, 1.0), 0.0)
-            b1 = b0 + f * np.where(left, np.interp(s0, K['s'], K['dbl']), -np.interp(s0, K['s'], K['dbr']))
-            s1 = s0 + f * np.where(left, np.interp(s0, K['s'], K['dsl']), np.interp(s0, K['s'], K['dsr']))
-        return s1, b1, wd
+    def _shift(self, b, Pl, s0, b0): return shifted(self.G, b, Pl, s0, b0)
 
     def flat_of(self, b, s1, b1, rounds=40):
         """the other way round: the place of body b that stands s1 along its line and b1 to the left of it when the
