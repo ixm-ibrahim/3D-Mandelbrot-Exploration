@@ -113,12 +113,17 @@ straight way from the xy bulb's root to the spine even leaves the bulb there). A
 the line is in xz space: straight, square to the spine, through the middle. Between the two: by the height, squared
 (_frame). So near the plate the line follows the flat bulb's own shape. The copy is laid in three numbers of its own:
 how far off the arms' line, how far along it, how high.
+THE ARM IN THE MIDDLE OF ITS NECK (inner). The way up the warmth runs IN the horn, not along its middle: on the
+Twisted fractal 0.006 off it (the horn is 0.03 to 0.06 wide there), and its last stretch into the root runs straight
+where the horn is hooked. The line's end is the horn rotated about the arm (THE LINE'S END AT AN XY BULB), so the
+arm's outer part (ARM_MID) is moved onto the horn's middle: across the arm, to where the body is as far from its
+edge on one side as on the other; and it comes into the root along the horn. (Basilica, Rabbit: moved by 0.001.)
 THE WEDGES (slide 1's line). The line is made of the solid part C ends with, not of a stand-in for it. A WEDGE: of
 a quarter of the bulb the part between the straight lines from the bulb's middle M to the 90 bulb's root R and to
 the 45 bulb's root Q, as the flat solid is swollen there: its own edge with every notch, its own facets, its own
 heights; and the side bulbs that hang on the edge from Q to R. M goes to the middle of the cut, R to the xz bulb's
 root (flipped over: to the xy bulb's root), and Q onto the cut's diagonal: the 45 bulb stands on it, once (how the
-places between go: THE TWO SPACES OF THE LINE). Side bulbs go whole (WHOLE BULBS), on
+places between go: THE TWO SPACES OF THE LINE; THE LINE'S END AT AN XY BULB). Side bulbs go whole (WHOLE BULBS), on
 the laid edge's own points. The wedges are laid as many times as thick as their flat sides are made larger (one
 number for the whole line). On its way the line is three pieces, each closed at its cuts (yz_parts, _yz_side).
 Where it lies at its end its body is ONE solid, a single surface (yz_fold): nothing shows where two wedges meet.
@@ -135,7 +140,8 @@ laid in the space of the bulb it ends at:
         through the xz bulb's root: what the copy has along the spine lies along the cut. So the line leaves the
         xz bulb as the xz copy's own edge does.
     from the 45 bulb to the xy bulb (the wedge flipped over): AS THE FLAT FRACTAL HAS IT. The wedge is rotated up
-        about the arm as it is (straight lines stay straight): the line leaves the xy bulb as the flat edge does.
+        about the arm as it is (straight lines stay straight): the line leaves the xy bulb as the flat edge does
+        (and the horn that ends in the xy bulb about its OWN arm: THE LINE'S END AT AN XY BULB).
 
 The two halves meet on the straight line from the middle of the cut to the 45 bulb's place: on the cut's diagonal
 (the direction halfway between the xy bulb's root and the xz bulb's), as far out against the xz bulb's root as the
@@ -147,9 +153,31 @@ than 0.003 from where the wedge laid straight onto the same three points has it)
 0.005). On the Twisted fractal they differ much. The flat bulb is an S: its 45 roots lie 0.42 and 0.28 from its
 middle, in turn, and R lies 0.21 along the spine from the middle. The xz copy is nearly its own mirror image: all
 four 45 roots 0.25 from the middle, R over the middle (0.01 to 0.02 along the spine). There a place of the upper
-half is moved by 0.11 at most, one of the lower half by 0.14 in two quarters and 0.03 in the other two. (Before,
+half is moved by 0.12 at most, one of the lower half by 0.15 in two quarters and 0.02 in the other two. (Before,
 both halves were the flat wedge, laid as it is: on the Twisted fractal the line's left and right sides were unlike
 each other, its 45 bulbs 0.39 and 0.25 from the cut's middle, and its upper half unlike the xz copy it starts from.)
+THE LINE'S END AT AN XY BULB (slide 1's line; _yz_base 'arm', _arm_at, _yz_lay). Where the line reaches the plate it
+is to be the flat bulb's own horn there, rotated a quarter about the horn: the yz bulbs next to the xy bulb are the
+xy bulbs next to it, stood up. "Rotated up about the arm" above is exact only where the arm is the straight line
+from the middle to the root R, and the wedge is laid by that straight line. On the Twisted fractal the horn's
+middle lies up to 0.03 off that line (the horn is 0.02 to 0.06 wide there) and comes into the root square to it
+and more: the line's end was the horn rotated about a line beside it, 0.02 to 0.05 from where the horn rotated
+about its own middle lies (as much as the horn is wide), and the two did not meet as one. So the flipped half
+follows the arm, in two steps:
+
+    every place is moved by what the arm's place ACROSS from it (as far along the straight line) is to be moved
+        by to lie on the arms' line, as far along as it lies along the arm: the wedge sheared along the straight
+        line. Nothing folds (a nearest place of the arm would: beside the horn's foot the arm bends, and places
+        0.03 to 0.05 off it are nearest to two stretches of it);
+    the horn's own places are laid by the arm alone: on the arms' line, as far along as the arm's place nearest
+        to them, as high as they lie off the arm. Wholly from 0.88 of the arm's length on (ARM_END), where a
+        place lies no further off the arm than the horn is wide (ARM_FULL).
+
+Both less and less from the middle of the wedge towards its ray to Q, where the two halves meet as before. On the
+Twisted fractal the horn's places from 0.88 of the arm on now lie within 0.001 of the flat horn rotated a quarter
+about its middle (from 0.82 on: 0.007; from 0.76 on, at the horn's foot: 0.025), and the line is as thick there
+as the flat horn is high (0.998 of it). Basilica and Rabbit: the arm is the straight line (0.0003, 0.0014 off it).
+The rim (the red line, and which way a side bulb points) is the edge's own points as laid, straight between them.
 
 Then the skin itself is raised to the lines (LOFT). For the lines across the spine (loft): a place of the bulb lies
 on one such line. Seen from above every one of them goes as slide 1's line does: it leaves the spine square to it,
@@ -915,6 +943,11 @@ INNER_ROOM = 8               # ... with this many of its places of room round th
 ARM_NECK = 5.0               # an arm is walked from where the body has this many of that grid's steps to its edge on either side
 ARM_N = 257                  # an arm is kept at this many places, evenly apart,
 ARM_EVEN = 0.012             # evened out over this much of its length (units)
+ARM_MID = (0.55, 0.75)       # THE ARM IN THE MIDDLE OF ITS NECK: an arm is moved onto the middle of the body it runs in from the first of these shares of its length on, wholly from the second (nearer the bulb's middle the body is no neck)
+ARM_MID_REACH = 0.02         # ... the middle is looked for across the arm, as far to either side as the place lies from the edge, and this share of the arm's length at least,
+ARM_MID_TOP = 0.8            # as the middle of the places that lie more than this share as far from the edge as the furthest of them does,
+ARM_MID_TIMES = 4            # this many times over (from where the time before found it);
+ARM_MID_EVEN = 0.003         # how far it is moved is evened out over this much of the arm's length (units)
 HALF_NEAR = 0.02             # a side bulb that hangs this near the middle of a quarter (lam 1/2) goes with the bulb that hangs there
 ROOT_NEAR = 0.03             # a side bulb that hangs this near the root of the bulb over (under) the middle hangs AT that root with it (a share of how far that root lies from the middle): the line's two ends have those bulbs already
 LINE_N = 31                  # a red line on a half of the line has this many places
@@ -922,6 +955,12 @@ CUT_FULL = 6.0               # a piece of the line on its way holds the body's p
 CAP_SLOPE = 7.0              # and further past lower by this many times how much further: the face of the cut (a piece is a closed solid, and no patch of that face is long enough to be taken for a tear)
 SEAM_FAR = 3.0               # THE TWO SPACES OF THE LINE: where the xz copy has the ray to the bulb in the middle of a quarter is kept out to this many times as far as that bulb lies from the body's middle,
 SEAM_N = 769                 # at this many places
+ARM_ACROSS = 257             # THE LINE'S END AT AN XY BULB: where the arm lies against the straight line from the middle to the root is kept at this many places of that line
+ARM_END = (0.76, 0.88)       # ... the neck is laid by the arm alone (the flat neck rotated a quarter about its arm) from the second of these shares of the arm's length on, not at all before the first,
+ARM_FULL = 1.6               # where a place lies no further off the arm than this many times as far as the arm's place there lies from the edge (the neck's own places do),
+ARM_NONE = 2.5               # and not at all from this many times on (what lies there is not the neck: the lay by the arm does not tell such places apart),
+ARM_LEAST = 3.0              # that distance from the edge taken as this many grid steps at least,
+ARM_PAST = 0.05              # and past the arm's end less and less, not at all this share of its length past it (there is no arm there: only the root's own few places lie past it)
 FOLD_ROOM = 2                # THE LINE AT ITS END: its surface has this many grid places more than it needs round the far side of a wedge (they stand 0 high)
 
 
@@ -930,6 +969,7 @@ def inner(G, b, way=WAY):
     None (no pair over the middle), or
         'o', 'z', 'tz'  the body's own line ACROSS its spine (THE BULB'S OWN ARMS in the head): lengths along it (0
                         at the middle, + towards the xy bulb on the left), its places, its directions (length 1)
+        'wide'          how far each of those places lies from the body's edge
         'long'          {1: how long the arm to the xy bulb on the left is, -1: to the one on the right}
         'M', 't', 'n'   the middle, the spine's direction there and the direction to its left (length 1)"""
     Bd = G['bodies'][b]; key = '_skininner%d' % way
@@ -947,7 +987,7 @@ def inner(G, b, way=WAY):
     lu = splu(sparse.csc_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n)))
     # the arms: the way from each xy bulb's root straight up the warmth to the middle (as lines.py finds a bent spine)
     M = complex(So['M']); e = np.zeros(n); e[int(np.argmin(np.abs(zc - M)))] = 1.0; Wm = np.zeros(ins.shape); Wm[ys, xs] = lu.solve(e)
-    gy, gx = np.gradient(Wm); far = ndi.distance_transform_edt(ins)[ys, xs] * h
+    gy, gx = np.gradient(Wm); far2 = ndi.distance_transform_edt(ins) * h; far = far2[ys, xs]
 
     def slope(z): c = [[(y0 - z.imag) / h], [(z.real - x0) / h]]; return complex(ndi.map_coordinates(gx, c, order=1)[0], -ndi.map_coordinates(gy, c, order=1)[0])
 
@@ -966,17 +1006,36 @@ def inner(G, b, way=WAY):
             if abs(z - M) < 6.0 * h: return np.array([M] + w[::-1] + [R])       # from the middle out to the root
         return None
 
-    def even(z):
-        s = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(z)))]); z = W._cinterp(np.linspace(0.0, s[-1], ARM_N), s, z); sig = ARM_EVEN / max(s[-1] / (ARM_N - 1), 1e-12)
+    def even(z, over=ARM_EVEN):
+        s = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(z)))]); z = W._cinterp(np.linspace(0.0, s[-1], ARM_N), s, z); sig = over / max(s[-1] / (ARM_N - 1), 1e-12)
         zs = ndi.gaussian_filter1d(z.real, sig, mode='nearest') + 1j * ndi.gaussian_filter1d(z.imag, sig, mode='nearest')
         zs = zs + (z[0] - zs[0]) + (z[-1] - zs[-1] - z[0] + zs[0]) * np.linspace(0.0, 1.0, ARM_N)
         return np.concatenate([[0.0], np.cumsum(np.abs(np.diff(zs)))]), zs
+
+    def centred(s, z):
+        """THE ARM IN THE MIDDLE OF ITS NECK. The way up the warmth runs in the neck that ends in the xy bulb, but
+        not in its middle where the neck is bent (Twisted: a sixth of the neck's width off it, and the last stretch
+        to the root straight, outside the neck). The line's end at an xy bulb is the neck rotated about the arm
+        (_yz_lay), so the arm is to be the neck's own middle: each place of the arm's outer part (ARM_MID) is moved
+        across the arm to where the body is as far from its edge on one side as on the other. What then lies past
+        the root is left out: the arm ends in the root, coming along the neck."""
+        kk = np.linspace(-1.0, 1.0, 161); t = np.gradient(z, s); nu = -1j * t / np.maximum(np.abs(t), 1e-12); mv = np.zeros(len(z)); R = z[-1]
+
+        def far_at(p): return ndi.map_coordinates(far2, [(y0 - p.imag) / h, (p.real - x0) / h], order=1)
+        for _ in range(ARM_MID_TIMES):
+            p = z + mv * nu; off = np.maximum(far_at(p), ARM_MID_REACH * s[-1])[:, None] * kk[None, :]; F = far_at(p[:, None] + off * nu[:, None]); top = F.max(axis=1)
+            wt = np.maximum(F - ARM_MID_TOP * top[:, None], 0.0); mv = mv + np.where(top > 0, (wt * off).sum(axis=1) / np.maximum(wt.sum(axis=1), 1e-30), 0.0)
+        x = np.clip((s / s[-1] - ARM_MID[0]) / (ARM_MID[1] - ARM_MID[0]), 0.0, 1.0); mv = ndi.gaussian_filter1d(mv * x * x * (3.0 - 2.0 * x), ARM_MID_EVEN / max(s[-1] / (len(s) - 1), 1e-12), mode='nearest'); zc = z + mv * nu
+        i = int(np.argmin(np.where(x[:-1] >= 1.0, np.abs(zc[:-1] - R), np.inf))); zc = np.concatenate([zc[:i + (1 if abs(zc[i] - R) > 0.25 * h else 0)], [R]])
+        s = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(zc)))]); return np.linspace(0.0, s[-1], ARM_N), W._cinterp(np.linspace(0.0, s[-1], ARM_N), s, zc)
     got = {}
     for side in (1, -1):
         a = arm(side); got[side] = even(a if a is not None else np.array([M, complex(So['R'][side])]))     # (no way up the warmth: straight)
+        if a is not None: got[side] = centred(*got[side])
     o = np.concatenate([-got[-1][0][::-1][:-1], got[1][0]]); z = np.concatenate([got[-1][1][::-1][:-1], got[1][1]]); tz = np.gradient(z, o); tz = tz / np.maximum(np.abs(tz), 1e-12)
-    nl = complex(W.on_line(Bd, np.array([So['sM']]))[1][0])
-    Bd[key] = {'o': o, 'z': z, 'tz': tz, 'long': {1: float(got[1][0][-1]), -1: float(got[-1][0][-1])}, 'M': M, 't': -1j * nl, 'n': nl}
+    tz[0] = tz[1]; tz[-1] = tz[-2]                                           # (the last step into a root is too short to say which way the arm comes)
+    nl = complex(W.on_line(Bd, np.array([So['sM']]))[1][0]); wide = ndi.map_coordinates(far2, [(y0 - z.imag) / h, (z.real - x0) / h], order=1)
+    Bd[key] = {'o': o, 'z': z, 'tz': tz, 'wide': wide, 'long': {1: float(got[1][0][-1]), -1: float(got[-1][0][-1])}, 'M': M, 't': -1j * nl, 'n': nl}
     return Bd[key]
 
 
@@ -1048,7 +1107,16 @@ def _yz_base(G, b, way=WAY):
                        upright through R, has the wedge's place M + rho (Q - M) (the upper half in the warped xz
                        space)
         'Pq'           by quarter: where Q goes, the root of the bulb in the middle: onto the cut's diagonal, as far
-                       out against R as the XZ COPY has it. The two halves meet on the straight line to it."""
+                       out against R as the XZ COPY has it. The two halves meet on the straight line to it.
+        'loc', 'sig'   by quarter: what takes the wedge's places (counted from the body's middle, complex) to the
+                       arm its flipped half is laid at (1, or half a turn: the body is its own image under half
+                       a turn about its middle); which way is up for what lies off an arm towards the far end
+                       of the spine (1 or -1)
+        'dir', 'far',  by quarter, for the flipped half (THE LINE'S END AT AN XY BULB): the direction of the
+        'arm'          straight line from the middle to the root the half is laid at (complex, length 1) and its
+                       length; at ARM_ACROSS places of that line, evenly: what the arm's place across from it is
+                       to be moved by, so that it is laid ON the arms' line, as far along it as it lies along
+                       the arm (the half rotated up as it is has it where the straight line's lay puts it)"""
     Bd = G['bodies'][b]; key = '_skinyzbase%d' % way
     if key not in Bd:
         So = source(G, b, way); In = inner(G, b, way); cl, cr = top_pair(G, b, way); up = float(Bd['up']); Wg = _wedges(So); M = So['M']
@@ -1061,7 +1129,16 @@ def _yz_base(G, b, way=WAY):
         la = np.linalg.norm(Aq, axis=1); ah = Aq / la[:, None]; vh = Vq - np.sum(Vq * ah, axis=1)[:, None] * ah; vh = vh / np.linalg.norm(vh, axis=1)[:, None]; th = np.abs(np.angle(Wg[:, 1] / Wg[:, 0]))
         Ba['Pr'] = (la / np.abs(Wg[:, 0]) * np.abs(Wg[:, 1]))[:, None] * (np.cos(th)[:, None] * ah + np.sin(th)[:, None] * vh)
         rho = np.linspace(0.0, SEAM_FAR, SEAM_N); Ba['upq'] = np.stack([_yz_up(G, b, Ba, np.full(SEAM_N, i), M + rho * Wg[i, 1], way) for i in range(4)])
-        q1 = _yz_up(G, b, Ba, np.arange(4), M + Wg[:, 1], way); Ba['Pq'] = (np.linalg.norm(q1, axis=1) / np.linalg.norm(Vq, axis=1))[:, None] * (Aq + Vq) / math.sqrt(2.0); Bd[key] = Ba
+        q1 = _yz_up(G, b, Ba, np.arange(4), M + Wg[:, 1], way); Ba['Pq'] = (np.linalg.norm(q1, axis=1) / np.linalg.norm(Vq, axis=1))[:, None] * (Aq + Vq) / math.sqrt(2.0)
+        Ba['loc'] = np.array([complex(So['R'][1 if e == 1 else -1] - M) / Wg[i, 0] for i, (e, d) in enumerate(SECS)]); Ba['sig'] = float(np.sign(Vq[0, 2]))
+        Ba['dir'] = np.zeros(4, complex); Ba['far'] = np.zeros(4); Ba['arm'] = np.zeros((4, ARM_ACROSS, 3))
+        for i, (e, d) in enumerate(SECS):
+            sd = 1 if e == 1 else -1; c = complex(So['R'][sd] - M); m = (In['o'] * sd >= 0); od = np.argsort(np.abs(In['o'][m])); oo = In['o'][m][od]; zz = In['z'][m][od]
+            xm = np.maximum.accumulate(((zz - M) * np.conj(c / abs(c))).real) + 1e-12 * np.arange(len(zz)); xs = np.linspace(0.0, abs(c), ARM_ACROSS)
+            a, bb = _wedge_ab(So, np.full(ARM_ACROSS, i), M + (W._cinterp(xs, xm, zz) - M) / Ba['loc'][i]); Cq = a[:, None] * Aq[i] + bb[:, None] * Ba['Pr'][i]
+            Ba['dir'][i] = c / abs(c); Ba['far'][i] = abs(c); Ba['arm'][i, :, 1] = np.interp(xs, xm, oo) - P0[1] - Cq[:, 1]; Ba['arm'][i, :, 2] = -Cq[:, 2]
+            Ba['arm'][i, 0] = 0.0; Ba['arm'][i, -1] = 0.0
+        Bd[key] = Ba
     return Bd[key]
 
 
@@ -1074,6 +1151,21 @@ def _yz_up(G, b, Ba, j, P, way=WAY):
     return Y
 
 
+def _arm_at(G, b, P, way=WAY):
+    """the plate places P by body b's arms (inner) -> (o: how far along the arms' line the place of it nearest to P
+    lies, as _frame counts, past an end straight on; s: how far off the line P lies there, + towards the far end
+    of the spine). _frame the other way round, on the plate."""
+    In = inner(G, b, way); P = np.asarray(P, complex); z = In['z']; o = In['o']; n = len(z)
+    if '_tree' not in In: In['_tree'] = cKDTree(np.stack([z.real, z.imag], axis=-1))
+    i = In['_tree'].query(np.stack([P.real, P.imag], axis=-1))[1]; best = np.full(len(P), np.inf); oo = np.zeros(len(P))
+    for i0 in (np.clip(i - 1, 0, n - 2), np.clip(i, 0, n - 2)):
+        d = z[i0 + 1] - z[i0]; t = ((P - z[i0]) * np.conj(d)).real / np.maximum(np.abs(d) ** 2, 1e-30)
+        t = np.clip(t, np.where(i0 == 0, -np.inf, 0.0), np.where(i0 == n - 2, np.inf, 1.0)); dist = np.abs(P - (z[i0] + t * d)); m = dist < best
+        best[m] = dist[m]; oo[m] = (o[i0] + t * (o[i0 + 1] - o[i0]))[m]
+    oc = np.clip(oo, o[0], o[-1]); tg = W._cinterp(oc, o, In['tz']); tg = tg / np.maximum(np.abs(tg), 1e-12); g = W._cinterp(oc, o, z) + (oo - oc) * tg
+    return oo, ((P - g) * np.conj(-1j * tg)).real
+
+
 def _yz_lay(G, b, fl, j, a, bb, way=WAY):
     """THE TWO SPACES OF THE LINE (the head): the wedges' places M + a (R - M) + bb (Q - M) (j: their quarters) as a
     half of slide 1's line lays them (fl: the half that is flipped over; one for all, or one each) -> three numbers
@@ -1081,28 +1173,47 @@ def _yz_lay(G, b, fl, j, a, bb, way=WAY):
     rotated up about the arm; else: the xz copy, _yz_up), and moved by its share of what the place of the ray to Q
     as far out (a + bb) is moved by, to where the two halves meet (the straight line from the cut's middle to
     'Pq' of _yz_base): no share on the ray to R, all of it on the ray to Q, evenly between (by bb against a + bb,
-    eased at both rays)."""
+    eased at both rays).
+    THE LINE'S END AT AN XY BULB (the head): the flipped half follows the arm. Each place is moved by what the
+    arm's place ACROSS from it (as far along the straight line from the middle to R) is to be moved by to lie on
+    the arms' line, as far along as it lies along the arm ('arm' of _yz_base): the wedge sheared along the
+    straight line, no fold in it. And the neck's own places (ARM_END, ARM_FULL) are laid by the arm alone
+    (_arm_at: on the arms' line, as far along it as the arm's place nearest to them, as high as they lie off the
+    arm): the flat neck rotated a quarter about its arm, as it is. Neither on the half of the wedge next to the
+    ray to Q (less and less from the middle of the wedge on): there the two halves meet."""
     Ba = _yz_base(G, b, way); So = source(G, b, way); Wg = _wedges(So); j = np.asarray(j, np.int64); a = np.asarray(a, float); bb = np.asarray(bb, float); n = len(a)
     fl = np.broadcast_to(np.asarray(fl, bool), (n,)); rho = a + bb; u = np.clip(bb / np.maximum(rho, 1e-12), 0.0, 1.0); f = (u * u * (3.0 - 2.0 * u))[:, None]
     rc = np.clip(rho, 0.0, SEAM_FAR); x = rc / SEAM_FAR * (SEAM_N - 1); i0 = np.minimum(x.astype(np.int64), SEAM_N - 2); t = (x - i0)[:, None]; on = (np.maximum(rho, 0.0) / np.maximum(rc, 1e-12))[:, None]     # (past the table: straight on)
 
     def at(tab): return ((1.0 - t) * tab[j, i0] + t * tab[j, i0 + 1]) * on
     seam = np.maximum(rho, 0.0)[:, None] * Ba['Pq'][j]; Y = np.zeros((n, 3)); m = fl; k = ~fl
-    if m.any(): own = a[m, None] * Ba['A'][j[m]] + bb[m, None] * Ba['Pr'][j[m]]; Y[m] = own + f[m] * (seam[m] - rho[m, None] * Ba['Pr'][j[m]])
+    if m.any():
+        def ease(x): x = np.clip(x, 0.0, 1.0); return x * x * (3.0 - 2.0 * x)
+        jm = j[m]; In = inner(G, b, way); pl = Ba['loc'][jm] * (a[m] * Wg[jm, 0] + bb[m] * Wg[jm, 1]); o_, s_ = _arm_at(G, b, So['M'] + pl, way); lo = np.where(o_ > 0, In['long'][1], In['long'][-1])
+        x = np.clip((pl * np.conj(Ba['dir'][jm])).real / Ba['far'][jm], 0.0, 1.0) * (ARM_ACROSS - 1); k0 = np.minimum(x.astype(np.int64), ARM_ACROSS - 2); x = (x - k0)[:, None]; near = (1.0 - ease(2.0 * u[m] - 1.0))[:, None]
+        own = a[m, None] * Ba['A'][jm] + bb[m, None] * Ba['Pr'][jm] + near * ((1.0 - x) * Ba['arm'][jm, k0] + x * Ba['arm'][jm, k0 + 1]) + f[m] * (seam[m] - rho[m, None] * Ba['Pr'][jm])
+        wd = np.maximum(np.interp(o_, In['o'], In['wide']), ARM_LEAST * G['step'])
+        g = near * (ease((np.abs(o_) / lo - ARM_END[0]) / (ARM_END[1] - ARM_END[0])) * (1.0 - ease((np.abs(s_) / wd - ARM_FULL) / (ARM_NONE - ARM_FULL))) * (1.0 - ease((np.abs(o_) - lo) / (ARM_PAST * lo))))[:, None]
+        Y[m] = own + g * (np.stack([np.zeros(len(o_)), o_ - Ba['P0'][1], Ba['sig'] * s_], axis=-1) - own)         # (the line's numbers count from its middle, the arms' from the body's)
     if k.any(): Y[k] = _yz_up(G, b, Ba, j[k], So['M'] + a[k] * Wg[j[k], 0] + bb[k] * Wg[j[k], 1], way) + f[k] * (seam[k] - at(Ba['upq'])[k])
     return Y
 
 
 def _yz_rim(G, b, fl, qi, lam, way=WAY):
     """the points of the line's rim at lam of the quarters qi as a half lays them (fl: the half that is flipped
-    over): three numbers each, counted from the line's middle. The rim is the edge's own points (poly), straight
-    between them. Below lam 1/2 the rim goes on as the other half has it (its point at 1 - lam): the line is the
-    stretch twice, about the bulb in the middle"""
-    So = source(G, b, way); qi = np.asarray(qi, np.int64); lam = np.asarray(lam, float); hi = lam >= 0.5; l2 = np.where(hi, lam, 1.0 - lam); lk = np.arange(KNOTS + 1) / float(KNOTS); p = np.zeros(len(lam), complex)
-    for i in range(4):
-        m = qi == i
-        if m.any(): p[m] = W._cinterp(l2[m], lk, So['poly'][i])
-    a, bb = _wedge_ab(So, qi, p); return _yz_lay(G, b, hi == bool(fl), qi, a, bb, way)
+    over): three numbers each, counted from the line's middle. The rim is the edge's own points (poly) as the
+    half lays them, straight between them (in the line's three numbers: between two of them the edge itself does
+    not run straight on the plate, and the lay is not straight everywhere). Below lam 1/2 the rim goes on as the
+    other half has it (its point at 1 - lam): the line is the stretch twice, about the bulb in the middle"""
+    So = source(G, b, way); Bd = G['bodies'][b]; key = '_skinyzrim%d' % way; qi = np.asarray(qi, np.int64); lam = np.asarray(lam, float); hi = lam >= 0.5; l2 = np.where(hi, lam, 1.0 - lam); n0 = KNOTS // 2
+    if key not in Bd:
+        qq = np.repeat(np.arange(4), KNOTS + 1 - n0); a, bb = _wedge_ab(So, qq, np.concatenate([So['poly'][i][n0:] for i in range(4)]))
+        Bd[key] = {h: _yz_lay(G, b, h, qq, a, bb, way).reshape(4, KNOTS + 1 - n0, 3) for h in (False, True)}
+    x = np.clip(l2 * KNOTS - n0, 0.0, KNOTS - n0); i0 = np.minimum(x.astype(np.int64), KNOTS - n0 - 1); t = (x - i0)[:, None]; Y = np.zeros((len(lam), 3))
+    for h in (False, True):
+        m = (hi == bool(fl)) == h
+        if m.any(): T = Bd[key][h]; Y[m] = (1.0 - t[m]) * T[qi[m], i0[m]] + t[m] * T[qi[m], i0[m] + 1]
+    return Y
 
 
 def yz_fold(G, b, way=WAY):

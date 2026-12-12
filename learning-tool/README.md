@@ -354,8 +354,8 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   Rabbit nearly (0.039; 0.005).
   On the Twisted fractal they differ much: the flat bulb is an S (its 45 roots 0.42 and 0.28 from the middle,
   in turn; the wedges' angles at M 34.0 and 32.4 degrees), the xz copy nearly its own mirror image (all four
-  0.25 from the middle, 56 to 59 degrees up from the arm). The cut is 0.390 wide to a side and 0.298 high; its
-  45 bulbs now stand 0.235 out and 0.180 high in all four quarters, 0.26 from the xz bulb's root and 0.24 from
+  0.25 from the middle, 56 to 59 degrees up from the arm). The cut is 0.401 wide to a side and 0.298 high; its
+  45 bulbs now stand 0.24 out and 0.18 high in all four quarters, 0.27 from the xz bulb's root and 0.24 from
   the xy bulb's. (Before, both halves were the flat wedge laid as it is, opened to the diagonal: on the
   Twisted fractal the 45 bulbs stood 0.39 and 0.25 from the cut's middle (now all four 0.30), the line's two
   sides were unlike each other, and its
@@ -363,6 +363,7 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   line through the 45 bulb) also takes it from the one space to the other, evenly eased. What is left of the
   xz copy's own unevenness shows in the upper halves: on the Twisted fractal that copy folds a little beside
   the xz bulb on one side, and the line has the same crease there.
+- Slide 1's line ends in the flat bulb's own horn (`skin.inner`: `centred`; `skin._arm_at`; `skin._yz_lay`, `'arm'` of `skin._yz_base`). Where the line reaches the plate at an xy bulb it is the flat bulb there, rotated a quarter about the horn that ends in that bulb. The half that ends at the xy bulb is laid by the straight line from the bulb's middle to the xy bulb's root; on the Twisted fractal the horn's middle lies up to 0.03 beside that line and is hooked at the root, so the line's end stood beside the flat horn by as much as the horn is wide. Now (1) the bulb's arm runs along the middle of the horn (the places as far from the edge on either side), into the root along the hook; (2) the half is sheared along the straight line so that the arm's places lie on the arms' line; (3) the horn's own places (wholly from 0.88 of the arm's length on) are laid by the arm alone: as far along as the arm's nearest place, as high as they lie off it. On the Twisted fractal those places are within 0.001 of the flat horn rotated a quarter about its middle (before: 0.02 to 0.04). Basilica and Rabbit are as they were (their arms are straight; places move by 0.001).
 - The line of slides 2 and 3 (`skin.fit`, `skin.where`, `skin.put`). The copy is the bulb itself with every bulb on its edge but the
   two over and under the middle (those are the vertical bulbs already). It is stood upright about its spine, as
   part C stands a bulb upright, then rotated a quarter round the upright line through its middle: the far end of
