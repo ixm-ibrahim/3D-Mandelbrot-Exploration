@@ -81,11 +81,27 @@ along the spine, so that where the spine bends (Twisted) the copy bends with it;
 (Where the spine is straight, Basilica and Rabbit, that is the same as laying it straight.) So a line across the
 spine leaves the spine where the spine is and stands highest over it: its xz bulb stands on the spine.
 
+FROM XY SPACE TO XZ SPACE. The xy bulbs hang where the flat fractal has them, and an xy bulb and its partner need
+not hang at the same place of the spine: on the Twisted fractal the two over and under the middle hang at 0.34 and
+at 0.66 of the spine's length. The xz bulbs are the same bulbs in a space of their own, a warped one: there each
+stands over the spine, and the two of a pair over one place of it (those two over 0.49 and 0.51). On the Basilica
+the two spaces are the same, on the Rabbit nearly. A line across the spine goes from the one space to the other
+(_laid). Where it leaves an xy bulb it stands at THAT bulb's place of the spine, and climbs the bulb's side there
+as the swollen flat body does, straight across the spine; where it meets the xz bulb it stands at the xz bulb's
+place. Between the two, how far along the spine a point of the rim lies is mixed by the angle a round the middle of
+the cut: cos(a) squared of the xy bulb's place and sin(a) squared of the xz bulb's. So the yz bulb at 45 degrees
+stands halfway between the two along the spine as well, and the line leaves both bulbs square to the spine. How far
+to the left and how high a point lies is as HOW A COPY IS LAID says. (Laid straight from one xy bulb to the other,
+the line was a slanted wall through the bulb: where it left the xy bulbs it lay 36 degrees off the direction
+across the spine on the Twisted fractal, and cut through the side of the swollen body.) The lines along the spine
+and the level ones are laid as before; they hang on slide 1's line, and so go with it.
+
 Then the skin itself is raised to the lines (LOFT). For the lines across the spine (loft): a place of the bulb lies
-on one such line, the one that leaves the spine a little before or behind the place, as the partner points of the
-edge on its side lie before or behind their place of the spine (_rays: which way the lines run, evened out so that
-no two of them cross inside the bulb; _chord: the line a place lies on). Over the place the skin stands as the rim's
-copy would in a line put there. How high such a line stands is known at the pairs (as high as their xz bulbs
+on one such line. Seen from above every one of them goes as slide 1's line does: it leaves the spine square to it,
+over the place its xz bulbs stand at, and bends over to its partner point of the edge on that side, which lies
+before or behind that place of the spine (_mix: how far it has bent over at each share of the way across; _rays:
+the lines, evened out so that no two of them cross inside the bulb; _chord: the line a place lies on). Over the
+place the skin stands as the rim's copy would in a line put there. How high such a line stands is known at the pairs (as high as their xz bulbs
 stand); between two pairs it goes evenly, evened out: a tent over the lines of the pairs, its ridge over the spine.
 The raised skin never stands lower than the swollen flat body (raise_skin). For the other two families (lofts) the copies' outlines are laid
 for every point of the edge. The three skins are not one surface (they would be if the rim were an ellipse or a
@@ -96,7 +112,8 @@ diamond), so the skin of slide 2 is the highest of the three (loft3): no copy st
     a QUARTER  of the body: (the end of the spine it reaches to, the side it lies on), SECS. A copy is laid on four
                places of space: where the two ends of the spine go (A) and where the roots of the bulbs over and
                under the middle go (V), counted from the copy's middle P0 (halfway between the two ends). The rim
-               point at lam of a quarter goes to P0 + r(lam) (cos(90 lam) A + sin(90 lam) V).
+               point at lam of a quarter goes to P0 + r(lam) (cos(90 lam) A + sin(90 lam) V); of a line across the
+               spine, how far along the spine it lies is mixed anew (FROM XY SPACE TO XZ SPACE).
 
     import skin
     for pair in skin.pairs_of(G, b): skin.put(Sc, b, pair)       # the lines of body b across its spine, into the Scene Sc
@@ -282,30 +299,48 @@ def _rim(poly, M, E, R):
     return lg, rg
 
 
-def _copy(So, A, V):
+def _copy(So, A, V, across=False):
     """a copy of the body laid on four places of space (HOW A COPY IS LAID in the head). A: {end: where that end of
     the spine goes}, V: {side: where the root of the bulb over (under) the middle goes}, three numbers each, counted
-    from the copy's middle -> 'A', 'V', 'N' (by quarter: A, V and the direction the copy is thick in, length 1),
-    'tree' (the laid rim's points, to ask how far a place lies from it), 'root', 'tab' (by side bulb: where its root
-    goes, and the 3 x 3 table that takes a place of it, counted from the root: along the edge, out of the body, up,
-    to the same of its copy)"""
-    lg, rg = So['rim']; ph = 0.5 * math.pi * lg; c = (rg * np.cos(ph))[:, None]; s = (rg * np.sin(ph))[:, None]
+    from the copy's middle. across: the copy is a line across the spine and its places are counted from the spine
+    (the first of the three numbers: how far along it): its points go from xy space to xz space (_laid) -> 'A', 'V',
+    'N' (by quarter: A, V and the direction the copy is thick in, length 1), 'across', 'tree' (the laid rim's
+    points, to ask how far a place lies from it), 'root', 'tab' (by side bulb: where its root goes, and the 3 x 3
+    table that takes a place of it, counted from the root: along the edge, out of the body, up, to the same of its
+    copy)"""
+    lg, rg = So['rim']
     Aq = np.array([A[e] for e, d in SECS], float); Vq = np.array([V[d] for e, d in SECS], float); Nq = np.cross(Aq, Vq)
     Nq = Nq / np.maximum(np.linalg.norm(Nq, axis=1), 1e-12)[:, None] * np.array([1.0, -1.0, 1.0, -1.0])[:, None]
-    Cp = {'A': Aq, 'V': Vq, 'N': Nq, 'tree': cKDTree(np.concatenate([c * Aq[i][None, :] + s * Vq[i][None, :] for i in range(4)]))}
+    Cp = {'A': Aq, 'V': Vq, 'N': Nq, 'across': bool(across)}
+    Cp['tree'] = cKDTree(np.concatenate([_rim3(So, Cp, np.full(len(lg), i), lg) for i in range(4)]))
     Kd = So['kids']; q = Kd['quarter']
     if len(q):
         root = _rim3(So, Cp, q, Kd['lam']); ch = _rim3(So, Cp, q, Kd['l1']) - _rim3(So, Cp, q, Kd['l0']); ln = np.maximum(np.linalg.norm(ch, axis=1), 1e-12); T = ch / ln[:, None]
-        Wd = np.cross(T, Nq[q]); Wd = Wd / np.maximum(np.linalg.norm(Wd, axis=1), 1e-12)[:, None]; Wd = Wd * np.where(np.sum(Wd * root, axis=1) < 0, -1.0, 1.0)[:, None]
-        Cp['root'] = root; Cp['tab'] = (ln / Kd['long'])[:, None, None] * np.stack([T, Wd, Nq[q]], axis=2)
+        Nk = Nq[q] - np.sum(Nq[q] * T, axis=1)[:, None] * T; Nk = Nk / np.maximum(np.linalg.norm(Nk, axis=1), 1e-12)[:, None]      # (the laid rim of a line across the spine does not lie in one plane: the bulb's three directions stay square to each other)
+        Wd = np.cross(T, Nk); Wd = Wd / np.maximum(np.linalg.norm(Wd, axis=1), 1e-12)[:, None]; Wd = Wd * np.where(np.sum(Wd * root, axis=1) < 0, -1.0, 1.0)[:, None]
+        Cp['root'] = root; Cp['tab'] = (ln / Kd['long'])[:, None, None] * np.stack([T, Wd, Nk], axis=2)
     else: Cp['root'] = np.zeros((0, 3)); Cp['tab'] = np.zeros((0, 3, 3))
     return Cp
+
+
+def _laid(So, Cp, qi, al, be):
+    """where the point with the two numbers al, be (see QUARTER) of the quarters qi lies in the copy Cp: three
+    numbers each, counted from the copy's middle: al A + be V. Of a line across the spine (FROM XY SPACE TO XZ
+    SPACE in the head) the first of the three, how far along the spine, is mixed anew for a point of the rim: by the
+    angle a round the middle of the cut, cos(a) squared of A's and sin(a) squared of V's. Inside the rim: as much
+    of that as the point lies out towards the rim, squared (the copy's own body stays whole across its middle)."""
+    al = np.abs(np.asarray(al, float)); be = np.abs(np.asarray(be, float)); A = Cp['A'][qi]; V = Cp['V'][qi]; X = al[:, None] * A + be[:, None] * V
+    if Cp.get('across'):
+        lg, rg = So['rim']; r2 = al * al + be * be; c2 = al * al / np.maximum(r2, 1e-18)
+        m = np.clip(r2 / np.maximum(np.interp(np.arctan2(be, al) / (0.5 * math.pi), lg, rg), 1e-9) ** 2, 0.0, 1.0)
+        X[:, 0] += m * ((c2 - al) * A[:, 0] + (1.0 - c2 - be) * V[:, 0])
+    return X
 
 
 def _rim3(So, Cp, qi, lam):
     """the points of a copy's rim at lam of the quarters qi: three numbers each, counted from the copy's middle"""
     lg, rg = So['rim']; lam = np.asarray(lam, float); r = np.interp(lam, lg, rg); ph = 0.5 * math.pi * lam
-    return (r * np.cos(ph))[:, None] * Cp['A'][qi] + (r * np.sin(ph))[:, None] * Cp['V'][qi]
+    return _laid(So, Cp, qi, r * np.cos(ph), r * np.sin(ph))
 
 
 def _lens(G, b, So, P, way=WAY):
@@ -333,7 +368,7 @@ def _target(G, b, So, Cp, P, h, labs, thick=1.0, way=WAY):
     base = np.zeros((n, 3)); more = np.zeros((n, 3))
     if own.any():
         al, be = _lens(G, b, So, P[own], way); qi = np.where(al >= 0, np.where(be >= 0, 0, 3), np.where(be >= 0, 1, 2))
-        X = np.abs(al)[:, None] * Cp['A'][qi] + np.abs(be)[:, None] * Cp['V'][qi]
+        X = _laid(So, Cp, qi, al, be)
         base[own] = X + (thick * np.sign(h[own]) * Cp['tree'].query(X)[0])[:, None] * Cp['N'][qi]
     if rg.any():
         k = kid[rg]; Kd = So['kids']; rel = P[rg] - Kd['at'][k]
@@ -357,7 +392,7 @@ def _pair_ln(G, b, pair):
     """the copy of body b for the pair (a copy: see firsts): the far end of the spine goes to the xy bulb on the left"""
     cl, cr = pair; up = float(G['bodies'][b]['up'])
     return {'tag': ('pair', int(cl['q']), int(cr['q'])), 'ends': {1: (complex(cl['at']), 0.0), 0: (complex(cr['at']), 0.0)},
-            'sides': {1: (complex(cl['F']), cl['HANG'] * up), -1: (complex(cr['F']), cr['HANG'] * up)}}
+            'sides': {1: (complex(cl['F']), cl['HANG'] * up), -1: (complex(cr['F']), cr['HANG'] * up)}, 'across': True}
 
 
 def fit(G, b, pair, way=WAY):
@@ -434,7 +469,7 @@ def firsts(G, b, way=WAY):
     goes, -1: of the one under it}}, each a (plate place, height)"""
     So = source(G, b, way); cl, cr = top_pair(G, b, way); up = float(G['bodies'][b]['up'])
     E = {e: (complex(So['E'][e]), 0.0) for e in (1, 0)}; V = {1: (complex(cl['F']), cl['HANG'] * up), -1: (complex(cr['F']), cr['HANG'] * up)}
-    return {'x': {'tag': ('x', 0), 'ends': {1: (complex(cl['at']), 0.0), 0: (complex(cr['at']), 0.0)}, 'sides': V},
+    return {'x': {'tag': ('x', 0), 'ends': {1: (complex(cl['at']), 0.0), 0: (complex(cr['at']), 0.0)}, 'sides': V, 'across': True},
             'y': {'tag': ('y', 0), 'ends': E, 'sides': V},
             'z': {'tag': ('z', 0), 'ends': E, 'sides': {1: (complex(cl['at']), 0.0), -1: (complex(cr['at']), 0.0)}}}
 
@@ -489,7 +524,7 @@ def fit4(G, b, ln, way=WAY, own=False):
     if key not in kept:
         def p3(e): v = to_own(G, b, e[0])[0] if own else complex(e[0]); return np.array([v.real, v.imag, float(e[1])])
         E3 = {e: p3(ln['ends'][e]) for e in (1, 0)}; S3 = {d: p3(ln['sides'][d]) for d in (1, -1)}; P0 = 0.5 * (E3[1] + E3[0])
-        kept[key] = (P0, _copy(source(G, b, way), {e: E3[e] - P0 for e in (1, 0)}, {d: S3[d] - P0 for d in (1, -1)}))
+        kept[key] = (P0, _copy(source(G, b, way), {e: E3[e] - P0 for e in (1, 0)}, {d: S3[d] - P0 for d in (1, -1)}, across=bool(own and ln.get('across'))))
     return kept[key]
 
 
@@ -622,34 +657,55 @@ def crest(G, b, way=WAY):
     Bd[key] = (s, np.maximum(sm, 0.0)); return Bd[key]
 
 
+def _mix(G, b, way=WAY):
+    """for a line across body b's spine, as it is seen from above: (u: the share of the way from the spine to the
+    edge, at 513 places; how much of the way from the place of the spine its xz bulb stands over to the place its
+    xy bulb hangs at the line has gone there: 0 over the spine, 1 at the edge). It is _laid's mix for the points of
+    the rim: at the share u across the rim stands be(u) high (profile), so the angle round the cut has the cosine
+    squared u * u / (u * u + be * be)."""
+    ab, prof = profile(G, b, way); u = np.linspace(0.0, 1.0, 513); be = np.interp(u, ab, prof[1]); return u, u * u / np.maximum(u * u + be * be, 1e-18)
+
+
+RAY_ACROSS = 65              # a line across the spine, seen from above, is known at this many distances from the spine
+
+
 def _rays(G, b, way=WAY):
     """the lines across body b's spine as the skin is raised to them (loft), seen from the spine -> (x: chord numbers,
-    finely; cc: the place of the spine the chord's xz bulbs stand over; {1: m on the left side, -1: on the right}).
-    The chord x leaves the spine at cc(x) to either side, and for each unit it goes across it lies m(x) further
-    along the spine: as its partner point of the edge does, evened out over RAY_EVEN partner points (the edge is
-    ragged: chords laid to its every dent cross each other, and the skin would stand in steps where they do)."""
+    finely; cc: the place of the spine the chord's xz bulbs stand over; a: RAY_ACROSS distances from the spine,
+    evenly; {1: off on the left side, -1: on the right}). The chord x leaves the spine at cc(x) to either side and
+    at the distance a from the spine it lies off(x, a) further along the spine. It reaches R(x) across, to its
+    partner point of the edge, which lies m(x) R(x) further along; on the way it goes as slide 1's line does: at the
+    share u of the way across, m R mix(u) further along (_mix). m and R are evened out over RAY_EVEN partner points
+    (the edge is ragged: chords laid to its every dent cross each other, and the skin would stand in steps where
+    they do). And if chords still cross inside the body, all of them are made more like one another (as the chord
+    whose m and R are the means) until none do."""
     Bd = G['bodies'][b]; key = '_skinrays%d' % way
     if key in Bd: return Bd[key]
     K = W.pairs(G, b); n = len(K['x']) - 1; ul = to_own(G, b, K['zl']); ur = to_own(G, b, K['zr']); cc = np.asarray(K['cc'], float)
-    xf = np.linspace(0.0, float(n), RAY_FINE * n + 1); ccf = np.interp(xf, K['x'], cc); ccf = np.maximum.accumulate(ccf) + 1e-9 * xf; m = {}
+    xf = np.linspace(0.0, float(n), RAY_FINE * n + 1); ccf = np.interp(xf, K['x'], cc); ccf = np.maximum.accumulate(ccf) + 1e-9 * xf; off = {}; um, mx = _mix(G, b, way)
+    wide = CHORD_PAST * float(max(np.abs(ul.imag).max(), np.abs(ur.imag).max())); ag = np.linspace(0.0, wide, RAY_ACROSS); even = {}
     for side, u in ((1, ul), (-1, ur)):
         v = (u.real - cc) / np.maximum(np.abs(u.imag), 1e-9); v[0] = v[1]; v[-1] = v[-2]
-        v = ndi.gaussian_filter1d(v, RAY_EVEN, mode='nearest'); mf = np.interp(xf, K['x'], v); wide = CHORD_PAST * float(np.abs(u.imag).max()); mean = float(mf.mean())
+        mf = np.interp(xf, K['x'], ndi.gaussian_filter1d(v, RAY_EVEN, mode='nearest'))
+        Rf = np.maximum(np.interp(xf, K['x'], ndi.gaussian_filter1d(np.abs(u.imag), RAY_EVEN, mode='nearest')), 2.0 * G['step'])
+        full = (mf * Rf)[:, None] * np.interp(np.minimum(ag[None, :] / Rf[:, None], 1.0), um, mx)
+        one = float(mf.mean()) * float(Rf.mean()) * np.interp(np.minimum(ag / float(Rf.mean()), 1.0), um, mx)[None, :]
         f = 1.0
-        while f > 1e-3 and (np.diff(ccf) + f * np.diff(mf) * wide <= 0).any(): f *= 0.8      # never so uneven that two chords cross inside the body
-        m[side] = mean + (f if f > 1e-3 else 0.0) * (mf - mean)
-    Bd[key] = (xf, ccf, m); return Bd[key]
+        while f > 1e-3 and (np.diff(ccf)[:, None] + f * np.diff(full, axis=0) <= 0).any(): f *= 0.8      # never so uneven that two chords cross inside the body
+        f = f if f > 1e-3 else 0.0; off[side] = one + f * (full - one); even[side] = f
+    Bd[key] = (xf, ccf, ag, off); Bd[key + 'even'] = even; return Bd[key]
 
 
 def _chord(G, b, s, o, way=WAY):
     """the number of the line across body b's spine through the places that lie s along the spine and o to its left"""
-    xf, ccf, m = _rays(G, b, way); s = np.asarray(s, float); o = np.asarray(o, float); a = np.abs(o); x = np.zeros(s.shape)
+    xf, ccf, ag, off = _rays(G, b, way); s = np.asarray(s, float); o = np.asarray(o, float); a = np.abs(o); x = np.zeros(s.shape); dx = float(xf[1] - xf[0]); da = float(ag[1] - ag[0])
     for side in (1, -1):
         sel = (o >= 0) if side > 0 else (o < 0)
         if not sel.any(): continue
-        lo = np.zeros(int(sel.sum())); hi = np.full(len(lo), float(xf[-1])); ss = s[sel]; aa = a[sel]
+        lo = np.zeros(int(sel.sum())); hi = np.full(len(lo), float(xf[-1])); ss = s[sel]; aa = np.minimum(a[sel], float(ag[-1])) / da
         for _ in range(26):                                                 # where along the spine a chord lies grows with its number, at any distance from the spine
-            mid = 0.5 * (lo + hi); go = np.interp(mid, xf, ccf) + np.interp(mid, xf, m[side]) * aa < ss; lo = np.where(go, mid, lo); hi = np.where(go, hi, mid)
+            mid = 0.5 * (lo + hi)
+            go = np.interp(mid, xf, ccf) + ndi.map_coordinates(off[side], [mid / dx, aa], order=1, mode='nearest') < ss; lo = np.where(go, mid, lo); hi = np.where(go, hi, mid)
         x[sel] = 0.5 * (lo + hi)
     return x
 
@@ -677,7 +733,7 @@ def loft(G, b, way=WAY):
     #    spine close together their reaches would change within a few grid steps, and the skin stand in a step);
     #    and at least as far as from the place to the body's edge (a spike of the body that reaches out past its
     #    neighbours: the skin goes down to its edge, and not to the plate where the neighbours end)
-    xf, ccf, _m = _rays(G, b, way); C = np.interp(X, xf, ccf); nb = 8 * n + 1; long_ = float(Bd['long']); i = np.clip(np.round(C / long_ * (nb - 1)).astype(np.int64), 0, nb - 1)
+    xf, ccf, _a, _off = _rays(G, b, way); C = np.interp(X, xf, ccf); nb = 8 * n + 1; long_ = float(Bd['long']); i = np.clip(np.round(C / long_ * (nb - 1)).astype(np.int64), 0, nb - 1)
     wd = int(round(8 * REACH_EVEN)) | 1; cb = np.linspace(0.0, long_, nb); reach = np.zeros(len(X))
     for side in (1, -1):
         sel = (A >= 0) if side > 0 else (A < 0); far_ = np.full(nb, 2.0 * step); np.maximum.at(far_, i[sel], np.abs(A[sel]))

@@ -50,7 +50,7 @@ EYE = (38.0, 26.0)                   # the eye: (degrees off the spine's directi
 APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 8 settles on
 SLAB = 0.4                           # what is left of the thickness of a copy's own body in steps 1 to 3 (skin.where: thick)
 WIDE = (2.6, 1.7)                    # how wide the red lines are drawn: the triangle's three sides, the lines set into it
-VERSION = 'd2 5'
+VERSION = 'd2 6'
 
 
 def view(k):

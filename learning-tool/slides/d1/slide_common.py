@@ -20,7 +20,8 @@ STAGE_LINE = {
     0: 'The seam (red): straight from the vertical bulb (an xz bulb) down to the flat bulb (an xy bulb), with nothing on it.',
     1: '1. The edge of the flat fractal, from the same bulb to the end of the spine (red): it bends all the way, and bulbs hang all along it.',
     2: ('2. The wish: that edge in place of the seam. The bulb, with the bulbs on its edge, is stood upright, rotated a quarter of the way round, '
-        'and laid evenly round between the two xy bulbs and the two xz bulbs. Its bulbs are the yz bulbs: the one in the middle stands halfway between the xy bulb and the xz bulb. '
+        'and laid evenly round between the two xy bulbs and the two xz bulbs. It leaves each xy bulb at that bulb’s own place along the spine, and comes over to the xz bulb’s place at the top. '
+        'Its bulbs are the yz bulbs: the one in the middle stands halfway between the xy bulb and the xz bulb. '
         + NAMES),
 }
 STAGE_BUTTON = {0: 'The seam', 1: '1 The edge', 2: '2 The line'}

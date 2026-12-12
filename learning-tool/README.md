@@ -280,7 +280,7 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
 
 | Slide | Folder | What it tells |
 | --- | --- | --- |
-| 1 | `d1/` | The seam between a flat bulb and its vertical bulb. Cut the solid across the spine through the bulbs over and under its middle: a square on its corner, with bare, straight sides (the seam, a red line). The flat fractal has nothing like it: its edge bends all the way and bulbs hang all along it (the same red line, on the edge from the bulb over the middle to the end of the spine). The wish: that edge in place of the seam. The bulb, with the bulbs on its edge, is stood upright, rotated a quarter of the way round and laid evenly round between the two xy bulbs and the two xz bulbs. Its bulbs are the yz bulbs, and the one in the middle stands halfway between the xy bulb and the xz bulb |
+| 1 | `d1/` | The seam between a flat bulb and its vertical bulb. Cut the solid across the spine through the bulbs over and under its middle: a square on its corner, with bare, straight sides (the seam, a red line). The flat fractal has nothing like it: its edge bends all the way and bulbs hang all along it (the same red line, on the edge from the bulb over the middle to the end of the spine). The wish: that edge in place of the seam. The bulb, with the bulbs on its edge, is stood upright, rotated a quarter of the way round and laid evenly round between the two xy bulbs and the two xz bulbs. It leaves each xy bulb at that bulb's own place along the spine and comes over to the xz bulb's place at the top. Its bulbs are the yz bulbs, and the one in the middle stands halfway between the xy bulb and the xz bulb |
 | 2 | `d2/` | Filling the skin between the lines. Slide 1 leaves a bare triangle of skin (red) between three lines of bulbs: the flat edge (xy bulbs), the line over the spine (xz bulbs), and the line of slide 1 (yz bulbs). Each of the three is set into the triangle again and again, smaller towards the corner across from it: across the spine, along the spine, and level with the plate. Then the skin itself is raised to them, and bulbs hang along lines in three directions |
 | 3 | `d3/` | Other ways to fill the skin. On slide 2 nothing makes two lines agree on the bulb at the place where they cross. Here every place gets one bulb, of one size, and the menu "Filling" chooses how. Filling the space: the widest bulb that fits stands in the triangle, then the widest that fits in what is left, again and again, smaller bulbs under the sides of larger ones, until hardly any bare skin is left; nothing of the flat fractal is in the sizes. Split in four, sized by the flat fractal: a bulb stands in the middle of the triangle, a copy of the xy bulb that hangs between the bulb halfway along the spine and the end of the spine; the biggest bulb on each side is joined to the other two, which gives four triangles, and each is treated the same, with copies of the next smaller xy bulbs. A bulb in every gap, sized by the flat fractal: the largest circle between the three sides, then the largest in each of the three gaps it leaves, and so on, the bulbs sized as in the split |
 
@@ -307,6 +307,23 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   nothing. On the Twisted fractal the spine bends and does not run through the middle of the bulb (the place of
   the spine a line across leaves from lies up to 0.12 off the middle between the two xy bulbs, where the line is
   0.5 long), and the copy bends with it: a line across the spine stands highest over the spine, under its xz bulb.
+- From xy space to xz space (`skin._laid`). The xy bulbs hang where the flat fractal has them, and an xy bulb and
+  its partner across the spine need not hang at the same place of the spine: on the Twisted fractal the two over
+  and under the middle hang at 0.34 and at 0.66 of the spine's length. The xz bulbs are the same bulbs in a space
+  of their own, a warped one, where each stands over the spine and the two of a pair over one place of it (those
+  two over 0.49 and 0.51). On the Basilica the two spaces are the same, on the Rabbit nearly. A line across the
+  spine goes from the one to the other. Where it leaves an xy bulb it stands at that bulb's own place of the
+  spine and climbs the bulb's side there as the swollen flat body does, straight across the spine; where it meets
+  the xz bulb it stands at the xz bulb's place. Between the two, how far along the spine a point of the rim lies
+  is mixed by the angle a round the middle of the cut: cos(a) squared of the xy bulb's place, sin(a) squared of
+  the xz bulb's. So the yz bulb at 45 degrees stands halfway along the spine as well, and the line leaves both
+  bulbs square to the spine. How far to the left and how high a point lies stays as said above. (Before, the
+  line ran straight from one xy bulb to the other: a slanted wall through the bulb, which lay 36 degrees off the
+  direction across the spine on the Twisted fractal and cut through the side of the swollen body where it left
+  the xy bulbs.) Against that the Basilica's lines have not moved, the Rabbit's by 0.02 hundredths of the spine's
+  length at most, and the Twisted fractal's by 4 hundredths at most (slide 1's line) and 3 (the other two). The
+  lines along the spine and the level ones are laid as before; they hang on slide 1's line and go with it, and
+  so do slide 3's triangles and their charts.
 - The three families of lines of slide 2 (`skin.pairs_of` and `skin.put`; `skin.more_lines` and `skin.put_line`).
   Every one is the bulb's own rim again, laid on four roots as in slide 1. Across the spine: for every pair of
   xy bulbs, one on either side of the spine, between their two roots and the roots of their two xz bulbs.
@@ -316,9 +333,11 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   triangle joins the middles of its three sides. In steps 1 to 3 the copies' own bodies are drawn at 0.4 of their
   thickness (`SLAB` in `d2/frames.py`), so that the copies of one family do not run into each other.
 - The raised skin (`skin.loft`, `skin.lofts`, `skin.loft3`, `skin.raise_skin`). Across the spine: a place of the
-  bulb lies on one line across, the one that leaves the spine a little before or behind the place, as the partner
-  points of the edge (`wish.pairs`) on its side lie before or behind their place of the spine (`skin._rays`: the
-  directions are evened out until no two lines cross inside the bulb). The skin stands there as high as the rim
+  bulb lies on one line across. Seen from above every such line goes as slide 1's line does: it leaves the spine
+  square to it, over the place its xz bulbs stand at, and bends over to its partner point of the edge
+  (`wish.pairs`) on that side, which lies before or behind that place of the spine (`skin._mix`: how far it has
+  bent over at each share of the way across; `skin._rays`: the lines, evened out until no two of them cross
+  inside the bulb, which on the Twisted fractal takes a fifth of their unevenness away). The skin stands there as high as the rim
   of the bulb's copy would, were a pair hanging just there; how high such a line stands is known at the pairs and
   goes evenly between them. That is a tent over the lines of the pairs, with its ridge over the spine. For the
   other two families the outline of a copy is laid into the grid for every point of the edge, and each place
