@@ -19,8 +19,8 @@ shape needs of its own is in three places:
 The four steps, one frame each:
     0  the Mandelbrot set with the inflation picked
     1  and its vertical bulbs: the copies about the spines of the bulbs along the x-axis
-    2  and the yz line of slide 2 (..\\cy), on the bulb skin.yz_bulbs names: the round bulb beside the heart (the heart
-       has no cut for it: skin.py says why)
+    2  and the line across of slide 2 (..\\cy; ..\\across.py), on the bulbs whose side bulbs the grid shows: the round
+       bulb beside the heart, and the heart (its 90 bulbs hang across from its cusp: a ring of bulbs, no body laid)
     3  and a copy about the spine of every bulb of those copies, and of every bulb of those
 """
 import os, sys
@@ -33,6 +33,7 @@ import cslide as C
 import mset as MS
 import optshape as OS
 import skin
+import across as AC
 
 S = C.words(HERE)
 MS.shape()
@@ -89,7 +90,7 @@ def picture(k, st, labels=True):
     first = [(b,) for b in W.spine(G)]
     if st['n'] >= 1:
         for ch in first: Sc.copy(ch, 1.0, 1.0, only=only)
-    if st['n'] >= 2: skin.put_yz_all(Sc)
+    if st['n'] >= 2: AC.put_all(Sc)
     if st['n'] >= 3:
         for ch in W.chains(G, ROUNDS):
             if ch not in first: Sc.piece(ch, [1.0] * len(ch), [1.0] * len(ch), only=only)
@@ -102,5 +103,4 @@ def draw(k, i): return picture(k, state(i))
 
 def prepare(k):
     """before the frames are drawn by several processes: the flat shape and its bulbs are worked out once"""
-    MS.shape(); G = W.geo(k)
-    for b in skin.yz_bulbs(G, APPROACH): skin.yz_parts(G, b, APPROACH)
+    MS.shape(); G = W.geo(k); AC.bulbs_of(G, APPROACH)

@@ -304,7 +304,7 @@ def _quarter(t):
     return qi, np.where(t <= 0.25, t, np.where(t <= 0.5, 0.5 - t, np.where(t <= 0.75, t - 0.5, 1.0 - t))) / 0.25
 
 
-def source(G, b, way=WAY):
+def source(G, b, way=WAY, middle=None):
     """body b as its lines copy it -> None (no pair over the middle), or
         'M'            the middle: halfway between the roots of the bulbs over and under the middle of the spine
         'E', 'R'       {1: the far end of the spine, 0: its root end}, {1: the root of the bulb on the left, -1: on the right}
@@ -319,14 +319,14 @@ def source(G, b, way=WAY):
         'sM'           how far along the spine the middle lies
         'part'         (the places that are copied: the body and every side bulb but those over and under the middle; their part of the grid)
         'own'          the body's own places (bool grid)"""
-    Bd = G['bodies'][b]; key = '_skinsrc%d' % way
+    Bd = G['bodies'][b]; key = '_skinsrc%d' % way if middle is None else '_skinsrc%d_m' % way          # middle: a middle that is given (across.src), not the one halfway between the two roots
     if key in Bd: return Bd[key]
     Bd[key] = None; Lo = layout(G, b, way)
     if Lo is None: return None
     tl = [c for c in Lo['cols'] if c['side'] > 0 and abs(c['t'] - 0.25) <= 0.06]; tr = [c for c in Lo['cols'] if c['side'] < 0 and abs(c['t'] - 0.75) <= 0.06]
     if not tl or not tr: return None
     RL = min(tl, key=lambda c: abs(c['t'] - 0.25))['at']; RR = min(tr, key=lambda c: abs(c['t'] - 0.75))['at']
-    z = Bd['line']; E = {0: complex(z[0]), 1: complex(z[-1])}; R = {1: complex(RL), -1: complex(RR)}; M = 0.5 * (RL + RR)
+    z = Bd['line']; E = {0: complex(z[0]), 1: complex(z[-1])}; R = {1: complex(RL), -1: complex(RR)}; M = 0.5 * (RL + RR) if middle is None else complex(middle)
     e1 = E[1] - M
 
     def ang(p): return float(np.angle((p - M) / e1) % (2 * math.pi))

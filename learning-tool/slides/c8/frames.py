@@ -9,7 +9,7 @@ family is rotated round the bulb's spine, its side bulbs slid along the spine an
 takes how far as a share of a quarter turn: 1 stands the family upright; 0.5 and 1.5 are an eighth and three eighths
 of a full turn, and at these a side bulb is slid and straightened by half (wish.Scene.stand: past upright as far as at
 the same angle before it). A copy holds both sides of the spine, so n shares between 0 and 2 give 2 n rows of bulbs
-round the bulb. Every picture has the line across of slide 2 too (the yz bulbs: skin.put_yz_all), on the middle bulb.
+round the bulb. Every picture has the line across of slide 2 too (the yz bulbs: across.put_all), on every bulb.
 
 The five steps (the numbers of frames are the same for the three fractals):
     0  one frame: the flat fractal, the copies about the spines of the middle row, inflated, and the yz line (slide 2's last picture, from afar)
@@ -27,6 +27,7 @@ import base as B
 import wish as W
 import cslide as C
 import skin
+import across as AC
 
 S = C.words(HERE)
 PARTS = {
@@ -69,7 +70,7 @@ def picture(k, st, labels=True):
     Sc = W.Scene(k, view(k, st['near'])); Sc.way = APPROACH; Sc.swell_to(1.0); G = Sc.G; Sc.flat(1.0)
     for b in W.spine(G): Sc.copy((b,), 1.0, 1.0)
     for share in ROWS[st['rows']]: Sc.copy((G['mid'],), share, 1.0)
-    skin.put_yz_all(Sc)
+    AC.put_all(Sc)
     img = B.frame(); img.alpha_composite(Sc.image())
     return img
 
@@ -78,6 +79,5 @@ def draw(k, i): return picture(k, state(i))
 
 
 def prepare(k):
-    """before the frames are drawn by several processes: the solid's pieces are worked out once"""
-    G = W.geo(k)
-    for b in skin.yz_bulbs(G, APPROACH): skin.yz_parts(G, b, APPROACH)
+    """before the frames are drawn by several processes: the flat fractal's tables are worked out once"""
+    G = W.geo(k); AC.bulbs_of(G, APPROACH)

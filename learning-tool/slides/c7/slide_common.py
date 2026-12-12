@@ -27,15 +27,14 @@ CONCLUSION = ('Approach 3 comes out best: with every inflation it is the only on
               'From here on, vertical bulbs are made by approach 3.')
 UNDER = UNDER + ' ' + CONCLUSION
 STATUS = ('wish', 'A wish, made by the manual approach.',
-          'As on slides 2 and 4: copies of bulbs, rotated up round bulb spines, and the middle bulb laid across itself, each inflated like the bulb it is a copy of. Only the flat fractal\'s own inflation comes from a formula run in space.')
+          'As on slides 2 and 4: copies of bulbs, rotated up round bulb spines, and every bulb’s edge laid across it, each inflated like the bulb it is a copy of. Only the flat fractal\'s own inflation comes from a formula run in space.')
 STAGE_LINE = {
     0: 'The flat fractal with the inflation picked: its 3D shape from part B.',
     1: '1. Vertical bulbs: each bulb, with the smaller bulbs on its sides, is stood upright on its spine and inflated the same.',
-    2: '2. The line across, as on slide 2: between each flat bulb and the vertical bulb over it (the yz bulbs). Drawn on the middle bulb.',
+    2: '2. The line across, as on slide 2: between each flat bulb and the vertical bulb over it (the yz bulbs), on every bulb.',
     3: '3. Bulbs on bulbs: the same for every bulb that was stood up, and for the bulbs that gives. Three rounds are drawn.',
 }
 # the line of step 2 where the approach picked has no yz line (frames.lines; ..\\skin.py: yz_way)
-NO_LINE = '2. No line across here: with approach 1 the upright bulbs lean on Twisted, and the bulb on top does not stand over the bulb underneath. Pick approach 2 or 3.'
 STAGE_BUTTON = {0: 'Inflated', 1: '1 Vertical bulbs', 2: '2 The line across', 3: '3 Bulbs on bulbs'}
 PLAY = 'Play'
 

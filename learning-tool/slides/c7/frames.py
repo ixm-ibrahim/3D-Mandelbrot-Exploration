@@ -21,8 +21,8 @@ left out of every solid.
 The four steps, one frame each:
     0  the flat fractal with the inflation picked
     1  and its vertical bulbs: the copies about the spines of the middle row of bulbs (the last picture of slide 3)
-    2  and the yz line of slide 2 (..\\cy), on the bulb skin.yz_bulbs names: the bulb laid across itself, as high as the
-       inflation picked stands (skin.put_yz_all; its head says with which approaches there is a line: yz_way)
+    2  and the line across of slide 2 (..\\cy), on every bulb (across.put_all), as high as the inflation picked
+       stands and laid by the approach picked
     3  and a copy about the spine of every bulb of those copies, and of every bulb of those (the last picture of slide 4)
 """
 import os, sys
@@ -34,6 +34,7 @@ import wish as W
 import cslide as C
 import optshape as OS
 import skin
+import across as AC
 
 S = C.words(HERE)
 PARTS = {0: (('still', 1),), 1: (('up', 1),), 2: (('line', 1),), 3: (('all', 1),)}
@@ -86,7 +87,7 @@ def picture(k, st, labels=True):
     first = [(b,) for b in W.spine(G)]
     if st['n'] >= 1:
         for ch in first: Sc.copy(ch, 1.0, 1.0, only=only)
-    if st['n'] >= 2: skin.put_yz_all(Sc)
+    if st['n'] >= 2: AC.put_all(Sc)
     if st['n'] >= 3:
         for ch in W.chains(G, ROUNDS):
             if ch not in first: Sc.piece(ch, [1.0] * len(ch), [1.0] * len(ch), only=only)
@@ -97,20 +98,12 @@ def picture(k, st, labels=True):
 def draw(k, i): return picture(k, state(i))
 
 
-def line_way(k, way):
-    """the approach the yz line is laid by for the page's pair of choices `way` (cslide.py numbers them: (the
-    inflation - 1) * 3 + the approach) -> None: that pair has no line (skin.yz_way)"""
-    G = W.geo(k); return skin.yz_way(G, G['mid'], (int(way) - 1) % len(S.WAYS) + 1)
-
-
 def lines(k, way):
-    """the lines of the slide's own for fractal k and the pair of choices `way`: the step of the yz line says
-    whether the approach picked has one"""
-    if line_way(k, way) is None: return {2: S.NO_LINE}
+    """the lines of the slide's own for fractal k and the pair of choices `way`: none (every approach has the line
+    across: across.py rotates the bulb's arm about its spine by the approach picked)"""
     return {}
 
 
 def prepare(k):
-    """before the frames are drawn by several processes: the solid's pieces are worked out once"""
-    G = W.geo(k)
-    for b in skin.yz_bulbs(G, W.WAY): skin.yz_parts(G, b, skin.yz_way(G, b, W.WAY))
+    """before the frames are drawn by several processes: the flat fractal's tables are worked out once"""
+    G = W.geo(k); AC.bulbs_of(G, W.WAY)

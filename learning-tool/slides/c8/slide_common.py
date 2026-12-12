@@ -10,9 +10,9 @@ HEADING = "Still missing: small bulbs all over each bulb's skin"
 UNDER = ("The bulbs of part C stand in lines: on each bulb’s sides, on top of it and underneath, and across its middle. "
          "Part B's third wish asks for more: small bulbs all over each bulb's skin.")
 STATUS = ('wish', 'A wish, made by the manual approach.',
-          "Copies of the middle bulb with its side bulbs, rotated round its spine by the angles named (approach 3 of slide 3), and the line across of slide 2. No formula is run in space.")
+          "Copies of the middle bulb with its side bulbs, rotated round its spine by the angles named (approach 3 of slide 3), and the line across of slide 2 on every bulb. No formula is run in space.")
 STAGE_LINE = {
-    0: 'The flat fractal with its vertical bulbs, inflated, and the line across on its middle bulb: what slides 1 and 2 expect.',
+    0: 'The flat fractal with its vertical bulbs, inflated, and the line across on every bulb: what slides 1 and 2 expect.',
     1: ('1. Closer: the middle bulb carries bulbs in three lines. On its sides, in the flat plane (xy bulbs). On top and underneath (xz bulbs). Across its middle (yz bulbs). '
         'The skin between the lines is bare: eight triangles.'),
     2: '2. More rows along the spine: the bulb, with its side bulbs, is also rotated an eighth and three eighths round its spine. Eight rows.',

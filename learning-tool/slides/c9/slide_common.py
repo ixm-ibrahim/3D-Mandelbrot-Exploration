@@ -22,13 +22,13 @@ HEADING = 'The same for the Mandelbrot set: vertical bulbs, the line across, and
 UNDER = ('Part B ended on the Mandelbrot set, inflated. Its bulbs have spines too: from the point where a bulb hangs on, through its middle, to the point opposite. '
          'So the wish is the same. Pick an inflation from the menu.')
 STATUS = ('wish', 'A wish, made by the manual approach.',
-          'As on slide 9, by approach 3: copies of bulbs, rotated up round bulb spines, and the round bulb laid across itself, each inflated like the bulb it is a copy of. '
+          'As on slide 9, by approach 3: copies of bulbs, rotated up round bulb spines, and the bulbs of the line across, each inflated like the bulb it is a copy of. '
           'On this shape the three approaches of slide 3 give the same bulbs.')
 STAGE_LINE = {
     0: 'The Mandelbrot set with the inflation picked: its 3D shape from part B.',
     1: '1. Vertical bulbs: each bulb along the x-axis, with the smaller bulbs on its sides, is stood upright on its spine and inflated the same.',
-    2: ('2. The line across, as on slide 2 (the yz bulbs), drawn on the round bulb. Not yet on the heart: its bulbs a quarter of the way round hang straight across from its cusp, '
-        'where its spine ends.'),
+    2: ('2. The line across, by the rule of slide 2 (the yz bulbs). The round bulb is laid across itself. The heart’s 90 bulbs hang across from its cusp, '
+        'so its line is a ring of bulbs round the cusp: the heart is not the same on both sides of its arm, and its body is not laid across.'),
     3: '3. Bulbs on bulbs: the same for every bulb that was stood up, and for the bulbs that gives. Three rounds are drawn.',
 }
 STAGE_BUTTON = {0: 'Inflated', 1: '1 Vertical bulbs', 2: '2 The line across', 3: '3 Bulbs on bulbs'}
