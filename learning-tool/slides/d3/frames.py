@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part D's third slide: other ways to fill a bulb's bare skin with bulbs than slide 2's.
+"""frames.py : the pictures of part D's fourth slide: other ways to fill a bulb's bare skin with bulbs than slide 3's.
 Run by cslide.py (one folder up):
 
     python ..\\cslide.py d3               the whole slide, with the first choice of its menu
     python ..\\cslide.py d3 --way 2       the shapes of the menu's second choice (and --way 3: of its third)
     python ..\\cslide.py d3 --page        the page, from all of them
 
-Everything is placed by the manual approach, as on slides 1 and 2 (..\\d1, ..\\d2): the flat fractal and its vertical
+Everything is placed by the manual approach, as on slides 1 and 3 (..\\d1, ..\\d2): the flat fractal and its vertical
 bulbs (the xz bulbs) by wish.py (approach 3), the line of slide 1 (the yz bulbs) and the raised skin by skin.py, the
 bulbs on the skin by fill.py, whose head tells the wish in full.
 
@@ -65,7 +65,7 @@ def filling():
 
 
 def view(k):
-    """the view: close to the middle bulb, the eye a little off its spine and above the plate (slide 2's)"""
+    """the view: close to the middle bulb, the eye a little off its spine and above the plate (slide 3's)"""
     f = W.fit(k); G = W.geo(k); mid = G['mid']; So = skin.source(G, mid); tp = skin.top_pair(G, mid)
     high = 2.0 * (abs(tp[0]['HANG']) + G['bodies'][tp[0]['q']]['long']); pxu = min(NEAR_MOST * f[0], CUT_HIGH / high, BULB_LONG / G['bodies'][mid]['long'])
     if filling() == 1:                                                    # the bulbs that fill the space reach far out of the skin

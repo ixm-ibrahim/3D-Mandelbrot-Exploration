@@ -4,7 +4,7 @@ A page that tells, step by step and with playing pictures, how a flat fractal ma
 shape. It is published as a page of its own; this folder holds the scripts that build it. Power 2 only, three
 fractals: the Basilica, the Rabbit and one that is twisted.
 
-The tool has six parts, A to F. Part A is told as nine slides, part B as eleven, part C as ten and part D as three. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
+The tool has six parts, A to F. Part A is told as nine slides, part B as eleven, part C as ten and part D as four. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
 tool together. The other parts come as they are from `frame.html`.
 
 With every way of every fractal at every resolution the slides of parts A to C are more than one published page may
@@ -45,7 +45,8 @@ In `slides/`:
 | `mlines.py` | The same for the Mandelbrot set (part C's slide 9): its bulbs, each bulb's spine and the partner points of its two sides, found from the pull of the bulb's cycle (the cycle's multiplier: 1 at the root, 0 at the middle, -1 at the point opposite). `python slides/mlines.py` lists the bulbs and draws them for a look |
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
 | `skin.py` | Part D: the line between a flat bulb and its vertical bulb (a copy of the bulb's rim, with the bulbs on it, laid evenly round across it), the lines of bulbs set into the skin in three directions, and the skin raised to them (`wish.Scene.graft` puts them there). Its head tells the wish in full, and the names of the bulbs (xy, xz, yz) |
-| `fill.py` | Part D's slide 3: other ways to put bulbs on a bulb's bare skin than `skin.py`'s lines in three directions. A chart of each of the eight triangles of skin, the flat side bulbs by level (which one hangs between which), the bulbs that fill the space (the widest that fits, then the widest that fits in what is left), the bulbs of a triangle split in four again and again, the bulbs of the gaps between circles, and a bulb stood on the skin (a copy of one of the bulb's own flat side bulbs). Its head tells the wish in full |
+| `mid.py` | Part D's slide 2: which bulb stands in the middle of a bare triangle of a bulb's skin. The bulbs of the edge by degrees and which are next to each other, the skin through the triangle's three lines, the lines from the corners to the middle as stretches of the flat edge, how many times as large each is laid, where on the triangle a bulb fits, and the same again in the triangles the lines leave. Its head tells the wish in full |
+| `fill.py` | Part D's slide 4: other ways to put bulbs on a bulb's bare skin than `skin.py`'s lines in three directions. A chart of each of the eight triangles of skin, the flat side bulbs by level (which one hangs between which), the bulbs that fill the space (the widest that fits, then the widest that fits in what is left), the bulbs of a triangle split in four again and again, the bulbs of the gaps between circles, and a bulb stood on the skin (a copy of one of the bulb's own flat side bulbs). Its head tells the wish in full |
 | `ways.py` | The words of the three approaches to standing a bulb upright (in the code: ways), for the slides of part C that have the menu "Vertical bulbs" |
 | `ways_study.py` | The three ways measured against each other on each fractal, and slide 7's test run in each way. No slide is made from it |
 | `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
@@ -54,7 +55,7 @@ In `slides/`:
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
 | `c1/`, `cw/`, `c2/` to `c7/`, `c9/`, `c8/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `c2/` to `c7/` are slides 3 to 8, `c9/` is slide 9 and `c8/` slide 10) |
-| `d1/`, `d2/`, `d3/` | The three slides of part D |
+| `d1/`, `dm/`, `d2/`, `d3/` | The four slides of part D, in the slides' order (`dm/` is slide 2, `d2/` slide 3 and `d3/` slide 4) |
 | `alive.py`, `alive.js` | The picture of a slide of part A: the engine of `frame.html` with its part A, put into the slide's page (`alive.py`), and what sets it to the frame that shows (`alive.js`) |
 | `a1/` to `a9/` | One folder for each slide of part A |
 | `custom.py`, `custom_page.py` | A fractal of the reader's own: `custom.py` makes the row of `base.py`'s table from c alone (colours, window, where the eye stands), `custom_page.py` works one slide out for it in the form the slide's page takes |
@@ -266,27 +267,60 @@ round its line, like a shape made on a lathe, not inflated.
 
 ## Part D's slides
 
-Part D asks what lies on a bulb's skin between its flat bulbs and its vertical bulbs. All three slides are a wish,
-made by the manual approach (`skin.py` and, for slide 3, `fill.py`, whose heads say it in full; the vertical bulbs
-are `wish.py`'s, by approach 3).
+Part D asks what lies on a bulb's skin between its flat bulbs and its vertical bulbs. All four slides are a wish,
+made by the manual approach (`skin.py`, for slide 2 `mid.py` and for slide 4 `fill.py`, whose heads say it in full;
+the vertical bulbs are `wish.py`'s, by approach 3).
 What part D stands on is the solid part C ends with: the flat fractal, inflated, with the vertical bulbs approach 3
 makes. The hand-made solids of part B's slide 1 are the picture of what is looked for, loosely; nothing of part D
-is made from them (`skin.py` and `fill.py` read `wish.py`, `lines.py` and `base.py` only).
+is made from them (`skin.py`, `mid.py` and `fill.py` read `wish.py`, `lines.py` and `base.py` only).
 In the tool the part's tab says "Surface bulbs: what we expect" (`build.py` changes the frame page's words for it).
 
 The names of the bulbs in part D. A bulb has three directions of its own: x along its spine, y across the spine on
 the plate, z up. They are the bulb's, not the picture's: where the spine bends (Twisted) they bend with it. The
 bulbs that hang on a bulb are named by the two directions they lie in: the flat bulbs are the **xy bulbs**, the
 vertical bulbs (the same bulbs, stood upright over the spine) the **xz bulbs**, and the bulbs of slide 1's new
-line, round the bulb across its spine, the **yz bulbs**. Slide 1 says so under its last step, and slides 2 and 3
+line, round the bulb across its spine, the **yz bulbs**. Slide 1 says so under its last step, and slides 2 to 4
 use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
 
 | Slide | Folder | What it tells |
 | --- | --- | --- |
 | 1 | `d1/` | The seam between a flat bulb and its vertical bulb. Cut the solid across the spine through the bulbs over and under its middle: a square on its corner, with bare, straight sides (the seam, a red line). The flat fractal has nothing like it: its edge bends all the way and bulbs hang all along it. Count the bulbs on a bulb's edge by degrees, 0 at the end of the spine and 90 over its middle: the seam joins two 90 bulbs (the xz bulb and the xy bulb), so a 45 bulb belongs halfway (red: the flat edge from the 90 bulb to the 45 bulb). The wish: that stretch in place of the seam, twice. The bulb, with those bulbs on its edge, is stood upright and rotated a quarter of the way round, and the stretch runs from the xz bulb down to the 45 bulb; its second copy is flipped over and runs from the xy bulb up to the same 45 bulb: 90, 45, 90. Near the plate the line follows the flat bulb's own shape into the xy bulb; at the top it is shaped as the xz copy is and stands square to the spine. Its bulbs are the yz bulbs |
-| 2 | `d2/` | Filling the skin between the lines. Slide 1 leaves a bare triangle of skin (red) between three lines of bulbs: the flat edge (xy bulbs), the line over the spine (xz bulbs), and the line of slide 1 (yz bulbs). Each of the three is set into the triangle again and again, smaller towards the corner across from it: across the spine, along the spine, and level with the plate. Then the skin itself is raised to them, and bulbs hang along lines in three directions |
-| 3 | `d3/` | Other ways to fill the skin. On slide 2 nothing makes two lines agree on the bulb at the place where they cross. Here every place gets one bulb, of one size, and the menu "Filling" chooses how. Filling the space: the widest bulb that fits stands in the triangle, then the widest that fits in what is left, again and again, smaller bulbs under the sides of larger ones, until hardly any bare skin is left; nothing of the flat fractal is in the sizes. Split in four, sized by the flat fractal: a bulb stands in the middle of the triangle, a copy of the xy bulb that hangs between the bulb halfway along the spine and the end of the spine; the biggest bulb on each side is joined to the other two, which gives four triangles, and each is treated the same, with copies of the next smaller xy bulbs. A bulb in every gap, sized by the flat fractal: the largest circle between the three sides, then the largest in each of the three gaps it leaves, and so on, the bulbs sized as in the split |
+| 2 | `dm/` | The bulb in the middle. Slide 1 leaves the skin in bare triangles, each between three lines of bulbs. Its corners: 1 the end of the spine (a 0 bulb), 2 the xy bulb (90), 3 the xz bulb (90); a 45 bulb stands halfway along each side; 4 is the middle. Which bulb stands on 4? Whichever it is, the lines from the corners to it are to be stretches of the flat edge, as slide 1's line is: from 1 the stretch between the 0 end and that bulb, from 2 and from 3 the stretch between the 90 bulb and that bulb. The menu "Bulb on 4" tries three answers. A 45 bulb is next to all three corners on the flat edge (no bulb as large hangs between), and any two of its lines together are one of the triangle's sides again. A 22.5 bulb is next to corner 1 alone, a 67.5 bulb to corners 2 and 3: a 45 bulb, larger than the bulb on 4, then hangs on the lines to the other corners. The steps: the triangle; the bulb on 4 and the three lines (red); the stretches laid on the lines, with how many times as large each is laid; again in the three triangles the lines leave; the result on all eight triangles |
+| 3 | `d2/` | Filling the skin between the lines. Another filling, which does not ask for the middle bulb. Slide 1 leaves a bare triangle of skin (red) between three lines of bulbs: the flat edge (xy bulbs), the line over the spine (xz bulbs), and the line of slide 1 (yz bulbs). Each of the three is set into the triangle again and again, smaller towards the corner across from it: across the spine, along the spine, and level with the plate. Then the skin itself is raised to them, and bulbs hang along lines in three directions |
+| 4 | `d3/` | Other ways to fill the skin. On slide 3 nothing makes two lines agree on the bulb at the place where they cross. Here every place gets one bulb, of one size, and the menu "Filling" chooses how. Filling the space: the widest bulb that fits stands in the triangle, then the widest that fits in what is left, again and again, smaller bulbs under the sides of larger ones, until hardly any bare skin is left; nothing of the flat fractal is in the sizes. Split in four, sized by the flat fractal: a bulb stands in the middle of the triangle, a copy of the xy bulb that hangs between the bulb halfway along the spine and the end of the spine; the biggest bulb on each side is joined to the other two, which gives four triangles, and each is treated the same, with copies of the next smaller xy bulbs. A bulb in every gap, sized by the flat fractal: the largest circle between the three sides, then the largest in each of the three gaps it leaves, and so on, the bulbs sized as in the split |
 
+- Slide 2 (`mid.py`; `dm/`). Two bulbs of the edge are NEXT TO each other when no bulb as large as the smaller of
+  them hangs between them (`mid.next_to`; by the angle as a share of a quarter: they are 1 / 2^L apart, L the
+  level of the smaller). Slide 1's line joins two that are (90 and 45). A stretch is laid whole on its line, as
+  many times as large as the line is longer than the stretch is on the flat edge (`mid.plan`); the bulb on 4 is as
+  large as the mean of its three lines says, and it is drawn flat along the line from corner 1 (the three lines do
+  not agree on which way it faces: approach 1 does not say).
+- What is counted (`mid.sizes`, `mid.fit`; the slide tells the numbers of the fractal that shows). On the Basilica
+  the three stretches of a 45 bulb are laid 1.20, 1.20 and 1.20 times as large on 4, on the Rabbit 1.14, 1.26 and
+  1.20: the three lines agree. A 22.5 bulb: 1.98, 0.80, 0.80 (Basilica); the three would agree a quarter of the
+  way from corner 1, in the middle of the smaller triangle between corner 1 and the 45 bulbs of the xy line and
+  the xz line: that is where a 22.5 bulb fits, not on 4. A 67.5 bulb: 0.89, 2.24, 2.24, and no place of the
+  triangle makes the three agree (at best they differ by a factor of 1.6). On the Twisted fractal the triangles
+  are lopsided (the yz line is up to 1.5 times as large as the xy line it is made of), and a 45 bulb's numbers
+  on 4 are 0.79, 1.53 and 1.09 on the triangle that shows: the slide says so.
+- Again (`mid.pick`, two rounds): the three lines leave three triangles, (1, 2, 4), (1, 3, 4) and (2, 3, 4), and
+  the middle of each is asked the same way: of the bulbs that hang between its corners' bulbs on the flat edge,
+  the one next to the most of the three. With a 45 bulb on 4, (2, 3, 4) lies between 90, 90 and 45 and a 67.5
+  bulb is next to all three. (1, 2, 4) and (1, 3, 4) lie between 0, 90 and 45, and NO bulb is next to all three:
+  a 22.5 bulb is next to 0 and 45, a 67.5 bulb to 90 and 45. Approach 1 has no single answer there (the 22.5
+  bulb is drawn). Such a triangle is a strip between two copies of one line (0, 45, 90): a line from 4 to the 45
+  bulb of its side would cut it into (0, 45, 45) and (90, 45, 45), where a 22.5 bulb and a 67.5 bulb are next to
+  all three corners. That is another approach (lines between the middle and the sides' 45 bulbs), not made yet.
+- Slide 2's skin (`mid.at`, `mid.put_skin`) passes through the triangle's three sides as they are: the xy line,
+  the xz line and slide 1's line (the Twisted fractal's yz line overhangs the flat body's outline, so no skin
+  that is a height over the plate passes through it). Every line across the spine is the yz line again, made as
+  much smaller as its two ends lie nearer each other and rotated onto them. The three lines are fractal edges,
+  full of small bends, and a skin of such lines is ridged all over: so away from its sides the skin follows each
+  side's even run (through its 0, 22.5, 45, 67.5 and 90 bulbs) and takes up a side's own bends only within 15
+  hundredths of the triangle from that side. Each triangle is drawn as a shell of its own (`wish.Scene.graft`,
+  `anywhere`), the line of slide 1 without its own body (`skin.put_yz`, `body=False`), which lies under the skin.
+- Slides 3 and 4 are as they were before slide 1's line became 90, 45, 90, apart from their numbers: they still
+  stand on the line as it was first made (the flat edge from 0 to 90), and their pages say so.
 - Slide 1's line: 90, 45, 90 (`skin.yz_parts`, `skin.put_yz`, `skin.where_yz`, `skin.yz_line`). The xz bulb and
   the xy bulb at the two ends of the seam are the same bulb, the one over the middle of the spine (at 90 degrees),
   once stood upright and once flat. So the bulb halfway along the line is the one halfway round a quarter of the
@@ -299,7 +333,7 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   wedge from its own quarter of the flat bulb. The bulbs that hang at
   the 90 bulb's own root are left out (`ROOT_NEAR`: on the Twisted fractal a root is a whirl of several bulbs
   whose roots lie a little apart; the line's two ends have them already). Before, the line was the whole quarter
-  of the edge, from the 90 bulb to the end of the spine (90 to 0). Slides 2 and 3 still stand on that line
+  of the edge, from the 90 bulb to the end of the spine (90 to 0). Slides 3 and 4 still stand on that line
   (`skin.put`, `skin.first_at`, the lofts) and are to be made anew on this one.
 - Slide 1's line near the plate: the bulb's own arms (`skin.inner`, `skin._frame`). On the plate the line is in
   xy space, where the way from an xy bulb's root into the bulb is the bulb's own: its arm, found as `lines.py`
@@ -364,7 +398,7 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   xz copy's own unevenness shows in the upper halves: on the Twisted fractal that copy folds a little beside
   the xz bulb on one side, and the line has the same crease there.
 - Slide 1's line ends in the flat bulb's own horn (`skin.inner`: `centred`; `skin._arm_at`; `skin._yz_lay`, `'arm'` of `skin._yz_base`). Where the line reaches the plate at an xy bulb it is the flat bulb there, rotated a quarter about the horn that ends in that bulb. The half that ends at the xy bulb is laid by the straight line from the bulb's middle to the xy bulb's root; on the Twisted fractal the horn's middle lies up to 0.03 beside that line and is hooked at the root, so the line's end stood beside the flat horn by as much as the horn is wide. Now (1) the bulb's arm runs along the middle of the horn (the places as far from the edge on either side), into the root along the hook; (2) the half is sheared along the straight line so that the arm's places lie on the arms' line; (3) the horn's own places (wholly from 0.88 of the arm's length on) are laid by the arm alone: as far along as the arm's nearest place, as high as they lie off it. On the Twisted fractal those places are within 0.001 of the flat horn rotated a quarter about its middle (before: 0.02 to 0.04). Basilica and Rabbit are as they were (their arms are straight; places move by 0.001).
-- The line of slides 2 and 3 (`skin.fit`, `skin.where`, `skin.put`). The copy is the bulb itself with every bulb on its edge but the
+- The line of slides 3 and 4 (`skin.fit`, `skin.where`, `skin.put`). The copy is the bulb itself with every bulb on its edge but the
   two over and under the middle (those are the vertical bulbs already). It is stood upright about its spine, as
   part C stands a bulb upright, then rotated a quarter round the upright line through its middle: the far end of
   its spine comes to the xy bulb on the left, the root end to the one on the right. (The other way round gives
@@ -403,8 +437,8 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   the xy bulbs.) Against that the Basilica's lines have not moved, the Rabbit's by 0.02 hundredths of the spine's
   length at most, and the Twisted fractal's by 4 hundredths at most (slide 1's line) and 3 (the other two). The
   lines along the spine and the level ones are laid as before; they hang on slide 1's line and go with it, and
-  so do slide 3's triangles and their charts.
-- The three families of lines of slide 2 (`skin.pairs_of` and `skin.put`; `skin.more_lines` and `skin.put_line`).
+  so do slide 4's triangles and their charts.
+- The three families of lines of slide 3 (`skin.pairs_of` and `skin.put`; `skin.more_lines` and `skin.put_line`).
   Every one is the bulb's own rim again, laid on four roots as in slide 1. Across the spine: for every pair of
   xy bulbs, one on either side of the spine, between their two roots and the roots of their two xz bulbs.
   Along the spine: for two xy bulbs of one side that hang as far from the two ends of the spine, its ends on
@@ -433,8 +467,8 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
 - Only side bulbs that have a spine of their own get lines (0.02 or longer): the Basilica's middle bulb has nine
   lines across the spine, eight along it and eight level ones; the Rabbit's and the Twisted fractal's three, two
   and two.
-- Slide 3's skin (`fill.surface`, `skin.raise_skin(..., across=True)`) is raised to the lines across the spine
-  alone: it passes through all three sides of every triangle and is one even surface, where slide 2's skin, the
+- Slide 4's skin (`fill.surface`, `skin.raise_skin(..., across=True)`) is raised to the lines across the spine
+  alone: it passes through all three sides of every triangle and is one even surface, where slide 3's skin, the
   highest of three, has creases. Each of the eight triangles has a chart (`fill.chart`): every place by how far
   along the spine it lies and how far round the spine from the flat edge, counted evenly along the skin of the cut
   across the spine. The three sides are read from what is there, at 33 points each; inside, a point halfway
@@ -485,18 +519,19 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   edge it hangs in the middle of, and what is a tenth along a line is a hundredth of an area. That is why the
   first choice does not take them.
 - A copy that is laid small is drawn from fewer places of the grid, one laid large from more
-  (`wish.Scene.graft`, `size`; `wish.laid_stride`): a line of slide 2 that is laid a quarter as large as the rim
+  (`wish.Scene.graft`, `size`; `wish.laid_stride`): a line of slide 3 that is laid a quarter as large as the rim
   takes every twelfth place where the rim takes every third, and the first bulbs of "Filling the space", three
   times as large as the flat bulbs they copy, take every place. The patches of every solid are then about as
   large in space, and a page holds no more places of a small copy than it can show. (A copy is laid along a bent
   line, so its places pack less tightly than those of a solid that only moves and rotates; with every copy from
-  every third place slide 2's page was 38 MB, over the 32 MiB a file of an artifact may have.) Slide 1's line is
+  every third place slide 3's page was 38 MB, over the 32 MiB a file of an artifact may have.) Slide 1's line is
   kept whole: it is also drawn on its way, where it lies as large as the rim (`skin.put`, `moves`).
-- Slides 1 and 2 have no menu. Slide 3 has the menu "Filling" (for `cslide.py` its "ways": while a choice's shapes
-  are recorded `wish.WAY` is its number, which `d3/frames.py` reads; every Scene there is set to approach 3). Its
-  five steps are one frame each, and its page opens with the finer solids (`OPENS_WITH`), since most of its bulbs
-  are small. All three slides have Standard and High, and no Custom. `python slides/cslide.py d1`, then
-  `python slides/cslide.py d2`; `python slides/cslide.py d3`, then the same with `--way 2`, with `--way 3` and
+- Slides 1 and 3 have no menu. Slide 2 has the menu "Bulb on 4" and slide 4 the menu "Filling" (for `cslide.py`
+  their "ways": while a choice's shapes are recorded `wish.WAY` is its number, which `dm/frames.py` and
+  `d3/frames.py` read; every Scene there is set to approach 3). Their five steps are one frame each, and their
+  pages open with the finer solids (`OPENS_WITH`), since most of their bulbs are small. All four slides have
+  Standard and High, and no Custom. `python slides/cslide.py d1`, then `python slides/cslide.py d2`;
+  `python slides/cslide.py dm` and `python slides/cslide.py d3`, each then with `--way 2`, with `--way 3` and
   with `--page`. Slide 1's first step plays (the picture goes close to the bulb), so a press on a first step's
   button plays it from its own first frame (`cslide_script.js`, `playStage`).
 

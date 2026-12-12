@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part D's second slide: how the skin between the line of slide 1 and the bulbs that are
+"""frames.py : the pictures of part D's third slide: how the skin between the line of slide 1 and the bulbs that are
 there already is filled. Run by cslide.py (one folder up):
 
     python ..\\cslide.py d2               the whole slide

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """skin.py : what goes on a bulb's skin between its flat bulbs and its vertical bulbs, by the manual approach: the
-wish of part D's first two slides.
+wish of part D's slides 1 and 3. (Slide 2, which bulb stands in the middle of a bare triangle: mid.py.)
 
 THE NAMES. A bulb has three directions of its own: x along its spine, y across the spine in the flat plane, z up.
 They go with the bulb: where its spine bends, they bend with it. The bulbs that hang on a bulb are named by the two
@@ -60,7 +60,7 @@ Step 3 is where the copy is laid into the room it has. HOW A COPY IS LAID:
 (Which end of the spine goes to which xy bulb is a choice: the other way round the picture is its mirror image.
 The choice made here keeps the three directions in their order: spine -> across -> up -> spine.)
 
-The wish of slide 2: THE SKIN BETWEEN. Slide 1's line leaves the skin in triangles: an eighth of it, between
+The wish of slide 3: THE SKIN BETWEEN. Slide 1's line leaves the skin in triangles: an eighth of it, between
 E an end of the spine, T the root of the xz bulb over the middle, and S the root of the xy bulb across from the
 middle. Each of its three sides is a line of bulbs:
 
@@ -188,7 +188,7 @@ place the skin stands as the rim's copy would in a line put there. How high such
 stand); between two pairs it goes evenly, evened out: a tent over the lines of the pairs, its ridge over the spine.
 The raised skin never stands lower than the swollen flat body (raise_skin). For the other two families (lofts) the copies' outlines are laid
 for every point of the edge. The three skins are not one surface (they would be if the rim were an ellipse or a
-diamond), so the skin of slide 2 is the highest of the three (loft3): no copy stands out of it.
+diamond), so the skin of slide 3 is the highest of the three (loft3): no copy stands out of it.
 
     a PAIR     two side bulbs of the body (COLUMNS) that hang at partner points of its edge (wish.pairs), one on
                either side, with the xz bulbs approach 3 makes of them
@@ -1435,15 +1435,17 @@ def yz_small(G, b, way=WAY):
     return float(max(np.linalg.norm(A[0] - A[1]) / max(abs(So['E'][1] - So['E'][0]), 1e-12), np.linalg.norm(V[0] - V[2]) / max(2.0 * So['half'], 1e-12)))
 
 
-def put_yz(Sc, b, a=1.0, turn=3.0, way=WAY, thick=1.0, moves=False):
+def put_yz(Sc, b, a=1.0, turn=3.0, way=WAY, thick=1.0, moves=False, body=True):
     """draws slide 1's line of body b into the Scene Sc: its pieces (yz_parts), each a solid of its own (turn,
     thick: see where_yz; moves: see put). What is flipped over is drawn from where it leaves the other (turn > 2).
-    At its end (turn 3) the line is drawn as its body in one solid and its side bulbs (yz_fold)."""
+    At its end (turn 3) the line is drawn as its body in one solid and its side bulbs (yz_fold). body False (at its
+    end): the side bulbs alone, for a skin that passes through the line's rim (mid.py): the line's own body lies
+    under that skin."""
     G = Sc.G
     if source(G, b, way) is None or top_pair(G, b, way) is None or inner(G, b, way) is None: return
     thick = min(1.0, max(0.0, float(thick))); turn = float(turn); size = 1.0 if moves else yz_small(G, b, way)
     for i, Pc in enumerate(yz_parts(G, b, way)):
-        if (Pc['fl'] and turn <= 2.0) or Pc['end'] != (turn >= 3.0): continue
+        if (Pc['fl'] and turn <= 2.0) or Pc['end'] != (turn >= 3.0) or (Pc['fold'] and not body): continue
         t = turn if Pc['fl'] else min(turn, 2.0)
         Sc.graft(b, None, where_yz(G, b, i, way, t, thick, Sc.heights, a, (Sc.k, Sc.pointed)), ('line', int(b), 'yz', i, way), a, part=Pc['part'], phase=t + 8.0 * (1.0 - thick), size=size, anywhere=Pc['fold'])
 
@@ -1468,3 +1470,15 @@ def yz_line(G, b, end=1, side=1, turn=3.0, n=LINE_N, way=WAY):
     F = _yz_on_way(G, b, turn, True, S, qi, Xp, Xs, way)
     if turn < 3.0: return [(A[:, 0] + 1j * A[:, 1], A[:, 2]), (F[:, 0] + 1j * F[:, 1], F[:, 2])]
     X = np.concatenate([A, F[::-1][1:]]); return [(X[:, 0] + 1j * X[:, 1], X[:, 2])]
+
+
+def yz_at(G, b, side, u, mu, way=WAY):
+    """slide 1's line (90, 45, 90) on the side `side` of body b's spine (1 left, -1 right), above the plate (u 1) or
+    below it (-1): the points of its rim at mu of the way from the xy bulb's root (0) over the 45 bulb (1/2) to the
+    xz bulb's root (1), evenly by the angle the flat fractal counts its bulbs by -> (plate places, heights)"""
+    P0, Cys, high = yz_fit(G, b, way); Ba = _yz_base(G, b, way); mu = np.clip(np.ravel(np.asarray(mu, float)), 0.0, 1.0)
+    i = next(i for i, (e, d) in enumerate(SECS) if (e == 1) == (side > 0) and (Ba['V'][i][2] > 0) == (u > 0))
+    qi = np.full(len(mu), i); lo = mu < 0.5; Y = np.zeros((len(mu), 3))
+    if lo.any(): Y[lo] = _yz_rim(G, b, True, qi[lo], 1.0 - mu[lo], way)
+    if (~lo).any(): Y[~lo] = _yz_rim(G, b, False, qi[~lo], mu[~lo], way)
+    X = _space(G, b, P0 + Y, high, way); return X[:, 0] + 1j * X[:, 1], X[:, 2]

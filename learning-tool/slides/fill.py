@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """fill.py : other ways to fill a bulb's bare skin with bulbs, by the manual approach: the wish of part D's
-slide 3. (skin.py's own way, lines in three directions, is slide 2.)
+slide 4. (skin.py's own way, lines in three directions, is slide 3; which bulb stands in the middle of a triangle:
+mid.py, slide 2.)
 
 After slide 1 the skin of a bulb lies in eight bare triangles, each between three lines of bulbs (skin.py's head):
 
@@ -11,7 +12,7 @@ After slide 1 the skin of a bulb lies in eight bare triangles, each between thre
 So a triangle lies between two big bulbs, halfway along the spine (the flat one at S, the vertical one at T), and
 the body at the end of the spine (E: the body the bulb hangs on, or the one that hangs on its far end).
 
-Slide 2 sets each of the three lines into the triangle again and again. Nothing there makes two lines agree on the
+Slide 3 sets each of the three lines into the triangle again and again. Nothing there makes two lines agree on the
 bulb at the place where they cross. The ways here put ONE bulb at a place, of one size.
 
     1  FILLING THE SPACE. A bare triangle is a gap between three lines of bulbs. The widest bulb that fits stands
@@ -46,7 +47,7 @@ How they are placed (a proof of concept):
 
     the SKIN    is raised to the lines across the spine alone (skin.loft: every cut across the spine has the
                 bulb's own shape). It passes through all three sides of every triangle, and it is one even surface:
-                slide 2's own skin, the highest of three, has creases where one takes over from another.
+                slide 3's own skin, the highest of three, has creases where one takes over from another.
     a CHART     of a triangle: every place of it by two numbers, how far along the bulb's spine it lies (sg) and how
                 far round the spine from the flat edge (th: 0 at the edge, a quarter round over the spine, counted
                 evenly along the skin of the cut across the spine there). The three sides are read from what is

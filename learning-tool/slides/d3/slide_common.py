@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part D's third slide: other ways to fill a bulb's bare skin with bulbs than
-slide 2's. The pictures: frames.py; everything else: cslide.py, one folder up.
+"""slide_common.py : the fixed words of part D's fourth slide: other ways to fill a bulb's bare skin with bulbs than
+slide 3's. The pictures: frames.py; everything else: cslide.py, one folder up.
 
-A wish, as slides 1 and 2 are (the manual approach: ..\\fill.py, whose head tells it in full). Slide 2 sets three
+A wish, as slides 1 to 3 are (the manual approach: ..\\fill.py, whose head tells it in full). Slide 3 sets three
 lines of bulbs into the bare triangle again and again, and nothing there makes two lines agree on the bulb at the
 place where they cross. The fillings here put one bulb at a place, of one size. They are the choices of the page's
 menu: for cslide.py the slide's "ways" (WAYS), numbered as fill.py numbers them. (The bulbs are stood upright by
@@ -13,8 +13,8 @@ Each choice has its own line for every step (STEP_LINES): frames.py gives them t
 number that is counted for the fractal that shows. The fixed lines of the page (STAGE_LINE) are the first choice's."""
 NAME = 'other-ways-to-fill-the-skin'
 HEADING = 'Other ways to fill the skin'
-UNDER = ("On slide 2 nothing makes two lines agree on the bulb at the place where they cross. "
-         "Here every place gets one bulb, of one size. How: choose it in the menu.")
+UNDER = ("On slide 3 nothing makes two lines agree on the bulb at the place where they cross. "
+         "Here every place gets one bulb, of one size. How: choose it in the menu. (Still drawn on slide 1’s earlier line.)")
 STATUS = ('wish', 'A wish, made by the manual approach.',
           "Copies of the bulb’s own xy bulbs, stood on its skin by hand. The skin is raised to the lines across the spine alone. The vertical bulbs (the xz bulbs) are made by approach 3 of part C. No formula is run in space.")
 
