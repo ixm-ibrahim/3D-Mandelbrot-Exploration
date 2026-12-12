@@ -23,13 +23,13 @@ For each fractal, on its longest bulbs that have partner points (wish.pairs):
   carried    two places of a bulb that stand one straight over the other are both taken one step on by the 2D
              formula and stood upright in the bulb they land in: how far from one straight over the other they
              stand there (share of the sum of their heights; 0: the formula carries "one over the other" along).
-  rule       slide 7's rule run in this way (a point lies down round the own line of the bulb under it, as the way
+  rule       slide 8's rule run in this way (a point lies down round the own line of the bulb under it, as the way
              stood it up, then part B's rule decides; once): the share of the places inside the pieces placed by
              hand that it keeps, and of the places just outside their piece that it leaves out (lie.against's
              numbers, for each way).
 
 The rule in a way is lie.py's (lie.lay, lie.kept, lie.against with `way`): lying down is the way's own standing
-turned round. Slides 5 to 7 follow the way picked with the same functions.
+turned round. Slides 6 to 8 follow the way picked with the same functions.
 """
 import os, sys, math, time
 import numpy as np
@@ -133,7 +133,7 @@ def carried(k, way):
     d = np.concatenate(out) if out else np.array([np.nan]); return float(np.median(d)), float(np.percentile(d, 90))
 
 
-# ------------------------------------------------------------------------------------------ slide 7's rule, in each way
+# ------------------------------------------------------------------------------------------ slide 8's rule, in each way
 def against(k, way, rounds=LI.ROUNDS, most=1500, inside=0.85, outside=1.25):
     """lie.against for one way: the pieces are placed by hand in that way, and the rule lies down in that way"""
     return LI.against(k, rounds, most, inside, outside, way=way)

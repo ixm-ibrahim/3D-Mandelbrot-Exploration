@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's slide 4, "where the bulb spines come from". The pictures: frames.py;
+"""slide_common.py : the fixed words of part C's slide 5, "where the bulb spines come from". The pictures: frames.py;
 everything else a slide of part C needs: cslide.py, one folder up.
 
 Nothing on this slide is chosen by us. The bulb spines are the lines of lines.py: the middle bulb's spine (the

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 3, "bulbs on bulbs". Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 4, "bulbs on bulbs". Run by cslide.py (one folder up):
 
     python ..\\cslide.py c2               the whole slide          python ..\\cslide.py c2 --only 0,16,45    a first look
 
@@ -13,7 +13,7 @@ On a finer grid than the pictures' (cslide.py --tiles 4, for the solids of the 3
 one the pictures' grid chose, found by where its line begins: on another grid another bulb can end a little higher.
 
 The five steps (the numbers of frames are the same for the three fractals):
-    0  one frame: the last picture of slide 2 (the flat fractal and the copies of the spine, swollen)
+    0  one frame: the last picture of slide 3 (the flat fractal and the copies of the spine, swollen)
     1  the picture goes close to the bulb; its own line comes in, standing upright, and its label
     2  the label goes; a copy of what hangs on the bulb's sides rotates up about that line, thin, then swells; its label
     3  the label and the line go; every other body gets its copy the same way, all at once (three rounds: a copy

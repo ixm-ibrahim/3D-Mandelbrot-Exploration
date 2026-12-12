@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part D's first slide: the seam between a flat bulb and its vertical bulb, and the line
+"""frames.py : the pictures of part C's slide 2: the seam between a flat bulb and its vertical bulb, and the line
 we expect in its place. Run by cslide.py (one folder up):
 
-    python ..\\cslide.py d1               the whole slide
+    python ..\\cslide.py cy               the whole slide
 
-Everything is placed by the manual approach, on the solid part C ends with: the flat fractal and its vertical bulbs
-by wish.py (approach 3, which part C's slide 8 settles on), the line by skin.py, whose head tells the wish in full
+Everything is placed by the manual approach, on the solid slide 1 ends with: the flat fractal and its vertical bulbs
+by wish.py (by approach 3, which slide 9 settles on), the line by skin.py, whose head tells the wish in full
 (THE LINE: 90, 45, 90): the bulb itself, with the bulbs on its edge from the bulb over the middle of the spine (at 90
 degrees) to the bulb halfway to the end of the spine (at 45), stood upright about its spine, turned a quarter round
 and laid between the two flat bulbs and the two vertical bulbs over and under the middle of the spine; and those
@@ -38,7 +38,7 @@ CUT_HIGH = 470.0                     # how high the cut across the middle bulb s
 NEAR_MOST = 4.0                      # the close picture is at most this many times as large as the picture of the whole fractal
 EYE_CUT = (14.0, 14.0)               # the eye that looks at the cut: (degrees off the spine's direction, degrees above the plate)
 EYE_OVER = (90.0, 68.0)              # the eye that looks down on the bulb, its spine across the picture
-APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 8 settles on
+APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what slide 9 settles on
 VERSION = 'd1 10'
 
 

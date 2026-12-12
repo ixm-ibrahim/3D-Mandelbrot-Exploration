@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's slide 3, "bulbs on bulbs". The pictures: frames.py; everything
+"""slide_common.py : the fixed words of part C's slide 4, "bulbs on bulbs". The pictures: frames.py; everything
 else a slide of part C needs: cslide.py, one folder up. The bulbs are stood upright in the way the reader picked on
-slide 2 (the Way menu, ways.py); the page holds the shapes of each way for the fractals on which the ways differ."""
+slide 3 (the Way menu, ways.py); the page holds the shapes of each way for the fractals on which the ways differ."""
 from ways import WAY_MENU, WAYS, WAY_LINE, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF
 
 NAME = 'bulbs-on-bulbs'
 HEADING = 'Not only on top: every bulb carries bulbs of its own, all round'
 UNDER = ('The vertical bulbs of slide 1 are not the end. Each of them is a bulb with a spine of its own, and the same is done to it: '
          'the bulbs on its sides are rotated a quarter round that spine. And so on, for the bulbs that gives. '
-         'Every bulb is stood upright by the approach picked on slide 2; the menu changes it here too.')
+         'Every bulb is stood upright by the approach picked on slide 3; the menu changes it here too.')
 STATUS = ('wish', 'A wish, made by the manual approach.', 'The manual approach of slide 1 again: copies of bulbs, rotated up round spines to where we say they go. No formula is run in space.')
 STAGE_LINE = {
-    0: 'The flat fractal with its vertical bulbs, inflated: the last picture of slide 2.',
+    0: 'The flat fractal with its vertical bulbs, inflated: the last picture of slide 3.',
     1: ('1. Closer: a vertical bulb on the middle bulb. It is a bulb like any other, with smaller bulbs on its two sides and a spine: '
         'from the point where it stands to the point opposite.'),
     2: ('2. So the same is done to it: the bulbs on its sides are rotated a quarter round its spine. '

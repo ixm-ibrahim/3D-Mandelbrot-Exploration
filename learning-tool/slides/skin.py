@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """skin.py : what goes on a bulb's skin between its flat bulbs and its vertical bulbs, by the manual approach: the
-wish of part D's slides 1 and 3. (Slide 2, which bulb stands in the middle of a bare triangle: mid.py.)
+wish of part C's slide 2 (..\\cy: the yz line) and of part D's slide 3. (How a bare triangle is filled, part D's
+slides 1 and 2: mid.py.)
 
 THE NAMES. A bulb has three directions of its own: x along its spine, y across the spine in the flat plane, z up.
 They go with the bulb: where its spine bends, they bend with it. The bulbs that hang on a bulb are named by the two
@@ -8,14 +9,14 @@ directions they lie in:
 
     xy bulbs   the flat bulbs: they hang on the bulb's edge, in the flat plane (parts A and B)
     xz bulbs   the vertical bulbs: the same bulbs, stood upright over the spine (part C; wish.py, approach 3)
-    yz bulbs   the bulbs of slide 1's line here: round the bulb, across its spine
+    yz bulbs   the bulbs of the yz line here: round the bulb, across its spine
 
 Cut the solid of part C across the spine, through the bulb over the middle of the spine: the cut is a square on its
 corner, with an xy bulb at the left and the right corner and an xz bulb at the upper and the lower one. Its four
 sides are bare and straight: the SEAM between an xy bulb and its xz bulb. The flat fractal has nothing like it: its
 edge bends all the way, and bulbs hang all along it.
 
-The wish of slide 1: THE LINE: 90, 45, 90. Name the bulbs on a bulb's edge by degrees: 0 at an end of the spine, 90
+The wish of part C's slide 2: THE LINE: 90, 45, 90. Name the bulbs on a bulb's edge by degrees: 0 at an end of the spine, 90
 over (under) its middle, 45 halfway between. The seam joins two 90 bulbs: the xz bulb and the xy bulb are the same
 bulb, once stood upright and once flat. So the bulb halfway along the line is a 45 bulb, and from it to either end
 the line is what the flat fractal has between a 45 bulb and a 90 bulb: that stretch of the edge, with the bulbs that
@@ -60,30 +61,30 @@ Step 3 is where the copy is laid into the room it has. HOW A COPY IS LAID:
 (Which end of the spine goes to which xy bulb is a choice: the other way round the picture is its mirror image.
 The choice made here keeps the three directions in their order: spine -> across -> up -> spine.)
 
-The wish of slide 3: THE SKIN BETWEEN. Slide 1's line leaves the skin in triangles: an eighth of it, between
+The wish of slide 3: THE SKIN BETWEEN. The yz line leaves the skin in triangles: an eighth of it, between
 E an end of the spine, T the root of the xz bulb over the middle, and S the root of the xy bulb across from the
 middle. Each of its three sides is a line of bulbs:
 
     E - S   the flat edge: the xy bulbs hang on it
     E - T   the line over the spine: the xz bulbs stand on it
-    T - S   the line of slide 1: the yz bulbs
+    T - S   the yz line: the yz bulbs
 
 and each of the three is set into the triangle again and again, smaller towards the corner across from it. That is
-three FAMILIES of lines; every line of them is the bulb's own rim again, fitted to four roots as in slide 1:
+three FAMILIES of lines; every line of them is the bulb's own rim again, fitted to four roots as the yz line was first:
 
     x  across the spine. Every xy bulb has a partner on the other side of the spine and each of the two has its
-       xz bulb: the same cut can be made through every such PAIR, and the line of slide 1 is put into it.
+       xz bulb: the same cut can be made through every such PAIR, and the yz line is put into it.
        Smaller towards E. It joins the xy bulb at the angle t of the edge to the xz bulb at t.
     y  along the spine, upright, on either side of it. For an xy bulb at t and the one of its own side at 1/2 - t:
-       the rim's two ends on their two roots, its roots over and under the middle on the line of slide 1 above and
+       the rim's two ends on their two roots, its roots over and under the middle on the yz line above and
        below (where that line carries the bulbs that hang t away from the ones over and under the middle). Smaller
        towards S. It joins the xy bulb at t to the yz bulb that is as far from T.
     z  level with the plate, above and below it. For the same two xy bulbs: the rim's two ends on the roots of
-       their two xz bulbs, its two side roots on the line of slide 1 on either side, where that line carries
+       their two xz bulbs, its two side roots on the yz line on either side, where that line carries
        those two bulbs. Smaller towards T. It joins the xz bulb at t to the same yz bulb from the other side.
 
 So one more line of each family across a triangle joins the middles of its three sides, and cuts it into four. Every
-copy, slide 1's line too, is laid by the bulb's own spine (where_own): the four roots are counted from the spine
+copy, the yz line too, is laid by the bulb's own spine (where_own): the four roots are counted from the spine
 (how far along it, how far to its left, how high), the copy is laid in those three numbers, and it is laid back
 along the spine, so that where the spine bends (Twisted) the copy bends with it; the bulbs on it are carried whole.
 (Where the spine is straight, Basilica and Rabbit, that is the same as laying it straight.) So a line across the
@@ -102,9 +103,9 @@ stands halfway between the two along the spine as well, and the line leaves both
 to the left and how high a point lies is as HOW A COPY IS LAID says. (Laid straight from one xy bulb to the other,
 the line was a slanted wall through the bulb: where it left the xy bulbs it lay 36 degrees off the direction
 across the spine on the Twisted fractal, and cut through the side of the swollen body.) The lines along the spine
-and the level ones are laid as before; they hang on slide 1's line, and so go with it.
+and the level ones are laid as before; they hang on the yz line, and so go with it.
 
-THE BULB'S OWN ARMS (slide 1's line). On the plate the line is in xy space, and there the way from an xy bulb's root
+THE BULB'S OWN ARMS (the yz line). On the plate the line is in xy space, and there the way from an xy bulb's root
 into the bulb is the bulb's own: its ARM, the line from the root to the bulb's middle that the bulb's shape gives
 (as lines.py finds a bent spine: hold the bulb's edge cold, warm the bulb at its middle, and go from the root
 straight up the warmth). On the Basilica and the Rabbit that is the straight way across the spine. On the Twisted
@@ -118,7 +119,7 @@ Twisted fractal 0.006 off it (the horn is 0.03 to 0.06 wide there), and its last
 where the horn is hooked. The line's end is the horn rotated about the arm (THE LINE'S END AT AN XY BULB), so the
 arm's outer part (ARM_MID) is moved onto the horn's middle: across the arm, to where the body is as far from its
 edge on one side as on the other; and it comes into the root along the horn. (Basilica, Rabbit: moved by 0.001.)
-THE WEDGES (slide 1's line). The line is made of the solid part C ends with, not of a stand-in for it. A WEDGE: of
+THE WEDGES (the yz line). The line is made of the solid part C ends with, not of a stand-in for it. A WEDGE: of
 a quarter of the bulb the part between the straight lines from the bulb's middle M to the 90 bulb's root R and to
 the 45 bulb's root Q, as the flat solid is swollen there: its own edge with every notch, its own facets, its own
 heights; and the side bulbs that hang on the edge from Q to R. M goes to the middle of the cut, R to the xz bulb's
@@ -127,9 +128,9 @@ places between go: THE TWO SPACES OF THE LINE; THE LINE'S END AT AN XY BULB). Si
 the laid edge's own points. The wedges are laid as many times as thick as their flat sides are made larger (one
 number for the whole line). On its way the line is three pieces, each closed at its cuts (yz_parts, _yz_side).
 Where it lies at its end its body is ONE solid, a single surface (yz_fold): nothing shows where two wedges meet.
-(A LENS lays a copy's body by the spine, into an evened rim: the lines of slides 2 and 3.)
+(A LENS lays a copy's body by the spine, into an evened rim: the lines of part D's slides 3 and 4.)
 Bulbs that hang at the 90 bulbs' own roots are not copied (ROOT_NEAR): the line's two ends have them already.
-THE TWO SPACES OF THE LINE (slide 1's line; _yz_base, _yz_up, _yz_lay). The line joins an xz bulb to an xy bulb,
+THE TWO SPACES OF THE LINE (the yz line; _yz_base, _yz_up, _yz_lay). The line joins an xz bulb to an xy bulb,
 and those are one bulb in two spaces (FROM XY SPACE TO XZ SPACE): the xy bulb hangs in the flat fractal's own
 space, the xz bulb in the warped space of the xz copy, where approach 3 has moved the parts of the bulb so that
 the bulbs over and under the middle stand over the middle of the spine. Each half of a quarter of the line is
@@ -156,7 +157,7 @@ four 45 roots 0.25 from the middle, R over the middle (0.01 to 0.02 along the sp
 half is moved by 0.12 at most, one of the lower half by 0.15 in two quarters and 0.02 in the other two. (Before,
 both halves were the flat wedge, laid as it is: on the Twisted fractal the line's left and right sides were unlike
 each other, its 45 bulbs 0.39 and 0.25 from the cut's middle, and its upper half unlike the xz copy it starts from.)
-THE LINE'S END AT AN XY BULB (slide 1's line; _yz_base 'arm', _arm_at, _yz_lay). Where the line reaches the plate it
+THE LINE'S END AT AN XY BULB (the yz line; _yz_base 'arm', _arm_at, _yz_lay). Where the line reaches the plate it
 is to be the flat bulb's own horn there, rotated a quarter about the horn: the yz bulbs next to the xy bulb are the
 xy bulbs next to it, stood up. "Rotated up about the arm" above is exact only where the arm is the straight line
 from the middle to the root R, and the wedge is laid by that straight line. On the Twisted fractal the horn's
@@ -180,7 +181,7 @@ as the flat horn is high (0.998 of it). Basilica and Rabbit: the arm is the stra
 The rim (the red line, and which way a side bulb points) is the edge's own points as laid, straight between them.
 
 Then the skin itself is raised to the lines (LOFT). For the lines across the spine (loft): a place of the bulb lies
-on one such line. Seen from above every one of them goes as slide 1's line does: it leaves the spine square to it,
+on one such line. Seen from above every one of them goes as the yz line does: it leaves the spine square to it,
 over the place its xz bulbs stand at, and bends over to its partner point of the edge on that side, which lies
 before or behind that place of the spine (_mix: how far it has bent over at each share of the way across; _rays:
 the lines, evened out so that no two of them cross inside the bulb; _chord: the line a place lies on). Over the
@@ -541,7 +542,7 @@ def _edge(G, b, t, way=WAY):
 
 
 def first_at(G, b, t, way=WAY):
-    """where the line of slide 1 (the copy for the pair over the middle) carries the points of body b's edge at
+    """where the yz line (the copy for the pair over the middle) carries the points of body b's edge at
     the angles t -> (plate places, heights)"""
     So = source(G, b, way); t = np.asarray(t, float); qi, lam = _quarter(np.ravel(t)); bent = own_frame(G, b, way)
     P0, Cp = fit4(G, b, _pair_ln(G, b, top_pair(G, b, way)), way, own=bent); Y = P0 + _rim3(So, Cp, qi, lam)
@@ -551,8 +552,8 @@ def first_at(G, b, t, way=WAY):
 
 
 def firsts(G, b, way=WAY):
-    """the three lines that bound the bare skin after slide 1, each as a copy of body b's rim: {'x': the line of
-    slide 1 (across the spine, through the pair over the middle), 'y': the line the vertical bulbs stand on (the rim
+    """the three lines that bound the bare skin after part C, each as a copy of body b's rim: {'x': the yz
+    line (across the spine, through the pair over the middle), 'y': the line the vertical bulbs stand on (the rim
     upright over the spine), 'z': the edge the flat bulbs hang on (the rim as it lies)}; a copy: {'tag', 'ends': {1:
     where the far end of the spine goes, 0: the root end}, 'sides': {1: where the root of the bulb over the middle
     goes, -1: of the one under it}}, each a (plate place, height)"""
@@ -571,11 +572,11 @@ def more_lines(G, b, way=WAY, least=LEAST):
     Two columns of one side that hang as far from the two ends of the spine (at the angles t and 0.5 - t on the
     left) are joined twice:
       'y'  ALONG the spine. The rim stands upright as the vertical bulbs do, moved to that side: its two ends on the
-           roots of the two flat bulbs, its top and its bottom on the line of slide 1, as far down that line from
+           roots of the two flat bulbs, its top and its bottom on the yz line, as far down that line from
            the vertical bulb as the two columns hang from the ends of the spine (the angle 0.25 + t of the rim that
-           slide 1 laid there).
+           the yz line laid there).
       'z'  LEVEL with the plate. The rim lies as the flat fractal does, lifted: its two ends on the roots of the two
-           columns' vertical bulbs, its two sides on the line of slide 1, where slide 1 laid the two columns' roots.
+           columns' vertical bulbs, its two sides on the yz line, where it laid the two columns' roots.
     With the lines across the spine (pairs_of) these are three families. Each is one of the three lines that bound
     an eighth of the bulb's skin (firsts), again and again, smaller towards the corner that lies across from it."""
     Bd = G['bodies'][b]; key = '_skinmore%d' % way
@@ -657,7 +658,7 @@ def where_own(G, b, ln, way=WAY, thick=1.0):
     spine: how far along it, how far to its left, how high. The copy is laid in those three numbers (fit4, own) and
     laid back along the spine, so it bends as the spine does where it comes to lie. A side bulb of the rim is not
     bent: it goes with its root, whole. Where the spine is straight (Basilica, Rabbit) this is where4. Every line
-    is laid this way: those across the spine (slide 1's line, the pairs: where, first_at), those along it and the
+    is laid this way: those across the spine (the yz line, the pairs: where, first_at), those along it and the
     level ones (put_line)."""
     if not own_frame(G, b, way): return where4(G, b, ln, way, thick)
     So = source(G, b, way); P0, Cp = fit4(G, b, ln, way, own=True); Bd = G['bodies'][b]
@@ -763,7 +764,7 @@ def _rays(G, b, way=WAY):
     finely; cc: the place of the spine the chord's xz bulbs stand over; a: RAY_ACROSS distances from the spine,
     evenly; {1: off on the left side, -1: on the right}). The chord x leaves the spine at cc(x) to either side and
     at the distance a from the spine it lies off(x, a) further along the spine. It reaches R(x) across, to its
-    partner point of the edge, which lies m(x) R(x) further along; on the way it goes as slide 1's line does: at the
+    partner point of the edge, which lies m(x) R(x) further along; on the way it goes as the yz line does: at the
     share u of the way across, m R mix(u) further along (_mix). m and R are evened out over RAY_EVEN partner points
     (the edge is ragged: chords laid to its every dent cross each other, and the skin would stand in steps where
     they do). And if chords still cross inside the body, all of them are made more like one another (as the chord
@@ -871,7 +872,7 @@ def lofts(G, b, way=WAY):
 
     def edge(x, left): return W._cinterp(x, K['x'], K['zl'] if left else K['zr'])
 
-    def first(x, left): q, h = first_at(G, b, 0.5 * x / n if left else 1.0 - 0.5 * x / n, way); return spined(q), h          # where the line of slide 1 carries the edge's point at the chord x
+    def first(x, left): q, h = first_at(G, b, 0.5 * x / n if left else 1.0 - 0.5 * x / n, way); return spined(q), h          # where the yz line carries the edge's point at the chord x
 
     def over_spine(x):                                                      # where a pair hanging at the chord x would have its vertical bulbs: over which place of the spine, and how high
         return spined(W._over(Bd, np.interp(np.ravel(x), K['x'], K['cc']))[0].reshape(x.shape)), np.interp(np.interp(x, K['x'], K['cc']), *crest(G, b, way))
@@ -934,8 +935,8 @@ def raise_skin(Sc, b, rise=1.0, way=WAY, across=False):
     Sc.graft(b, None, fn, ('loft', int(b), way) + (('across',) if across else ()), 1.0, part=(So['own'], _box(So['own'])), phase=r)
 
 
-# ================================================================================================ slide 1's line: 90, 45, 90
-# THE LINE, THE BULB'S OWN ARMS and THE ROUND PICTURE in the head: the line as slide 1 shows it. (Slides 2 and 3 still
+# ================================================================================================ the yz line: 90, 45, 90
+# THE LINE, THE BULB'S OWN ARMS and THE ROUND PICTURE in the head: the line as part C's slide 2 shows it. (Part D's slides 3 and 4 still
 # stand on the line as it was before: put, first_at, loft: the whole stretch of the edge from the bulb over the middle
 # to the end of the spine, laid by the spine. They are to be made anew on this one.)
 INNER_GRID = 0.0013          # a body's inside is worked out on a grid of its own about this coarse (units), whatever grid the pictures have
@@ -1059,7 +1060,7 @@ def _space(G, b, Y, high, way=WAY):
 
 
 def _wedges(So):
-    """THE WEDGES of the body (slide 1's line; see the head) -> by quarter (R - M, Q - M): from the body's middle to
+    """THE WEDGES of the body (the yz line; see the head) -> by quarter (R - M, Q - M): from the body's middle to
     the root of the bulb over (under) the middle of the spine, and to the root of the bulb in the middle of the
     quarter (plate, complex)"""
     if 'wedges' not in So: So['wedges'] = np.array([(complex(So['R'][d] - So['M']), complex(So['poly'][i][KNOTS // 2] - So['M'])) for i, (e, d) in enumerate(SECS)])
@@ -1083,7 +1084,7 @@ def _in_wedge(So, P, qs=(0, 1, 2, 3)):
 
 
 def _yz_side(So, P, qs, Hown, Lv):
-    """the plate places P for a piece of slide 1's line on its way, made of the wedges qs -> (j, a, b: the place is
+    """the plate places P for a piece of the yz line on its way, made of the wedges qs -> (j, a, b: the place is
     laid as the wedge j's place M + a (R - M) + b (Q - M); past: it lies past a side of the wedges, and that place
     is the nearest one ON the side; H: how high the flat solid stands over that place (where `past`); ms: how far
     past the sides it lies).
@@ -1096,7 +1097,7 @@ def _yz_side(So, P, qs, Hown, Lv):
 
 
 def _yz_base(G, b, way=WAY):
-    """where slide 1's line of body b lies, before its side bulbs (yz_fit; THE TWO SPACES OF THE LINE in the head).
+    """where the yz line of body b lies, before its side bulbs (yz_fit; THE TWO SPACES OF THE LINE in the head).
     In the three numbers of _frame, counted from the line's middle 'P0' (halfway between the ends of the two arms):
         'A', 'V'       by quarter: the end of the arm on the quarter's side of the cut (where the xy bulb hangs), and
                        the root of the xz bulb over (under) the middle; 'high': how high those roots stand
@@ -1168,7 +1169,7 @@ def _arm_at(G, b, P, way=WAY):
 
 def _yz_lay(G, b, fl, j, a, bb, way=WAY):
     """THE TWO SPACES OF THE LINE (the head): the wedges' places M + a (R - M) + bb (Q - M) (j: their quarters) as a
-    half of slide 1's line lays them (fl: the half that is flipped over; one for all, or one each) -> three numbers
+    half of the yz line lays them (fl: the half that is flipped over; one for all, or one each) -> three numbers
     each, counted from the line's middle. A place is laid as its half's own space has it (flipped over: the wedge
     rotated up about the arm; else: the xz copy, _yz_up), and moved by its share of what the place of the ray to Q
     as far out (a + bb) is moved by, to where the two halves meet (the straight line from the cut's middle to
@@ -1248,7 +1249,7 @@ def _fold(So, P, rays):
 
 
 def _yz_copy(G, b, fl, tau, way=WAY):
-    """a half of slide 1's line of body b (_yz_base). fl: the half that is flipped over -> 'A', 'V' (by quarter),
+    """a half of the yz line of body b (_yz_base). fl: the half that is flipped over -> 'A', 'V' (by quarter),
     'P' (by quarter: where the root of the bulb in the middle goes: the two halves meet there), 'N' (by quarter: the
     direction the line is thick in, length 1; flipped over, not mirrored: what was the wedge's one face is its
     other), 'fl', 'tau' (how many times as thick the wedges are laid), 'root', 'tab' (by side bulb, see _copy:
@@ -1269,7 +1270,7 @@ def _yz_copy(G, b, fl, tau, way=WAY):
 
 
 def yz_fit(G, b, way=WAY):
-    """where slide 1's line of body b goes -> (P0: the middle between its two ends; {False: the half that is laid as
+    """where the yz line of body b goes -> (P0: the middle between its two ends; {False: the half that is laid as
     it is, True: the half that is flipped over} (_yz_copy); how high the xz bulbs' roots stand), in the three
     numbers of _frame (_yz_base, _yz_lay). The line is laid as many times as thick as its flat sides are made
     larger (the root of that: one number for the whole line, so the halves fit)"""
@@ -1283,7 +1284,7 @@ def yz_fit(G, b, way=WAY):
 
 
 def yz_parts(G, b, way=WAY):
-    """the pieces slide 1's line of body b is made of -> [{'fl' (it is flipped over), 'qs' (its wedges: quarters),
+    """the pieces the yz line of body b is made of -> [{'fl' (it is flipped over), 'qs' (its wedges: quarters),
     'part' (its places: a bool grid and its part of the grid, for wish.Scene.graft), 'carry' (by side bulb, and
     one more for no bulb: it goes with this piece), 'end' (it is drawn where the line lies at its end, not on
     its way), 'fold' (it is the line's body as one solid, yz_fold)}].
@@ -1336,7 +1337,7 @@ def _yz_marks(G, b, way=WAY):
 
 
 def _yz_on_way(G, b, turn, flip, S, qi, Xp, Xs, way=WAY):
-    """places of slide 1's line on their way (where_yz: turn) -> three numbers of space each. S: where they are
+    """places of the yz line on their way (where_yz: turn) -> three numbers of space each. S: where they are
     copied from (plate x and y, counted from the body's middle, and their height); qi: their quarters; Xp: where
     the half that is laid as it is puts them; Xs: where the flipped half does. (What a turn does not use may be None.)
     The flip: half a turn about the line from the middle of the cut through the root of the bulb in the middle of
@@ -1354,7 +1355,7 @@ def _yz_on_way(G, b, turn, flip, S, qi, Xp, Xs, way=WAY):
 
 
 def where_yz(G, b, piece=0, way=WAY, turn=3.0, thick=1.0, heights=None, a=1.0, sharp=None):
-    """for a piece of slide 1's line of body b (yz_parts): the function wish.Scene.graft asks where the source's
+    """for a piece of the yz line of body b (yz_parts): the function wish.Scene.graft asks where the source's
     places go. turn: how far the line has come: 0 its places lie where they are copied from; 1 they stand upright
     about the spine; 2 they are turned round and laid between the bulb in the middle and the xz bulb (every piece
     lies there); 3 the flipped pieces are flipped over and lie between the bulb in the middle and the xy bulb.
@@ -1430,13 +1431,13 @@ def where_yz(G, b, piece=0, way=WAY, turn=3.0, thick=1.0, heights=None, a=1.0, s
 
 
 def yz_small(G, b, way=WAY):
-    """how large slide 1's line is laid against the body it is copied from (see small)"""
+    """how large the yz line is laid against the body it is copied from (see small)"""
     So = source(G, b, way); Cy = yz_fit(G, b, way)[1][False]; A, V = Cy['A'], Cy['V']
     return float(max(np.linalg.norm(A[0] - A[1]) / max(abs(So['E'][1] - So['E'][0]), 1e-12), np.linalg.norm(V[0] - V[2]) / max(2.0 * So['half'], 1e-12)))
 
 
 def put_yz(Sc, b, a=1.0, turn=3.0, way=WAY, thick=1.0, moves=False, body=True):
-    """draws slide 1's line of body b into the Scene Sc: its pieces (yz_parts), each a solid of its own (turn,
+    """draws the yz line of body b into the Scene Sc: its pieces (yz_parts), each a solid of its own (turn,
     thick: see where_yz; moves: see put). What is flipped over is drawn from where it leaves the other (turn > 2).
     At its end (turn 3) the line is drawn as its body in one solid and its side bulbs (yz_fold). body False (at its
     end): the side bulbs alone, for a skin that passes through the line's rim (mid.py): the line's own body lies
@@ -1450,8 +1451,46 @@ def put_yz(Sc, b, a=1.0, turn=3.0, way=WAY, thick=1.0, moves=False, body=True):
         Sc.graft(b, None, where_yz(G, b, i, way, t, thick, Sc.heights, a, (Sc.k, Sc.pointed)), ('line', int(b), 'yz', i, way), a, part=Pc['part'], phase=t + 8.0 * (1.0 - thick), size=size, anywhere=Pc['fold'])
 
 
+def yz_way(G, b, way=WAY):
+    """the approach the yz line of body b is laid by in a picture whose bulbs are stood upright by approach `way`
+    (wish.WAYS) -> None: such a picture has no yz line. Approaches 2 and 3 stand the bulb over the middle of the
+    spine straight over the bulb under it: the line is laid by the picture's own approach. Approach 1 slides no
+    bulb along the spine. Where it stands the bulbs as approach 3 does, or very nearly (a spine that is drawn as it
+    is: wish.plan has nothing to plan; the Basilica, the Rabbit, the Mandelbrot set), the line is laid by
+    approach 3. Where the upright bulbs lean (Twisted) the bulb on top does not stand over the bulb underneath:
+    there is no cut across the bulb for the line to lie in."""
+    way = int(way)
+    if way >= 2: return way
+    return WAY if W.plan(G, b, 1) is None else None
+
+
+def yz_bulbs(G, way=WAY):
+    """the bulbs of the spine on which a picture of the WHOLE fractal draws the yz line (part C's slides after the
+    one that tells the line; put_yz_all): the first bulb of the spine that has one. That is the middle bulb of each
+    of the three fractals, and on the Mandelbrot set the round bulb beside the heart.
+    Not yet the others:
+        the smaller bulbs of the spine. The bulbs over and under their middle hang nearer one end of the spine than
+        the bulb is wide there (python ..: source: |E - M| against 'half'). The line is the bulb laid across
+        itself, so its own body is then longer than the room it has, and comes out through the bulb's skin.
+        the Mandelbrot set's heart. Its bulbs at a quarter of the way round hang straight across from its cusp,
+        where its spine ends: the cut across it has no middle inside the body (source finds none)."""
+    for b in W.spine(G):
+        w = yz_way(G, b, way)
+        if w is not None and source(G, b, w) is not None and top_pair(G, b, w) is not None and inner(G, b, w) is not None: return [int(b)]
+    return []
+
+
+def put_yz_all(Sc, a=1.0, thick=1.0):
+    """draws the yz line into the Scene Sc on every bulb a picture of the whole fractal has it on (yz_bulbs), laid
+    by the approach that goes with the Scene's (yz_way) and as high as the Scene's solids stand (its heights: the
+    inflation picked) -> the bulbs it was drawn on"""
+    got = yz_bulbs(Sc.G, Sc.way)
+    for b in got: put_yz(Sc, b, a=a, way=yz_way(Sc.G, b, Sc.way), thick=thick)
+    return got
+
+
 def yz_edge(G, b, end=1, side=1, n=LINE_N, way=WAY):
-    """the stretch of body b's edge that slide 1's line is made of, in the quarter (end, side): from the root of the
+    """the stretch of body b's edge that the yz line is made of, in the quarter (end, side): from the root of the
     bulb over (under) the middle of the spine to the root of the bulb in the middle of the quarter -> (plate places,
     lam of each): the edge's points at the KNOTS' angles, straight between them"""
     So = source(G, b, way); lam = np.linspace(1.0, 0.5, n)
@@ -1459,7 +1498,7 @@ def yz_edge(G, b, end=1, side=1, n=LINE_N, way=WAY):
 
 
 def yz_line(G, b, end=1, side=1, turn=3.0, n=LINE_N, way=WAY):
-    """that stretch as it lies in slide 1's line at `turn` (where_yz) -> [(plate places, heights)]: one line while
+    """that stretch as it lies in the yz line at `turn` (where_yz) -> [(plate places, heights)]: one line while
     only the half that is laid as it is is there; two while the other half is flipped over; and at the end one line,
     from the xz bulb's root over the bulb in the middle to the xy bulb's root"""
     So = source(G, b, way); P0, Cps, high = yz_fit(G, b, way); qi = np.full(n, SECS.index((int(end), int(side)))); p, lam = yz_edge(G, b, end, side, n, way); turn = float(turn)
@@ -1473,7 +1512,7 @@ def yz_line(G, b, end=1, side=1, turn=3.0, n=LINE_N, way=WAY):
 
 
 def yz_at(G, b, side, u, mu, way=WAY):
-    """slide 1's line (90, 45, 90) on the side `side` of body b's spine (1 left, -1 right), above the plate (u 1) or
+    """the yz line (90, 45, 90) on the side `side` of body b's spine (1 left, -1 right), above the plate (u 1) or
     below it (-1): the points of its rim at mu of the way from the xy bulb's root (0) over the 45 bulb (1/2) to the
     xz bulb's root (1), evenly by the angle the flat fractal counts its bulbs by -> (plate places, heights)"""
     P0, Cys, high = yz_fit(G, b, way); Ba = _yz_base(G, b, way); mu = np.clip(np.ravel(np.asarray(mu, float)), 0.0, 1.0)

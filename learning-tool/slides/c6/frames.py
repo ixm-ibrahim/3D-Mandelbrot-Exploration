@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 7, "one test for every point of space". Run by cslide.py:
+"""frames.py : the pictures of part C's slide 8, "one test for every point of space". Run by cslide.py:
 
     python ..\\cslide.py c6               the whole slide          python ..\\cslide.py c6 --only 0,15,35    a first look
 
@@ -15,7 +15,7 @@ The five steps (the numbers of frames are the same for the three fractals):
     0  one frame: the flat fractal, thin
     1  it swells into part B's shape: the points that never lie down
     2  every bulb's vertical bulbs rise (chains of one bulb): kept after lying down once
-    3  the picture comes close to the bulb slide 3 goes close to; the bulbs on bulbs rise (chains of two)
+    3  the picture comes close to the bulb slide 4 goes close to; the bulbs on bulbs rise (chains of two)
     4  the chains of three rise; the picture goes back to the whole fractal
 """
 import os, sys, math
@@ -35,15 +35,15 @@ PARTS = {
     4: (('rise', 10), ('out', 12)),
 }
 BOARD = C.Board(PARTS)
-ROUNDS = 3                           # the chains have at most this many bulbs (as slide 3)
+ROUNDS = 3                           # the chains have at most this many bulbs (as slide 4)
 VERSION = 'c6 7'
 
 
-def F2(): return C._module(os.path.join(HERE, '..', 'c2'), 'frames')          # slide 3: the bulb it goes close to, and its close view
+def F2(): return C._module(os.path.join(HERE, '..', 'c2'), 'frames')          # slide 4: the bulb it goes close to, and its close view
 
 
 def state(i):
-    """what frame i shows: near (0 the whole fractal, 1 close to slide 3's bulb), flat (how swollen the flat fractal
+    """what frame i shows: near (0 the whole fractal, 1 close to slide 4's bulb), flat (how swollen the flat fractal
     is), rise (how far the chains of one, two and three bulbs have risen)"""
     n, name, j, c = BOARD.where(i); t = j / float(c)
     st = {'near': 0.0, 'flat': 0.0, 'rise': (0.0, 0.0, 0.0)}

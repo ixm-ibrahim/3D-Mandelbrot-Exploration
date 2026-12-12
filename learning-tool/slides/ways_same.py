@@ -7,7 +7,7 @@ each other. Nothing a slide shows is made here.
 
 On the Basilica and the Rabbit the two sides of a bulb lie straight across its spine, so the three ways must give
 the same shape there, or very nearly: that is the check that each way is carried out right. On Twisted they differ,
-and by how much is the point of slide 2.
+and by how much is the point of slide 3.
 
 What is compared is what the page shows, not what wish.py would work out again: the solids of the frames the steps
 end on, as they are kept in the slide's folder (fine_<k>_<n>.json for way 1, fine_<k>w<way>_<n>.json for the other

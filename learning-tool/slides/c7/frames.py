@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 8, the mix of an inflation of part B with an approach to the vertical
+"""frames.py : the pictures of part C's slide 9, the mix of an inflation of part B with an approach to the vertical
 bulbs. Run by cslide.py (one folder up):
 
     python ..\\cslide.py c7 --way 2      the shapes of the second pair of choices (and so for 3 to 15: see below)
@@ -10,18 +10,20 @@ Before: the counted shapes of part B's options (..\\pickshape.py, ..\\pairshape.
 The page has two menus (cslide.py: WAYS and WAY2). cslide.py numbers the pairs of their choices: (the inflation - 1) * 3
 + the approach, and sets wish.WAY (the approach) and wish.WAY2 (the inflation) for the run.
 
-Everything is placed by the manual approach, as on slide 3 (..\\c2\\frames.py): the copies of the bulbs are stood upright
+Everything is placed by the manual approach, as on slide 4 (..\\c2\\frames.py): the copies of the bulbs are stood upright
 with wish.py, three rounds. What is new is how thick they are. A solid of wish.py is a part of the flat fractal's
-grid that is as thick over each place as Scene.heights says. On slides 1 to 7 that is the place's distance to the
+grid that is as thick over each place as Scene.heights says. On slides 1 to 8 that is the place's distance to the
 fractal's edge (part B's whole circle, never reset). Here it is the height of the inflation picked: how high its
 counted shape stands over the place (optshape.field, from every place of the grid). A copy is inflated like the part
 of the flat fractal it is a copy of. Where the inflation keeps nothing over a place of the flat fractal, the place is
 left out of every solid.
 
-The three steps, one frame each:
+The four steps, one frame each:
     0  the flat fractal with the inflation picked
-    1  and its vertical bulbs: the copies about the spines of the middle row of bulbs (the last picture of slide 2)
-    2  and a copy about the spine of every bulb of those copies, and of every bulb of those (the last picture of slide 3)
+    1  and its vertical bulbs: the copies about the spines of the middle row of bulbs (the last picture of slide 3)
+    2  and the yz line of slide 2 (..\\cy), on the bulb skin.yz_bulbs names: the bulb laid across itself, as high as the
+       inflation picked stands (skin.put_yz_all; its head says with which approaches there is a line: yz_way)
+    3  and a copy about the spine of every bulb of those copies, and of every bulb of those (the last picture of slide 4)
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,12 +33,13 @@ import base as B
 import wish as W
 import cslide as C
 import optshape as OS
+import skin
 
 S = C.words(HERE)
-PARTS = {0: (('still', 1),), 1: (('up', 1),), 2: (('all', 1),)}
+PARTS = {0: (('still', 1),), 1: (('up', 1),), 2: (('line', 1),), 3: (('all', 1),)}
 BOARD = C.Board(PARTS)
 ROUNDS = 3                           # how many bodies a chain has at most
-VERSION = 'c7 1'
+VERSION = 'c7 2'
 _heights = {}
 
 
@@ -52,7 +55,7 @@ def heights(k, option):
     zoom = W.ZOOM is not None
     if (k, option, zoom) not in _heights:
         G = W.geo(k)
-        if option == 'circle': got = (G['far'], None)                       # as on slides 1 to 7 (Scene.swell_to(1))
+        if option == 'circle': got = (G['far'], None)                       # as on slides 1 to 8 (Scene.swell_to(1))
         else:
             if zoom: mem, up = OS.fresh_field(k, option)
             else:
@@ -83,7 +86,8 @@ def picture(k, st, labels=True):
     first = [(b,) for b in W.spine(G)]
     if st['n'] >= 1:
         for ch in first: Sc.copy(ch, 1.0, 1.0, only=only)
-    if st['n'] >= 2:
+    if st['n'] >= 2: skin.put_yz_all(Sc)
+    if st['n'] >= 3:
         for ch in W.chains(G, ROUNDS):
             if ch not in first: Sc.piece(ch, [1.0] * len(ch), [1.0] * len(ch), only=only)
     img = B.frame(); img.alpha_composite(Sc.image())
@@ -93,6 +97,20 @@ def picture(k, st, labels=True):
 def draw(k, i): return picture(k, state(i))
 
 
+def line_way(k, way):
+    """the approach the yz line is laid by for the page's pair of choices `way` (cslide.py numbers them: (the
+    inflation - 1) * 3 + the approach) -> None: that pair has no line (skin.yz_way)"""
+    G = W.geo(k); return skin.yz_way(G, G['mid'], (int(way) - 1) % len(S.WAYS) + 1)
+
+
+def lines(k, way):
+    """the lines of the slide's own for fractal k and the pair of choices `way`: the step of the yz line says
+    whether the approach picked has one"""
+    if line_way(k, way) is None: return {2: S.NO_LINE}
+    return {}
+
+
 def prepare(k):
     """before the frames are drawn by several processes: the solid's pieces are worked out once"""
-    W.geo(k)
+    G = W.geo(k)
+    for b in skin.yz_bulbs(G, W.WAY): skin.yz_parts(G, b, skin.yz_way(G, b, W.WAY))

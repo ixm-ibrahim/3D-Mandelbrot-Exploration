@@ -23,7 +23,7 @@ far from the flat fractal's edge, part B's shape of slide 6, in place of the rou
      as far), and everything that hangs on its side is rotated as it is, without bending, about the line's direction
      at the place where it hangs. A line that bends more sharply than its body is wide cannot carry the body that
      way without tearing it, so such a line is made gentler first, its two ends kept (_ease).
-     Slide 1 stands the families of the spine upright. Slide 3 goes on: every body of every copy has a line of its
+     Slide 1 stands the families of the spine upright. Slide 4 goes on: every body of every copy has a line of its
      own again, and gets a copy of what it carries about that line too (a chain of bodies).
 
     import wish as W

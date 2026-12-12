@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """fill.py : other ways to fill a bulb's bare skin with bulbs, by the manual approach: the wish of part D's
 slide 4. (skin.py's own way, lines in three directions, is slide 3; which bulb stands in the middle of a triangle:
-mid.py, slide 2.)
+mid.py, slides 1 and 2.)
 
-After slide 1 the skin of a bulb lies in eight bare triangles, each between three lines of bulbs (skin.py's head):
+After part C the skin of a bulb lies in eight bare triangles, each between three lines of bulbs (skin.py's head):
 
     E - S   the flat edge, from an end E of the spine to the root S of the flat bulb across from the spine's middle
     E - T   the line over the spine, from E to the root T of the vertical bulb over (under) the middle
-    S - T   the line of slide 1
+    S - T   the yz line
 
 So a triangle lies between two big bulbs, halfway along the spine (the flat one at S, the vertical one at T), and
 the body at the end of the spine (E: the body the bulb hangs on, or the one that hangs on its far end).
@@ -51,7 +51,7 @@ How they are placed (a proof of concept):
     a CHART     of a triangle: every place of it by two numbers, how far along the bulb's spine it lies (sg) and how
                 far round the spine from the flat edge (th: 0 at the edge, a quarter round over the spine, counted
                 evenly along the skin of the cut across the spine there). The three sides are read from what is
-                there (the flat edge, the vertical bulbs' roots, the line of slide 1) at 2 ** DEPTH + 1 points each,
+                there (the flat edge, the vertical bulbs' roots, the yz line) at 2 ** DEPTH + 1 points each,
                 evenly by the angle the flat fractal counts its bulbs by; inside, a point halfway between two points
                 has the mean of their two numbers. So the chart is itself made by splitting into four.
     a BULB      is a copy of one of the bulb's own flat side bulbs, with all that hangs on it (template): of those
@@ -70,7 +70,7 @@ How they are placed (a proof of concept):
                 neighbours overlap, as the bulbs stand over one another. Way 3: the circle the bulb's gap has.)
     the ROOM    of way 1 (tight_packing tells the count in full). The bulbs that stand on the three sides already
                 take part with their own widths: the xy bulbs of the flat edge, the xz bulbs over the spine, the
-                yz bulbs of slide 1's line (line_bulbs), and the body at the end of the spine. A new bulb also
+                yz bulbs of the yz line (line_bulbs), and the body at the end of the spine. A new bulb also
                 keeps half its width inside each side: the triangle across the side is filled the same way. All
                 of it is counted in the flat triangle, where the skin is taken for flat and the bulbs for
                 standing side by side: where the skin bends away from itself the bulbs stand a little apart,
@@ -127,7 +127,7 @@ def sides(G, b, eighth, n, way=WAY):
     # the line over the spine: where the pair that hangs at the chord x has its vertical bulbs, and how high
     x = 0.5 * N * lam if not e else N - 0.5 * N * lam
     cc = np.interp(x, K['x'], K['cc']); ET = (W._over(Bd, cc)[0], u * np.interp(cc, *skin.crest(G, b, way)))
-    # the line of slide 1: the bulb's own edge as slide 1 laid it, from the flat bulb's root (its angle 0.5 on the
+    # the yz line: the bulb's own edge as it was first laid, from the flat bulb's root (its angle 0.5 on the
     # left, 0 on the right) a quarter round to the vertical bulb's root (0.25: the left bulb's, 0.75: the right one's)
     mine = (u == _upper(G, b, way))
     r = (0.5 - 0.25 * lam if mine else 0.5 + 0.25 * lam) if s > 0 else (0.25 * lam if mine else 1.0 - 0.25 * lam)
@@ -470,8 +470,8 @@ def gap_bulbs(G, b, way=WAY, sized=False):
 
 # ------------------------------------------------------------------------------------------------ way 1: filling the space
 def side_bulbs(G, b, eighth, way=WAY):
-    """the yz bulbs that stand on the triangle's side S - T (slide 1's line) -> [(how far along the side they
-    stand: 0 at S, 1 at T; how wide they are as slide 1 laid them)]"""
+    """the yz bulbs that stand on the triangle's side S - T (the yz line) -> [(how far along the side they
+    stand: 0 at S, 1 at T; how wide they are as the yz line laid them)]"""
     e, s, u = eighth; So = skin.source(G, b, way); Kd = So['kids']; mine = (u == _upper(G, b, way))
     qi = (0 if mine else 3) if s > 0 else (1 if mine else 2)                # the quarter of the copy that lies on this side (skin.SECS)
     P0, Cp = skin.fit4(G, b, skin._pair_ln(G, b, skin.top_pair(G, b, way)), way, own=skin.own_frame(G, b, way)); out = []
@@ -527,7 +527,7 @@ def template_wide(G, b, wide, t=0.25, way=WAY):
 def line_bulbs(G, b, eighth, tri, way=WAY):
     """the bulbs that stand on the triangle's three sides already, in the flat triangle tri -> [(where its root
     stands, how wide it is)]: the xy bulbs of the flat edge E - S, the xz bulbs over the spine E - T (as wide as
-    the xy bulbs at the same edge angle: they are copies of them), the yz bulbs of slide 1's line S - T, and the
+    the xy bulbs at the same edge angle: they are copies of them), the yz bulbs of the yz line S - T, and the
     body at E (wider than anything that comes)"""
     E, S, T = tri; e = eighth[0]; out = [(E, 4.0 * abs(S - E))]
     for c in flat_bulbs(G, b, way)['cols']:

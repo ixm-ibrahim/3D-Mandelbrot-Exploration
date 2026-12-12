@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 5, "where the second copy comes from". Run by cslide.py:
+"""frames.py : the pictures of part C's slide 6, "where the second copy comes from". Run by cslide.py:
 
     python ..\\cslide.py c4               the whole slide          python ..\\cslide.py c4 --only 0,18,40    a first look
 
@@ -25,7 +25,7 @@ The seven steps (the numbers of frames are the same for the three fractals):
     5  all that goes and the picture goes back to the whole fractal; the plate swells into part B's shape, then the
        copies swell the same way
     6  one frame: the same test taken again round the line of every body of a copy, three rounds: the last picture
-       of slide 3 (its frames.py draws it)
+       of slide 4 (its frames.py draws it)
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -295,9 +295,9 @@ def picture(k, st, labels=True):
 
 
 def again():
-    """slide 3's frames.py: its last picture is the test taken again round the line of every body of a copy"""
+    """slide 4's frames.py: its last picture is the test taken again round the line of every body of a copy"""
     F2 = C._module(os.path.join(HERE, '..', 'c2'), 'frames')
-    if F2.POINTED != 1.0: raise SystemExit("slide 3 does not draw part B's shape (its POINTED is %g): its last picture is not what this slide's step 6 says" % F2.POINTED)
+    if F2.POINTED != 1.0: raise SystemExit("slide 4 does not draw part B's shape (its POINTED is %g): its last picture is not what this slide's step 6 says" % F2.POINTED)
     return F2
 
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's slide 2, "three ways to stand a bulb upright" (what cslide.py and
-frames.py read). The folder is cw: the slide was put in after slide 1, and the folders c2 to c6 hold slides 3 to 7.
+"""slide_common.py : the fixed words of part C's slide 3, "three ways to stand a bulb upright" (what cslide.py and
+frames.py read). The folder is cw: the slide was put in after slide 1, and the folders c2 to c6 hold slides 4 to 8.
 
 Everything on this slide is THE MANUAL APPROACH (wish.py, one folder up), as on slide 1. Slide 1 rotates each bulb a
 quarter round its spine. That is the same from both sides only where the two sides of a bulb lie straight across

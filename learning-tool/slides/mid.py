@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""mid.py : which bulb stands in the middle of a bare triangle of a bulb's skin, by the manual approach: the wish
-of part D's second slide (..\\dm).
+"""mid.py : how a bare triangle of a bulb's skin is filled with bulbs, by the manual approach: the wish of part D's
+slides 1 and 2 (..\\dt: the techniques; ..\\dm: what each of them puts on the skin).
 
-After slide 1 the skin of a bulb lies in eight bare triangles, each between three lines of bulbs. Name the bulbs of
+After part C the skin of a bulb lies in eight bare triangles, each between three lines of bulbs. Name the bulbs of
 the flat edge by degrees (skin.py's head): 0 at an end of the spine, 90 over (under) its middle, 45 halfway. Then a
 triangle has the corners
 
@@ -11,59 +11,78 @@ triangle has the corners
     3   the root of the xz bulb over (under) the spine's middle: xz line and yz line     (a 90 bulb)
 
 and its three sides are the xy line 1 - 2 (the flat edge: 0, 45, 90), the xz line 1 - 3 (the same bulbs upright:
-0, 45, 90) and the yz line 2 - 3 (slide 1's: 90, 45, 90). A 45 bulb stands halfway along each side.
+0, 45, 90) and the yz line 2 - 3 (part C's slide 2: 90, 45, 90). A 45 bulb stands halfway along each side.
 
-THE QUESTION: which bulb stands on 4, the middle of the triangle (the middle of those three 45 bulbs)? Three
-answers are tried (LAMS; the slide's menu): a 45 bulb, a 22.5 bulb, a 67.5 bulb.
-
-APPROACH 1 (this file): WHATEVER STANDS ON 4, THE LINES FROM THE CORNERS TO IT ARE STRETCHES OF THE FLAT EDGE. As
-slide 1's line is the flat edge's stretch between a 90 bulb and a 45 bulb, twice: the line 1 - 4 is the flat edge's
-stretch between the 0 end and the bulb on 4, the lines 2 - 4 and 3 - 4 its stretch between the 90 bulb and the bulb
-on 4, each with every bulb that hangs on it. (All of the triangle's own quarter of the bulb: the one at its end of
-the spine and on its side.) What that says about the three answers:
+THE FLAT EDGE'S OWN WAY fills a LINE: between two bulbs that are next to each other stands the largest bulb
+between them, halfway by the angle, and so on between each two.
 
     NEXT TO. Two bulbs of the edge are next to each other when no bulb as large as the smaller of them hangs between
         them: 0 and 90 are (the 45 bulb between them is smaller than both), 45 is next to 0 and to 90, 22.5 to 0 and
         to 45, 67.5 to 45 and to 90. (By the angle as a share of a quarter, lam: 0, 1, 1/2, 1/4, 3/4 ...: two are next
         to each other when they are 1 / 2 ** L apart, L the level of the smaller: the odd number its lam is over
-        2 ** L. next_to.) Slide 1's line joins bulbs that are next to each other: 90 and 45.
-    A 45 BULB is next to all three corners. Each of the three lines is then a stretch between two bulbs that are next
-        to each other, and nothing on a line is larger than the bulb at its end. And any two of the three lines
-        together are one of the triangle's sides again: 1 - 4 - 2 is 0, 45, 90 (the xy line), 1 - 4 - 3 the same (the
-        xz line), 2 - 4 - 3 is 90, 45, 90 (the yz line).
-    A 22.5 BULB is next to corner 1 alone. The lines 2 - 4 and 3 - 4 are the stretch from 90 to 22.5: a 45 bulb hangs
-        on it, larger than the bulb on 4.
-    A 67.5 BULB is next to corners 2 and 3. The line 1 - 4 is the stretch from 0 to 67.5, with a 45 bulb on it.
+        2 ** L. next_to.) The yz line joins bulbs that are next to each other: 90 and 45.
 
-    HOW LARGE. A stretch is laid whole, as many times as large as the line is longer than the stretch is on the flat
-        edge (both measured along their bends). The three lines need not agree on that number: the bulb on 4 is made
-        as large as the mean of the three says (their product's third root), and the slide tells the three numbers.
-        4 is the middle of the triangle whatever stands on it. WHERE A BULB FITS (fit): the place of the
-        triangle where the three numbers differ least. Counted on the Basilica and the Rabbit: a 45 bulb fits on
-        the middle (the three numbers within a few hundredths of each other there); a 22.5 bulb fits too, but a
-        quarter of the way from corner 1 (the middle of the smaller triangle between corner 1 and the 45 bulbs of
-        the xy line and the xz line), not on 4; a 67.5 bulb fits nowhere (at best the numbers differ by a factor
-        of 1.6 and more). On the Twisted fractal the triangles are lopsided (their own three sides are not laid
-        at one size: the yz line is up to 1.5 times as large as the xy line it is made of), and the numbers of a
-        45 bulb differ on the middle by up to a factor of 1.9. The slide tells what is counted for the fractal
-        that shows.
-    WHICH WAY IT FACES. A bulb of a line is flat along its line. The bulb on 4 ends three lines, and they do not
-        agree: it is drawn flat along the line from corner 1 (the first corner of its triangle).
+A TRIANGLE has no such way given. THE TECHNIQUES (TECHS; the menu of both slides): each is one move, made on the
+triangle and then again on every piece the move leaves (a round):
 
-AGAIN. The three lines cut the triangle into three, and each new triangle is again between three bulbs: (1, 2, 4),
-(1, 3, 4), (2, 3, 4). The same is done in each (ROUNDS times in all). Which bulb stands in the middle of a new
-triangle is asked of its corners (pick): of the bulbs that hang between the corners' bulbs on the flat edge, the
-one that is next to the most of the three; of several, the larger (the lower level; then the one with more places
-in the flat fractal).
+    1  TO THE CORNERS    a bulb in the middle (4), joined to the three corners: three triangles
+    2  TO THE SIDES      a bulb in the middle, joined to the largest bulb of each side: three four-sided pieces
+                         (and then the middle of a piece to the largest bulb of each of its four sides)
+    3  TO BOTH           the middle joined to the corners and to the largest bulbs of the sides: six triangles
+    4  SPLIT IN FOUR     no bulb in the middle: the largest bulbs of the three sides are joined to each other:
+                         four triangles
+    5  A TRIANGLE IN THE MIDDLE   three bulbs in place of one (4, 5, 6): each between two corners and joined to
+                         both, and the three joined to each other: seven triangles
+    6  CIRCLES           the largest circle that fits between the three sides; then the largest in each gap it
+                         leaves (between three of: a side, a circle); and so on
 
-    with a 45 bulb on 4:   (2, 3, 4) is between 90, 90 and 45: a 67.5 bulb is next to all three. (1, 2, 4) and
-        (1, 3, 4) are between 0, 90 and 45: NO bulb is next to all three. A 22.5 bulb is next to two (0 and 45),
-        a 67.5 bulb to the other two (90 and 45): approach 1 has no single answer there. The larger is drawn (22.5).
-        (Such a triangle is a strip between two copies of one line, 0 - 45 - 90: its side 1 - 2 and the lines
-        1 - 4 - 2. A line from 4 to the 45 bulb of the side cuts it into (0, 45, 45) and (90, 45, 45), and in those
-        a 22.5 bulb and a 67.5 bulb are next to all three corners: that is another approach, not this slide's.)
-    with a 22.5 bulb:      a 45 bulb is next to all three corners of each new triangle.
-    with a 67.5 bulb:      a 45 bulb in (1, 2, 4) and (1, 3, 4), a 78.75 bulb in (2, 3, 4): each next to all three.
+TWO RULES say what a technique puts on the skin. They are the same for all six:
+
+    P  A POINT'S BULB. Of the bulbs smaller than every bulb the point's lines go to, the one that is next to the
+       most of them (pick). When several are as good there is NO SINGLE ANSWER: the larger is taken (more places in
+       the flat fractal), or, where a line cuts a corner off, the one towards that corner's bulb (lean).
+    L  A LINE'S BULBS. The flat edge's stretch between the bulbs at its two ends, with every bulb that hangs on it,
+       laid whole: as many times as large as the line is longer than the stretch is on the flat edge (both measured
+       along their bends). (All of the triangle's own quarter of the bulb.) BETWEEN TWO BULBS OF ONE KIND the flat
+       edge has no stretch: halfway along such a line stands the bulb rule P gives for the two, and each half is the
+       stretch to it. The yz line is that: between two 90 bulbs a 45 bulb, and 45 to 90 on either side.
+       THE LARGEST BULB OF A LINE is the largest that hangs on its stretch (between), where it stands on the line;
+       of a line between two of a kind, the bulb halfway.
+
+    HOW LARGE A POINT'S BULB IS: as the mean of its lines says (the root of their numbers' product). The lines need
+        not agree: the slide tells the numbers. WHICH WAY IT FACES: a bulb of a line is flat along its line; a bulb
+        that ends several lines is drawn flat along the first of them.
+    THE CIRCLES lie on the skin itself: a circle is the skin's places as far as its radius from its middle
+        (straight through space), it touches a side where the side comes as near its middle as that, and another
+        circle where their middles are as far apart as both radii together. A circle's bulb stands on its middle. It
+        is the one rule P gives for what the circle lies between: the bulb at the corner where two sides meet, and
+        the bulb of every circle it touches. (A side alone says nothing, as the plate says nothing to the bulbs of
+        the flat edge.) HOW LARGE: as rule L measures a line: how far the middle lies from each of those neighbours'
+        places, over how long the flat edge is between the two bulbs (the mean of them). `fill` tells how many times
+        as wide the circle then is as its bulb (span: how wide the bulb is on the flat edge, with all that hangs on
+        it). The bulb faces away from corner 1.
+
+What comes of it (counted; the slides tell it for the fractal that shows):
+
+    1  the bulb on 4 is to be next to 0, 90 and 90: a 45 bulb is, and no other. The three lines agree on its size
+       on the Basilica and the Rabbit (sizes, fit: 1.20, 1.20 and 1.20 times as large; 1.14, 1.26, 1.20). The round
+       after: between 90, 90 and 45 a 67.5 bulb; between 0, 90 and 45 a 22.5 bulb or a 67.5 bulb, each next to two
+       of the three: no single answer.
+    2  the bulb on 4 is to be next to 45, 45 and 45: a 22.5 bulb and a 67.5 bulb both are: no single answer.
+    3  next to 0, 90, 90, 45, 45 and 45: no bulb is next to all six; a 67.5 bulb is next to five.
+    4  every joining line runs between two 45 bulbs: halfway a 22.5 bulb (the line that cuts corner 1 off) or a
+       67.5 bulb (the two that cut the 90 corners off).
+    5  the bulbs 4, 5 and 6 are each next to two corners: three 45 bulbs, the 45 bulbs of the three sides again,
+       one row in.
+    6  the first circle lies between the three corners: a 45 bulb, as in 1. Every later circle lies between two
+       bulbs that are next to each other (a corner's and a circle's, or two circles'): the bulb between them, one
+       answer everywhere (22.5 and 67.5; then 11.25, 33.75, 56.25, 78.75). But the flat edge's bulbs do not touch
+       each other: the circles are several times as wide as the bulbs that stand in them, and stay nearly empty.
+
+(WHERE A BULB FITS, fit: the place of the triangle where the numbers of the three lines from the corners differ
+least. A 45 bulb fits on the middle; a 22.5 bulb a quarter of the way from corner 1; a 67.5 bulb nowhere. On the
+Twisted fractal the triangles are lopsided, their own three sides are not laid at one size, and a 45 bulb's three
+numbers differ on the middle by up to a factor of 1.9.)
 
 THE SKIN the lines run on passes through the triangle's three sides as they are (the Twisted fractal's yz line
 overhangs the flat body's outline: no skin that is a height over the plate passes through it). A LINE ACROSS THE
@@ -80,11 +99,11 @@ triangle has two counts (i, j), from 0 to N with i + j <= N (as fill.py counts t
 (N, 0), 3 is (0, N); (i + j) / N says which line across the spine, j / (i + j) how far along it from the xy line.
 The middle 4 is (N / 3, N / 3). A line from a corner to a middle runs straight in the counts.
 (The sides: the flat edge through its points at the KNOTS' angles, the places of the xz bulbs' roots (skin.crest),
-slide 1's line through its rim's points at the same angles: each evened through those points.)
+the yz line through its rim's points at the same angles: each evened through those points.)
 
     import mid
     mid.put_skin(Sc, b)                      # the skin, into the Scene Sc
-    mid.put(Sc, b, 1, bulbs=2, laid=1)       # answer 1 (a 45 bulb): the middle bulbs of two rounds, the lines of one
+    mid.put(Sc, b, 1, bulbs=2, laid=1)       # technique 1: the bulbs of two rounds, the lines of one
     mid.net(G, b, 1, eighth, 2)              # the red lines of one triangle: [(plate places, heights, the round)]
 """
 import os, sys, math
@@ -99,11 +118,11 @@ import skin
 
 WAY = skin.WAY               # the approach the vertical bulbs are stood upright by (wish.WAYS)
 N = 128                      # a triangle's sides are kept at N + 1 places; a place of it has counts from 0 to N
-LAMS = {1: 0.5, 2: 0.25, 3: 0.75}        # the answers: the bulb on 4 by its lam (a 45 bulb, a 22.5 bulb, a 67.5 bulb)
-WAYS = (1, 2, 3)
-ROUNDS = 2                   # the middles of this many rounds of triangles are made (1: the bulb on 4 alone)
+TECHS = (1, 2, 3, 4, 5, 6)   # the techniques (the head), as the slides' menu numbers them
+ROUNDS = {1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 3}        # how many rounds of each are made with their bulbs (plan)
+DRAWN = 3                    # ... and how many are drawn as lines and points alone (slide 1)
 LEVELS = 5                   # a middle bulb is looked for among the bulbs down to this level (lam an odd number over 2 ** level)
-PATH = 49                    # a line from a corner to a middle is kept at this many places
+PATH = 49                    # a line between two points of a triangle is kept at this many places
 LEAST = 40                   # a bulb or a stretch with fewer places than this in the flat fractal is not made
 EVEN = 4                     # the skin away from its sides follows each side's even run: through its places at every 1 / EVEN of its way
 BAND = 0.15                  # ... and takes up a side's own bends within this share of the triangle from that side
@@ -169,17 +188,29 @@ def stretch_rows(G, b, qi, la, lb, way=WAY):
     return np.nonzero((R['quarter'] == qi) & (R['lam'] > max(lo, 1e-9)) & (R['lam'] < hi))[0]
 
 
-def pick(G, b, qi, labels, way=WAY):
-    """which bulb stands in the middle of a triangle between the bulbs at the lams `labels` (AGAIN in the head) ->
-    (its lam, how many of the three corners it is next to), or None"""
-    R = rows(G, b, way); best = None
-    for L in range(1, LEVELS + 1):
+def between(la, lb):
+    """the largest bulb that hangs between the bulbs at lam la and lam lb: the one of the lowest level (None: none
+    down to LEVELS + 2)"""
+    lo, hi = min(la, lb), max(la, lb)
+    for L in range(1, LEVELS + 3):
         for m in range(1, 2 ** L, 2):
-            y = m / float(2 ** L)
-            if any(abs(y - l) < 1e-9 for l in labels) or not min(labels) < y < max(labels): continue
-            key = (sum(1 for l in labels if next_to(y, l)), -L, int(R['places'][bulb_rows(G, b, qi, y, way)].sum()), -y)
-            if best is None or key > best[0]: best = (key, y)
-    return None if best is None or best[0][0] == 0 else (best[1], best[0][0])
+            if lo + 1e-9 < m / float(2 ** L) < hi - 1e-9: return m / float(2 ** L)
+    return None
+
+
+def pick(G, b, qi, labels, lean=None, way=WAY):
+    """RULE P (the head): the bulb of a point whose lines go to the bulbs at the lams `labels` -> None, or {'lam',
+    'next': how many of them it is next to, 'of': how many there are, 'ties': the other bulbs that are as good}.
+    lean: of several as good, the one nearest this lam (else: the one with more places in the flat fractal)"""
+    R = rows(G, b, way); labels = [float(l) for l in labels]; got = []
+    if not labels or any(level(l) is None for l in labels): return None
+    for L in range(max(level(l) for l in labels) + 1, LEVELS + 1):
+        for m in range(1, 2 ** L, 2):
+            y = m / float(2 ** L); n = sum(1 for l in labels if next_to(y, l))
+            if n: got.append((n, -L, int(R['places'][bulb_rows(G, b, qi, y, way)].sum()), y))
+    if not got: return None
+    top = max(g[:2] for g in got); same = sorted((g for g in got if g[:2] == top), key=(lambda g: (-g[2], g[3])) if lean is None else (lambda g: (abs(g[3] - lean), -g[2])))
+    return {'lam': same[0][3], 'next': top[0], 'of': len(labels), 'ties': [g[3] for g in same[1:]]}
 
 
 # ------------------------------------------------------------------------------------------------ the skin through the three lines
@@ -202,7 +233,7 @@ def sides(G, b, eighth, way=WAY):
         z = W._over(Bd, cc)[0]; ET = np.stack([z.real, z.imag, u * np.interp(cc, *skin.crest(G, b, way))], axis=-1)
         q, h = skin.yz_at(G, b, s, u, np.arange(skin.KNOTS + 1) / float(skin.KNOTS), way); ST = _even(np.stack([q.real, q.imag, h], axis=-1), N)
         # the three lines come from three counts: where two of them end they are made to meet (the xy bulb's root as the
-        # flat edge has it, the xz bulb's as slide 1's line has it), each moved by the more the nearer that end
+        # flat edge has it, the xz bulb's as the yz line has it), each moved by the more the nearer that end
         ST = ST + (1.0 - r)[:, None] * (ES[-1] - ST[0]); ET = ET + r[:, None] * (ST[-1] - ET[-1]); ET[0] = ES[0]
         flat = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(ES, axis=0), axis=1))])
         K[eighth] = {'ES': ES, 'ET': ET, 'ST': ST, 'flat': flat, 'quarter': qi}
@@ -276,7 +307,7 @@ def put_skin(Sc, b, way=WAY):
         Sc.graft(b, None, fn, ('mid', 'skin', int(b), eighth, way), 1.0, part=part, size=long / (n * step), anywhere=True)
 
 
-# ------------------------------------------------------------------------------------------------ the middles and the lines to them
+# ------------------------------------------------------------------------------------------------ the techniques: points, lines, pieces
 def _path(G, b, eighth, c0, c1, way=WAY):
     """the line from the counts c0 to the counts c1, straight in the counts -> (the counts at PATH places, their
     places of space, how far along the line each lies: 0 ... its length)"""
@@ -284,40 +315,248 @@ def _path(G, b, eighth, c0, c1, way=WAY):
     return cnt, X, np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=1))])
 
 
-def plan(G, b, choice, way=WAY):
-    """all that answer `choice` (LAMS) puts on body b's skin -> a list of
-    {'kind': 'bulb', 'eighth', 'round', 'lam' (the bulb), 'next' (how many of its triangle's corners it is next to),
-     'labels' (the corners' lams), 'at' (its counts), 'V' (where its root stands), 'N' (straight out of the skin),
-     'A' (the direction it is flat along), 'f' (how many times as large as in the flat fractal), 'rows'}
-    {'kind': 'line', 'eighth', 'round', 'corner' (which of its triangle's corners it comes from: 0, 1, 2), 'la', 'lb'
-     (the lams of the bulbs at its two ends: the corner's, the middle's), 'cnt', 'X', 'far' (_path), 'flat' (how long
-     the stretch is on the flat edge), 's' (how many times as large it is laid), 'rows'}
-    in the order they are made: a triangle's middle bulb, its three lines, then the same of the three triangles
-    they leave"""
-    K = _kept(G, b, 'plan', way); choice = int(choice)
-    if choice in K: return K[choice]
-    out = []
-    for eighth in eighths(G, b, way):
-        Sd = sides(G, b, eighth, way); qi = Sd['quarter']; R = rows(G, b, way)
+def _long(X): return float(np.linalg.norm(np.diff(X, axis=0), axis=1).sum())
 
-        def flat_at(lam): return float(np.interp(lam, np.arange(N + 1) / float(N), Sd['flat']))
 
-        def middle(tri, rd, y=None):
-            labels = [l for c, l in tri]
-            if y is None: got = pick(G, b, qi, labels, way)
-            else: got = (y, sum(1 for l in labels if next_to(y, l)))
-            if got is None: return
-            y, nxt = got; c = (sum(c_[0] for c_, l in tri) / 3.0, sum(c_[1] for c_, l in tri) / 3.0); lines = []
-            for n_, (c_, l) in enumerate(tri):
-                cnt, X, far = _path(G, b, eighth, c_, c, way); flat = abs(flat_at(y) - flat_at(l)); rs = stretch_rows(G, b, qi, l, y, way)
-                lines.append({'kind': 'line', 'eighth': eighth, 'round': rd, 'corner': n_, 'la': l, 'lb': y, 'cnt': cnt, 'X': X, 'far': far, 'flat': flat, 's': float(far[-1]) / max(flat, 1e-9), 'rows': rs})
-            V = lines[0]['X'][-1]; Nm = normal(G, b, eighth, c[0], c[1], way); A = lines[0]['X'][-1] - lines[0]['X'][-3]; A = A - np.dot(A, Nm) * Nm; A = A / max(float(np.linalg.norm(A)), 1e-12)
-            f = float(np.prod([ln['s'] for ln in lines]) ** (1.0 / 3.0))
-            out.append({'kind': 'bulb', 'eighth': eighth, 'round': rd, 'lam': y, 'next': nxt, 'labels': labels, 'at': c, 'V': V, 'N': Nm, 'A': A, 'f': f, 'rows': bulb_rows(G, b, qi, y, way)}); out.extend(lines)
-            if rd < ROUNDS:
-                for n_ in range(3): middle([((c, y) if m_ == n_ else tri[m_]) for m_ in range(3)], rd + 1)
-        middle([((0.0, 0.0), 0.0), ((float(N), 0.0), 1.0), ((0.0, float(N)), 1.0)], 1, LAMS[choice])
-    K[choice] = out; return out
+def span(G, b, rs, way=WAY):
+    """how wide the side bulbs of the rows rs are together, along the edge they hang on (all that hangs on them
+    counted)"""
+    So = skin.source(G, b, way); Kd = So['kids']; R = rows(G, b, way); rs = np.asarray(rs, np.int64); a = int(rs[int(np.argmax(R['places'][rs]))])
+    iy, ix = np.nonzero(np.isin(R['kid'], rs)); u = ((G['x0'] + ix * G['step'] + 1j * (G['y0'] - iy * G['step']) - Kd['at'][a]) * np.conj(Kd['ts'][a])).real
+    return float(u.max() - u.min()) if len(u) else 0.0
+
+
+class _Work(object):
+    """one triangle while a technique is made on it. A POINT: {'c': its counts, 'lam': its bulb (None: none)}.
+    A LINE: {'A', 'B': its two points, 'la', 'lb': the bulbs its stretch runs between, 'cnt', 'X', 'far' (_path),
+    's': how many times as large its stretch is laid (None: a bare line), 'round', 't': where a bulb of its stretch
+    stands on it (lam -> the share of its way in the counts), 'mid': its largest bulb (a point), 'halves': the two
+    lines from its ends to that}. A PIECE: (its corners in order, its sides: side k joins corner k and the next).
+    What is to be put on the skin gathers in `items` (plan), the lines to draw in `net`, the points in `dots`:
+    (place, the round, the bulb's lam or None, what it is: 'corner', 'side' (the largest bulb of a side, when a move
+    first asks for it), 'point' (a point a move makes), 'half' (the bulb halfway on a line between two of a kind))."""
+
+    def __init__(self, G, b, eighth, way=WAY):
+        self.G = G; self.b = b; self.e8 = eighth; self.way = way; self.Sd = sides(G, b, eighth, way); self.qi = self.Sd['quarter']
+        self.ag = np.arange(N + 1) / float(N); self.u = np.linspace(0.0, 1.0, PATH); self.items = []; self.kept = {}; self.net = []; self.dots = []; self.pieces = 0
+
+    def flat(self, lam): return float(np.interp(lam, self.ag, self.Sd['flat']))            # how far along the flat edge the bulb at lam hangs
+
+    def point(self, c, lam=None): return {'c': (float(c[0]), float(c[1])), 'lam': lam}
+
+    def space(self, c): return at(self.G, self.b, self.e8, c[0], c[1], self.way)
+
+    def given(self, A, B, la, lb, s, t=None, rd=0):
+        """a line that is there already: a side of the first triangle, or a part of a line"""
+        cnt, X, far = _path(self.G, self.b, self.e8, A['c'], B['c'], self.way); even = la is not None and lb is not None and abs(la - lb) > 1e-9
+        return {'A': A, 'B': B, 'la': la, 'lb': lb, 'cnt': cnt, 'X': X, 'far': far, 's': s, 'round': rd, 't': t or ((lambda lam: (lam - la) / (lb - la)) if even else None), 'mid': None, 'halves': None}
+
+    def mid(self, Ln, rd=None):
+        """the largest bulb of a line: its point (without a bulb: the middle of a bare line). rd: the round that
+        asks for it (the point is then among the points to draw)"""
+        if Ln['mid'] is None:
+            la, lb, t = Ln['la'], Ln['lb'], Ln['t']; m = between(la, lb) if t else None; u = float(np.clip(t(m), 0.02, 0.98)) if m is not None else 0.5
+            M = self.point((Ln['A']['c'][0] + u * (Ln['B']['c'][0] - Ln['A']['c'][0]), Ln['A']['c'][1] + u * (Ln['B']['c'][1] - Ln['A']['c'][1])), m)
+            if m is None: Ln['halves'] = (self.given(Ln['A'], M, None, None, None, rd=Ln['round']), self.given(M, Ln['B'], None, None, None, rd=Ln['round']))
+            else: Ln['halves'] = (self.given(Ln['A'], M, la, m, Ln['s'], lambda lam: t(lam) / u, Ln['round']), self.given(M, Ln['B'], m, lb, Ln['s'], lambda lam: (t(lam) - u) / (1.0 - u), Ln['round']))
+            Ln['mid'] = M
+        if rd is not None and not Ln.get('asked'): Ln['asked'] = True; self.dots.append((self.space(Ln['mid']['c']), rd, Ln['mid']['lam'], 'side'))
+        return Ln['mid']
+
+    def half(self, Ln, P):
+        """the part of a line between its end P and its largest bulb"""
+        self.mid(Ln); return Ln['halves'][0 if Ln['A'] is P else 1]
+
+    def line(self, A, B, rd, lean=None):
+        """a new line from the point A to the point B, with what RULE L puts on it (the head)"""
+        for key in ((id(A), id(B)), (id(B), id(A))):
+            if key in self.kept: return self.kept[key]
+        G, b = self.G, self.b; la, lb = A['lam'], B['lam']; cnt, X, far = _path(G, b, self.e8, A['c'], B['c'], self.way)
+        Ln = {'A': A, 'B': B, 'la': la, 'lb': lb, 'cnt': cnt, 'X': X, 'far': far, 's': None, 'round': rd, 't': None, 'mid': None, 'halves': None}; self.kept[(id(A), id(B))] = Ln
+        got = pick(G, b, self.qi, [la, lb], lean, self.way) if la is not None and lb is not None and abs(la - lb) <= 1e-9 else None
+        if la is None or lb is None or (abs(la - lb) <= 1e-9 and got is None): self.net.append((X, rd)); return Ln                 # a bare line
+        if got is None:                                                    # the flat edge's stretch between the two bulbs
+            fl = abs(self.flat(la) - self.flat(lb)); s = float(far[-1]) / max(fl, 1e-9); u = self.u; flat = self.flat
+            Ln['s'] = s; Ln['t'] = lambda lam: float(np.interp(abs(flat(lam) - flat(la)) / max(fl, 1e-9) * far[-1], far, u)); self.net.append((X, rd))
+            self.items.append({'kind': 'line', 'eighth': self.e8, 'round': rd, 'la': la, 'lb': lb, 'cnt': cnt, 'X': X, 'far': far, 'flat': fl, 's': s, 'rows': stretch_rows(G, b, self.qi, la, lb, self.way)})
+        else:                                                              # two bulbs of one kind: a bulb halfway, and the stretch to it on either side
+            uh = float(np.interp(0.5 * far[-1], far, self.u)); M = self.point((A['c'][0] + uh * (B['c'][0] - A['c'][0]), A['c'][1] + uh * (B['c'][1] - A['c'][1])), got['lam'])
+            h0 = self.line(A, M, rd); h1 = self.line(M, B, rd); Ln['mid'] = M; Ln['halves'] = (h0, h1); Ln['s'] = math.sqrt(h0['s'] * h1['s']); self.node(M, [h0, h1], rd, got, [la, lb], True)
+        return Ln
+
+    def spot(self, c, labels, lean=None):
+        """a new point at the counts c, with the bulb RULE P gives it -> (the point, what pick says of it)"""
+        got = pick(self.G, self.b, self.qi, labels, lean, self.way) if all(l is not None for l in labels) else None
+        return self.point(c, got['lam'] if got else None), got
+
+    def node(self, C, lines, rd, got, labels, on=False, sizes=None, A=None, more=None):
+        """the bulb on the point C, which ends the lines `lines` (on: it stands on a line, halfway). sizes: what says
+        how large it is, in place of the lines; A: the direction it is flat along; more: what else its entry holds"""
+        V = self.space(C['c']); self.dots.append((V, rd, C['lam'], 'half' if on else 'point')); ok = [l for l in lines if l['s']]
+        if C['lam'] is None or got is None or not (ok or sizes): return
+        Nm = normal(self.G, self.b, self.e8, C['c'][0], C['c'][1], self.way)
+        if A is None:                                                      # flat along its first line, the way the flat edge runs there (as the angle grows)
+            Ln = ([l for l in ok if l['t']] or ok)[0]; X = Ln['X']; other = Ln['A'] if Ln['B'] is C else Ln['B']
+            A = ((X[-1] - X[-3]) if Ln['B'] is C else (X[0] - X[2])) * (-1.0 if other['lam'] is not None and other['lam'] > C['lam'] else 1.0)
+        A = A - np.dot(A, Nm) * Nm; A = A / max(float(np.linalg.norm(A)), 1e-12); sz = [float(x) for x in sizes] if sizes else [float(l['s']) for l in ok]
+        self.items.append({'kind': 'bulb', 'eighth': self.e8, 'round': rd, 'lam': C['lam'], 'next': got['next'], 'of': got['of'], 'ties': got['ties'], 'labels': list(labels), 'on': on, 'at': C['c'], 'V': V, 'N': Nm, 'A': A,
+                           'f': float(np.prod(sz) ** (1.0 / len(sz))), 'sizes': sz, 'rows': bulb_rows(self.G, self.b, self.qi, C['lam'], self.way)})
+        if more: self.items[-1].update(more)
+
+    def centre(self, P): return (sum(p['c'][0] for p in P) / float(len(P)), sum(p['c'][1] for p in P) / float(len(P)))
+
+    # ---- the moves: each takes a piece and gives the pieces it leaves
+    def corners(self, pc, rd):
+        P, S = pc; n = len(P); lab = [p['lam'] for p in P]; C, got = self.spot(self.centre(P), lab); L = [self.line(p, C, rd) for p in P]; self.node(C, L, rd, got, lab)
+        return [([P[k], P[(k + 1) % n], C], [S[k], L[(k + 1) % n], L[k]]) for k in range(n)]
+
+    def to_sides(self, pc, rd):
+        P, S = pc; n = len(P); M = [self.mid(s, rd) for s in S]; lab = [m['lam'] for m in M]; C, got = self.spot(self.centre(P), lab); L = [self.line(m, C, rd) for m in M]; self.node(C, L, rd, got, lab)
+        return [([P[k], M[k], C, M[k - 1]], [self.half(S[k], P[k]), L[k], L[k - 1], self.half(S[k - 1], P[k])]) for k in range(n)]
+
+    def to_both(self, pc, rd):
+        P, S = pc; n = len(P); M = [self.mid(s, rd) for s in S]; lab = [p['lam'] for p in P] + [m['lam'] for m in M]; C, got = self.spot(self.centre(P), lab)
+        LP = [self.line(p, C, rd) for p in P]; LM = [self.line(m, C, rd) for m in M]; self.node(C, LP + LM, rd, got, lab); out = []
+        for k in range(n):
+            k1 = (k + 1) % n; out.append(([P[k], M[k], C], [self.half(S[k], P[k]), LM[k], LP[k]])); out.append(([M[k], P[k1], C], [self.half(S[k], P[k1]), LP[k1], LM[k]]))
+        return out
+
+    def in_four(self, pc, rd):
+        P, S = pc; M = [self.mid(s, rd) for s in S]; J = [self.line(M[k], M[k - 1], rd, P[k]['lam']) for k in range(3)]        # J[k] cuts corner k off
+        return [([P[k], M[k], M[k - 1]], [self.half(S[k], P[k]), J[k], self.half(S[k - 1], P[k])]) for k in range(3)] + [([M[0], M[1], M[2]], [J[1], J[2], J[0]])]
+
+    def inner(self, pc, rd):
+        P, S = pc; g = self.centre(P); Q = []; got = []
+        for k in range(3):
+            a, c = P[k], P[(k + 1) % 3]; q, gt = self.spot(((a['c'][0] + c['c'][0] + g[0]) / 3.0, (a['c'][1] + c['c'][1] + g[1]) / 3.0), [a['lam'], c['lam']], P[(k + 2) % 3]['lam']); Q.append(q); got.append(gt)
+        A = [self.line(P[k], Q[k], rd) for k in range(3)]; Bq = [self.line(Q[k], P[(k + 1) % 3], rd) for k in range(3)]
+        for k in range(3): self.node(Q[k], [A[k], Bq[k]], rd, got[k], [P[k]['lam'], P[(k + 1) % 3]['lam']])
+        I = [self.line(Q[k], Q[(k + 1) % 3], rd, P[(k + 1) % 3]['lam']) for k in range(3)]; out = [([Q[0], Q[1], Q[2]], [I[0], I[1], I[2]])]
+        for k in range(3):
+            k1 = (k + 1) % 3; out.append(([P[k], P[k1], Q[k]], [S[k], Bq[k], A[k]])); out.append(([P[k1], Q[k1], Q[k]], [A[k1], I[k], Bq[k]]))
+        return out
+
+    def circles(self, rounds):
+        """technique 6 (THE CIRCLES in the head). What a circle lies between: a side {'kind': 'L', 'k': which (side k
+        joins corner k and the next), 'ends'} or a circle {'kind': 'C', 'c' (its middle's counts), 'X' (its middle's
+        place), 'r', 'lam' (its bulb)}"""
+        G, b, way, Sd = self.G, self.b, self.way, self.Sd; side = [Sd['ES'], Sd['ST'], Sd['ET'][::-1]]; cs = [np.array(p['c']) for p in self.corner]
+        unit = _long(Sd['ES']) / N; inside = lambda p: (p[..., 0] >= 0) & (p[..., 1] >= 0) & (p[..., 0] + p[..., 1] <= N)
+
+        def space(c): c = np.asarray(c, float); return at(G, b, self.e8, c[..., 0], c[..., 1], way)
+
+        def to_side(k, X):                                                 # from the place X to side k -> (how far, at which share of the side's way)
+            P = side[k]; d = P[1:] - P[:-1]; t = np.clip(np.sum((X - P[:-1]) * d, axis=1) / np.maximum(np.sum(d * d, axis=1), 1e-18), 0.0, 1.0)
+            dd = np.linalg.norm(P[:-1] + t[:, None] * d - X, axis=1); n = int(np.argmin(dd)); return float(dd[n]), (n + float(t[n])) / N
+
+        def dist(e, X): return to_side(e['k'], X)[0] if e['kind'] == 'L' else float(np.linalg.norm(X - e['X'])) - e['r']
+
+        def meet(e, f):                                                    # the counts of the place where two of a gap's three touch
+            if e['kind'] == 'L' and f['kind'] == 'L': return cs[(set(e['ends']) & set(f['ends'])).pop()]
+            if e['kind'] == 'C' and f['kind'] == 'C': return e['c'] + (f['c'] - e['c']) * e['r'] / (e['r'] + f['r'])
+            if e['kind'] == 'C': e, f = f, e
+            u = to_side(e['k'], f['X'])[1]; return cs[e['k']] + u * (cs[(e['k'] + 1) % 3] - cs[e['k']])
+
+        def bulbs(els):                                                    # what a gap lies between: the corner where two sides meet, each circle -> [(its bulb, its place)]
+            L = [e for e in els if e['kind'] == 'L']; cn = [(set(e['ends']) & set(f['ends'])).pop() for n, e in enumerate(L) for f in L[n + 1:]]
+            return [(self.corner[n]['lam'], space(cs[n])) for n in cn] + [(e['lam'], e['X']) for e in els if e['kind'] == 'C']
+
+        def ring(c, X, r):                                                 # the circle's own line: the skin's places as far as r from its middle
+            w = np.linspace(0.0, 2.0 * math.pi, PATH); D = np.stack([np.cos(w), np.sin(w)], axis=-1); lo = np.zeros(PATH); hi = np.full(PATH, np.nan)
+            for t in np.arange(1.0, 2.0 * N, 1.5):
+                p = c + t * D; out = ~inside(p) | (np.linalg.norm(space(p) - X, axis=1) >= r); new = out & np.isnan(hi); hi[new] = t; lo[np.isnan(hi)] = t
+                if not np.isnan(hi).any(): break
+            hi = np.where(np.isnan(hi), lo, hi)
+            for n in range(14):
+                m = 0.5 * (lo + hi); p = c + m[:, None] * D; ok = inside(p) & (np.linalg.norm(space(p) - X, axis=1) < r); lo = np.where(ok, m, lo); hi = np.where(ok, hi, m)
+            return space(c + lo[:, None] * D)
+
+        gaps = [[{'kind': 'L', 'k': k, 'ends': (k, (k + 1) % 3)} for k in range(3)]]
+        for rd in range(1, rounds + 1):
+            nxt = []
+            for els in gaps:
+                V3 = [meet(els[0], els[1]), meet(els[1], els[2]), meet(els[0], els[2])]; best = None       # the gap lies about inside the triangle of the three places where its sides touch
+                for i in range(1, 12):
+                    for j in range(1, 12 - i):
+                        p = (i * V3[0] + j * V3[1] + (12 - i - j) * V3[2]) / 12.0; X = space(p); m = min(dist(e, X) for e in els)
+                        if best is None or m > best[0]: best = (m, p)
+                if best[0] <= 0: continue
+
+                def off(v): X = space(v[:2]); return [(dist(e, X) - v[2] * unit) / unit for e in els] + [1e3 * min(v[0], 0.0), 1e3 * min(v[1], 0.0), 1e3 * max(v[0] + v[1] - N, 0.0)]
+                from scipy.optimize import least_squares             # (only the circles need it)
+                sol = least_squares(off, [best[1][0], best[1][1], best[0] / unit], xtol=1e-12, ftol=1e-12)
+                if sol.cost > 1e-4 or sol.x[2] * unit < 2e-4 * N * unit: continue
+                c = np.array(sol.x[:2]); r = float(sol.x[2]) * unit; X = space(c); nb = bulbs(els); lab = [l for l, Xn in nb]; C, got = self.spot(c, lab); self.net.append((ring(c, X, r), rd))
+                if got:                                                    # as large as the flat edge's stretches to its neighbours say
+                    sz = [float(np.linalg.norm(X - Xn)) / max(abs(self.flat(C['lam']) - self.flat(l)), 1e-9) for l, Xn in nb]; rs = bulb_rows(G, b, self.qi, C['lam'], way)
+                    wide = span(G, b, rs, way) if len(rs) else 0.0; f = float(np.prod(sz) ** (1.0 / len(sz)))
+                    self.node(C, [], rd, got, lab, sizes=sz, A=X - space(0.98 * c), more={'fill': 2.0 * r / (wide * f) if wide > 0 else None})
+                else: self.node(C, [], rd, got, lab)
+                me = {'kind': 'C', 'c': c, 'X': X, 'r': r, 'lam': C['lam']}
+                for i, j in ((0, 1), (1, 2), (0, 2)): nxt.append([els[i], els[j], me])
+            gaps = nxt
+            self.pieces = len(gaps)
+
+    def run(self, tech, rounds):
+        """makes `rounds` rounds of the technique on the triangle"""
+        Sd = self.Sd; P1 = self.point((0.0, 0.0), 0.0); P2 = self.point((N, 0.0), 1.0); P3 = self.point((0.0, N), 1.0); M = self.point((N / 2.0, N / 2.0), 0.5)
+        syz = 0.5 * _long(Sd['ST']) / max(self.flat(1.0) - self.flat(0.5), 1e-9); ES = self.given(P1, P2, 0.0, 1.0, 1.0); ET = self.given(P1, P3, 0.0, 1.0, _long(Sd['ET']) / max(self.flat(1.0), 1e-9))
+        ST = self.given(P2, P3, 1.0, 1.0, syz); ST['mid'] = M; ST['halves'] = (self.given(P2, M, 1.0, 0.5, syz), self.given(M, P3, 0.5, 1.0, syz))
+        self.corner = (P1, P2, P3); self.side = (ES, ST, ET); pieces = [([P1, P2, P3], [ES, ST, ET])]
+        for p in (P1, P2, P3): self.dots.append((self.space(p['c']), 0, p['lam'], 'corner'))
+        for s in (ES, ST, ET): self.mid(s, 0)
+        if tech == 6: self.circles(rounds); return self
+        move = {1: self.corners, 2: self.to_sides, 3: self.to_both, 4: self.in_four, 5: self.inner}[tech]
+        for rd in range(1, rounds + 1): pieces = [q for pc in pieces for q in move(pc, rd)]
+        self.pieces = len(pieces); return self
+
+
+def _work(G, b, tech, eighth, rounds, way=WAY):
+    """a technique made on one triangle, `rounds` rounds of it -> {'items', 'net', 'dots'} (plan, scheme)"""
+    K = _kept(G, b, 'work', way); key = (int(tech), eighth, int(rounds))
+    if key not in K: Wk = _Work(G, b, eighth, way).run(int(tech), int(rounds)); K[key] = {'items': Wk.items, 'net': Wk.net, 'dots': Wk.dots, 'pieces': Wk.pieces}
+    return K[key]
+
+
+def plan(G, b, tech, way=WAY):
+    """all that technique `tech` puts on body b's skin in its ROUNDS rounds -> a list of
+    {'kind': 'bulb', 'eighth', 'round', 'lam' (the bulb), 'next', 'of', 'ties', 'labels' (RULE P: how many of the
+     bulbs its lines go to it is next to, how many there are, the bulbs as good, those bulbs), 'on' (it stands
+     halfway on a line), 'at' (its counts), 'V' (where its root stands), 'N' (straight out of the skin), 'A' (the
+     direction it is flat along), 'f' (how many times as large as in the flat fractal), 'sizes' (what each of its
+     lines says of that), 'rows'}
+     a circle's bulb also 'fill': how many times as wide its circle is as the bulb
+    {'kind': 'line', 'eighth', 'round', 'la', 'lb' (the bulbs at its two ends), 'cnt', 'X', 'far' (_path), 'flat'
+     (how long the stretch is on the flat edge), 's' (how many times as large it is laid), 'rows'}"""
+    K = _kept(G, b, 'plan', way); tech = int(tech)
+    if tech not in K: K[tech] = [It for e8 in eighths(G, b, way) for It in _work(G, b, tech, e8, ROUNDS[tech], way)['items']]
+    return K[tech]
+
+
+def scheme(G, b, tech, eighth, rounds=None, way=WAY):
+    """the technique as lines and points alone, on one triangle, DRAWN rounds of it (or `rounds`) -> {'net':
+    [(places of space, the round)]: the lines (the circles), 'dots': [(place, the round, the bulb's lam or None,
+    what it is: _Work)]; round 0: the corners and the largest bulbs of the three sides; 'pieces': how many pieces
+    the last round leaves}"""
+    return _work(G, b, tech, eighth, DRAWN if rounds is None else rounds, way)
+
+
+def net(G, b, tech, eighth, upto, rounds=None, way=WAY):
+    """the lines of a technique on one triangle, of the rounds up to `upto` -> [(plate places, heights, the round)]
+    (of the ROUNDS rounds its bulbs are made for; or of `rounds`)"""
+    return [(X[:, 0] + 1j * X[:, 1], X[:, 2], rd) for X, rd in scheme(G, b, tech, eighth, ROUNDS[int(tech)] if rounds is None else rounds, way)['net'] if rd <= upto]
+
+
+def told(G, b, tech, eighth, way=WAY):
+    """what the slide tells of a technique on one triangle -> {round: {'bulbs': the bulbs of the round (plan's
+    entries), 'sizes': how many times as large the round's lines are laid}}"""
+    out = {}
+    for It in plan(G, b, tech, way):
+        if It['eighth'] != eighth: continue
+        D = out.setdefault(It['round'], {'bulbs': [], 'sizes': []})
+        if It['kind'] == 'bulb': D['bulbs'].append(It)
+        else: D['sizes'].append(It['s'])
+    return out
 
 
 def sizes(G, b, eighth, c, lam, way=WAY):
@@ -365,11 +604,11 @@ def _lay(G, b, rs, root, T, Nm, s, anchor=None, way=WAY):
     m = np.isin(R['kid'], rs); return fn, (m, skin._box(m))
 
 
-def put(Sc, b, choice, bulbs=None, laid=None, way=WAY):
-    """draws answer `choice` into the Scene Sc: the middle bulbs of the rounds up to `bulbs`, the stretches on the
+def put(Sc, b, tech, bulbs=None, laid=None, way=WAY):
+    """draws technique `tech` into the Scene Sc: the points' bulbs of the rounds up to `bulbs`, the stretches on the
     lines of the rounds up to `laid` (None: all there are)"""
-    G = Sc.G; R = rows(G, b, way); bulbs = ROUNDS if bulbs is None else int(bulbs); laid = ROUNDS if laid is None else int(laid)
-    for n, It in enumerate(plan(G, b, choice, way)):
+    G = Sc.G; R = rows(G, b, way); tech = int(tech); bulbs = ROUNDS[tech] if bulbs is None else int(bulbs); laid = ROUNDS[tech] if laid is None else int(laid)
+    for n, It in enumerate(plan(G, b, tech, way)):
         rs = It['rows']
         if not len(rs) or int(R['places'][rs].sum()) < LEAST: continue
         if It['kind'] == 'bulb':
@@ -383,21 +622,9 @@ def put(Sc, b, choice, bulbs=None, laid=None, way=WAY):
             T = np.stack([np.interp(x + d, It['far'], It['X'][:, i]) - np.interp(x - d, It['far'], It['X'][:, i]) for i in range(3)], axis=-1) * (1.0 if lb > la else -1.0)
             Nm = normal(G, b, It['eighth'], np.interp(x, It['far'], It['cnt'][:, 0]), np.interp(x, It['far'], It['cnt'][:, 1]), way)
             fn, part = _lay(G, b, rs, root, T, Nm, It['s'], way=way); size = It['s']
-        Sc.graft(b, None, fn, ('mid', int(b), int(choice), n, way), 1.0, part=part, size=size)
-
-
-def net(G, b, choice, eighth, upto, way=WAY):
-    """the lines from the corners to the middles on one triangle, of the rounds up to `upto` -> [(plate places,
-    heights, the round)]"""
-    return [(It['X'][:, 0] + 1j * It['X'][:, 1], It['X'][:, 2], It['round']) for It in plan(G, b, choice, way) if It['kind'] == 'line' and It['eighth'] == eighth and It['round'] <= upto]
+        Sc.graft(b, None, fn, ('mid', int(b), tech, n, way), 1.0, part=part, size=size)
 
 
 def triangle(G, b, eighth, way=WAY):
     """the three sides of a triangle -> [(plate places, heights)]: the xy line, the xz line, the yz line"""
     Sd = sides(G, b, eighth, way); return [(Sd[key][:, 0] + 1j * Sd[key][:, 1], Sd[key][:, 2]) for key in ('ES', 'ET', 'ST')]
-
-
-def first(G, b, choice, eighth, way=WAY):
-    """the first round on one triangle -> (the bulb on 4, its three lines from the corners 1, 2, 3) (plan's entries)"""
-    P = [It for It in plan(G, b, choice, way) if It['eighth'] == eighth and It['round'] == 1]
-    return P[0], P[1:4]

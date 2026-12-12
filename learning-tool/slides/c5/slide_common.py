@@ -1,24 +1,24 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's slide 6, "which bulb spine". The pictures: frames.py; everything
+"""slide_common.py : the fixed words of part C's slide 7, "which bulb spine". The pictures: frames.py; everything
 else a slide of part C needs: cslide.py, one folder up.
 
-Slide 5's test was told which bulb's spine a point takes. On this slide the point finds it: the spine of the
+Slide 6's test was told which bulb's spine a point takes. On this slide the point finds it: the spine of the
 bulb under it (lie.py runs that; frames.py follows two points with it and stops if they do not go the way the
-lines below say). The solids are the pieces of slides 1 and 3, swollen as part B's sphere test swells them.
+lines below say). The solids are the pieces of slides 1 and 4, swollen as part B's sphere test swells them.
 
 The words say what each thing is where it is first used: part B's sphere test, a bulb spine, lying down (the reader of
 this slide may not have the other slides in mind)."""
 
-from ways import WAY_MENU, WAYS, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF, LIE_LINE as WAY_LINE        # the Way menu of slide 2: the test follows the way picked
+from ways import WAY_MENU, WAYS, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF, LIE_LINE as WAY_LINE        # the Way menu of slide 3: the test follows the way picked
 NAME = 'which-bulb-spine'
 HEADING = 'Which bulb spine a point takes: the one of the bulb straight under it'
-UNDER = ('Slide 5 was told which spine a point takes. Here the point finds it: the spine of the bulb straight under it. '
+UNDER = ('Slide 6 was told which spine a point takes. Here the point finds it: the spine of the bulb straight under it. '
          'It lies down round that spine, and part B\'s sphere test is asked again.')
 # what the slide is: its kind ('wish' the manual approach, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
 STATUS = ('test', 'A test for one point of space, not yet a formula.',
-          'It looks up two things worked out beforehand from the flat fractal: every bulb\'s spine (slide 4) and which bulbs hang on which.')
+          'It looks up two things worked out beforehand from the flat fractal: every bulb\'s spine (slide 5) and which bulbs hang on which.')
 STAGE_LINE = {
-    0: 'The 3D shape of slide 5: the flat fractal with its vertical bulbs.',
+    0: 'The 3D shape of slide 6: the flat fractal with its vertical bulbs.',
     1: ('1. A point of a vertical bulb. Part B\'s sphere test does not keep it: it is too high. '
         'Straight under it (dashed) is the middle bulb, so it takes that bulb\'s spine (blue).'),
     2: '2. It lies down round that spine: its height now lies to the side. Now it is low over a side bulb, and the sphere test keeps it.',

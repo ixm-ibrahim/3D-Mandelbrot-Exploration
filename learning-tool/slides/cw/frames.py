@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 2, "three ways to stand a bulb upright". Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 3, "three ways to stand a bulb upright". Run by cslide.py (one folder up):
 
     python ..\\cslide.py cw               the whole slide, way 1       python ..\\cslide.py cw --way 2     Twisted in way 2
     python ..\\cslide.py cw --only 0,9,40 --way 3      a first look at a way

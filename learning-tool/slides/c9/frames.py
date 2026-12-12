@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 9, the Mandelbrot set with vertical bulbs. Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 10, the Mandelbrot set with vertical bulbs. Run by cslide.py (one folder up):
 
     python ..\\cslide.py c9 --way 2      the shapes of the menu's second inflation (and so for 3 to 5)
     python ..\\cslide.py c9              the shapes of the first inflation, the finer solids, and the page
 
 Before: python ..\\mset.py (the flat shape and the count of every option on it), as for ..\\b10.
 
-Slide 8's pictures (..\\c7\\frames.py), for the one flat shape mset.py keeps as the row 9 of base's table. What that
+Slide 9's pictures (..\\c7\\frames.py), for the one flat shape mset.py keeps as the row 9 of base's table. What that
 shape needs of its own is in three places:
     ..\\mlines.py     its bulbs' spines and the partner points of their edges. The three fractals' are found by steps
                      back through the formula; this shape has none (every point is its own c). They are found from
@@ -16,10 +16,12 @@ shape needs of its own is in three places:
     here             the inflation is the page's one menu (cslide.py's ways: wish.WAY is the inflation's number), and
                      the bulbs are stood upright by approach 3 in every picture (APPROACH).
 
-The three steps, one frame each:
+The four steps, one frame each:
     0  the Mandelbrot set with the inflation picked
     1  and its vertical bulbs: the copies about the spines of the bulbs along the x-axis
-    2  and a copy about the spine of every bulb of those copies, and of every bulb of those
+    2  and the yz line of slide 2 (..\\cy), on the bulb skin.yz_bulbs names: the round bulb beside the heart (the heart
+       has no cut for it: skin.py says why)
+    3  and a copy about the spine of every bulb of those copies, and of every bulb of those
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,16 +32,17 @@ import wish as W
 import cslide as C
 import mset as MS
 import optshape as OS
+import skin
 
 S = C.words(HERE)
 MS.shape()
-PARTS = {0: (('still', 1),), 1: (('up', 1),), 2: (('all', 1),)}
+PARTS = {0: (('still', 1),), 1: (('up', 1),), 2: (('line', 1),), 3: (('all', 1),)}
 BOARD = C.Board(PARTS)
 ROUNDS = 3                           # how many bodies a chain has at most
-APPROACH = 3                         # how a bulb is stood upright (wish.WAYS): what slide 8 settles on
+APPROACH = 3                         # how a bulb is stood upright (wish.WAYS): what slide 9 settles on
 EYE = 25.0                           # the eye stands this many degrees above the plate,
 ROUND = 35.0                         # and this many round to the side: the upright bulbs are seen from the side
-VERSION = 'c9 1'
+VERSION = 'c9 2'
 _heights = {}
 
 
@@ -86,7 +89,8 @@ def picture(k, st, labels=True):
     first = [(b,) for b in W.spine(G)]
     if st['n'] >= 1:
         for ch in first: Sc.copy(ch, 1.0, 1.0, only=only)
-    if st['n'] >= 2:
+    if st['n'] >= 2: skin.put_yz_all(Sc)
+    if st['n'] >= 3:
         for ch in W.chains(G, ROUNDS):
             if ch not in first: Sc.piece(ch, [1.0] * len(ch), [1.0] * len(ch), only=only)
     img = B.frame(); img.alpha_composite(Sc.image())
@@ -98,4 +102,5 @@ def draw(k, i): return picture(k, state(i))
 
 def prepare(k):
     """before the frames are drawn by several processes: the flat shape and its bulbs are worked out once"""
-    MS.shape(); W.geo(k)
+    MS.shape(); G = W.geo(k)
+    for b in skin.yz_bulbs(G, APPROACH): skin.yz_parts(G, b, APPROACH)

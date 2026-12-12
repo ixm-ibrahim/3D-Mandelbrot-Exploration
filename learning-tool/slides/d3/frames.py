@@ -6,8 +6,8 @@ Run by cslide.py (one folder up):
     python ..\\cslide.py d3 --way 2       the shapes of the menu's second choice (and --way 3: of its third)
     python ..\\cslide.py d3 --page        the page, from all of them
 
-Everything is placed by the manual approach, as on slides 1 and 3 (..\\d1, ..\\d2): the flat fractal and its vertical
-bulbs (the xz bulbs) by wish.py (approach 3), the line of slide 1 (the yz bulbs) and the raised skin by skin.py, the
+Everything is placed by the manual approach, as on part C's slide 2 and on slide 3 (..\\cy, ..\\d2): the flat fractal and its vertical
+bulbs (the xz bulbs) by wish.py (approach 3), the yz line (the yz bulbs) and the raised skin by skin.py, the
 bulbs on the skin by fill.py, whose head tells the wish in full.
 
 The slide's menu chooses the filling (fill.py numbers them the same):
@@ -54,7 +54,7 @@ BULB_LONG = 760.0                    # ... and at most how long the middle bulb'
 NEAR_MOST = 3.4                      # the picture is at most this many times as large as the picture of the whole fractal
 ROOM = 540.0                         # choice 1: the middle bulb with the largest bulbs on its skin is at most this wide in the picture
 EYE = (38.0, 26.0)                   # the eye: (degrees off the spine's direction, degrees above the plate)
-APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 8 settles on
+APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 9 settles on
 WIDE = (2.6, 1.7)                    # how wide the red lines are drawn: the triangle's three sides, the lines inside it
 VERSION = 'd3 4'
 
@@ -93,7 +93,7 @@ def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
     which = filling(); v = view(k); Sc = W.Scene(k, v); Sc.way = APPROACH; Sc.swell_to(1.0); G = Sc.G; Sc.flat(1.0); mid = G['mid']
     for b in W.spine(G): Sc.copy((b,), 1.0, 1.0)
-    skin.put(Sc, mid, skin.top_pair(G, mid), thick=0.0)                  # the line of slide 1: its bulbs, without the copy's own body
+    skin.put(Sc, mid, skin.top_pair(G, mid), thick=0.0)                  # the yz line: its bulbs, without the copy's own body
     skin.raise_skin(Sc, mid, 1.0, across=True)
     if st['upto'] > 0: fill.put(Sc, mid, which, None if st.get('all') else st['upto'])
     img = B.frame(); img.alpha_composite(Sc.image())

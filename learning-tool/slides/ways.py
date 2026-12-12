@@ -2,14 +2,14 @@
 """ways.py : the fixed words of the ways to stand a bulb upright (wish.WAYS), for the slides of part C on which the
 reader picks one: the slide that shows the ways (cw) and the slides after it that draw bulbs stood upright by the manual approach.
 A slide's slide_common.py takes them from here (WAY_MENU, WAYS, WAY_LINE, WAY_FRACTALS, WAY_FINE, WAY_FINE_OF; cslide.py reads
-them; the slides that tell the test for a point, 5 to 7, take LIE_LINE as their WAY_LINE). The ways are picked from a menu:
+them; the slides that tell the test for a point, 6 to 8, take LIE_LINE as their WAY_LINE). The ways are picked from a menu:
 WAY_MENU is the word before it, WAYS has the word of each choice.
 
 Every way is worked out for every fractal, also where the ways must agree. On the Basilica and the Rabbit partner
 points lie straight across the bulb spine, so the three ways give the same shape there, or very nearly: on the
 Basilica they agree to a third of a grid step, on the Rabbit a place stands about a hundredth of its bulb's length
 apart from way to way (at most a twenty-fifth), on Twisted a fifteenth (at most a quarter). That the page shows the
-same shape three times there is the check that each way is carried out right (slide 2 says so under its heading).
+same shape three times there is the check that each way is carried out right (slide 3 says so under its heading).
 
 Partner points are the tool's word for two points of a bulb's edge, one on each side of its spine, that the 2D
 formula counts alike from the end where the bulb hangs on (wish._edge_pairs): the points at the angles t and 1 - t
@@ -25,10 +25,10 @@ WAY_LINE = {
     2: ('Approach 2. Each side bulb is first slid along the spine, until partner points stand one over the other. The side bulbs keep their slant.'),
     3: ('Approach 3. As approach 2, and each side bulb is also rotated in the upright surface until it stands upright.'),
 }
-# the same for the slides that tell the test for a point (5 to 7), where a point lies down: the approach's standing in reverse
+# the same for the slides that tell the test for a point (6 to 8), where a point lies down: the approach's standing in reverse
 LIE_LINE = {
     1: 'Approach 1. A point lies down by a quarter circle round the bulb spine.',
-    2: 'Approach 2. With the quarter circle the point is slid back along the spine, by as much as standing upright slid its place (slide 2).',
+    2: 'Approach 2. With the quarter circle the point is slid back along the spine, by as much as standing upright slid its place (slide 3).',
     3: 'Approach 3. As approach 2, and the rotation of each side bulb in the upright surface is taken back too.',
 }
 WAY_FRACTALS = (0, 1, 3)             # the fractals a page holds the shapes of each way for: all of them

@@ -84,8 +84,12 @@ def walk(page, letter, last):
         sig0 = inner(page, SIG)
         at_once = state(page)
         time.sleep(0.5); s_early = step_now(page); sig1 = inner(page, SIG)
-        print('   the picture at once: %s | after 0.5 s: %s | the same picture: %s' % (sig0.split('|')[:2], sig1.split('|')[:2], sig0 == sig1))
-        if sig0 != sig1: bad += 1; print('  FAULT: slide %d did not show its first picture on the chosen fractal at once' % n)
+        # a slide whose opening step is more than one picture (part C's slide 2) moves in that half second: there the
+        # picture has to be in view and of the chosen fractal at once, and has to have moved on
+        moves = inner(page, "try{var D=w.SLIDE_DATA,T=D.set[D.order[0]].stages[0];return T.last>T.first?1:0}catch(e){return 0}") == 1
+        same = (sig0.split('|')[:2] == sig1.split('|')[:2] and sig0 != sig1) if moves else sig0 == sig1
+        print('   the picture at once: %s | after 0.5 s: %s | %s: %s' % (sig0.split('|')[:2], sig1.split('|')[:2], 'the opening moves, on the same fractal' if moves else 'the same picture', same))
+        if not same: bad += 1; print('  FAULT: slide %d did not show its first picture on the chosen fractal at once' % n)
         time.sleep(5.5); s_late = step_now(page)
         st = state(page)
         got = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return d.title+' | pressed '+(b?b.textContent:'none')+' | main '+Math.ceil(d.querySelector('main').getBoundingClientRect().height)+' | frame '+w.innerHeight+' | wide '+d.documentElement.scrollWidth+' of '+w.innerWidth")
@@ -231,22 +235,24 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         WAYS = "var b=d.getElementById('waypick'),l=d.querySelector('#waylines p.on');return (b?'choice '+b.options[b.selectedIndex].textContent.slice(0,1):'none')+' | '+(l?l.textContent.slice(0,11):'none')"
         ON_BAR = "var b=document.querySelectorAll('select[data-g=\"ways\"]');return b.length+' on the bar with '+(b.length?b[0].options.length:0)+' choices, '+[].filter.call(b,function(x){return x.disabled}).length+' at rest, '+document.querySelectorAll('button[data-g=\"ways\"]').length+' buttons'"
         PICK = "var b=document.querySelector('select[data-g=\"ways\"]');b.selectedIndex=%d;b.dispatchEvent(new Event('change',{bubbles:true}));return 1"
-        page.js("window.__ltslides.open(2, 0); return 1"); shown(page); time.sleep(2)
-        if inner(page, "return d.querySelectorAll('#waypick').length"):
+        CW = 3                                                                 # part C's first slide with the menu: slide 1 is the wish, slide 2 its line across
+        page.js("window.__ltslides.open(%d, 0); return 1" % CW); shown(page); time.sleep(2)
+        if not inner(page, "return d.querySelectorAll('#waypick').length"): bad += 1; print('  FAULT: slide %d of part C has no Way menu' % CW)
+        else:
             inner(page, "d.querySelector('#fractals button[data-k=\"3\"]').click(); return 1"); time.sleep(3)
             inner(page, "d.querySelector('#stages button[data-n=\"2\"]').click(); return 1"); time.sleep(12)
             on_bar = page.js(ON_BAR)
             page.js(PICK % 0); time.sleep(2.5); sig1 = inner(page, SIG); got1 = inner(page, WAYS)
             page.js(PICK % 1); time.sleep(2.5); sig2 = inner(page, SIG); got2 = inner(page, WAYS)
-            st = state(page); page.shot(os.path.join(OUT, 't19_%d_c02_way2.png' % W))
+            st = state(page); page.shot(os.path.join(OUT, 't19_%d_c%02d_way2.png' % (W, CW)))
             READ = "return [w.SLIDE_SHAPES['3w2']&&w.SLIDE_SHAPES['3w2'].from||'in the page',d.getElementById('pic3d').getAttribute('data-shown'),w.performance.getEntriesByType('resource').map(function(e){return e.name.split('/').pop()}).filter(function(n){return /w[0-9]+[.]json$/.test(n)}).join(',')].join(' | ')"
             read = inner(page, READ)
-            print('slide 2 of part C, Twisted | %s | way 1: %s | way 2: %s | another picture: %s | the tool holds way %s' % (on_bar, got1, got2, sig1 != sig2, st['s']['way']))
+            print('slide %d of part C, Twisted | %s | way 1: %s | way 2: %s | another picture: %s | the tool holds way %s' % (CW, on_bar, got1, got2, sig1 != sig2, st['s']['way']))
             print('  the shapes of way 2: their file, what the picture shows, the files read | %s' % read)
             if on_bar != '1 on the bar with 3 choices, 0 at rest, 0 buttons' or not got1.startswith('choice 1 | Approach 1.') or not got2.startswith('choice 2 | Approach 2.') or sig1 == sig2 or st['s']['way'] != '2':
                 bad += 1; print('  FAULT: the Way menu does not pick the way')
             r = read.split(' | ')
-            if not r[1].startswith('3w2 ') or (r[2] != '' if r[0] == 'in the page' else (r[0] != 'slide-02.3w2.json' or r[0] not in r[2] or 'w3.json' in r[2])):
+            if not r[1].startswith('3w2 ') or (r[2] != '' if r[0] == 'in the page' else (r[0] != 'slide-%02d.3w2.json' % CW or r[0] not in r[2] or 'w3.json' in r[2])):
                 bad += 1; print('  FAULT: the shapes of way 2 were not read from their file beside the page, when the way was picked and no sooner')
             # the bar at the bottom: the steps, and under them Back and Next; at the bottom of the window while the slide
             # goes on below it, under the slide where the slide ends above it
@@ -262,19 +268,19 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
             page.js("document.getElementById('bsf').click(); return 1"); shown(page); time.sleep(3)
             st = state(page); got3 = inner(page, WAYS); fr = inner(page, "var b=d.querySelector('#fractals button[aria-pressed=\"true\"]');return b?b.textContent:'none'")
             print('  Next | %s | %s | %s' % (st['n'], fr, got3))
-            if st['s']['cur'] != 3 or fr != 'Twisted' or not got3.startswith('choice 2 | Approach 2.'): bad += 1; print('  FAULT: the way picked did not go along to the next slide')
+            if st['s']['cur'] != CW + 1 or fr != 'Twisted' or not got3.startswith('choice 2 | Approach 2.'): bad += 1; print('  FAULT: the way picked did not go along to the next slide')
             inner(page, "d.querySelector('#fractals button[data-k=\"0\"]').click(); return 1"); time.sleep(4)
             on_bar = page.js(ON_BAR)
             got0 = inner(page, WAYS); shown0 = inner(page, "return d.getElementById('pic3d').getAttribute('data-shown')"); print('  on the Basilica | %s | %s | the picture shows %s' % (on_bar, got0, shown0))
             if on_bar != '1 on the bar with 3 choices, 0 at rest, 0 buttons' or not got0.startswith('choice 2 | Approach 2.') or not str(shown0).startswith('0w2 '):
                 bad += 1; print('  FAULT: the Way menu does not show way 2 worked out for the Basilica')
-            page.shot(os.path.join(OUT, 't19_%d_c03_basilica.png' % W))
+            page.shot(os.path.join(OUT, 't19_%d_c%02d_basilica.png' % (W, CW + 1)))
             # Custom on a slide of part C: the coarse shape the page makes itself holds the bulbs stood upright
             if os.path.isdir(os.path.join(SITE, 'py')):
                 nb = page.js("var b=[].filter.call(document.querySelectorAll('#bst button'),function(x){return x.textContent==='Custom'&&x.style.display!=='none'});if(b.length)b[0].click();return b.length"); time.sleep(3)
                 lv = json.loads(inner(page, "var c=d.getElementById('pic3d'),n=d.getElementById('cnote');return JSON.stringify({live:c.getAttribute('data-live'),stood:c.getAttribute('data-stood'),note:n?n.textContent:null})"))
-                print('  Custom on slide 3 of part C | on the bar: %s | %s' % (nb, lv))
-                page.shot(os.path.join(OUT, 't19_%d_c03_custom.png' % W))
+                print('  Custom on slide %d of part C | on the bar: %s | %s' % (CW + 1, nb, lv))
+                page.shot(os.path.join(OUT, 't19_%d_c%02d_custom.png' % (W, CW + 1)))
                 if nb != 1 or not lv['live'] or not int(lv['stood'] or 0) or 'stood upright' not in (lv['note'] or ''): bad += 1; print('  FAULT: the coarse shape of a slide of part C does not hold the bulbs stood upright')
             # as it was for what follows: the Rabbit, way 1, the last slide
             inner(page, "d.querySelector('#fractals button[data-k=\"3\"]').click(); return 1"); time.sleep(2)

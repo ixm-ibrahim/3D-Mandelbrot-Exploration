@@ -9,7 +9,7 @@ The words are those of part B's slide 1: a bulb is a coloured part of the flat f
 on top and underneath. A bulb's spine (a bulb spine) is the tool's word for the line through the bulb's middle, out to
 where the bulb ends on either side. Directions out of a bulb's middle, and the points of its edge, are named as for
 internal rays: by an angle that is a share of a full circle, from 0 to 1 (0 to 360 degrees). 0 is the bulb's root (the end
-where it hangs on; slide 4 says what it is for the middle bulb), 1/2 is the far end: the spine is the bulb's middle
+where it hangs on; slide 5 says what it is for the middle bulb), 1/2 is the far end: the spine is the bulb's middle
 joined to those two points of its edge.
 """
 NAME = 'what-we-expect'
@@ -28,7 +28,7 @@ STAGE_LINE = {
     3: ('3. Vertical bulbs: each bulb, with the smaller bulbs on its sides, is rotated a quarter round its spine. '
         'The bulbs of one side now stand on top, those of the other underneath.'),
     4: ('4. The same inflation as in part B, for the flat fractal and for what stands upright. '
-        'The bulbs on top and underneath are the vertical bulbs of the second wish.'),
+        'The bulbs on top and underneath are the vertical bulbs of the second wish. Slide 2 adds a line of bulbs between them and the flat bulbs.'),
 }
 STAGE_BUTTON = {0: 'Flat', 1: '1 Bulb spines', 2: '2 Upright surfaces', 3: '3 Vertical bulbs', 4: '4 Inflated'}
 PLAY = 'Play'

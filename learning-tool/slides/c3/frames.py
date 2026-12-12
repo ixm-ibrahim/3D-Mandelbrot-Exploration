@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 4, "where the own lines come from". Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 5, "where the own lines come from". Run by cslide.py (one folder up):
 
     python ..\\cslide.py c3               the whole slide          python ..\\cslide.py c3 --only 0,20,44    a first look
 
