@@ -291,11 +291,12 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   the xy bulb at the two ends of the seam are the same bulb, the one over the middle of the spine (at 90 degrees),
   once stood upright and once flat. So the bulb halfway along the line is the one halfway round a quarter of the
   edge (at 45), and from it to either end the line is what the flat fractal has between its 45 bulb and its 90
-  bulb. The copy is the bulb itself with the bulbs on its edge from each 45 bulb to the 90 bulb next to it: stood
-  upright, rotated a quarter round and laid as the bullets below say, which puts that stretch between each xz
-  bulb and the 45 bulbs beside it. Then those bulbs once more, flipped over about the middle of their quarter
-  (half a rotation about the line from the middle of the cut through the 45 bulb): between the 45 bulb and the xy
-  bulb. Each quarter of the cut takes its bulbs from its own quarter of the flat bulb. The bulbs that hang at
+  bulb. The copy is made of the solid itself: of each quarter the wedge of the swollen bulb between its middle,
+  its 45 bulb and its 90 bulb, with the bulbs on the edge from the 45 bulb to the 90 bulb. The wedges are stood
+  upright, rotated a quarter round and laid as the bullets below say, which puts each between an xz bulb and
+  the 45 bulb beside it. Then those wedges once more, flipped over (half a rotation about the line from the
+  middle of the cut through the 45 bulb): between the 45 bulb and the xy bulb. Each quarter of the cut takes its
+  wedge from its own quarter of the flat bulb. The bulbs that hang at
   the 90 bulb's own root are left out (`ROOT_NEAR`: on the Twisted fractal a root is a whirl of several bulbs
   whose roots lie a little apart; the line's two ends have them already). Before, the line was the whole quarter
   of the edge, from the 90 bulb to the end of the spine (90 to 0). Slides 2 and 3 still stand on that line
@@ -309,9 +310,37 @@ use the names. Parts A to C keep "flat bulbs" and "vertical bulbs".
   line is in xz space: straight, square to the spine, through the middle. Between: by the height, as a share of
   that height, squared. (The line before this one left each xy bulb square to the spine, at that bulb's own place
   along the spine; on the Twisted fractal that straight way leaves the flat bulb, and did not follow its shape.)
-  The copy's own body is laid by the bulb's round picture: every point of the edge is held at its angle on a
-  circle and the inside settles between them, so every place of the bulb has an angle of the edge and a share
-  of the way out to it, and goes to that share of the laid rim's point at that angle.
+- Slide 1's line is the original solid (`skin._wedges`, `skin.yz_fit`, `skin.yz_parts`, `skin.where_yz`). A
+  wedge is the part of a quarter between the straight lines from the bulb's middle M to the 90 bulb's root R
+  and to the 45 bulb's root Q, as the flat solid is swollen there: its own edge with every notch, its own
+  facets, its own heights. It is laid as it is (straight lines stay straight, flat facets flat): M to the middle
+  of the cut, R to the xz bulb's root (flipped over: to the xy bulb's root), Q onto the cut's diagonal, as far
+  out against R as it lies in the flat bulb. The two copies of a wedge are mirror images about the diagonal and
+  the 45 bulb stands on it, once; the red line is the edge's own points, with a corner at the 45 bulb. The angle
+  of a wedge at M is 41.5 degrees on the Basilica, 39.3 on the Rabbit, 34.0 and 32.4 on the Twisted fractal; the
+  cut gives each 45. So the Basilica's wedges are opened by a twelfth and nothing else. The Twisted fractal's
+  are opened by a third, and its upper ones are squeezed (its xz roots stand 0.297 high, its xy roots lie
+  0.390 out): two exact copies of its stretch would not reach each other. Side bulbs are not warped: each goes
+  whole to its root's place on the laid edge. The wedges are laid as many times as thick as their flat sides
+  are made larger (the root of it, 1.03 on the Basilica; one number for the whole line, so that the halves fit).
+  On its way the line is three solids: the four wedges as they are, the two wedges of the spine's far end
+  flipped over, and the two of its root end. Each is closed at its cuts: the body's places a little past a side
+  of its wedges are laid on the side, as the face of the cut (`skin._yz_side`, `CUT_FULL`, `CAP_SLOPE`).
+  Where the line lies at its end (the last frame, and what Sharpen and the finer solids show) its body is drawn
+  once more as ONE solid (`skin.yz_fold`), so that nothing shows where two wedges meet: there is no edge there.
+  A wedge laid as it is is drawn from its own places of the grid. Its mirror image is drawn from the grid's
+  places on the far side of the 45 bulb's ray: the place M + c u + b (Q - M) goes where the flipped wedge has
+  the wedge's place M + c (R - M) + b (Q - M), as high as the flat solid stands over that place. On the ray
+  (c = 0) both are the same place, so the surface goes on across it; u is the same ray for the two quarters of
+  an end of the spine, so the surface goes on along the arms too. The places such a mirror image is drawn from
+  need not be the body's own (on the Twisted fractal the body is too narrow there): `wish.Scene.graft` takes
+  them as they are (`anywhere`) and gives every patch the body's colour. While a view is sharpened the mirror
+  images get their heights from a grid as fine as the wedges' own. The side bulbs are pieces of their own.
+  (Two tries before this left a faint dotted line along the diagonals in the 3D view: two pieces that end on
+  one line, and two pieces that lie over each other a little way.)
+  (Before the wedges, the copy's body was a stand-in: every place laid by an angle of the edge and a share of
+  the way out, into a rim evened out over the four quarters, as thick as a place lay from that rim. It came out
+  smooth and round, unlike the other two copies.)
 - The line of slides 2 and 3 (`skin.fit`, `skin.where`, `skin.put`). The copy is the bulb itself with every bulb on its edge but the
   two over and under the middle (those are the vertical bulbs already). It is stood upright about its spine, as
   part C stands a bulb upright, then rotated a quarter round the upright line through its middle: the far end of

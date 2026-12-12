@@ -39,7 +39,7 @@ NEAR_MOST = 4.0                      # the close picture is at most this many ti
 EYE_CUT = (14.0, 14.0)               # the eye that looks at the cut: (degrees off the spine's direction, degrees above the plate)
 EYE_OVER = (90.0, 68.0)              # the eye that looks down on the bulb, its spine across the picture
 APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 8 settles on
-VERSION = 'd1 7'
+VERSION = 'd1 8'
 
 
 def view(k, near, over=0.0):

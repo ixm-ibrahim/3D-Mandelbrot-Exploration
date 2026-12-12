@@ -211,6 +211,13 @@ def finer(k, G, box, fine, rounded=True):
     return lv
 
 
+def own_num(G, b):
+    """the colour number of body b's own places"""
+    Bd = G['bodies'][b]
+    if '_num' not in Bd: at = np.argwhere((G['full'] == b) & G['inside']); Bd['_num'] = int(G['num'][at[len(at) // 2][0], at[len(at) // 2][1]]) if len(at) else 0
+    return Bd['_num']
+
+
 ZOOM = None                          # while parts of the solids are worked out finer (zoom.py): {'asks': {a solid's key: its windows of base's grid, each (first row, last row, first column, last column), whole or not}, 'fine': how many times as fine}
 
 
@@ -969,7 +976,7 @@ class Scene:
         if self._put is not None: q, h = self._put[0](q, h, labs)
         return q, h
 
-    def graft(self, b, q, where, tag, a=1.0, part=None, phase=0.0, size=1.0):
+    def graft(self, b, q, where, tag, a=1.0, part=None, phase=0.0, size=1.0, anywhere=False):
         """the side bulb q of body b with all that hangs on it, as it lies in the flat fractal and swollen by a, put
         somewhere else as a solid of its own: where(P, h, labs) -> (plate places, heights) says where its places of
         space go (plate places P with the heights h; labs: the number of the body each belongs to, and round the
@@ -981,7 +988,10 @@ class Scene:
         for every picture of one placing). The 3D view's surface of a piece laid smaller is made from fewer places
         of the grid, that of one laid larger from more (laid_stride): its patches are then about as large in space
         as any other solid's, and a page holds no more places of a small copy than it shows. skin.py lays a bulb's
-        rim and the bulbs on it across the bulb with it (part D)."""
+        rim and the bulbs on it across the bulb with it (part D). anywhere: the places of `part` are taken as they
+        are, also places outside the fractal and places of other families: a surface that is drawn FROM a stretch
+        of the grid without being that stretch's own shape (`where` alone says where each place goes and how high
+        it stands; a place outside the fractal comes to it with the height 0). All its patches have body b's colour."""
         G = self.G; kept = G.setdefault('_under', {})
         if part is None:
             if q not in kept:
@@ -990,7 +1000,7 @@ class Scene:
                 m = np.isin(G['full'], sub) & G['inside']; rows = np.nonzero(m.any(axis=1))[0]; cols = np.nonzero(m.any(axis=0))[0]
                 kept[q] = (m, (max(rows[0] - 3, 0), min(rows[-1] + 4, m.shape[0]), max(cols[0] - 3, 0), min(cols[-1] + 4, m.shape[1])) if len(rows) else (0, 0, 0, 0))
             part = kept[q]
-        m, box = part; self._put = (where, tag, box, float(phase), max(float(size), 1e-6))
+        m, box = part; self._put = (where, tag, box, float(phase), max(float(size), 1e-6), bool(anywhere))
         try: self._piece((int(b),), (0.0,), float(a), m)
         finally: self._put = None
 
@@ -1071,6 +1081,8 @@ class Scene:
         sl = (slice(r0, r1, s), slice(c0, c1, s)); ins = G['inside'][sl]; full = G['full'][sl]
         mem = ins & G['bodies'][chain[-1]]['member'][full] if chain else ins.copy()
         if only is not None: mem = mem & only[sl]
+        free = self._put is not None and self._put[5] and only is not None      # graft(anywhere): the places as they are given
+        if free: mem = only[sl].copy()
         if not mem.any(): return None
         a_all = tuple(float(x) for x in a) if isinstance(a, (tuple, list)) else float(a); a = a_all[-1] if isinstance(a_all, tuple) else a_all
         mark = None if only is None else hash(np.packbits(only[sl]).tobytes())
@@ -1100,6 +1112,7 @@ class Scene:
             else:
                 if only is not None: mem = mem & only[at]
                 p = self.pointed; hts = lv.far[wsl] if p >= 1 else (lv.rise[wsl] if p <= 0 else (1.0 - p) * lv.rise[wsl] + p * lv.far[wsl])
+            if free: mem = only[at].copy()
             if not mem.any(): return None
         else:
             ds = s * step; gx0 = G['x0'] + c0 * step; gy0 = G['y0'] - r0 * step; hts = self.heights[sl]; num = G['num'][sl]
@@ -1113,6 +1126,7 @@ class Scene:
         ys, xs = np.nonzero(need); P = (gx0 + xs * ds) + 1j * (gy0 - ys * ds); w = thick[ys, xs].astype(np.float64)
         quad = mem[:-1, :-1] | mem[:-1, 1:] | mem[1:, :-1] | mem[1:, 1:]
         numq = np.where(mem[:-1, :-1], num[:-1, :-1], np.where(mem[:-1, 1:], num[:-1, 1:], np.where(mem[1:, :-1], num[1:, :-1], num[1:, 1:])))
+        if free: numq = np.full(numq.shape, own_num(G, chain[-1]), numq.dtype)
         labs = full[ys, xs] if chain else None; sides = []; qi, qj = np.nonzero(quad); cor = [(qi, qj), (qi, qj + 1), (qi + 1, qj), (qi + 1, qj + 1)]
         IN = [mem[c] for c in cor]
 
@@ -1171,6 +1185,8 @@ class Scene:
         ins = G['inside'][r0:r1, c0:c1]
         mem = ins & G['bodies'][chain[-1]]['member'][G['full'][r0:r1, c0:c1]] if chain else ins
         if only is not None: mem = mem & only[r0:r1, c0:c1]
+        free = self._put is not None and self._put[5] and only is not None
+        if free: mem = only[r0:r1, c0:c1].copy()
         if not mem.any(): return
         need = ndi.binary_dilation(mem, structure=np.ones((3, 3), bool), iterations=2) if chain else np.ones(mem.shape, bool)      # the same places whatever is left out below
         a_all = a; a = float(a[-1]) if isinstance(a, (tuple, list)) else float(a)
@@ -1186,6 +1202,7 @@ class Scene:
         quad = mem[:-1, :-1] | mem[:-1, 1:] | mem[1:, :-1] | mem[1:, 1:]
         num = G['num'][r0:r1, c0:c1]
         numq = np.where(mem[:-1, :-1], num[:-1, :-1], np.where(mem[:-1, 1:], num[:-1, 1:], np.where(mem[1:, :-1], num[1:, :-1], num[1:, 1:])))
+        if free: numq = np.full(numq.shape, own_num(G, chain[-1]), numq.dtype)
         labs = G['full'][r0:r1, c0:c1][ys, xs] if chain else None
         for sign in (1.0, -1.0):
             q, h = self.stand(chain, turns, a_all, P, labs, sign * w, cache=only is None)
