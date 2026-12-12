@@ -4,7 +4,8 @@ the line we expect in its place. The pictures: frames.py; everything else: cslid
 
 A wish, as part C's first slide is one: everything is put where we say it goes (the manual approach: ..\\skin.py sets
 a copy of a bulb, with the bulbs on its edge, across the bulb; the vertical bulbs are ..\\wish.py's, by approach 3,
-which part C's slide 8 settles on). The slide has no menu. The skin on either side of the line is the next slide's
+which part C's slide 8 settles on: the solid part C ends with is what this part stands on). The bulbs of a bulb's
+edge are named by degrees here: 0 at an end of the spine, 90 over (under) its middle, 45 halfway. The slide has no menu. The skin on either side of the line is the next slide's
 (..\\d2). The names of the bulbs that part D goes on with (xy, xz, yz: NAMES, said under the last step) are told
 in full in skin.py's head."""
 NAME = 'line-between-flat-and-vertical-bulbs'
@@ -18,10 +19,11 @@ STATUS = ('wish', 'A wish, made by the manual approach.',
           "A copy of the bulb, with the bulbs on its edge, set across the bulb by hand. The vertical bulbs are made by approach 3 of part C. No formula is run in space.")
 STAGE_LINE = {
     0: 'The seam (red): straight from the vertical bulb (an xz bulb) down to the flat bulb (an xy bulb), with nothing on it.',
-    1: '1. The edge of the flat fractal, from the same bulb to the end of the spine (red): it bends all the way, and bulbs hang all along it.',
-    2: ('2. The wish: that edge in place of the seam. The bulb, with the bulbs on its edge, is stood upright, rotated a quarter of the way round, '
-        'and laid evenly round between the two xy bulbs and the two xz bulbs. It leaves each xy bulb at that bulb’s own place along the spine, and comes over to the xz bulb’s place at the top. '
-        'Its bulbs are the yz bulbs: the one in the middle stands halfway between the xy bulb and the xz bulb. '
+    1: ('1. Count the bulbs on a bulb’s edge by degrees: 0 at the end of the spine, 90 over its middle. The seam joins two 90 bulbs, the xz bulb and the xy bulb, '
+        'so a 45 bulb belongs halfway. Red: the flat edge from the 90 bulb to the 45 bulb. It bends all the way, and bulbs hang all along it.'),
+    2: ('2. The wish: that stretch in place of the seam, twice. The bulb, with those bulbs on its edge, is stood upright and rotated a quarter of the way round: '
+        'the stretch runs from the xz bulb down to the 45 bulb. Its second copy is flipped over and runs from the xy bulb up to the same 45 bulb: 90, 45, 90. '
+        'Near the plate the line follows the flat bulb’s own shape into the xy bulb (on Twisted it bends with it); at the top it stands square to the spine. '
         + NAMES),
 }
 STAGE_BUTTON = {0: 'The seam', 1: '1 The edge', 2: '2 The line'}
@@ -30,6 +32,6 @@ PLAY = 'Play'
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
 STAGES = (0, 1, 2)
 STILL = ()                                   # (a press on a button of these would show the step's one frame and play nothing)
-HOLD_MS = {0: 4000, 1: 4500, 2: 7000}        # how long the last frame of each step stays
+HOLD_MS = {0: 4000, 1: 5500, 2: 7000}        # how long the last frame of each step stays
 CUSTOM = False                               # (not tried for a fractal of the reader's own)
 FINE = ((2, 'High'),)

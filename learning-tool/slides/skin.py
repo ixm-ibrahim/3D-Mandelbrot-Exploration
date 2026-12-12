@@ -15,17 +15,23 @@ corner, with an xy bulb at the left and the right corner and an xz bulb at the u
 sides are bare and straight: the SEAM between an xy bulb and its xz bulb. The flat fractal has nothing like it: its
 edge bends all the way, and bulbs hang all along it.
 
-The wish of slide 1: THE LINE. In the flat fractal, go along the bulb's edge from the bulb over the middle of the
-spine to an end of the spine. That stretch of the edge, with the bulbs that hang on it, is what goes between an xz
-bulb and an xy bulb: the bulb where the stretch begins is the xz bulb, the end of the spine is the xy bulb. All four
-stretches of the edge are placed at once, so that seen along the spine the cut IS the flat bulb's own shape again:
+The wish of slide 1: THE LINE: 90, 45, 90. Name the bulbs on a bulb's edge by degrees: 0 at an end of the spine, 90
+over (under) its middle, 45 halfway between. The seam joins two 90 bulbs: the xz bulb and the xy bulb are the same
+bulb, once stood upright and once flat. So the bulb halfway along the line is a 45 bulb, and from it to either end
+the line is what the flat fractal has between a 45 bulb and a 90 bulb: that stretch of the edge, with the bulbs that
+hang on it, twice. All four quarters of the bulb are placed at once:
 
-    the bulb's own rim, with the bulbs that hang on it,
+    the bulb's own rim, with the bulbs that hang on it from each 45 bulb to the 90 bulb next to it,
       1  stood upright about the spine (as part C stands a bulb upright: what is left of the spine goes up),
       2  turned a quarter round the upright line through the bulb's middle (the spine comes to lie across the bulb:
          its far end at the xy bulb on the left, its root end at the xy bulb on the right),
-      3  and fitted: the two ends of the spine on the two xy bulbs' roots, the roots of the bulbs over and under
-         the middle on the two xz bulbs' roots.
+      3  and laid: the two ends of the spine on the two xy bulbs' roots, the roots of the bulbs over and under
+         the middle on the two xz bulbs' roots. The stretch now runs from each xz bulb to the 45 bulbs beside it.
+      4  Then those bulbs once more, flipped over about the middle of their quarter (half a turn about the line
+         from the middle of the cut through the 45 bulb): the second copy runs from the 45 bulb to the xy bulb.
+
+(yz_parts, put_yz, where_yz, yz_line. Before, the line was the whole quarter of the edge, from the bulb over the
+middle to the end of the spine: 90 to 0. Slides 2 and 3 still stand on that line: put, first_at, loft.)
 
 Step 3 is where the copy is laid into the room it has. HOW A COPY IS LAID:
 
@@ -95,6 +101,21 @@ to the left and how high a point lies is as HOW A COPY IS LAID says. (Laid strai
 the line was a slanted wall through the bulb: where it left the xy bulbs it lay 36 degrees off the direction
 across the spine on the Twisted fractal, and cut through the side of the swollen body.) The lines along the spine
 and the level ones are laid as before; they hang on slide 1's line, and so go with it.
+
+THE BULB'S OWN ARMS (slide 1's line). On the plate the line is in xy space, and there the way from an xy bulb's root
+into the bulb is the bulb's own: its ARM, the line from the root to the bulb's middle that the bulb's shape gives
+(as lines.py finds a bent spine: hold the bulb's edge cold, warm the bulb at its middle, and go from the root
+straight up the warmth). On the Basilica and the Rabbit that is the straight way across the spine. On the Twisted
+fractal it runs along the horn that ends in the xy bulb and meets the spine at 37 degrees, not square to it (the
+straight way from the xy bulb's root to the spine even leaves the bulb there). At the height of the xz bulbs' roots
+the line is in xz space: straight, square to the spine, through the middle. Between the two: by the height, squared
+(_frame). So near the plate the line follows the flat bulb's own shape. The copy is laid in three numbers of its own:
+how far off the arms' line, how far along it, how high.
+THE ROUND PICTURE. The copy's own body is laid by where a place lies in the bulb as its edge counts: hold every
+point of the edge at its angle on a circle and let the inside settle between them (each place the mean of those
+round it). Every place then has an angle of the edge and a share of the way out to it (inner, _round), and goes to
+that share of the laid rim's point at that angle. (A LENS lays the body by the spine: the lines of slides 2 and 3.)
+Bulbs that hang at the 90 bulbs' own roots are not copied (ROOT_NEAR): the line's two ends have them already.
 
 Then the skin itself is raised to the lines (LOFT). For the lines across the spine (loft): a place of the bulb lies
 on one such line. Seen from above every one of them goes as slide 1's line does: it leaves the spine square to it,
@@ -299,19 +320,21 @@ def _rim(poly, M, E, R):
     return lg, rg
 
 
-def _copy(So, A, V, across=False):
+def _copy(So, A, V, across=False, swap=False):
     """a copy of the body laid on four places of space (HOW A COPY IS LAID in the head). A: {end: where that end of
     the spine goes}, V: {side: where the root of the bulb over (under) the middle goes}, three numbers each, counted
     from the copy's middle. across: the copy is a line across the spine and its places are counted from the spine
-    (the first of the three numbers: how far along it): its points go from xy space to xz space (_laid) -> 'A', 'V',
-    'N' (by quarter: A, V and the direction the copy is thick in, length 1), 'across', 'tree' (the laid rim's
+    (the first of the three numbers: how far along it): its points go from xy space to xz space (_laid). swap: the
+    copy is flipped over about the middle of each quarter (_laid) -> 'A', 'V',
+    'N' (by quarter: A, V and the direction the copy is thick in, length 1), 'across', 'swap', 'tree' (the laid rim's
     points, to ask how far a place lies from it), 'root', 'tab' (by side bulb: where its root goes, and the 3 x 3
     table that takes a place of it, counted from the root: along the edge, out of the body, up, to the same of its
     copy)"""
     lg, rg = So['rim']
     Aq = np.array([A[e] for e, d in SECS], float); Vq = np.array([V[d] for e, d in SECS], float); Nq = np.cross(Aq, Vq)
     Nq = Nq / np.maximum(np.linalg.norm(Nq, axis=1), 1e-12)[:, None] * np.array([1.0, -1.0, 1.0, -1.0])[:, None]
-    Cp = {'A': Aq, 'V': Vq, 'N': Nq, 'across': bool(across)}
+    if swap: Nq = -Nq                     # (flipped over, not mirrored: what was the copy's one face is its other)
+    Cp = {'A': Aq, 'V': Vq, 'N': Nq, 'across': bool(across), 'swap': bool(swap)}
     Cp['tree'] = cKDTree(np.concatenate([_rim3(So, Cp, np.full(len(lg), i), lg) for i in range(4)]))
     Kd = So['kids']; q = Kd['quarter']
     if len(q):
@@ -328,8 +351,12 @@ def _laid(So, Cp, qi, al, be):
     numbers each, counted from the copy's middle: al A + be V. Of a line across the spine (FROM XY SPACE TO XZ
     SPACE in the head) the first of the three, how far along the spine, is mixed anew for a point of the rim: by the
     angle a round the middle of the cut, cos(a) squared of A's and sin(a) squared of V's. Inside the rim: as much
-    of that as the point lies out towards the rim, squared (the copy's own body stays whole across its middle)."""
-    al = np.abs(np.asarray(al, float)); be = np.abs(np.asarray(be, float)); A = Cp['A'][qi]; V = Cp['V'][qi]; X = al[:, None] * A + be[:, None] * V
+    of that as the point lies out towards the rim, squared (the copy's own body stays whole across its middle).
+    Of a copy that is flipped over (swap) the two numbers change places: what lay towards the bulb over (under) the
+    middle lies towards the end of the spine, and the middle of the quarter stays where it is."""
+    al = np.abs(np.asarray(al, float)); be = np.abs(np.asarray(be, float)); A = Cp['A'][qi]; V = Cp['V'][qi]
+    if Cp.get('swap'): al, be = be, al
+    X = al[:, None] * A + be[:, None] * V
     if Cp.get('across'):
         lg, rg = So['rim']; r2 = al * al + be * be; c2 = al * al / np.maximum(r2, 1e-18)
         m = np.clip(r2 / np.maximum(np.interp(np.arctan2(be, al) / (0.5 * math.pi), lg, rg), 1e-9) ** 2, 0.0, 1.0)
@@ -359,15 +386,17 @@ def _lens(G, b, So, P, way=WAY):
     return out
 
 
-def _target(G, b, So, Cp, P, h, labs, thick=1.0, way=WAY):
+def _target(G, b, So, Cp, P, h, labs, thick=1.0, way=WAY, rnd=False):
     """where the places P (heights h, body numbers labs; all in one row) of body b's family go in the copy Cp ->
     (base, more), three numbers each, counted from the copy's middle; a place goes to base + more. Of a side bulb's
     place base is where the bulb's root goes and more the place counted from the root; of the body's own places
-    base is all (their thickness: `thick` of it)"""
+    base is all (their thickness: `thick` of it). rnd: the body's own places are laid by the body's round picture
+    (_round: slide 1's line), not by its spine (_lens)"""
     n = len(P); kid = So['kid'][labs] if labs is not None else np.full(n, -1, np.int64); rg = kid >= 0; own = ~rg
     base = np.zeros((n, 3)); more = np.zeros((n, 3))
     if own.any():
-        al, be = _lens(G, b, So, P[own], way); qi = np.where(al >= 0, np.where(be >= 0, 0, 3), np.where(be >= 0, 1, 2))
+        if rnd: qi, lam, rho = _round(G, b, P[own], way); r = rho * np.interp(lam, *So['rim']); al = r * np.cos(0.5 * math.pi * lam); be = r * np.sin(0.5 * math.pi * lam)
+        else: al, be = _lens(G, b, So, P[own], way); qi = np.where(al >= 0, np.where(be >= 0, 0, 3), np.where(be >= 0, 1, 2))
         X = _laid(So, Cp, qi, al, be)
         base[own] = X + (thick * np.sign(h[own]) * Cp['tree'].query(X)[0])[:, None] * Cp['N'][qi]
     if rg.any():
@@ -843,3 +872,252 @@ def raise_skin(Sc, b, rise=1.0, way=WAY, across=False):
             o = over[iy, ix]; u = under[iy, ix]
         return P, (1.0 - r) * h + r * np.where(h > 0, np.maximum(o, h), np.where(h < 0, -np.maximum(u, -h), 0.0))      # never lower than the swollen body it is raised from (the ends of the spine: no line stands there)
     Sc.graft(b, None, fn, ('loft', int(b), way) + (('across',) if across else ()), 1.0, part=(So['own'], _box(So['own'])), phase=r)
+
+
+# ================================================================================================ slide 1's line: 90, 45, 90
+# THE LINE, THE BULB'S OWN ARMS and THE ROUND PICTURE in the head: the line as slide 1 shows it. (Slides 2 and 3 still
+# stand on the line as it was before: put, first_at, loft: the whole stretch of the edge from the bulb over the middle
+# to the end of the spine, laid by the spine. They are to be made anew on this one.)
+INNER_GRID = 0.0013          # a body's inside is worked out on a grid of its own about this coarse (units), whatever grid the pictures have
+INNER_ROOM = 8               # ... with this many of its places of room round the body (places a surface is drawn from lie a little outside the body)
+ARM_NECK = 5.0               # an arm is walked from where the body has this many of that grid's steps to its edge on either side
+ARM_N = 257                  # an arm is kept at this many places, evenly apart,
+ARM_EVEN = 0.012             # evened out over this much of its length (units)
+HALF_NEAR = 0.02             # a side bulb that hangs this near the middle of a quarter (lam 1/2) goes with the bulb that hangs there
+ROOT_NEAR = 0.03             # a side bulb that hangs this near the root of the bulb over (under) the middle hangs AT that root with it (a share of how far that root lies from the middle): the line's two ends have those bulbs already
+LINE_N = 31                  # a red line on a half of the line has this many places
+
+
+def _angle(qi, lam):
+    """the edge's angle at lam of the quarter qi (the other way round: _quarter)"""
+    end, side = SECS[qi]; lam = np.asarray(lam, float)
+    return ((0.5 - 0.25 * lam) if end else 0.25 * lam) if side > 0 else ((0.5 + 0.25 * lam) if end else 1.0 - 0.25 * lam)
+
+
+def inner(G, b, way=WAY):
+    """the inside of body b as its edge has it, worked out once on a grid of its own (about INNER_GRID coarse) ->
+    None (no pair over the middle), or
+        'at'            (x of the grid's first place, its y, the grid's step); its rows go down
+        'round'         (two grids: x and y) the body's ROUND PICTURE: where each place lies in a disc when every
+                        point of the edge is held at its angle on the circle and the inside settles between them
+                        (each place the mean of the four round it). The edge goes to the circle, each point to its
+                        own angle, and the inside fills the disc, every place once. So every place of the body has
+                        an angle of the edge and a share of the way out to it (_round)
+        'o', 'z', 'tz'  the body's own line ACROSS its spine (THE BULB'S OWN ARMS in the head): lengths along it (0
+                        at the middle, + towards the xy bulb on the left), its places, its directions (length 1)
+        'long'          {1: how long the arm to the xy bulb on the left is, -1: to the one on the right}
+        'M', 't', 'n'   the middle, the spine's direction there and the direction to its left (length 1)"""
+    Bd = G['bodies'][b]; key = '_skininner%d' % way
+    if key in Bd: return Bd[key]
+    Bd[key] = None; So = source(G, b, way)
+    if So is None: return None
+    from scipy import sparse
+    from scipy.sparse.linalg import splu
+    step = G['step']; st = max(1, int(round(INNER_GRID / step))); h = st * step; r0, r1, c0, c1 = _box(So['own']); pad = INNER_ROOM
+    ins = np.pad(So['own'][r0:r1:st, c0:c1:st], pad); x0 = G['x0'] + (c0 - pad * st) * step; y0 = G['y0'] - (r0 - pad * st) * step
+    ys, xs = np.nonzero(ins); n = len(ys); num = np.full(ins.shape, -1, np.int64); num[ys, xs] = np.arange(n); zc = x0 + xs * h + 1j * (y0 - ys * h)
+    # the angle of the edge next to a place outside the body: that of the nearest point of the edge's own points (poly)
+    lk = np.arange(KNOTS + 1) / float(KNOTS); lf = np.linspace(0.0, 1.0, 32 * KNOTS + 1)
+    pts = np.concatenate([W._cinterp(lf, lk, p) for p in So['poly']]); ang = np.concatenate([_angle(i, lf) for i in range(4)]); tree = cKDTree(np.c_[pts.real, pts.imag])
+
+    def held(z): return np.exp(2j * math.pi * ang[tree.query(np.c_[z.real, z.imag])[1]])
+    rows = [np.arange(n)]; cols = [np.arange(n)]; vals = [np.full(n, 4.0)]; rhs = np.zeros(n, complex)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        nb = num[ys + dy, xs + dx]; ok = nb >= 0; rows.append(np.nonzero(ok)[0]); cols.append(nb[ok]); vals.append(np.full(int(ok.sum()), -1.0))
+        if not ok.all(): rhs[~ok] += held(zc[~ok] + dx * h - 1j * dy * h)
+    lu = splu(sparse.csc_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n)))
+    U = np.zeros(ins.shape, complex); U[ys, xs] = lu.solve(rhs.real) + 1j * lu.solve(rhs.imag)
+    oy, ox = np.nonzero(~ins); U[oy, ox] = held(x0 + ox * h + 1j * (y0 - oy * h))        # outside: on the circle, at the angle of the edge beside it
+    # the arms: the way from each xy bulb's root straight up the warmth to the middle (as lines.py finds a bent spine)
+    M = complex(So['M']); e = np.zeros(n); e[int(np.argmin(np.abs(zc - M)))] = 1.0; Wm = np.zeros(ins.shape); Wm[ys, xs] = lu.solve(e)
+    gy, gx = np.gradient(Wm); far = ndi.distance_transform_edt(ins)[ys, xs] * h
+
+    def slope(z): c = [[(y0 - z.imag) / h], [(z.real - x0) / h]]; return complex(ndi.map_coordinates(gx, c, order=1)[0], -ndi.map_coordinates(gy, c, order=1)[0])
+
+    def arm(side):
+        R = complex(So['R'][side]); d = np.abs(zc - R); start = None
+        for rad in np.arange(4.0 * h, 0.5 * abs(R - M), 1.5 * h):
+            ring = (d > 0.9 * rad) & (d < 1.1 * rad)
+            if ring.any() and far[ring].max() >= ARM_NECK * h: start = complex(zc[ring][int(np.argmax(far[ring]))]); break
+        if start is None: return None
+        w = [start]; z = start; ds = 0.5 * h
+        for _ in range(int(8.0 * abs(R - M) / ds)):
+            g1 = slope(z)
+            if abs(g1) == 0: return None
+            g2 = slope(z + 0.5 * ds * g1 / abs(g1)); g2 = g1 if abs(g2) == 0 else g2
+            z = z + ds * g2 / abs(g2); w.append(z)
+            if abs(z - M) < 6.0 * h: return np.array([M] + w[::-1] + [R])       # from the middle out to the root
+        return None
+
+    def even(z):
+        s = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(z)))]); z = W._cinterp(np.linspace(0.0, s[-1], ARM_N), s, z); sig = ARM_EVEN / max(s[-1] / (ARM_N - 1), 1e-12)
+        zs = ndi.gaussian_filter1d(z.real, sig, mode='nearest') + 1j * ndi.gaussian_filter1d(z.imag, sig, mode='nearest')
+        zs = zs + (z[0] - zs[0]) + (z[-1] - zs[-1] - z[0] + zs[0]) * np.linspace(0.0, 1.0, ARM_N)
+        return np.concatenate([[0.0], np.cumsum(np.abs(np.diff(zs)))]), zs
+    got = {}
+    for side in (1, -1):
+        a = arm(side); got[side] = even(a if a is not None else np.array([M, complex(So['R'][side])]))     # (no way up the warmth: straight)
+    o = np.concatenate([-got[-1][0][::-1][:-1], got[1][0]]); z = np.concatenate([got[-1][1][::-1][:-1], got[1][1]]); tz = np.gradient(z, o); tz = tz / np.maximum(np.abs(tz), 1e-12)
+    nl = complex(W.on_line(Bd, np.array([So['sM']]))[1][0])
+    Bd[key] = {'at': (x0, y0, h), 'round': (np.ascontiguousarray(U.real), np.ascontiguousarray(U.imag)), 'o': o, 'z': z, 'tz': tz,
+               'long': {1: float(got[1][0][-1]), -1: float(got[-1][0][-1])}, 'M': M, 't': -1j * nl, 'n': nl}
+    return Bd[key]
+
+
+def _round(G, b, P, way=WAY):
+    """the places P of body b in its round picture (inner) -> (the quarter each lies in, lam: how far round it, how
+    far out towards the edge: 0 the middle, 1 the edge)"""
+    In = inner(G, b, way); x0, y0, h = In['at']; P = np.asarray(P, complex); c = [(y0 - P.imag) / h, (P.real - x0) / h]
+    u = ndi.map_coordinates(In['round'][0], c, order=1) + 1j * ndi.map_coordinates(In['round'][1], c, order=1)
+    qi, lam = _quarter(np.angle(u) / (2.0 * math.pi)); return qi, lam, np.minimum(np.abs(u), 1.0)
+
+
+def _frame(G, b, Y, high, way=WAY):
+    """the places Y of a copy that lies across body b along its arms (three numbers each: how far off the arms'
+    line, towards the far end of the spine; how far along it, 0 at the middle and + to the left; how high) ->
+    (plate places, the direction along the line there, the direction off it: complex, length 1).
+    FROM XY SPACE TO XZ SPACE: on the plate the line is the body's own arms; at the height `high` of the xz bulbs'
+    roots it runs straight, square to the spine. Between: by the height, as a share of `high`, squared: that much
+    of the straight line (on the laid rim that is about sin(a) squared, a the angle round the middle of the cut;
+    and it is even through the plate and through the middle, where the copy's own body is thickest)."""
+    In = inner(G, b, way); o = Y[:, 1]; oc = np.clip(o, In['o'][0], In['o'][-1])
+    tg = W._cinterp(oc, In['o'], In['tz']); g = W._cinterp(oc, In['o'], In['z']) + (o - oc) * tg
+    w = np.clip(np.abs(Y[:, 2]) / max(float(high), 1e-12), 0.0, 1.0) ** 2; tau = (1.0 - w) * tg + w * In['n']; tau = tau / np.maximum(np.abs(tau), 1e-12); nu = -1j * tau
+    return g + w * (In['M'] + o * In['n'] - g) + Y[:, 0] * nu, tau, nu
+
+
+def _space(G, b, Y, high, way=WAY):
+    """_frame's places as three numbers of space each"""
+    q = _frame(G, b, Y, high, way)[0]; return np.stack([q.real, q.imag, Y[:, 2]], axis=-1)
+
+
+def yz_fit(G, b, way=WAY):
+    """where slide 1's line of body b goes -> (P0: the middle between its two ends; {False: the copy, True: the copy
+    flipped over} (_copy); how high the xz bulbs' roots stand), in the three numbers of _frame: the ends of the
+    copy's spine at the ends of the arms, the roots of its bulbs over and under the middle on the xz bulbs' roots"""
+    Bd = G['bodies'][b]; key = '_skinyz%d' % way
+    if key not in Bd:
+        So = source(G, b, way); In = inner(G, b, way); cl, cr = top_pair(G, b, way); up = float(Bd['up'])
+
+        def top(c): d = complex(c['F']) - In['M']; return np.array([(d * np.conj(In['t'])).real, (d * np.conj(In['n'])).real, c['HANG'] * up])
+        E3 = {1: np.array([0.0, In['long'][1], 0.0]), 0: np.array([0.0, -In['long'][-1], 0.0])}; S3 = {1: top(cl), -1: top(cr)}; P0 = 0.5 * (E3[1] + E3[0])
+        A = {e: E3[e] - P0 for e in (1, 0)}; V = {d: S3[d] - P0 for d in (1, -1)}
+        Bd[key] = (P0, {False: _copy(So, A, V), True: _copy(So, A, V, swap=True)}, 0.5 * (abs(S3[1][2]) + abs(S3[-1][2])))
+    return Bd[key]
+
+
+def yz_parts(G, b, way=WAY):
+    """the places of body b's family that slide 1's line is made of -> {False: what is laid as it is, True: what is
+    flipped over}, each (a bool grid, its part of the grid) for wish.Scene.graft, or None where there is nothing.
+    Laid as it is: the body's own places (the copy's own body, laid once, whole) and the side bulbs that hang from
+    the bulb in the middle of each quarter to the bulb over (under) the middle of the spine (lam from 1/2 to 1).
+    Flipped over: those side bulbs again, but for the bulb in the middle of a quarter and what hangs within
+    HALF_NEAR of it: that bulb stands on the line the others are flipped about, and is there once."""
+    Bd = G['bodies'][b]; key = '_skinyzparts%d' % way
+    if key not in Bd:
+        So = source(G, b, way); kid = So['kid'][G['full']]; hang = (kid >= 0) & G['inside']; at = So['kids']['at']
+        lam = np.where(np.minimum(np.abs(at - So['R'][1]), np.abs(at - So['R'][-1])) <= ROOT_NEAR * So['half'], -1.0, So['kids']['lam'])     # (where a root is a whirl, Twisted, its bulbs' own roots lie a little apart)
+        lam = np.concatenate([lam, [-1.0]])[kid]; m0 = So['own'] | (hang & (lam >= 0.5 - HALF_NEAR)); m1 = hang & (lam >= 0.5 + HALF_NEAR)
+        Bd[key] = {False: (m0, _box(m0)), True: (m1, _box(m1)) if m1.any() else None}
+    return Bd[key]
+
+
+def _yz_laid(G, b, fl, P, h, labs, thick=1.0, way=WAY):
+    """where the places P (heights h, body numbers labs: rows) of body b's family lie in slide 1's line (fl: in its
+    flipped half) -> three numbers of space each. A side bulb goes with its root, whole (where_own)."""
+    So = source(G, b, way); P0, Cps, high = yz_fit(G, b, way); base, more = _target(G, b, So, Cps[fl], P, h, labs, thick, way, True); Y = P0 + base
+    q, tau, nu = _frame(G, b, Y, high, way); q = q + more[:, 0] * nu + more[:, 1] * tau
+    return np.stack([q.real, q.imag, Y[:, 2] + more[:, 2]], axis=-1)
+
+
+def _yz_marks(G, b, way=WAY):
+    """for the flip (where_yz) -> (the middle of the line; by quarter the direction from it to the middle of the
+    quarter's rim, length 1; by quarter which way round the half is flipped, 1 or -1: it comes over on the side of
+    the spine's far end), places and directions as three numbers of space"""
+    Bd = G['bodies'][b]; key = '_skinyzmarks%d' % way
+    if key not in Bd:
+        So = source(G, b, way); In = inner(G, b, way); P0, Cps, high = yz_fit(G, b, way); q4 = np.arange(4)
+        C0 = _space(G, b, P0[None, :], high, way)[0]; d = _space(G, b, P0 + _rim3(So, Cps[False], q4, np.full(4, 0.5)), high, way) - C0
+        d = d / np.maximum(np.linalg.norm(d, axis=1), 1e-12)[:, None]; top = _space(G, b, P0 + _rim3(So, Cps[False], q4, np.ones(4)), high, way) - C0
+        sg = np.sign(np.cross(d, top) @ np.array([In['t'].real, In['t'].imag, 0.0])); Bd[key] = (C0, d, np.where(sg == 0, 1.0, sg))
+    return Bd[key]
+
+
+def _yz_on_way(G, b, turn, flip, S, qi, Xp, Xs, way=WAY):
+    """places of slide 1's line on their way (where_yz: turn) -> three numbers of space each. S: where they are
+    copied from (plate x and y, counted from the body's middle, and their height); qi: their quarters; Xp: where
+    the half that is laid as it is puts them; Xs: where the flipped half does. (What a turn does not use may be None.)
+    The flip: half a turn about the line from the middle of the cut through the middle of the quarter's rim, and on
+    the way what is left to where the flipped half lies (the cut is not a square, and it is not flat)."""
+    So = source(G, b, way); turn = float(turn)
+    if flip and turn >= 3.0: return Xs
+    if turn >= 2.0 and not flip: return Xp
+    if turn < 2.0:
+        Ft = fit(G, b, top_pair(G, b, way), way); M = So['M']; u = min(1.0, max(0.0, turn)); w = min(1.0, max(0.0, turn - 1.0))
+        whole = _about(*Ft['turn']) @ _about(*Ft['stand']); now = _about(Ft['turn'][0], w * Ft['turn'][1]) @ _about(Ft['stand'][0], u * Ft['stand'][1]); P1 = M + w * (Ft['P0'] - M)
+        Y = ((1.0 - w) * S + w * ((Xp - np.array([Ft['P0'].real, Ft['P0'].imag, 0.0])) @ whole)) @ now.T
+        return Y + np.array([P1.real, P1.imag, 0.0])
+    C0, d, sg = _yz_marks(G, b, way); u = turn - 2.0; ph = (math.pi * u * sg[qi])[:, None]; dq = d[qi]; v = Xp - C0; par = np.sum(v * dq, axis=1)[:, None] * dq
+    return C0 + par + np.cos(ph) * (v - par) + np.sin(ph) * np.cross(dq, v) + (u * u * (3.0 - 2.0 * u)) * (Xs - C0 - (2.0 * par - v))
+
+
+def where_yz(G, b, flip=False, way=WAY, turn=3.0, thick=1.0):
+    """for a half of slide 1's line of body b (flip: the half that is flipped over): the function wish.Scene.graft
+    asks where the source's places go. turn: how far the line has come: 0 its places lie where they are copied
+    from; 1 they stand upright about the spine; 2 they are turned round and laid between the bulb in the middle and
+    the xz bulb (both halves lie there); 3 the flipped half is flipped over and lies between the bulb in the middle
+    and the xy bulb. thick: see where."""
+    So = source(G, b, way); turn = float(turn) if flip else min(float(turn), 2.0)
+
+    def fn(P, h, labs):
+        P, h, labs, shape = _row(P, h, labs); kid = So['kid'][labs] if labs is not None else np.full(len(P), -1, np.int64); own = kid < 0
+        Xp = _yz_laid(G, b, False, P, h, labs, thick, way) if turn < 3.0 else None; Xs = _yz_laid(G, b, True, P, h, labs, thick, way) if (flip and turn >= 2.0) else None
+        S = qi = None
+        if turn < 2.0 or (flip and turn < 3.0):
+            rel = P - So['M']; S = np.stack([rel.real, rel.imag, np.where(own, thick * h, h)], axis=-1); qi = np.zeros(len(P), np.int64)
+            if own.any(): qi[own] = _round(G, b, P[own], way)[0]
+            if not own.all(): qi[~own] = So['kids']['quarter'][kid[~own]]
+        X = _yz_on_way(G, b, turn, flip, S, qi, Xp, Xs, way)
+        return (X[:, 0] + 1j * X[:, 1]).reshape(shape), X[:, 2].reshape(shape)
+    return fn
+
+
+def yz_small(G, b, way=WAY):
+    """how large slide 1's line is laid against the rim it is copied from (see small)"""
+    So = source(G, b, way); Cp = yz_fit(G, b, way)[1][False]; A, V = Cp['A'], Cp['V']
+    return float(max(np.linalg.norm(A[0] - A[1]) / max(abs(So['E'][1] - So['E'][0]), 1e-12), np.linalg.norm(V[0] - V[2]) / max(2.0 * So['half'], 1e-12)))
+
+
+def put_yz(Sc, b, a=1.0, turn=3.0, way=WAY, thick=1.0, moves=False):
+    """draws slide 1's line of body b into the Scene Sc: what is laid as it is and what is flipped over (yz_parts),
+    each a solid of its own (turn, thick: see where_yz; moves: see put). What is flipped over is drawn from where it
+    leaves the other (turn > 2)."""
+    G = Sc.G
+    if source(G, b, way) is None or top_pair(G, b, way) is None or inner(G, b, way) is None: return
+    Pt = yz_parts(G, b, way); thick = min(1.0, max(0.0, float(thick))); turn = float(turn); size = 1.0 if moves else yz_small(G, b, way)
+    for fl in (False, True):
+        if Pt[fl] is None or (fl and turn <= 2.0): continue
+        t = turn if fl else min(turn, 2.0)
+        Sc.graft(b, None, where_yz(G, b, fl, way, t, thick), ('line', int(b), 'yz', int(fl), way), a, part=Pt[fl], phase=t + 8.0 * (1.0 - thick), size=size)
+
+
+def yz_edge(G, b, end=1, side=1, n=LINE_N, way=WAY):
+    """the stretch of body b's edge that slide 1's line is made of, in the quarter (end, side): from the root of the
+    bulb over (under) the middle of the spine to the root of the bulb in the middle of the quarter -> (plate places,
+    lam of each): the edge's points at the KNOTS' angles, straight between them"""
+    So = source(G, b, way); lam = np.linspace(1.0, 0.5, n)
+    return W._cinterp(lam, np.arange(KNOTS + 1) / float(KNOTS), So['poly'][SECS.index((int(end), int(side)))]), lam
+
+
+def yz_line(G, b, end=1, side=1, turn=3.0, n=LINE_N, way=WAY):
+    """that stretch as it lies in slide 1's line at `turn` (where_yz) -> [(plate places, heights)]: one line while
+    only the half that is laid as it is is there; two while the other half is flipped over; and at the end one line,
+    from the xz bulb's root over the bulb in the middle to the xy bulb's root"""
+    So = source(G, b, way); P0, Cps, high = yz_fit(G, b, way); qi = np.full(n, SECS.index((int(end), int(side)))); p, lam = yz_edge(G, b, end, side, n, way); turn = float(turn)
+    rel = p - So['M']; S = np.stack([rel.real, rel.imag, np.zeros(n)], axis=-1)
+    Xp = _space(G, b, P0 + _rim3(So, Cps[False], qi, lam), high, way); Xs = _space(G, b, P0 + _rim3(So, Cps[True], qi, lam), high, way)
+    A = _yz_on_way(G, b, min(turn, 2.0), False, S, qi, Xp, None, way)
+    if turn <= 2.0: return [(A[:, 0] + 1j * A[:, 1], A[:, 2])]
+    F = _yz_on_way(G, b, turn, True, S, qi, Xp, Xs, way)
+    if turn < 3.0: return [(A[:, 0] + 1j * A[:, 1], A[:, 2]), (F[:, 0] + 1j * F[:, 1], F[:, 2])]
+    X = np.concatenate([A, F[::-1][1:]]); return [(X[:, 0] + 1j * X[:, 1], X[:, 2])]
