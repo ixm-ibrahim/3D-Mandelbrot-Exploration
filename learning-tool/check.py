@@ -87,6 +87,21 @@ READS = 'window.fetch(name)'             # the one thing a slide page may read (
 TILES = re.compile(r't\d+\.json$')        # a part's list of the tiles of a fractal's finer solids (build.py, class Tiles): its pages name it, and it names its files of tiles
 
 
+def gaps(text, where):
+    """a shape's lists of tiles, in a page or in a file of shapes: a step that ends on finer solids of the pictures'
+    grid and has a list of the finest grid's must have solids in it. (A list made before a step got its solids on the
+    finest grid is empty there: the menu's last choice would then show that step no finer than High.) -> how many"""
+    n = 0
+    for m in re.finditer(r'"tiles"\s*:\s*(?=\{"from")', text):
+        try: T = json.JSONDecoder().raw_decode(text, m.end())[0]
+        except ValueError: continue
+        g1, g4 = T.get('g1'), T.get('g4')
+        if not isinstance(g1, dict) or not isinstance(g4, dict): continue
+        for fr in sorted(g1, key=lambda x: int(x) if x.isdigit() else 0):
+            if g1[fr] and not g4.get(fr):
+                print('   NO FINEST SOLIDS for the step that ends on frame %s, in %s (%s): its list of the finest grid is empty' % (fr, where, T.get('from'))); n += 1
+    return n
+
 def tiles(folder, m, here):
     """the list of tiles m of a part: only numbers and the names of its own files of tiles; every tile's bytes lie in
     its file, no byte of a file belongs to two tiles or to none, and every tile unpacks to what its row says
@@ -160,6 +175,7 @@ for folder in ('a', 'b', 'c', 'd'):
         # the files the page names: files of shapes of this page, beside it, and shapes; and the part's lists of tiles,
         # which a file of shapes may name as well
         froms = re.findall(r'"from"\s*:\s*"([^"]*)"', seen)
+        f += gaps(seen, name)
         while froms:
             m = froms.pop(0); named.add(m)
             if TILES.match(m) and m in here:
@@ -171,6 +187,7 @@ for folder in ('a', 'b', 'c', 'd'):
                 print('   NOT SHAPES: %s/%s' % (folder, m)); f += 1
             else:
                 froms += re.findall(r'"from":"(t\d+\.json)"', q)
+                f += gaps(q, '%s/%s' % (folder, m))
                 for a in re.findall(r'"away4":"([^"]*)"', q):
                     if not any(re.match(re.escape(link) + AWAY4, a) for link in LINKS): print('   LEADS ELSEWHERE in %s/%s: %s' % (folder, m, a)); f += 1
         print('%s %10d bytes; without the frames%s %6d letters; literal data: %d; helper lines: %d; found %d'
