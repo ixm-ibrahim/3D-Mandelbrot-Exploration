@@ -1464,10 +1464,11 @@ def look(folder, sizes=((1100, 1000), (380, 800))):
                 press(page, '#play'); time.sleep(0.7); r1 = state(page); w1 = word(); b1 = bar()
                 ok.append(('Play after step %d goes on with step %d, and the button says %s' % (n1, S.STAGES[2], PAUSE), r0['n'] == str(n1) and r1['n'] == str(S.STAGES[2]) and w0 == S.PLAY and w1 == PAUSE))
                 ok.append(('the button of the step that plays says how far it is (%s)' % b1, b1.startswith('%d ' % S.STAGES[2]) and 0.0 < float(b1.split()[1]) < 1.0))
-                press(page, '#play'); time.sleep(0.3); a = state(page); time.sleep(1.0); b = state(page); w2 = word()
+                press(page, '#play'); time.sleep(0.3); a = state(page); time.sleep(1.0); b = state(page); w2 = word(); b2 = bar()
                 ok.append(('a press while it plays is a pause', a['picture'] == b['picture'] and a['n'] == b['n'] and w2 == S.PLAY))
                 press(page, '#play'); time.sleep(1.2); c = state(page)
-                ok.append(('and the next press goes on from there', c['picture'] != b['picture'] and word() == PAUSE))
+                # (a short step is over by then and the slide rests on its last picture for a while: the picture is the same, the step's bar has gone on)
+                ok.append(('and the next press goes on from there', (c['picture'] != b['picture'] or bar() != b2) and word() == PAUSE))
                 press(page, '#play')
             fit2 = json.loads(page.js(FITS)); problems = list(page.problems)
         ok.append(('nothing reaches beyond the screen\'s width (%d): the page is %d wide; no button lies on another or cuts its word; the lines end above the step buttons' % (fit['screen'], fit['page']),

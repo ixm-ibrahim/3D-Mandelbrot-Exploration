@@ -4,7 +4,7 @@ A page that tells, step by step and with playing pictures, how a flat fractal ma
 shape. It is published as a page of its own; this folder holds the scripts that build it. Power 2 only, three
 fractals: the Basilica, the Rabbit and one that is twisted.
 
-The tool has six parts, A to F. Part A is told as nine slides, part B as eleven, part C as eleven and part D as four. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
+The tool has six parts, A to F. Part A is told as nine slides, part B as eleven, part C as nine and part D as four. Each slide is a page of its own that is shown inside the tool. The scripts here build those slides and put the
 tool together. The other parts come as they are from `frame.html`.
 
 With every way of every fractal at every resolution the slides of parts A to C are more than one published page may
@@ -925,6 +925,24 @@ other way round. A reader who comes to a part that is not in the tool sees a box
 The same holds for part D, whose tab comes after part C's. A tool whose address is not given is left out of
 `--elsewhere`, and its parts' places are left out. `check.py --link` lets exactly those addresses through and stops
 if a link leads anywhere else.
+
+A part whose shapes are more than one place may hold is dealt out to two places (or more) the same way, by its
+slides:
+
+    python build.py --py-given --only c --slides 1-6 --site site_c1 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c=ADDRESS_C2
+    python build.py --py-given --only c --slides 7-9 --site site_c2 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c=ADDRESS_C1
+    python check.py --site site_c1 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C2
+    python check.py --site site_c2 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1
+
+Each of the two is the tool with part C open, and both list all of the part's slides under their own numbers. The
+slides a tool holds are buttons; the others are links to the tool that holds them (drawn with a dashed edge and an
+arrow), and so are Back before the tool's first slide and Next after its last (`set.away` in the viewer's script,
+`AWAY` in `build.py`). Such a link ends in `#part-d-7`: part C, slide 7. The frame page reads the slide's number
+with the part's letter and the viewer opens the part on it; an address without a slide opens the slide the reader
+left the tool on, or the first one the tool holds. With more than two places, `--elsewhere c:1-3=ADDRESS,c:7-9=ADDRESS` says which slides stand where. Each place has
+the tiles of its own slides: a solid that slides of both show lies in both. The tools of the other parts name
+the place of the part's first slides as `c=`. `check.py` holds the slides' links against `--link` like the parts'
+and stops if a slide that stands elsewhere has a page here too.
 
 The tiles of a slide's finer solids are made after the slide (`--tiles 1`, for each way of a slide with a menu, and
 `--tiles 4` where the slide has Highest: `FINEST` in its `slide_common.py`). `--tiles 4` takes about four minutes a

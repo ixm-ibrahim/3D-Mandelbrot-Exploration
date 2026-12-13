@@ -15,6 +15,12 @@
 #                                    not hold lead to the other places: --elsewhere ab=ADDRESS,c=ADDRESS,d=ADDRESS says
 #                                    where each of the other tools is (a tool that is not named: its parts say that
 #                                    they stand elsewhere and no more; one bare ADDRESS: every other tool is there)
+#   python build.py --only c --slides 1-6   -> a tool that holds those slides of part C alone (a part whose shapes are
+#                                    more than one place may hold goes to two places or more). The buttons of the
+#                                    part's other slides, Back before its first slide and Next after its last lead to
+#                                    the tool that holds them: --elsewhere ...,c=ADDRESS (every other slide of the part
+#                                    is there) or ...,c:7-9=ADDRESS (those slides are); a slide that is not named says
+#                                    no more than that it stands elsewhere. An address ends in #part-d-7: part C, slide 7.
 #   python build.py --site DIR    -> the tool goes to DIR beside this file (unless given: site)
 #   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b10, DIR\s11 and DIR\c1 ... (unless given: slides\)
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
@@ -45,8 +51,16 @@ assert ONLY in (None,) + tuple(t for t, keys in TOOLS), '--only ab (parts A and 
 assert ONLY or not ELSEWHERE, '--elsewhere goes with --only'
 if ELSEWHERE and '=' not in ELSEWHERE: ELSEWHERE = ','.join('%s=%s' % (t, ELSEWHERE) for t, keys in TOOLS if t != ONLY)
 ELSEWHERE = dict(item.split('=', 1) for item in ELSEWHERE.split(',')) if ELSEWHERE else {}
-for t, at in ELSEWHERE.items():
-    assert t in dict(TOOLS) and t != ONLY, '--elsewhere: %s is not another tool' % t
+# the slides of the one part the tool holds, where it does not hold them all: (first, last)
+SLIDES_ONLY = tuple(int(x) for x in sys.argv[sys.argv.index('--slides') + 1].split('-')) if '--slides' in sys.argv else None
+assert SLIDES_ONLY is None or (ONLY in ('c', 'd') and len(SLIDES_ONLY) == 2 and 1 <= SLIDES_ONLY[0] <= SLIDES_ONLY[1]), '--slides FIRST-LAST goes with --only c or --only d'
+# where the part's other slides stand: [(first, last, the address)], from --elsewhere c=ADDRESS or c:7-9=ADDRESS
+ELSE_SLIDES = []
+for t in sorted(ELSEWHERE):
+    m = re.match(r'([a-z]+)(?::(\d+)-(\d+))?$', t)
+    if SLIDES_ONLY and m and m.group(1) == ONLY: ELSE_SLIDES.append((int(m.group(2) or 1), int(m.group(3) or 10 ** 6), ELSEWHERE.pop(t)))
+for t, at in list(ELSEWHERE.items()) + [(ONLY, at) for a, b, at in ELSE_SLIDES]:
+    assert t in dict(TOOLS) and (t != ONLY or SLIDES_ONLY), '--elsewhere: %s is not another tool' % t
     assert re.match(r'https://claude\.ai/[A-Za-z0-9/_-]+$', at), '--elsewhere: the address of the other tool, without anything after it'
 PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os.path.join(HERE, 'slides')
 PY = sys.argv[sys.argv.index('--py') + 1] if '--py' in sys.argv else None
@@ -125,9 +139,18 @@ OUT_PARTS = dict((key, {'word': PART_WORD[key], 'at': ELSEWHERE[t] + '#part-' + 
 # with the vertical bulbs; the slides' part D is the wish for the bulbs on the rest of the skin
 PART_D_OLD, PART_D_NEW = u'Vertical bulbs: the options', u'Surface bulbs: what we expect'
 PART_D_SLIDES = any(key == 'e' for key, folder, letter, rows, after in SETS) or 'e' in OUT_PARTS
-SETS = [(key, folder, letter, [(n, os.path.join(PAGES, d, f), w, kind) for n, d, f, w, kind in rows], after) for key, folder, letter, rows, after in SETS]
+def _held(n): return SLIDES_ONLY is None or SLIDES_ONLY[0] <= n <= SLIDES_ONLY[1]
+SETS = [(key, folder, letter, [(n, os.path.join(PAGES, d, f) if _held(n) else None, w, kind) for n, d, f, w, kind in rows], after) for key, folder, letter, rows, after in SETS]
+# the slides of the part that stand in another tool: the slide's number -> that tool's address with the part and the
+# slide named after it ('' where no address was given: the slide's button says that it stands elsewhere and no more)
+AWAY = {}
 for key, folder, letter, rows, after in SETS:
+    assert not SLIDES_ONLY or SLIDES_ONLY[1] <= len(rows), '--slides: part %s has %d slides' % (letter, len(rows))
     for n, p, w, kind in rows:
+        if p is None:
+            at = [addr for a, b, addr in ELSE_SLIDES if a <= n <= b]
+            AWAY[n] = at[-1] + '#part-%s-%d' % (key, n) if at else ''
+            continue
         assert os.path.exists(p), 'missing: slide %d of part %s, %s (made by %s)' % (n, letter, p, 'make_slide.py in its folder' if letter == 'B' else 'slides/cslide.py')
 
 SEARCH = ('A learning tool about how a flat fractal made by squaring can be grown into a 3D shape, step by step. '
@@ -343,16 +366,19 @@ background:transparent;color:var(--fg);font:inherit;text-decoration:none}
 #bsn{font-size:13px;color:var(--text-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 #bsm{display:none;gap:4px;flex-wrap:wrap}
 #bsb.far #bsm{display:inline-flex}
-#bsm button{min-width:2.1em;padding:4px 6px;text-align:center}
+#bsm button,#bsm a.lt-away{min-width:2.1em;padding:4px 6px;text-align:center}
+/* a slide of the open part that stands in another tool: its buttons are links that lead there, and so are Back and Next beside it */
+#bs a.lt-away{box-sizing:border-box;background:transparent;color:var(--muted);border:1px dashed var(--line);border-radius:8px;font:inherit;font-size:13px;line-height:1.35;text-decoration:none;flex:0 0 auto}
+#bs a.lt-away:hover{border-color:var(--muted)}
 #bsb .push,#bsd .push{flex:1 1 0}
 @media (max-width:700px){
 #bs .bsb-row{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
 #bsm{flex-wrap:nowrap}
 }
 #bsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:0 0 8px}
-#bsl button{display:flex;gap:6px;align-items:baseline;text-align:left;min-width:0;padding:6px 9px;font-size:13px;line-height:1.25}
-#bsl button b{font-weight:600}
-#bsl button span{overflow-wrap:anywhere}
+#bsl button,#bsl a.lt-away{display:flex;gap:6px;align-items:baseline;text-align:left;min-width:0;padding:6px 9px;font-size:13px;line-height:1.25}
+#bsl button b,#bsl a.lt-away b{font-weight:600}
+#bsl button span,#bsl a.lt-away span{overflow-wrap:anywhere}
 #bsl button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 #bsw{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
 #bsw iframe{display:block;width:100%;height:1040px;border:0;background:#fff}
@@ -452,38 +478,59 @@ SCRIPT = u"""<script>
   try { var wy = localStorage.getItem('lt-c-way'); if (wy === '1' || wy === '2' || wy === '3') way = wy; } catch (e) {}
   /* the slide a part was left on */
   function left(k) {
-    var c = 1;
-    try { var s = +localStorage.getItem('lt-' + SETS[k].dir + '-slide'); if (s >= 1 && s <= SETS[k].names.length) c = s; } catch (e) {}
+    var c = 1, A = SETS[k].away || {}, N = SETS[k].names.length, i;
+    try { var s = +localStorage.getItem('lt-' + SETS[k].dir + '-slide'); if (s >= 1 && s <= N) c = s; } catch (e) {}
+    /* a slide that stands in another tool: the first slide this tool holds */
+    if (A[c] != null) { for (i = 1; i <= N; i++) { if (A[i] == null) { c = i; break; } } }
     return c;
+  }
+  /* A part's slides can be dealt out to two tools or more (one place may not hold all its shapes). set.away: the
+     slides of the open part that stand in another tool, the slide's number -> that tool's address with the slide
+     named after it ('': not known where). Such a slide's buttons are links, and so are Back and Next beside it. */
+  function away(n) { return !!set && !!set.away && set.away[n] != null; }
+  /* the slide an address names (#part-d-7: the frame page keeps it as __ltat), taken once */
+  function named(k) {
+    var at = window.__ltat, n = 0;
+    if (at && at.k === k) { window.__ltat = null; if (at.n >= 1 && at.n <= SETS[k].names.length && (SETS[k].away || {})[at.n] == null) n = at.n; }
+    return n;
   }
   /* the buttons of the open part's slides: with their names above the bar, as numbers in the bar (shown there once
      the named ones are out of sight) */
   function list() {
     var nav = $('bsl'), nums = $('bsm'), i, b;
     nav.setAttribute('aria-label', 'The slides of part ' + set.letter); nav.textContent = ''; nums.textContent = '';
-    for (i = 1; i <= SL.length; i++) {
-      b = document.createElement('button'); b.setAttribute('data-s', i); b.setAttribute('aria-pressed', 'false');
-      b.appendChild(document.createElement('b')).textContent = i; b.appendChild(document.createElement('span')).textContent = SL[i - 1];
-      nav.appendChild(b);
-      b = document.createElement('button'); b.setAttribute('data-s', i); b.setAttribute('aria-pressed', 'false');
-      b.textContent = i; b.title = SL[i - 1]; b.setAttribute('aria-label', name(i));
-      nums.appendChild(b);
+    function one(i, named) {
+      var out = away(i) ? set.away[i] : null, b = document.createElement(out ? 'a' : 'button');
+      b.setAttribute('data-s', i);
+      if (out) { b.href = out; b.target = '_blank'; b.rel = 'noopener'; b.className = 'lt-away'; }
+      else if (away(i)) b.disabled = true;
+      else b.setAttribute('aria-pressed', 'false');
+      if (named) { b.appendChild(document.createElement('b')).textContent = i; b.appendChild(document.createElement('span')).textContent = SL[i - 1] + (out ? ' \\u2197' : ''); }
+      else { b.textContent = i; b.setAttribute('aria-label', name(i)); }
+      b.title = away(i) ? SL[i - 1] + ': in another page' : SL[i - 1];
+      return b;
     }
+    for (i = 1; i <= SL.length; i++) { nav.appendChild(one(i, true)); nums.appendChild(one(i, false)); }
   }
   function name(n) { return 'Slide ' + n + ' of part ' + set.letter + ': ' + SL[n - 1]; }
   function mark() {
     $('bsn').textContent = 'Slide ' + cur + ' of ' + SL.length + ': ' + SL[cur - 1];
-    [].forEach.call(document.querySelectorAll('#bsl button, #bsm button'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-s') === cur ? 'true' : 'false'); });
-    $('bsk').disabled = $('bsk2').disabled = cur <= 1;
-    var last = cur >= SL.length, t = last ? set.after + ' \\u2192' : 'Next \\u2192', out = last && OUT[set.next] && OUT[set.next].at;
+    [].forEach.call(document.querySelectorAll('#bsl button, #bsm button'), function (b) { if (!away(+b.getAttribute('data-s'))) b.setAttribute('aria-pressed', +b.getAttribute('data-s') === cur ? 'true' : 'false'); });
+    var last = cur >= SL.length, nx = !last && away(cur + 1), pv = cur > 1 && away(cur - 1), t = last ? set.after + ' \\u2192' : 'Next \\u2192';
+    var out = last ? OUT[set.next] && OUT[set.next].at : nx ? set.away[cur + 1] : null, before = pv ? set.away[cur - 1] : null;
+    $('bsk').disabled = $('bsk2').disabled = cur <= 1 || (pv && !before);
+    $('bsf').disabled = $('bsf3').disabled = !!nx && !out;
     $('bsf').textContent = t; $('bsf3').textContent = t;
-    /* after the last slide comes a part that stands in the other tool: Next is a link that leads there */
-    ['bsf', 'bsf3'].forEach(function (id) {
+    /* after the last slide comes a part that stands in the other tool, or the slide before or after this one does:
+       Next, or Back, is a link that leads there */
+    function leads(id, href, words) {
       var b = $(id), a = $(id + 'a');
       if (!a) { a = document.createElement('a'); a.id = id + 'a'; a.className = 'lt-next'; a.target = '_blank'; a.rel = 'noopener'; a.hidden = true; b.parentNode.insertBefore(a, b.nextSibling); }
-      b.hidden = !!out; a.hidden = !out;
-      if (out) { a.href = out; a.textContent = set.after + ' \\u2197'; }
-    });
+      b.hidden = !!href; a.hidden = !href;
+      if (href) { a.href = href; a.textContent = words; }
+    }
+    ['bsf', 'bsf3'].forEach(function (id) { leads(id, out, (last ? set.after : 'Next') + ' \\u2197'); });
+    ['bsk', 'bsk2'].forEach(function (id) { leads(id, before, '\\u2190 Back \\u2197'); });
     var h = $('ysr'); if (h && on) h.textContent = name(cur);
   }
   function say(it, what) {
@@ -597,7 +644,7 @@ SCRIPT = u"""<script>
   function clear() { clearTimeout(ahead); Object.keys(pool).forEach(function (k) { drop(+k); }); wait.hidden = true; }
   function plan(ms) {
     clearTimeout(ahead);
-    ahead = setTimeout(function () { if (on && cur < SL.length && !pool[cur + 1]) make(cur + 1); }, ms);
+    ahead = setTimeout(function () { if (on && cur < SL.length && !pool[cur + 1] && !away(cur + 1)) make(cur + 1); }, ms);
   }
   /* a slide's page has loaded: the one that is wanted is shown, one loaded ahead is told to wait on its first still */
   function arrived(it) {
@@ -622,7 +669,9 @@ SCRIPT = u"""<script>
     Object.keys(pool).forEach(function (k) { if (+k < cur - (ROOMY ? 1 : 0) || +k > cur + 1) drop(+k); });
   }
   function open(n, move) {
-    cur = Math.max(1, Math.min(SL.length, n));
+    n = Math.max(1, Math.min(SL.length, n));
+    if (away(n)) return;
+    cur = n;
     try { localStorage.setItem('lt-' + set.dir + '-slide', String(cur)); } catch (e) {}
     mark(); show();
     /* the slide's top comes to stand under the bar, if it has gone up out of sight */
@@ -894,6 +943,8 @@ SCRIPT = u"""<script>
     on = !!SETS[k];
     /* another part's slides: what is loaded of the part before goes, the list of buttons is made anew */
     if (on && k !== key) { clear(); key = k; set = SETS[k]; SL = set.names; cur = left(k); list(); }
+    /* the address names a slide of this part: that one */
+    if (on) { var at = named(k); if (at && at !== cur) { cur = at; try { localStorage.setItem('lt-' + set.dir + '-slide', String(cur)); } catch (e) {} } }
     /* a part that stands in the other tool: a box says so, with the link, in place of what the frame page has for it */
     var out = OUT[k], bse = $('bse');
     if (bse) {
@@ -953,6 +1004,9 @@ def build():
         t = once(u"if(!k){try{k=localStorage.getItem('lt-part')}catch(e){}}",
                  u"if(!k){try{k=localStorage.getItem('lt-part')}catch(e){}if(k&&%s.indexOf(k)>=0)k=null}" % json.dumps(sorted(OUT_PARTS), separators=(',', ':')))
         if ONLY != 'ab': t = once(u"start:k||'a'", u"start:k||'%s'" % dict(TOOLS)[ONLY][0])
+    # an address can name a slide after the part (#part-d-7): the viewer opens the part on it
+    t = once(u"function fromHash(){var m=/^#part-([a-z])$/.exec(location.hash||'');return m?m[1]:null}",
+             u"function fromHash(){var m=/^#part-([a-z])(?:-([0-9]+))?$/.exec(location.hash||'');if(m&&m[2])window.__ltat={k:m[1],n:+m[2]};return m?m[1]:null}")
     if PART_D_SLIDES:
         t = once(u'<b>Part D</b><span>%s</span>' % PART_D_OLD, u'<b>Part D</b><span>%s</span>' % PART_D_NEW)
         t = once(u"tab:'Part D',sub:'%s'" % PART_D_OLD, u"tab:'Part D',sub:'%s'" % PART_D_NEW)
@@ -963,7 +1017,8 @@ def build():
     # before the tool starts
     # 'ways': which of the part's slides have the menu "Vertical bulbs" (the approach picked on one goes along to the others)
     sets = json.dumps({key: {'dir': folder, 'letter': letter, 'names': [w for n, p, w, kind in rows], 'next': after[0], 'after': after[1],
-                             'ways': [1 if APPROACH_MENU in io.open(p, encoding='utf-8').read() else 0 for n, p, w, kind in rows]}
+                             'ways': [1 if p and APPROACH_MENU in io.open(p, encoding='utf-8').read() else 0 for n, p, w, kind in rows],
+                             'away': dict((str(n), AWAY[n]) for n, p, w, kind in rows if p is None)}
                        for key, folder, letter, rows, after in SETS}, ensure_ascii=False, sort_keys=True)
     old = u'<script data-lt-first>'
     given = u'null'
@@ -1104,6 +1159,7 @@ print('index.html %d bytes (the frame page: %d)' % (os.path.getsize(os.path.join
 total = os.path.getsize(os.path.join(SITE, 'index.html')); files = 1
 for key, folder, letter, rows, after in SETS:
     os.makedirs(os.path.join(SITE, folder)); stores = {}
+    rows = [r for r in rows if r[1] is not None]                    # (a slide that stands in another tool has no page here)
     Tiles.tight = all('DENSE91' in io.open(p, encoding='utf-8').read() for n, p, w, kind in rows)
     for n, p, w, kind in rows:
         s = io.open(p, encoding='utf-8').read()
