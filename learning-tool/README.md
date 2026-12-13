@@ -289,7 +289,9 @@ which bulb hangs on which, the partner points).
   lengths so that the bulbs of one ring are all in or all out). The three approaches agree on this shape: no
   bulb is slid by more than a fortieth of its length or rotated by more than 0.6 degrees, so the slide has no
   menu for them. Its one menu is the inflation (`cslide.py`'s ways, as on part B's slide 10): `python
-  slides/cslide.py c9 --way 2` and so on up to `--way 5`, then `python slides/cslide.py c9`.
+  slides/cslide.py c9 --way 2` and so on up to `--way 6`, then `python slides/cslide.py c9`. The first inflation
+  has the finest grid's solids too (`cslide.py c9 --tiles 4`: 4 minutes and 3.8 GB; 24.2 million places in 2 080
+  tiles, 8.6 MB): the round inflation is a distance, which any grid gives, where the other five are counts.
 - The heart's line across (`mlines.top`). A round bulb's 90 bulbs hang a quarter round its edge from its root,
   where its edge is furthest from its spine. The heart is not round, and a quarter round its edge by the pull's
   angle is at 0.25 + 0.5i and 0.25 - 0.5i, close beside its cusp, where it is narrow; the line was first set
@@ -462,11 +464,12 @@ thin band of a crossing quarter's body comes out of the flat and upright solids,
 along the arm, by 0.0105 units at most: it is the body's own surface there, not a cut. (3) A bulb with a spine
 shorter than 0.05 gets no line in a picture of a whole fractal: its side bulbs would be under ten places of the
 grid. (4) Highest is there where a shape is worked out on the finer grid from the start: slides 1 to 6, the
-first inflation of slide 7, and slide 9. Slide 7's inflations 2 to 6 and the Mandelbrot set (slide 8) stand on
-shapes that are counted on the pictures' grid (as part B's slides 7 to 10), and no finer count is made: there the
-menu ends at High, or its last choice is greyed, and "Sharpen this view" is what goes finer. (The Mandelbrot set
-was tried on the finer grid: `wish.py`'s `_tree` finds no bodies there and stops on an empty list. Why is not
-found out.) On slide 9 the finest tiles come in from eight times nearer
+first inflation of slides 7 and 8, and slide 9. The other five inflations of slide 7 and of slide 8 (the
+Mandelbrot set) stand on shapes that are counted on the pictures' grid (as part B's slides 7 to 10), and no finer
+count is made: there the menu's last choice is greyed, and "Sharpen this view" is what goes finer. (The
+Mandelbrot set's Highest failed at first: `mset.py` laid its grid out in a fixed number of places, so on the finer
+grid it held a quarter of the shape each way, the middle of the heart alone; that is one body, and `wish._tree`
+stopped on an empty list of neighbours. The grid now follows `base.GRID`: 5696 by 4913 places.) On slide 9 the finest tiles come in from eight times nearer
 than the slide's own eye, not six: seven copies of its middle bulb lie in one another (see "The tiles"). (5) Part D's four slides still stand
 on the line as it was first made (next). (The heart of the Mandelbrot set: its line across was pressed thin
 beside the cusp while it lay there; through the top and bottom bulbs it is not, and no place of its body lies
@@ -766,7 +769,7 @@ second (`clicked` and `fly` in `cslide_view.js`; up to 120 times, further after 
 A press that moves more than 5 pixels or lasts longer than 0.6 seconds is a drag, not a click. Part A's pictures
 and the older parts zoom on a click the same way (`frame.html`: `zoomPick`); a double click does nothing more.
 Standard is every third place of the grid the solids are worked out on (a place is 0.0014 units of space). High is
-every place of that grid. Highest, on slides 1 to 6 and 9 of part C, the first inflation of its slide 7 and slides 2 to 6
+every place of that grid. Highest, on slides 1 to 6 and 9 of part C, the first inflation of its slides 7 and 8 and slides 2 to 6
 of part B, is every place of a grid four times as fine (0.00035 units): twelve times Standard's fineness each way. At the slide's own eye a place of Standard is under two pixels of
 the picture, so the levels look alike until the picture is zoomed in: High tells from about four times nearer,
 Highest from about six (from eight on part C's slide 9; see "the tiles" below). While a step plays the picture is drawn at Standard, so that the
@@ -801,12 +804,12 @@ steps end close to a small bulb.
   `cslide_view.js`): the picture dims while it is read, and a read that fails is tried twice more. The slide's own
   page, as `cslide.py` makes it, is still one file with everything inside. `check.py` holds each such file against
   the page that names it and adds all files up (`python check.py --other N` counts N bytes more, for slides 1 and
-  11 of part B where they are stand-ins here). All parts in one tool come to more than 850 MiB with the tiles below, more
-  than three times what one place may hold; so the tool is built as ten (see "Building"): parts A and B at 116 MiB,
+  11 of part B where they are stand-ins here). All parts in one tool come to 1,078 MiB with the tiles below, more
+  than four times what one place may hold; so the tool is built as ten (see "Building"): parts A and B at 116 MiB,
   part D at 73 MiB, and part C in eight places: slides 1 to 6 with approach 3's finest solids 250.4 MiB, slides 2
   to 7 with approach 1's 240.8, slides 2 to 6 with approach 2's 236.5 and slide 7 with approach 2's 145.8 (the two
   in one came to 256.01 MiB, 7,979 bytes too many), slide 7's inflations 1 and 2 with approach 3's finest solids
-  187.7, its inflations 3 and 4 117.2, its inflations 5 and 6 with slide 8 175.3, and slide 9 with its finest
+  187.7, its inflations 3 and 4 117.2, its inflations 5 and 6 with slide 8 186.1, and slide 9 with its finest
   solids 224.4.
   (With the finer solids in tiles, slides 6 and 9 of part C and slide 4 of part D are still over 20 MiB and have
   such files.)
@@ -943,7 +946,7 @@ script host that comes with Windows.
     python slides/cslide.py cw --way 2      # a slide with the menu "Vertical bulbs" (cw, c2, c4, c5): its shapes in way 2, and the
     python slides/cslide.py cw --way 3      # same in way 3, before the slide itself is built
     python slides/cslide.py c1              # and so on for cw, c2 to c6, c9 and c8; add --look to try the built page in a browser
-                                            #   (c6 has two menus: --way 2 to --way 15 first; c9 a menu of inflations: --way 2 to --way 5 first)
+                                            #   (c6 has two menus: --way 2 to --way 15 first; c9 a menu of inflations: --way 2 to --way 6 first)
                                             # --page: only the page anew, from the shapes that are kept
                                             # --fine: only the finer solids (High) anew, then the page
                                             # --tiles 1, --tiles 4: the tiles of the finer solids for the tool (see "the tiles");

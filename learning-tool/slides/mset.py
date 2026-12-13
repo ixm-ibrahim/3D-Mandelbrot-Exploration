@@ -86,8 +86,8 @@ class _Own(str):
 
 OWN = _Own(VERSION)
 PXU = 256.0                          # finished points to a unit: one grid step is 1/512, an exact number
-COL0, ROW0 = 1096, 614               # the grid place of the middle (the place 0): across, down
-PW, PH = 1424, 2 * ROW0 + 1          # the grid: across from -2.140625 to 0.640625, down from 1.19921875 to its mirror
+COL0, ROW0 = 1096 * B.GRID, 614 * B.GRID   # the grid place of the middle (the place 0): across, down (on a finer grid, base.GRID, the same place of the plate)
+PW, PH = 1424 * B.GRID, 2 * ROW0 + 1       # the grid: across from -2.140625 to 0.640625, down from 1.19921875 to its mirror
 STEP = 1.0 / (PXU * B.SS)
 PMAX = 48                            # a bulb is told from its neighbours by the iterations that bring a point back: up to this many
 TOL = 1e-9                           # ... back: nearer than this to where it was

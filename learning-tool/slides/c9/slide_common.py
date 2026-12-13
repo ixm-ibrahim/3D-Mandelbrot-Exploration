@@ -39,6 +39,9 @@ STAGES = (0, 1, 2, 3)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2500, 1: 3500, 2: 5000, 3: 5000}
 CUSTOM = False
+FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles), the lines across too. Only the first inflation has them
+                                             # (cslide.py c9 --tiles 4): the others stand on shapes counted on the pictures' grid (..\\optshape.py), and no count of a finer grid is made;
+                                             # the view greys the choice for an inflation without them
 # (the finer solids are cslide.py's own: High, from every place of the grid; in the tool they are tiles, for every inflation: cslide.py c9 --tiles 1 --way N)
 
 # ---- the menu: the inflation
