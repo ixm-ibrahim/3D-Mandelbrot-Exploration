@@ -83,9 +83,17 @@
   function offer(k) {
     var Tk = SH[k] && SH[k].tiles, has, out, o;
     // (shapes that lie in a file beside the page bring their tiles with them: until they are read nothing is known)
-    if (finestAt < 1 || !SH[k] || (SH[k].from && !SH[k].block) || offered === k) { return; }
+    if (finestAt < 1 || offered === k || (SH[k] && SH[k].from && !SH[k].block)) { return; }
     offered = k; finestOut(null);
-    if (!Tk || !Tk.from) { return; }             // a page by itself, a fractal of the reader's own: no tiles at all, the menu stays
+    if (!Tk || !Tk.from) {                       // a page by itself, a fractal of the reader's own (its live view has no shape here at all): no tiles, the menu is as it was made
+      o = pick.options[finestAt];
+      if (o.disabled || o.textContent !== finestWord) {        // (after a shape whose choice was greyed or led elsewhere)
+        o.disabled = false; o.textContent = finestWord; level = wish;
+        if (pick.selectedIndex !== level) { pick.selectedIndex = level; }
+        cv.setAttribute('data-level', String(level));
+      }
+      return;
+    }
     has = !!Tk.g4; out = !has && away4(k) !== ''; o = pick.options[finestAt];
     o.disabled = !has && !out; o.textContent = out ? finestWord + ' ' + String.fromCharCode(8599) : finestWord;
     level = has || wish < finestAt ? wish : finestAt - 1;
@@ -953,6 +961,7 @@
     if (!cam.own) { cam.el = h.el; cam.az = h.az; }
     if (placed !== 'live ' + live.k) { cam.zoom = 1; cam.sx = 0; cam.sy = 0; cam.st = 0; fly = null; placed = 'live ' + live.k; }
     home = h; homes = [h];
+    offer('live ' + live.k);                  // (no shape of the page: the menu Resolution is as it was made)
     if (!live.buf) { live.buf = buffers(live.p, live.n, live.c, live.i); }
     flying();
     probeOf = function () {
