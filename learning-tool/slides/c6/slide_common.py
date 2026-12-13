@@ -14,12 +14,12 @@ UNDER = ('The rule of slide 2, run for every point of space. (1) Part B\'s spher
          '(its spine, its arm, its upright), and (1) is asked again.')
 # what the slide is: its kind ('wish' the manual approach, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
 STATUS = ('test', 'A test for every point of space, not yet a formula.',
-          'A fixed procedure for any point, but not one formula repeated in space: it looks up every bulb\'s three lines and which bulbs hang on which, worked out beforehand from the flat fractal.')
+          'A fixed procedure for any point, but not one formula repeated in space: it looks up every bulb\'s three lines and which bulbs hang on which. Those are the 2D formula\'s own count of a bulb, read from the flat fractal first.')
 STAGE_LINE = {
     0: 'The flat fractal. The steps show the points the test keeps, sorted by the quarters they took first.',
     1: '1. No quarter: kept by part B\'s sphere test at once. Together they are part B\'s shape.',
     2: '2. A quarter about a spine: the vertical bulbs, on every bulb. The picture plays it backwards: they rise.',
-    3: '3. A quarter about an arm or an upright: the line across, on every bulb (slide 2). Never two lines of the same bulb running.',
+    3: '3. A quarter about an arm or an upright: the line across, on every bulb (slide 2). The next quarter is about a bulb that hangs there, never the same bulb again: only what hangs on a bulb is carried round with it.',
     4: '4. One more quarter, about a line of the next bulb: the bulbs on bulbs of slide 4, and the lines across of the upright bulbs.',
     5: '5. And so on, with no count set: a point stops when the sphere test keeps it, or when no line is left to try. Drawn here: up to three quarters about spines.',
 }

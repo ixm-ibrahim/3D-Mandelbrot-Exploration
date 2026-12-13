@@ -900,10 +900,10 @@ h1 { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.25; font-weight: 700; }
 .status.wish { border-left-color: #b7791f; }
 .status.worked { border-left-color: #14694e; }
 .status.test { border-left-color: #2f6fb0; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; max-width: 100%; }
 button, select { font: inherit; min-height: 44px; margin: 0; padding: 8px 16px; border: 1px solid #b9bec5; border-radius: 8px; background: #ffffff; color: #1f2328; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-select { padding: 8px 10px; }
-.pick { display: inline-flex; align-items: center; gap: 8px; color: #3a424b; }
+select { padding: 8px 10px; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.pick { display: inline-flex; align-items: center; gap: 8px; color: #3a424b; min-width: 0; max-width: 100%; }
 .row > button + .pick, .row > .pick + .pick { margin-left: 8px; padding-left: 16px; border-left: 1px solid #b9bec5; }
 .row > .pick + button, .row > button + button.play { margin-left: 16px; }
 button[aria-pressed="true"] { background: #1f2328; border-color: #1f2328; color: #ffffff; }

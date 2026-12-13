@@ -57,7 +57,7 @@ STEP_SPACE = 0.006                   # how far the places of the grid of space a
 MARGIN = 0.12                        # the grid of space reaches this far beyond the flat fractal
 ROUNDS = 3                           # the rounds slide 4 placed by hand
 NEAREST = False                      # True: a point with no bulb under it takes the nearest bulb's own line (tried: it changes little)
-VERSION = 'lie 6'
+VERSION = 'lie 8'
 
 _owner = {}
 
@@ -151,61 +151,81 @@ def passes(G, p, h):
 
 ACROSS = True                        # the quarters about a bulb's arm and its upright too (the line across: across.py); False: about the spine alone
 ACROSS_LEAST = 0.05                  # ... for bulbs whose spine is this long or longer
+ANY, FAMILY, UNDER, NONE = 0, 1, 2, 3  # what a point's next bulb may be: any bulb; a bulb on a side of the last one (its family); the side bulb it came
+                                     # down over or a bulb that hangs on that one; none
 
 
 def _across_bulbs(k, way):
     """the bulbs whose line across the test knows (by the spine's length, longest first) and how far from each
-    bulb's middle a point of the line can lie -> [(body, (x, y, 0) of its middle, that distance)]"""
-    import across as AC, skin
+    bulb's middle a point of the line can lie -> [(body, (x, y, 0) of its middle, that distance, by body number: is
+    the bulb one of that body's family, by number: does the bulb hang on that one (or is it that one))]"""
+    import across as AC
     G = W.geo(k); key = ('_lie_across', way)
     if key not in G:
-        out = []
+        out = []; n = G['n']; parent = G['parent']
         for b in sorted(G['bodies'], key=lambda b: -G['bodies'][b]['long']):
             if G['bodies'][b]['long'] < ACROSS_LEAST or not AC.has(G, b, way): continue
             So = AC.src(G, b, way); M = So['M']; reach = 1.6 * max(abs(So['R'][1] - M), abs(So['R'][-1] - M))
-            out.append((int(b), np.array([M.real, M.imag, 0.0]), float(reach)))
+            fam = np.zeros(n + 1, bool)
+            for d, Bd in G['bodies'].items(): fam[d] = bool(Bd['member'][b])
+            und = np.zeros(n + 1, bool); a = int(b); seen = 0
+            while a and seen < 100000: und[a] = True; a = int(parent[a]); seen += 1
+            out.append((int(b), np.array([M.real, M.imag, 0.0]), float(reach), fam, und))
         G[key] = out
     return G[key]
 
 
 def lay_across(k, b, p, h, way=None):
     """the points near body b's line across taken back the quarter about its arm or its upright (across.back) ->
-    (did it lie down, the new places, the new heights)"""
+    (which point each answer is of, the new places, the new heights, the side bulb each place hangs on: 0 the
+    bulb's own body). A point can have more than one answer."""
     import across as AC
     return AC.back(scene(k, _way(way)), int(b), np.stack([p.real, p.imag, h], -1))
 
 
 def kept(k, p, h, most=MOST, way=None, across=None):
     """the whole rule for the points over the plate places p (ROTATED plate, complex) at the heights h (with their
-    sign) -> (kept, how many times each kept point lay down before it passed). A point that is not kept where it is
-    lies down round one of the three lines of a bulb: its spine (the bulb under the point), or its arm or its upright
-    (a bulb whose line across the point is near: across.py). Each of these is followed; the point is kept if one of
-    them ends kept. Never two lines of the same bulb running: a quarter about the spine and then one about the arm
-    of the same bulb would set a 0 bulb where a 90 bulb stands (across.py's head). across False: the spine alone (the vertical bulbs and the bulbs on bulbs, without the lines across)."""
+    sign) -> (kept, how many times each kept point lay down before it passed).
+
+    A bulb has three pages through its middle: the flat one, the upright one through its spine, and the one across
+    (through its arm and its upright). A point that part B's test does not keep where it is may be a point of one
+    of the two other pages of a bulb: it is taken back the quarter that set that page up (about the spine: the bulb
+    under the point; about the arm or the upright: a bulb whose line across the point is near, across.py) and asked
+    again where it comes down. Every such way is followed; the point is kept if one of them ends kept.
+
+    WHICH BULB NEXT. A quarter of a bulb carries along what hangs on that bulb, and nothing else. So after a quarter
+    about a bulb's spine the next quarter is one of a bulb on that bulb's sides; after a quarter of a line across,
+    one of the side bulb the point came down over, or of a bulb that hangs on that one; and a point that came down
+    over the bulb's own body has no bulb left. No bulb comes twice: its three pages are all it has, and a point is
+    taken back from one page at a time. (A quarter about the upright is a quarter about the arm of the upright
+    page: across.back takes both back at once.) The chain of bulbs goes down the fractal's own order and ends by
+    itself. across False: the spine alone (the vertical bulbs and the bulbs on bulbs, without the lines across)."""
     way = _way(way); G = W.geo(k); own = owner(k); p = np.array(p, complex).ravel(); h = np.array(h, float).ravel() + 0.0; n = len(p)
     across = ACROSS if across is None else across; lines = _across_bulbs(k, way) if across else []
     yes = np.zeros(n, bool); times = np.zeros(n, np.int64); src = np.arange(n); last = np.zeros(n, np.int64); cnt = np.zeros(n, np.int64)
+    kind = np.zeros(n, np.int8); dom = np.zeros(n, np.int64)
     for r in range(most + 1):
         if not len(src): break
         ok = passes(G, p, h); first = ok & ~yes[src]; yes[src[first]] = True; times[src[first]] = cnt[first]
-        go = ~yes[src]; src, p, h, last, cnt = src[go], p[go], h[go], last[go], cnt[go]
+        go = ~yes[src] & (kind != NONE); src, p, h, last, cnt, kind, dom = src[go], p[go], h[go], last[go], cnt[go], kind[go], dom[go]
         if r == most or not len(src): break
         lab = own[R.look(G, G['full'], p, 0)]; nxt = []
         for b in np.unique(lab):
             if b == 0: continue
-            m = np.nonzero((lab == b) & (last != b))[0]                     # not round two lines of the same bulb running
+            m = np.nonzero((lab == b) & (last != b))[0]                     # the bulb under the point: one that hangs on the last one (it came down there), not the last one again
             if not len(m): continue
             done, q, t = lay(k, int(b), p[m], h[m], way)
-            if done.any(): mm = m[done]; nxt.append((src[mm], q[done], t[done], np.full(len(mm), b), cnt[mm] + 1))
+            if done.any(): mm = m[done]; z = np.full(len(mm), b); nxt.append((src[mm], q[done], t[done], z, cnt[mm] + 1, np.full(len(mm), FAMILY, np.int8), z))
         if lines:
             x = np.stack([p.real, p.imag, h], -1)
-            for b, M3, reach in lines:
-                m = np.nonzero((np.abs(x - M3).max(1) <= reach) & (last != b))[0]
+            for b, M3, reach, fam, und in lines:
+                may = (kind == ANY) | ((kind == FAMILY) & fam[dom]) | ((kind == UNDER) & und[dom])
+                m = np.nonzero((np.abs(x - M3).max(1) <= reach) & (last != b) & may)[0]
                 if not len(m): continue
-                done, q, t = lay_across(k, b, p[m], h[m], way)
-                if done.any(): mm = m[done]; nxt.append((src[mm], q[done], t[done], np.full(len(mm), b), cnt[mm] + 1))
+                i, q, t, via = lay_across(k, b, p[m], h[m], way)
+                if len(i): mm = m[i]; nxt.append((src[mm], q, t, np.full(len(mm), b), cnt[mm] + 1, np.where(via > 0, UNDER, NONE).astype(np.int8), via))
         if not nxt: break
-        src, p, h, last, cnt = (np.concatenate([e[i] for e in nxt]) for i in range(5))
+        src, p, h, last, cnt, kind, dom = (np.concatenate([e[i] for e in nxt]) for i in range(7))
     return yes, np.where(yes, times, 0)
 
 

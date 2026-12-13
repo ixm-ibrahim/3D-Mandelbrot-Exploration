@@ -20,7 +20,7 @@ The four steps, one frame each:
     0  the Mandelbrot set with the inflation picked
     1  and its vertical bulbs: the copies about the spines of the bulbs along the x-axis
     2  and the line across of slide 2 (..\\cy; ..\\across.py), on the bulbs whose side bulbs the grid shows: the round
-       bulb beside the heart, and the heart (its 90 bulbs hang across from its cusp: a ring of bulbs, no body laid)
+       bulb beside the heart, and the heart (its 90 bulbs hang over its cusp: its arm bends forward to them, and its body is laid like any bulb's)
     3  and a copy about the spine of every bulb of those copies, and of every bulb of those
 """
 import os, sys
@@ -34,6 +34,7 @@ import mset as MS
 import optshape as OS
 import skin
 import across as AC
+import rules as R
 
 S = C.words(HERE)
 MS.shape()
@@ -43,7 +44,8 @@ ROUNDS = 3                           # how many bodies a chain has at most
 APPROACH = 3                         # how a bulb is stood upright (wish.WAYS): what slide 9 settles on
 EYE = 25.0                           # the eye stands this many degrees above the plate,
 ROUND = 35.0                         # and this many round to the side: the upright bulbs are seen from the side
-VERSION = 'c9 2'
+HEART_MESH = 0.2                     # the heart is the largest bulb by far and its line's body smooth: the 3D view's surface of it takes every fifth of the places a side bulb's takes (across.FIN_MESH: every third)
+VERSION = 'c9 3'
 _heights = {}
 
 
@@ -90,7 +92,7 @@ def picture(k, st, labels=True):
     first = [(b,) for b in W.spine(G)]
     if st['n'] >= 1:
         for ch in first: Sc.copy(ch, 1.0, 1.0, only=only)
-    if st['n'] >= 2: AC.put_all(Sc)
+    if st['n'] >= 2: AC.put_all(Sc, mesh={int(R.look(G, G['full'], np.array([0j]), 0)[0]): HEART_MESH})
     if st['n'] >= 3:
         for ch in W.chains(G, ROUNDS):
             if ch not in first: Sc.piece(ch, [1.0] * len(ch), [1.0] * len(ch), only=only)
