@@ -57,12 +57,16 @@
   // choices; SLIDE_DATA.away4says: the words of the way there) the choice is marked and not greyed: picking it shows
   // the way there, a link under the menus, and the menu stays on the choice whose picture shows.
   // (The page opens with the choice named at the end of its address: r=2.)
+  // A slide that opens on the finest choice by itself (OPENS_WITH) has not been asked for it: where another tool holds
+  // them it shows the choice before and no way there, until the reader picks the choice (byReader: the reader, or
+  // the page's address, named a choice).
+  var byReader = false;
   var finestAt = pick && pick.getAttribute('data-finest') !== null ? Number(pick.getAttribute('data-finest')) : -1, offered = null;
   var finestWord = finestAt >= 1 ? pick.options[finestAt].textContent : '', FOUT = (window.SLIDE_DATA && window.SLIDE_DATA.away4says) || null;
   (function () {
     var m;
     try { m = /[#&]r=([0-9])/.exec(window.location.hash || ''); } catch (e) { m = null; }
-    if (m && pick && Number(m[1]) < pick.options.length) { pick.selectedIndex = Number(m[1]); level = Number(m[1]); }
+    if (m && pick && Number(m[1]) < pick.options.length) { pick.selectedIndex = Number(m[1]); level = Number(m[1]); byReader = true; }
   }());
   var wish = level;
   function away4(k) { var Tk = SH[k] && SH[k].tiles; return FOUT && Tk && !Tk.g4 && Tk.away4 ? String(Tk.away4) : ''; }
@@ -99,7 +103,7 @@
     level = has || wish < finestAt ? wish : finestAt - 1;
     if (pick.selectedIndex !== level) { pick.selectedIndex = level; }
     cv.setAttribute('data-level', String(level));
-    if (out && wish >= finestAt) { finestOut(k); }
+    if (out && byReader && wish >= finestAt) { finestOut(k); }
   }
   var cam = { az: 0, el: EYE0, zoom: 1, sx: 0, sy: 0, st: 0, own: false };     // own: the reader has rotated or moved it
   var home = null, homes = [], placed = '', due = 0, drag = null, pinch = null, touches = {}, stamp = 0;
@@ -1250,7 +1254,7 @@
   if (pick) {
     pick.onchange = function () {
       if (pick.selectedIndex === finestAt && away4(now.k) !== '') { finestOut(now.k); pick.selectedIndex = level; return; }
-      finestOut(null); wish = level = pick.selectedIndex; cv.setAttribute('data-level', String(level)); show();
+      finestOut(null); wish = level = pick.selectedIndex; byReader = true; cv.setAttribute('data-level', String(level)); show();
     };
   }
   window.addEventListener('resize', function () { show(); });
