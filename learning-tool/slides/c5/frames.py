@@ -48,8 +48,8 @@ The seven steps (the numbers of frames are the same for the three fractals):
     6  all that goes and the picture goes back to the whole fractal; every bulb gets its vertical bulbs, three
        rounds; then the lines across of the other bulbs come in, the largest bulb's first
 
-On a finer grid than the pictures' the line across is not worked out: a picture that carries one draws nothing there
-(cslide.py --tiles 4: its frames have no tiles of that grid, and the 3D view shows the next finest).
+On a finer grid than the pictures' the line across is worked out too (cslide.py --tiles 4), on the bulbs the
+pictures' grid counted and in their order (across.bulbs_of keeps where they lie, and the finer grid follows that).
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -385,7 +385,6 @@ def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size). A split picture: each view is drawn and its
     stretch of the frame is taken from it. For the 3D view the shapes are the same in both, so they are recorded
     once, and of the second view only that it is there."""
-    if st['across'] is not None and B.GRID > 1: return B.frame()                                 # (a finer grid: the line across is not worked out there; see the head)
     J = journey(k); PV = panes(k, st) if J['a'] is not None else [(None, W.View(k))]             # (a finer grid: the solids alone, from any eye; see journey)
     if W.REC is not None:
         img = _one(k, st, PV[0][1], J)

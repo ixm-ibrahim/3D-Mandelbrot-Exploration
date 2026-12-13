@@ -33,7 +33,6 @@ STAGE_BUTTON = {0: 'Flat', 1: '1 Partner points', 2: '2 Stood upright', 3: '3 Fr
 PLAY = 'Play'
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
 FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles).
-                                             # (The line across of the last step is not worked out on that grid: its last frame has no such tiles, and shows High.)
 STAGES = (0, 1, 2, 3, 4)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2000, 1: 5000, 2: 4500, 3: 4500, 4: 5000}      # how long the last frame of each step stays, in milliseconds

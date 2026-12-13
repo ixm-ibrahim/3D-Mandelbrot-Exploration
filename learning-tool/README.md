@@ -427,10 +427,16 @@ halfway.
   the other bulbs' lines then appear where they stand, the largest bulb's first; on slides 2, 3 and 5 all of
   them come that way. On slide 1 the
   lines swell with the rest, in eight levels (`SWELL_LEVELS`), on a coarser surface while they do. The lines are
-  not worked out on the grid four times as fine (they are more than the 16 GB of the machine the tool is built on
-  hold, and one fractal's came to 14 MB): a frame that carries lines across has no tiles of that grid, and the
-  choice Highest shows High there. Slides 1, 7, 8 and 9 have Standard and High (slide 7 for every one of its eighteen
-  pairs of choices).
+  worked out on the grid four times as fine as well (Highest). Which bulbs get a line is counted on the grid, and
+  the finer grid tells more small bulbs apart and numbers them otherwise: left to itself it lays other lines than
+  the pictures show (a first try without what follows also ran out of the machine's memory). So the count of the
+  pictures' grid is kept and followed: `across.bulbs_of` writes where each bulb with a line lies
+  (`cache/across_<k>_w<way>_<least>_<depth>.json`: the ends and the middle of its spine, and the spine's length),
+  and on the finer grid it takes, for each kept bulb in the kept order, the bulb whose spine has those places
+  within half the spine's length (`PIN_NEAR`). It stops if a bulb is not found; none was (31, 63 and 101 lines on
+  Basilica, Rabbit and Twisted, those of the upright copies counted). Highest then shows the lines High shows, in
+  the same places, finer. A fractal's frames with their lines take 4.5 to 11.2 GB to work out (Twisted on slide 3
+  the most; the machine has 13) and three to sixteen minutes; they are run one at a time.
 - The test with the three lines, measured (`lie.kept`, `across.back`; approach 3, eight bulbs with a line of each
   shape). Places inside the drawn pieces of the lines, at 0.85 of each piece's height: the test keeps
   8 180 of 8 180 for the Basilica, 10 832 of 10 832 for the Rabbit, 8 388 of 8 388 for Twisted and 10 194 of
@@ -905,7 +911,7 @@ script host that comes with Windows.
                                             # --page: only the page anew, from the shapes that are kept
                                             # --fine: only the finer solids (High) anew, then the page
                                             # --tiles 1, --tiles 4: the tiles of the finer solids for the tool (see "the tiles");
-                                            #   with --way 2 or --way 3: that way's (--tiles 1 only)
+                                            #   with --way 2 or --way 3: that way's
                                             # --pictures: the drawing code's own pictures as well, into c1/frames/
     python slides/cslide.py dt              # part D: dt and dm, each then with --way 2 to --way 6 and --page; d2; d3, d3 --way 2, d3 --way 3 and d3 --page
     python slides/cslide.py a1              # and so on for a2 to a9: a second each, nothing is drawn for them
@@ -967,8 +973,10 @@ makes it, holds every choice. `check.py` holds these links against `--link` as w
 address in a slide's page.
 
 The tiles of a slide's finer solids are made after the slide (`--tiles 1`, for each way of a slide with a menu, and
-`--tiles 4` where the slide has Highest: `FINEST` in its `slide_common.py`). `--tiles 4` takes about four minutes a
-slide and 2 GB a process, and keeps what the fine grid's slides share in `slides/cache_g4/`. `build.py` uses the tiles
+`--tiles 4` the same where the slide has Highest: `FINEST` in its `slide_common.py`). `--tiles 4` takes three to
+sixteen minutes and 4 to 11 GB a fractal (the frames with the lines across the most: run one at a time on a machine
+of 16 GB), and keeps what the fine grid's slides share in `slides/cache_g4/`. It needs the pictures' grid's shapes of
+that fractal to have been made first: they keep which bulbs carry a line (`slides/cache/across_*.json`). `build.py` uses the tiles
 that are there: a slide without them keeps its finer solids in its page.
 
 A slide of part C takes 1 to 3 minutes on four processes for each choice of its menu; slide 1 takes 14 (its lines

@@ -31,7 +31,6 @@ LABEL_OWN = 'its own bulbs, rotated to the front'
 
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
 FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles).
-                                             # (The line across is not worked out on that grid: the first and the last picture have no such tiles, and show High.)
 STAGES = (0, 1, 2, 3, 4)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2000, 1: 4000, 2: 4500, 3: 4000, 4: 6000}      # how long the last frame of each step stays

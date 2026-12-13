@@ -90,8 +90,9 @@ where its own coordinates are 0, close to where the line between them crosses th
     AC.put_all(Sc, a=1.0, depth=2)     # on every bulb of the flat fractal and of the upright copies of the spine
     AC.ring(Sc, chain, side, up, n)    # the ring (rho = 1) of one quarter of the line, for a red line
 """
-import math
+import os, io, json, math
 import numpy as np
+import base as B
 import wish as W
 import rules as R
 import skin
@@ -557,17 +558,76 @@ def put(Sc, chain, a=1.0, turn=1.0, fin=True, bulbs=True, halves=(True, False), 
     return n
 
 
-def bulbs_of(G, way=skin.WAY, least=LEAST, depth=2):
-    """the bulbs a picture of the whole fractal draws a line across on -> [chain]: every bulb of the flat fractal
-    whose spine is `least` long or longer, and (depth 2) every such bulb of the upright copies of the spine's bulbs.
-    (That is every such bulb of every upright copy a picture can hold: a bulb whose family has a bulb with a spine
-    that long is a bulb of the spine, and no chain of three bulbs ends in one.)"""
+PIN_NEAR = 0.5                       # on a finer grid a bulb is the pictures' grid's bulb when the two ends and the middle of its spine lie, taken
+                                     # together, no further from that bulb's than this share of its spine's length (_followed)
+
+
+def _count(G, way, least, depth):
+    """bulbs_of by the grid's own measure"""
     bodies = G['bodies']; flat = [(int(b),) for b in sorted(bodies, key=lambda b: -bodies[b]['long']) if bodies[b]['long'] >= least and has(G, b, way)]
     out = list(flat)
     if depth >= 2:
         for c in W.spine(G):
             fam = bodies[c]['family']
             out += [(int(c), int(q)) for q in fam.tolist() if q != c and q in bodies and bodies[q]['long'] >= least and has(G, q, way)]
+    return out
+
+
+def _mark(Bd):
+    """where a bulb lies: the ends and the middle of its spine, and how long it is (a finer grid finds the bulb by them)"""
+    L = Bd['line']; return [round(float(v), 6) for z in (L[0], L[len(L) // 2], L[-1]) for v in (z.real, z.imag)] + [round(float(Bd['long']), 6)]
+
+
+def _kept_path(G, way, least, depth):
+    # (the pictures' grid's cache, whatever grid this run works on)
+    return os.path.join(B.HERE, 'cache', 'across_%s_w%d_%s_%d.json' % (G['k'], way, ('%.4f' % least).replace('.', '-'), depth))
+
+
+def _followed(G, way, kept):
+    """the pictures' grid's chains (their bulbs as _mark has them) on this grid -> ([chain], [what could not be followed])"""
+    bodies = G['bodies']; ids = sorted(bodies); mid = lambda b: bodies[b]['line'][len(bodies[b]['line']) // 2]
+    A = np.array([bodies[b]['line'][0] for b in ids]); Z = np.array([bodies[b]['line'][-1] for b in ids]); M = np.array([mid(b) for b in ids])
+    spine = set(int(c) for c in W.spine(G)); to = {}; out = []; lost = []
+
+    def found(m):
+        key = tuple(m)
+        if key not in to:
+            a, c, z = complex(m[0], m[1]), complex(m[2], m[3]), complex(m[4], m[5])
+            d = np.minimum(abs(A - a) + abs(Z - z), abs(A - z) + abs(Z - a)) + abs(M - c); i = int(np.argmin(d))
+            to[key] = int(ids[i]) if d[i] <= PIN_NEAR * m[6] and has(G, ids[i], way) else None
+        return to[key]
+    for marks in kept:
+        ch = tuple(found(m) for m in marks)
+        if None in ch or (len(ch) == 2 and (ch[0] not in spine or ch[1] not in bodies[ch[0]]['family'].tolist())): lost.append(marks[-1][:2])
+        else: out.append(ch)
+    return out, lost
+
+
+def bulbs_of(G, way=skin.WAY, least=LEAST, depth=2):
+    """the bulbs a picture of the whole fractal draws a line across on -> [chain]: every bulb of the flat fractal
+    whose spine is `least` long or longer, and (depth 2) every such bulb of the upright copies of the spine's bulbs.
+    (That is every such bulb of every upright copy a picture can hold: a bulb whose family has a bulb with a spine
+    that long is a bulb of the spine, and no chain of three bulbs ends in one.)
+    Which bulbs those are is the pictures' grid's count. A finer grid (base.GRID, for the tiles of the finest
+    choice) measures a spine a little longer or shorter and would count other bulbs in near `least`; so the
+    pictures' grid keeps where its bulbs lie (cache/across_...json) and a finer grid follows that list, bulb by
+    bulb and in its order (_followed)."""
+    w = int(way) if int(way) >= 2 else skin.WAY; key = (w, float(least), int(depth)); got = G.setdefault('_across', {})
+    if key in got: return list(got[key])
+    path = _kept_path(G, w, least, depth)
+    if B.GRID == 1:
+        out = _count(G, w, least, depth); bodies = G['bodies']; s = json.dumps({'chains': [[_mark(bodies[b]) for b in ch] for ch in out]}, separators=(',', ':'))
+        try:
+            if not os.path.isfile(path) or io.open(path, encoding='utf-8').read() != s:
+                with io.open(path + '.part%d' % os.getpid(), 'w', encoding='utf-8', newline='\n') as fh: fh.write(s)
+                os.replace(path + '.part%d' % os.getpid(), path)
+        except OSError: pass                                                # (a place without that folder: nothing finer is made there)
+    else:
+        try: kept = json.load(io.open(path, encoding='utf-8'))['chains']
+        except (OSError, ValueError, KeyError, TypeError): raise SystemExit('fractal %s: the lines across are counted on the pictures\' grid first (kept there: %s)' % (G['k'], path))
+        out, lost = _followed(G, w, kept)
+        if lost: raise SystemExit('fractal %s, grid %d: %d of the %d bulbs with a line across are not found (at %s)' % (G['k'], B.GRID, len(lost), len(kept), lost[:4]))
+    got[key] = list(out)
     return out
 
 

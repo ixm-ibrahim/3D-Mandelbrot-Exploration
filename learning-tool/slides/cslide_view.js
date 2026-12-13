@@ -50,6 +50,49 @@
   var fines = {}, fineNow = {};              // k and the choice -> the finer solids: the promise of them, and they themselves once unpacked
   var ages = {};                             // k -> how often the shapes of k have been replaced by other shapes (a fractal of the reader's own)
   var level = pick ? Math.max(0, pick.selectedIndex) : 0;     // the choice of the Resolution menu: 0 the solids the slide plays with
+  // The menu's choice of the finest grid's tiles (the menu's data-finest: its place among the choices) is offered for
+  // the shapes that have such tiles. For another shape of a slide in the tool (another choice of the slide's menus) it
+  // is greyed and the choice before it shows; what the reader chose is kept and comes back with a shape that has them.
+  // Where another tool holds them (the shape's tiles.away4: that tool's address, ending in this slide and these
+  // choices; SLIDE_DATA.away4says: the words of the way there) the choice is marked and not greyed: picking it shows
+  // the way there, a link under the menus, and the menu stays on the choice whose picture shows.
+  // (The page opens with the choice named at the end of its address: r=2.)
+  var finestAt = pick && pick.getAttribute('data-finest') !== null ? Number(pick.getAttribute('data-finest')) : -1, offered = null;
+  var finestWord = finestAt >= 1 ? pick.options[finestAt].textContent : '', FOUT = (window.SLIDE_DATA && window.SLIDE_DATA.away4says) || null;
+  (function () {
+    var m;
+    try { m = /[#&]r=([0-9])/.exec(window.location.hash || ''); } catch (e) { m = null; }
+    if (m && pick && Number(m[1]) < pick.options.length) { pick.selectedIndex = Number(m[1]); level = Number(m[1]); }
+  }());
+  var wish = level;
+  function away4(k) { var Tk = SH[k] && SH[k].tiles; return FOUT && Tk && !Tk.g4 && Tk.away4 ? String(Tk.away4) : ''; }
+  // the way to the tool that holds the finest solids of the shapes k (null: no way shows)
+  function finestOut(k) {
+    var p = doc.getElementById('finestout'), a, row;
+    if (k === null) { if (p) { p.hidden = true; } return; }
+    if (!p) {
+      p = doc.createElement('p'); p.id = 'finestout'; p.className = 'status'; p.appendChild(doc.createTextNode(''));
+      a = doc.createElement('a'); a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a);
+      row = pick.parentNode.parentNode; if (row.parentNode.className === 'top') { row = row.parentNode; }
+      row.parentNode.insertBefore(p, row.nextSibling);
+    }
+    p.firstChild.nodeValue = String(FOUT[0]) + ' ';
+    a = p.getElementsByTagName('a')[0]; a.href = away4(k); a.textContent = String(FOUT[1]);
+    p.hidden = false;
+  }
+  function offer(k) {
+    var Tk = SH[k] && SH[k].tiles, has, out, o;
+    // (shapes that lie in a file beside the page bring their tiles with them: until they are read nothing is known)
+    if (finestAt < 1 || !SH[k] || (SH[k].from && !SH[k].block) || offered === k) { return; }
+    offered = k; finestOut(null);
+    if (!Tk || !Tk.from) { return; }             // a page by itself, a fractal of the reader's own: no tiles at all, the menu stays
+    has = !!Tk.g4; out = !has && away4(k) !== ''; o = pick.options[finestAt];
+    o.disabled = !has && !out; o.textContent = out ? finestWord + ' ' + String.fromCharCode(8599) : finestWord;
+    level = has || wish < finestAt ? wish : finestAt - 1;
+    if (pick.selectedIndex !== level) { pick.selectedIndex = level; }
+    cv.setAttribute('data-level', String(level));
+    if (out && wish >= finestAt) { finestOut(k); }
+  }
   var cam = { az: 0, el: EYE0, zoom: 1, sx: 0, sy: 0, st: 0, own: false };     // own: the reader has rotated or moved it
   var home = null, homes = [], placed = '', due = 0, drag = null, pinch = null, touches = {}, stamp = 0;
   var live = null;                           // a fractal of the reader's own, coarse and at once (see live below): { k, p, n, c, i, view, over, buf }
@@ -945,6 +988,7 @@
     R = lit();
     at = anchors(B, f);
     sharpNow = sharp;
+    offer(now.k);
     // the tiles show only where the slide rests: at the frame a step ends on
     TL = sharp ? { grid: 0, list: sharp.tiles, sharp: true, name: 'sharp ' + sharp.tiles.length + ' x' + sharp.fine } : tiled(now.k, f, B, R);
     Bf = TL ? null : finer(now.k, f);
@@ -1194,7 +1238,12 @@
   if (zoomIn) { zoomIn.onclick = function () { zoom(1.3); }; }
   if (zoomOut) { zoomOut.onclick = function () { zoom(1 / 1.3); }; }
   if (resetButton) { resetButton.onclick = back; }
-  if (pick) { pick.onchange = function () { level = pick.selectedIndex; cv.setAttribute('data-level', String(level)); show(); }; }
+  if (pick) {
+    pick.onchange = function () {
+      if (pick.selectedIndex === finestAt && away4(now.k) !== '') { finestOut(now.k); pick.selectedIndex = level; return; }
+      finestOut(null); wish = level = pick.selectedIndex; cv.setAttribute('data-level', String(level)); show();
+    };
+  }
   window.addEventListener('resize', function () { show(); });
   if (note) { note.hidden = false; }
   // The slide's script asks for the shapes of a fractal before it plays it (ready), and tells the fractal, the step

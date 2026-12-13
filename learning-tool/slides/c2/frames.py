@@ -24,8 +24,8 @@ The five steps (the numbers of frames are the same for the three fractals):
        about the line of every body of the flat fractal, of every body of those copies, and of every body of those)
     4  the picture goes back to the whole fractal; the lines across come in, the largest bulb's first
 
-On a finer grid than the pictures' the line across is not worked out: a picture that carries one draws nothing there
-(cslide.py --tiles 4: its frames have no tiles of that grid, and the 3D view shows the next finest).
+On a finer grid than the pictures' the line across is worked out too (cslide.py --tiles 4), on the bulbs the
+pictures' grid counted and in their order (across.bulbs_of keeps where they lie, and the finer grid follows that).
 """
 import io, os, sys, json, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -147,7 +147,6 @@ def bulb_line(k, Sc):
 
 def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
-    if st.get('across') and B.GRID > 1: return B.frame()
     v = view(k, st['near']); Sc = W.Scene(k, v); Sc.swell_to(POINTED); G = Sc.G; T = target(k); Sc.flat(1.0); up = set()
     for b in W.spine(G): Sc.copy((b,), 1.0, 1.0); up.add((b,))
     if st.get('across'): lines_across(Sc, st['across'])

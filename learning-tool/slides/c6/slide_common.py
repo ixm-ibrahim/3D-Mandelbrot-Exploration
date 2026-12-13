@@ -50,7 +50,9 @@ STAGE_BUTTON = {0: 'Flat', 1: '1 Part B’s test', 2: '2 About a spine', 3: '3 A
 PLAY = 'Play'
 
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
-FINEST = False                               # no solids of a grid four times as fine: for eighteen pairs of choices they are some seven hours of working out and about three tools more (estimated from High's tiles, not made)
+FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles). Only the first inflation has them (pairs 1 to 3,
+                                             # cslide.py c6 K --tiles 4 --way N): the others stand on shapes counted on the pictures' grid (..\\pairshape.py), and no count of a finer grid is made;
+                                             # the view greys the choice for a pair without them
 STAGES = (0, 1, 2, 3, 4, 5)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2500, 1: 4500, 2: 5000, 3: 5500, 4: 5000, 5: 6000}      # how long the last frame of each step stays

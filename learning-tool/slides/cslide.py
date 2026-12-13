@@ -44,7 +44,7 @@ and everything else is here, the same for every slide:
                                          The page is made after them, by a run without --way (or with --page)
     python cslide.py c1 --tiles 1        the tiles of the slide's finer solids for the tool (..\\build.py), from every
                                          place of the grid; --tiles 4: from every place of a grid four times as fine
-                                         (the first way only; about 2 GB a process). With --way N: of that way. No page
+                                         (4 to 11 GB a fractal with its lines across: one at a time). With --way N: of that way. No page
 
 What it writes into the slide's folder:
     timeline_<k>.json             size, frames a second, the frames' names, the steps, how long each step's last frame stays
@@ -1038,8 +1038,10 @@ def view_row(levels, chosen=None, sharp=None):
     if sharp: out.append('<button type="button" id="v3dfine" data-slide="%s" data-k="%s" hidden>%s</button>' % (html.escape(sharp[0]), ' '.join(str(k) for k in sharp[1]), html.escape(SHARPEN)))
     if chosen is not None and chosen not in levels: raise SystemExit('OPENS_WITH is %r, the Resolution menu has %s' % (chosen, ', '.join(levels)))
     if len(levels) > 1:
-        out.append('<label class="pick">%s <select id="v3dres">%s</select></label>' % (
-            html.escape(RESOLUTION), ''.join('<option%s>%s</option>' % (' selected' if w == chosen else '', html.escape(w)) for w in levels)))
+        # (data-finest: which of the choices is the finest grid's tiles; the view greys it for a shape that has none)
+        out.append('<label class="pick">%s <select id="v3dres"%s>%s</select></label>' % (
+            html.escape(RESOLUTION), ' data-finest="%d"' % (len(levels) - 1) if levels[-1] == FINEST_WORD else '',
+            ''.join('<option%s>%s</option>' % (' selected' if w == chosen else '', html.escape(w)) for w in levels)))
     return '<div class="row" id="views">\n%s\n</div>\n' % '\n'.join(out)
 
 

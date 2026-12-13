@@ -148,8 +148,15 @@ for folder in ('a', 'b', 'c', 'd'):
             if a and not any(re.match(re.escape(link) + r'#part-[a-z]-%d\.%d$' % (int(stem[-2:]), int(c)), a) for link in LINKS): print('   LEADS ELSEWHERE in', name, ':', a); f += 1
         if aw: print('   %s: of its second menu the choices %s stand in another tool%s' % (name, ', '.join(sorted(aw, key=int)),
                      ' (' + ', '.join(sorted(set(a.split('#')[0] for a in aw.values() if a))) + ')' if any(aw.values()) else ', it is not said where'))
+        # the finest solids of an approach this tool does not hold (build.py --finest): the way to them is the address
+        # of the tool that holds them, with the part, this slide, the approach, the fractal and the resolution after it
+        AWAY4 = r'#part-[a-z]-%d(\.[0-9]+)?-w[1-3]-k[0-9]-r[0-9]$' % int(stem[-2:])
+        a4 = sorted(set(re.findall(r'"away4":"([^"]*)"', seen)))
+        for a in a4:
+            if not any(re.match(re.escape(link) + AWAY4, a) for link in LINKS): print('   LEADS ELSEWHERE in', name, ':', a); f += 1
+        if a4: print('   %s: the finest solids of %d of its shapes stand in another tool (%s)' % (name, len(a4), ', '.join(sorted(set(a.split('#')[0] for a in a4)))))
         for m in sorted(set(re.findall(r'https?://[^\s"\'<>)\\]+', seen))):
-            if m not in aw.values(): print('   NAMES A PLACE OUTSIDE in', name, ':', m); f += 1
+            if m not in aw.values() and m not in a4: print('   NAMES A PLACE OUTSIDE in', name, ':', m); f += 1
         # the files the page names: files of shapes of this page, beside it, and shapes; and the part's lists of tiles,
         # which a file of shapes may name as well
         froms = re.findall(r'"from"\s*:\s*"([^"]*)"', seen)
@@ -160,9 +167,12 @@ for folder in ('a', 'b', 'c', 'd'):
                 continue
             if not re.match(re.escape(stem) + r'\.\d+w\d+\.json$', m) or m not in here: print('   NAMES A FILE in %s that is not its own, beside it: %s' % (name, m)); f += 1; continue
             q = packed(io.open(os.path.join(SITE, folder, m), encoding='utf-8').read())
-            if not re.match(r'^\{"block":""(,"under":"\d+(w\d+)?")?(,"fine":\[(\{"block":""\},?)*\])?(,"tiles":\{"from":"t\d+\.json"(,"g[14]":\{("\d+":\[[\d,]*\],?)*\})*\})?\}$', q):
+            if not re.match(r'^\{"block":""(,"under":"\d+(w\d+)?")?(,"fine":\[(\{"block":""\},?)*\])?(,"tiles":\{"from":"t\d+\.json"(,"g[14]":\{("\d+":\[[\d,]*\],?)*\})*(,"away4":"[^"\\]*")?\})?\}$', q):
                 print('   NOT SHAPES: %s/%s' % (folder, m)); f += 1
-            else: froms += re.findall(r'"from":"(t\d+\.json)"', q)
+            else:
+                froms += re.findall(r'"from":"(t\d+\.json)"', q)
+                for a in re.findall(r'"away4":"([^"]*)"', q):
+                    if not any(re.match(re.escape(link) + AWAY4, a) for link in LINKS): print('   LEADS ELSEWHERE in %s/%s: %s' % (folder, m, a)); f += 1
         print('%s %10d bytes; without the frames%s %6d letters; literal data: %d; helper lines: %d; found %d'
               % (name, os.path.getsize(p), ' and the engine' if engine else '', len(seen), t.count('data:image'), t.count('ltSlide'), f))
         found += f

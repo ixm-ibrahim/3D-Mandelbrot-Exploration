@@ -46,7 +46,6 @@ LABEL_KEPT_ARM = 'kept here'                                 # step 5, at the pl
 OPENS_WITH = 'Highest'                       # steps 3 and 4 end close to a bulb on a bulb: the page opens with the finest solids
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
 FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles).
-                                             # (The line across is not worked out on that grid: the last pictures of steps 5 and 6 have no such tiles, and show High.)
 STAGES = (0, 1, 2, 3, 4, 5, 6)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2000, 1: 5000, 2: 5500, 3: 7500, 4: 7500, 5: 6500, 6: 6000}      # how long the last frame of each step stays

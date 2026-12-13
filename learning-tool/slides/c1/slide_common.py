@@ -50,6 +50,7 @@ LABEL_BULB = 'a vertical bulb'                               # step 5, at the sa
 LABEL_ACROSS = 'the line across'                             # step 5, at the middle bulb's line across, halfway up
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
 FINE = ((2, 'High'),)                        # the Resolution menu's second choice (the tool's build shows the tiles of every place in its stead: cslide.py --tiles 1)
+FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles), the lines across too
 STAGES = (0, 1, 2, 3, 4, 5)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2000, 1: 5000, 2: 3500, 3: 4500, 4: 7000, 5: 6000}      # how long the last frame of each step stays, in milliseconds

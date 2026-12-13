@@ -23,8 +23,8 @@ The five steps (the numbers of frames are the same for the three fractals and th
     4  the eye goes back up while the lines go; the flat fractal and what stands upright swell together; then the
        line across (slide 1; across.py) comes in on every bulb that is big enough, the largest bulb's first, laid by
        the way of the run. It comes when all is swollen: while it swelled, a page would hold its bodies once for
-       every frame (cslide.blends). On a finer grid than the pictures' it is not worked out: the last picture draws
-       nothing there (cslide.py --tiles 4: it has no tiles of that grid, and the 3D view shows the next finest)
+       every frame (cslide.blends). On a finer grid than the pictures' (cslide.py --tiles 4) it is worked out on
+       the bulbs the pictures' grid counted, in their order (across.bulbs_of keeps where they lie)
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -100,7 +100,6 @@ def red_line(Sc, b, zr, zl, turn, out):
 
 def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
-    if st['across'] and B.GRID > 1: return B.frame()
     v = W.View(k, st['el']); Sc = W.Scene(k, v); Sc.swell_to(1.0); G = Sc.G; Sc.flat(st['a']); turn = st['turn'] or 0.0; up = W.PLATE / 2.0 + 0.002
     if turn > 0:
         for b in W.spine(G): Sc.copy((b,), turn, st['a'])
