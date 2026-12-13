@@ -3,7 +3,7 @@
 every point is its own c) with vertical bulbs and the line across, for an inflation of part B picked from a menu. The pictures:
 frames.py; everything else: cslide.py, one folder up.
 
-The menu is slide 7's second one (..\\c6\\slide_common.py: the same five inflations, under the same words); for
+The menu is slide 7's second one (..\\c6\\slide_common.py: the same six inflations, under the same words); for
 cslide.py its choices are the slide's "ways" (WAYS), as on part B's slide of this shape (..\\b10). There is no menu
 for how a bulb is stood upright: slide 7 settles on approach 3, and on this shape the three approaches give the same
 bulbs (the two sides of each bulb lie straight across its spine: a bulb is slid by a fortieth of its length at most,
@@ -39,13 +39,13 @@ STAGES = (0, 1, 2, 3)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2500, 1: 3500, 2: 5000, 3: 5000}
 CUSTOM = False
-FINE = ((2, 'High'),)                        # one flat shape, on a coarser grid than the three fractals': the finer solid is small
+# (the finer solids are cslide.py's own: High, from every place of the grid; in the tool they are tiles, for every inflation: cslide.py c9 --tiles 1 --way N)
 
 # ---- the menu: the inflation
-OPTIONS = ('circle', 'far', 'side', 'sides', 'ends')           # the keys of the inflations offered (pairshape.OPTIONS), in the menu's order: for scripts only, never shown
+OPTIONS = ('circle', 'far', 'side', 'peak', 'sides', 'ends')   # the keys of the inflations offered (pairshape.OPTIONS), in the menu's order: for scripts only, never shown
 WAY_MENU = 'Inflation'
 WAYS = tuple((i + 1, OLD.ENTRIES[OLD.OPTIONS.index(o)]) for i, o in enumerate(OPTIONS))
 WAY_GROUPS = (('Part B: the whole circle, never reset', 1),
-              ('Part B: the whole circle, a reset after each iteration. The new point is:', 2),
+              ('Part B: the whole circle, a reset after each iteration. The new point is:', 3),
               ('Part B: two points of the circle, a reset after each iteration. They are:', 2))
 WAY_FRACTALS = (K,)

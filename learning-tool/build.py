@@ -21,6 +21,11 @@
 #                                    the tool that holds them: --elsewhere ...,c=ADDRESS (every other slide of the part
 #                                    is there) or ...,c:7-9=ADDRESS (those slides are); a slide that is not named says
 #                                    no more than that it stands elsewhere. An address ends in #part-d-7: part C, slide 7.
+#   python build.py --only c --slides 7-9 --choices 7:5-6   -> of slide 7's second menu the tool holds the choices 5 to 6
+#                                    alone (a slide whose shapes are more than one place may hold is dealt out by the
+#                                    choices of that menu). The other choices are marked in the menu and lead to the
+#                                    tool that holds them: --elsewhere ...,c:7.1-4=ADDRESS (such an address ends in
+#                                    #part-d-7.3: part C, slide 7, the menu's third choice)
 #   python build.py --site DIR    -> the tool goes to DIR beside this file (unless given: site)
 #   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b10, DIR\s11 and DIR\c1 ... (unless given: slides\)
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
@@ -56,10 +61,20 @@ SLIDES_ONLY = tuple(int(x) for x in sys.argv[sys.argv.index('--slides') + 1].spl
 assert SLIDES_ONLY is None or (ONLY in ('c', 'd') and len(SLIDES_ONLY) == 2 and 1 <= SLIDES_ONLY[0] <= SLIDES_ONLY[1]), '--slides FIRST-LAST goes with --only c or --only d'
 # where the part's other slides stand: [(first, last, the address)], from --elsewhere c=ADDRESS or c:7-9=ADDRESS
 ELSE_SLIDES = []
+# of one slide's second menu the tool may hold some choices only: (the slide, the first choice it holds, the last),
+# and where the others stand: [(first, last, the address)], from --elsewhere c:7.1-4=ADDRESS
+CHOICES = None
+if '--choices' in sys.argv:
+    m = re.match(r'(\d+):(\d+)-(\d+)$', sys.argv[sys.argv.index('--choices') + 1])
+    assert m and SLIDES_ONLY, '--choices SLIDE:FIRST-LAST goes with --slides'
+    CHOICES = tuple(int(x) for x in m.groups())
+    assert SLIDES_ONLY[0] <= CHOICES[0] <= SLIDES_ONLY[1] and 1 <= CHOICES[1] <= CHOICES[2], '--choices: a slide the tool holds, and its choices FIRST-LAST'
+ELSE_CHOICES = []
 for t in sorted(ELSEWHERE):
-    m = re.match(r'([a-z]+)(?::(\d+)-(\d+))?$', t)
+    m = re.match(r'([a-z]+)(?::(\d+)-(\d+))?$', t); mc = re.match(r'([a-z]+):(\d+)\.(\d+)-(\d+)$', t)
     if SLIDES_ONLY and m and m.group(1) == ONLY: ELSE_SLIDES.append((int(m.group(2) or 1), int(m.group(3) or 10 ** 6), ELSEWHERE.pop(t)))
-for t, at in list(ELSEWHERE.items()) + [(ONLY, at) for a, b, at in ELSE_SLIDES]:
+    elif CHOICES and mc and mc.group(1) == ONLY and int(mc.group(2)) == CHOICES[0]: ELSE_CHOICES.append((int(mc.group(3)), int(mc.group(4)), ELSEWHERE.pop(t)))
+for t, at in list(ELSEWHERE.items()) + [(ONLY, at) for a, b, at in ELSE_SLIDES + ELSE_CHOICES]:
     assert t in dict(TOOLS) and (t != ONLY or SLIDES_ONLY), '--elsewhere: %s is not another tool' % t
     assert re.match(r'https://claude\.ai/[A-Za-z0-9/_-]+$', at), '--elsewhere: the address of the other tool, without anything after it'
 PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os.path.join(HERE, 'slides')
@@ -307,7 +322,8 @@ HELPER = u"""<script>
     if (d.bar) { hide(); sent = ''; bar(); }
     if (d.press && ROWS.indexOf(d.press.id) >= 0) {
       b = buttons(d.press.id)[+d.press.i];
-      if (b && b.tagName === 'SELECT') { b.selectedIndex = +d.press.v; b.dispatchEvent(new Event('change', { bubbles: true })); }
+      /* (a menu may go back to the choice it had: a choice that stands in another tool. So the bar is told anew) */
+      if (b && b.tagName === 'SELECT') { b.selectedIndex = +d.press.v; b.dispatchEvent(new Event('change', { bubbles: true })); sent = ''; soon(); }
       else if (b) b.click();
     }
   });
@@ -488,10 +504,14 @@ SCRIPT = u"""<script>
      slides of the open part that stand in another tool, the slide's number -> that tool's address with the slide
      named after it ('': not known where). Such a slide's buttons are links, and so are Back and Next beside it. */
   function away(n) { return !!set && !!set.away && set.away[n] != null; }
-  /* the slide an address names (#part-d-7: the frame page keeps it as __ltat), taken once */
+  /* the slide an address names (#part-d-7: the frame page keeps it as __ltat), taken once. An address can name a
+     choice of the slide's second menu after it (#part-d-7.5): the slide's page is told it at the end of its own
+     address (pick2: the slide and the choice) */
+  var pick2 = null;
   function named(k) {
     var at = window.__ltat, n = 0;
     if (at && at.k === k) { window.__ltat = null; if (at.n >= 1 && at.n <= SETS[k].names.length && (SETS[k].away || {})[at.n] == null) n = at.n; }
+    if (n && at.c) pick2 = { n: n, c: at.c };
     return n;
   }
   /* the buttons of the open part's slides: with their names above the bar, as numbers in the bar (shown there once
@@ -636,7 +656,8 @@ SCRIPT = u"""<script>
     it.frame.title = name(n);
     it.frame.addEventListener('load', function () { arrived(it); });
     /* the slide opens on the fractal the reader has chosen, and in the way picked: it reads them from the end of its address */
-    it.frame.src = set.dir + '/slide-' + (n < 10 ? '0' : '') + n + '.html' + (fractal != null || (way != null && wayed(n)) ? '#' + [fractal != null ? 'k=' + fractal : '', way != null && wayed(n) ? 'w=' + way : ''].filter(Boolean).join('&') : '');
+    var ends = [fractal != null ? 'k=' + fractal : '', way != null && wayed(n) ? 'w=' + way : '', pick2 && pick2.n === n ? 'w2=' + pick2.c : ''].filter(Boolean);
+    it.frame.src = set.dir + '/slide-' + (n < 10 ? '0' : '') + n + '.html' + (ends.length ? '#' + ends.join('&') : '');
     it.wrap.appendChild(it.frame); box.appendChild(it.wrap); pool[n] = it;
     return it;
   }
@@ -1006,7 +1027,7 @@ def build():
         if ONLY != 'ab': t = once(u"start:k||'a'", u"start:k||'%s'" % dict(TOOLS)[ONLY][0])
     # an address can name a slide after the part (#part-d-7): the viewer opens the part on it
     t = once(u"function fromHash(){var m=/^#part-([a-z])$/.exec(location.hash||'');return m?m[1]:null}",
-             u"function fromHash(){var m=/^#part-([a-z])(?:-([0-9]+))?$/.exec(location.hash||'');if(m&&m[2])window.__ltat={k:m[1],n:+m[2]};return m?m[1]:null}")
+             u"function fromHash(){var m=/^#part-([a-z])(?:-([0-9]+)(?:\\.([0-9]+))?)?$/.exec(location.hash||'');if(m&&m[2])window.__ltat={k:m[1],n:+m[2],c:m[3]?+m[3]:0};return m?m[1]:null}")
     if PART_D_SLIDES:
         t = once(u'<b>Part D</b><span>%s</span>' % PART_D_OLD, u'<b>Part D</b><span>%s</span>' % PART_D_NEW)
         t = once(u"tab:'Part D',sub:'%s'" % PART_D_OLD, u"tab:'Part D',sub:'%s'" % PART_D_NEW)
@@ -1110,15 +1131,49 @@ class Tiles:
         return name, len(s) + self.size
 
 
-def tiled(s, d, stores, out):
+# A slide with two menus holds the shapes of every pair of their choices, and one such slide can be more than one place
+# may hold. It is dealt out by the choices of its second menu (--choices): the page of this tool keeps the shapes of
+# the pairs of the choices it holds, and SLIDE_DATA.away2 tells its script where each other choice stands (the other
+# tool's address with the part, the slide and the choice named after it; '': not known where), away2says the words of
+# the way there. The first pair's shapes stay in every such page, bare (no finer solids, no tiles): the page's script
+# knows a fractal by them.
+AWAY2_SAYS = [u'\u201c%s\u201d is shown in another tool, which holds the rest of this slide: its pictures are more than one tool may hold.', u'Open it there \u2197']
+
+
+def dealt(s, n, key):
+    """the page s of slide n of the part with that key -> (the page as this tool holds it, the shapes in it that are bare)"""
+    if not CHOICES or CHOICES[0] != n: return s, ()
+    md = re.search(r'var SLIDE_DATA = (\{.*?\});\n</script>', s, re.S); D = json.loads(md.group(1).replace('<\\/', '</'))
+    ways, ways2 = D.get('ways') or [], D.get('ways2') or []
+    assert ways and ways2 and CHOICES[2] <= len(ways2), '--choices: slide %d has no second menu with %d choices' % (n, CHOICES[2])
+    held = [c for c in ways2 if CHOICES[1] <= c <= CHOICES[2]]; D['away2'] = {}
+    for c in ways2:
+        if c in held: continue
+        at = [addr for a, b, addr in ELSE_CHOICES if a <= c <= b]
+        D['away2'][str(c)] = at[-1] + '#part-%s-%d.%d' % (key, n, c) if at else ''
+    D['away2says'] = AWAY2_SAYS
+    s = s[:md.start(1)] + json.dumps(D, separators=(',', ':')).replace('</', '<\\/') + s[md.end(1):]
+    m = re.search(r'var SLIDE_SHAPES = (\{.*?\});\n</script>', s, re.S); every = json.loads(m.group(1)); bare = []
+    for k3 in list(every):
+        mk = re.match(r'(\d+)(?:w(\d+))?$', k3)
+        if not mk or not isinstance(every[k3], dict): continue
+        pair = int(mk.group(2) or 1)
+        if (pair - 1) // len(ways) + 1 in held: continue
+        if pair == 1: every[k3].pop('fine', None); bare.append(k3)
+        else: del every[k3]
+    return s[:m.start(1)] + json.dumps(every, separators=(',', ':')) + s[m.end(1):], tuple(bare)
+
+
+def tiled(s, d, stores, out, bare=()):
     """the page s of the slide whose program lies in slides/<d>: its finer solids taken out where the slide has tiles for
-    them, and the tiles named in their place -> the page (unchanged if the slide has none)"""
+    them, and the tiles named in their place -> the page (unchanged if the slide has none). bare: the shapes that get
+    no tiles (dealt)"""
     m = re.search(r'var SLIDE_SHAPES = (\{.*?\});\n</script>', s, re.S); md = re.search(r'var SLIDE_DATA = (\{.*?\});\n</script>', s, re.S)
     if not m or not md or WITHOUT_TILES: return s
     every = json.loads(m.group(1)); D = json.loads(md.group(1).replace('<\\/', '</')); found = False
     for k3 in list(every):
         mk = re.match(r'(\d+)(w\d+)?$', k3)
-        if not mk or not isinstance(every[k3], dict): continue
+        if not mk or not isinstance(every[k3], dict) or k3 in bare: continue
         k = int(mk.group(1)); lists = {}
         for grid in (1, 4):
             path = os.path.join(TILE_LISTS, d, 'tiles_%d%s_g%d.json' % (k, mk.group(2) or '', grid))
@@ -1176,7 +1231,8 @@ for key, folder, letter, rows, after in SETS:
         # only a slide that plays is started and stopped from outside
         s = s.replace('</body>', HELPER.replace('__AUTO__', 'true' if kind == 'plays' else 'false') + '</body>', 1)
         beside = {}
-        s = tight(tiled(s, os.path.basename(os.path.dirname(p)), stores, os.path.join(SITE, folder)))
+        s, bare = dealt(s, n, key)
+        s = tight(tiled(s, os.path.basename(os.path.dirname(p)), stores, os.path.join(SITE, folder), bare))
         if len(s) > APART_OVER: s, beside = apart(s, 'slide-%02d' % n)
         out = os.path.join(SITE, folder, 'slide-%02d.html' % n)
         io.open(out, 'w', encoding='utf-8', newline='\n').write(s)

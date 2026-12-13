@@ -29,4 +29,4 @@ STAGES = (0, 1, 2, 3, 4)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2000, 1: 5000, 2: 4000, 3: 6000, 4: 6000}      # how long the last frame of each step stays
 CUSTOM = False                               # (not tried for a fractal of the reader's own)
-FINE = ()                                    # the tool with part C stands a few MiB under what it may hold (..\..\check.py): no finer solids here
+# (the finer solids are cslide.py's own: High. While the tool with part C had to fit one place of 256 MiB, this slide had none.)

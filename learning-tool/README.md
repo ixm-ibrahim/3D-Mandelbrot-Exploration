@@ -8,8 +8,10 @@ The tool has six parts, A to F. Part A is told as nine slides, part B as eleven,
 tool together. The other parts come as they are from `frame.html`.
 
 With every way of every fractal at every resolution the slides of parts A to C are more than one published page may
-hold (256 MiB). So the tool is built as three: parts A and B in one, part C in another, part D in a third, each
-with links to the others where a missing part's tab and Next button would be (see "Building").
+hold (256 MiB). So the tool is built as five: parts A and B in one, part C in three (its slides 1 to 6; slide 7 with
+the first four choices of its menu "Inflation"; slide 7 with the other two, and slides 8 and 9), part D in a fifth,
+each with links to the others where a missing part's tab, a missing slide's button and Next would be (see
+"Building").
 
 ## What is here
 
@@ -109,8 +111,8 @@ comes from where another slide refers to it.
 | 4 | `c3/` | Where a bulb's lines come from: the middle bulb's spine; its arm, which the formula gives from the spine (one round of the formula doubles the angles inside a bulb, so the far half of the spine taken back gives the arm, and the arm taken back the lines to the 45 bulbs); and every other bulb's spine and arm as a step back under the 2D formula | Worked out (`lines.py`, `own.py`), and measured in `c3/frames.py` |
 | 5 | `c4/` | Where the vertical bulbs and the line across come from: a point is laid down round a line of a bulb onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated. Round the spine that gives the vertical bulbs and, once more, the bulbs on bulbs; round the arm and the upright it gives the line across. In the approach picked on slide 2 | The test for one point, told which bulb and which of its lines to take; each way |
 | 6 | `c5/` | Which bulb and which line a point takes: the bulb straight under it, and one of that bulb's three lines. Three points are followed: one of a vertical bulb (down once, round a spine), one of a bulb on a bulb (down twice; the picture splits in two to show where it was and where it is now), one of the line across (round the spine it is not kept, round the arm it is). In the approach picked on slide 2 | Three points followed through the test (`lie.steps`, `lie.lay_across`), each way; the solids are the pieces of slides 1 and 3 |
-| 7 | `c6/` | One test for every point of space, stated in full: part B's test, and a point that fails it is rotated a quarter about one of the three lines of the bulb under it (its spine, its arm, its upright) and asked again, as often as it takes: never (part B's shape), about a spine (the vertical bulbs), about an arm or an upright (the line across, on every bulb), once more and again (the bulbs on bulbs). Two menus that do not depend on each other: "Vertical bulbs" (the three approaches) and "Inflation" (which of part B's inflations the test asks about; five of the twelve options: every point of the circle; the furthest point; a point at the side; the two side points; the furthest and the nearest point). It ends on the part's choice: approach 3, which every slide after it uses | The test is `lie.py`'s; the solids are drawn from the pieces of slide 3 and from `across.py`'s, each as thick as the inflation picked makes the part of the flat fractal it is a copy of (`optshape.field`); the fifteen pairs of choices |
-| 8 | `c9/` | The same for the Mandelbrot set, where every point is its own c: its bulbs have spines too, and each bulb along the x-axis is stood upright on its spine with the bulbs on its sides; then the line across on every bulb (the heart's runs through its top and bottom bulbs, the largest on its sides); then the bulbs that gives, three rounds. One menu, "Inflation" (slide 7's five) | The manual approach (`wish.py`, approach 3); the bulbs, spines and partner points of the set from `mlines.py`; the line across by `across.put_all` |
+| 7 | `c6/` | One test for every point of space, stated in full: part B's test, and a point that fails it is rotated a quarter about one of the three lines of the bulb under it (its spine, its arm, its upright) and asked again, as often as it takes: never (part B's shape), about a spine (the vertical bulbs), about an arm or an upright (the line across, on every bulb), once more and again (the bulbs on bulbs). Two menus that do not depend on each other: "Vertical bulbs" (the three approaches) and "Inflation" (which of part B's inflations the test asks about; six of the twelve options: every point of the circle; the furthest point; a point at the side; the highest place; the two side points; the furthest and the nearest point). It ends on the part's choice: approach 3, which every slide after it uses | The test is `lie.py`'s; the solids are drawn from the pieces of slide 3 and from `across.py`'s, each as thick as the inflation picked makes the part of the flat fractal it is a copy of (`optshape.field`); the eighteen pairs of choices |
+| 8 | `c9/` | The same for the Mandelbrot set, where every point is its own c: its bulbs have spines too, and each bulb along the x-axis is stood upright on its spine with the bulbs on its sides; then the line across on every bulb (the heart's runs through its top and bottom bulbs, the largest on its sides); then the bulbs that gives, three rounds. One menu, "Inflation" (slide 7's six) | The manual approach (`wish.py`, approach 3); the bulbs, spines and partner points of the set from `mlines.py`; the line across by `across.put_all` |
 | 9 | `c8/` | Where part C ends, the surface bulb wish: the bulbs stand in lines, on a bulb's sides (xy bulbs), on top of it and under it (xz bulbs) and across its middle (yz bulbs), and the skin between the lines is bare: eight triangles. More copies of the bulb with its side bulbs, rotated round its spine by more angles, give four, eight and sixteen rows, which crowd at the spine's ends and end as rings (part A's Lathe). Small bulbs all over a bulb's skin are still missing | The manual approach (`wish.py`, approach 3): copies of the middle bulb with its side bulbs, rotated round its spine by the angles named; the line across by `across.put_all` |
 
 Each slide says under its heading what it is (`STATUS` in its `slide_common.py`; the kinds are `wish`, `worked` and
@@ -256,15 +258,17 @@ which bulb hangs on which, the partner points).
   inflation picked stands over the place (`optshape.field`, asked at every place of the grid), and a place the
   inflation keeps nothing over is left out. A copy is inflated like the part of the flat fractal it is a copy of,
   and so is a line across: that is the test, since a point lies down to the place it is a copy of and is asked
-  part B's question there. Five of part B's twelve options are offered. Left out: the top point
+  part B's question there. Six of part B's twelve options are offered. Left out: the top point
   and the nearest point (their shapes go up without end, so the copies are slabs cut at the picture's height), the
-  two that are found once and kept (they fall apart), the pair across and the pair along (each falls apart on one
-  fractal), and the highest point (it looks like the whole circle, and the part's 256 MiB had no room for it).
-  With the first inflation the bulbs of a step rise and the middle bulb's line across is rotated in. A piece on
-  its way is another solid in every frame, and the page holds fifteen pairs for each fractal: with another
-  inflation the bulbs and the lines of a step come one after the other, the largest first, each standing as it
-  stays. The slide has no Custom (part B's options are counted for minutes) and no Highest; High is there with the
-  first inflation.
+  two that are found once and kept (they fall apart), and the pair across and the pair along (each falls apart on one
+  fractal).
+  With every inflation the bulbs of a step rise and the middle bulb's line across is rotated in; the other bulbs'
+  lines come one after the other, the largest bulb's first. A piece on its way is another solid in every frame,
+  and the page holds eighteen pairs for each fractal. The slide has no Custom (part B's options are counted for
+  minutes). High is there for every pair: as tiles in the tool (`cslide.py c6 --tiles 1 --way N`); the page by
+  itself holds finer solids for the first inflation only.
+  (While part C had to fit one place of 256 MiB, the highest place was left out, only the first inflation played,
+  and the other pairs had Standard alone. Part C now goes to two places, see "Building", and they are back.)
 - Slide 7 also makes the part's choice (`CONCLUSION` in `c6/slide_common.py`): approach 3, the only one that
   stands every bulb upright on all three fractals with every inflation. From there on a slide stands bulbs
   upright by approach 3 (`APPROACH = 3` in its `frames.py`, set on the `Scene`) and has no menu for it; slide 1
@@ -425,7 +429,8 @@ halfway.
   lines swell with the rest, in eight levels (`SWELL_LEVELS`), on a coarser surface while they do. The lines are
   not worked out on the grid four times as fine (they are more than the 16 GB of the machine the tool is built on
   hold, and one fractal's came to 14 MB): a frame that carries lines across has no tiles of that grid, and the
-  choice Highest shows High there. Slides 1, 7 and 8 have Standard and High, slide 9 Standard.
+  choice Highest shows High there. Slides 1, 7, 8 and 9 have Standard and High (slide 7 for every one of its eighteen
+  pairs of choices).
 - The test with the three lines, measured (`lie.kept`, `across.back`; approach 3, eight bulbs with a line of each
   shape). Places inside the drawn pieces of the lines, at 0.85 of each piece's height: the test keeps
   8 180 of 8 180 for the Basilica, 10 832 of 10 832 for the Rabbit, 8 388 of 8 388 for Twisted and 10 194 of
@@ -927,14 +932,16 @@ The same holds for part D, whose tab comes after part C's. A tool whose address 
 if a link leads anywhere else.
 
 A part whose shapes are more than one place may hold is dealt out to two places (or more) the same way, by its
-slides:
+slides. Part C goes to three:
 
-    python build.py --py-given --only c --slides 1-6 --site site_c1 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c=ADDRESS_C2
-    python build.py --py-given --only c --slides 7-9 --site site_c2 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c=ADDRESS_C1
-    python check.py --site site_c1 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C2
-    python check.py --site site_c2 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1
+    python build.py --py-given --only c --slides 1-6 --site site_c1 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:7-7=ADDRESS_C2,c:8-9=ADDRESS_C3
+    python build.py --py-given --only c --slides 7-7 --choices 7:1-4 --site site_c2 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:1-6=ADDRESS_C1,c:8-9=ADDRESS_C3,c:7.5-6=ADDRESS_C3
+    python build.py --py-given --only c --slides 7-9 --choices 7:5-6 --site site_c3 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:1-6=ADDRESS_C1,c:7.1-4=ADDRESS_C2
+    python check.py --site site_c1 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C2,ADDRESS_C3
+    python check.py --site site_c2 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1,ADDRESS_C3
+    python check.py --site site_c3 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1,ADDRESS_C2
 
-Each of the two is the tool with part C open, and both list all of the part's slides under their own numbers. The
+Each of them is the tool with part C open, and all list all of the part's slides under their own numbers. The
 slides a tool holds are buttons; the others are links to the tool that holds them (drawn with a dashed edge and an
 arrow), and so are Back before the tool's first slide and Next after its last (`set.away` in the viewer's script,
 `AWAY` in `build.py`). Such a link ends in `#part-d-7`: part C, slide 7. The frame page reads the slide's number
@@ -944,13 +951,31 @@ the tiles of its own slides: a solid that slides of both show lies in both. The 
 the place of the part's first slides as `c=`. `check.py` holds the slides' links against `--link` like the parts'
 and stops if a slide that stands elsewhere has a page here too.
 
+One slide can be more than a place may hold, too: part C's slide 7 has the shapes of eighteen pairs of choices
+(156 MB) and High's tiles for each (about as much again). Such a slide is dealt out by the choices of its second
+menu (`--choices 7:1-4`: of slide 7's menu "Inflation" this tool holds the first four; `--elsewhere
+c:7.5-6=ADDRESS`: the fifth and sixth stand there). Both tools hold the slide, under its number. `build.py` takes
+the shapes and the tiles of the other choices' pairs out of the tool's page (`dealt`) and tells the page where each
+of them stands (`SLIDE_DATA.away2`). The page's script marks those choices in the menu with an arrow; picking one
+shows a line above the picture with a link to the other tool, and the menu goes back to the choice whose picture
+shows (`wayOut` in `cslide_script.js`; the bar of the tool shows the slide's own menu, so it does the same). Such
+a link ends in `#part-d-7.5`: part C, slide 7, the menu's fifth choice. The viewer hands the choice to the slide's
+page at the end of its address (`w2=5`), and the page opens on it; a page whose tool does not hold the menu's
+first choice opens on the first it holds. The shapes of the first pair stay in every such page, without finer
+solids or tiles (8 MB): the page's script knows a fractal by them. A slide's page by itself, as `cslide.py`
+makes it, holds every choice. `check.py` holds these links against `--link` as well, and stops at any other
+address in a slide's page.
+
 The tiles of a slide's finer solids are made after the slide (`--tiles 1`, for each way of a slide with a menu, and
 `--tiles 4` where the slide has Highest: `FINEST` in its `slide_common.py`). `--tiles 4` takes about four minutes a
 slide and 2 GB a process, and keeps what the fine grid's slides share in `slides/cache_g4/`. `build.py` uses the tiles
 that are there: a slide without them keeps its finer solids in its page.
 
 A slide of part C takes 1 to 3 minutes on four processes for each choice of its menu; slide 1 takes 14 (its lines
-across swell level by level, each level a solid of its own), and slide 7, with fifteen pairs of choices, about 40.
+across swell level by level, each level a solid of its own), and slide 7, with eighteen pairs of choices, about an
+hour, and half an hour more for its tiles. The shell these are run in may hold 13 GB: slide 7's three processes
+take up to 10 of them, so nothing else is run beside it (two runs side by side were ended by the system for lack
+of memory, more than once).
 One fractal's process holds 2 to 4 GB: the tables of the lines across are kept as the part of the grid their bulb
 lies in (`across._fin_part`, `wish.graft`), and of the levels of a swelling only the last (`across._kept_for`).
 (Kept as whole grids for every bulb, and for every level, a process held 5 to 7 GB, three of them were more than

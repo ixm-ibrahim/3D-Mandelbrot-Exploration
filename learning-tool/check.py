@@ -140,6 +140,16 @@ for folder in ('a', 'b', 'c', 'd'):
                 print('   WORD in %s: %s | %s' % (name, w, seen[max(0, m.start() - 40):m.end() + 30].replace('\n', ' '))); f += 1
         for m in re.findall(r'(?:src|href)\s*=\s*["\'](https?:[^"\']+)', seen): print('   LINK OUT in', name, ':', m); f += 1
         for m in re.findall(r'\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|importScripts)\b', seen.replace(READS, '', 1)): print('   REACHES OUT in', name, ':', m); f += 1
+        # a slide that is dealt out by the choices of its second menu (build.py --choices): where the other choices
+        # stand is the other tool's own address, with the part, this slide and the choice named after it. A slide
+        # page names no other place outside
+        m2 = re.search(r'"away2":(\{[^{}]*\})', seen); aw = json.loads(m2.group(1)) if m2 else {}
+        for c, a in sorted(aw.items()):
+            if a and not any(re.match(re.escape(link) + r'#part-[a-z]-%d\.%d$' % (int(stem[-2:]), int(c)), a) for link in LINKS): print('   LEADS ELSEWHERE in', name, ':', a); f += 1
+        if aw: print('   %s: of its second menu the choices %s stand in another tool%s' % (name, ', '.join(sorted(aw, key=int)),
+                     ' (' + ', '.join(sorted(set(a.split('#')[0] for a in aw.values() if a))) + ')' if any(aw.values()) else ', it is not said where'))
+        for m in sorted(set(re.findall(r'https?://[^\s"\'<>)\\]+', seen))):
+            if m not in aw.values(): print('   NAMES A PLACE OUTSIDE in', name, ':', m); f += 1
         # the files the page names: files of shapes of this page, beside it, and shapes; and the part's lists of tiles,
         # which a file of shapes may name as well
         froms = re.findall(r'"from"\s*:\s*"([^"]*)"', seen)

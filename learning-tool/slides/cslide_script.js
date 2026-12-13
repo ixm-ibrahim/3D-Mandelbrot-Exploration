@@ -24,7 +24,26 @@
   var wayLines = doc.getElementById('waylines') ? doc.getElementById('waylines').getElementsByTagName('p') : [];
   // A slide may have a second menu beside it (#way2pick, with a line for each of its choices in #way2lines), whose
   // choice does not depend on the first's: the shapes of each pair of choices are kept under one number (pairOf).
-  var way2Pick = doc.getElementById('way2pick'), way2 = 1;
+  // In a tool that holds only some of the second menu's choices (the tool's build deals a big slide out to two
+  // places), DATA.away2 says where each other choice stands, { choice: the address of the tool that holds it, ending
+  // in this slide and that choice }, and DATA.away2says the words of the way there. Such a choice is marked in the
+  // menu; picking it shows the way there, a link under the menus, and the menu goes back to the choice whose picture
+  // shows. The page opens with the choice named at the end of its address (w2=5) if it is held here, else with the
+  // first one that is.
+  var way2Pick = doc.getElementById('way2pick'), AWAY2 = DATA.away2 || null;
+  function held2(n) { return !AWAY2 || AWAY2[String(n)] == null; }
+  var way2 = (function () {
+    var i, m, v, first = 0;
+    if (!way2Pick) { return 1; }
+    try { m = /[#&]w2=([0-9]+)/.exec(window.location.hash || ''); } catch (e) { m = null; }
+    for (i = 0; i < way2Pick.options.length; i++) {
+      v = way2Pick.options[i].value;
+      if (!held2(v)) { continue; }
+      if (m && v === m[1]) { return parseInt(v, 10); }
+      if (!first) { first = parseInt(v, 10); }
+    }
+    return first || 1;
+  }());
   var way2Lines = doc.getElementById('way2lines') ? doc.getElementById('way2lines').getElementsByTagName('p') : [];
   // A slide whose lines hold counted numbers has lines of its own for a fractal and for a choice of its menu
   // (SLIDE_DATA.lines: { '<k>' or '<k>w<way>': { step: [its first words, the rest] } }): they stand in place of the
@@ -138,7 +157,9 @@
     var i, w;
     if (k === CK) { return wayChoices.length > 1; }      // the reader's own fractal is worked out in the way that is picked
     for (i = 0; i < wayChoices.length; i++) {
-      w = parseInt(wayChoices[i].value, 10);
+      // (with a second menu the shapes of a pair lie under the pair's number, and a tool may hold some of that
+      // menu's choices only: the ways are asked about with the choice of it that is picked)
+      w = parseInt(wayChoices[i].value, 10) + (way2Pick ? (way2 - 1) * wayChoices.length : 0);
       if (w > 1 && SOURCE && SOURCE.has && SOURCE.has(k, w)) { return true; }
     }
     return false;
@@ -171,11 +192,35 @@
   }
   // the number the shapes of the two menus' choices are kept under (cslide.py, pair_ways); with one menu: the way
   function pairOf() { return way2Pick ? (way2 - 1) * wayChoices.length + way : way; }
-  function setWay2(n) {
+  function markWay2() {
     var i;
-    way2 = parseInt(n, 10) || 1;
     for (i = 0; i < way2Lines.length; i++) { way2Lines[i].className = (way2Lines[i].getAttribute('data-w2') === String(way2)) ? 'on' : ''; }
+  }
+  function setWay2(n) {
+    way2 = parseInt(n, 10) || 1;
+    markWay2();
     if (SOURCE && SOURCE.way) { SOURCE.way(pairOf()); }
+  }
+  // the way to a choice that stands in another tool (null: none shows): a line above the picture, under the rows of
+  // buttons (the tool shows those rows in its own bar and not here), with a link if it is known where the choice stands
+  function wayOut(n) {
+    var p = doc.getElementById('way2out'), says = DATA.away2says || ['', ''], row, a, i, o, word = '';
+    if (n === null) { if (p) { p.hidden = true; } return; }
+    if (!p) {
+      p = doc.createElement('p'); p.id = 'way2out'; p.className = 'status'; p.appendChild(doc.createTextNode(''));
+      a = doc.createElement('a'); a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a);
+      row = doc.getElementById('ways'); if (row.parentNode.className === 'top') { row = row.parentNode; }
+      row.parentNode.insertBefore(p, row.nextSibling);
+    }
+    for (i = 0; i < way2Pick.options.length; i++) { o = way2Pick.options[i]; if (o.value === String(n)) { word = o.getAttribute('data-word') || o.textContent; } }
+    p.firstChild.nodeValue = String(says[0]).replace('%s', word) + ' ';
+    a = p.getElementsByTagName('a')[0]; a.hidden = !AWAY2[String(n)];
+    if (AWAY2[String(n)]) { a.href = AWAY2[String(n)]; a.textContent = String(says[1]); }
+    p.hidden = false;
+  }
+  function pickWay2() {
+    if (!held2(way2Pick.value)) { wayOut(way2Pick.value); way2Pick.value = String(way2); return; }
+    wayOut(null); setWay2(way2Pick.value);
   }
   // (the tool tells the way with everything it says to a slide: a way that is picked already changes nothing)
   function setWay(w, first) {
@@ -976,7 +1021,13 @@
     var i, b;
     for (i = 0; i < fractalButtons.length; i++) { b = fractalButtons[i]; b.onclick = onFractal(b.getAttribute('data-k')); }
     if (wayPick) { wayPick.onchange = function () { setWay(wayPick.value); }; }
-    if (way2Pick) { way2Pick.onchange = function () { setWay2(way2Pick.value); }; }
+    if (way2Pick) {
+      for (i = 0; AWAY2 && i < way2Pick.options.length; i++) {
+        b = way2Pick.options[i];
+        if (!held2(b.value)) { b.setAttribute('data-word', b.textContent); b.textContent = b.textContent + ' ' + String.fromCharCode(8599); }
+      }
+      way2Pick.value = String(way2); markWay2(); way2Pick.onchange = pickWay2;
+    }
     for (i = 0; i < stageButtons.length; i++) {
       b = stageButtons[i];
       if (b.getAttribute('data-n') !== null) { b.onclick = onStage(parseInt(b.getAttribute('data-n'), 10)); }

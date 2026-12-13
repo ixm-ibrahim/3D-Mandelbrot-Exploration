@@ -33,8 +33,8 @@ LIE_LINE = {
 }
 WAY_FRACTALS = (0, 1, 3)             # the fractals a page holds the shapes of each way for: all of them
 WAY_FINE = ((2, 'High'),)            # the finer solids a page holds for ways 2 and 3 (the choices of the Resolution menu beyond them show these)
-# ... and for a fractal named here no more than its row: {fractal: row}. None is named now. A version of the tool may
-# hold 256 MiB in all (check.py adds it up), and with every way of every fractal it stands a few MiB under that:
-# {1: ()} here keeps the Rabbit's ways 2 and 3 at Standard and frees about 9 MiB. (The Basilica's three ways are
-# the same bytes nearly everywhere, so its other ways cost next to nothing: see cslide.pared.)
+# ... and for a fractal named here no more than its row: {fractal: row}. None is named: a part whose shapes are more
+# than one place may hold (256 MiB, check.py adds it up) goes to two places (build.py --slides), and nothing is left
+# out for room. ({1: ()} here would keep the Rabbit's ways 2 and 3 at Standard, about 9 MiB less. The Basilica's
+# three ways are the same bytes nearly everywhere, so its other ways cost next to nothing: see cslide.pared.)
 WAY_FINE_OF = {}

@@ -10,15 +10,16 @@ first sketch of it.
 TWO MENUS. The first is the one of slides 2 to 6 (ways.py): how a bulb is stood upright. The second (cslide.py:
 WAY2) is the inflation of part B that the test's first question asks about, under part B's words for it
 (..\\s9\\slide_common.py: the list's groups and entries). Neither choice depends on the other, so the page holds
-the shapes of every pair. Of part B's twelve options five are offered (OPTIONS): those whose counted shape is one
-body with a top over the flat fractal on each of the three fractals, less one. Left out: the old top and the
-nearest point (their shape goes up without end); the four pairs sides0, ends0, cross, along (on one fractal or
+the shapes of every pair. Of part B's twelve options six are offered (OPTIONS): those whose counted shape is one
+body with a top over the flat fractal on each of the three fractals. Left out: the old top and the
+nearest point (their shape goes up without end); and the four pairs sides0, ends0, cross, along (on one fractal or
 another their shape is no body that stands on the flat fractal: parts of it hang over gaps or reach the height the
-count stops at, and a bulb cut from it falls apart); and the warped sphere's highest place (peak), whose bulbs look
-like those of the whole circle. The first inflation (part B's whole circle, never reset: the sphere test) plays
-and has the finer solids; with another one a step's bulbs come one after the other, each standing as it stays, and
-the solids are the Standard ones: the tool with part C may hold 256 MiB (..\\..\\check.py), and a pair that plays
-takes about four times what such a pair takes."""
+count stops at, and a bulb cut from it falls apart). Every pair plays (a step's bulbs rise, the middle bulb's line
+is rotated in), and every pair has the finer solids in the tool: as tiles (..\\cslide.py c6 --tiles 1 --way N for
+each pair). The page by itself holds finer solids for the first inflation only.
+(While the tool with part C had to fit one place of 256 MiB, the warped sphere's highest place was left out, only
+the first inflation played and the other pairs had the Standard solids alone. Part C now goes to two places:
+..\\..\\build.py --slides.)"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
@@ -49,17 +50,17 @@ STAGE_BUTTON = {0: 'Flat', 1: '1 Part B’s test', 2: '2 About a spine', 3: '3 A
 PLAY = 'Play'
 
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
-FINEST = False                               # no solids of a grid four times as fine: with a line across on every bulb they are more than the tool has room for
+FINEST = False                               # no solids of a grid four times as fine: for eighteen pairs of choices they are some seven hours of working out and about three tools more (estimated from High's tiles, not made)
 STAGES = (0, 1, 2, 3, 4, 5)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2500, 1: 4500, 2: 5000, 3: 5500, 4: 5000, 5: 6000}      # how long the last frame of each step stays
 CUSTOM = False                               # part B's options are counted for minutes (..\\pickshape.py, ..\\pairshape.py): not for a fractal of the reader's own
 
 # ---- the second menu: the inflation
-OPTIONS = ('circle', 'far', 'side', 'sides', 'ends')           # the keys of the inflations offered (pairshape.OPTIONS), in the menu's order: for scripts only, never shown
+OPTIONS = ('circle', 'far', 'side', 'peak', 'sides', 'ends')   # the keys of the inflations offered (pairshape.OPTIONS), in the menu's order: for scripts only, never shown
 WAY2_MENU = 'Inflation'
 WAY2 = tuple((i + 1, OLD.ENTRIES[OLD.OPTIONS.index(o)]) for i, o in enumerate(OPTIONS))
 # the groups are part B's, said from here: with the part's name, and without the numbers of its slides
 WAY2_GROUPS = (('Part B: the whole circle, never reset', 1),
-               ('Part B: the whole circle, a reset after each iteration. The new point is:', 2),
+               ('Part B: the whole circle, a reset after each iteration. The new point is:', 3),
                ('Part B: two points of the circle, a reset after each iteration. They are:', 2))

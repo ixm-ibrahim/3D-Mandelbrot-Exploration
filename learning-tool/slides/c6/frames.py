@@ -2,7 +2,7 @@
 """frames.py : the pictures of part C's slide 7, "one test for every point of space". Run by cslide.py:
 
     python ..\\cslide.py c6               the shapes of the first pair of choices, and the page
-    python ..\\cslide.py c6 --way 2       the shapes of the second pair (and so for 3 to 15: see below)
+    python ..\\cslide.py c6 --way 2       the shapes of the second pair (and so for 3 to 18: see below)
     python ..\\cslide.py c6 --only 0,15,35    a first look
 
 Before: the counted shapes of part B's options (..\\pickshape.py, ..\\pairshape.py), as for ..\\b9.
@@ -36,10 +36,10 @@ The six steps (the numbers of frames are the same for the three fractals and for
     4  the picture comes close to the bulb slide 3 goes close to; the bulbs on bulbs (chains of two), and with them
        the lines across of the bulbs of the first upright copies
     5  the chains of three; the picture goes back to the whole fractal
-With the first inflation the bulbs of a step rise, and the middle bulb's line is rotated in. A piece on its way is
-another solid in every frame, and the page holds the shapes of fifteen pairs for each fractal: with another
-inflation the bulbs and the lines of a step come one after the other, the largest first, each standing as it stays
-(one solid, however many frames show it).
+With every inflation the bulbs of a step rise, and the middle bulb's line is rotated in; the other bulbs' lines
+come one after the other, the largest bulb's first, each where it stands. (While the tool with part C had to fit
+one place of 256 MiB, only the first inflation played so: a piece on its way is another solid in every frame, and
+the page holds the shapes of eighteen pairs for each fractal. Part C now goes to two places.)
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -62,7 +62,7 @@ PARTS = {
 }
 BOARD = C.Board(PARTS)
 ROUNDS = 3                           # the chains have at most this many bulbs (as slide 3)
-VERSION = 'c6 10'
+VERSION = 'c6 11'
 _heights = {}
 
 
@@ -123,9 +123,9 @@ def _first(things, share):
 
 def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
-    opt = option_now(); H, only = heights(k, opt); plays = opt == S.OPTIONS[0]
+    opt = option_now(); H, only = heights(k, opt)
     v = view(k, st); Sc = W.Scene(k, v); Sc.swell_to(1.0); G = Sc.G
-    if not plays:
+    if opt != S.OPTIONS[0]:
         Sc.heights = H
         if W.ZOOM is not None and only is not None: Sc.fine = lambda X, Y, ask, o=opt: OS.fine_tops(k, o, X, Y, ask)
     Sc._piece((), (), float(st['flat']), only)
@@ -134,17 +134,14 @@ def picture(k, st, labels=True):
         for n in range(ROUNDS):
             r = st['rise'][n]; mine = [ch for ch in chains if len(ch) == n + 1]
             if r <= 0: continue
-            if plays:
-                for ch in mine: Sc.piece(ch, [1.0] * n + [r], [1.0] * n + [r])
-            else:
-                for ch in _first(mine, r): Sc.piece(ch, [1.0] * (n + 1), [1.0] * (n + 1), only=only)
+            for ch in mine: Sc.piece(ch, [1.0] * n + [r], [1.0] * n + [r], only=only)
     if st['across'] is not None:
-        # the middle bulb's line comes over the first half of the step (with the first inflation it is rotated in, as
-        # slide 1 shows it); then the other bulbs' lines, the largest bulb's first, each where it stands. The lines of
+        # the middle bulb's line comes over the first half of the step (it is rotated in, as slide 1 shows it);
+        # then the other bulbs' lines, the largest bulb's first, each where it stands. The lines of
         # the bulbs of the first upright copies come with the bulbs on bulbs, in the same way.
         t = st['across']; lines = AC.bulbs_of(G, Sc.way, depth=2); mid = (G['mid'],)
         rest = [ch for ch in lines if len(ch) == 1 and ch != mid]; deep = [ch for ch in lines if len(ch) > 1]
-        if mid in lines and t > 0: AC.put(Sc, mid, turn=min(1.0, 2.0 * t) if plays else 1.0)
+        if mid in lines and t > 0: AC.put(Sc, mid, turn=min(1.0, 2.0 * t))
         for ch in _first(rest, 2.0 * t - 1.0) + _first(deep, st['rise'][1]): AC.put(Sc, ch)
     img = B.frame(); img.alpha_composite(Sc.image())
     return img
