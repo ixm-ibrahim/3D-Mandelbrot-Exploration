@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 3, "three ways to stand a bulb upright". Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 2, "three ways to stand a bulb upright". Run by cslide.py (one folder up):
 
     python ..\\cslide.py cw               the whole slide, way 1       python ..\\cslide.py cw --way 2     Twisted in way 2
     python ..\\cslide.py cw --only 0,9,40 --way 3      a first look at a way
@@ -20,15 +20,21 @@ The five steps (the numbers of frames are the same for the three fractals and th
     2  the eye comes down to 38 degrees; then every body of the spine, with all that hangs on its sides, is stood
        upright on its line, and the red lines with it
     3  the eye comes down further, until the upright bodies are seen face on
-    4  the eye goes back up while the lines go; the flat fractal and what stands upright swell together
+    4  the eye goes back up while the lines go; the flat fractal and what stands upright swell together; then the
+       line across (slide 1; across.py) comes in on every bulb that is big enough, the largest bulb's first, laid by
+       the way of the run. It comes when all is swollen: while it swelled, a page would hold its bodies once for
+       every frame (cslide.blends). On a finer grid than the pictures' it is not worked out: the last picture draws
+       nothing there (cslide.py --tiles 4: it has no tiles of that grid, and the 3D view shows the next finest)
 """
-import os, sys
+import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 import numpy as np
 import base as B
 import wish as W
 import cslide as C
+import custom
+import across as AC
 
 S = C.words(HERE)
 PARTS = {
@@ -36,7 +42,7 @@ PARTS = {
     1: (('pairs', 8), ('hold', 2)),
     2: (('eye', 12), ('rotate', 22), ('hold', 2)),
     3: (('side', 12), ('hold', 2)),
-    4: (('back', 10), ('swell', 16), ('hold', 2)),
+    4: (('back', 10), ('swell', 16), ('across', 8), ('hold', 2)),
 }
 BOARD = C.Board(PARTS)
 EYE_TOP, EYE_LOW, EYE_SIDE = 90.0, float(W.EYE), 5.0
@@ -45,14 +51,15 @@ STRETCH_LEAST = 0.5                  # the bodies of the spine with a line of th
 STRETCH_EVERY = 4                    # of the partner points wish.pairs finds, every so many-th pair gets one
 STRETCH_PLACES = 24                  # a red line is drawn through this many places
 RED = (176, 52, 44)                  # the colour of the lines between partner points
-VERSION = 'cw 1'
+VERSION = 'cw 3'
 
 
 def state(i):
     """what frame i shows: the eye's height, how far the bodies are stood up (None: not at all), how swollen
-    everything is, how strong the own lines and the red lines are drawn"""
+    everything is, how strong the own lines and the red lines are drawn, across (the share of the lines across that
+    are there, the largest bulb's first; None: none)"""
     n, name, j, c = BOARD.where(i); t = j / float(c)
-    st = {'el': EYE_LOW, 'turn': None, 'a': 0.0, 'lines': 1.0, 'red': 1.0}
+    st = {'el': EYE_LOW, 'turn': None, 'a': 0.0, 'lines': 1.0, 'red': 1.0, 'across': None}
     if n == 0: st.update(el=EYE_TOP, red=0.0)
     elif n == 1: st.update(el=EYE_TOP, red=t if name == 'pairs' else 1.0)
     elif n == 2:
@@ -62,7 +69,7 @@ def state(i):
     else:
         st.update(turn=1.0)
         if name == 'back': st.update(el=EYE_SIDE + (EYE_LOW - EYE_SIDE) * C.ease(t), red=1.0 - t, lines=1.0 - t)
-        else: st.update(red=0.0, lines=0.0, a=C.ease(t) if name == 'swell' else 1.0)
+        else: st.update(red=0.0, lines=0.0, a=C.ease(t) if name == 'swell' else 1.0, across=None if name == 'swell' else (t if name == 'across' else 1.0))
     return st
 
 
@@ -93,9 +100,16 @@ def red_line(Sc, b, zr, zl, turn, out):
 
 def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
+    if st['across'] and B.GRID > 1: return B.frame()
     v = W.View(k, st['el']); Sc = W.Scene(k, v); Sc.swell_to(1.0); G = Sc.G; Sc.flat(st['a']); turn = st['turn'] or 0.0; up = W.PLATE / 2.0 + 0.002
     if turn > 0:
         for b in W.spine(G): Sc.copy((b,), turn, st['a'])
+    if st['across']:
+        try:
+            chains = AC.bulbs_of(G, Sc.way)
+            for ch in chains[:int(math.ceil(st['across'] * len(chains) - 1e-9))]: AC.put(Sc, ch, st['a'])
+        except Exception:
+            if k != custom.K: raise              # a fractal of the reader's own on which across.py cannot lay the line goes without it
     img = B.frame(); img.alpha_composite(Sc.image())
     if st['lines'] > 0:
         for zz, reach, ids in W.surfaces(G, SURFACE_LEAST): Sc.curve(img, zz, up, W.LINE, 2.2, st['lines'], slack=W.PLATE)

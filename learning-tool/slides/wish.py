@@ -947,12 +947,13 @@ class Scene:
         kept. -> (plate places, heights)"""
         G = self.G; q = np.asarray(P, complex); h = np.broadcast_to(np.asarray(h, float), q.shape)
         swell = tuple(a) if isinstance(a, (tuple, list)) else (float(a),) * len(chain)
+        even = getattr(self, '_even', False)                              # (across.py) past upright a swollen copy is pressed down as far as at the same angle before upright: mirror images
         for j in range(len(chain) - 1, -1, -1):
             Bj = G['bodies'][chain[j]]; th = turns[j] * math.pi / 2.0; a = swell[j]
             if th == 0.0: continue
             Pl = plan(G, chain[j], self.way)
             if Pl is not None:                                            # another way than lay(), or a line that is drawn as lines.py finds it
-                tau = float(turns[j]); cs, sn = math.cos(th), math.sin(th) * Bj['up']; g = self.squeeze * a * tau if (self.squeeze > 0 and a > 0) else 0.0
+                tau = float(turns[j]); cs, sn = math.cos(th), math.sin(th) * Bj['up']; g = self.squeeze * a * (min(tau, 2.0 - tau) if even else tau) if (self.squeeze > 0 and a > 0) else 0.0
                 # past upright (more than a quarter round the line) the family is on its way to lying flat on the other
                 # side: it is slid and laid as far as at the same angle before upright, so that the two are mirror images
                 if tau > 1.0: tau = max(0.0, 2.0 - tau)
@@ -981,7 +982,7 @@ class Scene:
                 if self.squeeze > 0 and a > 0:
                     # a rounded body is lower than it is wide, so a copy stood up on its line would stand a little above
                     # its ridge: the body's own places are pressed down to the ridge, and what hangs on a side comes down with it
-                    half_wide(Bj, G, chain[j]); g = self.squeeze * a * turns[j]; rg = Bj['rigid'][labs]; R = self._ridge(Lz)
+                    half_wide(Bj, G, chain[j]); g = self.squeeze * a * (min(turns[j], 2.0 - turns[j]) if even else turns[j]); rg = Bj['rigid'][labs]; R = self._ridge(Lz)
                     wd = np.where(b_ >= 0, np.interp(s_, Bj['ws'], Bj['wl']), np.interp(s_, Bj['ws'], Bj['wr']))
                     own = b_ * (1.0 - g * (1.0 - np.minimum(1.0, R / np.maximum(wd, 1e-9))))
                     fo = Bj['fo'][labs]; b_ = np.where(rg, b_ - g * np.sign(fo) * np.maximum(0.0, np.abs(fo) - R), own)
@@ -990,13 +991,13 @@ class Scene:
                 Lz = fl + (rel * np.conj(t)).real * t; b_ = (rel * np.conj(n)).real
                 if self.squeeze > 0 and a > 0:
                     fo = float(Bj['fo'][chain[j + 1]]); R = float(self._ridge(np.array([fl]))[0])
-                    b_ = b_ - self.squeeze * a * turns[j] * (1.0 if fo >= 0 else -1.0) * max(0.0, abs(fo) - R)
+                    b_ = b_ - self.squeeze * a * (min(turns[j], 2.0 - turns[j]) if even else turns[j]) * (1.0 if fo >= 0 else -1.0) * max(0.0, abs(fo) - R)
             cs, sn = math.cos(th), math.sin(th) * Bj['up']
             q, h = Lz + (b_ * cs - h * sn) * n, b_ * sn + h * cs
         if self._put is not None: q, h = self._put[0](q, h, labs)
         return q, h
 
-    def graft(self, b, q, where, tag, a=1.0, part=None, phase=0.0, size=1.0, anywhere=False):
+    def graft(self, b, q, where, tag, a=1.0, part=None, phase=0.0, size=1.0, anywhere=False, on=None, mesh=1.0):
         """the side bulb q of body b with all that hangs on it, as it lies in the flat fractal and swollen by a, put
         somewhere else as a solid of its own: where(P, h, labs) -> (plate places, heights) says where its places of
         space go (plate places P with the heights h; labs: the number of the body each belongs to, and round the
@@ -1011,16 +1012,25 @@ class Scene:
         rim and the bulbs on it across the bulb with it (part D). anywhere: the places of `part` are taken as they
         are, also places outside the fractal and places of other families: a surface that is drawn FROM a stretch
         of the grid without being that stretch's own shape (`where` alone says where each place goes and how high
-        it stands; a place outside the fractal comes to it with the height 0). All its patches have body b's colour."""
+        it stands; a place outside the fractal comes to it with the height 0). All its patches have body b's colour.
+        on: a grid of the flat fractal (bool): the places of it next to the piece come to `where` with the heights
+        they have, not with the height 0. The piece's surface then goes ON past its edge there, as high as it is,
+        for one patch: an open edge in place of a wall down to the middle. For a piece that is cut where another
+        solid goes on with the same surface (across.py: the two halves of a quarter of a line).
+        mesh: how fine the 3D view's surface of the piece is, against any other solid's (1): a smooth piece is
+        shown as well from fewer places (1/3: from every third of the places it would take; across.py: the body
+        of a line). Not the same as laying it smaller: its patches are then that much larger in space, and a patch
+        is called torn (_mesh) by its own length, not by a smaller piece's."""
         G = self.G; kept = G.setdefault('_under', {})
         if part is None:
             if q not in kept:
                 sub = []; stack = [int(q)]
                 while stack: x = stack.pop(); sub.append(x); stack.extend(G['kids'].get(x, ()))
                 m = np.isin(G['full'], sub) & G['inside']; rows = np.nonzero(m.any(axis=1))[0]; cols = np.nonzero(m.any(axis=0))[0]
-                kept[q] = (m, (max(rows[0] - 3, 0), min(rows[-1] + 4, m.shape[0]), max(cols[0] - 3, 0), min(cols[-1] + 4, m.shape[1])) if len(rows) else (0, 0, 0, 0))
-            part = kept[q]
-        m, box = part; self._put = (where, tag, box, float(phase), max(float(size), 1e-6), bool(anywhere))
+                box = (max(rows[0] - 3, 0), min(rows[-1] + 4, m.shape[0]), max(cols[0] - 3, 0), min(cols[-1] + 4, m.shape[1])) if len(rows) else (0, 0, 0, 0)
+                kept[q] = (m[box[0]:box[1], box[2]:box[3]].copy(), box)           # (the part of the grid it lies in: a whole grid for every side bulb of every line across was too much)
+            cut, box = kept[q]; m = np.zeros(G['full'].shape, bool); m[box[0]:box[1], box[2]:box[3]] = cut; part = (m, box)
+        m, box = part; self._put = (where, tag, box, float(phase), max(float(size), 1e-6), bool(anywhere), on, max(float(mesh), 1e-6))
         try: self._piece((int(b),), (0.0,), float(a), m)
         finally: self._put = None
 
@@ -1088,7 +1098,7 @@ class Scene:
         G = self.G; s = MESH_STRIDE; step = G['step']; r0, r1, c0, c1 = self._box(chain[-1] if chain else None)
         if r1 <= r0: return None
         size = 1.0 if self._put is None else self._put[4]                     # a piece put elsewhere: how large it is laid,
-        if self._put is not None: s = laid_stride(size, r1 - r0, c1 - c0)     # and its surface from the places that suit that
+        if self._put is not None: s = laid_stride(size * self._put[7], r1 - r0, c1 - c0)     # and its surface from the places that suit that (and how fine it is to be: graft's mesh)
         sl = (slice(r0, r1, s), slice(c0, c1, s)); ins = G['inside'][sl]; full = G['full'][sl]
         mem = ins & G['bodies'][chain[-1]]['member'][full] if chain else ins.copy()
         if only is not None: mem = mem & only[sl]
@@ -1128,6 +1138,8 @@ class Scene:
         else:
             ds = s * step; gx0 = G['x0'] + c0 * step; gy0 = G['y0'] - r0 * step; hts = self.heights[sl]; num = G['num'][sl]
         thick = np.where(mem, np.maximum((1.0 - a) * PLATE / 2.0, a * hts), 0.0)
+        if self._put is not None and self._put[6] is not None:               # graft(on): the surface goes on past the piece's edge there
+            thick = np.where(self._put[6][at if zoom else sl] & ~mem, np.maximum((1.0 - a) * PLATE / 2.0, a * hts), thick)
         if chain and self.squeeze > 0 and a > 0:
             own = mem & ~G['bodies'][chain[-1]]['rigid'][full]
             if a >= 1 and self.squeeze >= 1: mem = mem & ~own; thick = np.where(mem, thick, 0.0)
@@ -1202,6 +1214,7 @@ class Scene:
         need = ndi.binary_dilation(mem, structure=np.ones((3, 3), bool), iterations=2) if chain else np.ones(mem.shape, bool)      # the same places whatever is left out below
         a_all = a; a = float(a[-1]) if isinstance(a, (tuple, list)) else float(a)
         thick = np.where(mem, np.maximum((1.0 - a) * PLATE / 2.0, a * self.heights[r0:r1, c0:c1]), 0.0)
+        if self._put is not None and self._put[6] is not None: thick = np.where(self._put[6][r0:r1, c0:c1] & ~mem, np.maximum((1.0 - a) * PLATE / 2.0, a * self.heights[r0:r1, c0:c1]), thick)
         if chain and self.squeeze > 0 and a > 0:
             # the body's own places, stood up and swollen, would be the body that is there already: they stay a thin
             # sheet that sinks into the swelling body, and only what hangs on the body's sides swells into bulbs

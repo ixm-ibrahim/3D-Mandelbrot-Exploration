@@ -22,8 +22,16 @@ the place, squared), and a step of the formula from any other bulb onto the midd
 the chart is nothing but the formula's own count, inside as on the edge; the tables it is kept in are a way to
 look it up, not something added. For the Mandelbrot set's bulbs (every point its own c) w is the pull of the
 bulb's cycle (mlines.py: 1 at the root, 0 at the middle, -1 opposite), also on the edge alone here and smoothest
-inside, which is the same map. For Twisted the formula does not square w inside the bulb (its own point does not
+inside, which is the same map. Its 90 bulbs are at a bulb's top and bottom: where the pull is a quarter of the way
+round on a round bulb, and a third of the way round on the heart (its two largest side bulbs, which come back
+after three iterations). For Twisted the formula does not square w inside the bulb (its own point does not
 come back to itself); the edge's count is the formula's all the same.
+
+A SMALLER BULB, whose 90 bulbs the grid does not show as bodies, has its chart from a bigger bulb's by the
+formula's own steps (_pulled): w of a place is w of where the steps take it, rotated so that the bulb's root has
+w = 1. That is check_step, used as the definition. Where the formula has no steps from bulb to bulb (the
+Mandelbrot set), or too few of a bulb's places land on the bigger bulb's own, the 90 bulbs are the biggest side
+bulbs the grid shows next to a quarter round the edge (skin.tops_near), and the chart is solved as for a big bulb.
 
 across.py lays a bulb's body across itself by this chart and the test (lie.py) takes it back by it.
 
@@ -48,21 +56,22 @@ import base as B
 import wish as W
 import skin
 
-VERSION = 'own 1'
+VERSION = 'own 2'
+PULL_MOST = 80                       # a bulb's own coordinates are taken from a bigger bulb's after at most this many steps of the formula
+PULL_SHARE = 0.8                     # ... if at least this share of its places land on that bulb's own places
+PULL_T = 0.03                        # a side bulb the grid shows within this of a quarter round the edge is the 90 bulb itself
 NR, NA = 96, 384                     # the chart taken back is kept at this many steps out from the middle and this many round it
 MOST = 400000                        # the equations are solved for at most this many places; a larger bulb: on every 2nd (3rd ...) place
 BACK_PTS = 70000                     # the chart is taken back from about this many of the bulb's places
 
 
-def knots(G, b, way=skin.WAY):
+def knots(G, b, way=skin.WAY, R=None):
     """the points of body b's edge at the angles t = 0, 1/64, ..., 1 (the last is the first again) -> (t, plate
     places, {1: the root of the 90 bulb on the left, -1: on the right}, {0: the root end of the spine, 1: the far
     end}), or None (no 90 bulbs)"""
-    Bd = G['bodies'][b]; Lo = skin.layout(G, b, way)
-    if Lo is None: return None
-    tl = [c for c in Lo['cols'] if c['side'] > 0 and abs(c['t'] - 0.25) <= 0.06]; tr = [c for c in Lo['cols'] if c['side'] < 0 and abs(c['t'] - 0.75) <= 0.06]
-    if not tl or not tr: return None
-    R = {1: complex(min(tl, key=lambda c: abs(c['t'] - 0.25))['at']), -1: complex(min(tr, key=lambda c: abs(c['t'] - 0.75))['at'])}
+    Bd = G['bodies'][b]
+    if R is None: R = skin.tops(G, b, way, direct=True)
+    if R is None: return None
     z = Bd['line']; E = {0: complex(z[0]), 1: complex(z[-1])}; p = skin._poly(G, b, E, R, way)
     # skin.SECS: quarter 0 the far end on the left (t from 1/2 down to 1/4), 1 the root end on the left (0 up to 1/4),
     # 2 the root end on the right (1 down to 3/4), 3 the far end on the right (1/2 up to 3/4)
@@ -134,6 +143,55 @@ def _solve(m, ey, ex, et):
     out[free] = lu.solve(rhs.real) + 1j * lu.solve(rhs.imag); return out
 
 
+def _pulled(G, b, m, box, way):
+    """THE OWN COORDINATES OF A SMALLER BULB, BY THE FORMULA. The formula's steps take a bulb onto bigger and bigger
+    bulbs, each time the whole of the one onto the whole of the next, angles kept (only the bulb that holds the
+    point 0 is folded double, and that one has its coordinates made directly). So a bulb's own coordinates are the
+    coordinates, in the first bulb on its way that has them made directly (chart: from its edge), of where the steps
+    take each of its places: rotated so that the bulb's own root is at 1. Nothing of it is read off the bulb's own
+    small edge. -> (w over the box (nan: not a place of the bulb), {1: the root of the 90 bulb on the left, -1: on
+    the right}: the points of the edge at i and -i, or the root of a side bulb the grid shows there, 0.0), or None
+    (every point its own c; no such bulb within PULL_MOST steps; fewer than PULL_SHARE of the places land on it)"""
+    import lines as L
+    import rules as R
+    k = G['k']
+    if L.own_c(k): return None
+    c = B.F[k]['c']; rot = B._rot(k); step = G['step']; r0, r1, c0, c1 = box; Bd = G['bodies'][b]; bodies = G['bodies']
+    ys, xs = np.nonzero(m); z = (G['x0'] + step * (xs + c0)) + 1j * (G['y0'] - step * (ys + r0)); q = z / rot
+    deep = int(np.argmax(G['far'][ys + r0, xs + c0])); root = complex(Bd['line'][0]) / rot; C0 = None
+    for _ in range(PULL_MOST):
+        q = q * q + c; root = root * root + c
+        if not np.isfinite(q[deep]) or abs(q[deep]) > 4.0: return None
+        d = int(R.look(G, G['full'], np.array([q[deep] * rot]), 0)[0])
+        if d and d != b and d in bodies and skin.tops(G, d, way, direct=True) is not None:
+            C0 = chart(G, d, way)
+            if C0 is not None and np.isfinite(at(C0, G, np.array([q[deep] * rot]))[0].real): break
+            C0 = None
+    if C0 is None: return None
+    wv = at(C0, G, q * rot); ok = np.isfinite(wv.real)
+    if ok.mean() < PULL_SHARE: return None
+    w0 = at(C0, G, np.array([root * rot]), near=True)[0]
+    if not np.isfinite(w0.real) or abs(w0) < 0.5: return None
+    wv = wv * np.conj(w0 / abs(w0)); w = np.full(m.shape, np.nan + 0j); w[ys[ok], xs[ok]] = wv[ok]
+    if not ok.all():                                                        # a place of the bulb's rim that lands just off the bigger bulb's own places: as its nearest place, on the edge
+        idx = ndi.distance_transform_edt(~np.isfinite(w.real), return_distances=False, return_indices=True); fill = w[idx[0], idx[1]]; bad = m & ~np.isfinite(w.real)
+        w[bad] = fill[bad] / np.maximum(np.abs(fill[bad]), 1e-9)
+    # which side is the left: the bigger bulb may count its edge the other way round (a bulb that hangs the other way up)
+    j = int(np.argmin(np.abs(w[ys, xs] - 0.7j))); _s, off, _ok = W.chart(Bd, np.array([z[j]]))
+    if off[0] < 0: w = np.conj(w)
+    edge = m & ~ndi.binary_erosion(m); ey, ex = np.nonzero(edge); ez = (G['x0'] + step * (ex + c0)) + 1j * (G['y0'] - step * (ey + r0)); ew = w[ey, ex]; Rp = {}
+    for side, t0 in ((1, 0.25), (-1, 0.75)):
+        e0 = ez[int(np.argmin(np.abs(ew - (1j if side > 0 else -1j))))]; best = None
+        for q_, at_, kind in Bd['kids']:
+            if kind != 'side': continue
+            i = int(np.argmin(np.abs(ez - at_))); t = (np.angle(ew[i]) / (2.0 * math.pi)) % 1.0
+            if abs(ez[i] - at_) <= 3.0 * step and abs(t - t0) <= PULL_T:
+                n_ = skin._cells(G, q_)
+                if best is None or n_ > best[0]: best = (n_, complex(at_))
+        Rp[side] = complex(e0) if best is None else best[1]
+    return w, Rp, 0.0
+
+
 def _sig(G): return '%s|%s|%d|%d|%d' % (VERSION, W._sig(G['k']), NR, NA, MOST)
 
 
@@ -152,19 +210,26 @@ def chart(G, b, way=skin.WAY):
             Zf = np.load(path, allow_pickle=False)
             if str(Zf['sig']) == _sig(G):
                 kept[b] = {'box': tuple(int(a) for a in Zf['box']), 'w': Zf['w'], 'M': complex(Zf['M']), 'Z': Zf['Z'], 'R': {1: complex(Zf['R'][0]), -1: complex(Zf['R'][1])},
-                           'E': {0: complex(Zf['E'][0]), 1: complex(Zf['E'][1])}, 'miss': float(Zf['miss'])}
+                           'E': {0: complex(Zf['E'][0]), 1: complex(Zf['E'][1])}, 'miss': float(Zf['miss']), 'pulled': bool(Zf['pulled'])}
                 return kept[b]
         except Exception: pass
-    kn = knots(G, b, way if int(way) >= 2 else skin.WAY)
-    if kn is None: return None
+    way_ = way if int(way) >= 2 else skin.WAY; kn = knots(G, b, way_)
     own = (G['full'] == b) & G['inside']; lab, n = ndi.label(own, structure=np.ones((3, 3)))
     if not n: return None
     if n > 1: own = lab == (1 + int(np.argmax(ndi.sum(own, lab, np.arange(1, n + 1)))))
     own = ndi.binary_fill_holes(own); rows = np.nonzero(own.any(axis=1))[0]; cols = np.nonzero(own.any(axis=0))[0]
     r0, r1, c0, c1 = max(rows[0] - 2, 0), min(rows[-1] + 3, own.shape[0]), max(cols[0] - 2, 0), min(cols[-1] + 3, own.shape[1]); m = own[r0:r1, c0:c1]
     if m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any(): return None          # the bulb reaches the grid's rim
-    step = G['step']; s = max(1, int(math.ceil(math.sqrt(m.sum() / float(MOST)))))
-    if s == 1:
+    step = G['step']; s = max(1, int(math.ceil(math.sqrt(m.sum() / float(MOST))))); got = None
+    if kn is None:
+        # the grid does not show the bulb's 90 bulbs: its coordinates from a bigger bulb's, by the formula's own steps (_pulled);
+        # failing that (every point its own c: no step leads from bulb to bulb), from the side bulbs the grid does show
+        got = _pulled(G, b, m, (r0, r1, c0, c1), way_)
+        if got is None:
+            Rn = skin.tops_near(G, b, way_); kn = None if Rn is None else knots(G, b, way_, R=Rn)
+            if kn is None: return None
+    if got is not None: w, Rp, miss = got; kn = (None, None, Rp, {0: complex(G['bodies'][b]['line'][0]), 1: complex(G['bodies'][b]['line'][-1])})
+    elif s == 1:
         ey, ex, et, miss = _edge_angles(G, m, (r0, r1, c0, c1), kn); w = _solve(m, ey, ex, et)
     else:
         # a large bulb: the equations on every s-th place (with a rim of one cell round them), the places between from their neighbours
@@ -184,10 +249,10 @@ def chart(G, b, way=skin.WAY):
     val = lin(qq); miss_ = ~np.isfinite(val[:, 0])
     if miss_.any(): val[miss_] = near(qq[miss_])
     Z = (val[:, 0] + 1j * val[:, 1]).reshape(q.shape); Z[0, :] = Z[0, :].mean()
-    C = {'box': (int(r0), int(r1), int(c0), int(c1)), 'w': w.astype(np.complex64), 'M': complex(Z[0, 0]), 'Z': Z, 'R': kn[2], 'E': kn[3], 'miss': float(miss)}
+    C = {'box': (int(r0), int(r1), int(c0), int(c1)), 'w': w.astype(np.complex64), 'M': complex(Z[0, 0]), 'Z': Z, 'R': kn[2], 'E': kn[3], 'miss': float(miss), 'pulled': got is not None}
     try:
         os.makedirs(B.CACHE, exist_ok=True); tmp = path[:-4] + '.%d.part.npz' % os.getpid()
-        np.savez_compressed(tmp, sig=_sig(G), box=np.array(C['box']), w=C['w'], M=np.array(C['M']), Z=Z, R=np.array([kn[2][1], kn[2][-1]]), E=np.array([kn[3][0], kn[3][1]]), miss=np.array(miss)); os.replace(tmp, path)
+        np.savez_compressed(tmp, sig=_sig(G), box=np.array(C['box']), w=C['w'], M=np.array(C['M']), Z=Z, R=np.array([kn[2][1], kn[2][-1]]), E=np.array([kn[3][0], kn[3][1]]), miss=np.array(miss), pulled=np.array(got is not None)); os.replace(tmp, path)
     except Exception: pass
     kept[b] = C; return C
 

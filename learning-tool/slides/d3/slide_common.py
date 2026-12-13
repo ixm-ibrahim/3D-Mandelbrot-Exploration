@@ -6,7 +6,7 @@ A wish, as slides 2 and 3 are (the manual approach: ..\\fill.py, whose head tell
 lines of bulbs into the bare triangle again and again, and nothing there makes two lines agree on the bulb at the
 place where they cross. The fillings here put one bulb at a place, of one size. They are the choices of the page's
 menu: for cslide.py the slide's "ways" (WAYS), numbered as fill.py numbers them. (The bulbs are stood upright by
-approach 3 throughout: the menu is not about that.) The names of the bulbs (xy, xz, yz): part C's slide 2 (..\\cy) and
+approach 3 throughout: the menu is not about that.) The names of the bulbs (xy, xz, yz): part C's slide 1 (..\\c1) and
 skin.py's head.
 
 Each choice has its own line for every step (STEP_LINES): frames.py gives them to cslide.py (frames.lines), with the

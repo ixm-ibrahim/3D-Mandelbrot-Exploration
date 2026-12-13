@@ -93,16 +93,14 @@ SLIDES_A = [
 # part C's slides (their pages are made by slides\cslide.py: python slides\cslide.py c1, and so on)
 SLIDES_C = [
     (1, 'c1', 'what-we-expect-slide.html', 'What we expect', 'plays'),
-    (2, 'cy', 'line-between-flat-and-vertical-bulbs-slide.html', 'The line across', 'plays'),
-    (3, 'cw', 'three-ways-to-stand-a-bulb-upright-slide.html', 'Three approaches', 'plays'),
-    (4, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
-    (5, 'c3', 'where-the-bulb-spines-come-from-slide.html', 'Where the bulb spines come from', 'plays'),
-    (6, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
-    (7, 'c5', 'which-bulb-spine-slide.html', 'Which bulb spine', 'plays'),
-    (8, 'c6', 'one-test-for-every-point-slide.html', 'One test for every point', 'plays'),
-    (9, 'c7', 'mix-inflations-and-vertical-bulbs-slide.html', 'Mix: inflation and vertical bulbs', 'plays'),
-    (10, 'c9', 'mandelbrot-set-with-vertical-bulbs-slide.html', 'The Mandelbrot set', 'plays'),
-    (11, 'c8', 'the-surface-bulb-wish-slide.html', 'The surface bulb wish', 'plays'),
+    (2, 'cw', 'three-ways-to-stand-a-bulb-upright-slide.html', 'Three approaches', 'plays'),
+    (3, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
+    (4, 'c3', 'where-the-bulb-spines-come-from-slide.html', 'Where the bulb spines come from', 'plays'),
+    (5, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
+    (6, 'c5', 'which-bulb-spine-slide.html', 'Which bulb spine', 'plays'),
+    (7, 'c6', 'one-test-for-every-point-slide.html', 'One test for every point', 'plays'),
+    (8, 'c9', 'mandelbrot-set-with-vertical-bulbs-slide.html', 'The Mandelbrot set', 'plays'),
+    (9, 'c8', 'the-surface-bulb-wish-slide.html', 'The surface bulb wish', 'plays'),
 ]
 # part D's slides (their pages are made by slides\cslide.py: python slides\cslide.py dt; dt and dm have a menu of six: also --way 2 ... --way 6,
 # d3 one of three: --way 2 and --way 3; then --page)
@@ -448,8 +446,8 @@ SCRIPT = u"""<script>
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3' || (PYTHON && f === CUSTOM_K)) fractal = f; } catch (e) {}
   try { var cu = JSON.parse(localStorage.getItem('lt-custom') || 'null'); if (cu && isFinite(+cu.x) && isFinite(+cu.y)) cust = { x: +cu.x, y: +cu.y, go: !!cu.go }; } catch (e) {}
   /* the way of standing a bulb upright the reader picked on a slide that has the menu "Vertical bulbs" (set.ways says
-     which slides have it). A slide with a menu of other choices (part B's slide 7, the new point; part C's slide 9,
-     the inflation) keeps what is picked on it to itself */
+     which slides have it). A slide with a menu of other choices (part B's slide 7, the new point; part C's slides 7
+     and 8, the inflation) keeps what is picked on it to itself */
   function wayed(n) { var w = set && set.ways; return !!w && !!w[(n == null ? cur : n) - 1]; }
   try { var wy = localStorage.getItem('lt-c-way'); if (wy === '1' || wy === '2' || wy === '3') way = wy; } catch (e) {}
   /* the slide a part was left on */

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 6, "where the second copy comes from". Run by cslide.py:
+"""frames.py : the pictures of part C's slide 5, "where the vertical bulbs and the line across come from". Run by cslide.py:
 
     python ..\\cslide.py c4               the whole slide          python ..\\cslide.py c4 --only 0,18,40    a first look
 
 Nothing comes from the manual approach but what the slide says it is told: each body's line, and which places of the flat fractal
 belong to a body (the body with what hangs on its sides: its family). What stands on a body's upright surface: the
 places of the body's family rotated a quarter round the body's line, each kept because its flat point stays: slide
-1's second copy (wish.Scene.copy). The swelling: part B's sphere test of slide 4 with the upright surface in the flat
+1's second copy (wish.Scene.copy). The swelling: part B's sphere test (part B's slide 4) with the upright surface in the flat
 plane's place, so a place of a copy reaches as far out of its surface as its flat point is from the edge of the flat
 fractal (wish.Scene.swell_to(1)).
 
@@ -14,7 +14,7 @@ The point the slide follows (site): a point of the middle body's upright surface
 sphere shows largest in the close view of steps 3 and 4. For that view the sphere has to stand clear of the plate,
 the circle laid flat has to lie clear of the sphere in the picture, and all of it has to have room in the frame.
 
-The seven steps (the numbers of frames are the same for the three fractals):
+The eight steps (the numbers of frames are the same for the three fractals):
     0  one frame: the plate, the lines and the upright surfaces
     1  the point comes in with the dashed line down to the line; a copy of it slides down a quarter circle to its
        flat point; the label
@@ -25,7 +25,9 @@ The seven steps (the numbers of frames are the same for the three fractals):
     5  all that goes and the picture goes back to the whole fractal; the plate swells into part B's shape, then the
        copies swell the same way
     6  one frame: the same test taken again round the line of every body of a copy, three rounds: the last picture
-       of slide 4 (its frames.py draws it)
+       of slide 3 (its frames.py draws it), without its lines across
+    7  the lines across come into that picture, the largest bulb's first: what the same test keeps round a bulb's
+       arm and round its upright (the points across.py draws are the points lie.py's test keeps there: slide 7)
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +51,7 @@ PARTS = {
     4: (('down', 18), ('label', 3)),
     5: (('go', 3), ('back', 12), ('flat', 9), ('copies', 12), ('hold', 2)),
     6: (('still', 1),),
+    7: (('across', 8), ('hold', 2)),
 }
 BOARD = C.Board(PARTS)
 EYE = float(W.EYE)
@@ -61,7 +64,7 @@ ROOM = (780.0, 430.0)                # and the point, its sphere, the line and t
 ALIKE = 0.995                        # the two sides of a line are alike when this share of a family's places has its mirror place in the flat fractal
 BALL_MOST = 84.0                     # and the sphere is at most this many picture points in size there
 BALL = 0.62                          # how strong the sphere is drawn (1: base's sphere of the stills)
-VERSION = 'c4 4'
+VERSION = 'c4 5'
 
 
 # ============================================================================================ the point the slide follows
@@ -139,7 +142,7 @@ def rim(Sc, T, f, size, n=181):
 def state(i):
     """what frame i shows"""
     n, name, j, c = BOARD.where(i); t = j / float(c)
-    st = {'walls': 1.0, 'lines': 1.0, 'again': False, 'sheet': 0.0, 'point': 0.0, 'arc': None, 'marks': 1.0, 'near': 0.0, 'beside': 0.0, 'ball': 0.0, 'down': None,
+    st = {'walls': 1.0, 'lines': 1.0, 'again': False, 'across': None, 'sheet': 0.0, 'point': 0.0, 'arc': None, 'marks': 1.0, 'near': 0.0, 'beside': 0.0, 'ball': 0.0, 'down': None,
           'a_flat': 0.0, 'a_copy': 0.0, 'labels': {}}
     if n == 0: pass
     elif n == 1:
@@ -158,6 +161,7 @@ def state(i):
         if name == 'down': st['labels'] = {'middle': max(0.0, 1.0 - j / 3.0)}
         else: st['labels'] = {'kept': t}
     elif n == 6: st.update(again=True)
+    elif n == 7: st.update(again=True, across=t if name == 'across' else 1.0)       # (the share of the lines across that are there: slide 3's frames.py)
     else:
         gone = max(0.0, 1.0 - j / 3.0) if name == 'go' else 0.0; there = 1.0 if name == 'go' else (1.0 - t if name == 'back' else 0.0)
         st.update(sheet=1.0, beside=1.0 if name == 'go' else 0.0, ball=1.0, down=1.0, marks=gone, near=there, walls=there, lines=there,
@@ -256,7 +260,7 @@ def down_line(img, v, q, top, strong=1.0):
 
 def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
-    if st['again']: F2 = again(); return F2.picture(k, F2.state(F2.BOARD.n - 1), labels=False)
+    if st['again']: F2 = again(); return F2.picture(k, dict(F2.state(F2.BOARD.n - 1), across=st['across']), labels=False)
     v = view(k, st['near']); Sc = W.Scene(k, v); G = Sc.G; T = site(k); rot = v.rot; spine = W.spine(G)
     if st['a_flat'] > 0 or st['a_copy'] > 0: Sc.swell_to(1.0)
     Sc.flat(st['a_flat'])
@@ -295,9 +299,10 @@ def picture(k, st, labels=True):
 
 
 def again():
-    """slide 4's frames.py: its last picture is the test taken again round the line of every body of a copy"""
+    """slide 3's frames.py: its last picture is the test taken again round the line of every body of a copy, and (with
+    its lines across) round the arms and the uprights"""
     F2 = C._module(os.path.join(HERE, '..', 'c2'), 'frames')
-    if F2.POINTED != 1.0: raise SystemExit("slide 4 does not draw part B's shape (its POINTED is %g): its last picture is not what this slide's step 6 says" % F2.POINTED)
+    if F2.POINTED != 1.0: raise SystemExit("slide 3 does not draw part B's shape (its POINTED is %g): its last picture is not what this slide's step 6 says" % F2.POINTED)
     return F2
 
 

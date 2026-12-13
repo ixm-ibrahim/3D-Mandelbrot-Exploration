@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """skin.py : what goes on a bulb's skin between its flat bulbs and its vertical bulbs, by the manual approach: the
-wish of part C's slide 2 (..\\cy: the yz line) and of part D's slide 3. (How a bare triangle is filled, part D's
+wish of part C's slide 1 (..\\c1: the yz line) and of part D's slide 3. (How a bare triangle is filled, part D's
 slides 1 and 2: mid.py.)
 
 THE NAMES. A bulb has three directions of its own: x along its spine, y across the spine in the flat plane, z up.
@@ -16,7 +16,7 @@ corner, with an xy bulb at the left and the right corner and an xz bulb at the u
 sides are bare and straight: the SEAM between an xy bulb and its xz bulb. The flat fractal has nothing like it: its
 edge bends all the way, and bulbs hang all along it.
 
-The wish of part C's slide 2: THE LINE: 90, 45, 90. Name the bulbs on a bulb's edge by degrees: 0 at an end of the spine, 90
+The wish of part C's slide 1: THE LINE: 90, 45, 90. Name the bulbs on a bulb's edge by degrees: 0 at an end of the spine, 90
 over (under) its middle, 45 halfway between. The seam joins two 90 bulbs: the xz bulb and the xy bulb are the same
 bulb, once stood upright and once flat. So the bulb halfway along the line is a 45 bulb, and from it to either end
 the line is what the flat fractal has between a 45 bulb and a 90 bulb: that stretch of the edge, with the bulbs that
@@ -218,6 +218,7 @@ import wish as W
 WAY = 3                      # the approach the vertical bulbs are stood upright by (wish.WAYS)
 SAME_AT = 4.0                # side bulbs that hang within this many grid steps of each other hang at one point: one column
 PAIR_T = 1.0 / 100           # two columns are a pair when their angles of the edge are t and 1 - t, this near
+TOP_T = 0.06                 # a bulb's 90 bulbs hang within this of a quarter (three quarters) round its edge
 RING = 1.0                   # the part of the body that is copied with the bulbs: its own places no further from its edge than this share of its half-width (1: all of it, so that the copy has no open cut)
 LEAST = 0.004                # a pair whose vertical bulbs stand lower than this (units): no line
 CHORD_PAST = 1.35            # the lines across the spine may not cross each other this far past the partner points of the edge (1: up to them)
@@ -265,6 +266,48 @@ def layout(G, b, way=WAY):
     for e in sorted(kids, key=lambda e: -e['size']):                       # of the bulbs that hang at one point the biggest is the column
         if all(abs(e['at'] - c['at']) > SAME_AT * G['step'] for c in cols): cols.append(e)
     Bd[key] = {'kids': kids, 'cols': cols, 'top': top}; return Bd[key]
+
+
+def _cells(G, q):
+    """how many places of the grid the bulb q has, with all that hangs on it"""
+    if '_cells' not in G: G['_cells'] = np.bincount(G['full'].ravel(), minlength=G['n'] + 1)
+    n = 0; stack = [int(q)]
+    while stack: a = stack.pop(); n += int(G['_cells'][a]); stack.extend(G['kids'].get(a) or ())
+    return n
+
+
+def tops(G, b, way=WAY, direct=False):
+    """the roots of body b's two 90 bulbs (the bulbs over and under the middle of its spine: a quarter and three
+    quarters round its edge) -> {1: on the left of the spine, -1: on the right}, or None. Where the two bulbs have
+    spines of their own in the grid they are layout's columns (direct). A smaller bulb's 90 bulbs are too small for
+    that; its own coordinates say where they hang all the same (own.chart: taken from a bigger bulb by the formula's
+    own steps), so the roots are the two points of its edge at i and -i there."""
+    Bd = G['bodies'][b]; key = '_skintops%d' % way
+    if key not in Bd:
+        Bd[key] = None; Lo = layout(G, b, way)
+        if Lo is not None:
+            tl = [c for c in Lo['cols'] if c['side'] > 0 and abs(c['t'] - 0.25) <= TOP_T]; tr = [c for c in Lo['cols'] if c['side'] < 0 and abs(c['t'] - 0.75) <= TOP_T]
+            if tl and tr: Bd[key] = {1: complex(min(tl, key=lambda c: abs(c['t'] - 0.25))['at']), -1: complex(min(tr, key=lambda c: abs(c['t'] - 0.75))['at'])}
+    if Bd[key] is not None or direct or layout(G, b, way) is not None: return Bd[key]
+    import own
+    C = own.chart(G, b, way); return None if C is None else C['R']
+
+
+def tops_near(G, b, way=WAY):
+    """for a bulb without columns over and under its middle: the roots of the biggest side bulbs the grid shows
+    within TOP_T of a quarter and of three quarters round its edge, by the edge's count of wish.pairs -> {1: , -1: }
+    or None (none on one of the sides)"""
+    Bd = G['bodies'][b]; K = W.pairs(G, b)
+    if K is None or W.plan(G, b, way) is None: return None
+    n = float(len(K['x']) - 1); best = {}
+    for q, at, kind in Bd['kids']:
+        if kind != 'side': continue
+        s_, o_, _ok = W.chart(Bd, np.array([at])); s_ = float(np.clip(s_[0], 0.0, Bd['long'])); left = o_[0] >= 0
+        x = float(np.interp(s_, K['sl'] if left else K['sr'], K['x'])); t = 0.5 * x / n if left else 1.0 - 0.5 * x / n; side = 1 if left else -1
+        if abs(t - (0.25 if left else 0.75)) > TOP_T: continue
+        c = _cells(G, q)
+        if side not in best or c > best[side][0]: best[side] = (c, complex(at))
+    return {1: best[1][1], -1: best[-1][1]} if len(best) == 2 else None
 
 
 def pairs_of(G, b, way=WAY, least=LEAST):
@@ -321,11 +364,9 @@ def source(G, b, way=WAY, middle=None):
         'own'          the body's own places (bool grid)"""
     Bd = G['bodies'][b]; key = '_skinsrc%d' % way if middle is None else '_skinsrc%d_m' % way          # middle: a middle that is given (across.src), not the one halfway between the two roots
     if key in Bd: return Bd[key]
-    Bd[key] = None; Lo = layout(G, b, way)
-    if Lo is None: return None
-    tl = [c for c in Lo['cols'] if c['side'] > 0 and abs(c['t'] - 0.25) <= 0.06]; tr = [c for c in Lo['cols'] if c['side'] < 0 and abs(c['t'] - 0.75) <= 0.06]
-    if not tl or not tr: return None
-    RL = min(tl, key=lambda c: abs(c['t'] - 0.25))['at']; RR = min(tr, key=lambda c: abs(c['t'] - 0.75))['at']
+    Bd[key] = None; Lo = layout(G, b, way); Rt = tops(G, b, way)
+    if Rt is None: return None
+    RL, RR = Rt[1], Rt[-1]
     z = Bd['line']; E = {0: complex(z[0]), 1: complex(z[-1])}; R = {1: complex(RL), -1: complex(RR)}; M = 0.5 * (RL + RR) if middle is None else complex(middle)
     e1 = E[1] - M
 
@@ -338,7 +379,7 @@ def source(G, b, way=WAY, middle=None):
     def hangs(at):                                                          # the quarter and lam of the edge's point nearest a root
         u = np.clip(((at - segA) * np.conj(segD)).real / np.maximum(np.abs(segD) ** 2, 1e-18), 0.0, 1.0); i = int(np.argmin(np.abs(at - segA - u * segD)))
         return int(segQ[i]), float(segL[i] + u[i] / KNOTS)
-    cols = {int(c['q']): c for c in Lo['cols']}; n = G['n']; kid = np.full(n + 1, -1, np.int64); rows = []; near = SAME_AT * G['step']; d = STRETCH / float(KNOTS)
+    cols = {int(c['q']): c for c in Lo['cols']} if Lo is not None else {}; n = G['n']; kid = np.full(n + 1, -1, np.int64); rows = []; near = SAME_AT * G['step']; d = STRETCH / float(KNOTS)
     for q, at, kind in Bd['kids']:
         if kind != 'side' or min(abs(at - R[1]), abs(at - R[-1])) <= near: continue
         if int(q) in cols: qi, lam = _quarter(_snap(cols[int(q)]['t'])); qi = int(qi); lam = float(lam)
@@ -535,7 +576,12 @@ def put(Sc, b, pair, a=1.0, turn=2.0, way=WAY, thick=1.0, moves=False):
 def _edge(G, b, t, way=WAY):
     """the point of body b's edge at the angle t (0 and 1: the root end of the spine, 0.25: over the middle, 0.5: the
     far end, 0.75: under the middle): the root of the column that hangs there, or the edge's own point where none does"""
-    Lo = layout(G, b, way); t = t % 1.0; near = [c for c in Lo['cols'] if abs(c['t'] - t) <= PAIR_T]
+    Lo = layout(G, b, way); t = t % 1.0
+    if Lo is None:                                                         # a bulb whose 90 bulbs the grid does not show: by its own coordinates
+        import own
+        C = own.chart(G, b, way)
+        if C is not None and C.get('pulled'): return complex(own.place(C, np.array([1.0]), np.array([t]))[0])
+    near = [c for c in Lo['cols'] if abs(c['t'] - t) <= PAIR_T] if Lo is not None else []
     if near: return complex(min(near, key=lambda c: abs(c['t'] - t))['at'])
     K = W.pairs(G, b); n = float(len(K['x']) - 1)
     return complex(W._cinterp(2.0 * t * n, K['x'], K['zl']) if t <= 0.5 else W._cinterp(2.0 * (1.0 - t) * n, K['x'], K['zr']))

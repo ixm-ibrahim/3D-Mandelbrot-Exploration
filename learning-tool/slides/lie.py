@@ -18,10 +18,10 @@ bulb UNDER it. A point of space is (z, h): the flat place under it and its heigh
      line belongs to a bulb that hangs on a side of the bulb before, and that ends by itself.
 
 A point kept without lying down is a point of part B's shape. A point kept after lying down once is a point of a
-vertical bulb of slide 1 (slide 6's rule, with the line found, not told). A point kept after lying down twice is a
-point of a bulb on a bulb of slide 4, and so on: no rounds are counted by hand.
+vertical bulb of slide 1 (slide 5's rule, with the line found, not told). A point kept after lying down twice is a
+point of a bulb on a bulb of slide 3, and so on: no rounds are counted by hand.
 
-What is still read from the flat fractal's tables (wish.geo): where each bulb's own line runs (slide 5 finds the
+What is still read from the flat fractal's tables (wish.geo): where each bulb's own line runs (slide 4 finds the
 lines from the 2D formula) and which bulbs hang on a bulb's sides.
 
 THE WAYS. Slide 3 has three ways to stand a bulb upright (wish.WAYS). Lying down is the way's standing turned round:
@@ -35,7 +35,7 @@ as `way`; without it, the way that is set as wish.WAY. The slides call a bulb's 
                                      # -> (kept, how many times each kept point lay down)
     LI.steps(k, p, h)                # one point followed (see there)
     LI.volume(k)                     # the rule on a grid of space (kept in cache\\lie_space_<k>.npz; another way: ..._<k>w<way>.npz)
-    LI.against(k)                    # the rule against the pieces slide 4 placed by hand: numbers
+    LI.against(k)                    # the rule against the pieces slide 3 placed by hand: numbers
     LI.numbers(k)                    # what the slides say of both (kept in cache\\lie_numbers_<k>.json)
 
     python lie.py            prints the numbers of each fractal and draws looks\\lie_solid_<k>.png, lie_above_<k>.png
@@ -55,9 +55,9 @@ import rules as R
 MOST = 8                             # a point lies down at most this many times (python lie.py prints the most that was seen)
 STEP_SPACE = 0.006                   # how far the places of the grid of space are apart (units)
 MARGIN = 0.12                        # the grid of space reaches this far beyond the flat fractal
-ROUNDS = 3                           # the rounds slide 4 placed by hand
+ROUNDS = 3                           # the rounds slide 3 placed by hand
 NEAREST = False                      # True: a point with no bulb under it takes the nearest bulb's own line (tried: it changes little)
-VERSION = 'lie 8'
+VERSION = 'lie 11'
 
 _owner = {}
 
@@ -104,11 +104,14 @@ def _tag(k, way): return '%d%s' % (k, '' if way == 1 else 'w%d' % way)
 
 
 def scene(k, way=None):
-    """a scene of fractal k that stands bulbs upright in the way `way`: for its plans and its flat_of"""
+    """a scene of fractal k that stands bulbs upright in the way `way`: for its plans, its flat_of and across.py's
+    tables. It swells into part B's shape, as every picture of the slides does (swell_to(1)): the test asks part B's
+    question, and a copy that swells into that shape is left where the standing puts it (the rounded bodies made by
+    hand are pressed down onto their ridge, which would set the line across a little lower than it is drawn)."""
     way = _way(way)
     if (k, way) not in _scenes:
         was, W.WAY = W.WAY, way; rec, W.REC = W.REC, None                  # no picture: nothing of it is recorded as a shape
-        try: _scenes[(k, way)] = W.Scene(k, W.View(k))
+        try: Sc = W.Scene(k, W.View(k)); Sc.swell_to(1.0); _scenes[(k, way)] = Sc
         finally: W.WAY = was; W.REC = rec
     return _scenes[(k, way)]
 
@@ -293,7 +296,7 @@ _against = {}
 
 def against(k, rounds=ROUNDS, most=4000, inside=0.85, outside=1.25, way=None):
     """the rule against the pieces placed by hand (the flat fractal swollen as part B's rule swells it, and every
-    chain of up to `rounds` bulbs stood up, as slide 4 places them): places of each piece's two sides are taken at
+    chain of up to `rounds` bulbs stood up, as slide 3 places them): places of each piece's two sides are taken at
     `inside` times their height from the piece's middle surface (inside the piece) and at `outside` times.
     -> {'pieces', 'places', 'in' (the share of the places inside a piece that the rule keeps), 'out' (the share of
     the places outside their piece that the rule does not keep; such a place may lie inside another piece)}.

@@ -20,7 +20,7 @@ with
                         many choices), ...) sets the menu's choices in groups; WAY2 = ((1, the choice's word), ...) with
                         WAY2_MENU (and WAY2_GROUPS, WAY2_LINE as for the first menu): a second menu beside the first,
                         whose choice does not depend on the first's. The page holds the shapes of every pair: see
-                        pair_ways; AUTOPLAY = False: the page rests on its
+                        pair_ways (finer solids only for the pairs of the second menu's first choice); AUTOPLAY = False: the page rests on its
                         first picture until the reader plays it); COLOURS in frames.py: the colours
                         its solids' colour numbers mean, where they are more than base's (optshape.COLOURS)
     frames.py           the slide's pictures: PARTS (how many frames each part of each step takes) and
@@ -402,9 +402,12 @@ def _shapes_job(job):
 def way_fine(S, way=1, k=None):
     """the finer solids a slide keeps for a way: FINE, and for another way than the first WAY_FINE if the slide has it
     (one row of them for every other way, or {way: its row} where a page has room for the finer solids of some ways only).
+    On a slide with a second menu `way` is the number of a pair (pair_ways): the pairs of the second menu's first
+    choice are the ways of a slide without one, the other pairs have no finer solids.
     k: of this fractal; a fractal that the slide's WAY_FINE_OF names keeps, in another way, no more than its row there"""
     fine = tuple(getattr(S, 'FINE', FINE)); other = getattr(S, 'WAY_FINE', WAY_FINE if fine else ())
     if int(way) == 1: return fine
+    if getattr(S, 'WAY2', None) and int(way) > len(S.WAYS): return ()         # a slide with a second menu: finer solids only with that menu's first choice
     row = tuple(other.get(int(way), ())) if isinstance(other, dict) else tuple(other); of = getattr(S, 'WAY_FINE_OF', None) or {}
     if k is not None and int(k) in of: row = tuple(r for r in row if tuple(r) in [tuple(x) for x in of[int(k)]])
     return row
@@ -419,8 +422,10 @@ def make_shapes(folder, ks, only_fine=False, procs=PROCS, way=1):
     jobs = [(folder, k, only_fine, way_fine(S, way, k), way) for k in ks]
     if len(jobs) == 1 or procs <= 1: [_shapes_job(j) for j in jobs]
     else:
-        import multiprocessing as mp
-        with mp.Pool(min(len(jobs), procs)) as pool: pool.map(_shapes_job, jobs, chunksize=1)
+        # (not multiprocessing's Pool: when one of its processes is ended from outside, for lack of memory, it waits for ever;
+        # this one stops the run. A slide whose processes take more than the machine holds: --procs 1, or one fractal at a time)
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(min(len(jobs), procs)) as pool: list(pool.map(_shapes_job, jobs))
     print('shapes done in %.0f s' % (time.time() - t0), flush=True)
 
 
@@ -1223,7 +1228,7 @@ def check_page(S, path, size, counts, mime):
                 kept = [kept_shapes(folder, int(k), way=w)['block']] + [kept_fine(folder, int(k), n, way=w)['block'] for n, word in way_fine(S, w, int(k))]
                 # (on a slide with a second menu: against the pair of the same second choice in the first way, which is held whole)
                 u = pair_under(S, w); low_id = None if u is None else '%s%s' % (k, way_tag(u))
-                if S.WAY2: lows = [D3[low_id]['block'] if low_id in D3 else None]
+                if S.WAY2 and w > len(S.WAYS): lows = [D3[low_id]['block'] if low_id in D3 else None]
                 if D3[k3].get('under') != (low_id if S.WAY2 else k): faults.append('fractal %s: its shapes do not say which shapes they are pared against' % k3)
                 for b, low, whole in zip(blocks, lows, kept):
                     if 'under' not in shapes_table(b):
@@ -1278,11 +1283,11 @@ def make_space_page(folder):
         if S.WAY2: D['ways2'] = [n for n, word in S.WAY2]
         for k in S.WAY_FRACTALS:
             for w in pair_ways(S)[1:]:
-                if S.WAY2:
+                if S.WAY2 and w > len(S.WAYS):
                     # a slide with a second menu: a pair's shapes are pared against those of the same second choice in
-                    # the first way, which are held whole (no finer solids on such a slide)
+                    # the first way, which are held whole, and have no finer solids. (The pairs of the second menu's
+                    # first choice are held as the ways of a slide without one: below.)
                     u = pair_under(S, w); mine = kept_shapes(folder, k, way=w)['block']
-                    if way_fine(S, w, k) or fine: raise SystemExit('%s: a slide with WAY2 has FINE = ()' % folder)
                     every['%dw%d' % (k, w)] = {'block': mine, 'fine': []} if u is None else {'block': pared(mine, kept_shapes(folder, k, way=u)['block']), 'under': '%d%s' % (k, way_tag(u)), 'fine': []}
                     continue
                 # (pared against the first way's shapes of the same fractal: what is the same in both is held once)

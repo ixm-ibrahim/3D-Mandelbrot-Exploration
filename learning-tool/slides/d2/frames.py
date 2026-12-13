@@ -4,7 +4,7 @@ there already is filled. Run by cslide.py (one folder up):
 
     python ..\\cslide.py d2               the whole slide
 
-Everything is placed by the manual approach, as on part C's slide 2 (..\\cy): the flat fractal and its vertical bulbs by
+Everything is placed by the manual approach, as on part C's slide 1 (..\\c1): the flat fractal and its vertical bulbs by
 wish.py (approach 3), the lines and the raised skin by skin.py, whose head tells the wish in full.
 
 After part C three lines of bulbs bound each eighth of the middle bulb's skin, a bare triangle: the flat edge (the

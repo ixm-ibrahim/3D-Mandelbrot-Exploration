@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 4, "bulbs on bulbs". Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 3, "bulbs on bulbs". Run by cslide.py (one folder up):
 
     python ..\\cslide.py c2               the whole slide          python ..\\cslide.py c2 --only 0,16,45    a first look
 
 Every frame is placed by hand with wish.py: nothing here follows a rule of squaring. What the bodies swell into is
 part B's shape (POINTED = 1), as on slide 1: shapes of that kind only touch, they do not run into each other.
+The pictures of the whole fractal (the first and the last) carry the line across of slide 1 on the biggest bulbs
+(lines_across: across.py, laid by the way of the run). The close pictures do not: the middle bulb's line would stand
+between the eye and the bulb the slide goes close to.
 
 The bulb the slide goes close to (target): of the bodies that hang on a side of the middle body, the one whose own
 line ends highest above the plate when the middle body is stood upright. The close picture shows that line BULB_HIGH
@@ -13,12 +16,16 @@ On a finer grid than the pictures' (cslide.py --tiles 4, for the solids of the 3
 one the pictures' grid chose, found by where its line begins: on another grid another bulb can end a little higher.
 
 The five steps (the numbers of frames are the same for the three fractals):
-    0  one frame: the last picture of slide 3 (the flat fractal and the copies of the spine, swollen)
-    1  the picture goes close to the bulb; its own line comes in, standing upright, and its label
+    0  one frame: the last picture of slide 2 (the flat fractal, the copies of the spine and the lines across, swollen)
+    1  the lines across go, one after another, while the picture goes close to the bulb; its own line comes in,
+       standing upright, and its label
     2  the label goes; a copy of what hangs on the bulb's sides rotates up about that line, thin, then swells; its label
     3  the label and the line go; every other body gets its copy the same way, all at once (three rounds: a copy
        about the line of every body of the flat fractal, of every body of those copies, and of every body of those)
-    4  the picture goes back to the whole fractal
+    4  the picture goes back to the whole fractal; the lines across come in, the largest bulb's first
+
+On a finer grid than the pictures' the line across is not worked out: a picture that carries one draws nothing there
+(cslide.py --tiles 4: its frames have no tiles of that grid, and the 3D view shows the next finest).
 """
 import io, os, sys, json, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,6 +36,7 @@ import more as M
 import wish as W
 import cslide as C
 import custom
+import across as AC
 
 S = C.words(HERE)
 PARTS = {
@@ -36,7 +44,7 @@ PARTS = {
     1: (('closer', 16), ('line', 6), ('label', 3)),
     2: (('rotate', 18), ('swell', 8), ('label', 3)),
     3: (('every', 16), ('hold', 2)),
-    4: (('out', 16), ('hold', 2)),
+    4: (('out', 16), ('across', 8), ('hold', 2)),
 }
 BOARD = C.Board(PARTS)
 ROUNDS = 3                           # how many bodies a chain has at most
@@ -44,8 +52,9 @@ BULB_HIGH = 210.0                    # how long the bulb's line is in the close 
 NEAR_MOST = 5.5                      # the close picture is at most this many times as large as the whole one
 SAME_BULB = 0.02                     # on a finer grid: the pictures' bulb is the one whose line begins within this of where the pictures' begins (units)
 POINTED = 1.0                        # what the solids swell into (wish.Scene.swell_to): 1 part B's shape, 0 the rounded bodies made by hand
+ACROSS_GO = 4                        # going close, the lines across are gone after this many frames
 TAG = 'c2'                           # the name the labels' places are kept under
-VERSION = 'c2 6'
+VERSION = 'c2 8'
 _targets = {}
 
 
@@ -99,11 +108,14 @@ def view(k, near):
 
 def state(i):
     """what frame i shows: how near the picture is, the bulb's copy (None: none; else how far rotated up, how
-    swollen), the copies of every other body (how far rotated up and swollen), how strong the line is, the labels"""
+    swollen), the copies of every other body (how far rotated up and swollen), how strong the line is, the labels,
+    across (the share of the lines across that are there, the largest bulb's first; None: none)"""
     n, name, j, c = BOARD.where(i); t = j / float(c)
-    st = {'near': 0.0, 'own': None, 'own_a': 0.0, 'rest': 0.0, 'line': 0.0, 'labels': {}}
-    if n == 1:
+    st = {'near': 0.0, 'own': None, 'own_a': 0.0, 'rest': 0.0, 'line': 0.0, 'labels': {}, 'across': None}
+    if n == 0: st.update(across=1.0)
+    elif n == 1:
         st.update(near=t if name == 'closer' else 1.0, line=0.0 if name == 'closer' else (t if name == 'line' else 1.0))
+        if name == 'closer' and j < ACROSS_GO: st.update(across=1.0 - j / float(ACROSS_GO))
         if name == 'label': st['labels'] = {'line': t}
     elif n == 2:
         st.update(near=1.0, line=1.0, own=C.ease(t) if name == 'rotate' else 1.0, own_a=0.0 if name == 'rotate' else (C.ease(t) if name == 'swell' else 1.0))
@@ -113,8 +125,18 @@ def state(i):
         st.update(near=1.0, own=1.0, own_a=1.0, rest=C.ease(t) if name == 'every' else 1.0, line=max(0.0, 1.0 - j / 3.0) if name == 'every' else 0.0)
         if name == 'every': st['labels'] = {'own': max(0.0, 1.0 - j / 3.0)}
     elif n == 4:
-        st.update(near=1.0 - t if name == 'out' else 0.0, own=1.0, own_a=1.0, rest=1.0)
+        st.update(near=1.0 - t if name == 'out' else 0.0, own=1.0, own_a=1.0, rest=1.0, across=None if name == 'out' else (t if name == 'across' else 1.0))
     return st
+
+
+def lines_across(Sc, share=1.0):
+    """the line across (slide 1) on the picture's biggest bulbs (across.bulbs_of: the largest bulb's first), laid by
+    the Scene's way: the first `share` of them"""
+    try:
+        chains = AC.bulbs_of(Sc.G, Sc.way)
+        for ch in chains[:int(math.ceil(share * len(chains) - 1e-9))]: AC.put(Sc, ch)
+    except Exception:
+        if Sc.k != custom.K: raise           # a fractal of the reader's own on which across.py cannot lay the line goes without it
 
 
 def bulb_line(k, Sc):
@@ -125,8 +147,10 @@ def bulb_line(k, Sc):
 
 def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
+    if st.get('across') and B.GRID > 1: return B.frame()
     v = view(k, st['near']); Sc = W.Scene(k, v); Sc.swell_to(POINTED); G = Sc.G; T = target(k); Sc.flat(1.0); up = set()
     for b in W.spine(G): Sc.copy((b,), 1.0, 1.0); up.add((b,))
+    if st.get('across'): lines_across(Sc, st['across'])
     if st['own'] is not None and st['own'] > 0: Sc.piece(T['chain'], (1.0, st['own']), (1.0, st['own_a']))
     up.add(T['chain'])
     if st['rest'] > 0:

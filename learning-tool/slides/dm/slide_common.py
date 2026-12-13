@@ -8,7 +8,7 @@ is carried out, under the same menu (..\\techs.py: for cslide.py the slide's "wa
 them). Two things are the same for all six: a point gets the bulb that is next to the most of the bulbs its lines go
 to, and a line gets the flat edge's stretch between the bulbs at its two ends. (The bulbs are stood upright by
 approach 3 throughout: the menu is not about that.) The names of the bulbs (xy, xz, yz; and by degrees): part C's
-slide 2 (..\\cy) and skin.py's head.
+slide 1 (..\\c1) and skin.py's head.
 
 Every step's line is made for the technique and the fractal that show (frames.lines), from what mid.py counts: which
 bulb a point gets, how many of the bulbs it is to be next to it is next to, whether another bulb is as good, and how

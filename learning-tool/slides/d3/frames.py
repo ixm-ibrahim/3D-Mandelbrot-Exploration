@@ -6,7 +6,7 @@ Run by cslide.py (one folder up):
     python ..\\cslide.py d3 --way 2       the shapes of the menu's second choice (and --way 3: of its third)
     python ..\\cslide.py d3 --page        the page, from all of them
 
-Everything is placed by the manual approach, as on part C's slide 2 and on slide 3 (..\\cy, ..\\d2): the flat fractal and its vertical
+Everything is placed by the manual approach, as on part C's slide 1 and on slide 3 (..\\c1, ..\\d2): the flat fractal and its vertical
 bulbs (the xz bulbs) by wish.py (approach 3), the yz line (the yz bulbs) and the raised skin by skin.py, the
 bulbs on the skin by fill.py, whose head tells the wish in full.
 

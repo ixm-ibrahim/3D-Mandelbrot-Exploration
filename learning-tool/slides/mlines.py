@@ -15,6 +15,14 @@ angles 0 and 1/2, joined at the middle: all the points whose pull is a plain num
 (the middle) to -1 (the point opposite). For the big heart that is the stretch of the x-axis from 1/4 to -3/4.
 The partner points of a bulb's edge (wish.pairs) are the points at the angles t and 1 - t.
 
+THE TOP OF A BULB. A fractal's bulb carries its biggest side bulbs over and under its middle, a quarter of the way
+round its edge: its 90 bulbs, at the top and the bottom of the bulb as it lies along its line. A round bulb of this
+shape has its top at the angle 1/4 too. The heart has not: its edge lies furthest from the x-axis at the angle 1/3,
+at -1/8 + 0.65i, and there hangs its biggest side bulb (3 iterations); at 1/4 the heart is over its own cusp. So the
+edge is counted from the top (top, by_top): the partner points are handed on at the angles that set the bulb's top a
+quarter of the way round. For a round bulb nothing changes. For the heart the count is the pull's, slid along the
+x-axis: 0 at the cusp, 1/4 at the top, 1/2 opposite.
+
 A bulb hangs on a bulb's edge at every angle a/q that is a fraction: there the cycle takes q times as many
 iterations. Found here: the heart, and from each bulb the bulbs on its edge, as long as a bulb's line is SHORT or
 longer. (The small copies of the whole shape, which hang on nothing, are too small to have a line that long.)
@@ -22,7 +30,7 @@ longer. (The small copies of the whole shape, which hang on nothing, are too sma
     import mlines as ML
     T = ML.lines(k)        # as lines.lines(k): {'lines': [{'z', 'long', 'level', ...}]}; a line has besides
                            #   'per' (the iterations of its bulb's cycle), 'mid' (the bulb's middle),
-                           #   'pl', 'pr' (the partner points of its edge: the angles i/64 and 1 - i/64, i = 1 to 31)
+                           #   'pl', 'pr' (the partner points of its edge: the angles i/64 and 1 - i/64, i = 1 to 31, counted from the bulb's top)
 
 python mlines.py prints the bulbs found and draws looks\\mlines.png.
 """
@@ -33,7 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import base as B
 
-VERSION = 'own lines 2'
+VERSION = 'own lines 3'
 STEP = 0.004             # places on a finished line are about this far apart (lines.STEP)
 SHORT = 0.012            # a bulb whose line would be shorter than this is left out (lines.SHORT)
 HALVINGS = 6             # the partner points: found to this many halvings of the way round the edge (wish.PAIRS)
@@ -96,8 +104,23 @@ def _line(mid, p, root):
     return L.resample(z, max(4, int(round(L.length(z) / STEP)) + 1))
 
 
+def top(mid, p):
+    """the angle (0 to 1/2) at which the bulb's edge lies furthest from the bulb's own line: the TOP of the bulb,
+    where the bulb over its middle hangs (its 90 bulb) -> 1/4 (a round bulb) or 1/3 (a heart)"""
+    t = np.linspace(0.02, 0.48, 231); z, _ = _walk(np.exp(2j * math.pi * t), mid, p); e, _ = _walk(np.array([1.0 + 0j, -1.0 + 0j]), mid, p)
+    d = np.abs(((z - e[0]) * np.conj(e[1] - e[0])).imag); tt = float(t[int(np.argmax(d))])
+    return 1.0 / 3.0 if abs(tt - 1.0 / 3.0) < abs(tt - 0.25) else 0.25
+
+
+def by_top(s, t0):
+    """the angle of the pull at the angle s (0 to 1/2) counted so that the bulb's top is a quarter of the way round:
+    tan(pi t) = tan(pi s) tan(pi t0). That is the pull slid along the bulb's own line (the smooth maps of a disc onto
+    itself that keep 1 and -1 in place slide it along the line between them), by as much as sets the top at i."""
+    s = np.asarray(s, float); return np.arctan2(np.sin(math.pi * s) * math.tan(math.pi * t0), np.cos(math.pi * s)) / math.pi
+
+
 def _partners(mid, p):
-    n = 2 ** HALVINGS; t = np.arange(1, n // 2) / float(n)
+    n = 2 ** HALVINGS; t = by_top(np.arange(1, n // 2) / float(n), top(mid, p))
     zl, _ = _walk(np.exp(2j * math.pi * t), mid, p); zr, _ = _walk(np.exp(-2j * math.pi * t), mid, p)
     return zl, zr
 
