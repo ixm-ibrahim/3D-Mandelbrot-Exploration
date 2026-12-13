@@ -175,13 +175,21 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
             inner(page, "var b=d.querySelectorAll('#stages button[data-n]');b[b.length-1].click();return 1"); time.sleep(1)
             inner_wait(page, "var p=d.getElementById('play');return !p||p.getAttribute('data-going')!=='1'", timeout=90); time.sleep(1)
             t1 = time.time(); w1 = inner(page, PICK % 1); ok1 = inner_wait(page, "return /^1 [1-9]/.test(d.getElementById('pic3d').getAttribute('data-tiles')||'')", timeout=90); g1 = inner(page, TILES); s1 = time.time() - t1
-            w2 = inner(page, PICK % 2); time.sleep(1); far = inner(page, TILES)
+            print('  the tiles | %s: %s after %.1f s' % (w1, g1, s1)); page.shot(os.path.join(OUT, 't19_%d_c01_tiles.png' % W))
+            if not ok1: bad += 1; print('  FAULT: the tiles of the finer solids do not show as they should')
+            inner(page, PICK % 0); inner(page, "d.getElementById('v3dreset').click();d.querySelector('#stages button[data-n]').click();return 1"); time.sleep(2)
+            # slide 1 has no finer grid than High's; slide 2 has, on its steps without a line across (its third step button)
+            page.js("document.querySelector('#bsl button[data-s=\"2\"]').click(); return 1"); shown(page); time.sleep(3)
+            inner(page, "d.querySelectorAll('#stages button[data-n]')[2].click();return 1"); time.sleep(1)
+            inner_wait(page, "var p=d.getElementById('play');return !p||p.getAttribute('data-going')!=='1'", timeout=90); time.sleep(1)
+            w2 = inner(page, PICK % 2); okf = inner_wait(page, "return /^1 [1-9]/.test(d.getElementById('pic3d').getAttribute('data-tiles')||'')", timeout=90); far = inner(page, TILES)
             inner(page, "for(var i=0;i<9;i++)d.getElementById('v3din').click();return 1")
             t1 = time.time(); ok4 = inner_wait(page, "return /^4 [1-9]/.test(d.getElementById('pic3d').getAttribute('data-tiles')||'')", timeout=120); g4 = inner(page, TILES); s4 = time.time() - t1
-            print('  the tiles | %s: %s after %.1f s | %s from afar: %s; near: %s after %.1f s' % (w1, g1, s1, w2, far, g4, s4))
-            page.shot(os.path.join(OUT, 't19_%d_c01_tiles.png' % W))
-            if not ok1 or not ok4 or not far.startswith('1 '): bad += 1; print('  FAULT: the tiles of the finer solids do not show as they should')
-            inner(page, PICK % 0); inner(page, "d.getElementById('v3dreset').click();d.querySelector('#stages button[data-n]').click();return 1"); time.sleep(2)
+            print('  the tiles, slide 2 | %s from afar: %s; near: %s after %.1f s' % (w2, far, g4, s4))
+            page.shot(os.path.join(OUT, 't19_%d_c02_tiles.png' % W))
+            if not okf or not ok4: bad += 1; print('  FAULT: the tiles of the finest grid do not show as they should')
+            inner(page, PICK % 0); inner(page, "d.getElementById('v3dreset').click();d.querySelector('#stages button[data-n]').click();return 1"); time.sleep(1)
+            page.js("window.__ltslides.open(1, 0); return 1"); shown(page); time.sleep(2)
         walk(page, 'c', NC)
         print('last slide of part C, the button says:', state(page)['next'])
         page.js("document.getElementById('bsf3').click(); return 1"); time.sleep(4)
@@ -235,7 +243,7 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
         WAYS = "var b=d.getElementById('waypick'),l=d.querySelector('#waylines p.on');return (b?'choice '+b.options[b.selectedIndex].textContent.slice(0,1):'none')+' | '+(l?l.textContent.slice(0,11):'none')"
         ON_BAR = "var b=document.querySelectorAll('select[data-g=\"ways\"]');return b.length+' on the bar with '+(b.length?b[0].options.length:0)+' choices, '+[].filter.call(b,function(x){return x.disabled}).length+' at rest, '+document.querySelectorAll('button[data-g=\"ways\"]').length+' buttons'"
         PICK = "var b=document.querySelector('select[data-g=\"ways\"]');b.selectedIndex=%d;b.dispatchEvent(new Event('change',{bubbles:true}));return 1"
-        CW = 3                                                                 # part C's first slide with the menu: slide 1 is the wish, slide 2 its line across
+        CW = 2                                                                 # part C's first slide with the menu "Vertical bulbs": slide 1 is the wish
         page.js("window.__ltslides.open(%d, 0); return 1" % CW); shown(page); time.sleep(2)
         if not inner(page, "return d.querySelectorAll('#waypick').length"): bad += 1; print('  FAULT: slide %d of part C has no Way menu' % CW)
         else:
@@ -309,7 +317,7 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
                 st = state(page); page.shot(os.path.join(OUT, 't19_%d_c_mix.png' % W))
                 print('  slide %d of part C, Twisted | %s | opened in way 2: %s | third inflation: %s | then way 1: %s | three pictures: %s | the tool holds way %s'
                       % (mix[0], two, bool(ok), bool(ok8), bool(ok7), len(set((s2, s8, s7))) == 3, st['s']['way']))
-                if two != '2 menus on the bar, with 3 and 5 choices' or not (ok and ok8 and ok7) or len(set((s2, s8, s7))) != 3 or st['s']['way'] != '1':
+                if two != '2 menus on the bar, with 3 and 6 choices' or not (ok and ok8 and ok7) or len(set((s2, s8, s7))) != 3 or st['s']['way'] != '1':
                     bad += 1; print('  FAULT: the two menus do not pick the shapes of their pair of choices')
                 page.js(PICK2 % 0); time.sleep(1)
             page.js(PICK % 0); time.sleep(1)
