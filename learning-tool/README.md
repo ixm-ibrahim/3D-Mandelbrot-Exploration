@@ -8,10 +8,12 @@ The tool has six parts, A to F. Part A is told as nine slides, part B as eleven,
 tool together. The other parts come as they are from `frame.html`.
 
 With every way of every fractal at every resolution the slides of parts A to C are more than one published page may
-hold (256 MiB). So the tool is built as five: parts A and B in one, part C in three (its slides 1 to 6; slide 7 with
-the first four choices of its menu "Inflation"; slide 7 with the other two, and slides 8 and 9), part D in a fifth,
-each with links to the others where a missing part's tab, a missing slide's button and Next would be (see
-"Building").
+hold (256 MiB). So the tool is built as eight: parts A and B in one, part C in six, part D in an eighth, each with
+links to the others where a missing part's tab, a missing slide's button, a missing choice of a menu and Next would
+be (see "Building"). Part C's six: its slides 1 to 6 with the finest solids of approach 3 (the approach the part
+settles on); two more that hold slides 2 to 7 with the finest solids of approach 1 and of approach 2; and slide 7
+dealt out by its menu "Inflation" to three (the first two choices; the third and fourth; the last two, with slides
+8 and 9).
 
 ## What is here
 
@@ -268,7 +270,8 @@ which bulb hangs on which, the partner points).
   minutes). High is there for every pair: as tiles in the tool (`cslide.py c6 --tiles 1 --way N`); the page by
   itself holds finer solids for the first inflation only.
   (While part C had to fit one place of 256 MiB, the highest place was left out, only the first inflation played,
-  and the other pairs had Standard alone. Part C now goes to two places, see "Building", and they are back.)
+  and the other pairs had Standard alone. Part C now goes to six places, see "Building", and they are back; the
+  first inflation's three pairs have the finest grid's tiles too, `cslide.py c6 K --tiles 4 --way N`.)
 - Slide 7 also makes the part's choice (`CONCLUSION` in `c6/slide_common.py`): approach 3, the only one that
   stands every bulb upright on all three fractals with every inflation. From there on a slide stands bulbs
   upright by approach 3 (`APPROACH = 3` in its `frames.py`, set on the `Scene`) and has no menu for it; slide 1
@@ -457,7 +460,10 @@ other is chosen, not derived (above); it shows on Twisted only, and lays 4 of tw
 thin band of a crossing quarter's body comes out of the flat and upright solids, 0.37 to 0.40 of the way out
 along the arm, by 0.0105 units at most: it is the body's own surface there, not a cut. (3) A bulb with a spine
 shorter than 0.05 gets no line in a picture of a whole fractal: its side bulbs would be under ten places of the
-grid. (4) The lines across are not worked out on the finest grid (above). (5) Part D's four slides still stand
+grid. (4) Highest is there where a shape is worked out on the finer grid from the start: slides 1 to 6 and the
+first inflation of slide 7. Slide 7's inflations 2 to 6 and the Mandelbrot set stand on shapes that are counted on
+the pictures' grid (as part B's slides 7 to 10), and no finer count is made: there the menu ends at High, or its
+last choice is greyed, and "Sharpen this view" is what goes finer. Slide 9's finest solids are not made yet: its last choice is greyed until they are. (5) Part D's four slides still stand
 on the line as it was first made (next). (The heart of the Mandelbrot set: its line across was pressed thin
 beside the cusp while it lay there; through the top and bottom bulbs it is not, and no place of its body lies
 over another. Its vertical bulb is the heart rotated a quarter about the x-axis, the part in front of the cusp
@@ -756,8 +762,8 @@ second (`clicked` and `fly` in `cslide_view.js`; up to 120 times, further after 
 A press that moves more than 5 pixels or lasts longer than 0.6 seconds is a drag, not a click. Part A's pictures
 and the older parts zoom on a click the same way (`frame.html`: `zoomPick`); a double click does nothing more.
 Standard is every third place of the grid the solids are worked out on (a place is 0.0014 units of space). High is
-every place of that grid. Highest, on slides 2 to 6 of part C and slides 2 to 6 of part B, is every place of a grid
-four times as fine (0.00035 units): twelve times Standard's fineness each way. At the slide's own eye a place of Standard is under two pixels of
+every place of that grid. Highest, on slides 1 to 6 of part C, the first inflation of its slide 7 and slides 2 to 6
+of part B, is every place of a grid four times as fine (0.00035 units): twelve times Standard's fineness each way. At the slide's own eye a place of Standard is under two pixels of
 the picture, so the levels look alike until the picture is zoomed in: High tells from about four times nearer,
 Highest from about six (see "the tiles" below). While a step plays the picture is drawn at Standard, so that the
 motion runs; the finer picture comes when the slide rests. A page opens with Standard, unless its slide names
@@ -773,7 +779,7 @@ steps end close to a small bulb.
   path that is a sum of four of its places (`_rise`).
   A slide with the menu "Vertical bulbs" holds, for every fractal, the shapes of ways 2 and 3 beside those of way 1
   (`shapes_<k>w2.json`, `shapes_<k>w3.json`). Their finer solid in a page by itself is from every second place
-  (`WAY_FINE`); in the tool they have High's tiles like way 1, and the choice Highest shows High in those ways. A
+  (`WAY_FINE`); in the tool they have tiles like way 1, High's and the finest grid's. A
   slide can keep other finer solids (`FINE` in its `slide_common.py`; `WAY_FINE` for the other ways, one row for
   all of them or `{way: row}`; `WAY_FINE_OF`, `{fractal: row}`, for one fractal's other ways), and a shape with
   fewer finer solids than the menu shows its finest for the choices beyond it.
@@ -791,9 +797,11 @@ steps end close to a small bulb.
   `cslide_view.js`): the picture dims while it is read, and a read that fails is tried twice more. The slide's own
   page, as `cslide.py` makes it, is still one file with everything inside. `check.py` holds each such file against
   the page that names it and adds all files up (`python check.py --other N` counts N bytes more, for slides 1 and
-  11 of part B where they are stand-ins here). All parts in one tool come to 436 MiB with the tiles below, 180
-  over; so the tool is built as three (see "Building"): parts A and B at 125 MiB, part C at 254.8 MiB of the 256,
-  part D at 73 MiB. Part C has 1.2 MiB left: a new picture there needs room made first.
+  11 of part B where they are stand-ins here). All parts in one tool come to more than 850 MiB with the tiles below, more
+  than three times what one place may hold; so the tool is built as eight (see "Building"): parts A and B at 116 MiB,
+  part D at 73 MiB, and part C in six places: slides 1 to 6 with approach 3's finest solids about 250 MiB, slides 2 to 7 with
+  approach 1's 241 and with approach 2's about as much, slide 7's inflations 1 and 2 about 105, its inflations 3
+  and 4 117, and its inflations 5 and 6 with slides 8 and 9 203.
   (With the finer solids in tiles, slides 6 and 9 of part C and slide 4 of part D are still over 20 MiB and have
   such files.)
   *The tiles.* In the tool the finer solids do not lie in the pages either. `cslide.py <slide> --tiles 1` cuts the
@@ -813,17 +821,21 @@ steps end close to a small bulb.
   serves pages, text, pictures and the like, and no file of bare bytes: so a file of tiles is text. `dense.py`
   writes 13 bits as two letters out of 91 (such a text begins with `~`; the viewer's `bytesOf` reads it, and
   base64 as before): 7.7% shorter than base64, which took part C from 253 MiB to 234 with nothing lost.
-  Where part C's room goes: Highest's tiles two fifths, High's a seventh, the pages and the files of shapes
-  beside them the rest. The tiles' packing is near what it can be: second differences came out 37% larger
-  and a guess from the row before 30% larger, and LZMA, 18% smaller, has no reader in a browser. What would
-  still make room takes something away: Highest three times as fine as Standard in place of four is about
-  40 MiB less.
+  Where part C's room goes, in its slides 1 to 6: the pages and the files of shapes beside them 75 MiB, High's
+  tiles 39, and the finest grid's tiles of one approach 112 to about 130 (approach 1: 15, 38 and 59 MiB for the Basilica, the
+  Rabbit and Twisted). The Basilica's finest solids are nearly the same in every approach; the Rabbit's and
+  Twisted's are not, so all three approaches together would be about 320 MiB of finest tiles alone: they are
+  dealt out by approach, one tool each (see "Building"). The tiles' packing is near what it can be: second
+  differences came out 37% larger and a guess from the row before 30% larger, and LZMA, 18% smaller, has no
+  reader in a browser.
   High reads all the tiles of the frame that shows. A whole shape on the fine grid is 35 to 80 million places,
   more than a graphics card should be asked to hold: Highest shows the tiles of the part of the shape the reader
   looks at, once that part holds no more than 8 million places (`TILE_MOST` in `cslide_view.js`; from about six
   times nearer than the slide's own eye, where a place of High is three or more pixels). It reads them when the
   picture has stood still for a moment and shows each over High's as it comes; the card keeps 14 million
-  places of tiles at most. Ways 2 and 3 have High's tiles and no finer ones.
+  places of tiles at most. Every way has both kinds of tiles (`--tiles 1 --way N`, `--tiles 4 --way N`); a tool
+  holds the finest of one approach, and for another the menu's choice leads to the tool that holds them (see
+  "Building").
   The manual approach counts several lengths in grid steps (how near two bulbs touch, how long a patch may be
   before it counts as torn): on the finer grid they are the same lengths of space (`* B.GRID` in `wish.py`), so
   the finer solids are the same shape, only finer. Which of the smallest bulbs are told apart still depends on
@@ -938,14 +950,18 @@ The same holds for part D, whose tab comes after part C's. A tool whose address 
 if a link leads anywhere else.
 
 A part whose shapes are more than one place may hold is dealt out to two places (or more) the same way, by its
-slides. Part C goes to three:
+slides. Part C goes to six (C1: slides 1 to 6; CA1 and CA2: slides 2 to 7 for approaches 1 and 2 at the finest
+grid, below; C2, C4 and C3: slide 7 by its menu "Inflation", C3 with slides 8 and 9):
 
-    python build.py --py-given --only c --slides 1-6 --site site_c1 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:7-7=ADDRESS_C2,c:8-9=ADDRESS_C3
-    python build.py --py-given --only c --slides 7-7 --choices 7:1-4 --site site_c2 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:1-6=ADDRESS_C1,c:8-9=ADDRESS_C3,c:7.5-6=ADDRESS_C3
-    python build.py --py-given --only c --slides 7-9 --choices 7:5-6 --site site_c3 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:1-6=ADDRESS_C1,c:7.1-4=ADDRESS_C2
-    python check.py --site site_c1 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C2,ADDRESS_C3
-    python check.py --site site_c2 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1,ADDRESS_C3
-    python check.py --site site_c3 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1,ADDRESS_C2
+    python build.py --py-given --only c --slides 1-6 --finest 3 --site site_c1 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:7-7=ADDRESS_C2,c:8-9=ADDRESS_C3,c~1=ADDRESS_CA1,c~2=ADDRESS_CA2
+    python build.py --py-given --only c --slides 2-7 --choices 7:1-1 --finest 1 --site site_ca1 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:1-1=ADDRESS_C1,c:8-9=ADDRESS_C3,c:7.2-2=ADDRESS_C2,c:7.3-4=ADDRESS_C4,c:7.5-6=ADDRESS_C3,c~3=ADDRESS_C1,c~3:7-7=ADDRESS_C2,c~2=ADDRESS_CA2
+    python build.py --py-given --only c --slides 2-7 --choices 7:1-1 --finest 2 --opens-with 2 --site site_ca2 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:1-1=ADDRESS_C1,c:8-9=ADDRESS_C3,c:7.2-2=ADDRESS_C2,c:7.3-4=ADDRESS_C4,c:7.5-6=ADDRESS_C3,c~3=ADDRESS_C1,c~3:7-7=ADDRESS_C2,c~1=ADDRESS_CA1
+    python build.py --py-given --only c --slides 7-7 --choices 7:1-2 --finest 3 --site site_c2 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:1-6=ADDRESS_C1,c:8-9=ADDRESS_C3,c:7.3-4=ADDRESS_C4,c:7.5-6=ADDRESS_C3,c~1=ADDRESS_CA1,c~2=ADDRESS_CA2
+    python build.py --py-given --only c --slides 7-7 --choices 7:3-4 --site site_c4 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:1-6=ADDRESS_C1,c:8-9=ADDRESS_C3,c:7.1-2=ADDRESS_C2,c:7.5-6=ADDRESS_C3
+    python build.py --py-given --only c --slides 7-9 --choices 7:5-6 --site site_c3 --elsewhere ab=ADDRESS_AB,d=ADDRESS_D,c:1-6=ADDRESS_C1,c:7.1-2=ADDRESS_C2,c:7.3-4=ADDRESS_C4
+    python check.py --site site_c1 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C2,ADDRESS_C3,ADDRESS_CA1,ADDRESS_CA2
+    python check.py --site site_c2 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1,ADDRESS_C3,ADDRESS_C4,ADDRESS_CA1,ADDRESS_CA2
+                                            # and so on: --link names every other tool the one that is checked may lead to
 
 Each of them is the tool with part C open, and all list all of the part's slides under their own numbers. The
 slides a tool holds are buttons; the others are links to the tool that holds them (drawn with a dashed edge and an
@@ -959,8 +975,9 @@ and stops if a slide that stands elsewhere has a page here too.
 
 One slide can be more than a place may hold, too: part C's slide 7 has the shapes of eighteen pairs of choices
 (156 MB) and High's tiles for each (about as much again). Such a slide is dealt out by the choices of its second
-menu (`--choices 7:1-4`: of slide 7's menu "Inflation" this tool holds the first four; `--elsewhere
-c:7.5-6=ADDRESS`: the fifth and sixth stand there). Both tools hold the slide, under its number. `build.py` takes
+menu (`--choices 7:1-2`: of slide 7's menu "Inflation" this tool holds the first two; `--elsewhere
+c:7.5-6=ADDRESS`: the fifth and sixth stand there). Every such tool holds the slide, under its number (the first
+choice alone is 65 MiB with its finest tiles, the other five 310: three places). `build.py` takes
 the shapes and the tiles of the other choices' pairs out of the tool's page (`dealt`) and tells the page where each
 of them stands (`SLIDE_DATA.away2`). The page's script marks those choices in the menu with an arrow; picking one
 shows a line above the picture with a link to the other tool, and the menu goes back to the choice whose picture
@@ -971,6 +988,26 @@ first choice opens on the first it holds. The shapes of the first pair stay in e
 solids or tiles (8 MB): the page's script knows a fractal by them. A slide's page by itself, as `cslide.py`
 makes it, holds every choice. `check.py` holds these links against `--link` as well, and stops at any other
 address in a slide's page.
+
+And the solids of the finest grid (the menu Resolution's Highest) are more than one place may hold beside the
+slides themselves: slides 1 to 6 are 119 MiB without them, and one approach's finest solids 112 to about 130 MiB more.
+The slides of a part share them (slides 2 to 6 show the same finished shapes; slide 7's first inflation shows
+nothing those do not hold), but the three approaches share little, so they are dealt out by approach and not by
+slide. `--finest 3`: of the finest solids this tool holds those of approach 3 alone (`FINEST_HELD`; a slide without
+the menu "Vertical bulbs" belongs to the approach it is made with, `FINEST_OF` and `approach_of`). For a shape of
+another approach `build.py` leaves the finest tiles out (`tiled`) and, where `--elsewhere c~1=ADDRESS` says which
+tool holds them, names that tool in the shape's place (`away4`): the menu's last choice then reads "Highest ↗", and
+picking it shows a line above the picture with a link there, while the menu stays on the choice whose picture
+shows (`offer` and `finestOut` in `cslide_view.js`; the tool's bar mirrors the menu). Where no tool is named, or a
+shape has no finest tiles at all (slide 7's inflations 2 to 6: their shapes are counted on the pictures' grid, and
+no finer count is made), the choice is greyed. `c~3:7-7=ADDRESS` names the tool for approach 3's finest solids of
+slides 7 to 7 alone (slides 1 to 6 with approach 3 stand in C1, slide 7 with approach 3 in C2). Such a link ends in
+`#part-d-3-w1-k3-r2`: part C, slide 3, approach 1, fractal 3, the menu's third resolution (after a choice of the
+second menu: `#part-d-7.1-w3-k0-r2`); the tool that is opened shows that slide with that approach and fractal, at
+that resolution. So the reader who asks for Highest is two presses from it, whatever the approach. `--opens-with 2`:
+the tool opens the menu "Vertical bulbs" on approach 2, unless the reader picked another there before or the
+address names one (the tool that holds approach 2's finest solids opens on approach 2). `check.py` lets these
+addresses through for the tools `--link` names and counts the shapes whose finest solids stand elsewhere.
 
 The tiles of a slide's finer solids are made after the slide (`--tiles 1`, for each way of a slide with a menu, and
 `--tiles 4` the same where the slide has Highest: `FINEST` in its `slide_common.py`). `--tiles 4` takes three to
