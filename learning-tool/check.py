@@ -121,7 +121,14 @@ def tiles(folder, m, here):
         for r in solid:
             n += 1
             name = J['files'][r[0]] if 0 <= r[0] < len(J['files']) else None
-            if name not in data or len(r) != 17: f += 1; continue
+            if name not in data or len(r) not in (17, 29): f += 1; continue
+            if len(r) == 29:
+                # (the boxes of the tile's two sides, each by itself: build.py, SIDED) each lies in the tile's own box, to a
+                # step of its whole numbers; of a mirrored tile the row's box is the upper side's and the lower side is it turned over
+                box = r[8:14]; e = 1e-4; up, low = r[17:23], r[23:29]
+                inside = lambda b, o: all(b[i] <= b[i + 3] and b[i] >= o[i] - e and b[i + 3] <= o[i + 3] + e for i in range(3))
+                if not (inside(up, box) and inside(low, [box[0], box[1], -box[5], box[3], box[4], -box[2]] if r[6] & 1 else box)):
+                    print('   A TILE whose sides do not lie in its box: %s/%s at %d' % (folder, name, r[1])); f += 1
             nr, nc, nv, fl = r[2], r[3], r[5], r[6]; nq = (nr - 1) * (nc - 1)
             want = (nr * nc + 7) // 8 + (nq + 7) // 8 * (1 if fl & 2 else 2) + nq + 2 * nv * (3 if fl & 1 else 5 if fl & 4 else 6)
             try: got = len(zlib.decompress(data[name][r[1]:r[1] + r[16]]))

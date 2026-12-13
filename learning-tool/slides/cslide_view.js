@@ -12,10 +12,14 @@
   // of the finer solids): SLIDE_SHAPES holds for a fractal, in place of fine, tiles: { from: the name of the list of
   // the fractal's tiles, g1: { a frame a step ends on: [its solids, as numbers of that list] }, g4: the same for the
   // solids of the grid four times as fine }. The list: { files: [names], solids: [[a tile: the number of its file,
-  // where its bytes begin there, then its row as cslide.tiles_of gives it]] }. The menu's second choice shows the
+  // where its bytes begin there, then its row as cslide.tiles_of gives it, and where the tool's build gives them
+  // (build.py, SIDED) the box of its upper side and of its lower side, each by itself]] }. The menu's second choice shows the
   // tiles of g1, all of the frame's; its third the tiles of g4 that lie in what the reader looks at, as soon as
   // those are few enough for the card (TILE_MOST places): while they are read, those that are there show over the
-  // second choice's, and until the reader is near enough the second choice's show alone.
+  // second choice's, and until the reader is near enough the second choice's show alone. Where the tiles in view stay
+  // too many (solids that lie in one another, a tile that holds two far sides), from ZOOM_NEAR on those of them that
+  // a surface of the second choice's tiles hides are left out (veiled), and if they are still too many, those nearest
+  // the picture's middle show, as many as the card takes, over the second choice's.
   // as cslide.kept_shapes and cslide.kept_fine make them: the length of the table (4 bytes), the table (which shapes
   // each frame has), then the numbers of the shapes.
   // A place of space is (x, y, height): x across the picture, y away from the eye, as the slide's pictures have it.
@@ -38,6 +42,9 @@
   var ZOOM_DEEPEST = 30000;                  // ... at the very most
   var GHOST = 0.5;                           // how strong a line or dot shows where a solid hides it, if it is one that is seen through
   var TILE_MOST = 8000000;                   // the finest solids show once the tiles the reader looks at hold no more places than this
+  var ZOOM_NEAR = 8;                         // ... or, from so many times nearer on, those of them nearest the picture's middle that hold so many
+  var VEIL = 256;                            // ... and for that the tiles no surface hides are found in a small picture, so many places across (see veiled)
+  var VEIL_BACK = 0.006;                     // ... in which a tile less than this far behind the nearest surface still counts as seen (units of space)
   var TILE_KEEP = 14000000;                  // the card keeps at most this many places of tiles (those that show, and those last shown)
   var TILE_WAIT = 140;                       // the tiles the reader looks at are read once the picture has stood still for so many ms
   var TILE_EVEN = { 1: 2, 4: 4 };            // the way a tile's places face is evened out over so many places round each, by the tiles' grid (see built)
@@ -484,7 +491,8 @@
   // ---------------------------------------------------------------------------------------------------- the tiles
   // The finer solids of the tool, in files beside the page (see above). stores: the name of a list of tiles -> what
   // is read of it: I its list, tiles: { 'solid tile': a tile }, lists: the tiles of a frame, once found.
-  // A tile: row (its row in the list), box (the box of space it lies in), places (how many the card holds for it),
+  // A tile: row (its row in the list), box (the box of space it lies in), sides (the boxes of its upper and its lower
+  // side, where the list gives them: else null), places (how many the card holds for it),
   // state (0 not read, 1 being read, 2 on the card), stamp (the last picture it showed in), and once on the card
   // vao, count (for its upper and its lower side) and the buffers b.
   var stores = {}, askTimer = 0, asking = null;
@@ -511,7 +519,7 @@
       for (j = 0; j < rows.length; j++) {
         id = ids[i] + ' ' + j; T = S.tiles[id]; r = rows[j];
         // (org: the tile's least place, in whole steps of its scale: see the vertex shader)
-        if (!T) { T = S.tiles[id] = { row: r, box: r.slice(8, 14), org: [Math.round(r[8] * r[7]), Math.round(r[9] * r[7]), Math.round(r[10] * r[7])], even: TILE_EVEN[grid] || 0, places: r[5] * ((r[6] & 1) ? 1 : 2), state: 0, stamp: 0, fails: 0 }; }
+        if (!T) { T = S.tiles[id] = { row: r, box: r.slice(8, 14), sides: r.length >= 29 ? [r.slice(17, 23), r.slice(23, 29)] : null, org: [Math.round(r[8] * r[7]), Math.round(r[9] * r[7]), Math.round(r[10] * r[7])], even: TILE_EVEN[grid] || 0, places: r[5] * ((r[6] & 1) ? 1 : 2), state: 0, stamp: 0, fails: 0 }; }
         out.push(T);
       }
     }
@@ -674,11 +682,90 @@
     }
     return false;
   }
+  // How near the picture's middle the box of space shows, and how near the eye: [how far its outline is from the
+  // middle of the nearest pane, in quarters of the pane's half (whole ones), the depth of its nearest corner].
+  function nearness(box, R) {
+    var hi, h, s, sx, sy, px, py, pz, i, x, y, t, qx, qy, z, ax, bx, ay, by2, zz, d, best = Infinity, deep = -Infinity;
+    for (hi = 0; hi < homes.length; hi++) {
+      h = homes[hi]; s = h.pxu * cam.zoom; sx = s / ((h.x1 - h.x0) / 2); sy = s / (H / 2); px = h.x - cam.sx; py = h.y - cam.sy; pz = h.t - cam.st;
+      ax = ay = Infinity; bx = by2 = zz = -Infinity;
+      for (i = 0; i < 8; i++) {
+        x = box[(i & 1) ? 3 : 0] - px; y = box[(i & 2) ? 4 : 1] - py; t = box[(i & 4) ? 5 : 2] - pz;
+        qx = (R[0] * x + R[1] * y + R[2] * t) * sx; qy = (R[3] * x + R[4] * y + R[5] * t) * sy; z = R[6] * x + R[7] * y + R[8] * t;
+        if (qx < ax) { ax = qx; } if (qx > bx) { bx = qx; } if (qy < ay) { ay = qy; } if (qy > by2) { by2 = qy; } if (z > zz) { zz = z; }
+      }
+      x = Math.max(ax, -bx, 0); y = Math.max(ay, -by2, 0); d = Math.floor(4 * Math.sqrt(x * x + y * y));
+      if (d < best || (d === best && zz > deep)) { best = d; deep = zz; }
+    }
+    return [best, deep];
+  }
+  // The boxes a tile shows in: those of its two sides where they are known (a thick solid's two skins lie far apart,
+  // and the box that holds both shows in many more views than either), else the one box of both (a mirrored tile
+  // lies on both sides of the plate).
+  function boxes(T) {
+    if (!T.boxes) { T.boxes = T.sides || [T.row[6] & 1 ? [T.box[0], T.box[1], -T.box[5], T.box[3], T.box[4], T.box[5]] : T.box]; }
+    return T.boxes;
+  }
+  function shows(T, R) { var b = boxes(T), i; for (i = 0; i < b.length; i++) { if (seen(b[i], R)) { return true; } } return false; }
+  // What hides what: how deep the nearest surface of the tiles `all` (the second choice's, all of them there) lies
+  // at every place of a small picture of what the reader looks at: { w, h, z: toward the eye, counted from the
+  // picture's middle; -Infinity where nothing is }. Drawn once for an eye and a frame (key). null: no such picture
+  // (the picture has more than one pane).
+  var veil = null;
+  function veiled(key, all, R) {
+    var h, w, hh, buf, z, i;
+    if (veil && veil.key === key) { return veil; }
+    if (!gl || homes.length !== 1) { return null; }
+    h = homes[0]; w = VEIL; hh = Math.max(2, Math.round(w * H / (h.x1 - h.x0)));
+    if (glc.width < w || glc.height < hh) { return null; }
+    gl.viewport(0, 0, w, hh); gl.scissor(0, 0, w, hh);
+    aim(R, [h.x - cam.sx, h.y - cam.sy, h.t - cam.st], h.pxu * cam.zoom, h);
+    gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(loc.probe, 1); gl.uniform1f(loc.alpha, 1); gl.uniform1f(loc.plain, 0); gl.uniform1f(loc.lift, 0); gl.disable(gl.BLEND); gl.depthMask(true);
+    gl.uniform4f(loc.wts, 1, 0, 0, 0);
+    tilesOn(all, null);
+    gl.uniform3f(loc.org, 0, 0, 0); gl.uniform2f(loc.whole, 1, 0); gl.bindVertexArray(null); gl.uniform1f(loc.probe, 0);
+    buf = new Uint8Array(w * hh * 4); gl.readPixels(0, 0, w, hh, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    z = new Float32Array(w * hh);
+    for (i = 0; i < w * hh; i++) { z[i] = buf[i * 4 + 2] > 127 ? -Infinity : deepNow[1] - (2 * (buf[i * 4] + buf[i * 4 + 1] / 255) / 255 - 1) / deepNow[0]; }
+    veil = { key: key, w: w, h: hh, z: z };
+    return veil;
+  }
+  // Is the box of space hidden in the picture V: at every place of it that the box shows at (and one place round
+  // them), the nearest surface lies nearer the eye than all of the box, by more than VEIL_BACK
+  function hidden(box, R, V) {
+    var h = homes[0], s = h.pxu * cam.zoom, sx = s / ((h.x1 - h.x0) / 2), sy = s / (H / 2), px = h.x - cam.sx, py = h.y - cam.sy, pz = h.t - cam.st;
+    var i, j, x, y, t, qx, qy, z, ax = Infinity, ay = Infinity, bx = -Infinity, by2 = -Infinity, zz = -Infinity, i0, i1, j0, j1;
+    for (i = 0; i < 8; i++) {
+      x = box[(i & 1) ? 3 : 0] - px; y = box[(i & 2) ? 4 : 1] - py; t = box[(i & 4) ? 5 : 2] - pz;
+      qx = (R[0] * x + R[1] * y + R[2] * t) * sx; qy = (R[3] * x + R[4] * y + R[5] * t) * sy; z = R[6] * x + R[7] * y + R[8] * t;
+      if (qx < ax) { ax = qx; } if (qx > bx) { bx = qx; } if (qy < ay) { ay = qy; } if (qy > by2) { by2 = qy; } if (z > zz) { zz = z; }
+    }
+    i0 = Math.max(0, Math.floor((ax + 1) / 2 * V.w) - 1); i1 = Math.min(V.w - 1, Math.floor((bx + 1) / 2 * V.w) + 1);
+    j0 = Math.max(0, Math.floor((ay + 1) / 2 * V.h) - 1); j1 = Math.min(V.h - 1, Math.floor((by2 + 1) / 2 * V.h) + 1);
+    if (i0 > i1 || j0 > j1) { return false; }
+    zz += VEIL_BACK;
+    for (j = j0; j <= j1; j++) { for (i = i0; i <= i1; i++) { if (!(V.z[j * V.w + i] > zz)) { return false; } } }
+    return true;
+  }
+  // of the tiles `want`, those nearest the picture's middle (of equally near ones, those nearest the eye) that hold
+  // TILE_MOST places together
+  function nearest(want, R) {
+    var out = [], n = 0, i;
+    want.forEach(function (T) {
+      var b = boxes(T), j, e; T.near = null;
+      for (j = 0; j < b.length; j++) { e = nearness(b[j], R); if (!T.near || e[0] < T.near[0] || (e[0] === T.near[0] && e[1] > T.near[1])) { T.near = e; } }
+    });
+    want = want.slice().sort(function (a, b) { return a.near[0] - b.near[0] || b.near[1] - a.near[1]; });
+    for (i = 0; i < want.length && n + want[i].places <= TILE_MOST; i++) { out.push(want[i]); n += want[i].places; }
+    return out;
+  }
   // The tiles that show for the frame f of the shapes k, as the reader's choice of the menu and the eye have it:
-  // { grid, list } and, while the finest tiles of the part in view are being read, under: the tiles that show behind
-  // those of them that are there. null: none (the page's own solids show). What is missing is asked for.
+  // { grid, list } and, while the finest tiles of the part in view are being read (or where only those nearest the
+  // picture's middle show), under: the tiles that show behind those of them that are there. null: none (the page's own
+  // solids show). What is missing is asked for.
   function tiled(k, f, B, R) {
-    var Tk = SH[k] && SH[k].tiles, S, list, all = null, want, n = 0, ready = 0, i, cols = B.table.colours;
+    var Tk = SH[k] && SH[k].tiles, S, list, all = null, want, n = 0, ready = 0, i, part = false, V, cols = B.table.colours;
     if (!Tk || level < 1 || !Tk.from || (!Tk.g1 && !Tk.g4)) { return null; }
     S = store(Tk.from);
     if (!S.I) { return null; }
@@ -689,13 +776,22 @@
     }
     if (level >= 2 && Tk.g4 && Tk.g4[f]) {
       list = tilesOf(S, k + ' 4 ' + f, Tk.g4[f], 4); want = []; ready = 0;
-      for (i = 0; i < list.length; i++) {
-        // (a mirrored tile lies on both sides of the plate)
-        if (seen(list[i].row[6] & 1 ? [list[i].box[0], list[i].box[1], -list[i].box[5], list[i].box[3], list[i].box[4], list[i].box[5]] : list[i].box, R)) { want.push(list[i]); n += list[i].places; if (list[i].state === 2) { ready++; } }
+      for (i = 0; i < list.length; i++) { if (shows(list[i], R)) { want.push(list[i]); n += list[i].places; } }
+      if (n > TILE_MOST && cam.zoom >= ZOOM_NEAR && all) {
+        V = veiled([k, f, cam.zoom, cam.sx, cam.sy, cam.st, glc.width, glc.height].concat(R).join(' '), all, R);
+        if (V) {
+          n = 0;
+          want = want.filter(function (T) {
+            var b = boxes(T), j;
+            for (j = 0; j < b.length; j++) { if (seen(b[j], R) && !hidden(b[j], R, V)) { n += T.places; return true; } }
+            return false;
+          });
+        }
+        if (n > TILE_MOST) { want = nearest(want, R); part = true; n = 0; }
       }
       if (n <= TILE_MOST && want.length) {
-        want.forEach(function (T) { T.cols = cols; T.stamp = stamp; });
-        if (ready === want.length) { return { grid: 4, list: want, name: '4 ' + want.length }; }
+        want.forEach(function (T) { T.cols = cols; T.stamp = stamp; if (T.state === 2) { ready++; } });
+        if (ready === want.length) { return part ? { grid: 4, list: want, under: all, name: '4 ' + want.length + ' over 1 ' + all.length } : { grid: 4, list: want, name: '4 ' + want.length }; }
         ask(S, want, true);
         if (all && ready) { return { grid: 4, list: want.filter(function (T) { return T.state === 2; }), under: all, name: '1 ' + all.length + ' 4 ' + ready + ' of ' + want.length }; }
       }

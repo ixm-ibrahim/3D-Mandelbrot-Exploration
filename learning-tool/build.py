@@ -1151,15 +1151,23 @@ class Tiles:
 
     def __init__(self, out, k): self.out = out; self.k = k; self.names = {}; self.solids = []; self.files = []; self.open = {}; self.size = 0; self.places = {}
 
-    def solid(self, name, grid):
-        if (name, grid) in self.names: return self.names[(name, grid)]
+    def solid(self, name, grid, sided=False):
         path = os.path.join(TILE_LISTS, 'tiles', name)
+        # (sided: each tile's row is followed by the boxes of its two sides, see SIDED)
+        sides = json.load(io.open(path + '.sides.json', encoding='utf-8')) if sided and grid == 4 and os.path.isfile(path + '.sides.json') else None
+        if (name, grid) in self.names:
+            had = self.solids[self.names[(name, grid)]]
+            if sides:
+                for t, sd in zip(had, sides):
+                    if len(t) == 17: t.extend(sd)
+            return self.names[(name, grid)]
         rows = json.load(io.open(path + '.json', encoding='utf-8')); data = io.open(path + '.bin', 'rb').read(); at = 0; tiles = []
         tag = {1: 'a', 4: 'b'}[grid]
+        if sides: assert len(sides) == len(rows), name; rows = [row + sd for row, sd in zip(rows, sides)]
         for row in rows:
             cur = self.open.get(tag)
-            if cur is None or len(cur[1]) + row[-1] > TILE_FILE and len(cur[1]): cur = self.flush(tag)
-            tiles.append([cur[0], len(cur[1])] + row); cur[1].extend(data[at:at + row[-1]]); at += row[-1]
+            if cur is None or len(cur[1]) + row[14] > TILE_FILE and len(cur[1]): cur = self.flush(tag)
+            tiles.append([cur[0], len(cur[1])] + row); cur[1].extend(data[at:at + row[14]]); at += row[14]
             self.places[grid] = self.places.get(grid, 0) + row[3] * (1 if row[4] & 1 else 2)
         assert at == len(data), name
         self.names[(name, grid)] = len(self.solids); self.solids.append(tiles)
@@ -1193,6 +1201,11 @@ AWAY2_SAYS = [u'\u201c%s\u201d is shown in another tool, which holds the rest of
 # FINEST_OF: the slides without that menu whose bulbs are stood upright by one approach (0, and every slide not
 # named: of no approach, held everywhere).
 FINEST_WAYED = ('cw', 'c2', 'c4', 'c5', 'c6')
+# SIDED: the slides whose finest solids lie in one another (slide 9 of part C: the same bulb stood at seven angles about
+# its spine). There the tiles in view never get few enough for the 3D view by the tiles' own boxes, each of which
+# reaches from one skin of its solid to the other. The rows of such a slide's finest tiles are followed by the box of
+# each side by itself (slides/cslide.py, tile_sides; slides/tiles/<name>.sides.json), and the 3D view goes by those.
+SIDED = ('c8',)
 FINEST_OF = {'c1': 3, 'c8': 3, 'c9': 3}
 AWAY4_SAYS = [u'The Highest resolution of these shapes is in another tool: every approach\u2019s finest solids are more than one tool may hold.', u'Open it there \u2197']
 def approach_of(d, D, shape):
@@ -1257,7 +1270,7 @@ def tiled(s, d, stores, out, bare=(), n=0, key=''):
             if L.get('grid') != grid or sorted(L['at']) != ends: raise SystemExit('%s: the tiles of fractal %s (grid %d) are of the frames %s, the steps end on %s' % (d, k3, grid, sorted(L['at']), ends))
         if k not in stores: stores[k] = Tiles(out, k)
         T = {'from': 't%d.json' % k}
-        for grid, L in sorted(lists.items()): T['g%d' % grid] = dict((f, [stores[k].solid(name, grid) for name in names]) for f, names in L['at'].items())
+        for grid, L in sorted(lists.items()): T['g%d' % grid] = dict((f, [stores[k].solid(name, grid, d in SIDED) for name in names]) for f, names in L['at'].items())
         if away4: T['away4'] = away4; said = True
         every[k3]['tiles'] = T; every[k3].pop('fine', None); found = True
     if not found: return s

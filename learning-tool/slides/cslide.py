@@ -45,6 +45,8 @@ and everything else is here, the same for every slide:
     python cslide.py c1 --tiles 1        the tiles of the slide's finer solids for the tool (..\\build.py), from every
                                          place of the grid; --tiles 4: from every place of a grid four times as fine
                                          (4 to 11 GB a fractal with its lines across: one at a time). With --way N: of that way. No page
+    python cslide.py c8 --sides          the box of each side of every tile of the slide's finest solids, for solids
+                                         cut before these were kept (tiles\\<name>.sides.json; --tiles 4 keeps them itself)
 
 What it writes into the slide's folder:
     timeline_<k>.json             size, frames a second, the frames' names, the steps, how long each step's last frame stays
@@ -54,7 +56,8 @@ What it writes into the slide's folder:
     shapes_<k>w<way>.json, fine_<k>w<way>_<n>.json      the same for another way of standing a bulb upright (--way)
     tiles_<k>_g<G>.json, tiles_<k>w<way>_g<G>.json      (--tiles G) which solids show at the frames the steps end on, by the
                                   names their tiles are kept under in tiles\\ beside this file (a solid lies there once,
-                                  whichever slides show it): <name>.json its tiles' rows, <name>.bin their bytes
+                                  whichever slides show it): <name>.json its tiles' rows, <name>.bin their bytes,
+                                  <name>.sides.json (finest grid) the box of each side of each tile
     <NAME>-slide.html             the page: one file with everything inside it, in the form of part B's slides
   and with --pictures (or for a slide with VIEW3D = False):
     frames\\<k>\\f_000.png ...     the frames in play order, 960 x 600, white ground
@@ -771,7 +774,8 @@ def kept_fine(folder, k, stride, anew=False, way=1):
 #     The lower side is left out where it is the upper side with the heights turned over ('mirror': what lies flat),
 #     and its heights where they are the upper side's (what stands upright)
 #   what is known of it beside its bytes (tile_row): its measures, its scale, the box of space it lies in
-# A solid's tiles are kept in tiles/<a name made from their bytes>.bin, with .json beside it: its tiles' rows.
+# A solid's tiles are kept in tiles/<a name made from their bytes>.bin, with .json beside it: its tiles' rows, and for
+# a solid of the finest grid .sides.json: the box of each side of each tile by itself (tile_sides).
 # A slide keeps tiles_<k>_g<grid>.json: {'grid', 'at': {a frame its steps end on: [its solids' names]}}.
 TILE = 253
 TILE_GRIDS = ((1, 1.0), (4, 2.0))    # (the grid, how many times as fine its whole numbers of space are as SCALE3)
@@ -827,6 +831,54 @@ def tile_places(row):
     return row[3] * (1 if row[4] & TILE_MIRROR else 2)
 
 
+def tile_sides(row, blob):
+    """the box of space each of a tile's two sides lies in by itself, read back from the tile's bytes ->
+    [least x, y, height, most x, y, height] of the upper side, then the same of the lower side.
+    A tile's own box (its row) holds both sides: of a thick solid it reaches from one skin to the other, so it shows
+    in far more views than either skin does. The 3D view asks for the tiles of the finest grid by what is in view,
+    and where solids lie in one another the tiles' own boxes never get few enough (build.py, SIDED)."""
+    nr, nc, ring, nv, flags, sc = row[:6]; raw = np.frombuffer(zlib.decompress(blob), np.uint8); nq = (nr - 1) * (nc - 1)
+    at = ((nr * nc + 7) >> 3) + ((nq + 7) >> 3) * (1 if flags & TILE_SAME_OK else 2) + nq
+    first = [int(round(row[6 + i] * sc)) for i in range(3)]; out = []; up = None
+    for s in ((0,) if flags & TILE_MIRROR else (0, 1)):
+        box = [0.0] * 6
+        for i in range(3):
+            if s == 1 and i == 2 and flags & TILE_SAME_T: box[2], box[5] = up[2], up[5]; continue
+            W = np.cumsum(raw[at:at + nv].astype(np.int64) + 256 * raw[at + nv:at + 2 * nv].astype(np.int64)) & 65535; at += 2 * nv
+            box[i] = float(np.floor((int(W.min()) + first[i]) / sc * 1e5) / 1e5); box[i + 3] = float(np.ceil((int(W.max()) + first[i]) / sc * 1e5) / 1e5)
+        if s == 0: up = box
+        out += box
+    assert at == len(raw), 'a tile that is not whole'
+    if flags & TILE_MIRROR: out += [up[0], up[1], -up[5], up[3], up[4], -up[2]]
+    return out
+
+
+def keep_sides(name):
+    """the boxes of the sides of a kept solid's tiles (tile_sides), kept beside its rows: tiles/<name>.sides.json"""
+    path = os.path.join(TILES, name)
+    if os.path.isfile(path + '.sides.json'): return False
+    with open(path + '.json', encoding='utf-8') as fh: rows = json.load(fh)
+    with open(path + '.bin', 'rb') as fh: data = fh.read()
+    at = 0; out = []
+    for row in rows: out.append(tile_sides(row, data[at:at + row[-1]])); at += row[-1]
+    assert at == len(data), name
+    tag = '.%d.part' % os.getpid()
+    with open(path + '.sides.json' + tag, 'w', encoding='utf-8', newline='\n') as fh: json.dump(out, fh, separators=(',', ':'))
+    os.replace(path + '.sides.json' + tag, path + '.sides.json')
+    return True
+
+
+def make_sides(folder):
+    """the sides' boxes of every solid of the finest grid that the slide's lists of tiles name (cslide.py --sides)"""
+    import glob
+    grid = TILE_GRIDS[-1][0]; names = set(); new = 0
+    for path in sorted(glob.glob(os.path.join(folder, 'tiles_*_g%d.json' % grid))):
+        with open(path, encoding='utf-8') as fh: L = json.load(fh)
+        for got in L['at'].values(): names.update(got)
+    for name in sorted(names): new += 1 if keep_sides(name) else 0
+    print('   %s: the sides of %d solids of grid %d (%d of them new)' % (os.path.basename(folder), len(names), grid, new), flush=True)
+
+
 def keep_solid(m, fine):
     """a solid's tiles into the folder of tiles -> the solid's name there (made from its tiles' bytes)"""
     import hashlib
@@ -839,6 +891,7 @@ def keep_solid(m, fine):
         os.replace(path + '.bin' + tag, path + '.bin')
         with open(path + '.json' + tag, 'w', encoding='utf-8', newline='\n') as fh: json.dump([row for row, blob in got], fh, separators=(',', ':'))
         os.replace(path + '.json' + tag, path + '.json')
+    if fine == TILE_GRIDS[-1][1]: keep_sides(name)
     return name, len(got), sum(tile_places(row) for row, blob in got), sum(len(blob) for row, blob in got)
 
 
@@ -1506,7 +1559,7 @@ def font(px, bold=False):
 
 # ==================================================================================================================== the run
 def main(argv):
-    valued = ('--only', '--procs', '--budget', '--quality', '--way', '--tiles'); known = ('--keep-frames', '--look', '--page', '--shapes', '--pictures', '--fine')
+    valued = ('--only', '--procs', '--budget', '--quality', '--way', '--tiles'); known = ('--keep-frames', '--look', '--page', '--shapes', '--pictures', '--fine', '--sides')
     pos = []; opts = {}; flags = set(); i = 0
     while i < len(argv):
         a = argv[i]
@@ -1521,6 +1574,7 @@ def main(argv):
     if not pos: raise SystemExit(__doc__)
     folder = os.path.join(HERE, pos[0]) if not os.path.isabs(pos[0]) else pos[0]
     if not os.path.isfile(os.path.join(folder, 'frames.py')): raise SystemExit('no slide in %s' % folder)
+    if '--sides' in flags: make_sides(folder); return 0
     if '--tiles' in opts:
         # the tiles of the finer solids, from the grid named (TILE_GRIDS): said before anything of the fractals is read
         if int(opts['--tiles']) not in dict(TILE_GRIDS): raise SystemExit('--tiles: the grids are %s' % ', '.join(str(g) for g, fine in TILE_GRIDS))
