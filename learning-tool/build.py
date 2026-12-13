@@ -33,7 +33,12 @@
 #                                    approach the choice is marked and leads to the tool that holds its finest solids:
 #                                    --elsewhere ...,c~1=ADDRESS,c~2=ADDRESS (that tool holds the same slides; such an
 #                                    address ends in #part-d-3-w1-k3-r2: part C, slide 3, approach 1, fractal 3, the
-#                                    menu's third resolution). An approach that is not named there: the choice is greyed
+#                                    menu's third resolution). An approach that is not named there: the choice is greyed.
+#                                    ...,c~3:7-7=ADDRESS: approach 3's finest solids of the slides 7 to 7 stand there (and
+#                                    those of its other slides where c~3=ADDRESS says, if that is given)
+#   python build.py --only c --slides 2-7 --finest 2 --opens-with 2   -> the menu "Vertical bulbs" opens on approach 2
+#                                    (a tool that holds one approach's finest solids opens on that approach), unless
+#                                    the reader picked another in this tool before or the address names one
 #   python build.py --site DIR    -> the tool goes to DIR beside this file (unless given: site)
 #   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b10, DIR\s11 and DIR\c1 ... (unless given: slides\)
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
@@ -79,21 +84,33 @@ if '--choices' in sys.argv:
     assert SLIDES_ONLY[0] <= CHOICES[0] <= SLIDES_ONLY[1] and 1 <= CHOICES[1] <= CHOICES[2], '--choices: a slide the tool holds, and its choices FIRST-LAST'
 ELSE_CHOICES = []
 # of the finest grid's solids the tool may hold those of some approaches only (--finest 3, --finest 1-2), and where
-# the others' stand: {approach: the address}, from --elsewhere c~1=ADDRESS
+# the others' stand: [(approach, first slide, last slide, the address)], from --elsewhere c~1=ADDRESS (every slide) or
+# c~3:7-7=ADDRESS (those slides)
 FINEST_HELD = None
 if '--finest' in sys.argv:
     m = re.match(r'(\d)(?:-(\d))?$', sys.argv[sys.argv.index('--finest') + 1])
     assert m and ONLY == 'c', '--finest APPROACH or FIRST-LAST goes with --only c'
     FINEST_HELD = set(range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1))
-ELSE_FINEST = {}
+OPENS_WITH = sys.argv[sys.argv.index('--opens-with') + 1] if '--opens-with' in sys.argv else None
+assert OPENS_WITH in (None, '1', '2', '3'), '--opens-with 1, 2 or 3'
+ELSE_FINEST = []
 for t in sorted(ELSEWHERE):
-    mf = re.match(r'([a-z]+)~(\d)$', t)
-    if mf and mf.group(1) == ONLY and FINEST_HELD is not None: ELSE_FINEST[int(mf.group(2))] = ELSEWHERE.pop(t)
+    mf = re.match(r'([a-z]+)~(\d)(?::(\d+)-(\d+))?$', t)
+    if mf and mf.group(1) == ONLY and FINEST_HELD is not None: ELSE_FINEST.append((int(mf.group(2)), int(mf.group(3) or 1), int(mf.group(4) or 10 ** 6), ELSEWHERE.pop(t)))
+
+
+def finest_at(ap, n):
+    """the address of the tool that holds the finest solids of approach ap for slide n (the narrowest range of slides
+    that names it), or None"""
+    at = sorted((b - a, addr) for q, a, b, addr in ELSE_FINEST if q == ap and a <= n <= b)
+    return at[0][1] if at else None
+
+
 for t in sorted(ELSEWHERE):
     m = re.match(r'([a-z]+)(?::(\d+)-(\d+))?$', t); mc = re.match(r'([a-z]+):(\d+)\.(\d+)-(\d+)$', t)
     if SLIDES_ONLY and m and m.group(1) == ONLY: ELSE_SLIDES.append((int(m.group(2) or 1), int(m.group(3) or 10 ** 6), ELSEWHERE.pop(t)))
     elif CHOICES and mc and mc.group(1) == ONLY and int(mc.group(2)) == CHOICES[0]: ELSE_CHOICES.append((int(mc.group(3)), int(mc.group(4)), ELSEWHERE.pop(t)))
-for t, at in list(ELSEWHERE.items()) + [(ONLY, at) for a, b, at in ELSE_SLIDES + ELSE_CHOICES] + [(ONLY, at) for at in ELSE_FINEST.values()]:
+for t, at in list(ELSEWHERE.items()) + [(ONLY, at) for a, b, at in ELSE_SLIDES + ELSE_CHOICES] + [(ONLY, at) for q, a, b, at in ELSE_FINEST]:
     assert t in dict(TOOLS) and (t != ONLY or SLIDES_ONLY or FINEST_HELD is not None), '--elsewhere: %s is not another tool' % t
     assert re.match(r'https://claude\.ai/[A-Za-z0-9/_-]+$', at), '--elsewhere: the address of the other tool, without anything after it'
 PAGES = sys.argv[sys.argv.index('--pages') + 1] if '--pages' in sys.argv else os.path.join(HERE, 'slides')
@@ -511,6 +528,8 @@ SCRIPT = u"""<script>
      which slides have it). A slide with a menu of other choices (part B's slide 7, the new point; part C's slides 7
      and 8, the inflation) keeps what is picked on it to itself */
   function wayed(n) { var w = set && set.ways; return !!w && !!w[(n == null ? cur : n) - 1]; }
+  var WAY0 = __WAY0__;                                          /* the approach this tool opens on (build.py --opens-with), or null */
+  if (WAY0) way = WAY0;
   try { var wy = localStorage.getItem('lt-c-way'); if (wy === '1' || wy === '2' || wy === '3') way = wy; } catch (e) {}
   /* the slide a part was left on */
   function left(k) {
@@ -1081,7 +1100,7 @@ def build():
                            ensure_ascii=False, sort_keys=True, separators=(',', ':'))
         t = t.replace(u'__V__', G['version']).replace(u'__MB__', u'%d' % round(sum(f['size'] for f in G['files']) / 1048576.0))
     outs = json.dumps(OUT_PARTS, ensure_ascii=False, sort_keys=True)
-    t = once(old, STYLE + SCRIPT.replace(u'__SETS__', sets).replace(u'__OUT__', outs).replace(u'__PY__', u"'own'" if PY else u"'given'" if PYG else u'false').replace(u'__GIVEN__', given) + old)
+    t = once(old, STYLE + SCRIPT.replace(u'__SETS__', sets).replace(u'__OUT__', outs).replace(u'__PY__', u"'own'" if PY else u"'given'" if PYG else u'false').replace(u'__GIVEN__', given).replace(u'__WAY0__', u"'%s'" % OPENS_WITH if OPENS_WITH else u'null') + old)
     return t
 
 
@@ -1231,8 +1250,8 @@ def tiled(s, d, stores, out, bare=(), n=0, key=''):
         shape = int((mk.group(2) or 'w1')[1:]); ap = approach_of(d, D, shape); away4 = None
         if FINEST_HELD is not None and ap and ap not in FINEST_HELD and 4 in lists:
             del lists[4]; ways = D.get('ways') or []; mr = re.search(r'<select id="v3dres" data-finest="(\d)"', s)
-            if ap in ELSE_FINEST and mr:
-                away4 = '%s#part-%s-%d%s-w%d-k%d-r%s' % (ELSE_FINEST[ap], key, n, '.%d' % ((shape - 1) // len(ways) + 1) if D.get('ways2') and ways else '', ap, k, mr.group(1))
+            if finest_at(ap, n) and mr:
+                away4 = '%s#part-%s-%d%s-w%d-k%d-r%s' % (finest_at(ap, n), key, n, '.%d' % ((shape - 1) // len(ways) + 1) if D.get('ways2') and ways else '', ap, k, mr.group(1))
         ends = sorted(set(str(st['last']) for st in D['set'][str(k)]['stages']))
         for grid, L in lists.items():
             if L.get('grid') != grid or sorted(L['at']) != ends: raise SystemExit('%s: the tiles of fractal %s (grid %d) are of the frames %s, the steps end on %s' % (d, k3, grid, sorted(L['at']), ends))
