@@ -12,8 +12,8 @@ ends on either side, the root where it hangs on and the far end), its arm (to th
 and its upright. The bulbs of a bulb's edge are named by degrees: 0 at an end of the spine, 90 at an end of the arm,
 45 halfway. A bulb has three directions of its own, x along its spine, y along its arm, z up: the flat bulbs are
 the xy bulbs, the vertical bulbs the xz bulbs, the bulbs of the line across the yz bulbs (skin.py's head).
-(The slide holds what the folders c1 and cy held as slides 1 and 2; cy is no slide any more. The folders cw, c2 to
-c6, c9 and c8 hold slides 2 to 9.)
+(Slide 2, the folder cw, tells the three approaches to the vertical bulbs; slide 3, the folder cy, how the line
+across is laid; the folders c2 to c6, c9 and c8 hold slides 4 to 10.)
 """
 NAME = 'what-we-expect'
 HEADING = 'What we expect: vertical bulbs and a line of bulbs across, from each bulb’s three lines'
@@ -23,7 +23,7 @@ UNDER = ('The flat fractal has bulbs on its sides only. The vertical bulbs of pa
 STATUS = ('wish', 'A wish, made by the manual approach.',
           'We say ourselves where each part of the 3D shape goes: a program copies each bulb of the flat fractal and rotates the copy a quarter about each of the bulb’s three lines. '
           'No formula is run in space: this is the shape we want a formula to give, not a shape a formula gave. '
-          'The vertical bulbs are stood upright by approach 3 (slide 2). Slide 7 runs the same rule as a test for every point of space.')
+          'The vertical bulbs are stood upright by approach 3 (slide 2); slide 3 tells how the line across is laid. Slide 8 runs the same rule as a test for every point of space.')
 NAMES = ('Names from here on: x runs along a bulb’s spine, y along its arm, z up. '
          'The flat bulbs are the xy bulbs, the vertical bulbs the xz bulbs, the bulbs of the line across the yz bulbs.')
 STAGE_LINE = {

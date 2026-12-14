@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 8, the Mandelbrot set with vertical bulbs. Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 9, the Mandelbrot set with vertical bulbs. Run by cslide.py (one folder up):
 
     python ..\\cslide.py c9 --way 2      the shapes of the menu's second inflation (and so for 3 to 5)
     python ..\\cslide.py c9              the shapes of the first inflation, the finer solids, and the page
 
 Before: python ..\\mset.py (the flat shape and the count of every option on it), as for ..\\b10.
 
-Slide 7's pieces (..\\c6\\frames.py), for the one flat shape mset.py keeps as the row 9 of base's table. What that
+Slide 8's pieces (..\\c6\\frames.py), for the one flat shape mset.py keeps as the row 9 of base's table. What that
 shape needs of its own is in three places:
     ..\\mlines.py     its bulbs' spines and the partner points of their edges. The three fractals' are found by steps
                      back through the formula; this shape has none (every point is its own c). They are found from
@@ -42,7 +42,7 @@ MS.shape()
 PARTS = {0: (('still', 1),), 1: (('up', 12),), 2: (('line', 14),), 3: (('one', 8), ('two', 8), ('three', 8))}
 BOARD = C.Board(PARTS)
 ROUNDS = 3                           # how many bodies a chain has at most
-APPROACH = 3                         # how a bulb is stood upright (wish.WAYS): what slide 7 settles on
+APPROACH = 3                         # how a bulb is stood upright (wish.WAYS): what slide 8 settles on
 EYE = 25.0                           # the eye stands this many degrees above the plate,
 ROUND = 35.0                         # and this many round to the side: the upright bulbs are seen from the side
 HEART_MESH = 0.2                     # the heart is the largest bulb by far and its line's body smooth: the 3D view's surface of it takes every fifth of the places a side bulb's takes (across.FIN_MESH: every third)

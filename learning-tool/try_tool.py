@@ -178,7 +178,7 @@ with shot.open_page(url, size=(W, H), theme='light') as page:
             print('  the tiles | %s: %s after %.1f s' % (w1, g1, s1)); page.shot(os.path.join(OUT, 't19_%d_c01_tiles.png' % W))
             if not ok1: bad += 1; print('  FAULT: the tiles of the finer solids do not show as they should')
             inner(page, PICK % 0); inner(page, "d.getElementById('v3dreset').click();d.querySelector('#stages button[data-n]').click();return 1"); time.sleep(2)
-            # slide 1 has no finer grid than High's; slide 2 has, on its steps without a line across (its third step button)
+            # slide 2 has a finer grid than High's: the tiles of the finest grid show once the reader has come near (its third step button)
             page.js("document.querySelector('#bsl button[data-s=\"2\"]').click(); return 1"); shown(page); time.sleep(3)
             inner(page, "d.querySelectorAll('#stages button[data-n]')[2].click();return 1"); time.sleep(1)
             inner_wait(page, "var p=d.getElementById('play');return !p||p.getAttribute('data-going')!=='1'", timeout=90); time.sleep(1)

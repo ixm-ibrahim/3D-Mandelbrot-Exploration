@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's slide 8: the Mandelbrot set (the shape of part B's last slide, where
+"""slide_common.py : the fixed words of part C's slide 9: the Mandelbrot set (the shape of part B's last slide, where
 every point is its own c) with vertical bulbs and the line across, for an inflation of part B picked from a menu. The pictures:
 frames.py; everything else: cslide.py, one folder up.
 
-The menu is slide 7's second one (..\\c6\\slide_common.py: the same six inflations, under the same words); for
+The menu is slide 8's second one (..\\c6\\slide_common.py: the same six inflations, under the same words); for
 cslide.py its choices are the slide's "ways" (WAYS), as on part B's slide of this shape (..\\b10). There is no menu
-for how a bulb is stood upright: slide 7 settles on approach 3, and on this shape the three approaches give the same
+for how a bulb is stood upright: slide 8 settles on approach 3, and on this shape the three approaches give the same
 bulbs (the two sides of each bulb lie straight across its spine: a bulb is slid by a fortieth of its length at most,
 and rotated by less than a degree; python ..\\mlines.py and the head of frames.py). There is one flat shape, so the
 page has no fractal buttons."""
@@ -22,7 +22,7 @@ HEADING = 'The same for the Mandelbrot set: vertical bulbs, the line across, and
 UNDER = ('Part B ended on the Mandelbrot set, inflated. Its bulbs have spines too: from the point where a bulb hangs on, through its middle, to the point opposite. '
          'So the wish is the same. Pick an inflation from the menu.')
 STATUS = ('wish', 'A wish, made by the manual approach.',
-          'As on slide 7, by approach 3: copies of bulbs, rotated up round bulb spines, and the bulbs of the line across, each inflated like the bulb it is a copy of. '
+          'As on slide 8, by approach 3: copies of bulbs, rotated up round bulb spines, and the bulbs of the line across, each inflated like the bulb it is a copy of. '
           'On this shape the three approaches of slide 2 give the same bulbs.')
 STAGE_LINE = {
     0: 'The Mandelbrot set with the inflation picked: its 3D shape from part B.',

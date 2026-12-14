@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's last slide, 9: what the lines of bulbs leave bare (the flat bulbs,
+"""slide_common.py : the fixed words of part C's last slide, 10: what the lines of bulbs leave bare (the flat bulbs,
 the vertical bulbs and the line across of slide 1), and the wish for surface bulbs that part D takes up. The pictures: frames.py; everything else: cslide.py, one folder up.
 
-The manual approach, as on slide 1, by approach 3 only (what slide 7 settles on; a bulb is rotated round its spine,
+The manual approach, as on slide 1, by approach 3 only (what slide 8 settles on; a bulb is rotated round its spine,
 here by other angles than a quarter too): the slide has no menu. The third wish is part B's (slide 1 of part B, "3. Surface
 bulbs"); the Lathe is part A's (a flat shape rotated round an axis by every angle: rings)."""
 NAME = 'the-surface-bulb-wish'

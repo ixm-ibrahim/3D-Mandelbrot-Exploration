@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 7, "one test for every point of space". Run by cslide.py:
+"""frames.py : the pictures of part C's slide 8, "one test for every point of space". Run by cslide.py:
 
     python ..\\cslide.py c6               the shapes of the first pair of choices, and the page
     python ..\\cslide.py c6 --way 2       the shapes of the second pair (and so for 3 to 18: see below)
@@ -33,7 +33,7 @@ The six steps (the numbers of frames are the same for the three fractals and for
     1  it swells into part B's shape: the points that are kept at once
     2  every bulb's vertical bulbs (chains of one bulb): kept after a quarter about a spine
     3  every bulb's line across: kept after a quarter about an arm or an upright
-    4  the picture comes close to the bulb slide 3 goes close to; the bulbs on bulbs (chains of two), and with them
+    4  the picture comes close to the bulb slide 4 goes close to; the bulbs on bulbs (chains of two), and with them
        the lines across of the bulbs of the first upright copies
     5  the chains of three; the picture goes back to the whole fractal
 With every inflation the bulbs of a step rise, and the middle bulb's line is rotated in; the other bulbs' lines
@@ -61,12 +61,12 @@ PARTS = {
     5: (('rise', 10), ('out', 12)),
 }
 BOARD = C.Board(PARTS)
-ROUNDS = 3                           # the chains have at most this many bulbs (as slide 3)
+ROUNDS = 3                           # the chains have at most this many bulbs (as slide 4)
 VERSION = 'c6 11'
 _heights = {}
 
 
-def F2(): return C._module(os.path.join(HERE, '..', 'c2'), 'frames')          # slide 3: the bulb it goes close to, and its close view
+def F2(): return C._module(os.path.join(HERE, '..', 'c2'), 'frames')          # slide 4: the bulb it goes close to, and its close view
 
 
 def option_now():
@@ -100,7 +100,7 @@ def ZOOM_BUDGET(k):
 
 
 def state(i):
-    """what frame i shows: near (0 the whole fractal, 1 close to slide 3's bulb), flat (how swollen the flat fractal
+    """what frame i shows: near (0 the whole fractal, 1 close to slide 4's bulb), flat (how swollen the flat fractal
     is), rise (how far the chains of one, two and three bulbs have come), across (how far the lines across have
     come: None, not there)"""
     n, name, j, c = BOARD.where(i); t = j / float(c)

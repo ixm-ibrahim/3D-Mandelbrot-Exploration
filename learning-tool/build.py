@@ -15,18 +15,18 @@
 #                                    not hold lead to the other places: --elsewhere ab=ADDRESS,c=ADDRESS,d=ADDRESS says
 #                                    where each of the other tools is (a tool that is not named: its parts say that
 #                                    they stand elsewhere and no more; one bare ADDRESS: every other tool is there)
-#   python build.py --only c --slides 1-6   -> a tool that holds those slides of part C alone (a part whose shapes are
+#   python build.py --only c --slides 1-7   -> a tool that holds those slides of part C alone (a part whose shapes are
 #                                    more than one place may hold goes to two places or more). The buttons of the
 #                                    part's other slides, Back before its first slide and Next after its last lead to
 #                                    the tool that holds them: --elsewhere ...,c=ADDRESS (every other slide of the part
-#                                    is there) or ...,c:7-9=ADDRESS (those slides are); a slide that is not named says
-#                                    no more than that it stands elsewhere. An address ends in #part-d-7: part C, slide 7.
-#   python build.py --only c --slides 7-9 --choices 7:5-6   -> of slide 7's second menu the tool holds the choices 5 to 6
+#                                    is there) or ...,c:8-10=ADDRESS (those slides are); a slide that is not named says
+#                                    no more than that it stands elsewhere. An address ends in #part-d-8: part C, slide 8.
+#   python build.py --only c --slides 8-10 --choices 8:5-6   -> of slide 8's second menu the tool holds the choices 5 to 6
 #                                    alone (a slide whose shapes are more than one place may hold is dealt out by the
 #                                    choices of that menu). The other choices are marked in the menu and lead to the
-#                                    tool that holds them: --elsewhere ...,c:7.1-4=ADDRESS (such an address ends in
-#                                    #part-d-7.3: part C, slide 7, the menu's third choice)
-#   python build.py --only c --slides 1-6 --finest 3   -> of the solids of the finest grid (the Resolution menu's last
+#                                    tool that holds them: --elsewhere ...,c:8.1-4=ADDRESS (such an address ends in
+#                                    #part-d-8.3: part C, slide 8, the menu's third choice)
+#   python build.py --only c --slides 1-7 --finest 3   -> of the solids of the finest grid (the Resolution menu's last
 #                                    choice) the tool holds those of approach 3 alone: every approach's are more than
 #                                    one place may hold, and the slides of a part share them, so they are dealt out by
 #                                    approach and not by slide (--finest 1-2: of approaches 1 and 2). For another
@@ -34,9 +34,9 @@
 #                                    --elsewhere ...,c~1=ADDRESS,c~2=ADDRESS (that tool holds the same slides; such an
 #                                    address ends in #part-d-3-w1-k3-r2: part C, slide 3, approach 1, fractal 3, the
 #                                    menu's third resolution). An approach that is not named there: the choice is greyed.
-#                                    ...,c~3:7-7=ADDRESS: approach 3's finest solids of the slides 7 to 7 stand there (and
+#                                    ...,c~3:8-8=ADDRESS: approach 3's finest solids of the slides 8 to 8 stand there (and
 #                                    those of its other slides where c~3=ADDRESS says, if that is given)
-#   python build.py --only c --slides 2-7 --finest 2 --opens-with 2   -> the menu "Vertical bulbs" opens on approach 2
+#   python build.py --only c --slides 2-8 --finest 2 --opens-with 2   -> the menu "Vertical bulbs" opens on approach 2
 #                                    (a tool that holds one approach's finest solids opens on that approach), unless
 #                                    the reader picked another in this tool before or the address names one
 #   python build.py --site DIR    -> the tool goes to DIR beside this file (unless given: site)
@@ -72,10 +72,10 @@ ELSEWHERE = dict(item.split('=', 1) for item in ELSEWHERE.split(',')) if ELSEWHE
 # the slides of the one part the tool holds, where it does not hold them all: (first, last)
 SLIDES_ONLY = tuple(int(x) for x in sys.argv[sys.argv.index('--slides') + 1].split('-')) if '--slides' in sys.argv else None
 assert SLIDES_ONLY is None or (ONLY in ('c', 'd') and len(SLIDES_ONLY) == 2 and 1 <= SLIDES_ONLY[0] <= SLIDES_ONLY[1]), '--slides FIRST-LAST goes with --only c or --only d'
-# where the part's other slides stand: [(first, last, the address)], from --elsewhere c=ADDRESS or c:7-9=ADDRESS
+# where the part's other slides stand: [(first, last, the address)], from --elsewhere c=ADDRESS or c:8-10=ADDRESS
 ELSE_SLIDES = []
 # of one slide's second menu the tool may hold some choices only: (the slide, the first choice it holds, the last),
-# and where the others stand: [(first, last, the address)], from --elsewhere c:7.1-4=ADDRESS
+# and where the others stand: [(first, last, the address)], from --elsewhere c:8.1-4=ADDRESS
 CHOICES = None
 if '--choices' in sys.argv:
     m = re.match(r'(\d+):(\d+)-(\d+)$', sys.argv[sys.argv.index('--choices') + 1])
@@ -85,7 +85,7 @@ if '--choices' in sys.argv:
 ELSE_CHOICES = []
 # of the finest grid's solids the tool may hold those of some approaches only (--finest 3, --finest 1-2), and where
 # the others' stand: [(approach, first slide, last slide, the address)], from --elsewhere c~1=ADDRESS (every slide) or
-# c~3:7-7=ADDRESS (those slides)
+# c~3:8-8=ADDRESS (those slides)
 FINEST_HELD = None
 if '--finest' in sys.argv:
     m = re.match(r'(\d)(?:-(\d))?$', sys.argv[sys.argv.index('--finest') + 1])
@@ -158,14 +158,15 @@ SLIDES_A = [
 # part C's slides (their pages are made by slides\cslide.py: python slides\cslide.py c1, and so on)
 SLIDES_C = [
     (1, 'c1', 'what-we-expect-slide.html', 'What we expect', 'plays'),
-    (2, 'cw', 'three-ways-to-stand-a-bulb-upright-slide.html', 'Three approaches', 'plays'),
-    (3, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
-    (4, 'c3', 'where-the-bulb-spines-come-from-slide.html', 'Where the bulb spines come from', 'plays'),
-    (5, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
-    (6, 'c5', 'which-bulb-spine-slide.html', 'Which bulb spine', 'plays'),
-    (7, 'c6', 'one-test-for-every-point-slide.html', 'One test for every point', 'plays'),
-    (8, 'c9', 'mandelbrot-set-with-vertical-bulbs-slide.html', 'The Mandelbrot set', 'plays'),
-    (9, 'c8', 'the-surface-bulb-wish-slide.html', 'The surface bulb wish', 'plays'),
+    (2, 'cw', 'three-ways-to-stand-a-bulb-upright-slide.html', 'Vertical bulbs: three approaches', 'plays'),
+    (3, 'cy', 'the-line-across-slide.html', 'The line across', 'plays'),
+    (4, 'c2', 'bulbs-on-bulbs-slide.html', 'Bulbs on bulbs', 'plays'),
+    (5, 'c3', 'where-the-bulb-spines-come-from-slide.html', 'Where the bulb spines come from', 'plays'),
+    (6, 'c4', 'where-the-vertical-bulbs-come-from-slide.html', 'Where the vertical bulbs come from', 'plays'),
+    (7, 'c5', 'which-bulb-spine-slide.html', 'Which bulb spine', 'plays'),
+    (8, 'c6', 'one-test-for-every-point-slide.html', 'One test for every point', 'plays'),
+    (9, 'c9', 'mandelbrot-set-with-vertical-bulbs-slide.html', 'The Mandelbrot set', 'plays'),
+    (10, 'c8', 'the-surface-bulb-wish-slide.html', 'The surface bulb wish', 'plays'),
 ]
 # part D's slides (their pages are made by slides\cslide.py: python slides\cslide.py dt; dt and dm have a menu of six: also --way 2 ... --way 6,
 # d3 one of three: --way 2 and --way 3; then --page)
@@ -525,8 +526,8 @@ SCRIPT = u"""<script>
   try { var f = localStorage.getItem('lt-b-fractal'); if (f === '0' || f === '1' || f === '3' || (PYTHON && f === CUSTOM_K)) fractal = f; } catch (e) {}
   try { var cu = JSON.parse(localStorage.getItem('lt-custom') || 'null'); if (cu && isFinite(+cu.x) && isFinite(+cu.y)) cust = { x: +cu.x, y: +cu.y, go: !!cu.go }; } catch (e) {}
   /* the way of standing a bulb upright the reader picked on a slide that has the menu "Vertical bulbs" (set.ways says
-     which slides have it). A slide with a menu of other choices (part B's slide 7, the new point; part C's slides 7
-     and 8, the inflation) keeps what is picked on it to itself */
+     which slides have it). A slide with a menu of other choices (part B's slide 7, the new point; part C's slides 8
+     and 9, the inflation) keeps what is picked on it to itself */
   function wayed(n) { var w = set && set.ways; return !!w && !!w[(n == null ? cur : n) - 1]; }
   var WAY0 = __WAY0__;                                          /* the approach this tool opens on (build.py --opens-with), or null */
   if (WAY0) way = WAY0;
@@ -543,8 +544,8 @@ SCRIPT = u"""<script>
      slides of the open part that stand in another tool, the slide's number -> that tool's address with the slide
      named after it ('': not known where). Such a slide's buttons are links, and so are Back and Next beside it. */
   function away(n) { return !!set && !!set.away && set.away[n] != null; }
-  /* the slide an address names (#part-d-7: the frame page keeps it as __ltat), taken once. An address can name a
-     choice of the slide's second menu after it (#part-d-7.5): the slide's page is told it at the end of its own
+  /* the slide an address names (#part-d-8: the frame page keeps it as __ltat), taken once. An address can name a
+     choice of the slide's second menu after it (#part-d-8.5): the slide's page is told it at the end of its own
      address (pick2: the slide and the choice) */
   var pick2 = null, pickR = null;
   function named(k) {
@@ -1074,8 +1075,8 @@ def build():
         t = once(u"if(!k){try{k=localStorage.getItem('lt-part')}catch(e){}}",
                  u"if(!k){try{k=localStorage.getItem('lt-part')}catch(e){}if(k&&%s.indexOf(k)>=0)k=null}" % json.dumps(sorted(OUT_PARTS), separators=(',', ':')))
         if ONLY != 'ab': t = once(u"start:k||'a'", u"start:k||'%s'" % dict(TOOLS)[ONLY][0])
-    # an address can name a slide after the part (#part-d-7): the viewer opens the part on it
-    # (and after the slide a choice of its second menu, the approach, the fractal and the resolution: #part-d-7.1-w3-k1-r2)
+    # an address can name a slide after the part (#part-d-8): the viewer opens the part on it
+    # (and after the slide a choice of its second menu, the approach, the fractal and the resolution: #part-d-8.1-w3-k1-r2)
     t = once(u"function fromHash(){var m=/^#part-([a-z])$/.exec(location.hash||'');return m?m[1]:null}",
              u"function fromHash(){var m=/^#part-([a-z])(?:-([0-9]+)(?:\\.([0-9]+))?(?:-w([1-9]))?(?:-k([0-9]))?(?:-r([0-9]))?)?$/.exec(location.hash||'');if(m&&m[2])window.__ltat={k:m[1],n:+m[2],c:m[3]?+m[3]:0,w:m[4]||null,f:m[5]||null,r:m[6]||null};return m?m[1]:null}")
     if PART_D_SLIDES:
@@ -1200,8 +1201,8 @@ AWAY2_SAYS = [u'\u201c%s\u201d is shown in another tool, which holds the rest of
 # of. A slide with the menu of approaches: its choice (a slide with two menus: the first menu's choice of the pair);
 # FINEST_OF: the slides without that menu whose bulbs are stood upright by one approach (0, and every slide not
 # named: of no approach, held everywhere).
-FINEST_WAYED = ('cw', 'c2', 'c4', 'c5', 'c6')
-# SIDED: the slides whose finest solids lie in one another (slide 9 of part C: the same bulb stood at seven angles about
+FINEST_WAYED = ('cw', 'cy', 'c2', 'c4', 'c5', 'c6')
+# SIDED: the slides whose finest solids lie in one another (slide 10 of part C: the same bulb stood at seven angles about
 # its spine). There the tiles in view never get few enough for the 3D view by the tiles' own boxes, each of which
 # reaches from one skin of its solid to the other. The rows of such a slide's finest tiles are followed by the box of
 # each side by itself (slides/cslide.py, tile_sides; slides/tiles/<name>.sides.json), and the 3D view goes by those.

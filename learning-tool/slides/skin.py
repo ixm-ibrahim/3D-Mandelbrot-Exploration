@@ -982,7 +982,7 @@ def raise_skin(Sc, b, rise=1.0, way=WAY, across=False):
 
 
 # ================================================================================================ the yz line: 90, 45, 90
-# THE LINE, THE BULB'S OWN ARMS and THE ROUND PICTURE in the head: the line as part C's slide 2 shows it. (Part D's slides 3 and 4 still
+# THE LINE, THE BULB'S OWN ARMS and THE ROUND PICTURE in the head: the line as part C's slide 3 shows it. (Part D's slides 3 and 4 still
 # stand on the line as it was before: put, first_at, loft: the whole stretch of the edge from the bulb over the middle
 # to the end of the spine, laid by the spine. They are to be made anew on this one.)
 INNER_GRID = 0.0013          # a body's inside is worked out on a grid of its own about this coarse (units), whatever grid the pictures have

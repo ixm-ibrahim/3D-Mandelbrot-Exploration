@@ -1,27 +1,42 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 4, "where a bulb's lines come from". Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 5, "where a bulb's lines come from". Run by cslide.py (one folder up):
 
     python ..\\cslide.py c3               the whole slide          python ..\\cslide.py c3 --only 0,20,44    a first look
 
-Nothing is placed by hand: the own lines are those of lines.py (the middle bulb's own line, and every other one
-found from it by steps back through the 2D formula). What the slide says of them is measured here before a frame is
-drawn (prepare):
-  - z*z + c lays every line of the steps 1 to LEVELS onto a line of the step before, to within FIT;
+Nothing is placed by hand: the spines are those of lines.py (the middle bulb's spine, and every other one found
+from it by steps back through the 2D formula), and the arms are found here the same way. What the slide says of them
+is measured before a frame is drawn (prepare):
+  - z*z + c lays every spine of the steps 1 to LEVELS onto a spine of the step before, to within FIT;
   - the straight stretch from the middle bulb's root to its middle, taken back through the formula once round the
     bulbs of the cycle, comes back onto itself (it moves by less than SAME), bent by a hair (by less than NEAR), or
     wound round the middle (it moves by more and is longer after every round); where it settles, it settles on the
     line of lines.py to within SETTLED;
-  - the middle bulb's arm (own.py: the line u = 0 of the bulb's own coordinates, from the root of the one 90 bulb
-    through the middle to the root of the other), taken through the formula once round the cycle, lies on the far
-    half of the spine to within ARM_FIT, and the lines to the 45 bulbs (the own angles 1/8, 3/8, 5/8, 7/8) on the
-    arm: one round of the formula squares the bulb's own coordinate, so it doubles those angles. Not where the
-    stretch winds round the middle (Twisted: the formula does not square the own coordinate there); the arm and
-    the lines to the 45 bulbs are then read from the bulb's shape, as own.py has them.
+  - the middle bulb's arm lies on own.py's line u = 0 (the bulb's own coordinates, which across.py lays the line
+    across by) to within ARM_FIT, and the lines to the 45 bulbs on own.py's lines of the angles 1/8, 3/8, 5/8, 7/8:
+    where one round of the formula brings the middle back to itself (the Basilica, the Rabbit). Where it does not
+    (Twisted), the arm lies to within ARM_FIT on the ways straight up the warmth from its two ends to the middle
+    (lines.warm_way: how the spine was read from the bulb's shape; measured from NECK_OFF off the edge), and how
+    far own.py's line lies from it is said.
+
+THE ARM. One round of the formula (as many iterations as the cycle has bulbs) lays the middle bulb onto itself twice
+over, and takes the middle to one point of it, v: the middle itself where the cycle's own point is the middle (the
+Basilica, the Rabbit), a point beside it else (Twisted). A line from a point q of the edge to v, taken back once
+round the cycle (lines.round_back: a step back for each bulb of the cycle), gives two lines that meet at the
+middle, and their other ends are the two points of the edge that one round takes to q. So
+
+    the line from the far end to v,     taken back once round the cycle, is the ARM (its ends: the roots of the 90 bulbs)
+    the lines from the arm's ends to v, taken back the same way,         are the lines to the 45 bulbs
+
+and the line from the root to v, taken back, is the spine itself. On the Basilica and the Rabbit the line from the
+far end to v is the far half of the spine, and the lines from the arm's ends to v are the arm's two halves: nothing
+but the formula. On Twisted the lines to v are read from the bulb's shape as its spine was: the ways straight up
+the warmth when the bulb is warmed at v (lines.warm_way). The arm of every other bulb is the middle bulb's arm taken
+back through the formula, step by step, as the spines are.
 
 A line that is taken back is drawn on its way: each of its places z starts at z*z + c, the place of the line it
 comes from, and moves straight to z. Two lines leave every line, one for each of the two bulbs the formula lays
-onto that line's bulb. The stretch of step 2 goes the same way, from bulb to bulb of the cycle, until it is in the
-middle bulb again.
+onto that line's bulb. The stretch of step 2 and the lines of step 4 go the same way from bulb to bulb of the
+cycle, until they are in the middle bulb again.
 
 The seven steps (the numbers of frames are the same for the three fractals):
     0  one frame: the flat fractal from straight above
@@ -30,13 +45,13 @@ The seven steps (the numbers of frames are the same for the three fractals):
        and once more (the place it left stays faintly in sight); the label that says where it came back
     3  the label goes; where the stretch settles it becomes the line (else it goes, and the line of lines.py grows
        from the root to the middle); the line's mirror image through the middle grows; the line's label
-    4  that label goes; the arm (red): each of its places starts where one round of the formula lays it, on the far
-       half of the spine, and moves straight to where it is (where the stretch winds round the middle the arm
-       grows from the middle instead); its label; then the four lines to the 45 bulbs leave the arm the same way
-    5  that label and the lines to the 45 bulbs go; the two lines of the first step back leave the middle bulb's
-       line and move to their bulbs, and the two arms of those bulbs leave the middle bulb's arm; the label at one
-       of the lines
-    6  the label goes; the lines of every further step back, one step after the other
+    4  that label goes; the point v (a small dot) and the line from the far end to it; the line is taken back once
+       round the cycle and comes into the middle bulb as the two halves of the arm (red); its label; then the lines
+       from the arm's two ends to v are taken back the same way: the four lines to the 45 bulbs
+    5  that label, the dot and the lines to the 45 bulbs go; the two spines of the first step back leave the middle
+       bulb's spine and move to their bulbs, and the two arms of those bulbs leave the middle bulb's arm; the label
+       at one of the spines
+    6  the label goes; the spines and the arms of every further step back, one step after the other
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -60,7 +75,7 @@ PARTS = {
     1: (('root', 6), ('mid', 6)),
     2: (('go', 3), ('stretch', 6), ('round', 14), ('again', 10), ('label', 3)),
     3: (('go', 3), ('settle', 8), ('mirror', 8), ('label', 3)),
-    4: (('go', 3), ('arm', 12), ('label', 3), ('more', 10)),
+    4: (('go', 3), ('from', 5), ('arm', 16), ('label', 3), ('more', 14)),
     5: (('go', 3), ('back', 16), ('label', 3)),
     6: (('go', 3), ('levels', EACH * (LEVELS - 1)), ('hold', 2)),
 }
@@ -71,11 +86,17 @@ SAME = 1e-6                          # a stretch that moves by less than this in
 NEAR = 0.01                          # one that moves by less than this has come back bent by a hair
 SETTLED = 0.004                      # where the stretch settles, it lies this near the line of lines.py after SETTLE_ROUNDS rounds
 SETTLE_ROUNDS = 8
-ARM_FIT = 0.008                      # how far one round of the formula may lay a place of the arm from the far half of the spine (and of a line to a 45 bulb from the arm)
+ARM_FIT = 0.008                      # how far a place of the arm (of a line to a 45 bulb) may lie from the line it is measured against
 ARM_PTS = 60                         # places of each half of the arm
+ARM_FINE = 480                       # ... and of the line it is taken back from, before the places are picked
+ARM_STEP = 0.005                     # the arm of a bulb of a step back has its places about this far apart (units), and no fewer than ARM_LEAST
+ARM_LEAST = 9
+ARM_ON = 0.006                       # the arm of a bulb of a step back crosses that bulb's spine: its middle lies this near the spine
+NECK_OFF = 0.02                      # a way straight up the warmth is not measured this near the edge: the bulb's neck there is thinner than the grid can tell
+BACK_TO = 1e-4                       # one round of the formula brings the middle back to itself: to within this
 GHOST = 0.32                         # how strong the place a stretch has left is drawn
 ON_WAY = W.WALL                      # the colour of a line on its way
-VERSION = 'c3 3'
+VERSION = 'c3 4'
 _kept = {}
 
 
@@ -104,32 +125,84 @@ def data(k):
     _kept[k] = D; return D
 
 
-def cross(k):
-    """the middle bulb's arm and what comes from it, as the slide draws them -> None (the bulb has no 90 bulbs), or
-    'arm': [(the places of one half, from the middle to the root of a 90 bulb; where one round of the formula lays
-    each of them)], two of them; 'more': the same for the four lines to the 45 bulbs; 'back': [(the places of the
-    arm of a bulb of the first step back; where the formula lays each of them: on the middle bulb's arm)], two;
-    'fit', 'fit_more': the farthest one round lays a place of the arm from the far half of the spine of lines.py,
-    and a place of a line to a 45 bulb from the arm"""
-    if ('cross', k) in _kept: return _kept[('cross', k)]
-    G = W.geo(k); Ch = OW.chart(G, G['mid']); D = None
-    if Ch is not None:
-        c = B.F[k]['c']; rot = B._rot(k); p = L.cycle(c)['p']; rho = np.linspace(0.0, 1.0, ARM_PTS)
+def _picked(stages, n):
+    """of the places of the lines of round_back, n that lie evenly apart along the lines it ends on (the same places
+    of every line, so the formula still takes each to the same place of the line before)"""
+    z = stages[-1][0]; d = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(z)))])
+    idx = np.unique(np.searchsorted(d, np.linspace(0.0, d[-1], n)).clip(0, len(z) - 1)); idx[0] = 0; idx[-1] = len(z) - 1
+    return [[ln[idx] for ln in st] for st in stages]
 
-        def round_of(z):
-            q = np.asarray(z, complex) / rot
-            for _ in range(p): q = q * q + c
-            return q * rot
-        arm = [OW.arm(Ch, side, rho) for side in (1, -1)]; more = [OW.place(Ch, rho, np.full(ARM_PTS, t)) for t in (0.125, 0.375, 0.625, 0.875)]
-        whole = np.concatenate([arm[1][::-1], arm[0][1:]]) / rot; back = []            # from the root of the one 90 bulb through the middle to the other
-        for sign in (1.0, -1.0):
-            z = np.sqrt(whole - c) * sign
-            for i in range(1, len(z)):                                                 # the same root of the two all along the line
-                if abs(z[i] + z[i - 1]) < abs(z[i] - z[i - 1]): z[i] = -z[i]
-            back.append((z * rot, whole * rot))
-        D = {'arm': [(z, round_of(z)) for z in arm], 'more': [(z, round_of(z)) for z in more], 'back': back}
-        D['fit'] = max(_far(w, data(k)['rest']) for z, w in D['arm']); D['fit_more'] = max(_far(w, np.concatenate(arm)) for z, w in D['more'])
+
+def cross(k):
+    """the middle bulb's arm and what comes from it (see THE ARM in the head of this file), as the slide draws them
+    -> None (the bulb has no 90 bulbs, or its arm is not found), or
+    'to':    where one round of the formula takes the middle;  'back_to': is that the middle itself
+    'arm':   the line from the far end to that place, taken back once round the cycle (lines.round_back: [[the line],
+             [one step back], ..., [the two halves of the arm, each from the root of a 90 bulb to the middle]])
+    'more':  the same for the lines from the arm's two ends to that place: two of them, each ending on two lines to 45 bulbs
+    'by':    {step back: [(the places of a bulb's arm, where the formula lays each of them: on the arm of a bulb of the step before)]}
+    'fit', 'fit_more': how far the arm and the lines to the 45 bulbs lie from what they are measured against (the
+             head of this file says against what); 'own': how far own.py's line u = 0 lies from the arm"""
+    if ('cross', k) in _kept: return _kept[('cross', k)]
+    D = None
+    try:
+        G = W.geo(k); Ch = OW.chart(G, G['mid'])
+        if Ch is not None: D = _cross(k, Ch)
+    except Exception:
+        if k != custom.K: raise              # a fractal of the reader's own whose arm is not found goes without it
     _kept[('cross', k)] = D; return D
+
+
+def _cross(k, Ch):
+    c = B.F[k]['c']; rot = B._rot(k); cyc = L.cycle(c); p = cyc['p']; T = L.lines(k); v = L._f_times(0j, c, p); back_to = abs(v) < BACK_TO
+    z0 = next(np.asarray(ln['z'], complex) for ln in T['lines'] if int(ln['level']) == 0); r = complex(T['roots'][0])
+    if abs(z0[-1] - r) < abs(z0[0] - r): z0 = z0[::-1]                               # from the root through the middle to the far end
+    far = z0[int(np.argmin(np.abs(z0))):][::-1]                                      # the far half of the spine, from the far end to the middle:
+    far = np.concatenate([far[((far * np.conj(far[0])).real > 0) & (np.abs(far) > ARM_STEP)], [0j]])       # its last place is the middle itself, and none lies past it
+    lam = L.resample(far if back_to else L.warm_way(c, far[0], v), ARM_FINE)
+    arm = _picked(L.round_back(c, cyc, lam), ARM_PTS); halves = arm[-1]
+    more = [_picked(L.round_back(c, cyc, L.resample(h if back_to else L.warm_way(c, h[0], v), ARM_FINE)), ARM_PTS) for h in halves]
+    rho = np.linspace(0.0, 1.0, 200); own = [OW.arm(Ch, side, rho) / rot for side in (1, -1)]
+    D = {'to': v * rot, 'back_to': back_to, 'own': max(min(_far(o, h) for h in halves) for o in own)}
+    if back_to:
+        own45 = [OW.place(Ch, rho, np.full(len(rho), t)) / rot for t in (0.125, 0.375, 0.625, 0.875)]
+        D['fit'] = max(min(_far(h, o) for o in own) for h in halves); D['fit_more'] = max(min(_far(z, o) for o in own45) for st in more for z in st[-1])
+    elif k != custom.K:
+        def beside(z): return _far(z[np.abs(z - z[0]) > NECK_OFF], L.warm_way(c, z[0], 0j))     # (not in the neck at its end, which is thinner than the grid can tell)
+        D['fit'] = max(beside(h) for h in halves); D['fit_more'] = max(beside(z) for st in more for z in st[-1])
+    else: D['fit'] = D['fit_more'] = 0.0
+    # every other bulb's arm: the middle bulb's, taken back step by step. An arm crosses its bulb's spine at the bulb's
+    # middle; the bulb whose spine lines.py did not keep (too short) gets no arm, and the arm of the bulb that holds c
+    # is not taken back (the formula lays the middle bulb onto that bulb, and the middle bulb has its arm)
+    spines = {}
+    for ln in T['lines']: spines.setdefault(int(ln['level']), []).append((np.asarray(ln['z'], complex), int(ln['body'])))
+    whole = np.concatenate([halves[0], halves[1][::-1][1:]]); front = [(whole, len(halves[0]) - 1, 0)]; by = {}
+    for lv in range(1, LEVELS + 1):
+        nxt = []
+        for a, mid, bd in front:
+            if bd == 1 % p: continue
+            w = L.back(a, c)
+            for z in (w, -w):
+                near = min(((float(np.abs(sp - z[mid]).min()), b2) for sp, b2 in spines.get(lv, [])), default=(9.0, -1))
+                if near[0] > ARM_ON: continue
+                n1 = max(ARM_LEAST // 2 + 1, min(mid + 1, int(round(L.length(z[:mid + 1]) / ARM_STEP)) + 1))
+                n2 = max(ARM_LEAST // 2 + 1, min(len(z) - mid, int(round(L.length(z[mid:]) / ARM_STEP)) + 1))
+                i1 = np.unique(np.round(np.linspace(0, mid, n1)).astype(int)); i2 = np.unique(np.round(np.linspace(mid, len(z) - 1, n2)).astype(int))
+                zz = np.concatenate([z[i1], z[i2][1:]]); nxt.append((zz, len(i1) - 1, near[1]))
+        by[lv] = [(zz * rot, (zz * zz + c) * rot) for zz, mid, bd in nxt]; front = nxt
+    D['by'] = by; D['counts'] = [1] + [len(by[lv]) for lv in range(1, LEVELS + 1)]
+    D['arm'] = [[ln * rot for ln in st] for st in arm]; D['more'] = [[[ln * rot for ln in st] for st in m] for m in more]
+    return D
+
+
+def hop(stages, t):
+    """the lines of round_back on their way, the share t of the round done -> the lines as they are drawn then: each
+    step back in its turn, every place moving straight from where the formula takes it to where it is (the last
+    step: two lines from one)"""
+    n = len(stages) - 1; x = min(max(t, 0.0), 1.0) * n
+    if x >= n: return stages[-1]
+    h = int(x); f = C.ease(x - h); frm = stages[h][0]
+    return [frm + (to - frm) * f for to in stages[h + 1]]
 
 
 def _far(a, b):
@@ -177,10 +250,12 @@ def state(i):
     """what frame i shows: how strong the root's and the middle's dots are; the stretch of step 2 ('try': None, or
     (which round, how far through it 0..1, how far grown, how strong)); how far the arm and its mirror image have
     grown and how strong the arm is (here the arm is the spine's half from the root to the middle); how far the
-    lines of each step back have come (back: {step back: 0..1}); the bulb's arm of step 4 ('cross': how far it has
-    come), the lines to the 45 bulbs ('more': how far they have come, 'more_strong'); the labels"""
+    lines of each step back have come (back: {step back: 0..1}); step 4: the place one round takes the middle to
+    ('to': how strong its dot is), the line from the far end to it ('src': how far grown), the bulb's arm ('cross':
+    the share of the round back done), the lines to the 45 bulbs ('more': the share of their round back done,
+    'more_strong'); the labels"""
     n, name, j, c = BOARD.where(i); t = j / float(c)
-    st = {'root': 0.0, 'mid': 0.0, 'try': None, 'arm': 0.0, 'arm_strong': 1.0, 'rest': 0.0, 'back': {}, 'cross': 0.0, 'more': 0.0, 'more_strong': 1.0, 'labels': {}}
+    st = {'root': 0.0, 'mid': 0.0, 'try': None, 'arm': 0.0, 'arm_strong': 1.0, 'rest': 0.0, 'back': {}, 'to': 0.0, 'src': 0.0, 'cross': 0.0, 'more': 0.0, 'more_strong': 1.0, 'labels': {}}
     if n == 0: return st
     st.update(root=1.0, mid=1.0)
     if n == 1:
@@ -204,13 +279,15 @@ def state(i):
         if name == 'mirror': st.update(rest=C.ease(t))
         else: st['labels'] = {'line': t}
     elif n == 4:
-        if name == 'go': st['labels'] = {'line': 1.0 - t}
-        elif name == 'arm': st.update(cross=C.ease(t))
+        st.update(to=1.0)
+        if name == 'go': st.update(to=t); st['labels'] = {'line': 1.0 - t}
+        elif name == 'from': st.update(src=C.ease(t))
+        elif name == 'arm': st.update(src=1.0, cross=t)
         else:
-            st.update(cross=1.0, more=C.ease(t) if name == 'more' else 0.0); st['labels'] = {'cross': t if name == 'label' else 1.0}
+            st.update(cross=1.0, more=t if name == 'more' else 0.0); st['labels'] = {'cross': t if name == 'label' else 1.0}
     elif n == 5:
         st.update(cross=1.0)
-        if name == 'go': st.update(more=1.0, more_strong=1.0 - t); st['labels'] = {'cross': 1.0 - t}
+        if name == 'go': st.update(to=1.0 - t, more=1.0, more_strong=1.0 - t); st['labels'] = {'cross': 1.0 - t}
         else:
             st['back'] = {1: C.ease(t) if name == 'back' else 1.0}
             if name == 'label': st['labels'] = {'back': t}
@@ -267,18 +344,24 @@ def picture(k, st, labels=True):
         settles = stretch(k)['kind'] != 'else'                         # where the stretch settles it is the line already: it only changes its colour
         Sc.curve(img, D['arm'] if settles else part(D['arm'], st['arm']), UP, W.LINE, 2.6, st['arm_strong'] if settles else 1.0, slack=W.PLATE)
     if st['rest'] > 0: Sc.curve(img, part(D['rest'], st['rest']), UP, W.LINE, 2.6, 1.0, slack=W.PLATE)
-    X = cross(k) if st['cross'] > 0 else None
+    X = cross(k) if (st['to'] > 0 or st['cross'] > 0 or st['back']) else None
     if X is not None:
-        wound = stretch(k)['kind'] == 'else'                           # where the stretch winds round the middle the formula does not lay the arm onto the spine: it grows from the middle
-        for name, f, wide, strong in (('more', st['more'], 1.6, st['more_strong']), ('arm', st['cross'], 2.6, 1.0)):
-            for z, w in X[name] if f > 0 and strong > 0 else ():
-                if f >= 1: Sc.curve(img, z, UP, skin.RED, wide, strong, slack=W.PLATE)
-                elif wound: Sc.curve(img, part(z, f), UP, skin.RED, wide, strong, slack=W.PLATE)
-                else: Sc.curve(img, w + (z - w) * f, UP, ON_WAY, wide, strong, slack=W.PLATE)
-        f = st['back'].get(1, 0.0)
-        for z, w in X['back'] if f > 0 else ():
-            if f >= 1: Sc.curve(img, z, UP, skin.RED, 2.2, 1.0, slack=W.PLATE)
-            else: Sc.curve(img, w + (z - w) * f, UP, ON_WAY, 2.2, 1.0, slack=W.PLATE)
+        for lv in sorted(st['back']):                                  # the arms of the bulbs of each step back, as their spines
+            f = st['back'][lv]; wide = 2.0 if lv <= 2 else (1.6 if lv <= 4 else 1.2)
+            for z, w in X['by'].get(lv, ()):
+                if f >= 1: Sc.curve(img, z, UP, skin.RED, wide, 1.0, slack=W.PLATE)
+                elif f > 0: Sc.curve(img, w + (z - w) * f, UP, ON_WAY, wide, 1.0, slack=W.PLATE)
+        src = X['arm'][0][0]
+        if st['cross'] >= 1:
+            for z in X['arm'][-1]: Sc.curve(img, z, UP, skin.RED, 2.6, 1.0, slack=W.PLATE)
+        elif st['cross'] > 0:
+            Sc.curve(img, src, UP, ON_WAY, 2.0, GHOST, slack=W.PLATE)
+            for z in hop(X['arm'], st['cross']): Sc.curve(img, z, UP, ON_WAY, 2.6, 1.0, slack=W.PLATE)
+        elif st['src'] > 0: Sc.curve(img, part(src, st['src']), UP, ON_WAY, 2.6, 1.0, slack=W.PLATE)
+        if st['more'] > 0 and st['more_strong'] > 0:
+            for stages in X['more']:
+                for z in hop(stages, st['more']): Sc.curve(img, z, UP, skin.RED if st['more'] >= 1 else ON_WAY, 1.6, st['more_strong'], slack=W.PLATE)
+        if st['to'] > 0 and not X['back_to']: Sc.dot(img, X['to'], UP, ON_WAY, 3.0, st['to'], slack=W.PLATE)
     if st['root'] > 0: Sc.dot(img, D['root'], UP, W.LINE, 4.2, st['root'], slack=W.PLATE)
     if st['mid'] > 0: Sc.dot(img, D['mid'], UP, W.LINE, 3.4, st['mid'], slack=W.PLATE)
     if st['rest'] >= 1: Sc.dot(img, D['rest'][-1], UP, W.LINE, 4.2, 1.0, slack=W.PLATE)
@@ -296,7 +379,7 @@ def texts(k):
     """the words of fractal k's labels: what the label of step 2 and of step 3 says is decided by what is measured"""
     kind = stretch(k)['kind']
     return {'root': S.LABEL_ROOT, 'middle': S.LABEL_MIDDLE, 'try': {'same': S.LABEL_SAME, 'near': S.LABEL_NEAR, 'else': S.LABEL_ELSE}[kind],
-            'line': S.LABEL_SHAPE if kind == 'else' else S.LABEL_LINE, 'cross': S.LABEL_ARM_SHAPE if kind == 'else' else S.LABEL_ARM, 'back': S.LABEL_BACK}
+            'line': S.LABEL_SHAPE if kind == 'else' else S.LABEL_LINE, 'cross': S.LABEL_ARM, 'back': S.LABEL_BACK}
 
 
 def _find(k):
@@ -312,7 +395,7 @@ def _find(k):
         elif name == 'middle': anchors = [at(D['mid'])]; taken = (out['root'],)        # the two labels of step 1 stand together
         elif name == 'try': z = stretch(k)['rounds'][ROUNDS]; anchors = [at(z[int(f * (len(z) - 1))]) for f in (0.5, 0.35, 0.65)]
         elif name == 'line': anchors = [at(D['rest'][int(f * (len(D['rest']) - 1))]) for f in (0.5, 0.35, 0.65)]
-        elif name == 'cross': X = cross(k); anchors = [at(D['mid'])] if X is None else [at(X['arm'][i][0][int(f * (ARM_PTS - 1))]) for i, f in ((0, 0.6), (1, 0.6), (0, 0.8))]
+        elif name == 'cross': X = cross(k); anchors = [at(D['mid'])] if X is None else [at(X['arm'][-1][i][int(f * (len(X['arm'][-1][i]) - 1))]) for i, f in ((0, 0.4), (1, 0.4), (0, 0.2))]
         else: anchors = [at(z[int(f * (len(z) - 1))]) for z, w in D['by'][1] for f in (0.5, 0.3, 0.7)]
         Lb = custom.label(k, M.white_place(img, anchors, TEXT[name], taken=taken, gauge=False), anchors, TEXT[name])
         out[name] = box(Lb)
@@ -344,8 +427,14 @@ def prepare(k):
     print('   %s: the straight stretch, taken back round the %d bulbs of the cycle, moves by %s; "%s"; after %d rounds %.4f beside the line of lines.py'
           % (B.F[k]['name'], T['p'], ', '.join('%.4f' % mv for mv in T['moves'][:4]), texts(k)['try'], SETTLE_ROUNDS, T['off']), flush=True)
     X = cross(k)
-    if X is not None and T['kind'] != 'else':
+    if X is not None and k != custom.K:
         if max(X['fit'], X['fit_more']) > ARM_FIT:
-            raise SystemExit('fractal %d: one round of the formula lays the arm %.4f beside the far half of the spine, a line to a 45 bulb %.4f beside the arm (more than %.4f)' % (k, X['fit'], X['fit_more'], ARM_FIT))
-        print('   %s: one round of the formula lays the arm onto the far half of the spine to within %.4f, the lines to the 45 bulbs onto the arm to within %.4f' % (B.F[k]['name'], X['fit'], X['fit_more']), flush=True)
+            raise SystemExit('fractal %d: the arm lies %.4f, a line to a 45 bulb %.4f beside the line it is measured against (more than %.4f)' % (k, X['fit'], X['fit_more'], ARM_FIT))
+        if X['back_to']:
+            print('   %s: the far half of the spine, taken back once round the cycle, is the arm: within %.4f of the line u = 0 of own.py; the arm taken back, the lines to the 45 bulbs: within %.4f of own.py\'s'
+                  % (B.F[k]['name'], X['fit'], X['fit_more']), flush=True)
+        else:
+            print('   %s: the way from the far end to where a round takes the middle, taken back once round the cycle, is the arm: within %.4f of the ways straight up the warmth from its ends to the middle '
+                  '(the lines to the 45 bulbs: %.4f); the line u = 0 of own.py lies up to %.4f beside it' % (B.F[k]['name'], X['fit'], X['fit_more'], X['own']), flush=True)
+        print('   %s: arms by step back %s' % (B.F[k]['name'], X['counts']), flush=True)
     [label(k, name) for name in texts(k)]

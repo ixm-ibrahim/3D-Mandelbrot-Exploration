@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 5, "where the vertical bulbs and the line across come from". Run by cslide.py:
+"""frames.py : the pictures of part C's slide 6, "where the vertical bulbs and the line across come from". Run by cslide.py:
 
     python ..\\cslide.py c4               the whole slide          python ..\\cslide.py c4 --only 0,18,40    a first look
 
@@ -25,9 +25,9 @@ The eight steps (the numbers of frames are the same for the three fractals):
     5  all that goes and the picture goes back to the whole fractal; the plate swells into part B's shape, then the
        copies swell the same way
     6  one frame: the same test taken again round the line of every body of a copy, three rounds: the last picture
-       of slide 3 (its frames.py draws it), without its lines across
+       of slide 4 (its frames.py draws it), without its lines across
     7  the lines across come into that picture, the largest bulb's first: what the same test keeps round a bulb's
-       arm and round its upright (the points across.py draws are the points lie.py's test keeps there: slide 7)
+       arm and round its upright (the points across.py draws are the points lie.py's test keeps there: slide 8)
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -161,7 +161,7 @@ def state(i):
         if name == 'down': st['labels'] = {'middle': max(0.0, 1.0 - j / 3.0)}
         else: st['labels'] = {'kept': t}
     elif n == 6: st.update(again=True)
-    elif n == 7: st.update(again=True, across=t if name == 'across' else 1.0)       # (the share of the lines across that are there: slide 3's frames.py)
+    elif n == 7: st.update(again=True, across=t if name == 'across' else 1.0)       # (the share of the lines across that are there: slide 4's frames.py)
     else:
         gone = max(0.0, 1.0 - j / 3.0) if name == 'go' else 0.0; there = 1.0 if name == 'go' else (1.0 - t if name == 'back' else 0.0)
         st.update(sheet=1.0, beside=1.0 if name == 'go' else 0.0, ball=1.0, down=1.0, marks=gone, near=there, walls=there, lines=there,
@@ -260,7 +260,7 @@ def down_line(img, v, q, top, strong=1.0):
 
 def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
-    if st['again']: F2 = again(); return F2.picture(k, dict(F2.state(F2.BOARD.n - 1), across=st['across']), labels=False)
+    if st['again']: F2 = again(); return F2.picture(k, dict(F2.state(F2.BOARD.n - 1), across=st['across'], arm=None, up=None), labels=False)
     v = view(k, st['near']); Sc = W.Scene(k, v); G = Sc.G; T = site(k); rot = v.rot; spine = W.spine(G)
     if st['a_flat'] > 0 or st['a_copy'] > 0: Sc.swell_to(1.0)
     Sc.flat(st['a_flat'])
@@ -299,10 +299,10 @@ def picture(k, st, labels=True):
 
 
 def again():
-    """slide 3's frames.py: its last picture is the test taken again round the line of every body of a copy, and (with
+    """slide 4's frames.py: its last picture is the test taken again round the line of every body of a copy, and (with
     its lines across) round the arms and the uprights"""
     F2 = C._module(os.path.join(HERE, '..', 'c2'), 'frames')
-    if F2.POINTED != 1.0: raise SystemExit("slide 3 does not draw part B's shape (its POINTED is %g): its last picture is not what this slide's step 6 says" % F2.POINTED)
+    if F2.POINTED != 1.0: raise SystemExit("slide 4 does not draw part B's shape (its POINTED is %g): its last picture is not what this slide's step 6 says" % F2.POINTED)
     return F2
 
 

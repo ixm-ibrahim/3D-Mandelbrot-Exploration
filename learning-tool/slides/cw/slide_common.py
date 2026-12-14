@@ -1,18 +1,19 @@
 # -*- coding: utf-8 -*-
 """slide_common.py : the fixed words of part C's slide 2, "three ways to stand a bulb upright" (what cslide.py and
-frames.py read). The folder is cw: the slide was put in after slide 1, and the folders c2 to c6 hold slides 3 to 7.
+frames.py read): the vertical bulbs (xz bulbs) and nothing else. The folder is cw: the slide was put in after slide 1.
+The line across (yz bulbs), for which there is one approach, is slide 3's (the folder cy), and the folders c2 to c6
+hold slides 4 to 8.
 
 Everything on this slide is THE MANUAL APPROACH (wish.py, one folder up), as on slide 1. The plain way to stand a
 bulb upright is a quarter round its spine. That is the same from both sides only where the two sides of a bulb lie
 straight across its spine from each other, and on Twisted they do not. The slide shows what the formula says lies
 across from what (partner points, wish._edge_pairs) and three ways to stand a bulb upright (wish.WAYS): the reader
 picks one from the Way menu, and the pick goes along to the slides after this one that have that menu. Slide 1 is
-drawn in the third way. The last step also lays the line across of slide 1 on every bulb (across.py), by the way
-picked."""
+drawn in the third way."""
 import ways as _ways
 
 NAME = 'three-ways-to-stand-a-bulb-upright'
-HEADING = 'Standing a bulb upright: three approaches to choose from'
+HEADING = 'The vertical bulbs (xz bulbs): three approaches to standing a bulb upright'
 UNDER = ('The plain way to stand a bulb upright is a quarter round its spine (approach 1). On Twisted the upright bulb then leans: the two sides of a bulb do not lie straight across its spine from each other. '
          'Two other approaches take the lean out; slide 1 was drawn with approach 3. Pick one from the menu; the slides after this one follow it. '
          'On the Basilica and the Rabbit the two sides do lie straight across, so the three give the same shape there, or very nearly: that is the check that each is carried out right.')
@@ -27,7 +28,7 @@ STAGE_LINE = {
         'Where they lean, the bulbs on top are not over the bulbs underneath.'),
     3: ('3. From the side: the upright bulbs seen face on. '
         'Where the red lines stand upright, the top is the mirror image of what is underneath, as far as the two sides of the bulb are alike.'),
-    4: '4. Inflated as in part B: the flat fractal and what stands upright. Then the line across of slide 1, bulb after bulb, laid by the approach picked.',
+    4: '4. Inflated as in part B: the flat fractal and what stands upright, by the approach picked. The line across is the next slide’s.',
 }
 STAGE_BUTTON = {0: 'Flat', 1: '1 Partner points', 2: '2 Stood upright', 3: '3 From the side', 4: '4 Inflated'}
 PLAY = 'Play'

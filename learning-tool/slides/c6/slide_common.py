@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""slide_common.py : the fixed words of part C's slide 7, "one test for every point of space". The pictures:
+"""slide_common.py : the fixed words of part C's slide 8, "one test for every point of space". The pictures:
 frames.py; everything else a slide of part C needs: cslide.py, one folder up.
 
-The test of slide 6 with the rule of slide 1 (a quarter about each of a bulb's three lines), taken for every point
+The test of slide 7 with the rule of slide 1 (a quarter about each of a bulb's three lines), taken for every point
 (lie.py runs it). The steps show what it keeps, sorted by the quarters a point took first. Nothing is measured
-against the manual approach on the slide: the test is the standard, the manual approach of slides 1 to 3 was the
+against the manual approach on the slide: the test is the standard, the manual approach of slides 1 to 4 was the
 first sketch of it.
 
-TWO MENUS. The first is the one of slides 2 to 6 (ways.py): how a bulb is stood upright. The second (cslide.py:
+TWO MENUS. The first is the one of slides 2 to 7 (ways.py): how a bulb is stood upright. The second (cslide.py:
 WAY2) is the inflation of part B that the test's first question asks about, under part B's words for it
 (..\\s9\\slide_common.py: the list's groups and entries). Neither choice depends on the other, so the page holds
 the shapes of every pair. Of part B's twelve options six are offered (OPTIONS): those whose counted shape is one
@@ -43,7 +43,7 @@ STAGE_LINE = {
     1: '1. No quarter: kept by part B’s test at once. Together they are part B’s shape.',
     2: '2. A quarter about a spine: the vertical bulbs, on every bulb.',
     3: '3. A quarter about an arm or an upright: the line across, on every bulb (slide 1). The next quarter is about a bulb that hangs there, never the same bulb again: only what hangs on a bulb is carried round with it.',
-    4: '4. One more quarter, about a line of the next bulb: the bulbs on bulbs of slide 3, and the lines across of the upright bulbs.',
+    4: '4. One more quarter, about a line of the next bulb: the bulbs on bulbs of slide 4, and the lines across of the upright bulbs.',
     5: '5. And so on, with no count set: a point stops when part B’s test keeps it, or when no line is left to try. Drawn here: up to three quarters about spines.',
 }
 STAGE_BUTTON = {0: 'Flat', 1: '1 Part B’s test', 2: '2 About a spine', 3: '3 About an arm or an upright', 4: '4 Once more', 5: '5 As often as it takes'}

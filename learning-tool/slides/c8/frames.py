@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's last slide, 9: the lines the bulbs stand in, more rows, and the wish
+"""frames.py : the pictures of part C's last slide, 10: the lines the bulbs stand in, more rows, and the wish
 for surface bulbs. Run by cslide.py (one folder up):
 
     python ..\\cslide.py c8               the whole slide
 
-Everything is placed by the manual approach (wish.py), by approach 3 (APPROACH: what slide 7 settles on): a bulb's
+Everything is placed by the manual approach (wish.py), by approach 3 (APPROACH: what slide 8 settles on): a bulb's
 family is rotated round the bulb's spine, its side bulbs slid along the spine and straightened on the way. Scene.copy
 takes how far as a share of a quarter turn: 1 stands the family upright; 0.5 and 1.5 are an eighth and three eighths
 of a full turn, and at these a side bulb is slid and straightened by half (wish.Scene.stand: past upright as far as at
@@ -43,7 +43,7 @@ ROWS = {0: (), 1: ((0.5, 0.0), (1.5, 2.0)), 2: ((0.5, None), (1.5, None), (0.25,
 BULB_LONG = 520.0                    # how long the middle bulb's spine is in the close picture (picture points)
 NEAR_MOST = 3.0                      # the close picture is at most this many times as large as the picture of the whole fractal
 EYE_NEAR = 40.0                      # how high the eye stands in the close picture (degrees)
-APPROACH = 3                         # how a bulb is stood upright (wish.WAYS): what slide 7 settles on
+APPROACH = 3                         # how a bulb is stood upright (wish.WAYS): what slide 8 settles on
 VERSION = 'c8 4'
 
 

@@ -1,13 +1,18 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 3, "bulbs on bulbs". Run by cslide.py (one folder up):
+"""frames.py : the pictures of part C's slide 4, "bulbs on bulbs". Run by cslide.py (one folder up):
 
     python ..\\cslide.py c2               the whole slide          python ..\\cslide.py c2 --only 0,16,45    a first look
 
-Every frame is placed by hand with wish.py: nothing here follows a rule of squaring. What the bodies swell into is
-part B's shape (POINTED = 1), as on slide 1: shapes of that kind only touch, they do not run into each other.
-The pictures of the whole fractal (the first and the last) carry the line across of slide 1 on the biggest bulbs
-(lines_across: across.py, laid by the way of the run). The close pictures do not: the middle bulb's line would stand
-between the eye and the bulb the slide goes close to.
+Every frame is placed by hand with wish.py and across.py: nothing here follows a rule of squaring. What the bodies
+swell into is part B's shape (POINTED = 1), as on slide 1: shapes of that kind only touch, they do not run into
+each other. The slide does to one vertical bulb what slides 2 and 3 did to the bulbs of the flat fractal, the one
+after the other: its side bulbs rotated a quarter about its spine (Scene.piece), then its own line across, about
+its arm and about its upright (across.put on the chain of the two bulbs); then the same for every bulb.
+
+The first picture is slide 3's last: the line across on the bulbs of the flat fractal (across.bulbs_of, depth 1),
+laid by the way of the run. The close pictures do not carry those: the middle bulb's line would stand between the
+eye and the bulb the slide goes close to. The last picture has the line on the bulbs of the flat fractal and on the
+bulbs of what was stood upright (depth 2).
 
 The bulb the slide goes close to (target): of the bodies that hang on a side of the middle body, the one whose own
 line ends highest above the plate when the middle body is stood upright. The close picture shows that line BULB_HIGH
@@ -15,14 +20,20 @@ picture points long, but is at most NEAR_MOST times as large as the picture of t
 On a finer grid than the pictures' (cslide.py --tiles 4, for the solids of the 3D view's finest choice) the bulb is the
 one the pictures' grid chose, found by where its line begins: on another grid another bulb can end a little higher.
 
-The five steps (the numbers of frames are the same for the three fractals):
-    0  one frame: the last picture of slide 2 (the flat fractal, the copies of the spine and the lines across, swollen)
+The red lines of step 3 are the bulb's arm and its upright as they stand in the upright copy (across.surface: the
+arm at no angle about the spine, and a quarter on), and the four quarters of the ring its line across runs along.
+
+The six steps (the numbers of frames are the same for the three fractals):
+    0  one frame: the last picture of slide 3 (the flat fractal, the copies of the spine and the lines across of
+       the flat fractal's bulbs, swollen)
     1  the lines across go, one after another, while the picture goes close to the bulb; its own line comes in,
        standing upright, and its label
     2  the label goes; a copy of what hangs on the bulb's sides rotates up about that line, thin, then swells; its label
-    3  the label and the line go; every other body gets its copy the same way, all at once (three rounds: a copy
+    3  the label goes; the bulb's arm and upright (red); a quarter about the arm, then a quarter about the upright:
+       the bulb's own line across; its label
+    4  the label and the lines go; every other body gets its copy the same way, all at once (three rounds: a copy
        about the line of every body of the flat fractal, of every body of those copies, and of every body of those)
-    4  the picture goes back to the whole fractal; the lines across come in, the largest bulb's first
+    5  the picture goes back to the whole fractal; the lines across come in, the largest bulb's first
 
 On a finer grid than the pictures' the line across is worked out too (cslide.py --tiles 4), on the bulbs the
 pictures' grid counted and in their order (across.bulbs_of keeps where they lie, and the finer grid follows that).
@@ -43,8 +54,9 @@ PARTS = {
     0: (('still', 1),),
     1: (('closer', 16), ('line', 6), ('label', 3)),
     2: (('rotate', 18), ('swell', 8), ('label', 3)),
-    3: (('every', 16), ('hold', 2)),
-    4: (('out', 16), ('across', 8), ('hold', 2)),
+    3: (('lines', 5), ('arm', 12), ('upright', 12), ('label', 3)),
+    4: (('every', 16), ('hold', 2)),
+    5: (('out', 16), ('across', 8), ('hold', 2)),
 }
 BOARD = C.Board(PARTS)
 ROUNDS = 3                           # how many bodies a chain has at most
@@ -53,8 +65,11 @@ NEAR_MOST = 5.5                      # the close picture is at most this many ti
 SAME_BULB = 0.02                     # on a finer grid: the pictures' bulb is the one whose line begins within this of where the pictures' begins (units)
 POINTED = 1.0                        # what the solids swell into (wish.Scene.swell_to): 1 part B's shape, 0 the rounded bodies made by hand
 ACROSS_GO = 4                        # going close, the lines across are gone after this many frames
+MOVING_MESH = AC.FIN_MESH / 2.0      # a line across on its way: the 3D view's surface of its body takes every second of the places it takes at rest
+REACH = 1.25                         # the bulb's arm and upright are drawn this many times as long as the arm is from the middle to a 90 bulb
+RED = (176, 52, 44)                  # the colour of the bulb's arm and upright and of the ring its line across runs along
 TAG = 'c2'                           # the name the labels' places are kept under
-VERSION = 'c2 8'
+VERSION = 'c2 9'
 _targets = {}
 
 
@@ -108,35 +123,71 @@ def view(k, near):
 
 def state(i):
     """what frame i shows: how near the picture is, the bulb's copy (None: none; else how far rotated up, how
-    swollen), the copies of every other body (how far rotated up and swollen), how strong the line is, the labels,
-    across (the share of the lines across that are there, the largest bulb's first; None: none)"""
+    swollen), the bulb's own line across ('arm', 'up': how far its halves about the arm and about the upright have
+    come; None: not there), the copies of every other body (how far rotated up and swollen), how strong the lines
+    are (the bulb's spine: 'line'; its arm and upright: 'red'; the ring of its line across: 'ring'), the labels,
+    'across': (the share of the lines across of the other bulbs that are there, the largest bulb's first; of the
+    flat fractal's bulbs alone (1) or of the upright copies' too (2)), or None: none"""
     n, name, j, c = BOARD.where(i); t = j / float(c)
-    st = {'near': 0.0, 'own': None, 'own_a': 0.0, 'rest': 0.0, 'line': 0.0, 'labels': {}, 'across': None}
-    if n == 0: st.update(across=1.0)
+    st = {'near': 0.0, 'own': None, 'own_a': 0.0, 'arm': None, 'up': None, 'rest': 0.0, 'line': 0.0, 'red': 0.0, 'ring': 0.0, 'labels': {}, 'across': None}
+    if n == 0: st.update(across=(1.0, 1))
     elif n == 1:
         st.update(near=t if name == 'closer' else 1.0, line=0.0 if name == 'closer' else (t if name == 'line' else 1.0))
-        if name == 'closer' and j < ACROSS_GO: st.update(across=1.0 - j / float(ACROSS_GO))
+        if name == 'closer' and j < ACROSS_GO: st.update(across=(1.0 - j / float(ACROSS_GO), 1))
         if name == 'label': st['labels'] = {'line': t}
     elif n == 2:
         st.update(near=1.0, line=1.0, own=C.ease(t) if name == 'rotate' else 1.0, own_a=0.0 if name == 'rotate' else (C.ease(t) if name == 'swell' else 1.0))
         if name == 'rotate': st['labels'] = {'line': max(0.0, 1.0 - j / 3.0)}
         elif name == 'label': st['labels'] = {'own': t}
     elif n == 3:
-        st.update(near=1.0, own=1.0, own_a=1.0, rest=C.ease(t) if name == 'every' else 1.0, line=max(0.0, 1.0 - j / 3.0) if name == 'every' else 0.0)
-        if name == 'every': st['labels'] = {'own': max(0.0, 1.0 - j / 3.0)}
+        st.update(near=1.0, line=1.0, own=1.0, own_a=1.0, red=1.0, ring=1.0)
+        if name == 'lines': st.update(red=t, ring=t); st['labels'] = {'own': max(0.0, 1.0 - j / 3.0)}
+        elif name == 'arm': st.update(arm=C.ease(t))
+        else:
+            st.update(arm=1.0, up=C.ease(t) if name == 'upright' else 1.0)
+            if name == 'label': st['labels'] = {'across': t}
     elif n == 4:
-        st.update(near=1.0 - t if name == 'out' else 0.0, own=1.0, own_a=1.0, rest=1.0, across=None if name == 'out' else (t if name == 'across' else 1.0))
+        gone = max(0.0, 1.0 - j / 3.0) if name == 'every' else 0.0
+        st.update(near=1.0, own=1.0, own_a=1.0, arm=1.0, up=1.0, rest=C.ease(t) if name == 'every' else 1.0, line=gone, red=gone, ring=gone)
+        if name == 'every': st['labels'] = {'across': gone}
+    elif n == 5:
+        st.update(near=1.0 - t if name == 'out' else 0.0, own=1.0, own_a=1.0, arm=1.0, up=1.0, rest=1.0, across=None if name == 'out' else ((t if name == 'across' else 1.0), 2))
     return st
 
 
-def lines_across(Sc, share=1.0):
-    """the line across (slide 1) on the picture's biggest bulbs (across.bulbs_of: the largest bulb's first), laid by
-    the Scene's way: the first `share` of them"""
+def lines_across(Sc, share=1.0, depth=2, skip=()):
+    """the line across on the picture's biggest bulbs (across.bulbs_of: the bulbs of the flat fractal, the largest
+    first, then with depth 2 those of the upright copies), laid by the Scene's way: the first `share` of them.
+    skip: chains that have theirs already"""
     try:
-        chains = AC.bulbs_of(Sc.G, Sc.way)
+        chains = [ch for ch in AC.bulbs_of(Sc.G, Sc.way, depth=depth) if tuple(ch) not in skip]
         for ch in chains[:int(math.ceil(share * len(chains) - 1e-9))]: AC.put(Sc, ch)
     except Exception:
         if Sc.k != custom.K: raise           # a fractal of the reader's own on which across.py cannot lay the line goes without it
+
+
+def own_across(Sc, T, arm, up):
+    """the bulb's own line across: its halves about the arm and about the upright, as far as they have come"""
+    try:
+        for turn, halves in ((arm, (True,)), (up, (False,))):
+            if turn is not None: AC.put(Sc, T['chain'], turn=turn, halves=halves, mesh=AC.FIN_MESH if turn >= 1.0 else MOVING_MESH)
+    except Exception:
+        if Sc.k != custom.K: raise
+
+
+def own_lines(Sc, T):
+    """the bulb's arm and its upright as they stand in the upright copy, each from REACH past the one end through the
+    bulb's middle to REACH past the other -> [(plate places, heights)] (the arm, the upright); [] : the bulb has no
+    line across"""
+    try: X = AC.surface(Sc, T['chain'])
+    except Exception:
+        if Sc.k != custom.K: raise
+        X = None
+    if X is None: return []
+    u = 1 if Sc.G['bodies'][T['body']]['up'] >= 0 else -1; keep = AC.RHO <= REACH + 1e-9; out = []
+    for col in (0, -1):                                                     # no angle about the spine: the arm; a quarter on: the upright
+        x = np.concatenate([X[(-1, -u)][keep, col][::-1], X[(1, u)][keep, col][1:]]); out.append((x[:, 0] + 1j * x[:, 1], x[:, 2]))
+    return out
 
 
 def bulb_line(k, Sc):
@@ -149,8 +200,12 @@ def picture(k, st, labels=True):
     """the frame of fractal k in the state st (RGBA at drawn size)"""
     v = view(k, st['near']); Sc = W.Scene(k, v); Sc.swell_to(POINTED); G = Sc.G; T = target(k); Sc.flat(1.0); up = set()
     for b in W.spine(G): Sc.copy((b,), 1.0, 1.0); up.add((b,))
-    if st.get('across'): lines_across(Sc, st['across'])
+    if st.get('across') is not None:
+        # (slide 6 shows this slide's last picture with a share of all its lines: a bare number, the bulb's own line among them)
+        share, depth = st['across'] if isinstance(st['across'], tuple) else (st['across'], 2); own = st.get('arm') is not None or st.get('up') is not None
+        if share: lines_across(Sc, share, depth, skip=(tuple(T['chain']),) if own else ())
     if st['own'] is not None and st['own'] > 0: Sc.piece(T['chain'], (1.0, st['own']), (1.0, st['own_a']))
+    own_across(Sc, T, st['arm'], st['up'])
     up.add(T['chain'])
     if st['rest'] > 0:
         r = st['rest']
@@ -162,6 +217,13 @@ def picture(k, st, labels=True):
     if st['line'] > 0:
         q, h = bulb_line(k, Sc); Sc.curve(img, q, h, W.LINE, 2.4, st['line'], slack=10.0)
         for i in (0, -1): Sc.dot(img, q[i], h[i], W.LINE, 4.0, st['line'], slack=10.0)
+    if st['red'] > 0:
+        for q, h in own_lines(Sc, T): Sc.curve(img, q, h, RED, 2.4, st['red'], slack=1e9)       # they run inside the solid: drawn through it
+    if st['ring'] > 0:
+        try:
+            for side, top in ((1, 1), (1, -1), (-1, 1), (-1, -1)): q, h = AC.ring(Sc, T['chain'], side, top); Sc.curve(img, q, h, RED, 1.6, st['ring'], slack=0.02)
+        except Exception:
+            if k != custom.K: raise
     if labels:
         for name, strong in st['labels'].items():
             L = label(k, name); B.label(img, L['frm'], L['to'], L['text'], L['side'], strong)
@@ -172,23 +234,37 @@ def draw(k, i): return picture(k, state(i))
 
 
 # ================================================================================================================ the labels
-NAMES = ('line', 'own')
+NAMES = ('line', 'own', 'across')
 _labels = {}
 
 
-def text(name): return {'line': S.LABEL_LINE, 'own': S.LABEL_OWN}[name]
+def text(name): return {'line': S.LABEL_LINE, 'own': S.LABEL_OWN, 'across': S.LABEL_ACROSS}[name]
 
 
 def _find(k):
     """every label's place, found once on the frame in which what it names is whole"""
     out = {}
-    for name, step, part in (('line', 1, 'line'), ('own', 2, 'swell')):
+    for name, step, part in (('line', 1, 'line'), ('own', 2, 'swell'), ('across', 3, 'upright')):
         st = state(BOARD.last_of(step, part)); img = picture(k, st, labels=False); v = view(k, st['near']); Sc = W.Scene(k, v); Sc.swell_to(POINTED); q, h = bulb_line(k, Sc)
         if name == 'line': anchors = [v.ppts(np.array([q[int(f * (len(q) - 1))]]), h[int(f * (len(q) - 1))])[0] for f in (0.5, 0.35, 0.65)]
-        else: anchors = _front(k, Sc, v)
+        elif name == 'own': anchors = _front(k, Sc, v)
+        else: anchors = _ring(k, Sc, v) or _front(k, Sc, v)
         L = custom.label(k, M.white_place(img, anchors, text(name), gauge=False), anchors, text(name))
         out[name] = {'text': L['text'], 'frm': list(L['frm']), 'to': list(L['to']), 'side': L['side']}
     return out
+
+
+def _ring(k, Sc, v):
+    """where the label of the bulb's own line across points: halfway along the quarters of its ring, the nearest to
+    the eye first (drawn points); [] : the bulb has no line across"""
+    T = target(k); got = []
+    try:
+        for side, top in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            q, h = AC.ring(Sc, T['chain'], side, top); i = len(q) // 2; got.append((float(v.far(q[i:i + 1], h[i:i + 1])[0]), v.ppts(q[i:i + 1], h[i:i + 1])[0]))
+    except Exception:
+        if k != custom.K: raise
+        return []
+    return [p for d, p in sorted(got, key=lambda g: g[0])]
 
 
 def _front(k, Sc, v):

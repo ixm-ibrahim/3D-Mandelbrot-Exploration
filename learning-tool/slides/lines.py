@@ -32,6 +32,16 @@ root to 0 that always goes straight up the warmth. For the Basilica and the Rabb
 Close to the root, where the body is thinner than the grid can tell, the arm is carried on by the formula itself:
 its last stretch, taken back again and again by the cycle's number of iterations, runs into the root as the body does.
 
+THE ARM ACROSS (slide 5 of part C). One round of the formula (as many iterations as the cycle has bodies) lays the
+middle body onto itself twice over and takes the middle, 0, to one point v: 0 itself for the Basilica and the
+Rabbit, another point of the body for Twisted. So a line from a point q of the body's edge to v, taken back once
+round the cycle (round_back: a step back for each body of the cycle, the last one into the middle body), gives two
+lines that meet at 0; their other ends are the two points of the edge that one round takes to q. The line from the
+far end to v gives the arm, whose ends are the roots of the two bulbs over and under the middle (the 90 bulbs);
+the lines from those two roots to v give the lines to the 45 bulbs; the line from the root to v gives the spine.
+Where v is 0 the line from the far end to v is the far half of the spine. For Twisted it is read from the body's
+shape as its spine was (warm_way: straight up the warmth, the body warmed at v).
+
     import lines as L
     T = L.lines(k)                 # the lines of fractal k (0 Basilica, 1 Rabbit, 3 Twisted), kept in cache\\lines_<k>.npz
     T['period']                    # how many bodies the cycle has
@@ -46,6 +56,8 @@ its last stretch, taken back again and again by the cycle's number of iterations
     L.along(ln, s)                 # the place at the length s along a line, and the line's direction there
     L.nearest(T, z, levels=None)   # for flat places z: the number of the nearest line, the length along it, the
                                    # distance from it with its sign (left of the line's direction: +)
+    L.round_back(c, cyc, lam)      # a line that ends at v, taken back once round the cycle: [[line], ..., [line, its mirror image]]
+    L.warm_way(c, q, at)           # from the edge's point q straight up the warmth to `at` (the body warmed there)
 
 python lines.py draws looks\\lines_<k>.png (the plate from straight above with the lines on it) and prints the
 numbers of each fractal's lines. python lines.py --check compares the two ways of finding the middle body's arm.
@@ -198,8 +210,9 @@ def gap(z, q):
     return float(np.abs(q - a - t * b).min())
 
 
-def _warmth(Bd):
-    """the warmth of the body when its edge is held cold and it is warmed at 0: a grid like Bd['ins'], 0 outside"""
+def _warmth(Bd, at=0j):
+    """the warmth of the body when its edge is held cold and it is warmed at the place `at` (0 unless given): a grid
+    like Bd['ins'], 0 outside"""
     from scipy import sparse
     from scipy.sparse.linalg import spsolve
     ins = Bd['ins']; H, W = ins.shape; num = -np.ones(ins.shape, np.int64); n = int(ins.sum()); num[ins] = np.arange(n)
@@ -208,7 +221,7 @@ def _warmth(Bd):
         nb = np.roll(num, (-dy, -dx), axis=(0, 1)); ok = ins & (nb >= 0)       # the grid has a free margin, so nothing wraps round
         rows.append(num[ok]); cols.append(nb[ok]); vals.append(np.full(int(ok.sum()), -1.0))
     A = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n))
-    x, y = _cell(Bd, 0j); b = np.zeros(n); b[num[int(round(y)), int(round(x))]] = 1.0
+    x, y = _cell(Bd, at); b = np.zeros(n); b[num[int(round(y)), int(round(x))]] = 1.0
     G = np.zeros(ins.shape); G[ins] = spsolve(A.tocsc(), b)
     return G
 
@@ -257,6 +270,63 @@ def warm_arm(c, cyc, r):
     head = np.concatenate([[r]] + tail[::-1]) if tail else np.array([r])
     arm = np.concatenate([head, walk])
     return resample(arm, max(PTS, int(round(length(arm) / (0.5 * STEP)))))
+
+
+_warm = {}
+
+
+def warmth(c, at=0j):
+    """the warmth of the middle body of c, warmed at the place `at`, and its slopes (down, across): kept for the
+    last two places asked for"""
+    key = (complex(c), complex(at))
+    if key not in _warm:
+        while len(_warm) >= 2: del _warm[next(iter(_warm))]
+        G = _warmth(body(c), at); _warm[key] = (G,) + tuple(np.gradient(G))
+    return _warm[key]
+
+
+def warm_way(c, q, at=0j):
+    """the way from the point q of the middle body's edge straight up the warmth to the place `at` the body is warmed
+    at (warm_arm is this way from the root to 0, with its last stretch carried on by the formula). It begins in the
+    middle of the body's neck, as near q as the grid tells the neck's two sides apart, and q is joined to that place
+    by a straight stretch. -> a row of places, the first q, the last `at`"""
+    from scipy import ndimage as ndi
+    Bd = body(c); h = Bd['h']; G, gy, gx = warmth(c, at)
+    ys, xs = np.nonzero(Bd['ins']); zz = Bd['x0'] + xs * h + 1j * (Bd['y0'] + ys * h); dist = np.abs(zz - q); far = Bd['far'][ys, xs]; start = None
+    for rad in np.arange(0.006, 0.4, 0.002):
+        ring = (dist > 0.9 * rad) & (dist < 1.1 * rad)
+        if ring.any() and far[ring].max() >= 5 * h: start = zz[ring][int(np.argmax(far[ring]))]; break
+    if start is None: raise ValueError('the neck of the middle body at %r is not found on the grid' % (q,))
+
+    def slope(z):
+        x, y = _cell(Bd, z)
+        return complex(ndi.map_coordinates(gx, [[y], [x]], order=1)[0], ndi.map_coordinates(gy, [[y], [x]], order=1)[0])
+    walk = [complex(q), start]; z = start; ds = 0.5 * h
+    for _ in range(int(8.0 / ds)):
+        g1 = slope(z)
+        if abs(g1) == 0: break
+        g2 = slope(z + 0.5 * ds * g1 / abs(g1))
+        if abs(g2) == 0: g2 = g1
+        z = z + ds * g2 / abs(g2); walk.append(z)
+        if abs(z - at) < 6 * h: break
+    else: raise ValueError('the way up the warmth from %r does not reach %r' % (q, at))
+    walk.append(complex(at)); return np.array(walk)
+
+
+def round_back(c, cyc, lam):
+    """a line of the middle body that ends where one round of the formula (the cycle's number of iterations) takes
+    0, taken back once round the cycle: one step back for each body of the cycle, always into the body of the cycle
+    that the formula lays onto the one before. The last step is into the middle body, which the formula lays onto
+    the next body twice over: it gives two lines, and they meet at 0.
+    -> [[the line], [one step back], ..., [the two lines in the middle body]]: every line has as many places as lam,
+    and the formula takes each place of a line to the same place of the line before it"""
+    p = cyc['p']; pts = [0j]
+    for _ in range(p): pts.append(_f(pts[-1], c))
+    cur = np.array(lam, complex); cur[-1] = pts[p]; out = [[cur]]
+    for j in range(1, p):
+        cur = back(cur, c, pts[p - j], -1); cur[-1] = pts[p - j]; out.append([cur])
+    w = back(cur, c); w[-1] = 0j; out.append([w, -w])
+    return out
 
 
 def _f_times(z, c, n):

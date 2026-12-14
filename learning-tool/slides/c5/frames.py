@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""frames.py : the pictures of part C's slide 6, "which bulb, which line". Run by cslide.py:
+"""frames.py : the pictures of part C's slide 7, "which bulb, which line". Run by cslide.py:
 
     python ..\\cslide.py c5               the whole slide          python ..\\cslide.py c5 --only 0,24,45    a first look
 
@@ -8,10 +8,10 @@ B's sphere test, it takes the own line of the bulb under it and is rotated a qua
 upright and points lie down in the way picked on slide 2 (wish.WAY): in another way than the first a point is slid
 as it lies down, so the way it is drawn along ends where the test has it (_arc).
 
-    the first point    a point of the vertical bulb slide 3 goes close to (the bulb that stands highest on the middle
+    the first point    a point of the vertical bulb slide 4 goes close to (the bulb that stands highest on the middle
                        bulb), on the eye's side of its upright surface. It has to lie down once, round the middle
                        bulb's own line, and then be kept.
-    the second point   a point of a bulb on that bulb (a bulb on a side of it, rotated to the front as slide 3 does).
+    the second point   a point of a bulb on that bulb (a bulb on a side of it, rotated to the front as slide 4 does).
                        It has to lie down twice: round the middle bulb's own line, then round the own line of the
                        bulb that was stood upright.
     the third point    a point of the middle bulb's line across (across.py), with the middle bulb straight under it.
@@ -20,7 +20,7 @@ as it lies down, so the way it is drawn along ends where the test has it (_arc).
                        its place from, and part B's sphere test has to keep it there (third).
 
 journey(k) finds the points and stops the build if they do not go that way. The solids are the pieces of slides 1
-and 3 (wish.Scene), swollen as part B's sphere test swells them (swell_to(1)), and from step 5 on the lines across
+and 4 (wish.Scene), swollen as part B's sphere test swells them (swell_to(1)), and from step 5 on the lines across
 (across.py); lie.against measures that the test keeps the places inside them.
 
 The eye of the close pictures stands round to the side (_az), so that a quarter circle is seen as a curve and not
@@ -77,7 +77,7 @@ PARTS = {
     6: (('go', 3), ('out', 12), ('rest', 12), ('across', 8), ('hold', 2)),
 }
 BOARD = C.Board(PARTS)
-ROUNDS = 3                           # how many bulbs a chain has at most in the last step (as slide 3)
+ROUNDS = 3                           # how many bulbs a chain has at most in the last step (as slide 4)
 EL_NEAR = 46.0                       # degrees the eye stands above the plate in the close pictures
 OPEN = 0.72                          # and so far round to the side that this share of a quarter circle's width is seen across the picture (see _az)
 ROOM = (700.0, 400.0)                # the room what a close picture shows has in the frame (picture points)
@@ -91,10 +91,10 @@ WAY_C = 25                           # its way down is drawn through this many p
 VERSION = 'c5 5'
 
 
-def F2(): return C._module(os.path.join(HERE, '..', 'c2'), 'frames')          # slide 3: the bulb it goes close to
+def F2(): return C._module(os.path.join(HERE, '..', 'c2'), 'frames')          # slide 4: the bulb it goes close to
 
 
-def F4(): return C._module(os.path.join(HERE, '..', 'c4'), 'frames')          # slide 5: its points, dashed lines and dots
+def F4(): return C._module(os.path.join(HERE, '..', 'c4'), 'frames')          # slide 6: its points, dashed lines and dots
 
 
 # ======================================================================================================== the two points
