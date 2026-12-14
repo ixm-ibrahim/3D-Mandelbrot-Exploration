@@ -57,7 +57,7 @@ In `slides/`:
 | `techs.py` | The words of the menu "Technique" of part D's slides 1 and 2 |
 | `fill.py` | Part D's slide 4: other ways to put bulbs on a bulb's bare skin than `skin.py`'s lines in three directions. A chart of each of the eight triangles of skin, the flat side bulbs by level (which one hangs between which), the bulbs that fill the space (the widest that fits, then the widest that fits in what is left), the bulbs of a triangle split in four again and again, the bulbs of the gaps between circles, and a bulb stood on the skin (a copy of one of the bulb's own flat side bulbs). Its head tells the wish in full |
 | `ways.py` | The words of the three approaches to standing a bulb upright (in the code: ways), for the slides of part C that have the menu "Vertical bulbs" |
-| `ways_study.py` | The three ways measured against each other on each fractal, and slide 7's test run in each way. No slide is made from it |
+| `ways_study.py` | The three ways measured against each other on each fractal, and slide 8's test run in each way. No slide is made from it |
 | `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a bulb's spine, which an earlier slide ran; no slide uses that rule now |
 | `lie.py` | Part C's test for one point of space, run for every point: part B's sphere test, and a point that is not kept is rotated a quarter about one of the three lines of a bulb and asked again: about the spine of the bulb under it (it lies down; in ways 2 and 3 of slide 2 it is slid back as well), or about the arm or the upright of a bulb whose line across is near (`across.back`). Every way is followed, and after a quarter the next one is about a bulb that hangs where the point came down, never the same bulb again (only what hangs on a bulb was carried round with it). In each of the three ways of standing a bulb upright. It runs the test on a grid of space and measures it against the manual approach's pieces of slide 3. Slides 5 to 7 stand on it |
@@ -191,16 +191,17 @@ which bulb hangs on which, the partner points).
   right. `python slides/ways_same.py` makes that check on what the pages show: the solids each slide keeps for ways
   2 and 3, held against those of way 1 at the end of every step. In way 2 the Basilica's are 0.0004 units of
   space apart at most on every slide (a hundredth of a percent of the picture), the Rabbit's 0.011 (0.4 percent),
-  Twisted's 0.17 (6.5 percent). Way 3 is reported and need not agree: on slide 2 its flat sheets are the same on
-  the Basilica and the Rabbit and the swollen solids 0.04 units apart at most (1.2 and 1.5 percent of the picture:
-  the swelling goes with the places), Twisted's 0.16. The tool remembers the way picked, like the fractal, and
+  Twisted's 0.17 (6.5 percent) on slide 2 and 0.22 (8.5 percent) on slides 3, 4 and 6 to 8, whose solids are
+  swollen and carry the line across. Way 3 is reported and need not agree: on every slide the Basilica's and the
+  Rabbit's solids are 0.04 units apart at most (1.2 and 1.5 percent of the picture: flat sheets are the same, the
+  swelling goes with the places), Twisted's 0.16 on slide 2 and 0.25 (9.6 percent) on the others. The tool
+  remembers the way picked, like the fractal, and
   slides 3, 4 and 6 to 8 show it: on slides 6 to 8 a point lies down in that way (`LIE_LINE` in `ways.py`), the
   way's standing in reverse.
-  **Not yet everywhere:** the straightened way 3 is on slide 2. The other slides of part C still show way 3 as it
-  was before (side bulbs slid and rotated, the bulb's own places as in way 2) until they are built again with it.
-  Until then slide 2 with the straightened way 3 is built as a tool of its own (`--slides 2-2 --finest 3`, 191 MiB):
-  the tools of part C share the finest solids between slides that show the same shape, slides 1 to 4 no longer
-  share slide 2's, and slides 1 to 5 with both would be 351 MiB.
+  Every slide of part C that stands a bulb upright in way 3 shows the straightened way 3: slides 1 to 4, 6 to 8
+  and 10 (slide 5 stands none, and the Mandelbrot set of slide 9 has no arms). **Part D does not yet:** its slides
+  were built before the arms were straightened and show way 3 as it was (side bulbs slid and rotated, the bulb's
+  own places as in way 2) until they are built again.
 - The three ways, measured (`python slides/ways_study.py`, about two minutes; its head says what each number is).
   On the 30 longest bulbs of Twisted, way 1 / way 2 / way 3:
 
@@ -212,11 +213,8 @@ which bulb hangs on which, the partner points).
   | Neighbouring places of a bulb stretched or pressed by more than half | 4.9% | 32.7% | 56.1% |
   | A side bulb against the edge it hangs on (grid steps; median, most) | 0.14, 1.4 | 0.16, 4.3 | 0.00, 0.00 |
   | The 2D formula carries "one over the other" to the next bulb (0: exactly; median) | 0.026 | 0.060 | 0.016 |
-  | Slide 8's test, about spines alone, run in that way, keeps of the places inside the manual approach's pieces of slide 4 (`lie.numbers`, all 218 pieces) | 92.5% | 96.9% | 96.7% |
-  | The same for the bulbs on bulbs alone (the pieces of the second round) | 36% | 98% | 96% |
-
-  (Way 3's column is of the straightened way 3, but for the last two rows, which were measured before the arms
-  were straightened and are measured again when slides 6 to 8 are built with it.)
+  | Slide 8's test, about spines alone, run in that way, keeps of the places inside the manual approach's pieces of slide 4 (`lie.against`, all 218 pieces) | 88.2% | 96.9% | 93.7% |
+  | The same for the bulbs on bulbs alone (the 71 pieces of the second round) | 36% | 98% | 94% |
 
   What they say. Partner points lie 45 degrees off "straight across the spine" on Twisted's middle bulb (0 on
   the Basilica, 0.3 on the Rabbit's). The two sides of a bulb of Twisted are one shape rotated by half a rotation
@@ -324,8 +322,8 @@ which bulb hangs on which, the partner points).
   about the spine alone (`lie.ACROSS = False`; with the line across: below), about 81 to 91% of the kept points never lie down (part B's shape), 9 to 19% lie down once (the vertical bulbs),
   about 0.1% twice (the bulbs on bulbs), and three times only for the Basilica: further rounds are smaller than
   the grid's points are apart. Of the places inside the manual approach's pieces of slide 4 the test keeps 100.0% for
-  the Basilica, 99.8% for the Rabbit and 92.5% for Twisted, whose bulb spines bend sharply (in ways 2 and 3:
-  96.9% and 96.7%, see the table above). The slide shows none of these numbers: the test is the standard, and the
+  the Basilica, 99.8% for the Rabbit and 88.2% for Twisted, whose bulb spines bend sharply (in ways 2 and 3:
+  96.9% and 93.7%, see the table above). The slide shows none of these numbers: the test is the standard, and the
   manual approach, put together by eye, is nothing to measure it against (`python slides/lie.py` and `ways_study.py`
   still print them). The slide's solids are drawn from those pieces, not from the grid, so for Twisted
   they show a little more than the test keeps. The page holds the shapes of every pair of choices.

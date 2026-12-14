@@ -23,10 +23,11 @@ For each fractal, on its longest bulbs that have partner points (wish.pairs):
   carried    two places of a bulb that stand one straight over the other are both taken one step on by the 2D
              formula and stood upright in the bulb they land in: how far from one straight over the other they
              stand there (share of the sum of their heights; 0: the formula carries "one over the other" along).
-  rule       slide 7's rule run in this way (a point lies down round the own line of the bulb under it, as the way
+  rule       slide 8's test run in this way (a point lies down round the own line of the bulb under it, as the way
              stood it up, then part B's rule decides; once): the share of the places inside the pieces placed by
              hand that it keeps, and of the places just outside their piece that it leaves out (lie.against's
-             numbers, for each way).
+             numbers, for each way), and the same for the bulbs on bulbs alone. The rule is run about the spines
+             alone here (lie.ACROSS = False): the pieces placed by hand are bulbs stood up about spines.
 
 The rule in a way is lie.py's (lie.lay, lie.kept, lie.against with `way`): lying down is the way's own standing
 turned round. Slides 6 to 8 follow the way picked with the same functions.
@@ -133,10 +134,13 @@ def carried(k, way):
     d = np.concatenate(out) if out else np.array([np.nan]); return float(np.median(d)), float(np.percentile(d, 90))
 
 
-# ------------------------------------------------------------------------------------------ slide 7's rule, in each way
-def against(k, way, rounds=LI.ROUNDS, most=1500, inside=0.85, outside=1.25):
-    """lie.against for one way: the pieces are placed by hand in that way, and the rule lies down in that way"""
-    return LI.against(k, rounds, most, inside, outside, way=way)
+# ------------------------------------------------------------------------------------------ slide 8's test, in each way
+def against(k, way, rounds=LI.ROUNDS, most=4000, inside=0.85, outside=1.25):
+    """lie.against for one way: the pieces are placed by hand in that way, and the rule lies down in that way,
+    about the spines alone"""
+    was, LI.ACROSS = LI.ACROSS, False
+    try: return LI.against(k, rounds, most, inside, outside, way=way)
+    finally: LI.ACROSS = was
 
 
 if __name__ == '__main__':
@@ -154,4 +158,5 @@ if __name__ == '__main__':
                 Z['stretch'][:3] + (100 * Z['stretch'][3],) + Z['joint'] + (100 * Z['two'][0], 100 * Z['two'][1])))
             print('          carried median %.3f, 90%% %.3f | rule: of %d places inside %d pieces it keeps %.2f%%, of the places outside their piece it leaves out %.2f%%' % (
                 cr + (A['places'], A['pieces'], 100 * A['in'], 100 * A['out'])))
+            if 2 in A['deep']: print('          rule, the bulbs on bulbs alone (%d pieces): keeps %.2f%%, leaves out %.2f%%' % (A['deep'][2][0], 100 * A['deep'][2][1], 100 * A['deep'][2][2]))
         print('  [%.0f s]' % (time.time() - t0), flush=True)

@@ -299,7 +299,8 @@ def against(k, rounds=ROUNDS, most=4000, inside=0.85, outside=1.25, way=None):
     chain of up to `rounds` bulbs stood up, as slide 4 places them): places of each piece's two sides are taken at
     `inside` times their height from the piece's middle surface (inside the piece) and at `outside` times.
     -> {'pieces', 'places', 'in' (the share of the places inside a piece that the rule keeps), 'out' (the share of
-    the places outside their piece that the rule does not keep; such a place may lie inside another piece)}.
+    the places outside their piece that the rule does not keep; such a place may lie inside another piece), 'deep'
+    ({how many bulbs deep a piece is (0: the flat fractal, 2: a bulb on a bulb): (pieces, 'in', 'out') of those})}.
     The pieces are placed by hand in the way `way`, and the rule lies down in that way."""
     way = _way(way); key = (k, rounds, way)
     if key in _against: return _against[key]
@@ -307,7 +308,7 @@ def against(k, rounds=ROUNDS, most=4000, inside=0.85, outside=1.25, way=None):
     try: Sc = W.Scene(k, W.View(k))
     finally: W.WAY = was
     Sc.swell_to(1.0); step = G['step']; rng = np.random.default_rng(3)
-    n_in = k_in = n_out = k_out = 0; pieces = 0
+    n_in = k_in = n_out = k_out = 0; pieces = 0; deep = {}
     for chain in [()] + list(W.chains(G, rounds)):
         if chain: mem = G['inside'] & G['bodies'][chain[-1]]['member'][G['full']]
         else: mem = G['inside']
@@ -315,14 +316,16 @@ def against(k, rounds=ROUNDS, most=4000, inside=0.85, outside=1.25, way=None):
         if not len(ys): continue
         pick = rng.choice(len(ys), size=min(len(ys), most), replace=False); ys, xs = ys[pick], xs[pick]
         P = (G['x0'] + xs * step) + 1j * (G['y0'] - ys * step); w = G['far'][ys, xs].astype(np.float64); labs = G['full'][ys, xs]; pieces += 1
+        d = deep.setdefault(len(chain), [0, 0, 0, 0, 0]); d[0] += 1
         for sign in (1.0, -1.0):
             for share, isin in ((inside, True), (outside, False)):
                 if chain: q, h = Sc.stand(chain, (1.0,) * len(chain), 1.0, P, labs, sign * share * w)
                 else: q, h = P, sign * share * w
                 kp, n = kept(k, q, h, way=way)
-                if isin: n_in += len(kp); k_in += int(kp.sum())
-                else: n_out += len(kp); k_out += int((~kp).sum())
-    _against[key] = {'pieces': pieces, 'places': n_in, 'in': k_in / max(1, n_in), 'out': k_out / max(1, n_out)}
+                if isin: n_in += len(kp); k_in += int(kp.sum()); d[1] += len(kp); d[2] += int(kp.sum())
+                else: n_out += len(kp); k_out += int((~kp).sum()); d[3] += len(kp); d[4] += int((~kp).sum())
+    _against[key] = {'pieces': pieces, 'places': n_in, 'in': k_in / max(1, n_in), 'out': k_out / max(1, n_out),
+                     'deep': {n: (d[0], d[2] / max(1, d[1]), d[4] / max(1, d[3])) for n, d in sorted(deep.items())}}
     return _against[key]
 
 
