@@ -1161,6 +1161,17 @@ class Scene:
         if P is None: return np.where(h != 0, np.sign(h) * np.maximum(thick, lo), 0.0)
         flat = np.maximum(lo, sw * self._ridge(np.asarray(P, complex))); return np.where(flat > 1e-9, h * np.clip(np.maximum(thick, lo) / np.maximum(flat, 1e-9), 0.0, 8.0), h)
 
+    def flat_h(self, b, P, s1, b1, hu, a=1.0):
+        """_upright_thick the other way round (for the test, lie.py and across.back): a point that stands hu out of the
+        surface of body b's upright copy, s1 along the body's line and b1 high, over the place P of the flat body ->
+        how far out of the flat solid's surface that is, as a share of the solid's thickness the same. A way that
+        gives the upright copy the flat solid's own thickness (ways 1 and 2): hu itself"""
+        Pl = plan(self.G, b, self.way); N = Pl.get('NET') if Pl is not None else None; hu = np.asarray(hu, float)
+        if N is None or a <= 0: return hu
+        th = sheet_far(N, s1, b1); pr = self._profile(b); up = th if pr is None else np.interp(th, pr[0], pr[1]); lo = (1.0 - a) * PLATE / 2.0; sw = a * (1.0 - self.squeeze)
+        thick = np.where(th > 0, np.maximum(lo, sw * up), 0.0); flat = np.maximum(lo, sw * self._ridge(np.asarray(P, complex)))
+        return np.where(flat > 1e-9, hu / np.maximum(np.clip(np.maximum(thick, lo) / np.maximum(flat, 1e-9), 0.0, 8.0), 1e-9), hu)
+
     def _own(self, b, Pl, P):
         """places P of body b itself, seen from its line: (how far along it and how far to its left each lies, flat;
         the same as the plan Pl stands it upright: ways 2 and 3 shift a place by its share of what they shift the

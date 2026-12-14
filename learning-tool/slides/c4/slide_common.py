@@ -6,8 +6,9 @@ What the test of this slide is told: each body's lines (slide 5 finds them), whi
 of the flat fractal belong to a body. Everything else is worked out: a point of an upright surface is rotated down
 round its body's spine onto one flat point, and the 2D formula decides whether that one stays; the swelling is part
 B's sphere test (part B's slide 4: the whole circle has to stay), with the upright surface in the flat plane's
-place. The last step takes the same test round a bulb's arm and round its upright: what it keeps there is the line
-across of slide 1 (across.py draws those points; lie.py is the test)."""
+place. Step 6 takes the same test round a bulb's arm and round its upright: what it keeps there is the line
+across of slide 1 (across.py draws those points; lie.py is the test). The last step is the same once more, round
+the three lines of every bulb that gives."""
 
 from ways import WAY_MENU, WAYS, WAY_FRACTALS, WAY_FINE_OF, LIE_LINE as WAY_LINE        # the Way menu of slide 2: the test follows the way picked
 NAME = 'where-the-vertical-bulbs-come-from'
@@ -22,11 +23,11 @@ STAGE_LINE = {
     3: '3. Thickness, as in part B: a point beside a surface gets a sphere with its middle on the surface. The sphere meets the surface in a circle.',
     4: '4. Laid down, the circle lies on the flat plane. The point is kept if the whole circle stays.',
     5: '5. The 3D shape: part B’s shape, and the same shape standing on every upright surface.',
-    6: '6. Once more, round the spine of each vertical bulb: the bulbs on bulbs of slide 4.',
-    7: '7. The same test round a bulb’s arm and round its upright keeps the line across of slide 1: here bulb after bulb. Slide 8 puts the three lines into one test.',
+    6: '6. The same test round a bulb’s arm and round its upright keeps the line across of slide 1: here bulb after bulb.',
+    7: '7. Once more, round the three lines of each vertical bulb: its own vertical bulbs and its own line across, the bulbs on bulbs of slide 4. Slide 8 puts the three lines into one test.',
 }
 STAGE_BUTTON = {0: 'Spines and surfaces', 1: '1 The flat point', 2: '2 The formula decides', 3: '3 A sphere', 4: '4 Its circle, laid flat',
-                5: '5 The 3D shape', 6: '6 Once more', 7: '7 The line across'}
+                5: '5 The 3D shape', 6: '6 The line across', 7: '7 Once more'}
 PLAY = 'Play'
 
 # the lettering inside the pictures
@@ -36,7 +37,6 @@ LABEL_KEPT = 'the whole circle stays: kept'                 # step 4, at the cir
 
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
 FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles).
-                                             # (The line across is not worked out on that grid: the last picture has no such tiles, and shows High.)
 STAGES = (0, 1, 2, 3, 4, 5, 6, 7)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
 HOLD_MS = {0: 2500, 1: 4500, 2: 5000, 3: 5000, 4: 6000, 5: 6000, 6: 6000, 7: 6000}      # how long the last frame of each step stays

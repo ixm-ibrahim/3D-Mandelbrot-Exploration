@@ -20,8 +20,9 @@ as it lies down, so the way it is drawn along ends where the test has it (_arc).
                        its place from, and part B's sphere test has to keep it there (third).
 
 journey(k) finds the points and stops the build if they do not go that way. The solids are the pieces of slides 1
-and 4 (wish.Scene), swollen as part B's sphere test swells them (swell_to(1)), and from step 5 on the lines across
-(across.py); lie.against measures that the test keeps the places inside them.
+and 4 (wish.Scene), swollen as part B's sphere test swells them (swell_to(1)), and the lines across (across.py):
+a bulb has its line from the frame on in which its vertical bulbs stand (the bulbs of the flat fractal from the
+first picture on). lie.against measures that the test keeps the places inside them.
 
 The eye of the close pictures stands round to the side (_az), so that a quarter circle is seen as a curve and not
 from its edge; to the side on which the point comes down on the right of the place it left.
@@ -32,16 +33,17 @@ point was, the right one close to where it is now. For its second quarter circle
 wider picture, so that the close one keeps its surroundings beside it.
 
 The seven steps (the numbers of frames are the same for the three fractals):
-    0  one frame: the flat fractal with the vertical bulbs of the bulbs that follow the middle one, swollen
+    0  one frame: the flat fractal with the vertical bulbs of the bulbs that follow the middle one and their lines
+       across, swollen
     1  the picture comes closer and the eye goes round to the side; the first point comes in with the dashed line
        straight down; the middle bulb's own line; the label
     2  the point goes along a quarter circle round that line and lies down; the label
     3  all that goes; the bulbs on the vertical bulb and the vertical bulbs of the bulb that was stood upright
-       rise; the second point comes in with its dashed line; it goes along its first quarter circle; the picture
+       rise, and their lines across with them; the second point comes in with its dashed line; it goes along its first quarter circle; the picture
        splits into two, the left one goes close to where the point was, the right one to where it is now; the labels
     4  the left picture goes back to the wider one; in both: the dashed line straight down and the own line under
        the point now; the second quarter circle; the label
-    5  all that goes and the two pictures become one again, close to the middle bulb, which now has its line across;
+    5  all that goes and the two pictures become one again, close to the middle bulb and its line across;
        the third point comes in with its dashed line straight down; the middle bulb's arm (red); its label; the
        point goes down its quarter about the arm (the way across.py's own placing of its piece goes, taken back);
        the label
@@ -88,7 +90,7 @@ TRY_B = 40                           # how many places are tried for the second 
 SHARE_C = 0.5                        # the third point's height in its piece of the line across, laid flat: this share of the flat fractal's thickness there
 TRY_C = 16                           # how many pieces of the middle bulb's line across are tried for the third point
 WAY_C = 25                           # its way down is drawn through this many places
-VERSION = 'c5 5'
+VERSION = 'c5 6'
 
 
 def F2(): return C._module(os.path.join(HERE, '..', 'c2'), 'frames')          # slide 4: the bulb it goes close to
@@ -283,10 +285,12 @@ def state(i):
     'arc' (None, or how far it has gone along its quarter circle), and for b 'line2', 'arc2' the same for its
     second lying down}; c: the third point, {'show', 'line' (how strong the arm under it), 'arc' (None, or how far
     it has gone on its way down round the arm)}. rise: how far the bulbs on the vertical bulb and the vertical
-    bulbs of the bulb that was stood upright have risen. rest: the same for all the others. across: None, or the
-    middle bulb's line across is there, and this share of the other bulbs' (the largest bulb's first)."""
+    bulbs of the bulb that was stood upright have risen. rest: the same for all the others. across: the share of
+    the lines across that are there of the bulbs whose vertical bulbs `rest` brings (the largest bulb's first). A
+    bulb whose vertical bulbs stand from the first picture on has its line in every picture, and the bulbs that
+    `rise` brings get theirs as they rise (_one)."""
     n, name, j, c = BOARD.where(i); t = j / float(c)
-    st = {'cam': ('whole', 'whole', 0.0), 'cam2': None, 'split': 0.0, 'a': None, 'b': None, 'c': None, 'rise': 0.0, 'rest': 0.0, 'across': None, 'labels': {}}
+    st = {'cam': ('whole', 'whole', 0.0), 'cam2': None, 'split': 0.0, 'a': None, 'b': None, 'c': None, 'rise': 0.0, 'rest': 0.0, 'across': 0.0, 'labels': {}}
     if n == 1:
         st['cam'] = ('whole', 'a', t if name == 'closer' else 1.0)
         if name != 'closer': st['a'] = {'show': t if name == 'point' else 1.0, 'line': 0.0 if name == 'point' else (t if name == 'line' else 1.0), 'arc': None}
@@ -325,9 +329,8 @@ def state(i):
             if name == 'label': st['labels'] = {'arm': t}
             elif name == 'rotate': st['labels'] = {'arm': max(0.0, 1.0 - j / 3.0)}
             elif name == 'kept': st['labels'] = {'kept3': t}
-        if name != 'go': st['across'] = 0.0
     elif n == 6:
-        gone = max(0.0, 1.0 - j / 3.0) if name == 'go' else 0.0; st['rise'] = 1.0; st['across'] = 0.0
+        gone = max(0.0, 1.0 - j / 3.0) if name == 'go' else 0.0; st['rise'] = 1.0
         if name == 'go': st['cam'] = ('c', 'c', 0.0); st['c'] = {'show': gone, 'line': gone, 'arc': 1.0}; st['labels'] = {'kept3': gone}
         elif name == 'out': st['cam'] = ('c', 'whole', t)
         else: st.update(rest=C.ease(t) if name == 'rest' else 1.0, across=0.0 if name == 'rest' else (t if name == 'across' else 1.0))
@@ -355,6 +358,7 @@ def _one(k, st, v, J):
     Sc = W.Scene(k, v); Sc.swell_to(1.0); G = Sc.G; mid, t = J['mid'], J['t']
     Sc.flat(1.0); up = set()
     for b in W.spine(G): Sc.copy((b,), 1.0, 1.0); up.add((b,))
+    first = set(up); risen = [ch for ch in ((mid, t), (t,)) if ch not in up]
     if st['rise'] > 0:
         r = st['rise']
         for ch in ((mid, t), (t,)):
@@ -366,12 +370,15 @@ def _one(k, st, v, J):
             if ch in up: continue
             had = [ch[:j + 1] in up for j in range(len(ch))]
             Sc.piece(ch, [1.0 if x else r for x in had], [1.0 if x else r for x in had])
-    if st['across'] is not None:
-        try:
-            lines = AC.bulbs_of(G, Sc.way); rest = [ch for ch in lines if ch != (mid,)]
-            for ch in ([(mid,)] if (mid,) in lines else []) + rest[:int(math.ceil(st['across'] * len(rest) - 1e-9))]: AC.put(Sc, ch)
-        except Exception:
-            if k != custom.K: raise              # a fractal of the reader's own on which across.py cannot lay the line goes without it
+    try:
+        # a bulb's line across is there when its vertical bulbs are: from the first picture on, as they rise, or with the rest
+        lines = AC.bulbs_of(G, Sc.way); rest = [ch for ch in lines if ch not in first and ch not in risen]; r = st['rise']
+        for ch in lines:
+            if ch in first: AC.put(Sc, ch)
+            elif ch in risen and r > 0: AC.put(Sc, ch, turn=r, mesh=AC.FIN_MESH if r >= 1.0 else AC.FIN_MESH / 2.0)
+        for ch in rest[:int(math.ceil(st['across'] * len(rest) - 1e-9))]: AC.put(Sc, ch)
+    except Exception:
+        if k != custom.K: raise                  # a fractal of the reader's own on which across.py cannot lay the line goes without it
     img = B.frame(); img.alpha_composite(Sc.image())
     # the points, their dashed lines and the own lines are laid over the picture; in the 3D view they are seen through the solids
     if J['a'] is None: return img                                       # (a finer grid: the solids alone, see journey)

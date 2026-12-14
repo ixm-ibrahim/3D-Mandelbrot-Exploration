@@ -13,11 +13,12 @@ other is of the same stretch of the upright copy of the bulb, next to the vertic
 rotated a quarter about the upright it comes down to the side. The two meet in the 45 bulb: 90, 45, 90. How the
 line is laid is the same in every way; where its upper end stands is the way's, with the vertical bulb it ends at.
 
-A copy is not stiff. The line runs where the end of the arm goes when the bulb is stood up, by any angle (across.py:
-the ring rho = 1), and a place of the stretch is set on it at the edge's own angle from the 90 bulb, so that the
-two copies meet in one 45 bulb. On the Basilica the flat 45 bulb hangs 41.5 degrees from the arm, seen from the
-bulb's middle, and its copy stands at 45: the stretch is 0.367 long on the flat edge and 0.410 on the line. Two
-stiff copies would end 0.06 apart there.
+Nothing is laid over a circle: the line's outline is the bulb's own edge. A copy is stiff at its 90 end and gives
+way toward its 45 end. The flat stretch is rotated about the arm as it is, and the upright copy's stretch is brought
+round the upright as it is; where the bulb is not the same in the flat space and in the approach's upright space
+their 45 ends do not fall on one place (each is moved by at most 8 hundredths of the arm's length on the Basilica
+and the Rabbit, by up to 27 on Twisted). Both are moved to the middle between the two, a place of a stretch by a
+share of that: nothing at the 90 bulb, all of it at the 45 bulb (across.py: WHERE THE HALVES MEET).
 
 The line is laid on the bulbs of the flat fractal alone here (across.bulbs_of, depth 1): the bulbs of what was
 stood upright get theirs on slide 4.
@@ -71,7 +72,7 @@ SLACK = 0.03                         # a red stretch is hidden where a solid is 
 MOVING_MESH = AC.FIN_MESH / 2.0      # a line across on its way: the 3D view's surface of its body takes every second of the places it takes at rest
 DEPTH = 1                            # the bulbs that get a line here: those of the flat fractal (across.bulbs_of)
 TAG = 'cy'                           # the name the labels' places are kept under
-VERSION = 'cy 4'
+VERSION = 'cy 5'
 
 
 def _src(G):

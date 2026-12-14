@@ -57,7 +57,7 @@ STEP_SPACE = 0.006                   # how far the places of the grid of space a
 MARGIN = 0.12                        # the grid of space reaches this far beyond the flat fractal
 ROUNDS = 3                           # the rounds slide 4 placed by hand
 NEAREST = False                      # True: a point with no bulb under it takes the nearest bulb's own line (tried: it changes little)
-VERSION = 'lie 11'
+VERSION = 'lie 12'
 
 _owner = {}
 
@@ -119,7 +119,10 @@ def scene(k, way=None):
 def _once_way(G, Sc, b, p, h):
     """_once for body number b in the scene's way: the way's standing (wish.plan) turned round -> (did it lie down,
     the new places, the new heights). A place of the bulb itself: Scene.flat_of. What hangs on a side: each side bulb
-    with all that hangs on it as one piece, back the way Scene._carried took it."""
+    with all that hangs on it as one piece, back the way Scene._carried took it. Where the way shears the bulb
+    (Twisted) a side bulb that was carried along as it is can stand in the upright page where the bulb's own copy
+    stands too: a point there has two places it may be a copy of. The bulb's own place answers if part B's test
+    keeps the point there, else the side bulb's."""
     Bd = G['bodies'][b]; Pl = W.plan(G, b, Sc.way); u = Bd['up']
     if Pl is None: return _once(G, Bd, p, h)
     if 'shown' in Bd: Bs, xs, ys = W._shown(Bd); s1, a, ok = W.chart(Bs, p); s1 = np.interp(s1, ys, xs)
@@ -129,7 +132,9 @@ def _once_way(G, Sc, b, p, h):
     if not want.any(): return done, q, t
     i = np.nonzero(want)[0]; s0, b0 = Sc.flat_of(b, s1[i], u * h[i]); Lz, n = W.on_line(Bd, s0); q0 = Lz + b0 * n
     lab = R.look(G, G['full'], q0, 0); own = R.look(G, G['inside'], q0, False) & Bd['member'][lab] & ~Bd['rigid'][lab]
-    j = i[own]; q[j] = q0[own]; t[j] = -u * a[j]; done[j] = True; rest = i[~own]
+    # (way 3: the upright copy swells in its own page; a point's way out of that copy's surface is taken back as the same share of the flat solid's)
+    j = i[own]; q[j] = q0[own]; t[j] = Sc.flat_h(b, q0[own], s1[j], u * h[j], -u * a[j]); done[j] = True
+    sure = np.zeros(len(i), bool); sure[own] = passes(G, q[j], t[j]); rest = i[~sure]
     if len(rest):
         C = Pl['C']; DL = Pl['DL']; F = Pl['F']; AD = Pl['AD']; pr = p[rest]; hr = h[rest]; left = np.ones(len(rest), bool)
         for c, at, kind in Bd['kids']:

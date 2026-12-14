@@ -24,10 +24,11 @@ The eight steps (the numbers of frames are the same for the three fractals):
     4  a copy of the circle is rotated down round the line onto the plate; the label
     5  all that goes and the picture goes back to the whole fractal; the plate swells into part B's shape, then the
        copies swell the same way
-    6  one frame: the same test taken again round the line of every body of a copy, three rounds: the last picture
-       of slide 4 (its frames.py draws it), without its lines across
-    7  the lines across come into that picture, the largest bulb's first: what the same test keeps round a bulb's
-       arm and round its upright (the points across.py draws are the points lie.py's test keeps there: slide 8)
+    6  the lines across of the flat fractal's bulbs come into that picture, the largest bulb's first: what the same
+       test keeps round a bulb's arm and round its upright (the points across.py draws are the points lie.py's
+       test keeps there: slide 8)
+    7  one frame: the same test taken again round the three lines of every body of a copy, three rounds: the last
+       picture of slide 4 (its frames.py draws it), with the vertical bulbs and the lines across of every bulb
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,8 +51,8 @@ PARTS = {
     3: (('closer', 12), ('point', 5), ('sphere', 8), ('label', 3)),
     4: (('down', 18), ('label', 3)),
     5: (('go', 3), ('back', 12), ('flat', 9), ('copies', 12), ('hold', 2)),
-    6: (('still', 1),),
-    7: (('across', 8), ('hold', 2)),
+    6: (('across', 8), ('hold', 2)),
+    7: (('still', 1),),
 }
 BOARD = C.Board(PARTS)
 EYE = float(W.EYE)
@@ -64,7 +65,7 @@ ROOM = (780.0, 430.0)                # and the point, its sphere, the line and t
 ALIKE = 0.995                        # the two sides of a line are alike when this share of a family's places has its mirror place in the flat fractal
 BALL_MOST = 84.0                     # and the sphere is at most this many picture points in size there
 BALL = 0.62                          # how strong the sphere is drawn (1: base's sphere of the stills)
-VERSION = 'c4 5'
+VERSION = 'c4 6'
 
 
 # ============================================================================================ the point the slide follows
@@ -160,8 +161,9 @@ def state(i):
         st.update(sheet=1.0, near=1.0, beside=1.0, ball=1.0, down=C.ease(t) if name == 'down' else 1.0)
         if name == 'down': st['labels'] = {'middle': max(0.0, 1.0 - j / 3.0)}
         else: st['labels'] = {'kept': t}
-    elif n == 6: st.update(again=True)
-    elif n == 7: st.update(again=True, across=t if name == 'across' else 1.0)       # (the share of the lines across that are there: slide 4's frames.py)
+    elif n == 6:                                                                    # step 5's last picture, and this share of the lines across of the flat fractal's bulbs
+        st.update(sheet=1.0, ball=1.0, down=1.0, marks=0.0, walls=0.0, lines=0.0, a_flat=1.0, a_copy=1.0, across=t if name == 'across' else 1.0)
+    elif n == 7: st.update(again=True, across=1.0)                                  # slide 4's last picture: every bulb's vertical bulbs and line across
     else:
         gone = max(0.0, 1.0 - j / 3.0) if name == 'go' else 0.0; there = 1.0 if name == 'go' else (1.0 - t if name == 'back' else 0.0)
         st.update(sheet=1.0, beside=1.0 if name == 'go' else 0.0, ball=1.0, down=1.0, marks=gone, near=there, walls=there, lines=there,
@@ -269,6 +271,7 @@ def picture(k, st, labels=True):
         for b in spine: Sc.copy((b,), 1.0, 0.0, only=mask)
     elif st['sheet'] >= 1:
         for b in spine: Sc.copy((b,), 1.0, st['a_copy'])
+    if st['across']: again().lines_across(Sc, st['across'], 1)            # the flat fractal's bulbs alone (slide 4's frames.py lays them)
     img = B.frame(); img.alpha_composite(Sc.image()); walls = W.surfaces(G, SURFACE_LEAST)
     if st['walls'] > 0:
         for zz, reach, ids in walls: Sc.wall_on(img, zz, -reach, reach, st['walls'])
@@ -299,10 +302,10 @@ def picture(k, st, labels=True):
 
 
 def again():
-    """slide 4's frames.py: its last picture is the test taken again round the line of every body of a copy, and (with
-    its lines across) round the arms and the uprights"""
+    """slide 4's frames.py: it lays the lines across, and its last picture is the test taken again round the three
+    lines of every body of a copy"""
     F2 = C._module(os.path.join(HERE, '..', 'c2'), 'frames')
-    if F2.POINTED != 1.0: raise SystemExit("slide 4 does not draw part B's shape (its POINTED is %g): its last picture is not what this slide's step 6 says" % F2.POINTED)
+    if F2.POINTED != 1.0: raise SystemExit("slide 4 does not draw part B's shape (its POINTED is %g): its last picture is not what this slide's last step says" % F2.POINTED)
     return F2
 
 

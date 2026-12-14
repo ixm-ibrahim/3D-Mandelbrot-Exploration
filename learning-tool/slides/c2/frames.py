@@ -7,12 +7,13 @@ Every frame is placed by hand with wish.py and across.py: nothing here follows a
 swell into is part B's shape (POINTED = 1), as on slide 1: shapes of that kind only touch, they do not run into
 each other. The slide does to one vertical bulb what slides 2 and 3 did to the bulbs of the flat fractal, the one
 after the other: its side bulbs rotated a quarter about its spine (Scene.piece), then its own line across, about
-its arm and about its upright (across.put on the chain of the two bulbs); then the same for every bulb.
+its arm and about its upright (across.put on the chain of the two bulbs); then both for every bulb, in one step.
 
 The first picture is slide 3's last: the line across on the bulbs of the flat fractal (across.bulbs_of, depth 1),
 laid by the way of the run. The close pictures do not carry those: the middle bulb's line would stand between the
-eye and the bulb the slide goes close to. The last picture has the line on the bulbs of the flat fractal and on the
-bulbs of what was stood upright (depth 2).
+eye and the bulb the slide goes close to. The last step gives every bulb its copy in the close picture, goes back
+to the whole fractal, and lays the line on the bulbs of the flat fractal and on the bulbs of what was stood upright
+(depth 2).
 
 The bulb the slide goes close to (target): of the bodies that hang on a side of the middle body, the one whose own
 line ends highest above the plate when the middle body is stood upright. The close picture shows that line BULB_HIGH
@@ -23,7 +24,7 @@ one the pictures' grid chose, found by where its line begins: on another grid an
 The red lines of step 3 are the bulb's arm and its upright as they stand in the upright copy (across.surface: the
 arm at no angle about the spine, and a quarter on), and the four quarters of the ring its line across runs along.
 
-The six steps (the numbers of frames are the same for the three fractals):
+The five steps (the numbers of frames are the same for the three fractals):
     0  one frame: the last picture of slide 3 (the flat fractal, the copies of the spine and the lines across of
        the flat fractal's bulbs, swollen)
     1  the lines across go, one after another, while the picture goes close to the bulb; its own line comes in,
@@ -32,8 +33,8 @@ The six steps (the numbers of frames are the same for the three fractals):
     3  the label goes; the bulb's arm and upright (red); a quarter about the arm, then a quarter about the upright:
        the bulb's own line across; its label
     4  the label and the lines go; every other body gets its copy the same way, all at once (three rounds: a copy
-       about the line of every body of the flat fractal, of every body of those copies, and of every body of those)
-    5  the picture goes back to the whole fractal; the lines across come in, the largest bulb's first
+       about the line of every body of the flat fractal, of every body of those copies, and of every body of those);
+       the picture goes back to the whole fractal; every bulb gets its line across, the largest bulb's first
 
 On a finer grid than the pictures' the line across is worked out too (cslide.py --tiles 4), on the bulbs the
 pictures' grid counted and in their order (across.bulbs_of keeps where they lie, and the finer grid follows that).
@@ -55,8 +56,7 @@ PARTS = {
     1: (('closer', 16), ('line', 6), ('label', 3)),
     2: (('rotate', 18), ('swell', 8), ('label', 3)),
     3: (('lines', 5), ('arm', 12), ('upright', 12), ('label', 3)),
-    4: (('every', 16), ('hold', 2)),
-    5: (('out', 16), ('across', 8), ('hold', 2)),
+    4: (('every', 14), ('out', 12), ('across', 10), ('hold', 2)),
 }
 BOARD = C.Board(PARTS)
 ROUNDS = 3                           # how many bodies a chain has at most
@@ -69,7 +69,7 @@ MOVING_MESH = AC.FIN_MESH / 2.0      # a line across on its way: the 3D view's s
 REACH = 1.25                         # the bulb's arm and upright are drawn this many times as long as the arm is from the middle to a 90 bulb
 RED = (176, 52, 44)                  # the colour of the bulb's arm and upright and of the ring its line across runs along
 TAG = 'c2'                           # the name the labels' places are kept under
-VERSION = 'c2 9'
+VERSION = 'c2 10'
 _targets = {}
 
 
@@ -148,10 +148,9 @@ def state(i):
             if name == 'label': st['labels'] = {'across': t}
     elif n == 4:
         gone = max(0.0, 1.0 - j / 3.0) if name == 'every' else 0.0
-        st.update(near=1.0, own=1.0, own_a=1.0, arm=1.0, up=1.0, rest=C.ease(t) if name == 'every' else 1.0, line=gone, red=gone, ring=gone)
+        st.update(near=1.0 if name == 'every' else (1.0 - t if name == 'out' else 0.0), own=1.0, own_a=1.0, arm=1.0, up=1.0, rest=C.ease(t) if name == 'every' else 1.0, line=gone, red=gone, ring=gone,
+                  across=None if name in ('every', 'out') else ((t if name == 'across' else 1.0), 2))
         if name == 'every': st['labels'] = {'across': gone}
-    elif n == 5:
-        st.update(near=1.0 - t if name == 'out' else 0.0, own=1.0, own_a=1.0, arm=1.0, up=1.0, rest=1.0, across=None if name == 'out' else ((t if name == 'across' else 1.0), 2))
     return st
 
 

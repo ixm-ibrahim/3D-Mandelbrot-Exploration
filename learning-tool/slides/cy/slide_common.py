@@ -29,7 +29,7 @@ STAGE_LINE = {
         'The other three stretches next to the two 90 bulbs go the same way, up or down.'),
     3: ('3. The second copy. The vertical bulb is a 90 bulb of the bulb’s upright copy, whose edge has the same stretch from 45 to 90 (red). '
         'Its copy is rotated a quarter about the upright (the thin red line), down to the side. '
-        'The two copies meet in the 45 bulb: 90, 45, 90. Each is set by its edge’s own angles, so that they meet.'),
+        'The two copies meet in the 45 bulb: 90, 45, 90. Where their 45 ends do not fall on one place (Twisted), each gives way by half.'),
     4: ('4. Every bulb of the flat fractal gets its line across the same way, the largest first. Nothing is fitted to a bulb. '
         'The vertical bulbs get theirs on the next slide.'),
 }

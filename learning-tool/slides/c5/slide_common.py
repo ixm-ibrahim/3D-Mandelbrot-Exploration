@@ -19,7 +19,7 @@ UNDER = ('Slide 6 was told which bulb and which line a point takes. Here the poi
 STATUS = ('test', 'A test for one point of space, not yet a formula.',
           'It looks up two things worked out beforehand from the flat fractal: every bulb’s three lines (slide 5) and which bulbs hang on which.')
 STAGE_LINE = {
-    0: 'The 3D shape of slide 6: the flat fractal with its vertical bulbs.',
+    0: 'The 3D shape of slide 6 before its last step: the flat fractal with its vertical bulbs and its lines across.',
     1: ('1. A point of a vertical bulb. Part B’s sphere test does not keep it: it is too high. '
         'Straight under it (dashed) is the middle bulb, so it takes that bulb’s spine (blue).'),
     2: '2. It lies down round that spine: its height now lies to the side. Now it is low over a side bulb, and the sphere test keeps it.',
@@ -30,7 +30,7 @@ STAGE_LINE = {
     6: ('6. Every point the same: straight down to the bulb under it, down round one of that bulb’s three lines, the sphere test again, as often as it takes. '
         'The spines give the vertical bulbs, the arms and the uprights the lines across.'),
 }
-STAGE_BUTTON = {0: 'Vertical bulbs', 1: '1 The bulb under it', 2: '2 It lies down', 3: '3 A bulb on a bulb', 4: '4 Once more', 5: '5 Round the arm', 6: '6 Every point'}
+STAGE_BUTTON = {0: 'The 3D shape', 1: '1 The bulb under it', 2: '2 It lies down', 3: '3 A bulb on a bulb', 4: '4 Once more', 5: '5 Round the arm', 6: '6 Every point'}
 PLAY = 'Play'
 
 # the lettering inside the pictures

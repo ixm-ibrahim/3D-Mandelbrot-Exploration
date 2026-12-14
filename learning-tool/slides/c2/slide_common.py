@@ -21,12 +21,10 @@ STAGE_LINE = {
         'They stand out to the front and to the back, and are inflated like the others.'),
     3: ('3. Slide 3’s operation on it (its yz bulbs): its own line across. A quarter about its arm, then a quarter about its upright (red), '
         'from the side bulbs that kept their place to the ones that were rotated.'),
-    4: ('4. The same for every bulb. Each bulb of the flat fractal and each bulb that was stood up has its own three lines: '
-        'so it gets its own vertical bulbs and its own line across.'),
-    5: ('5. The whole fractal that way: bulbs standing on bulbs, all round, and on those again, as far down as one looks. '
-        'Drawn here as far as the picture can show: three rounds of vertical bulbs, and the line across on the biggest bulbs.'),
+    4: ('4. Both for every bulb. Each bulb of the flat fractal and each bulb that was stood up has its own three lines: '
+        'it gets its own vertical bulbs (xz), then its own line across (yz). Drawn as far as the picture can show: three rounds of vertical bulbs, the line across on the biggest bulbs.'),
 }
-STAGE_BUTTON = {0: 'With lines across', 1: '1 Closer', 2: '2 Its xz bulbs', 3: '3 Its yz bulbs', 4: '4 Every bulb', 5: '5 All round'}
+STAGE_BUTTON = {0: 'With lines across', 1: '1 Closer', 2: '2 Its xz bulbs', 3: '3 Its yz bulbs', 4: '4 Every bulb: both'}
 PLAY = 'Play'
 
 # the lettering inside the pictures
@@ -36,6 +34,6 @@ LABEL_ACROSS = 'its own line across'
 
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
 FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles).
-STAGES = (0, 1, 2, 3, 4, 5)
+STAGES = (0, 1, 2, 3, 4)
 STILL = (0,)                                 # a press on this button shows the step's one frame and plays nothing
-HOLD_MS = {0: 2000, 1: 4000, 2: 4500, 3: 6000, 4: 4000, 5: 6000}      # how long the last frame of each step stays
+HOLD_MS = {0: 2000, 1: 4000, 2: 4500, 3: 6000, 4: 6000}      # how long the last frame of each step stays
