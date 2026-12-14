@@ -39,6 +39,12 @@
 #   python build.py --only c --slides 2-8 --finest 2 --opens-with 2   -> the menu "Vertical bulbs" opens on approach 2
 #                                    (a tool that holds one approach's finest solids opens on that approach), unless
 #                                    the reader picked another in this tool before or the address names one
+#   python build.py --only c --slides 10-10 --finest 3 --finest-fractals 10:0,1   -> of slide 10's finest solids the
+#                                    tool holds those of the fractals 0 and 1 only (the numbers that end an address:
+#                                    k0 the Basilica, k1 the Rabbit, k3 Twisted). For another fractal the menu's last
+#                                    choice is marked and leads to the tool that holds its finest solids of that
+#                                    slide: --elsewhere ...,c~3:10-10=ADDRESS (a tool built the same way with the
+#                                    other fractals named: --finest-fractals 10:3)
 #   python build.py --site DIR    -> the tool goes to DIR beside this file (unless given: site)
 #   python build.py --pages DIR   -> the slide pages are read from DIR\a1 ..., DIR\s1, DIR\b2 ... DIR\b10, DIR\s11 and DIR\c1 ... (unless given: slides\)
 #   python build.py --py DIR      -> with the Python that works a slide out for a fractal of the reader's own (the Custom
@@ -91,6 +97,14 @@ if '--finest' in sys.argv:
     m = re.match(r'(\d)(?:-(\d))?$', sys.argv[sys.argv.index('--finest') + 1])
     assert m and ONLY == 'c', '--finest APPROACH or FIRST-LAST goes with --only c'
     FINEST_HELD = set(range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1))
+# of one slide's finest solids the tool may hold those of some fractals only: (the slide, the fractals), from
+# --finest-fractals 10:0,1 (the others' stand where --elsewhere c~3:10-10=ADDRESS says: the approach is the slide's)
+FINEST_K = None
+if '--finest-fractals' in sys.argv:
+    m = re.match(r'(\d+):(\d(?:,\d)*)$', sys.argv[sys.argv.index('--finest-fractals') + 1])
+    assert m and FINEST_HELD is not None and SLIDES_ONLY, '--finest-fractals SLIDE:K,K goes with --finest and --slides'
+    FINEST_K = (int(m.group(1)), set(int(x) for x in m.group(2).split(',')))
+    assert SLIDES_ONLY[0] <= FINEST_K[0] <= SLIDES_ONLY[1], '--finest-fractals: a slide the tool holds'
 OPENS_WITH = sys.argv[sys.argv.index('--opens-with') + 1] if '--opens-with' in sys.argv else None
 assert OPENS_WITH in (None, '1', '2', '3'), '--opens-with 1, 2 or 3'
 ELSE_FINEST = []
@@ -1209,6 +1223,8 @@ FINEST_WAYED = ('cw', 'cy', 'c2', 'c4', 'c5', 'c6')
 SIDED = ('c8',)
 FINEST_OF = {'c1': 3, 'c8': 3, 'c9': 3}
 AWAY4_SAYS = [u'The Highest resolution of these shapes is in another tool: every approach\u2019s finest solids are more than one tool may hold.', u'Open it there \u2197']
+# ... and by fractal, where one slide's finest solids of one approach are more than a tool may hold (--finest-fractals)
+AWAY4K_SAYS = [u'The Highest resolution of this fractal is in another tool: this slide\u2019s finest solids are more than one tool may hold.', u'Open it there \u2197']
 def approach_of(d, D, shape):
     """the approach the shapes numbered `shape` (1: the first) of the slide in slides/<d> are of (0: of none)"""
     if d in FINEST_OF: return FINEST_OF[d]
@@ -1262,7 +1278,8 @@ def tiled(s, d, stores, out, bare=(), n=0, key=''):
         # the finest solids of an approach this tool does not hold: left out, and the way to the tool that holds them
         # (the slide, the choice of a second menu, the approach, the fractal and the resolution named after its address)
         shape = int((mk.group(2) or 'w1')[1:]); ap = approach_of(d, D, shape); away4 = None
-        if FINEST_HELD is not None and ap and ap not in FINEST_HELD and 4 in lists:
+        other_k = bool(FINEST_K and FINEST_K[0] == n and k not in FINEST_K[1])      # (a fractal whose finest solids of this slide another tool holds)
+        if FINEST_HELD is not None and ap and (ap not in FINEST_HELD or other_k) and 4 in lists:
             del lists[4]; ways = D.get('ways') or []; mr = re.search(r'<select id="v3dres" data-finest="(\d)"', s)
             if finest_at(ap, n) and mr:
                 away4 = '%s#part-%s-%d%s-w%d-k%d-r%s' % (finest_at(ap, n), key, n, '.%d' % ((shape - 1) // len(ways) + 1) if D.get('ways2') and ways else '', ap, k, mr.group(1))
@@ -1272,12 +1289,12 @@ def tiled(s, d, stores, out, bare=(), n=0, key=''):
         if k not in stores: stores[k] = Tiles(out, k)
         T = {'from': 't%d.json' % k}
         for grid, L in sorted(lists.items()): T['g%d' % grid] = dict((f, [stores[k].solid(name, grid, d in SIDED) for name in names]) for f, names in L['at'].items())
-        if away4: T['away4'] = away4; said = True
+        if away4: T['away4'] = away4; said = AWAY4K_SAYS if other_k and ap in FINEST_HELD else (said or AWAY4_SAYS)
         every[k3]['tiles'] = T; every[k3].pop('fine', None); found = True
     if not found: return s
     s = s[:m.start(1)] + json.dumps(every, separators=(',', ':')) + s[m.end(1):]
     if said:
-        md = re.search(r'var SLIDE_DATA = (\{.*?\});\n</script>', s, re.S); D['away4says'] = AWAY4_SAYS
+        md = re.search(r'var SLIDE_DATA = (\{.*?\});\n</script>', s, re.S); D['away4says'] = said
         s = s[:md.start(1)] + json.dumps(D, separators=(',', ':')).replace('</', '<\\/') + s[md.end(1):]
     return s
 
