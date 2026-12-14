@@ -509,6 +509,13 @@ def half_wide(Bd, G, b):
 #        line. Each side bulb stands where its hanging point stands, rotated in the surface until the straight stretch
 #        from its hanging point to the partner stands upright. Where a bulb has no arms (every point its own c: the
 #        Mandelbrot set; a bulb the formula does not lay onto the middle bulb) the bulb's own places follow as in way 2.
+#        THE UPRIGHT COPY SWELLS IN ITS OWN PAGE. The arms lie very unevenly in a flat bulb (on Twisted most of all), so
+#        the flat solid's thickness, carried along place by place, would come out as pleats along the upright arms.
+#        The upright copy of the bulb's own places is therefore as thick as the flat solid would be over a bulb of the
+#        COPY's shape: over each place by how far that place is from the copy's own edge in the upright page
+#        (sheet_far), through the flat solid's own profile (how high it stands over a place that far from the edge:
+#        Scene._profile; for part B's shape, as high as the place is far from the edge, that is the distance itself).
+#        What hangs on the bulb's sides keeps the thickness it has in the flat solid: it is carried as it is.
 # Where the two sides of a bulb lie straight across its line from each other (Basilica, Rabbit), ways 1 and 2 are the
 # same, and way 3 has the same outline and side bulbs; only the places inside the bulb go to their arms' straight lines.
 WAYS = (1, 2, 3)
@@ -518,8 +525,9 @@ BACK_MOST = 60                       # the formula takes a body onto the middle 
 PAIR_NEAR = 6.0 * B.GRID             # a partner point found for a body lies within this many grid steps of the fractal's edge
 SHIFT_N = 512                        # what ways 2 and 3 shift by is kept at this many lengths along a line,
 SHIFT_SOFT = 0.012                   # evened out over this share of the line's length
+NET_SOFT = 0.02                      # ... and evens the heights out along the line over this share of its length (_net_tables)
 NET_N = 1025                         # way 3 keeps where an arm stands and how high at this many arms from the root to the far end
-STRAIGHT = 'straight 1'              # what way 3 does with the arms: part of the name of what is kept of a way 3 result (way_sig)
+STRAIGHT = 'straight 2'              # what way 3 does with the arms: part of the name of what is kept of a way 3 result (way_sig)
 
 
 def way_sig(way):
@@ -695,10 +703,34 @@ def _net_tables(Bd, K):
     """way 3, for a bulb with arms: where the arm x stands and how high (x: the row of pairs, counted on between the
     rows) -> {'x': NET_N numbers from the root to the far end, 'S': how far along the body's line the arm stands (the
     middle between the places under its two ends: 'cc', always on from row to row), 'H': how high it stands either
-    way (the mean of its two ends' heights: 'wm')}; between the rows without a corner"""
+    way (the mean of its two ends' heights: 'wm')}; between the rows without a corner. The heights are evened out
+    along the line over NET_SOFT of its length: where many rows stand close together (Twisted: most of them over the
+    middle third of the line) the copy's edge would else go up and down from row to row like the teeth of a saw"""
     from scipy.interpolate import PchipInterpolator
-    x = K['x']; last = float(x[-1]); cc = np.maximum.accumulate(K['cc']) + 1e-4 * Bd['long'] * x / last; cc = cc * (Bd['long'] / cc[-1]); xs = np.linspace(0.0, last, NET_N)
-    return {'x': xs, 'S': PchipInterpolator(x, cc)(xs), 'H': np.maximum(PchipInterpolator(x, K['wm'])(xs), 0.0)}
+    x = K['x']; last = float(x[-1]); Lg = float(Bd['long']); cc = np.maximum.accumulate(K['cc']) + 1e-4 * Lg * x / last; cc = cc * (Lg / cc[-1]); xs = np.linspace(0.0, last, NET_N)
+    S = PchipInterpolator(x, cc)(xs); H = np.maximum(PchipInterpolator(x, K['wm'])(xs), 0.0)
+    if NET_SOFT > 0 and Lg > 0:
+        n = 4 * NET_N; u = np.linspace(0.0, Lg, n); hu = np.interp(u, S, H); sg = NET_SOFT * (n - 1); pad = int(4 * sg) + 1
+        ext = np.r_[-hu[pad:0:-1], hu, -hu[-2:-pad - 2:-1]]                    # (past either end as on this side, upside down: the edge still comes down to the line there)
+        H = np.maximum(np.interp(S, u, ndi.gaussian_filter1d(ext, sg, mode='nearest')[pad:pad + n]), 0.0); H[0] = H[-1] = 0.0
+    return {'x': xs, 'S': S, 'H': H}
+
+
+def sheet_far(N, s1, b1):
+    """way 3: how far the place that stands s1 along a bulb's line and b1 high in the bulb's upright copy is from the
+    copy's own edge, measured in the upright page (N: the plan's 'NET') -> the distances (0: on the edge or beyond)"""
+    s1 = np.asarray(s1, float); hb = np.abs(np.asarray(b1, float)); S, H = N['S'], N['H']; out = np.zeros(s1.shape)
+    if '_tree' not in N:
+        from scipy.spatial import cKDTree
+        N['_tree'] = cKDTree(np.stack([S, H], -1))
+    ins = (s1 > S[0]) & (s1 < S[-1]) & (hb < np.interp(s1, S, H))
+    if ins.any():
+        px, py = s1[ins], hb[ins]; i = N['_tree'].query(np.stack([px, py], -1))[1]; best = np.full(len(i), np.inf)
+        for j in (np.clip(i - 1, 0, len(S) - 2), np.clip(i, 0, len(S) - 2)):    # the two stretches of the edge that meet at its nearest place
+            ax, ay = S[j], H[j]; dx, dy = S[j + 1] - ax, H[j + 1] - ay; t = np.clip(((px - ax) * dx + (py - ay) * dy) / np.maximum(dx * dx + dy * dy, 1e-30), 0.0, 1.0)
+            best = np.minimum(best, np.hypot(px - ax - t * dx, py - ay - t * dy))
+        out[ins] = best
+    return out
 
 
 def shifted(G, b, Pl, s0, b0, P=None):
@@ -739,15 +771,17 @@ def upright(G, b, way, P):
 _TORN = {}                           # which patches of a piece are torn, asked once (Scene._mesh), by piece and way
 
 
-def _rise(L0, n0, b0, L1, n1, b1, h, tau, cs, sn, fac=1.0):
+def _rise(L0, n0, b0, L1, n1, b1, h, tau, cs, sn, fac=1.0, hu=None):
     """a place of a body while the body is stood up by the share tau (cs, sn: the cosine and the sine of the rotation,
     the sine with the side that goes up). Flat it lies b0 to the left (direction n0) of the place L0 of the body's
     line; upright it stands b1 high over the place L1 of the drawn line, whose left is n1; h: how far out of the
     body's surface it is. The place it stands over goes evenly from L0 to L1, and what it has to the side goes up a
     quarter circle. Where L0 is L1 and b0 is b1 this is the rotation about the line; in every case the places of all
     shares are sums of the places of four shares, which is what the 3D view plays a rotation from (cslide.blends).
+    hu: how far out of the body's surface it is when the body is upright, where that is not h (way 3: the upright
+    copy swells in its own page); on the way up it goes from the one to the other along a quarter of an oval.
     -> (plate places, heights)"""
-    return L0 + tau * (L1 - L0) + cs * fac * b0 * n0 - sn * h * n1, sn * fac * b1 + cs * h
+    return L0 + tau * (L1 - L0) + cs * fac * b0 * n0 - sn * (h if hu is None else hu) * n1, sn * fac * b1 + cs * h
 
 
 # ================================================================================================ a line and the places round it
@@ -986,13 +1020,15 @@ class Scene:
         G = self.G; ix = np.clip(np.round((q.real - G['x0']) / G['step']).astype(np.int64), 0, self.heights.shape[1] - 1)
         iy = np.clip(np.round((G['y0'] - q.imag) / G['step']).astype(np.int64), 0, self.heights.shape[0] - 1); return self.heights[iy, ix].astype(np.float64)
 
-    def stand(self, chain, turns, a, P, labs, h=0.0, cache=False):
+    def stand(self, chain, turns, a, P, labs, h=0.0, cache=False, skin=False):
         """where the places of space (plate places P, complex, with the heights h) of the family of the chain's last
         body are when that family is stood up about its body's line by turns[-1] and carried along as each body before
         it in the chain is stood up by its own share of turns. labs: the number of the body each place belongs to;
         a: how swollen the solids are (one number, or one for each body of the chain: how swollen the copy is that
         this body's standing up belongs to). cache: P and labs are the places _piece draws this body's family from,
-        kept. -> (plate places, heights)"""
+        kept. skin: the heights h are the solid's own surface over P (as thick as the flat solid is there, or 0
+        where it is not): way 3 then gives a bulb's own places the upright copy's thickness itself (_upright_thick);
+        without it a height is taken as its share of the flat solid's thickness. -> (plate places, heights)"""
         G = self.G; q = np.asarray(P, complex); h = np.broadcast_to(np.asarray(h, float), q.shape)
         swell = tuple(a) if isinstance(a, (tuple, list)) else (float(a),) * len(chain)
         even = getattr(self, '_even', False)                              # (across.py) past upright a swollen copy is pressed down as far as at the same angle before upright: mirror images
@@ -1015,7 +1051,8 @@ class Scene:
                     if M['own'] is not None:
                         Lz0, n0, Lz1, n1, b0, b1, wd = M['own']; ho = h[~rg]
                         fac = 1.0 - g * (1.0 - np.minimum(1.0, self._ridge(Lz1) / np.maximum(wd, 1e-9))) if g else 1.0
-                        q1[~rg], h1[~rg] = _rise(Lz0, n0, b0, Lz1, n1, b1, ho, tau, cs, sn, fac)
+                        hu = self._upright_thick(chain[j], M['th'], ho, a, None if skin else q[~rg]) if (M.get('th') is not None and a > 0) else None
+                        q1[~rg], h1[~rg] = _rise(Lz0, n0, b0, Lz1, n1, b1, ho, tau, cs, sn, fac, hu)
                     if rg.any(): q1[rg], h1[rg] = self._carried(Pl, labs[rg], M['v'], M['off'], h[rg], tau, cs, sn, g)
                     q, h = q1, h1
                 else:
@@ -1090,9 +1127,39 @@ class Scene:
         G = self.G; Bd = G['bodies'][b]; rg = Bd['rigid'][labs]; M = {'rg': rg, 'own': None}
         if (~rg).any():
             s0, b0, s1, b1, wd = self._own(b, Pl, P[~rg]); Lz0, n0 = on_line(Bd, s0); Lz1, n1 = _over(Bd, s1); M['own'] = (Lz0, n0, Lz1, n1, b0, b1, wd)
+            if Pl.get('NET') is not None: M['th'] = sheet_far(Pl['NET'], s1, b1)       # way 3: how far each stands from the upright copy's own edge
         if rg.any():
             lab = labs[rg]; rel = P[rg] - Pl['C'][lab]; DL = Pl['DL'][lab]; M['v'] = (rel * np.conj(-1j * DL)).real; M['off'] = (rel * np.conj(DL)).real
         return M
+
+    def _profile(self, b):
+        """how high the flat solid stands over a place of body b that is so far from the edge: None (part B's shape:
+        as high as it is far, the distance itself), or (distances, heights: the middle height of the body's own
+        places at each distance, never lower farther in)"""
+        G = self.G
+        if self.heights is G['far']: return None
+        kept = self.__dict__.setdefault('_prof', {}); key = (id(self.heights), int(b))
+        if key not in kept:
+            m = (G['full'] == b) & G['inside']; d = G['far'][m].astype(float); hh = self.heights[m].astype(float); top = float(d.max()) if len(d) else 0.0
+            if top <= 0: kept[key] = (np.array([0.0, 1.0]), np.array([0.0, 1.0]))
+            else:
+                n = int(min(48, max(4, round(top / G['step'])))); edges = np.linspace(0.0, top, n + 1); i = np.clip((d / top * n).astype(int), 0, n - 1); xs = [0.0]; ys = [0.0]
+                for j in range(n):
+                    sel = i == j
+                    if sel.any(): xs.append(0.5 * (edges[j] + edges[j + 1])); ys.append(float(np.median(hh[sel])))
+                ys = np.maximum.accumulate(np.array(ys)); xs = np.array(xs); slope = (ys[-1] - ys[-2]) / max(xs[-1] - xs[-2], 1e-12) if len(xs) > 2 else 0.0
+                kept[key] = (np.r_[xs, xs[-1] + top], np.r_[ys, ys[-1] + slope * top])      # (farther from the edge than any place of the flat bulb: on as the last stretch goes)
+        return kept[key]
+
+    def _upright_thick(self, b, th, h, a, P=None):
+        """way 3, the own places of body b as its upright copy: how far out of the copy's surface each is. th: how far
+        it stands from the copy's own edge (sheet_far); h: how far out of the flat solid's surface it is; a: how
+        swollen. P None: h is the flat solid's surface itself (or 0: not a place of the solid) -> the upright copy's
+        surface on the same side. P, the plate places: h is taken as its share of the flat solid's thickness there"""
+        pr = self._profile(b); up = th if pr is None else np.interp(th, pr[0], pr[1]); lo = (1.0 - a) * PLATE / 2.0; sw = a * (1.0 - self.squeeze)
+        thick = np.where(th > 0, np.maximum(lo, sw * up), 0.0)
+        if P is None: return np.where(h != 0, np.sign(h) * np.maximum(thick, lo), 0.0)
+        flat = np.maximum(lo, sw * self._ridge(np.asarray(P, complex))); return np.where(flat > 1e-9, h * np.clip(np.maximum(thick, lo) / np.maximum(flat, 1e-9), 0.0, 8.0), h)
 
     def _own(self, b, Pl, P):
         """places P of body b itself, seen from its line: (how far along it and how far to its left each lies, flat;
@@ -1207,7 +1274,7 @@ class Scene:
         IN = [mem[c] for c in cor]
 
         def laid(turns_, a_, w_):
-            q, h = self.stand(chain, turns_, a_, P, labs, w_)
+            q, h = self.stand(chain, turns_, a_, P, labs, w_, skin=True)
             X = np.zeros(need.shape, np.float64); Y = np.zeros(need.shape, np.float64); T = np.zeros(need.shape, np.float64)
             X[ys, xs] = q.real; Y[ys, xs] = q.imag; T[ys, xs] = h
             return (X, Y, T) if zoom else (X.astype(np.float32), Y.astype(np.float32), T.astype(np.float32))
@@ -1215,8 +1282,17 @@ class Scene:
         dl = ds * size                                                        # how far apart a laid piece's places lie where they are laid
         # way 3 lays a bulb's own places by its arms (shifted): one sheet without a tear, however long it makes a patch
         # where the arms lie close together in the flat bulb. A patch with all four corners the bulb's own is never torn
-        sheet = None; Pl_ = plan(G, chain[-1], self.way) if chain else None
-        if Pl_ is not None and Pl_.get('NET') is not None: mine = mem & (full == chain[-1]); sheet = mine[cor[0]] & mine[cor[1]] & mine[cor[2]] & mine[cor[3]]
+        # A patch of that sheet that lies the wrong way round is left out: where the arms run close together a row of the
+        # grid's places can come to lie folded over itself in the upright page. What a patch folded back covers is always
+        # covered by patches that lie the right way round as well (the sheet goes on on both sides of a fold), so leaving
+        # it out opens no hole; kept, it would shade the places round it dark.
+        sheet = None; back = None; Pl_ = plan(G, chain[-1], self.way) if chain else None
+        if Pl_ is not None and Pl_.get('NET') is not None:
+            mine = mem & (full == chain[-1]); sheet = mine[cor[0]] & mine[cor[1]] & mine[cor[2]] & mine[cor[3]]; back = np.zeros(len(qi), bool)
+            if sheet.any():
+                ov = mine[ys, xs]; s1_, b1_ = upright(G, chain[-1], self.way, P[ov])[2:]; SG = np.zeros(need.shape); BG = np.zeros(need.shape); SG[ys[ov], xs[ov]] = s1_; BG[ys[ov], xs[ov]] = b1_
+                ar = (SG[cor[3]] - SG[cor[0]]) * (BG[cor[2]] - BG[cor[1]]) - (SG[cor[2]] - SG[cor[1]]) * (BG[cor[3]] - BG[cor[0]])      # (twice the patch's area in the page, with its sense)
+                sense = np.sign(np.sum(ar[sheet])); back = sheet & (ar * sense <= 0)
 
         def torn(X, Y, T, thick_):
             AT = [(X[c], Y[c], T[c], thick_[c]) for c in cor]
@@ -1231,7 +1307,7 @@ class Scene:
                 bad = np.zeros(len(qi), bool)
                 for i, j in ((0, 1), (2, 3), (0, 2), (1, 3)):
                     d = apart(i, j); bad |= (d > MESH_TORN * dl) & (d > MESH_STRETCH * size * np.sqrt(ds ** 2 + (AT[i][3] - AT[j][3]) ** 2))
-            if sheet is not None: bad &= ~sheet
+            if sheet is not None: bad &= ~sheet; bad |= back
             for i in range(4):                                                # a corner outside the family, laid far from the family's own corners (see _piece)
                 near = np.full(len(qi), np.inf)
                 for j in range(4):
@@ -1286,8 +1362,14 @@ class Scene:
         numq = np.where(mem[:-1, :-1], num[:-1, :-1], np.where(mem[:-1, 1:], num[:-1, 1:], np.where(mem[1:, :-1], num[1:, :-1], num[1:, 1:])))
         if free: numq = np.full(numq.shape, own_num(G, chain[-1]), numq.dtype)
         labs = G['full'][r0:r1, c0:c1][ys, xs] if chain else None
+        backq = None; Pl_ = plan(G, chain[-1], self.way) if chain else None        # way 3: the patches of a bulb's own sheet that lie folded back (see _mesh)
+        if Pl_ is not None and Pl_.get('NET') is not None:
+            mine = mem & (G['full'][r0:r1, c0:c1] == chain[-1]); sheet = mine[:-1, :-1] & mine[:-1, 1:] & mine[1:, :-1] & mine[1:, 1:]
+            if sheet.any():
+                ov = mine[ys, xs]; s1_, b1_ = upright(G, chain[-1], self.way, P[ov])[2:]; SG = np.zeros(need.shape); BG = np.zeros(need.shape); SG[ys[ov], xs[ov]] = s1_; BG[ys[ov], xs[ov]] = b1_
+                ar = (SG[1:, 1:] - SG[:-1, :-1]) * (BG[1:, :-1] - BG[:-1, 1:]) - (SG[1:, :-1] - SG[:-1, 1:]) * (BG[1:, 1:] - BG[:-1, :-1]); backq = sheet & (ar * np.sign(np.sum(ar[sheet])) <= 0)
         for sign in (1.0, -1.0):
-            q, h = self.stand(chain, turns, a_all, P, labs, sign * w, cache=only is None)
+            q, h = self.stand(chain, turns, a_all, P, labs, sign * w, cache=only is None, skin=True)
             X = np.zeros(need.shape, np.float32); Y = np.zeros(need.shape, np.float32); T = np.zeros(need.shape, np.float32)
             X[ys, xs] = q.real; Y[ys, xs] = q.imag; T[ys, xs] = h
             # which way every place of the surface faces: across the two ways of the grid
@@ -1307,6 +1389,7 @@ class Scene:
             eu = np.maximum(np.maximum(np.abs(SX[1] - SX[0]), np.abs(SY[1] - SY[0])), np.maximum(np.abs(SX[3] - SX[2]), np.abs(SY[3] - SY[2])))
             ev = np.maximum(np.maximum(np.abs(SX[2] - SX[0]), np.abs(SY[2] - SY[0])), np.maximum(np.abs(SX[3] - SX[1]), np.abs(SY[3] - SY[1])))
             ok = (eu <= TORN) & (ev <= TORN)
+            if backq is not None: ok &= ~backq[qi, qj]
             # a patch at the family's rim has corners outside the family. Beside a sharp bend of the line such a corner is
             # laid to another place of the line, far from the family's own corners of the patch: it would be drawn as a needle
             IN = [mem[c] for c in cor]; rim = np.nonzero(~(IN[0] & IN[1] & IN[2] & IN[3]))[0]

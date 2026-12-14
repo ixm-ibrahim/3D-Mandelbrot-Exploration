@@ -62,7 +62,7 @@ REACH = 1.25                         # the arm and the upright are drawn this ma
 MOVING_MESH = AC.FIN_MESH / 2.0      # on its way: every second of the places it takes at rest
 SWELL_MESH = AC.FIN_MESH / 3.0       # while everything swells: every third
 SWELL_LEVELS = 8                     # the line across swells in so many levels (each frame of a swell would hold its own pieces of every line)
-VERSION = 'c1 with the line across 5'
+VERSION = 'c1 with the line across 6'
 
 
 def _src(G):
@@ -72,6 +72,28 @@ def _src(G):
         try: G['_c1_src'] = AC.src(G, G['mid'], APPROACH)
         except Exception: G['_c1_src'] = None
     return G['_c1_src']
+
+
+def arm_line(G):
+    """the middle bulb's arm as it is drawn (plate places): the bulb's own line from one 90 bulb through the middle to
+    the other (arms.py: straight on the Basilica, a slow S on Twisted), carried on straight past either bulb until it
+    is REACH times as long. A bulb without arms (a fractal of the reader's own): the two straight stretches from the
+    middle. None: the bulb has no line across. Its second half goes to the 90 bulb So['R'][1]"""
+    So = _src(G)
+    if So is None: return None
+    if '_c1_arm' not in G:
+        Mid = So['M']; t = np.linspace(-REACH, REACH, 41); z = np.where(t >= 0, Mid + t * (So['R'][1] - Mid), Mid - t * (So['R'][-1] - Mid))
+        try:
+            import arms as AR
+            K = W.pairs(G, G['mid']); row = (len(K['x']) - 1) // 2; A = AR.of(G, G['mid'], [row]) if K is not None else None
+            if A and row in A:
+                a = A[row] if abs(A[row][-1] - So['R'][1]) <= abs(A[row][0] - So['R'][1]) else A[row][::-1]; more = np.linspace(0.0, REACH - 1.0, 9)[1:]
+
+                def on(e, before): d = (e - before) / max(abs(e - before), 1e-12); return e + more * abs(e - Mid) * d
+                z = np.r_[on(a[0], a[2])[::-1], a, on(a[-1], a[-3])]
+        except Exception: pass                                               # (its arms are not found: the straight stretches)
+        G['_c1_arm'] = z
+    return G['_c1_arm']
 
 
 def view(k, near, el=EYE_LOW):
@@ -157,7 +179,7 @@ def picture(k, st, labels=True):
     if So is not None:
         # the arm and the upright run inside the solid: they are drawn through it
         Mid = So['M']; far = REACH * abs(So['R'][1] - Mid); t = np.linspace(-REACH, REACH, 41)
-        if st['arm_line'] > 0: Sc.curve(img, np.where(t >= 0, Mid + t * (So['R'][1] - Mid), Mid - t * (So['R'][-1] - Mid)), 0.0, skin.RED, 2.6, st['arm_line'], slack=1e9)
+        if st['arm_line'] > 0: Sc.curve(img, arm_line(G), 0.0, skin.RED, 2.6, st['arm_line'], slack=1e9)
         if st['up_line'] > 0: Sc.curve(img, np.full(len(t), Mid), t / REACH * far * st['up_grown'], skin.RED, 2.6, st['up_line'], slack=1e9)
         try:
             for side, top in ((1, 1), (1, -1), (-1, 1), (-1, -1)) if st['ring'] > 0 else ():
@@ -185,7 +207,7 @@ def _anchor(k, name, v):
     drawn, and their labels stand at the spine.)"""
     G = W.geo(k); Bd = G['bodies'][G['mid']]; So = _src(G)
     if name == 'line' or (So is None and name in ('arm', 'upright', 'across')): return [v.ppts(W.along_line(Bd, np.array([f * Bd['long']]))[0], W.PLATE / 2.0)[0] for f in (0.3, 0.5, 0.7)]
-    if name == 'arm': return [v.ppts(np.array([So['M'] + f * (So['R'][1] - So['M'])]), W.PLATE / 2.0)[0] for f in (0.6, 0.8, 1.0)]
+    if name == 'arm': z = arm_line(G); n = len(z); return [v.ppts(z[int(round((n - 1) * (0.5 + 0.5 * f / REACH))):][:1], W.PLATE / 2.0)[0] for f in (0.6, 0.8, 1.0)]
     if name == 'upright': return [v.ppts(np.array([So['M']]), f * REACH * abs(So['R'][1] - So['M']))[0] for f in (0.8, 0.9, 1.0)]
     if name == 'surface':
         zz, reach, ids = next(w for w in W.surfaces(G, SURFACE_LEAST) if G['mid'] in w[2])

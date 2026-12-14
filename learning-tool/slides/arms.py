@@ -11,18 +11,22 @@ it is (there is one such disc but for a rotation). One round of the formula is t
 on the way in and from v on the way out: so every line slide 5 takes back is straight on the disc and goes through
 its middle. The spine is a straight line through the middle, the arm another, the lines to the 45 bulbs two more.
 
-AN ARM THROUGH TWO PARTNER POINTS (the points of the edge at the angles t and 1 - t: wish.pairs) is the straight
-line between the two on that disc: the bulb's own straight line between them. For t = 1/4 it is the arm of slide 5
-(check() measures how far the two are apart). On the Basilica and the Rabbit, where the formula's angles are the
-disc's angles, every arm crosses the spine at a right angle. On Twisted the formula's angles are not the disc's:
-there the arm of slide 5 crosses the spine at a slant, and so do the others.
+AN ARM THROUGH TWO PARTNER POINTS (the points of the edge at the angles t and 1 - t: wish.pairs) is the bulb's own
+line between the two: the line from every place of which the stretch of the edge between the two with the root in it
+looks as large as the rest of the edge. On the disc it is the circle through the two points that meets the disc's
+edge squarely at both, and where it goes through the disc's middle it is a straight line. It meets the bulb's edge
+squarely too, and it is the same line whatever place of the bulb the disc is laid out round: it belongs to the bulb
+and its two points alone. For t = 1/4 it is the arm of slide 5 (check() measures how far the two are apart). On the
+Basilica and the Rabbit, where the formula's angles are the disc's angles, every arm crosses the spine at a right
+angle. On Twisted the formula's angles are not the disc's: there the arm of slide 5 crosses the spine at a slant,
+and so do the others. (Until 'arms 3' an arm was the straight line between its two points on the disc: straight
+through the middle that is the same line, elsewhere it left the edge at a slant and bent less than the bulb does.)
 
-The disc itself is never made. Hold the stretch of the edge between the two partners that has the root in it warm
-(1) and the rest of the edge cold (0), and let the warmth settle inside the bulb. At the middle it is a: the share
-of the full round that the warm stretch takes up, seen from the middle. On the disc a place on the straight line
-between the partners sees the warm stretch under half a round, and there the warmth is 1 - a: so the arm is the
-line of the bulb along which the warmth is 1 - a. It is walked from where it crosses the spine to either partner.
-Which places of the edge lie between the partners is read from the edge's own angles (own.py).
+The disc itself is not needed for one arm. Hold the stretch of the edge between the two partners that has the root
+in it warm (1) and the rest of the edge cold (0), and let the warmth settle inside the bulb. At each place the warmth
+is the share of the full round under which that place sees the warm stretch: so the arm is the line of the bulb
+along which the warmth is one half. It is walked from where it crosses the spine to either partner. Which places of
+the edge lie between the partners is read from the edge's own angles (own.py).
 
 The arms of another bulb are the middle bulb's arms taken back through the formula, by the steps that take its
 partner points back (wish.pairs): the formula lays that bulb onto the middle bulb with every angle kept.
@@ -33,19 +37,25 @@ together they cover the bulb: every place of a bulb lies on exactly one arm. So 
     x      which arm it lies on: the row of wish.pairs, counted on between the rows (0 at the root, half the rows at
            the arm through the two 90 bulbs, the last row at the far end)
     lam    where on that arm: 0 where the arm crosses the spine as it is drawn, +1 at its end on the left of the
-           spine, -1 at the one on the right, in between by the share of the arm's length gone from the spine
+           spine, -1 at the one on the right, in between by the arm's own measure t (below), evenly from the spine
+           to either end
 
 For the net the disc IS made. How much of the edge each of its places takes up, seen from the middle, is one set
 of the warmth's equations solved (their answer for a single warm place at the middle, read at the edge); added up
 round the edge from the root it is the angle of each place of the edge on the disc. The places inside follow from
 the edge (two more solves). A partner point lies on the disc's edge where the place of the edge nearest to it
-lies; the arm of a row is the straight line between its two, and the arms between two rows end evenly between
-theirs, without a corner at a row. (On Twisted the partner points are crowded very unevenly on the disc's edge:
-the left points of the first rows take up most of the left half, those of the last rows almost nothing. Between
-two rows there is no rule of the formula that the tool follows: the arms there are the tool's own, laid evenly.)
-The arm a place lies on is found by halving, and the arms are taken back to the plate as rows of places, measured
-along. An arm of the net ends where the bulb narrows to the point a side bulb hangs at; the narrow stretch left
-to that point, the longer the bigger the side bulb, the arm goes straight through (of()).
+lies; the arm of a row is the circle through its two that meets the edge squarely, and the arms between two rows
+end evenly between theirs, without a corner at a row. (On Twisted the partner points are crowded very unevenly on
+the disc's edge: the left points of the first rows take up most of the left half, those of the last rows almost
+nothing. Between two rows there is no rule of the formula that the tool follows: the arms there are the tool's own,
+laid evenly.) The arm a place lies on is found by halving, and the arms are taken back to the plate as rows of
+places. An arm's own measure t goes from 0 at its end on the right to 1 at the one on the left: the share of the
+edge that a place of the arm sees beyond the two places of the edge that lie halfway round from one end of the arm
+to the other. It is as smooth from arm to arm as the arms are. (Until 'arms 5' a place's share was that of the
+arm's LENGTH on the plate. An arm that ends where the bulb narrows to a side bulb's hanging point is longer than
+its neighbours, by the bigger the side bulb the more: the shares jumped from arm to arm, and a bulb stood upright
+by them came out folded over itself in thin bands.) An arm of the net ends where the bulb narrows to the point a
+side bulb hangs at; of() takes it onto that point itself, eased in over its outer stretch, so that it has no corner.
 
 Approach 3 of standing a bulb upright (wish.plan, wish.shifted) stands every arm up as one straight upright line by
 these two numbers, which is what its name says: straightened. The arms of() gives are the net's own, so they come
@@ -58,7 +68,7 @@ out exactly straight; the arm walked along the warmth (_middle) is kept as the c
                           #  shares=True: {row: (the places, the share lam each lies at)}
     AR.coords(G, b, P)    # (x, lam) of the plate places P of bulb b; None: the bulb has no net
     AR.places(G, b, x, lam)   # the other way round (lam beyond 1 or -1: straight on past the arm's end); None: no net
-    python arms.py        # check(): a round disc (arms must come out straight), slide 5's arm on the three fractals,
+    python arms.py        # check(): a round disc (arms must be the circles that meet its edge squarely), slide 5's arm on the three fractals,
                           # and the net against the arms walked along the warmth
 """
 import os, sys, math
@@ -69,14 +79,17 @@ import lines as L
 import wish as W
 import own as OW
 
-VERSION = 'arms 3'
+VERSION = 'arms 8'
 MOST = 400000                        # the warmth is worked out on at most this many places; a larger bulb: on every 2nd (3rd ...) place
-NX, NJ, NL = 512, 256, 128           # the net: so many arms from the root to the far end; each taken back to the plate at NJ steps of the
-                                     # disc's straight line, and kept at NL even shares of its length (half of them either side of the spine)
-BACK_PTS = 70000                     # the disc is taken back to the plate from about this many of the bulb's places, and all of its edge
+NX, NJ, NL = 512, 256, 128           # the net: so many arms from the root to the far end; each taken back to the plate at NJ even steps of its
+                                     # own measure, and kept at NL even shares lam (half of them either side of the spine)
+BACK_PTS = 400000                    # the disc is taken back to the plate from about this many of the bulb's places, and all of its edge
+BACK_SOFT = (2.0, 2.0)               # the arms taken back are evened out over this many arms and this many of an arm's places
+ENDS_APART = 0.03                    # how much of a partner point's place on the disc's edge is its own angle's (see _make_net)
 WALK = 0.4                           # a walk along an arm goes this share of a grid place at a time
 PLACES = 73                          # an arm is kept as this many places: at even shares of its length either side of the spine
 END_NEAR = 10.0                      # a walk has to end within this many grid places of the partner it goes to
+END_EASE = 0.3                       # of(): an arm is taken onto its two partner points over this share of its length at either end
 END_FAR = 0.06                       # an arm of the net ends within this share of its bulb's length of each of its two partner points
 
 
@@ -200,7 +213,7 @@ def _middle(G, rows):
         lo, hi = min(ar, al), max(ar, al)
         if not (lo < 0.0 < hi): continue                                   # the two are not on either side of the root
         om = Wm.settled(lo, hi); bad = ~np.isfinite(om); idx = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True); f = om[idx[0], idx[1]]
-        lev = 1.0 - _bil(f, float(mx), float(my)); v = np.array([_bil(f, float(a), float(c_)) for a, c_ in zip(lx, ly)]) - lev
+        lev = 0.5; v = np.array([_bil(f, float(a), float(c_)) for a, c_ in zip(lx, ly)]) - lev
         cross = np.nonzero(np.sign(v[:-1]) * np.sign(v[1:]) < 0)[0]
         if not len(cross): continue
         j = int(cross[0]); u = v[j] / (v[j] - v[j + 1]); start = (float(lx[j] + u * (lx[j + 1] - lx[j])), float(ly[j] + u * (ly[j + 1] - ly[j])))
@@ -227,50 +240,80 @@ def _make_net(G):
     al = np.interp(ang % 1.0, tt, aa)
     # the places inside follow from the edge
     zeta = Wm.spread(np.where(Wm.edge, np.cos(al), 0.0)) + 1j * Wm.spread(np.where(Wm.edge, np.sin(al), 0.0))
-    # where the partner points lie on the disc's edge: each as the place of the edge nearest to it. The rows of partner points in
-    # between are laid evenly between them (no corner at a row), so that the arms lie side by side without a jump
-    gy, gx = np.nonzero(Wm.edge); ea = al[gy, gx]
+    # where the partner points lie on the disc's edge: each as the place of the edge nearest to it. Two rows whose points lie
+    # closer together than two places of the grid would get one arm between them: so a little (ENDS_APART) of each point's
+    # place is where its own angle round the edge puts it (the row r of `last` rows lies at r / (2 last) of the round on
+    # one side and as far back on the other), which is never the same for two rows. The rows of partner points in between
+    # are laid evenly between them (no corner at a row), so that the arms lie side by side without a jump
+    gy, gx = np.nonzero(Wm.edge); ea = al[gy, gx]; rr = np.arange(last + 1) / (2.0 * last)
 
     def on_disc(z):
         cx, cy = _cell(G, box, s, off, z); return float(ea[int(np.argmin((gx - cx) ** 2 + (gy - cy) ** 2))])
     far = on_disc(Bd['line'][-1]); aL = np.array([0.0] + [on_disc(z) for z in K['zl'][1:-1]] + [far]); aR = np.array([2.0 * math.pi] + [on_disc(z) for z in K['zr'][1:-1]] + [far])
+    cL = np.interp(rr, tt, aa); cR = np.interp(1.0 - rr, tt, aa)
+    if np.abs(aL - cL)[1:-1].sum() <= np.abs(aL - (2.0 * math.pi - cR))[1:-1].sum():      # (the points on the left are the ones at the small angles)
+        aL = (1.0 - ENDS_APART) * np.maximum.accumulate(np.clip(aL, 0.0, far)) + ENDS_APART * np.clip(cL, 0.0, far)
+        aR = 2.0 * math.pi - ((1.0 - ENDS_APART) * np.maximum.accumulate(np.clip(2.0 * math.pi - aR, 0.0, 2.0 * math.pi - far)) + ENDS_APART * np.clip(2.0 * math.pi - cR, 0.0, 2.0 * math.pi - far))
+        aL[0] = 0.0; aR[0] = 2.0 * math.pi; aL[-1] = aR[-1] = far
     aL = np.maximum.accumulate(np.clip(aL, 0.0, far)); fr = 2.0 * math.pi - far; aR = np.maximum.accumulate(np.clip(2.0 * math.pi - aR, 0.0, fr))     # (on the right: counted the other way round)
     xt = np.linspace(0.0, last, 16 * NX + 1); rows = np.arange(last + 1, dtype=float); aLt = PchipInterpolator(rows, aL)(xt); aRt = 2.0 * math.pi - PchipInterpolator(rows, aR)(xt)
 
-    def line(x):                                                           # the disc's straight line of the arm x: from its end on the right, and the way to its end on the left
-        R = np.exp(1j * np.interp(x, xt, aRt)); return R, np.exp(1j * np.interp(x, xt, aLt)) - R
+    def ends(x):                                                           # the two ends of the arm x on the disc's edge: on the right, on the left
+        return np.exp(1j * np.interp(x, xt, aRt)), np.exp(1j * np.interp(x, xt, aLt))
+
+    def seen(x, z):
+        """the places z of the disc against the arm x: u is real on the disc's edge (positive on the stretch with the
+        root in it, negative on the rest) and the arm is where its real part is nothing; its size goes from 0 at the
+        arm's end on the right to endless at the one on the left -> (u, is the arm a line at all)"""
+        R, Lf = ends(x); m = np.exp(0.5j * (np.interp(x, xt, aRt) - 2.0 * math.pi + np.interp(x, xt, aLt))); ok = np.abs(R - Lf) > 1e-9
+        g = (z - R) / np.where(np.abs(z - Lf) > 1e-14, z - Lf, 1e-14); gm = (m - R) / np.where(np.abs(m - Lf) > 1e-14, m - Lf, 1e-14)
+        return g / np.where(np.abs(gm) > 1e-14, gm, 1e-14), ok
+
+    def on_arm(x, t):
+        """the arm x at the share t of its way from its end on the right (0) to the one on the left (1): the places from
+        which the stretch of the edge with the root in it looks as large as the rest (a circle that meets the disc's
+        edge squarely at both ends)"""
+        R, Lf = ends(x); m = np.exp(0.5j * (np.interp(x, xt, aRt) - 2.0 * math.pi + np.interp(x, xt, aLt))); ok = np.abs(R - Lf) > 1e-9
+        gm = (m - R) / np.where(np.abs(m - Lf) > 1e-14, m - Lf, 1e-14); u0 = (R / Lf) / np.where(np.abs(gm) > 1e-14, gm, 1e-14)     # the disc's middle
+        rho = np.tan(0.5 * math.pi * np.clip(t, 0.0, 1.0 - 1e-9)); g = 1j * np.where(u0.imag >= 0, 1.0, -1.0) * rho * gm
+        return np.where(ok & (t < 1.0 - 1e-9), (R - g * Lf) / (1.0 - g), np.where(t >= 1.0 - 1e-9, Lf, R))
     # which arm a place lies on: found by halving (the arms lie in the order of their numbers), and where on it
     z = zeta[m]; lo = np.zeros(len(z)); hi = np.full(len(z), float(last))
     for _ in range(34):
-        md = 0.5 * (lo + hi); R, D = line(md); left = (np.conj(D) * (z - R)).imag > 0; lo = np.where(left, md, lo); hi = np.where(left, hi, md)
-    x = 0.5 * (lo + hi); R, D = line(x); tau = np.clip((np.conj(D) * (z - R)).real / np.maximum(np.abs(D) ** 2, 1e-30), 0.0, 1.0)
+        md = 0.5 * (lo + hi); u, ok = seen(md, z); left = (u.real < 0) | (~ok & (md < 0.5 * last)); lo = np.where(left, md, lo); hi = np.where(left, hi, md)
+    x = 0.5 * (lo + hi); u, ok = seen(x, z); tau = np.clip(np.arctan(np.abs(u)) / (0.5 * math.pi), 0.0, 1.0)
     # the arms taken back to the plate, as rows of places
     ys, xs = np.nonzero(m); keep = max(1, int(math.sqrt(len(ys) / float(BACK_PTS)))); pick = (((ys % keep) == 0) & ((xs % keep) == 0)) | Wm.edge[ys, xs]
     zz = (G['x0'] + step * ((xs - off) * s + box[2])) + 1j * (G['y0'] - step * ((ys - off) * s + box[0]))
     pts = np.stack([z.real[pick], z.imag[pick]], -1); vals = np.stack([zz.real[pick], zz.imag[pick]], -1); lin = LinearNDInterpolator(pts, vals); near = NearestNDInterpolator(pts, vals)
-    xi = last * np.arange(NX + 1) / float(NX); tj = np.arange(NJ + 1) / float(NJ); Ri, Di = line(xi); q = Ri[:, None] + tj[None, :] * Di[:, None]; qq = np.stack([q.real.ravel(), q.imag.ravel()], -1)
+    xi = last * np.arange(NX + 1) / float(NX); tj = np.arange(NJ + 1) / float(NJ); q = on_arm(xi[:, None], tj[None, :] + 0.0 * xi[:, None]); qq = np.stack([q.real.ravel(), q.imag.ravel()], -1)
     val = lin(qq); miss = ~np.isfinite(val[:, 0])
     if miss.any(): val[miss] = near(qq[miss])
     Zt = (val[:, 0] + 1j * val[:, 1]).reshape(q.shape)
-    # along each: how far it is to where it crosses the bulb's spine as it is drawn (where it does not: the disc's straight line
-    # from the root to the far end) and to its two ends
-    ell = np.concatenate([np.zeros((NX + 1, 1)), np.cumsum(np.abs(np.diff(Zt, axis=1)), axis=1)], axis=1)
-    tx = np.clip(-Ri.imag / np.where(np.abs(Di.imag) > 1e-12, Di.imag, 1e-12), 0.0, 1.0); tx[0] = tx[1]; tx[-1] = tx[-2]
+    # (taken back from place to place of the grid, a row of an arm's places is a little jagged, each arm in its own way: its
+    #  length would come out a little longer than its neighbours', and a place's share of it a little off. Evened out from arm
+    #  to arm and along, the ends kept)
+    e0, e1 = Zt[:, 0].copy(), Zt[:, -1].copy(); Zt = ndi.gaussian_filter(Zt.real, BACK_SOFT, mode='nearest') + 1j * ndi.gaussian_filter(Zt.imag, BACK_SOFT, mode='nearest')
+    wj = np.clip(np.minimum(tj, 1.0 - tj) * NJ / (3.0 * BACK_SOFT[1]), 0.0, 1.0)[None, :]; pin = np.where(tj[None, :] < 0.5, e0[:, None], e1[:, None]); Zt = wj * Zt + (1.0 - wj) * ((1.0 - wj) * pin + wj * Zt)
+    # where on its arm a place lies: by the arm's own measure t (seen), counted from where the arm crosses the bulb's spine as it
+    # is drawn (where it does not: the disc's straight line from the root to the far end) to its two ends
+    tx = np.full(NX + 1, 0.5)
+    for n in range(1, NX):                                                 # (first: where it crosses the disc's line from the root to the far end)
+        cr = np.nonzero(np.sign(q[n, :-1].imag) * np.sign(q[n, 1:].imag) <= 0)[0]
+        if len(cr): j = int(cr[len(cr) // 2]); d = q[n, j].imag - q[n, j + 1].imag; tx[n] = (j + (q[n, j].imag / d if abs(d) > 1e-14 else 0.5)) / NJ
+    tx[0] = tx[1]; tx[-1] = tx[-2]
     _s, side, _ok = W.chart(Bd, Zt)
     for n in range(1, NX):
         cr = np.nonzero((side[n, :-1] < 0) & (side[n, 1:] >= 0))[0]
         if len(cr): u = cr + side[n, cr] / (side[n, cr] - side[n, cr + 1]); tx[n] = float(u[int(np.argmin(np.abs(u / NJ - tx[n])))]) / NJ
-    tx[1:-1] = ndi.gaussian_filter1d(tx[1:-1], 2.0, mode='nearest')
-    lx = np.array([np.interp(tx[i], tj, ell[i]) for i in range(NX + 1)]); le = ell[:, -1]
+    tx[1:-1] = ndi.gaussian_filter1d(tx[1:-1], 2.0, mode='nearest'); tx = np.clip(tx, 0.02, 0.98)
 
-    def share(l, lx_, le_): return np.where(l >= lx_, (l - lx_) / np.maximum(le_ - lx_, 1e-12), -(lx_ - l) / np.maximum(lx_, 1e-12))
-    fi = np.clip(x * NX / float(last), 0.0, NX - 1e-9); i = fi.astype(int); a = fi - i; fj = np.clip(tau * NJ, 0.0, NJ - 1e-9); j = fj.astype(int); c = fj - j
-    l = (1 - a) * ((1 - c) * ell[i, j] + c * ell[i, j + 1]) + a * ((1 - c) * ell[i + 1, j] + c * ell[i + 1, j + 1])
-    lam = np.clip(share(l, (1 - a) * lx[i] + a * lx[i + 1], (1 - a) * le[i] + a * le[i + 1]), -1.0, 1.0)
+    def share(t, tx_): return np.where(t >= tx_, (t - tx_) / (1.0 - tx_), -(tx_ - t) / tx_)
+    lam = np.clip(share(tau, np.interp(x * NX / float(last), np.arange(NX + 1.0), tx)), -1.0, 1.0)
     X = np.full(m.shape, np.nan, np.float32); X[m] = x; LAM = np.full(m.shape, np.nan, np.float32); LAM[m] = lam
     lm = np.linspace(-1.0, 1.0, NL + 1); Z = np.zeros((NX + 1, NL + 1), complex)
     for n in range(NX + 1):
-        tq = np.interp(lm, share(ell[n], lx[n], le[n]) + 1e-9 * np.arange(NJ + 1), tj); Z[n] = np.interp(tq, tj, Zt[n].real) + 1j * np.interp(tq, tj, Zt[n].imag)
+        tq = np.where(lm >= 0, tx[n] + lm * (1.0 - tx[n]), tx[n] * (1.0 + lm)); Z[n] = np.interp(tq, tj, Zt[n].real) + 1j * np.interp(tq, tj, Zt[n].imag)
     return {'box': box, 's': int(s), 'off': float(off), 'X': X, 'LAM': LAM, 'Z': Z, 'last': int(last)}
 
 
@@ -382,28 +425,37 @@ def of(G, b, rows, shares=False):
     K = W.pairs(G, b)
     if K is None or net(G) is None or _steps(G, b) is None: return None
     # (the net's arm ends where the bulb narrows to the point a side bulb hangs at: the bigger that bulb, the longer the narrow
-    #  stretch left to its hanging point, which the arm goes straight through. An end farther from its partner than END_FAR: not this arm)
+    #  stretch left to its hanging point. The arm is taken onto the point itself, eased in over its outer stretch, so that it has
+    #  no corner. An end farther from its partner than END_FAR: not this arm)
     last = len(K['x']) - 1; out = {}; lm = np.linspace(-1.0, 1.0, PLACES); far = END_FAR * G['bodies'][b]['long'] + 6.0 * G['step']
     for r in rows:
         r = int(r)
         if not (0 < r < last): continue
         z = places(G, b, np.full(PLACES, float(r)), lm); zr, zl = complex(K['zr'][r]), complex(K['zl'][r])
         if not np.isfinite(z.real).all() or max(abs(z[0] - zr), abs(z[-1] - zl)) > far: continue
-        z = np.r_[zr, z[1:-1], zl]; out[r] = (z, lm) if shares else z
+        # its places evenly apart along it (even shares lie far apart where the bulb narrows), each with its share
+        fine = np.linspace(-1.0, 1.0, 8 * PLACES); zf = places(G, b, np.full(len(fine), float(r)), fine); d = np.r_[0.0, np.cumsum(np.abs(np.diff(zf)))]
+        if d[-1] > 0: at = np.linspace(0.0, d[-1], PLACES); z = np.interp(at, d, zf.real) + 1j * np.interp(at, d, zf.imag); la = np.interp(at, d, fine)
+        else: la = lm
+        e = (np.arange(PLACES) / float(PLACES - 1)); w0 = np.clip((END_EASE - e) / END_EASE, 0.0, 1.0); w1 = np.clip((e - (1.0 - END_EASE)) / END_EASE, 0.0, 1.0)
+        w0 = w0 * w0 * (3.0 - 2.0 * w0); w1 = w1 * w1 * (3.0 - 2.0 * w1)        # (eased over the arm's outer stretch)
+        z = z + w0 * (zr - z[0]) + w1 * (zl - z[-1]); z[0] = zr; z[-1] = zl; out[r] = (z, la) if shares else z
     return out
 
 
 def check():
-    """a round disc: every arm must be the straight line between its two partners. Then the three fractals: the
+    """a round disc: every arm must be the circle through its two partners that meets the edge squarely. Then the three fractals: the
     net's arm through the two 90 bulbs must be the arm slide 5 takes back with the formula, the net's arms must be
     the arms walked along the warmth, and a place taken to its two numbers and back must be where it was"""
     R = 260; yy, xx = np.mgrid[-R - 3:R + 4, -R - 3:R + 4]; m = xx * xx + yy * yy <= R * R; ang = np.arctan2(-yy, xx) / (2.0 * math.pi); Wm = Warmth(m, ang)
     for t in (1 / 16.0, 1 / 8.0, 3 / 16.0, 1 / 4.0, 3 / 8.0):
         om = Wm.settled(-t, t); bad = ~np.isfinite(om); idx = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True); f = om[idx[0], idx[1]]
         a = _bil(f, R + 3.0, R + 3.0); x = R + 3.0 + R * math.cos(2 * math.pi * t); y0 = R + 3.0 - R * math.sin(2 * math.pi * t); y1 = R + 3.0 + R * math.sin(2 * math.pi * t)
-        pts = Wm.level_line(om, 1.0 - a, (x, R + 3.0), ((x, y1), (x, y0)))
-        print('disc, t = %.4f: the warm stretch is %.4f of the round from the middle (2t = %.4f); the arm lies at most %s grid places off the straight line (radius %d)'
-              % (t, a, 2 * t, 'not found' if pts is None else '%.2f' % float(np.abs(pts[:, 0] - x).max()), R))
+        th = 2 * math.pi * t; cs = math.cos(th); cx = R / cs if abs(cs) > 1e-9 else 0.0; rr = R * abs(math.tan(th)) if abs(cs) > 1e-9 else 0.0     # the circle that meets the edge squarely at the two
+        xs = (cx - math.copysign(rr, cs)) if abs(cs) > 1e-9 else 0.0; pts = Wm.level_line(om, 0.5, (R + 3.0 + xs, R + 3.0), ((x, y1), (x, y0)))
+        off = None if pts is None else (np.abs(pts[:, 0] - (R + 3.0)) if abs(cs) <= 1e-9 else np.abs(np.hypot(pts[:, 0] - (R + 3.0) - cx, pts[:, 1] - (R + 3.0)) - rr))
+        print('disc, t = %.4f: the warm stretch is %.4f of the round from the middle (2t = %.4f); the arm lies at most %s grid places off the circle that meets the edge squarely (radius %d)'
+              % (t, a, 2 * t, 'not found' if off is None else '%.2f' % float(off.max()), R))
     for k in (0, 1, 3):
         G = W.geo(k); b = G['mid']; K = W.pairs(G, b); c = B.F[k]['c']; rot = B._rot(k); cyc = L.cycle(c); p = cyc['p']; v = 0j
         for _ in range(p): v = v * v + c
