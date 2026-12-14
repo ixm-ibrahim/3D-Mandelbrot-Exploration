@@ -180,11 +180,18 @@ which bulb hangs on which, the partner points).
   bulb stands where its hanging point stands, rotated in the upright surface until the stretch to its partner stands
   upright, as before. The red arms of the slide then stand exactly straight (the arms of all bulbs with a spine of 0.5
   or longer: spread 0.0000 along the spine). Between two rows of partner points the arms are the tool's own, laid
-  evenly (`arms.py` says why: on Twisted the formula's partner points crowd very unevenly along the edge). Where arms
+  evenly (`arms.py` says why: on Twisted the formula's partner points crowd very unevenly along the edge). The rows
+  are the 33 of the formula's count (the angles x/64 and 1 - x/64) and, next to each end of the bulb, six more that
+  halve what is left to the end each time (`wish._edge_ends`, `PAIRS_ENDS`: one more step back each from the first
+  row's two points; `wish.net_numbers` keeps more arms there too). Without them all that lies between a root point
+  and the first row, a fifth of the bulb's length on Twisted, was laid between one point and one arm, and the
+  upright copy was combed into long streaks that fanned out of the root points. Where arms
   lie close together in the flat bulb and stand apart upright, the surface between them is stretched (on Twisted's
-  middle bulb 7.6% of neighbouring places stand more than 3 grid steps apart, 0.9% more than 10); it is one sheet all
+  middle bulb 15.9% of the sides of the sheet's patches are longer than 3 grid steps, 1.7% longer than 10, the
+  longest 23; the Rabbit's: 0.7% and none; the Basilica's: none). It is one sheet all
   the same, and the 3D view draws it whole (`Scene._mesh`: a patch with all four corners the bulb's own is never a
-  tear in way 3). A bulb without arms (every point its own c: the Mandelbrot set) is stood up as in way 2.
+  tear in way 3; a patch that lies folded back in the upright page is left out, one in a thousand on Twisted, and
+  what it covers is covered by its neighbours). A bulb without arms (every point its own c: the Mandelbrot set) is stood up as in way 2.
   For the Basilica and the Rabbit ways 1 and 2 give the same shape, or nearly; way 3 has their outline and their
   side bulbs there and only moves the places inside a bulb onto the arms' straight lines (up to a twentieth of the
   bulb's length along the spine, where the arms are bent most). Every way is worked out for
@@ -491,12 +498,26 @@ halfway.
   round, the same placing says for a point of space which place of the body stands there, at which height
   (`across.back`: the half's own placing turned round, and the seam's share undone in at most six steps, each
   from where the last one came down).
-- Where the body begins (`FIN_FROM`, `FIN_FULL`, `_grown`). Near the bulb's middle the body is no shape of its
-  own: on a round bulb it lies inside the flat bulb's and the upright bulb's solids as far out as 0.58 of the
-  arm. So it is laid from 0.2 out, and its height grows from nothing there to all of it at 0.4 (a smooth step;
-  `back` divides by the same share). Cut off at one place (0.3) it showed the cut on Twisted's middle bulb,
-  whose crossing quarters come out of the other solids nearer the middle; laid from the middle itself it grew a
-  horn along Twisted's spine, which approach 3 slides between the flat and the upright position.
+- Where the body begins (`FIN_FROM`, `FIN_FULL`, `_grown`, `_laid`). Near the bulb's middle the body is no shape
+  of its own: on a round bulb it lies inside the flat bulb's and the upright bulb's solids as far out as 0.58 of
+  the arm. Its places are laid from the middle out all the same, and its height grows from nothing at 0.2 to all
+  of it at 0.4 (a smooth step; `back` divides by the same share), but it is never thinner than the plate the
+  solids are while they are flat. So in the step that shows the three pages as plates (slide 1's step 4) the line
+  is the third plate through the bulb's middle, and it thins away to nothing there as the solids swell. (Before,
+  its places began at 0.2, and the plate had a jagged notch round the middle.)
+- A high half is drawn from even places (`across._even`, approach 3). A piece's surface for the 3D view is made of
+  patches between places of the grid. A low half takes the flat bulb's own places, which it only rotates. A high
+  half is the upright copy's, and approach 3 stands places that are neighbours in the flat bulb ten and twenty
+  times as far apart where the arms run close together (Twisted: along most of the spine). Patches between those
+  were splinters, the 3D view left out the ones at the cut between the two halves, and the line showed walls and
+  steps there, worst in the plates of slide 1's step 4. Now the half is drawn from places that lie evenly in the
+  upright copy's own page: for each, the flat place whose copy stands there (the arm that stands there and the
+  share of it that is so high, `arms.places`), laid as before, and set to the place of the page it was found from
+  (`across._stand`'s `page`), not to where the way back from the flat place comes out (0.2 grid steps beside it at
+  the median, 5 to 22 at most where the arms run closest). The same surface from places that suit it: of the 800 patches of the high halves of
+  Twisted's middle bulb one is left out where eleven were, and 99 in 100 are under 25 grid steps long where they
+  were under 50. `Scene.graft(anywhere=True)` draws it; a piece put elsewhere is no longer judged by the upright page
+  of the bulb it is drawn on (`Scene._mesh`: that page's folded patches were left out of the low halves too).
 - The two halves of a quarter are one surface (`_fin_part`, `OVER`, `OVER_ROOM`, `OPEN_FROM`;
   `wish.Scene.graft`: `on`). The half about the arm and the half about the upright are two pieces, cut on the 45
   bulb's page. Both lay a place of that page at the same spot: the seam is the one place both rays are moved
@@ -533,24 +554,32 @@ halfway.
   the most, 11.1 to 11.2 GB in each approach; the machine has 13) and one to seventeen minutes; they are run one at a
   time.
 - The test with the three lines, measured (`lie.kept`, `across.back`; approach 3, eight bulbs with a line of each
-  shape). Places inside the drawn pieces of the lines, at 0.85 of each piece's height: the test keeps
-  8 180 of 8 180 for the Basilica, 10 832 of 10 832 for the Rabbit, 8 388 of 8 388 for Twisted and 10 194 of
-  10 194 for the Mandelbrot set. Taken back, a place of
-  a drawn piece returns its own plate place and height within 1.5 steps of the grid for 16 360 of 16 360 places
-  (Basilica), 21 664 of 21 664 (Rabbit), 16 776 of 16 776 (Twisted) and 20 388 of 20 388 (Mandelbrot set); 99 in
-  100 of them within a tenth of a step. (Before the body was laid by pages with its two halves as one surface:
-  9 of 17 598 places missed on Twisted and 35 of 9 388 on the Mandelbrot set, all in the bodies.)
-- No place of a body over another, measured on the bodies as they are drawn (the sign of the volume element of
-  each body's table, place by place, from 0.22 of the way out along the arm), on every bulb with a spine 0.05
-  long or longer: 0 of 1 009 320 places on the Basilica's 19 bulbs, 0 of 1 894 230 on the Rabbit's 41, 0 of
-  678 960 on the Mandelbrot set's 11 (the heart: 0 of 182 970), and 4 of 2 115 420 on Twisted's 71 (3 on one
-  bulb, 1 on another). Before the body was laid by pages, about 1 in 100 of the places of a crossing quarter of
-  Twisted lay over others, and the heart's body lay over itself next to the cusp.
+  shape). Places inside the drawn pieces of the lines, at 0.85 of each piece's height. Of the places of the side
+  bulbs the test keeps every one: 18 914 of 18 914 for the Basilica, 32 510 of 32 510 for the Rabbit, 36 566 of
+  36 566 for Twisted, 27 918 of 27 918 for the Mandelbrot set. Of the places of the bodies it keeps 37 935 of
+  38 084 (Basilica, 99.6%), 38 285 of 38 400 (Rabbit, 99.7%), 37 382 of 38 400 (Twisted, 97.3%) and 38 058 of
+  38 100 (Mandelbrot set, 99.9%). Taken back, a place of a drawn body returns its own plate place and height
+  within 1.5 steps of the grid for 20 263 of 20 434 places (Basilica), 21 478 of 21 732 (Rabbit), 16 488 of 18 446
+  (Twisted, 89%) and 21 895 of 21 898 (Mandelbrot set). The bodies' misses came with the line as the bulb's own
+  wedges (while it was laid over a ring the test kept every place): where a body's placing lies over itself
+  (next) a point has two places it could be the copy of, and on Twisted a high half is now drawn a little beside
+  where the way back looks for it (the bullet on even places, above).
+- Places of a body over another, measured on each half's placing (the sign of its volume element, place by
+  place, from 0.22 of the way out along the arm), on every bulb with a spine 0.05 long or longer: 7 of 157 724
+  places on the Basilica's 19 bulbs, 79 of 339 396 on the Rabbit's 41, 0 of 91 520 on the Mandelbrot set's 11, and 5 950 of 586 074 on Twisted's 71 (130 to 170 of 8 250 on each of its
+  bulbs: 1 in 100). Twisted's are in the high halves: they are the folds of approach 3's own upright copy (above:
+  where the arms run close together a row of places comes to lie folded over itself), which the line across takes
+  over with the copy's wedge. They lie in the line's own page, one layer on another at the same depth, and the
+  surface the 3D view draws, made from even places of that page, does not have them. (While the line was laid
+  over a ring, 4 of two million places lay over others.)
 
-What is left open in part C, said plainly. (1) How fast a crossing quarter goes over from the one page to the
-other is chosen, not derived (above); it shows on Twisted only, and lays 4 of two million places over others. (2) Near the middle of Twisted's middle bulb a
-thin band of a crossing quarter's body comes out of the flat and upright solids, 0.37 to 0.40 of the way out
-along the arm, by 0.0105 units at most: it is the body's own surface there, not a cut. (3) A bulb with a spine
+What is left open in part C, said plainly. (1) How the two halves of a quarter of a line across are brought
+together on the ray to the 45 bulb is chosen, not derived: both rays are moved onto the middle between them, and
+a half's other places by an eased share of that. On the Basilica and the Rabbit the rays lie close and nothing
+shows. On Twisted, where approach 3's upright space is far from the flat one, the body of a line is uneven
+there when swollen (soft dents and ridges along the seam), the placing lies over itself for 1 in 100 places of a
+body, and the test keeps 97.3% of a body's places, not all (above). (2) Approach 3 itself stretches Twisted's
+upright copies where the arms run close together (above): one sheet, with patches up to 23 grid steps long. (3) A bulb with a spine
 shorter than 0.05 gets no line in a picture of a whole fractal: its side bulbs would be under ten places of the
 grid. (4) Highest is there where a shape is worked out on the finer grid from the start: slides 1 to 7, the
 first inflation of slides 8 and 9, and slide 10. The other five inflations of slide 8 and of slide 9 (the
@@ -560,7 +589,7 @@ Mandelbrot set's Highest failed at first: `mset.py` laid its grid out in a fixed
 grid it held a quarter of the shape each way, the middle of the heart alone; that is one body, and `wish._tree`
 stopped on an empty list of neighbours. The grid now follows `base.GRID`: 5696 by 4913 places.) On slide 10 the finest tiles come in from eight times nearer
 than the slide's own eye, not six: seven copies of its middle bulb lie in one another (see "The tiles"). (5) Part D's four slides still stand
-on the line as it was first made (next). (6) On Twisted the body of a line across is laid along the line u = 0 of the bulb's own coordinates (`own.py`: the smoothest map with the formula's count on the edge), and that line lies up to 0.040 units beside the arm that slide 5 works out from the formula (above), inside the bulb; the two have the same ends, the roots of the 90 bulbs, so the ring of the line and the bulbs on it are where they belong. On the Basilica and the Rabbit the two are one line (0.002 and 0.005 apart). Laying Twisted's bodies along the worked-out arm means new own coordinates for its bulbs and every shape of Twisted in part C made anew. (The heart of the Mandelbrot set: its line across was pressed thin
+on the line as it was first made (next). (6) Done: on Twisted the body of a line across was laid along the line u = 0 of the bulb's own coordinates (`own.py`), up to 0.040 units beside the arm that slide 5 works out from the formula. It is now laid along that arm itself (`across._arms`: the net's arm between the roots of the two 90 bulbs, the line slide 1 draws), and the bulb's own coordinates are read so that a quarter round is ON the arm at every distance from the middle (`across._arm_lams`, `_own`). (The heart of the Mandelbrot set: its line across was pressed thin
 beside the cusp while it lay there; through the top and bottom bulbs it is not, and no place of its body lies
 over another. Its vertical bulb is the heart rotated a quarter about the x-axis, the part in front of the cusp
 too: a spine is carried on straight past its ends, `wish.EXT`, so those places have a place of the line under

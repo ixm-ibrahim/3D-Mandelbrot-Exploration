@@ -593,7 +593,8 @@ def half_line(Sc, chain, side, top, low, turn=1.0, n=25, a=1.0):
 
 def pieces(Sc, chain, a=1.0, turn=1.0, cells=CELLS, mesh=None):
     """the pieces of the line across of the chain's last body -> [{'q': the side bulb (None: the body's own fin),
-    'where': where its places of space go (Scene.graft), 'tag', 'part': the fin's places, 'size', 'low'}]. Each
+    'where': where its places of space go (Scene.graft), 'tag', 'part': the fin's places, 'size', 'low'; 'free':
+    the fin is drawn FROM its places, which are not the bulb's own (_even), 'flat': which of the bulb's they stand for}]. Each
     quarter of the line has two halves: next to the flat 90 bulb the flat bulb's wedge from that bulb to the 45
     bulb (the quarter about the arm: low), next to the upright 90 bulb the upright copy's wedge from THAT bulb to
     its 45 bulb (the quarter about the upright). turn: how far each half has come on its quarter (1: there; 0: the
@@ -636,15 +637,16 @@ def pieces(Sc, chain, a=1.0, turn=1.0, cells=CELLS, mesh=None):
                             'set': (i, root, tz, nz, at, e_to, e_out, e_h, size)})
             Ev = None if low else _even(Sc, Q, (jf, top), mesh)
             if Ev is not None:
-                def lay_even(P, h, labs, key=(jf, top), moved=moved, Ev=Ev):
+                def lay_even(P, h, labs, key=(jf, top), moved=moved, Ev=Ev, share=1.0):
                     """the high half from even places of the upright copy's page (_even): the grid place P is taken for a
                     place of that page; the flat place whose copy stands there, as high as the solid stands over it (on
                     the side the heights h are handed for), laid as the half lays it (_laid). A place past the copy's
-                    edge: the edge's, with no height. While the half is on its way: see lay."""
-                    sh = np.shape(P); Pf, ins, mine, pg = Ev['flat'](np.asarray(P, complex).ravel()); hh = (-1.0 if float(np.sum(h)) < 0 else 1.0) * np.where(ins, _hs(Sc, a, Pf), 0.0)
+                    edge: the edge's, with no height. While the half is on its way: see lay. share: at that share of
+                    the solid's height (a check asks for a place inside the body)."""
+                    sh = np.shape(P); Pf, ins, mine, pg = Ev['flat'](np.asarray(P, complex).ravel()); hh = (-1.0 if float(np.sum(h)) < 0 else 1.0) * share * np.where(ins, _hs(Sc, a, Pf), 0.0)
                     if turn < 1.0: hh = np.where(mine, hh, hh * min(1.0, max(0.0, (turn - OPEN_FROM) / (1.0 - OPEN_FROM))))
                     q, z = moved(Pf, hh, b, _carry(Sc, chain, a, _laid(Sc, Q, key, False, Pf, hh, pg))); return np.reshape(q, sh), np.reshape(z, sh)
-                out.append({'q': None, 'where': lay_even, 'tag': ('across', chain, jf, top, low, 'fin'), 'part': Ev['part'], 'size': 1.0, 'low': low, 'set': (jf, top, qi), 'on': None, 'free': True})
+                out.append({'q': None, 'where': lay_even, 'tag': ('across', chain, jf, top, low, 'fin'), 'part': Ev['part'], 'size': 1.0, 'low': low, 'set': (jf, top, qi), 'on': None, 'free': True, 'flat': Ev['flat']})
                 continue
             m, mbox, on = _fin_part(G, So, qi, mesh)
             if not m.any(): continue
