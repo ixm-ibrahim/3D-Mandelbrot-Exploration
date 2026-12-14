@@ -8,11 +8,12 @@ The tool has six parts, A to F. Part A is told as nine slides, part B as eleven,
 tool together. The other parts come as they are from `frame.html`.
 
 With every way of every fractal at every resolution the slides of parts A to C are more than one published page may
-hold (256 MiB). So the tool is built as twelve: parts A and B in one, part C in ten, part D in a twelfth, each with
+hold (256 MiB). So the tool is built as thirteen: parts A and B in one, part C in eleven, part D in a thirteenth, each with
 links to the others where a missing part's tab, a missing slide's button, a missing choice of a menu and Next would
 be (see "Building"). Nothing is left out to make a tool fit: what does not fit goes to one more tool. Part C's
-ten: its slides 1 to 5 with the finest solids of approach 3 (the approach the part settles on), and slides 6 and 7
-with them in a second; slides 2 to 5 with the finest solids of approach 1, and slides 6 to 8 with them in a tool of
+eleven: its slides 1 and 2 with the finest solids of approach 3 (the approach the part settles on), slides 3 to 5
+with them in a second, and slides 6 and 7 in a third; slides 2 to 5 with the finest solids of approach 1, and
+slides 6 to 8 with them in a tool of
 their own; the same two for approach 2; slide 8 dealt out by its menu "Inflation" to three (the first two choices;
 the third and fourth; the last two, with slide 9); and slide 10 with its finest solids.
 
@@ -351,7 +352,7 @@ which bulb hangs on which, the partner points).
   minutes). High is there for every pair: as tiles in the tool (`cslide.py c6 --tiles 1 --way N`); the page by
   itself holds finer solids for the first inflation only.
   (While part C had to fit one place of 256 MiB, the highest place was left out, only the first inflation played,
-  and the other pairs had Standard alone. Part C now goes to ten places, see "Building", and they are back; the
+  and the other pairs had Standard alone. Part C now goes to eleven places, see "Building", and they are back; the
   first inflation's three pairs have the finest grid's tiles too, `cslide.py c6 K --tiles 4 --way N`.)
 - Slide 8 also makes the part's choice (`CONCLUSION` in `c6/slide_common.py`): approach 3, the only one that
   stands every bulb upright on all three fractals with every inflation. From there on a slide stands bulbs
@@ -1061,23 +1062,24 @@ The same holds for part D, whose tab comes after part C's. A tool whose address 
 if a link leads anywhere else.
 
 A part whose shapes are more than one place may hold is dealt out to two places (or more) the same way, by its
-slides. Part C goes to ten (C1: slides 1 to 5, and C67: slides 6 and 7, both with approach 3 at the finest grid,
-below; CA1 and CA1B: slides 2 to 5 and slides 6 to 8 for approach 1 at the finest grid; CA2 and CA2B: the same for
+slides. Part C goes to eleven (C1: slides 1 and 2, C35: slides 3 to 5, and C67: slides 6 and 7, all three with
+approach 3 at the finest grid, below; CA1 and CA1B: slides 2 to 5 and slides 6 to 8 for approach 1 at the finest grid; CA2 and CA2B: the same for
 approach 2; C2, C4 and C3: slide 8 by its menu "Inflation", C3 with slide 9; C10: slide 10):
 
-    E="ab=ADDRESS_AB,d=ADDRESS_D"; REST="c:9-9=ADDRESS_C3,c:10-10=ADDRESS_C10"; S8="c:8.2-2=ADDRESS_C2,c:8.3-4=ADDRESS_C4,c:8.5-6=ADDRESS_C3"
-    python build.py --py-given --only c --slides 1-5 --finest 3 --site site_c1 --elsewhere "$E,c:6-7=ADDRESS_C67,c:8-8=ADDRESS_C2,$REST,c~1=ADDRESS_CA1,c~2=ADDRESS_CA2"
-    python build.py --py-given --only c --slides 6-7 --finest 3 --site site_c67 --elsewhere "$E,c:1-5=ADDRESS_C1,c:8-8=ADDRESS_C2,$REST,c~1=ADDRESS_CA1B,c~2=ADDRESS_CA2B"
-    python build.py --py-given --only c --slides 2-5 --finest 1 --site site_ca1 --elsewhere "$E,c:1-1=ADDRESS_C1,c:6-8=ADDRESS_CA1B,$REST,c~3=ADDRESS_C1,c~2=ADDRESS_CA2"
+    E="ab=ADDRESS_AB,d=ADDRESS_D"; C15="c:1-2=ADDRESS_C1,c:3-5=ADDRESS_C35"; REST="c:9-9=ADDRESS_C3,c:10-10=ADDRESS_C10"; S8="c:8.2-2=ADDRESS_C2,c:8.3-4=ADDRESS_C4,c:8.5-6=ADDRESS_C3"
+    python build.py --py-given --only c --slides 1-2 --finest 3 --site site_c1 --elsewhere "$E,c:3-5=ADDRESS_C35,c:6-7=ADDRESS_C67,c:8-8=ADDRESS_C2,$REST,c~1=ADDRESS_CA1,c~2=ADDRESS_CA2"
+    python build.py --py-given --only c --slides 3-5 --finest 3 --site site_c35 --elsewhere "$E,c:1-2=ADDRESS_C1,c:6-7=ADDRESS_C67,c:8-8=ADDRESS_C2,$REST,c~1=ADDRESS_CA1,c~2=ADDRESS_CA2"
+    python build.py --py-given --only c --slides 6-7 --finest 3 --site site_c67 --elsewhere "$E,$C15,c:8-8=ADDRESS_C2,$REST,c~1=ADDRESS_CA1B,c~2=ADDRESS_CA2B"
+    python build.py --py-given --only c --slides 2-5 --finest 1 --site site_ca1 --elsewhere "$E,c:1-1=ADDRESS_C1,c:6-8=ADDRESS_CA1B,$REST,c~3:2-2=ADDRESS_C1,c~3:3-5=ADDRESS_C35,c~2=ADDRESS_CA2"
     python build.py --py-given --only c --slides 6-8 --choices 8:1-1 --finest 1 --site site_ca1b --elsewhere "$E,c:1-1=ADDRESS_C1,c:2-5=ADDRESS_CA1,$REST,$S8,c~3=ADDRESS_C67,c~3:8-8=ADDRESS_C2,c~2=ADDRESS_CA2B"
-    python build.py --py-given --only c --slides 2-5 --finest 2 --opens-with 2 --site site_ca2 --elsewhere "$E,c:1-1=ADDRESS_C1,c:6-8=ADDRESS_CA2B,$REST,c~3=ADDRESS_C1,c~1=ADDRESS_CA1"
+    python build.py --py-given --only c --slides 2-5 --finest 2 --opens-with 2 --site site_ca2 --elsewhere "$E,c:1-1=ADDRESS_C1,c:6-8=ADDRESS_CA2B,$REST,c~3:2-2=ADDRESS_C1,c~3:3-5=ADDRESS_C35,c~1=ADDRESS_CA1"
     python build.py --py-given --only c --slides 6-8 --choices 8:1-1 --finest 2 --opens-with 2 --site site_ca2b --elsewhere "$E,c:1-1=ADDRESS_C1,c:2-5=ADDRESS_CA2,$REST,$S8,c~3=ADDRESS_C67,c~3:8-8=ADDRESS_C2,c~1=ADDRESS_CA1B"
-    python build.py --py-given --only c --slides 8-8 --choices 8:1-2 --finest 3 --site site_c2 --elsewhere "$E,c:1-5=ADDRESS_C1,c:6-7=ADDRESS_C67,$REST,c:8.3-4=ADDRESS_C4,c:8.5-6=ADDRESS_C3,c~1=ADDRESS_CA1B,c~2=ADDRESS_CA2B"
-    python build.py --py-given --only c --slides 8-8 --choices 8:3-4 --site site_c4 --elsewhere "$E,c:1-5=ADDRESS_C1,c:6-7=ADDRESS_C67,$REST,c:8.1-2=ADDRESS_C2,c:8.5-6=ADDRESS_C3"
-    python build.py --py-given --only c --slides 8-9 --choices 8:5-6 --site site_c3 --elsewhere "$E,c:1-5=ADDRESS_C1,c:6-7=ADDRESS_C67,c:10-10=ADDRESS_C10,c:8.1-2=ADDRESS_C2,c:8.3-4=ADDRESS_C4"
-    python build.py --py-given --only c --slides 10-10 --site site_c9 --elsewhere "$E,c:1-5=ADDRESS_C1,c:6-7=ADDRESS_C67,c:8-8=ADDRESS_C2,c:9-9=ADDRESS_C3"
-    python check.py --site site_c1 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C67,ADDRESS_C2,ADDRESS_C3,ADDRESS_C10,ADDRESS_CA1,ADDRESS_CA2
-    python check.py --site site_c9 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1,ADDRESS_C67,ADDRESS_C2,ADDRESS_C3
+    python build.py --py-given --only c --slides 8-8 --choices 8:1-2 --finest 3 --site site_c2 --elsewhere "$E,$C15,c:6-7=ADDRESS_C67,$REST,c:8.3-4=ADDRESS_C4,c:8.5-6=ADDRESS_C3,c~1=ADDRESS_CA1B,c~2=ADDRESS_CA2B"
+    python build.py --py-given --only c --slides 8-8 --choices 8:3-4 --site site_c4 --elsewhere "$E,$C15,c:6-7=ADDRESS_C67,$REST,c:8.1-2=ADDRESS_C2,c:8.5-6=ADDRESS_C3"
+    python build.py --py-given --only c --slides 8-9 --choices 8:5-6 --site site_c3 --elsewhere "$E,$C15,c:6-7=ADDRESS_C67,c:10-10=ADDRESS_C10,c:8.1-2=ADDRESS_C2,c:8.3-4=ADDRESS_C4"
+    python build.py --py-given --only c --slides 10-10 --site site_c9 --elsewhere "$E,$C15,c:6-7=ADDRESS_C67,c:8-8=ADDRESS_C2,c:9-9=ADDRESS_C3"
+    python check.py --site site_c1 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C35,ADDRESS_C67,ADDRESS_C2,ADDRESS_C3,ADDRESS_C10,ADDRESS_CA1,ADDRESS_CA2
+    python check.py --site site_c9 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1,ADDRESS_C35,ADDRESS_C67,ADDRESS_C2,ADDRESS_C3
                                             # and so on: --link names every other tool the one that is checked may lead to
 
 Each of them is the tool with part C open, and all list all of the part's slides under their own numbers. The
