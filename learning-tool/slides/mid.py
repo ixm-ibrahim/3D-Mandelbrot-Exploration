@@ -11,7 +11,7 @@ triangle has the corners
     3   the root of the xz bulb over (under) the spine's middle: xz line and yz line     (a 90 bulb)
 
 and its three sides are the xy line 1 - 2 (the flat edge: 0, 45, 90), the xz line 1 - 3 (the same bulbs upright:
-0, 45, 90) and the yz line 2 - 3 (part C's slide 2: 90, 45, 90). A 45 bulb stands halfway along each side.
+0, 45, 90) and the yz line 2 - 3 (part C's slide 3: 90, 45, 90). A 45 bulb stands halfway along each side.
 
 THE FLAT EDGE'S OWN WAY fills a LINE: between two bulbs that are next to each other stands the largest bulb
 between them, halfway by the angle, and so on between each two.

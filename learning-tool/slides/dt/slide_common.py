@@ -2,8 +2,8 @@
 """slide_common.py : the fixed words of part D's first slide: the techniques to fill a bare triangle of a bulb's
 skin. The pictures: frames.py; everything else: cslide.py, one folder up.
 
-A wish, as part C's slides 1 and 2 are (the manual approach: ..\\mid.py, whose head tells each technique in full). Part C
-ends with three lines of bulbs on a bulb (its slide 11), and the skin between them in bare triangles. A line is filled by the flat edge itself; for a triangle
+A wish, as part C's slides 1 to 4 are (the manual approach: ..\\mid.py, whose head tells each technique in full). Part C
+ends with three lines of bulbs on a bulb (its slide 10), and the skin between them in bare triangles. A line is filled by the flat edge itself; for a triangle
 nothing is given. The slide lays out six techniques, each one move that is made again on every piece it leaves, as
 red lines and points on the bare skin: nothing is put on the skin here. What each of them puts on it: slide 2
 (..\\dm), under the same menu. The technique is the choice of the page's menu (..\\techs.py): for cslide.py the

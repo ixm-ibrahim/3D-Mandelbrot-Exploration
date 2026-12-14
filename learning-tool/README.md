@@ -8,13 +8,13 @@ The tool has six parts, A to F. Part A is told as nine slides, part B as eleven,
 tool together. The other parts come as they are from `frame.html`.
 
 With every way of every fractal at every resolution the slides of parts A to C are more than one published page may
-hold (256 MiB). So the tool is built as ten: parts A and B in one, part C in eight, part D in a tenth, each with
+hold (256 MiB). So the tool is built as twelve: parts A and B in one, part C in ten, part D in a twelfth, each with
 links to the others where a missing part's tab, a missing slide's button, a missing choice of a menu and Next would
 be (see "Building"). Nothing is left out to make a tool fit: what does not fit goes to one more tool. Part C's
-eight: its slides 1 to 6 with the finest solids of approach 3 (the approach the part settles on); slides 2 to 7
-with the finest solids of approach 1; slides 2 to 6 with those of approach 2, and slide 7 with them in a tool of
-its own; slide 7 dealt out by its menu "Inflation" to three (the first two choices; the third and fourth; the last
-two, with slide 8); and slide 9 with its finest solids.
+ten: its slides 1 to 5 with the finest solids of approach 3 (the approach the part settles on), and slides 6 and 7
+with them in a second; slides 2 to 5 with the finest solids of approach 1, and slides 6 to 8 with them in a tool of
+their own; the same two for approach 2; slide 8 dealt out by its menu "Inflation" to three (the first two choices;
+the third and fourth; the last two, with slide 9); and slide 10 with its finest solids.
 
 ## What is here
 
@@ -298,7 +298,7 @@ which bulb hangs on which, the partner points).
   minutes). High is there for every pair: as tiles in the tool (`cslide.py c6 --tiles 1 --way N`); the page by
   itself holds finer solids for the first inflation only.
   (While part C had to fit one place of 256 MiB, the highest place was left out, only the first inflation played,
-  and the other pairs had Standard alone. Part C now goes to eight places, see "Building", and they are back; the
+  and the other pairs had Standard alone. Part C now goes to ten places, see "Building", and they are back; the
   first inflation's three pairs have the finest grid's tiles too, `cslide.py c6 K --tiles 4 --way N`.)
 - Slide 8 also makes the part's choice (`CONCLUSION` in `c6/slide_common.py`): approach 3, the only one that
   stands every bulb upright on all three fractals with every inflation. From there on a slide stands bulbs
@@ -468,8 +468,9 @@ halfway.
   and on the finer grid it takes, for each kept bulb in the kept order, the bulb whose spine has those places
   within half the spine's length (`PIN_NEAR`). It stops if a bulb is not found; none was (31, 63 and 101 lines on
   Basilica, Rabbit and Twisted, those of the upright copies counted). Highest then shows the lines High shows, in
-  the same places, finer. A fractal's frames with their lines take 4.5 to 11.2 GB to work out (Twisted on slide 4
-  the most; the machine has 13) and three to sixteen minutes; they are run one at a time.
+  the same places, finer. A fractal's frames with their lines take 4.3 to 11.2 GB to work out (Twisted on slide 4
+  the most, 11.1 to 11.2 GB in each approach; the machine has 13) and one to seventeen minutes; they are run one at a
+  time.
 - The test with the three lines, measured (`lie.kept`, `across.back`; approach 3, eight bulbs with a line of each
   shape). Places inside the drawn pieces of the lines, at 0.85 of each piece's height: the test keeps
   8 180 of 8 180 for the Basilica, 10 832 of 10 832 for the Rabbit, 8 388 of 8 388 for Twisted and 10 194 of
@@ -831,14 +832,14 @@ steps end close to a small bulb.
   `cslide_view.js`): the picture dims while it is read, and a read that fails is tried twice more. The slide's own
   page, as `cslide.py` makes it, is still one file with everything inside. `check.py` holds each such file against
   the page that names it and adds all files up (`python check.py --other N` counts N bytes more, for slides 1 and
-  11 of part B where they are stand-ins here). All parts in one tool come to 1,078 MiB with the tiles below, more
-  than four times what one place may hold; so the tool is built as ten (see "Building"): parts A and B at 116 MiB,
-  part D at 73 MiB, and part C in eight places: slides 1 to 6 with approach 3's finest solids 250.4 MiB, slides 2
-  to 7 with approach 1's 240.8, slides 2 to 6 with approach 2's 236.5 and slide 7 with approach 2's 145.8 (the two
-  in one came to 256.01 MiB, 7,979 bytes too many), slide 7's inflations 1 and 2 with approach 3's finest solids
-  187.7, its inflations 3 and 4 117.2, its inflations 5 and 6 with slide 8 186.1, and slide 9 with its finest
-  solids 224.4.
-  (With the finer solids in tiles, slides 6 and 9 of part C and slide 4 of part D are still over 20 MiB and have
+  11 of part B where they are stand-ins here). All parts in one tool come to 1,083 MiB with the tiles below, more
+  than four times what one place may hold; so the tool is built as twelve (see "Building"): parts A and B at 116 MiB,
+  part D at 73 MiB, and part C in ten places: slides 1 to 5 with approach 3's finest solids 219.2 MiB and slides 6
+  and 7 with them 206.7; slides 2 to 5 with approach 1's 190.1 and slides 6 to 8 (slide 8's first inflation) with
+  them 211.1; slides 2 to 5 with approach 2's 205.4 and slides 6 to 8 with them 226.4; slide 8's inflations 1
+  and 2 with approach 3's finest solids 187.7, its inflations 3 and 4 117.2, its inflations 5 and 6 with slide 9
+  186.1, and slide 10 with its finest solids 224.4.
+  (With the finer solids in tiles, slides 6 and 8 of part C and slide 4 of part D are still over 20 MiB and have
   such files.)
   *The tiles.* In the tool the finer solids do not lie in the pages either. `cslide.py <slide> --tiles 1` cuts the
   solids of every place of the grid into tiles, and `--tiles 4` those of a grid four times as fine
@@ -857,12 +858,14 @@ steps end close to a small bulb.
   serves pages, text, pictures and the like, and no file of bare bytes: so a file of tiles is text. `dense.py`
   writes 13 bits as two letters out of 91 (such a text begins with `~`; the viewer's `bytesOf` reads it, and
   base64 as before): 7.7% shorter than base64, which took part C from 253 MiB to 234 with nothing lost.
-  Where part C's room goes, in its slides 1 to 6: the pages and the files of shapes beside them 75 MiB, High's
+  Where part C's room goes, in its slides 1 to 7: the pages and the files of shapes beside them 79 MiB, High's
   tiles 39, and the finest grid's tiles of one approach 112 to 132 (for the Basilica, the Rabbit and Twisted:
   approach 1 15.1, 37.8 and 59.4 MiB; approach 2 15.1, 38.8 and 73.7; approach 3 16.4, 40.1 and 75.1). The
   Basilica's finest solids are nearly the same in every approach; the Rabbit's and
-  Twisted's are not, so all three approaches together would be about 320 MiB of finest tiles alone: they are
-  dealt out by approach, one tool each (see "Building"). The tiles' packing is near what it can be: second
+  Twisted's are not, so all three approaches together would be about 300 MiB of finest tiles alone: they are
+  dealt out by approach, and each approach's slides to two tools (see "Building"). (Slides 1 to 7 with approach 3's
+  finest solids are 255.1 MiB in one tool, less than a mebibyte under what one place may hold: they go to two all the
+  same, as the other approaches' do, so that a slide may still grow.) The tiles' packing is near what it can be: second
   differences came out 37% larger and a guess from the row before 30% larger, and LZMA, 18% smaller, has no
   reader in a browser.
   High reads all the tiles of the frame that shows. A whole shape on the fine grid is 35 to 80 million places,
@@ -1005,21 +1008,23 @@ The same holds for part D, whose tab comes after part C's. A tool whose address 
 if a link leads anywhere else.
 
 A part whose shapes are more than one place may hold is dealt out to two places (or more) the same way, by its
-slides. Part C goes to eight (C1: slides 1 to 6; CA1: slides 2 to 7 for approach 1 at the finest grid, below; CA2
-and CA2B: slides 2 to 6 and slide 7 for approach 2 at the finest grid; C2, C4 and C3: slide 7 by its menu
-"Inflation", C3 with slide 8; C9: slide 9):
+slides. Part C goes to ten (C1: slides 1 to 5, and C67: slides 6 and 7, both with approach 3 at the finest grid,
+below; CA1 and CA1B: slides 2 to 5 and slides 6 to 8 for approach 1 at the finest grid; CA2 and CA2B: the same for
+approach 2; C2, C4 and C3: slide 8 by its menu "Inflation", C3 with slide 9; C10: slide 10):
 
-    E="ab=ADDRESS_AB,d=ADDRESS_D"
-    python build.py --py-given --only c --slides 1-6 --finest 3 --site site_c1 --elsewhere "$E,c:7-7=ADDRESS_C2,c:8-8=ADDRESS_C3,c:9-9=ADDRESS_C9,c~1=ADDRESS_CA1,c~2=ADDRESS_CA2"
-    python build.py --py-given --only c --slides 2-7 --choices 7:1-1 --finest 1 --site site_ca1 --elsewhere "$E,c:1-1=ADDRESS_C1,c:8-8=ADDRESS_C3,c:9-9=ADDRESS_C9,c:7.2-2=ADDRESS_C2,c:7.3-4=ADDRESS_C4,c:7.5-6=ADDRESS_C3,c~3=ADDRESS_C1,c~3:7-7=ADDRESS_C2,c~2=ADDRESS_CA2,c~2:7-7=ADDRESS_CA2B"
-    python build.py --py-given --only c --slides 2-6 --finest 2 --opens-with 2 --site site_ca2 --elsewhere "$E,c:1-1=ADDRESS_C1,c:7-7=ADDRESS_CA2B,c:8-8=ADDRESS_C3,c:9-9=ADDRESS_C9,c~3=ADDRESS_C1,c~1=ADDRESS_CA1"
-    python build.py --py-given --only c --slides 7-7 --choices 7:1-1 --finest 2 --opens-with 2 --site site_ca2b --elsewhere "$E,c:1-1=ADDRESS_C1,c:2-6=ADDRESS_CA2,c:8-8=ADDRESS_C3,c:9-9=ADDRESS_C9,c:7.2-2=ADDRESS_C2,c:7.3-4=ADDRESS_C4,c:7.5-6=ADDRESS_C3,c~3=ADDRESS_C2,c~1=ADDRESS_CA1"
-    python build.py --py-given --only c --slides 7-7 --choices 7:1-2 --finest 3 --site site_c2 --elsewhere "$E,c:1-6=ADDRESS_C1,c:8-8=ADDRESS_C3,c:9-9=ADDRESS_C9,c:7.3-4=ADDRESS_C4,c:7.5-6=ADDRESS_C3,c~1=ADDRESS_CA1,c~2=ADDRESS_CA2B"
-    python build.py --py-given --only c --slides 7-7 --choices 7:3-4 --site site_c4 --elsewhere "$E,c:1-6=ADDRESS_C1,c:8-8=ADDRESS_C3,c:9-9=ADDRESS_C9,c:7.1-2=ADDRESS_C2,c:7.5-6=ADDRESS_C3"
-    python build.py --py-given --only c --slides 7-8 --choices 7:5-6 --site site_c3 --elsewhere "$E,c:1-6=ADDRESS_C1,c:9-9=ADDRESS_C9,c:7.1-2=ADDRESS_C2,c:7.3-4=ADDRESS_C4"
-    python build.py --py-given --only c --slides 9-9 --site site_c9 --elsewhere "$E,c:1-6=ADDRESS_C1,c:7-7=ADDRESS_C2,c:8-8=ADDRESS_C3"
-    python check.py --site site_c1 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C2,ADDRESS_C3,ADDRESS_C9,ADDRESS_CA1,ADDRESS_CA2
-    python check.py --site site_c9 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1,ADDRESS_C2,ADDRESS_C3
+    E="ab=ADDRESS_AB,d=ADDRESS_D"; REST="c:9-9=ADDRESS_C3,c:10-10=ADDRESS_C10"; S8="c:8.2-2=ADDRESS_C2,c:8.3-4=ADDRESS_C4,c:8.5-6=ADDRESS_C3"
+    python build.py --py-given --only c --slides 1-5 --finest 3 --site site_c1 --elsewhere "$E,c:6-7=ADDRESS_C67,c:8-8=ADDRESS_C2,$REST,c~1=ADDRESS_CA1,c~2=ADDRESS_CA2"
+    python build.py --py-given --only c --slides 6-7 --finest 3 --site site_c67 --elsewhere "$E,c:1-5=ADDRESS_C1,c:8-8=ADDRESS_C2,$REST,c~1=ADDRESS_CA1B,c~2=ADDRESS_CA2B"
+    python build.py --py-given --only c --slides 2-5 --finest 1 --site site_ca1 --elsewhere "$E,c:1-1=ADDRESS_C1,c:6-8=ADDRESS_CA1B,$REST,c~3=ADDRESS_C1,c~2=ADDRESS_CA2"
+    python build.py --py-given --only c --slides 6-8 --choices 8:1-1 --finest 1 --site site_ca1b --elsewhere "$E,c:1-1=ADDRESS_C1,c:2-5=ADDRESS_CA1,$REST,$S8,c~3=ADDRESS_C67,c~3:8-8=ADDRESS_C2,c~2=ADDRESS_CA2B"
+    python build.py --py-given --only c --slides 2-5 --finest 2 --opens-with 2 --site site_ca2 --elsewhere "$E,c:1-1=ADDRESS_C1,c:6-8=ADDRESS_CA2B,$REST,c~3=ADDRESS_C1,c~1=ADDRESS_CA1"
+    python build.py --py-given --only c --slides 6-8 --choices 8:1-1 --finest 2 --opens-with 2 --site site_ca2b --elsewhere "$E,c:1-1=ADDRESS_C1,c:2-5=ADDRESS_CA2,$REST,$S8,c~3=ADDRESS_C67,c~3:8-8=ADDRESS_C2,c~1=ADDRESS_CA1B"
+    python build.py --py-given --only c --slides 8-8 --choices 8:1-2 --finest 3 --site site_c2 --elsewhere "$E,c:1-5=ADDRESS_C1,c:6-7=ADDRESS_C67,$REST,c:8.3-4=ADDRESS_C4,c:8.5-6=ADDRESS_C3,c~1=ADDRESS_CA1B,c~2=ADDRESS_CA2B"
+    python build.py --py-given --only c --slides 8-8 --choices 8:3-4 --site site_c4 --elsewhere "$E,c:1-5=ADDRESS_C1,c:6-7=ADDRESS_C67,$REST,c:8.1-2=ADDRESS_C2,c:8.5-6=ADDRESS_C3"
+    python build.py --py-given --only c --slides 8-9 --choices 8:5-6 --site site_c3 --elsewhere "$E,c:1-5=ADDRESS_C1,c:6-7=ADDRESS_C67,c:10-10=ADDRESS_C10,c:8.1-2=ADDRESS_C2,c:8.3-4=ADDRESS_C4"
+    python build.py --py-given --only c --slides 10-10 --site site_c9 --elsewhere "$E,c:1-5=ADDRESS_C1,c:6-7=ADDRESS_C67,c:8-8=ADDRESS_C2,c:9-9=ADDRESS_C3"
+    python check.py --site site_c1 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C67,ADDRESS_C2,ADDRESS_C3,ADDRESS_C10,ADDRESS_CA1,ADDRESS_CA2
+    python check.py --site site_c9 --link ADDRESS_AB,ADDRESS_D,ADDRESS_C1,ADDRESS_C67,ADDRESS_C2,ADDRESS_C3
                                             # and so on: --link names every other tool the one that is checked may lead to
 
 Each of them is the tool with part C open, and all list all of the part's slides under their own numbers. The
@@ -1036,8 +1041,9 @@ One slide can be more than a place may hold, too: part C's slide 8 has the shape
 (156 MB) and High's tiles for each (about as much again). Such a slide is dealt out by the choices of its second
 menu (`--choices 8:1-2`: of slide 8's menu "Inflation" this tool holds the first two; `--elsewhere
 c:8.5-6=ADDRESS`: the fifth and sixth stand there). Every such tool holds the slide, under its number (the first
-choice alone is 65 MiB with the finest tiles of one approach, the other five 310: three places, and two more
-for the first choice with the finest tiles of approaches 1 and 2). `build.py` takes
+choice alone is 65 MiB with the finest tiles of one approach, the other five 310: three places; the first choice
+with the finest tiles of approaches 1 and 2 stands with slides 6 and 7 in those approaches' second tools, whose
+finest solids it shares). `build.py` takes
 the shapes and the tiles of the other choices' pairs out of the tool's page (`dealt`) and tells the page where each
 of them stands (`SLIDE_DATA.away2`). The page's script marks those choices in the menu with an arrow; picking one
 shows a line above the picture with a link to the other tool, and the menu goes back to the choice whose picture
@@ -1050,8 +1056,8 @@ makes it, holds every choice. `check.py` holds these links against `--link` as w
 address in a slide's page.
 
 And the solids of the finest grid (the menu Resolution's Highest) are more than one place may hold beside the
-slides themselves: slides 1 to 6 are 119 MiB without them, and one approach's finest solids 112 to 132 MiB more.
-The slides of a part share them (slides 2 to 6 show the same finished shapes; slide 7's first inflation shows
+slides themselves: slides 1 to 7 are 123 MiB without them, and one approach's finest solids 112 to 132 MiB more.
+The slides of a part share them (slides 2 to 7 show the same finished shapes; slide 8's first inflation shows
 nothing those do not hold), but the three approaches share little, so they are dealt out by approach and not by
 slide. `--finest 3`: of the finest solids this tool holds those of approach 3 alone (`FINEST_HELD`; a slide without
 the menu "Vertical bulbs" belongs to the approach it is made with, `FINEST_OF` and `approach_of`). For a shape of
@@ -1060,9 +1066,9 @@ tool holds them, names that tool in the shape's place (`away4`): the menu's last
 picking it shows a line above the picture with a link there, while the menu stays on the choice whose picture
 shows (`offer` and `finestOut` in `cslide_view.js`; the tool's bar mirrors the menu). Where no tool is named, or a
 shape has no finest tiles at all (slide 8's inflations 2 to 6: their shapes are counted on the pictures' grid, and
-no finer count is made), the choice is greyed. `c~3:7-7=ADDRESS` names the tool for approach 3's finest solids of
-slides 7 to 7 alone (slides 1 to 6 with approach 3 stand in C1, slide 7 with approach 3 in C2; and so
-`c~2:7-7=ADDRESS` for approach 2, whose slide 7 stands in CA2B). A slide that opens at Highest by itself (slide
+no finer count is made), the choice is greyed. `c~3:8-8=ADDRESS` names the tool for approach 3's finest solids of
+slides 8 to 8 alone (said in CA1B and CA2B, which hold slides 6 to 8: slides 6 and 7 with approach 3 stand in C67,
+slide 8 with approach 3 in C2). A slide that opens at Highest by itself (slide
 7) shows no such link until the reader picks the choice (`byReader` in `cslide_view.js`). `check.py` also stops
 at a step whose list of the finest grid is empty in a tool that holds that approach's finest solids (`gaps`: the
 menu's last choice would show that step no finer than High; it found slide 6 of approach 1 so, once). Such a link ends in
@@ -1074,8 +1080,8 @@ address names one (the tool that holds approach 2's finest solids opens on appro
 addresses through for the tools `--link` names and counts the shapes whose finest solids stand elsewhere.
 
 The tiles of a slide's finer solids are made after the slide (`--tiles 1`, for each way of a slide with a menu, and
-`--tiles 4` the same where the slide has Highest: `FINEST` in its `slide_common.py`). `--tiles 4` takes three to
-sixteen minutes and 4 to 11 GB a fractal (the frames with the lines across the most: run one at a time on a machine
+`--tiles 4` the same where the slide has Highest: `FINEST` in its `slide_common.py`). `--tiles 4` takes one to
+seventeen minutes and 4 to 11 GB a fractal (the frames with the lines across the most: run one at a time on a machine
 of 16 GB), and keeps what the fine grid's slides share in `slides/cache_g4/`. It needs the pictures' grid's shapes of
 that fractal to have been made first: they keep which bulbs carry a line (`slides/cache/across_*.json`). `build.py` uses the tiles
 that are there: a slide without them keeps its finer solids in its page.

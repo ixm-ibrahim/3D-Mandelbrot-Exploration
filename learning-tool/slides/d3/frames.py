@@ -54,7 +54,7 @@ BULB_LONG = 760.0                    # ... and at most how long the middle bulb'
 NEAR_MOST = 3.4                      # the picture is at most this many times as large as the picture of the whole fractal
 ROOM = 540.0                         # choice 1: the middle bulb with the largest bulbs on its skin is at most this wide in the picture
 EYE = (38.0, 26.0)                   # the eye: (degrees off the spine's direction, degrees above the plate)
-APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 9 settles on
+APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 8 settles on
 WIDE = (2.6, 1.7)                    # how wide the red lines are drawn: the triangle's three sides, the lines inside it
 VERSION = 'd3 4'
 

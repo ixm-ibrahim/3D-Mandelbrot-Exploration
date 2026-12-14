@@ -7,7 +7,7 @@ puts on the skin. Run by cslide.py (one folder up):
     python ..\\cslide.py dm --page        the page, from all of them
 
 Everything is placed by the manual approach, on the solid part C ends with: the flat fractal and its vertical bulbs
-(the xz bulbs) by wish.py (approach 3), the line of part C's slide 2 (the yz bulbs) by skin.py, the skin through
+(the xz bulbs) by wish.py (approach 3), the line of part C's slide 3 (the yz bulbs) by skin.py, the skin through
 the three lines and all that a technique stands on it by mid.py, whose head tells the wish in full.
 
 The slide's menu chooses the technique (mid.TECHS numbers them the same; the words: ..\\techs.py):
@@ -48,7 +48,7 @@ CUT_HIGH = 640.0                     # how high the cut across the middle bulb s
 BULB_LONG = 760.0                    # ... and at most how long the middle bulb's spine would be, seen from the side
 NEAR_MOST = 3.4                      # the picture is at most this many times as large as the picture of the whole fractal
 EYE = (38.0, 26.0)                   # the eye: (degrees off the spine's direction, degrees above the plate)
-APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 9 settles on
+APPROACH = skin.WAY                  # how a bulb is stood upright (wish.WAYS): what part C's slide 8 settles on
 WIDE = (2.6, 2.2, 1.5, 1.1)          # how wide the red lines are drawn: the triangle's three sides, the lines of the rounds 1, 2, 3
 DOT = {'corner': (5.0,), 'side': (4.0, 4.0, 3.0, 2.2), 'point': (0.0, 6.5, 4.2, 3.0), 'half': (0.0, 4.5, 3.0, 2.2)}       # how large the red dots are, by the round
 VERSION = 'dm 2'

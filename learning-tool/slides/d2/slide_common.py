@@ -3,7 +3,7 @@
 that are there already (the flat bulbs, the vertical bulbs) is filled. The pictures: frames.py; everything else:
 cslide.py, one folder up.
 
-A wish, as part C's slide 2 is one (the manual approach: ..\\skin.py, whose head tells it in full). After part C three lines
+A wish, as part C's slides 1 to 4 are (the manual approach: ..\\skin.py, whose head tells it in full). After part C three lines
 of bulbs bound each eighth of the bulb's skin, a bare triangle: the flat edge, the line the vertical bulbs stand on,
 and the yz line. Each of the three is set into the triangle again and again, smaller towards the corner
 across from it; then the skin itself is raised to them. The slide has no menu; the bulbs are stood upright by
