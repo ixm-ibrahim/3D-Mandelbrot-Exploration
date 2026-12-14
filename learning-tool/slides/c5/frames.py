@@ -492,7 +492,7 @@ def label(k, name):
     key = (k, int(W.WAY))
     if key not in _labels:
         sig = '%s|%s|%s|%r|%r|%r' % (VERSION, W._sig(k), LI.VERSION, [(n, text(n)) for n in NAMES], sorted(PARTS.items()), (EL_NEAR, OPEN, ROOM, ROOM_HALF, MOST_A, MOST_B, SHARE_A, SHARE_B))
-        _labels[key] = C.kept_labels('c5' + C.way_tag(W.WAY), k, sig + ('' if W.WAY == 1 else '|way %d' % W.WAY), lambda: _find(k))
+        _labels[key] = C.kept_labels('c5' + C.way_tag(W.WAY), k, sig + ('' if W.WAY == 1 else '|way %d' % W.WAY) + W.way_sig(W.WAY), lambda: _find(k))
     return _labels[key][name]
 
 

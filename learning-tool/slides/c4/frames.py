@@ -341,7 +341,7 @@ def label(k, name):
     """a label's place: kept in the cache, in a file of its own for each way of standing bulbs upright"""
     key = (k, int(W.WAY))
     if key not in _labels:
-        sig = '%s|%s|%r' % (VERSION, R._sig(k), sorted(PARTS.items())) + ('' if W.WAY == 1 else '|way %d' % W.WAY)
+        sig = '%s|%s|%r' % (VERSION, R._sig(k), sorted(PARTS.items())) + ('' if W.WAY == 1 else '|way %d' % W.WAY) + W.way_sig(W.WAY)
         _labels[key] = C.kept_labels('c4' + C.way_tag(W.WAY), k, sig, lambda: _find(k))
     return _labels[key][name]
 

@@ -281,7 +281,7 @@ def label(k, name):
     """a label's place: kept in cache\\<TAG>_labels_<k>.json (a file of its own for each way of standing bulbs upright
     but the first), so that every process draws it at the same place"""
     if (k, W.WAY) not in _labels:
-        sig = '%s|%s|%r|%r|%g|%g|%d' % (VERSION, W._sig(k), [(n, text(n)) for n in NAMES], sorted(PARTS.items()), BULB_HIGH * 1000 + NEAR_MOST, POINTED, W.WAY)
+        sig = '%s|%s|%r|%r|%g|%g|%d' % (VERSION, W._sig(k), [(n, text(n)) for n in NAMES], sorted(PARTS.items()), BULB_HIGH * 1000 + NEAR_MOST, POINTED, W.WAY) + W.way_sig(W.WAY)
         _labels[(k, W.WAY)] = C.kept_labels(TAG + C.way_tag(W.WAY), k, sig, lambda: _find(k))
     return _labels[(k, W.WAY)][name]
 

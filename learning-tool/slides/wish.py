@@ -519,7 +519,13 @@ PAIR_NEAR = 6.0 * B.GRID             # a partner point found for a body lies wit
 SHIFT_N = 512                        # what ways 2 and 3 shift by is kept at this many lengths along a line,
 SHIFT_SOFT = 0.012                   # evened out over this share of the line's length
 NET_N = 1025                         # way 3 keeps where an arm stands and how high at this many arms from the root to the far end
-STRAIGHT = 'straight 1'              # what way 3 does with the arms: part of the name of what is kept of a way 3 result (lie.py)
+STRAIGHT = 'straight 1'              # what way 3 does with the arms: part of the name of what is kept of a way 3 result (way_sig)
+
+
+def way_sig(way):
+    """what the name of a kept result of standing bulbs upright in `way` carries beside the way's number: way 3's
+    straightening (lie.py's grids, the slides' label places)"""
+    return '|' + STRAIGHT if int(way) >= 3 else ''
 
 
 def drawn(Bd):

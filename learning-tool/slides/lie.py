@@ -250,7 +250,7 @@ def steps(k, p, h, most=MOST, way=None):
     return out
 
 
-def _sig(k, way=1): return '%s|%s|%d|%g|%g|%d' % (VERSION, W._sig(k), MOST, STEP_SPACE, MARGIN, NEAREST) + ('' if way == 1 else '|way %d' % way) + ('|' + W.STRAIGHT if way >= 3 else '')
+def _sig(k, way=1): return '%s|%s|%d|%g|%g|%d' % (VERSION, W._sig(k), MOST, STEP_SPACE, MARGIN, NEAREST) + ('' if way == 1 else '|way %d' % way) + W.way_sig(way)
 
 
 def _cached(name, k, make, way=1):
