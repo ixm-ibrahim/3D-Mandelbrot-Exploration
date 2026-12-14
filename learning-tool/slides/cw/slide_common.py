@@ -7,7 +7,9 @@ hold slides 4 to 8.
 Everything on this slide is THE MANUAL APPROACH (wish.py, one folder up), as on slide 1. The plain way to stand a
 bulb upright is a quarter round its spine. That is the same from both sides only where the two sides of a bulb lie
 straight across its spine from each other, and on Twisted they do not. The slide shows what the formula says lies
-across from what (partner points, wish._edge_pairs) and three ways to stand a bulb upright (wish.WAYS): the reader
+across from what (partner points, wish._edge_pairs), joins the partners by the bulb's arms through them (arms.py:
+the bulb's own straight lines, of which slide 5's arm through the two 90 bulbs is one; on Twisted they cross the
+spine at a slant), and shows three ways to stand a bulb upright (wish.WAYS): the reader
 picks one from the Way menu, and the pick goes along to the slides after this one that have that menu. Slide 1 is
 drawn in the third way."""
 import ways as _ways
@@ -21,16 +23,17 @@ UNDER = ('The plain way to stand a bulb upright is a quarter round its spine (ap
 STATUS = ('wish', 'A choice still to be made.', 'Still the manual approach of slide 1: copies of bulbs, rotated up to where we say they go. The three approaches are three versions of it.')
 STAGE_LINE = {
     0: 'The flat fractal from above, with the spines of its biggest bulbs.',
-    1: ('1. Partner points. The 2D formula gives every point of a bulb’s edge an angle: a share of a full circle from 0 to 1, counted round the edge from the root (0), where the bulb hangs on; the far end is at 1/2. '
+    1: ('1. Partner points and arms. The 2D formula gives every point of a bulb’s edge an angle: a share of a full circle from 0 to 1, counted round the edge from the root (0), where the bulb hangs on; the far end is at 1/2. '
         'The points at an angle t and at 1 - t, one on each side, are partners; the biggest side bulbs hang at such points. '
-        'The red lines join some partners: on the Basilica and the Rabbit they cross the bulb spine squarely, on Twisted they slant.'),
-    2: ('2. Stood upright, by the approach picked. The red lines stand up with the bulbs. '
-        'Where they lean, the bulbs on top are not over the bulbs underneath.'),
+        'The red lines are arms: each joins two partners across the spine, the way the bulb’s arm joins its two 90 bulbs (slide 5 finds that one from the formula). '
+        'On the Basilica and the Rabbit the arms cross the spine at a right angle; on Twisted they cross it at a slant, as its arm does.'),
+    2: ('2. Stood upright, by the approach picked. The arms stand up with the bulbs. '
+        'Where an arm leans, the bulbs on top are not over the bulbs underneath.'),
     3: ('3. From the side: the upright bulbs seen face on. '
-        'Where the red lines stand upright, the top is the mirror image of what is underneath, as far as the two sides of the bulb are alike.'),
+        'Where the two ends of an arm stand one over the other, the top is the mirror image of what is underneath, as far as the two sides of the bulb are alike.'),
     4: '4. Inflated as in part B: the flat fractal and what stands upright, by the approach picked. The line across is the next slide’s.',
 }
-STAGE_BUTTON = {0: 'Flat', 1: '1 Partner points', 2: '2 Stood upright', 3: '3 From the side', 4: '4 Inflated'}
+STAGE_BUTTON = {0: 'Flat', 1: '1 Partners and arms', 2: '2 Stood upright', 3: '3 From the side', 4: '4 Inflated'}
 PLAY = 'Play'
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
 FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles).

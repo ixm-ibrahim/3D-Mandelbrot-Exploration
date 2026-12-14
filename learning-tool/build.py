@@ -927,7 +927,7 @@ SCRIPT = u"""<script>
     var x = +c.x, y = +c.y, w, key, job, i;
     if (!PYTHON || !isFinite(x) || !isFinite(y)) return;
     if (c.set) { cust = { x: x, y: y, go: false }; try { localStorage.setItem('lt-custom', JSON.stringify(cust)); } catch (e) {} waiting(it); return; }
-    if (!c.ask || !/^[bc][0-9w]$/.test(String(c.slide))) return;
+    if (!c.ask || !/^[bc][0-9wy]$/.test(String(c.slide))) return;
     w = /^[1-3]$/.test(String(c.way)) ? +c.way : 1;
     if (PYTHON === 'given' && !PYF.ok) {
       if (PYF.reading) { PYF.late.push([it, c]); return; }
@@ -966,7 +966,7 @@ SCRIPT = u"""<script>
     function nums(a, n) { var o = []; if (!Array.isArray(a) || a.length !== n) { bad = true; return o; } a.forEach(function (v) { if (!isFinite(+v)) bad = true; o.push(+v); }); return o; }
     if (!PYTHON || !q.ask || !isFinite(id)) return;
     V = (Array.isArray(q.views) ? q.views : []).slice(0, 2).map(function (v) { v = v || {}; return { R: nums(v.R, 6), pivot: nums(v.pivot, 3), size: nums(v.size, 2), pxu: isFinite(+v.pxu) ? +v.pxu : 0 }; });
-    if (bad || !V.length || !/^(b10|[bcd][0-9w])$/.test(String(q.slide)) || !/^[0-9]$/.test(k) || !(+q.frame >= 0) || (own && !cust)) { no('This view cannot be worked out finer.'); return; }
+    if (bad || !V.length || !/^(b10|[bcd][0-9wy])$/.test(String(q.slide)) || !/^[0-9]$/.test(k) || !(+q.frame >= 0) || (own && !cust)) { no('This view cannot be worked out finer.'); return; }
     if (PYTHON === 'given' && !PYF.ok) {
       PYF.asked = true;
       no(PYF.reading ? 'The files of Python are still being read: press the button again in a moment.'

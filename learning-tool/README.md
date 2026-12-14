@@ -51,6 +51,7 @@ In `slides/`:
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
 | `across.py` | The line across (part C's slide 1, the yz bulbs) on every bulb, from one rule: a bulb has three pages through its middle (the flat one, the one through its spine and straight up, the one through its arm and straight up), and where two of them cross they hold the same places. So the page over the spine is the flat page rotated a quarter about the spine (the vertical bulbs, `wish.py`), and the page over the arm is the flat page rotated about the arm next to the plate and the upright page rotated about the upright next to the top; the two halves meet in the 45 bulb. One formula for the three: the bulb's own places beside its arm, rotated about the spine by any angle, by the picture's own approach (`surface`, `body`, `pieces`, `put`, `put_all`). `back` takes a point of space back the same way, for `lie.py`'s test. Its head tells it in full |
 | `own.py` | A bulb's own coordinates: the bulb laid onto a round disc, its root at 1, its far end at -1, the roots of its 90 bulbs at i and -i, and every bulb of its edge at the angle the formula's own count gives it (inside: the harmonic map with those values on the edge, which cannot fold). The disc's two axes are the bulb's spine and its arm, its centre the bulb's middle. A bulb too small for the grid to show its 90 bulbs has its coordinates from a bigger bulb's, by the formula's own steps (`_pulled`). `check_square` and `check_step` measure that one round of the formula squares these coordinates and that a step onto the middle bulb keeps them; `scale` says how long one unit of them is at a place. `across.py` reads a bulb's middle, arm and places from it |
+| `arms.py` | The arm through two partner points of a bulb (the points at the angles t and 1 - t of its edge), for part C's slide 2: the bulb's own straight line between them, which is the straight chord between the two on the round disc the bulb can be laid onto with its middle at the centre. There one round of the formula is plain squaring, so every line slide 5 takes back through the formula (the spine, the arm, the lines to the 45 bulbs) is such a chord through the centre; the arm through the two 90 bulbs is slide 5's arm. The disc is never made: the line is found from the warmth of the stretch of edge between the two partners (the share of the bulb's edge a walker from a place meets there first), as the line of one warmth. On every other bulb the middle bulb's arms are taken back through the formula. `python slides/arms.py`: the check (on a round disc the arms are straight chords; on each fractal the arm through the 90 bulbs lies on slide 5's arm) |
 | `skin.py` | `source`: a bulb's middle, its two arms (to the bulbs over and under its middle) and the angles of its edge, read from the flat fractal's tables; `across.py` reads them. The line across as it was first made, by hand on one bulb of each fractal (`put_yz`): part D's slides stand on it. And for part D's slides 3 and 4: the lines of bulbs set into the skin in three directions, and the skin raised to them (`wish.Scene.graft` puts them there). Its head tells the wish in full, and the names of the bulbs (xy, xz, yz) |
 | `mid.py` | Part D's slides 1 and 2: how a bare triangle of a bulb's skin is filled with bulbs. Six techniques, each one move made again on every piece it leaves; which bulb a point gets (the one next to the most of the bulbs its lines go to) and which bulbs a line gets (the flat edge's stretch between the bulbs at its two ends); the skin through the triangle's three lines; the circles on that skin. Its head tells the wish in full, and what comes of each technique |
 | `techs.py` | The words of the menu "Technique" of part D's slides 1 and 2 |
@@ -109,8 +110,8 @@ comes from where another slide refers to it.
 | Slide | Folder | What it tells | Where its shapes come from |
 | --- | --- | --- | --- |
 | 1 | `c1/` | What we expect: vertical bulbs and a line of bulbs across, from each bulb's three lines. A bulb has three lines through its middle: its spine (to the bulbs at its ends, its 0 bulbs), its arm (to the bulbs over and under its middle, its 90 bulbs) and its upright. One rule: what stands beside one of them stands the same way all round it, a quarter on. About the spine: the bulb with the smaller bulbs on its sides is stood upright in the upright surface on its spine (the vertical bulbs, xz bulbs). About the other two (the line across, yz bulbs): a quarter about the arm takes the flat edge round a 90 bulb up and down, a quarter about the upright takes the same edge round the vertical bulb to either side, each as far as the 45 bulb, where the two meet: 90, 45, 90. Every bulb has its three lines, so every bulb gets both; then the same inflation as in part B | The manual approach: a program puts each part where we say, for any c (`wish.py`, the vertical bulbs by approach 3; `across.py`, the line across) |
-| 2 | `cw/` | The vertical bulbs (xz bulbs): three approaches to standing a bulb upright, to choose from. The partner points of a bulb's two sides, and what each approach does with them. The menu "Vertical bulbs" picks one. The slide is about the vertical bulbs alone: its last picture has no line across | The manual approach (`wish.py`), each way |
-| 3 | `cy/` | The line across (yz bulbs), for which there is one approach. On slide 2's last picture: the bare seam between a flat bulb and the vertical bulb over it; the middle bulb's three lines; a quarter about its arm, then a quarter about its upright, each as far as the 45 bulb; then the line on every bulb of the flat fractal, the largest first. The menu is slide 2's: the line ends at the vertical bulb the approach gave | The manual approach (`wish.py`, `across.py`), each way |
+| 2 | `cw/` | The vertical bulbs (xz bulbs): three approaches to standing a bulb upright, to choose from. The partner points of a bulb's two sides, the arms that join them across the spine (red), and what each approach does with them. The menu "Vertical bulbs" picks one. The slide is about the vertical bulbs alone: its last picture has no line across | The manual approach (`wish.py`; the arms: `arms.py`), each way |
+| 3 | `cy/` | The line across (yz bulbs), for which there is one approach. On slide 2's last picture: the bare seam between a flat bulb and the vertical bulb over it; then the line is told as what it is made of, the stretch of a bulb's edge from its 45 bulb to its 90 bulb, copied twice. The flat edge's stretch (red) is copied and rotated a quarter about the arm, so that it stands up at the flat 90 bulb; the same stretch of the bulb's upright copy (red) is copied and rotated a quarter about the upright, so that it comes down from the vertical bulb; the two copies meet in the 45 bulb (90, 45, 90). Then the line on every bulb of the flat fractal, the largest first. The menu is slide 2's: the line ends at the vertical bulb the approach gave | The manual approach (`wish.py`, `across.py`), each way |
 | 4 | `c2/` | A vertical bulb is a bulb too, with three lines of its own, and both operations are done to it, one after the other: the bulbs on its sides are rotated a quarter about its spine (slide 2's operation, its xz bulbs), then its own line across is laid about its arm and its upright (slide 3's, its yz bulbs). Then the same for every bulb, three rounds. In the approach picked on slide 2 | The manual approach (`wish.py`, `across.py`), each way |
 | 5 | `c3/` | Where a bulb's lines come from: the middle bulb's spine; its arm, which the formula gives (one round of the formula lays the bulb onto itself twice over and takes its middle to one point, so the line from the far end to that point, taken back once round the cycle, is the arm, and the lines from the arm's ends to that point, taken back, are the lines to the 45 bulbs); and every other bulb's spine and arm as a step back under the 2D formula: at every step back each bulb gets both | Worked out (`lines.py`: `round_back`, `warm_way`), and measured in `c3/frames.py` |
 | 6 | `c4/` | Where the vertical bulbs and the line across come from: a point is laid down round a line of a bulb onto the flat plane, and the 2D formula decides there; with part B's sphere this gives them inflated. Round the spine that gives the vertical bulbs and, once more, the bulbs on bulbs; round the arm and the upright it gives the line across. In the approach picked on slide 2 | The test for one point, told which bulb and which of its lines to take; each way |
@@ -156,7 +157,18 @@ which bulb hangs on which, the partner points).
   at the angles t and 1 - t of the edge (`wish.pairs`: found on the middle bulb by steps back from its root, and on every other bulb by taking those
   back through the formula). For the Basilica the stretch between partners is square to the spine, for the
   Rabbit within a degree of it, for Twisted about 50 degrees off it on every large bulb: there the upright bulb
-  leans. The three ways (`wish.WAYS`, `wish.plan`): way 1 is the plain quarter; way 2 slides each side bulb along the
+  leans. The red lines of the slide are *arms* (`arms.py`): each joins two partner points across the spine the
+  way the bulb's arm joins its two 90 bulbs (which are partners: the angles 1/4 and 3/4). An arm is the bulb's own
+  straight line between the two: the straight chord between them on the round disc the bulb can be laid onto with
+  its middle at the centre, where one round of the formula is plain squaring; the arm through the 90 bulbs is the
+  arm slide 5 takes back through the formula (it lies within 0.0001 units of it on the Basilica and the Rabbit,
+  0.0008 on Twisted). On the Basilica and the Rabbit every arm crosses the spine at a right angle (90.0 to 90.3
+  degrees) and is slightly bowed towards the bulb's ends (up to 0.055 units off the straight stretch on the
+  Basilica). On Twisted the arms cross the spine at a slant, as slide 5's arm does (about 31 degrees at the
+  middle): there the partner points do not lie across the spine from each other, and a line that crossed the spine
+  at a right angle would not end on partners. (Before, the slide joined partners by straight stretches.) Under
+  ways 2 and 3 the two ends of an arm stand one over the other; the arm between them need not be a straight
+  upright. The three ways (`wish.WAYS`, `wish.plan`): way 1 is the plain quarter; way 2 slides each side bulb along the
   spine to the middle between the point under it and the point under its partner, and to the mean of their heights;
   way 3 does the same and rotates each side bulb in the upright surface until the stretch to its partner stands
   upright. For the Basilica the three give the same shape and for the Rabbit nearly. Every way is worked out for
@@ -200,10 +212,22 @@ which bulb hangs on which, the partner points).
   the mean (4% at most), on the Basilica 0.1% (0.3 grid steps).
 - Slide 3 is the line across, by itself: slide 2 has three approaches, the line across has one, so each has its
   slide. It starts from slide 2's last picture and lays the line on the bulbs of the flat fractal alone
-  (`across.bulbs_of` with depth 1; `cy/frames.py`). The red arm it shows is the line the body is laid by
-  (`across._arm`), and the seam is the straight stretch between the two ends of `across.ring`. The menu of slide 2
-  is on the slide because the line ends at the vertical bulb, which stands where the approach put it; how the line
-  is laid is the same in each.
+  (`across.bulbs_of` with depth 1; `cy/frames.py`). It tells the line as what it is made of: the stretch of a
+  bulb's edge from its 45 bulb to its 90 bulb, copied twice. Of one quarter of the line the two stretches it is
+  copied from are red (the flat edge's next to the flat 90 bulb, and the same stretch of the bulb's upright copy
+  next to the vertical bulb, which is a 90 bulb of that copy), and so is each copy on its way and where it ends
+  (`across.half_line`): the first goes a quarter about the arm, the second a quarter about the upright, and they
+  meet in the 45 bulb. (Before, the slide drew the ring the line runs on as a red circle and told the line as
+  quarters about the arm and the upright, which hid what is copied.) A copy is not stiff: the line runs where the
+  end of the arm goes when the bulb is stood up, and each place of the stretch is set on it at the edge's own angle
+  from the 90 bulb, so that the two copies meet in one 45 bulb. On the Basilica the flat 45 bulb hangs 41.5
+  degrees from the arm, seen from the bulb's middle, and its copy stands at 45: the stretch is 0.367 long on the
+  flat edge and 0.410 on the line (the Rabbit: 0.280 and 0.322), and the bulbs on it are set that much larger.
+  Two stiff copies would end 0.06 apart on the Basilica. On Twisted the lengths differ more (0.291 on the edge and
+  0.222 on the line in one quarter, 0.231 and 0.322 in the next, by approach 1), because the line there runs in
+  the approach's own space. The thin red arm is the line the body is laid by (`across._arm`), and the seam is the
+  straight stretch between the two ends of `across.ring`. The menu of slide 2 is on the slide because the line
+  ends at the vertical bulb, which stands where the approach put it; how the line is laid is the same in each.
 - Slide 4 then does both operations to one vertical bulb, in the order of the slides: its side bulbs rotated a
   quarter about its spine (`Scene.piece`), then its own line across (`across.put` on the chain of the middle bulb
   and that bulb, the half about the arm first, then the half about the upright). The red lines of that step are
@@ -1160,6 +1184,13 @@ how many seconds each took here (`OTHER`, `TOOK`, `WAY_MORE`; `python slides/cus
 put into `TOOK` for a slide). With every line it says it also says how far it has come and how far the part that
 begins will take it (`:: words|share|upto|seconds`); the page lets the bar creep toward that mark meanwhile and
 never back (`cFar` in `cslide_script.js`). The first twelfth is for Python's start.
+
+A slide is known by its folder's name in three places: the programs that `pyrun.py` lays out for the browser
+(`SLIDES`), and the two tests of that name in the tool's page (`build.py`: one before Work out, one before Sharpen this
+view). A slide whose folder these do not match still plays, but can be neither worked out for a c of the reader's own
+nor sharpened. Slide 3 of part C (folder `cy`) was such a slide until the patterns were widened from `[0-9w]` to
+`[0-9wy]`; a new folder name needs the same in all three. Tried in a browser with Python: slide 3 worked out for
+c = 0.3795 + 0.3349i in 110 s, and Sharpen this view answered on it as it does on slide 2.
 
     python slides/custom_page.py c1 0.3795 0.3349        # the same, here: slide c1 for c = 0.3795 + 0.3349i
     python pyrun.py --from DIR                           # lays the Python out as site/py/ (build.py --py DIR does it)

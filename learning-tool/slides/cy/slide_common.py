@@ -5,36 +5,41 @@ between slide 2, the folder cw, and slide 4, the folder c2.)
 
 Everything on this slide is THE MANUAL APPROACH (wish.py and across.py, one folder up). Slide 2 stood the bulbs
 upright (the xz bulbs), by the approach the reader picked there; this slide starts from its last picture and lays
-the line across on the bulbs of the flat fractal: a quarter about a bulb's arm and a quarter about its upright
-(across.py's head tells the rule in full). The line joins a flat bulb to the vertical bulb the approach gave, so
-the menu of slide 2 is here too and changes where the line ends; how the line is laid is the same in each.
+the line across on the bulbs of the flat fractal: the stretch of a bulb's edge from its 45 bulb to its 90 bulb,
+copied twice (frames.py's head tells how; across.py's head tells the rule in full). The line joins a flat bulb to
+the vertical bulb the approach gave, so the menu of slide 2 is here too and changes where the line ends; how the
+line is laid is the same in each.
 The bulbs of a bulb's edge are named by degrees: 0 at an end of the spine, 90 at an end of the arm, 45 halfway.
 Slide 4 lays the line on a vertical bulb too."""
 import ways as _ways
 
 NAME = 'the-line-across'
-HEADING = 'The line across (yz bulbs): one approach, a quarter about the arm and about the upright'
+HEADING = 'The line across (yz bulbs): one approach, the bulbs from 45 to 90, copied twice'
 UNDER = ('Slide 2 leaves a bare, straight seam between a flat bulb and the vertical bulb over it. '
-         'The rule that stood the bulbs upright fills it: what stands beside a line through a bulb’s middle stands the same way all round that line. '
+         'It is filled with bulbs the flat fractal has already: the stretch of a bulb’s edge from its 45 bulb to its 90 bulb, copied twice. '
          'For the line across there is one approach. The menu is slide 2’s: it changes where the vertical bulbs stand, and the line across follows them.')
 # what the slide is: its kind ('wish' the manual approach, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
 STATUS = ('wish', 'A wish, made by the manual approach.',
-          'Still the manual approach of slide 1: copies of a bulb’s flat edge, rotated a quarter about the bulb’s arm and about its upright. No formula is run in space.')
+          'Still the manual approach of slide 1: two copies of a bulb’s edge from its 45 bulb to its 90 bulb, one from the flat bulb and one from its upright copy. No formula is run in space.')
 STAGE_LINE = {
     0: 'The flat fractal with its vertical bulbs, inflated: the last picture of slide 2.',
     1: ('1. Closer to the middle bulb. The seam (red): straight from a vertical bulb (an xz bulb) down to the flat bulb beside it (an xy bulb), with nothing on it.'),
-    2: ('2. The bulb’s three lines (red): its spine, its arm, its upright. Slide 2 rotated the flat page a quarter about the spine. '
-        'Now a quarter about the arm: the flat edge next to each 90 bulb goes up and down, as far as the 45 bulb.'),
-    3: ('3. A quarter about the upright: the same edge, next to each vertical bulb, goes to either side, as far as the 45 bulb. '
-        'The two meet there: 90, 45, 90. (Any further, and a 0 bulb would land where a 90 bulb stands.)'),
-    4: ('4. Every bulb of the flat fractal has its three lines, so every one gets its line across, the largest first. Nothing is fitted to a bulb. '
-        'The vertical bulbs have three lines of their own too: the next slide.'),
+    2: ('2. From 45 to 90. Red, on the flat edge: the stretch from the 45 bulb to the 90 bulb, with the bulbs that hang on it. '
+        'Its copy is rotated a quarter about the arm (the thin red line): the 90 end stays, the 45 end stands halfway up to the vertical bulb. '
+        'The other three stretches next to the two 90 bulbs go the same way, up or down.'),
+    3: ('3. The second copy. The vertical bulb is a 90 bulb of the bulb’s upright copy, whose edge has the same stretch from 45 to 90 (red). '
+        'Its copy is rotated a quarter about the upright (the thin red line), down to the side. '
+        'The two copies meet in the 45 bulb: 90, 45, 90. Each is set by its edge’s own angles, so that they meet.'),
+    4: ('4. Every bulb of the flat fractal gets its line across the same way, the largest first. Nothing is fitted to a bulb. '
+        'The vertical bulbs get theirs on the next slide.'),
 }
-STAGE_BUTTON = {0: 'Vertical bulbs', 1: '1 The seam', 2: '2 About the arm', 3: '3 About the upright', 4: '4 Every flat bulb'}
+STAGE_BUTTON = {0: 'Vertical bulbs', 1: '1 The seam', 2: '2 From 45 to 90', 3: '3 The second copy', 4: '4 Every flat bulb'}
 PLAY = 'Play'
 # the labels frames.py writes into the pictures
 LABEL_SEAM = 'the seam'                                      # step 1, at the seam, halfway up
-LABEL_HALF = 'a 45 bulb'                                     # step 3, where the two halves of a quarter meet
+LABEL_90 = 'the 90 bulb'                                     # step 2, at the flat 90 bulb the marked stretch of edge ends at
+LABEL_45 = 'the 45 bulb'                                     # step 2, at the flat 45 bulb it begins at
+LABEL_HALF = 'the 45 bulb of the line'                       # step 3, where the two copies meet
 LABEL_ACROSS = 'the line across'                             # step 4, at the middle bulb's line across
 FRACTALS = [(0, 'Basilica', 'basilica'), (1, 'Rabbit', 'rabbit'), (3, 'Twisted', 'twisted')]     # k, the button's word, the file's word
 FINEST = True                                # the Resolution menu's last choice: the solids of a grid four times as fine (cslide.py, the tiles), the lines across too

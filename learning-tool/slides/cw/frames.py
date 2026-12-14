@@ -9,16 +9,18 @@ stood upright in is wish.WAY, which cslide.py sets for the run (--way): the fram
 where the upright bulbs stand, so the page can show the same frame in the way the reader picks.
 
 The red lines: of the bodies of the spine with a line of STRETCH_LEAST or longer, some pairs of partner points
-(wish.pairs), each pair joined by the straight stretch between its two points. When the bodies are stood upright,
-the two points stand up with their body, and the line between them goes over into the straight line between them in
-the upright surface: slanted where the one stands further along the own line than the other, upright where they
-stand over the same place of it.
+(wish.pairs), each pair joined by the bulb's ARM through the two (arms.py): the bulb's own straight line between
+them, of which the arm of slide 5, through the two 90 bulbs, is one. On the Basilica and the Rabbit the arms cross
+the spine at a right angle; on Twisted they cross it at a slant, as its arm does. When the bodies are stood upright,
+every place of an arm stands up with its body, as the approach of the run puts it: an arm whose two ends come to
+stand one over the other has its bulbs on top over the bulbs underneath. (A pair whose arm is not found, or a
+fractal of the reader's own without one, gets the straight stretch between the two points.)
 
 The five steps (the numbers of frames are the same for the three fractals and the three ways):
     0  one frame: the flat fractal from straight above, with the lines of the bodies of the spine
-    1  the red lines come in, with a dot at each of their ends
+    1  the red arms come in, with a dot at each of their ends
     2  the eye comes down to 38 degrees; then every body of the spine, with all that hangs on its sides, is stood
-       upright on its line, and the red lines with it
+       upright on its line, and the red arms with it
     3  the eye comes down further, until the upright bodies are seen face on
     4  the eye goes back up while the lines go; the flat fractal and what stands upright swell together. (The line
        across is not laid here: the slide is about the vertical bulbs alone, and slide 3 lays it on this picture.)
@@ -29,6 +31,7 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 import numpy as np
 import base as B
 import wish as W
+import arms as AR
 import cslide as C
 
 S = C.words(HERE)
@@ -42,11 +45,10 @@ PARTS = {
 BOARD = C.Board(PARTS)
 EYE_TOP, EYE_LOW, EYE_SIDE = 90.0, float(W.EYE), 5.0
 SURFACE_LEAST = 0.1                  # bodies of the spine with a line shorter than this get no line drawn (they are stood upright all the same)
-STRETCH_LEAST = 0.5                  # the bodies of the spine with a line of this or longer get red lines
+STRETCH_LEAST = 0.5                  # the bodies of the spine with a line of this or longer get red arms
 STRETCH_EVERY = 4                    # of the partner points wish.pairs finds, every so many-th pair gets one
-STRETCH_PLACES = 24                  # a red line is drawn through this many places
-RED = (176, 52, 44)                  # the colour of the lines between partner points
-VERSION = 'cw 4'
+RED = (176, 52, 44)                  # the colour of the arms between partner points
+VERSION = 'cw 5'
 
 
 def state(i):
@@ -71,25 +73,27 @@ _stretches = {}
 
 
 def stretches(k):
-    """the red lines of fractal k, flat: [(body, the point on the right of the body's line, its partner on the left)]"""
+    """the red arms of fractal k, flat: [(body, the arm's places on the plate, from the partner point on the right of
+    the body's line to its partner on the left)]"""
     if k not in _stretches:
         G = W.geo(k); out = []
         for b in W.spine(G):
             if G['bodies'][b]['long'] < STRETCH_LEAST: continue
             K = W.pairs(G, b)
             if K is None: continue
-            for i in range(STRETCH_EVERY, len(K['x']) - 1, STRETCH_EVERY): out.append((b, complex(K['zr'][i]), complex(K['zl'][i])))
+            rows = list(range(STRETCH_EVERY, len(K['x']) - 1, STRETCH_EVERY))
+            try: A = AR.of(G, b, rows) or {}
+            except Exception: A = {}                                         # a fractal of the reader's own whose arms are not found: straight stretches
+            for i in rows: out.append((b, A[i] if i in A else complex(K['zr'][i]) + (complex(K['zl'][i]) - complex(K['zr'][i])) * np.linspace(0.0, 1.0, AR.PLACES)))
         _stretches[k] = out
     return _stretches[k]
 
 
-def red_line(Sc, b, zr, zl, turn, out):
-    """the line between two partner points of body b while the body is stood up by `turn`, `out` out of its surface:
-    flat it is the straight stretch between them; upright the straight line between them in the upright surface;
-    between the two it goes over from the one into the other, always on the body -> (plate places, heights)"""
-    u = np.linspace(0.0, 1.0, STRETCH_PLACES); s0, b0, s1, b1 = Sc.own_at(b, zr + (zl - zr) * u)
-    sm, bm = Sc.flat_of(b, s1[0] + (s1[-1] - s1[0]) * u, b1[0] + (b1[-1] - b1[0]) * u)     # the places of the body that the upright line runs over
-    return Sc.on_surface(b, s0 + turn * (sm - s0), b0 + turn * (bm - b0), turn, out)
+def red_line(Sc, b, z, turn, out):
+    """the arm z of body b (plate places) while the body is stood up by `turn`, `out` out of its surface: every place
+    of it goes where the scene's approach puts that place of the body -> (plate places, heights)"""
+    if turn <= 0: return z, np.full(len(z), float(out))
+    s0, b0, s1, b1 = Sc.own_at(b, z); return Sc.on_surface(b, s0, b0, turn, out)
 
 
 def picture(k, st, labels=True):
@@ -101,9 +105,9 @@ def picture(k, st, labels=True):
     if st['lines'] > 0:
         for zz, reach, ids in W.surfaces(G, SURFACE_LEAST): Sc.curve(img, zz, up, W.LINE, 2.2, st['lines'], slack=W.PLATE)
     if st['red'] > 0:
-        for b, zr, zl in stretches(k):
+        for b, z in stretches(k):
             for side in (1.0, -1.0):                                         # on both faces of the plate, and of the body that stands
-                q, h = red_line(Sc, b, zr, zl, turn, side * up)
+                q, h = red_line(Sc, b, z, turn, side * up)
                 Sc.curve(img, q, h, RED, 1.8, st['red'])
                 for i in (0, -1): Sc.dot(img, q[i], h[i], RED, 3.0, st['red'])
     return img

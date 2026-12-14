@@ -89,6 +89,7 @@ where its own coordinates are 0, close to where the line between them crosses th
     AC.put(Sc, (c, b), a=1.0)          # ... of bulb b as it stands in the upright copy of bulb c
     AC.put_all(Sc, a=1.0, depth=2)     # on every bulb of the flat fractal and of the upright copies of the spine
     AC.ring(Sc, chain, side, up, n)    # the ring (rho = 1) of one quarter of the line, for a red line
+    AC.half_line(Sc, chain, side, up, low, turn)   # one half of a quarter as the stretch of edge it is a copy of, on its way
 """
 import os, io, json, math
 import numpy as np
@@ -373,6 +374,37 @@ def _fin_part(G, So, qi, mesh=None):
     return whole(m), box, whole(F['own'])
 
 
+def _move(Sc, chain, X, pl, low, a=1.0):
+    """how a half of a quarter of the line goes while it is on its way: about the arm from where it lies flat (low),
+    about the upright from where it stands in the upright copy (the line from the middle to the 90 bulb's root, as
+    the Scene has it there). X: the quarter's surface; pl: the flat edge of the quarter the half is a copy of
+    -> (the 90 bulb's root, the direction of the line it goes about, the angle, the quarters about the spine it
+    starts at: 0 flat, 1 upright)"""
+    c0 = _at(X, 0.0, 0.0 if low else 1.0); c1 = _at(X, 1.0, 0.0 if low else 1.0); d = _unit(c1 - c0); pk = pl[(3 * len(pl)) // 4]
+    s0 = _stood(Sc, chain, np.array([pk]), 0.0 if low else 1.0, a)[0]; s1 = _at(X, 1.0, 0.25 if low else 0.75)
+    sg = 1.0 if np.linalg.norm(_about(c1, d, 0.5 * math.pi, s0) - s1) <= np.linalg.norm(_about(c1, d, -0.5 * math.pi, s0) - s1) else -1.0
+    return (c1, d, sg * 0.5 * math.pi, 0.0 if low else 1.0)
+
+
+def half_line(Sc, chain, side, top, low, turn=1.0, n=25, a=1.0):
+    """one half of one quarter of the line across of the chain's last body, as a line: the stretch of the bulb's
+    edge from its 90 bulb to the 45 bulb next to it that the half is a copy of (pieces: low, the flat edge next to
+    the flat 90 bulb on `side`; not low, the edge of the upright copy next to the upright 90 bulb on top, top 1, or
+    underneath), where it is when the half has come `turn` of its way: 0 the stretch itself, on the edge it is a
+    copy of; 1 on the line (the ring rho = 1, each place of the edge at its own angle from the 90 bulb)
+    -> (plate places, heights) from the 90 bulb's root to the 45 bulb's place, for a red line; None: no line"""
+    G = Sc.G; b = int(chain[-1]); So = src(G, b, Sc.way); Xs = surface(Sc, chain, a)
+    if Xs is None or (int(side), int(top)) not in Xs: return None
+    X = Xs[(int(side), int(top))]; u = 1 if G['bodies'][b]['up'] >= 0 else -1; ju = int(top) * u; secs = [tuple(s) for s in So['secs']]
+    qi = secs.index(((1 if top > 0 else 0), int(side))) if low else secs.index(((1 if int(side) == u else 0), ju))
+    pl = So['poly'][qi]; lam = np.linspace(1.0, 0.5, int(n)); turn = min(1.0, max(0.0, float(turn)))
+    x = _at(X, np.ones(len(lam)), (1.0 - lam) if low else lam)
+    if turn < 1.0:
+        P = W._cinterp(lam, np.arange(len(pl)) / float(len(pl) - 1), pl); c, d, ang, t0 = _move(Sc, chain, X, pl, low, a)
+        x = _about(c, d, turn * ang, (1.0 - turn) * _stood(Sc, chain, P, t0, a) + turn * _about(c, d, -ang, x))
+    return x[:, 0] + 1j * x[:, 1], x[:, 2]
+
+
 def pieces(Sc, chain, a=1.0, turn=1.0, cells=CELLS, mesh=None):
     """the pieces of the line across of the chain's last body -> [{'q': the side bulb (None: the body's own fin),
     'where': where its places of space go (Scene.graft), 'tag', 'part': the fin's places, 'size', 'low'}]. Each
@@ -397,14 +429,7 @@ def pieces(Sc, chain, a=1.0, turn=1.0, cells=CELLS, mesh=None):
             # how large the half is set: as long along the ring as the flat edge is from the 45 bulb's root to the 90 bulb's
             pl = So['poly'][qi]; hp = pl[len(pl) // 2:]; rg = _at(X, np.ones(24), np.linspace(0.0, 0.5, 24) if low else np.linspace(0.5, 1.0, 24))
             size = float(np.clip(np.linalg.norm(np.diff(rg, axis=0), axis=1).sum() / max(float(np.abs(np.diff(hp)).sum()), 1e-9), SIZE[0], SIZE[1]))
-            move = None
-            if turn < 1.0:
-                # on its way: about the arm from where it lies flat, about the upright from where it stands in the
-                # upright copy (the line from the middle to the 90 bulb's root, as the Scene has it there)
-                c0 = _at(X, 0.0, 0.0 if low else 1.0); c1 = _at(X, 1.0, 0.0 if low else 1.0); d = _unit(c1 - c0); pk = pl[(3 * len(pl)) // 4]
-                s0 = _stood(Sc, chain, np.array([pk]), 0.0 if low else 1.0, a)[0]; s1 = _at(X, 1.0, 0.25 if low else 0.75)
-                sg = 1.0 if np.linalg.norm(_about(c1, d, 0.5 * math.pi, s0) - s1) <= np.linalg.norm(_about(c1, d, -0.5 * math.pi, s0) - s1) else -1.0
-                move = (c1, d, sg * 0.5 * math.pi, 0.0 if low else 1.0)
+            move = _move(Sc, chain, X, pl, low, a) if turn < 1.0 else None
 
             def moved(P, h, lab, x1, move=move):
                 """where a place is on its way (see turn): x1 where it ends; lab: the body it goes with -> (plate places, heights)"""
