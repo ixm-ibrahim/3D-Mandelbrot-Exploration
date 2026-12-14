@@ -11,14 +11,14 @@ across from what (partner points, wish._edge_pairs), joins the partners by the b
 the bulb's own straight lines, of which slide 5's arm through the two 90 bulbs is one; on Twisted they cross the
 spine at a slant), and shows three ways to stand a bulb upright (wish.WAYS): the reader
 picks one from the Way menu, and the pick goes along to the slides after this one that have that menu. Slide 1 is
-drawn in the third way."""
+drawn in the third way: the one that stands every arm up as a straight upright line (wish.py: WAY 3)."""
 import ways as _ways
 
 NAME = 'three-ways-to-stand-a-bulb-upright'
 HEADING = 'The vertical bulbs (xz bulbs): three approaches to standing a bulb upright'
 UNDER = ('The plain way to stand a bulb upright is a quarter round its spine (approach 1). On Twisted the upright bulb then leans: the two sides of a bulb do not lie straight across its spine from each other. '
-         'Two other approaches take the lean out; slide 1 was drawn with approach 3. Pick one from the menu; the slides after this one follow it. '
-         'On the Basilica and the Rabbit the two sides do lie straight across, so the three give the same shape there, or very nearly: that is the check that each is carried out right.')
+         'Approach 2 takes the lean out; approach 3 also straightens the arms, and slide 1 was drawn with it. Pick one from the menu; the slides after this one follow it. '
+         'On the Basilica and the Rabbit the two sides do lie straight across: approaches 1 and 2 give the same shape there, and approach 3 only straightens the arms, which are a little bent.')
 # what the slide is: its kind ('wish' the manual approach, 'worked' worked out from the 2D formula, 'test' a test for one point of space), its first words, the rest
 STATUS = ('wish', 'A choice still to be made.', 'Still the manual approach of slide 1: copies of bulbs, rotated up to where we say they go. The three approaches are three versions of it.')
 STAGE_LINE = {
@@ -27,7 +27,7 @@ STAGE_LINE = {
         'The points at an angle t and at 1 - t, one on each side, are partners; the biggest side bulbs hang at such points. '
         'The red lines are arms: each joins two partners across the spine, the way the bulb’s arm joins its two 90 bulbs (slide 5 finds that one from the formula). '
         'On the Basilica and the Rabbit the arms cross the spine at a right angle; on Twisted they cross it at a slant, as its arm does.'),
-    2: ('2. Stood upright, by the approach picked. The arms stand up with the bulbs. '
+    2: ('2. Stood upright, by the approach picked. The arms stand up with the bulbs: leaning in approach 1, bent in approach 2, each one straight upright line in approach 3. '
         'Where an arm leans, the bulbs on top are not over the bulbs underneath.'),
     3: ('3. From the side: the upright bulbs seen face on. '
         'Where the two ends of an arm stand one over the other, the top is the mirror image of what is underneath, as far as the two sides of the bulb are alike.'),

@@ -13,8 +13,10 @@ The red lines: of the bodies of the spine with a line of STRETCH_LEAST or longer
 them, of which the arm of slide 5, through the two 90 bulbs, is one. On the Basilica and the Rabbit the arms cross
 the spine at a right angle; on Twisted they cross it at a slant, as its arm does. When the bodies are stood upright,
 every place of an arm stands up with its body, as the approach of the run puts it: an arm whose two ends come to
-stand one over the other has its bulbs on top over the bulbs underneath. (A pair whose arm is not found, or a
-fractal of the reader's own without one, gets the straight stretch between the two points.)
+stand one over the other has its bulbs on top over the bulbs underneath. Approach 3 stands every arm up as one
+straight upright line (wish.py: WAY 3): there an arm's places go straight to their shares of that line
+(wish.arm_stands), and the bulb's own places follow the arms. (A pair whose arm is not found, or a fractal of the
+reader's own without one, gets the straight stretch between the two points.)
 
 The five steps (the numbers of frames are the same for the three fractals and the three ways):
     0  one frame: the flat fractal from straight above, with the lines of the bodies of the spine
@@ -48,7 +50,7 @@ SURFACE_LEAST = 0.1                  # bodies of the spine with a line shorter t
 STRETCH_LEAST = 0.5                  # the bodies of the spine with a line of this or longer get red arms
 STRETCH_EVERY = 4                    # of the partner points wish.pairs finds, every so many-th pair gets one
 RED = (176, 52, 44)                  # the colour of the arms between partner points
-VERSION = 'cw 5'
+VERSION = 'cw 6'
 
 
 def state(i):
@@ -74,7 +76,8 @@ _stretches = {}
 
 def stretches(k):
     """the red arms of fractal k, flat: [(body, the arm's places on the plate, from the partner point on the right of
-    the body's line to its partner on the left)]"""
+    the body's line to its partner on the left, the arm's row of wish.pairs, the share of the arm's length each
+    place lies at (None: a straight stretch, the arm is not found))]"""
     if k not in _stretches:
         G = W.geo(k); out = []
         for b in W.spine(G):
@@ -82,18 +85,20 @@ def stretches(k):
             K = W.pairs(G, b)
             if K is None: continue
             rows = list(range(STRETCH_EVERY, len(K['x']) - 1, STRETCH_EVERY))
-            try: A = AR.of(G, b, rows) or {}
+            try: A = AR.of(G, b, rows, shares=True) or {}
             except Exception: A = {}                                         # a fractal of the reader's own whose arms are not found: straight stretches
-            for i in rows: out.append((b, A[i] if i in A else complex(K['zr'][i]) + (complex(K['zl'][i]) - complex(K['zr'][i])) * np.linspace(0.0, 1.0, AR.PLACES)))
+            for i in rows: out.append((b,) + (A[i] if i in A else (complex(K['zr'][i]) + (complex(K['zl'][i]) - complex(K['zr'][i])) * np.linspace(0.0, 1.0, AR.PLACES), None)) + (i,))
         _stretches[k] = out
     return _stretches[k]
 
 
-def red_line(Sc, b, z, turn, out):
+def red_line(Sc, b, z, turn, out, lam=None, row=None):
     """the arm z of body b (plate places) while the body is stood up by `turn`, `out` out of its surface: every place
-    of it goes where the scene's approach puts that place of the body -> (plate places, heights)"""
+    of it goes where the scene's approach puts that place of the body. Approach 3 stands an arm up as one straight
+    upright line (wish.arm_stands): there the places go to their shares lam of that line -> (plate places, heights)"""
     if turn <= 0: return z, np.full(len(z), float(out))
-    s0, b0, s1, b1 = Sc.own_at(b, z); return Sc.on_surface(b, s0, b0, turn, out)
+    s0, b0, s1, b1 = Sc.own_at(b, z); stands = W.arm_stands(Sc.G, b, Sc.way, row, lam) if lam is not None else None
+    return Sc.on_surface(b, s0, b0, turn, out, stands)
 
 
 def picture(k, st, labels=True):
@@ -105,9 +110,9 @@ def picture(k, st, labels=True):
     if st['lines'] > 0:
         for zz, reach, ids in W.surfaces(G, SURFACE_LEAST): Sc.curve(img, zz, up, W.LINE, 2.2, st['lines'], slack=W.PLATE)
     if st['red'] > 0:
-        for b, z in stretches(k):
+        for b, z, lam, row in stretches(k):
             for side in (1.0, -1.0):                                         # on both faces of the plate, and of the body that stands
-                q, h = red_line(Sc, b, z, turn, side * up)
+                q, h = red_line(Sc, b, z, turn, side * up, lam, row)
                 Sc.curve(img, q, h, RED, 1.8, st['red'])
                 for i in (0, -1): Sc.dot(img, q[i], h[i], RED, 3.0, st['red'])
     return img

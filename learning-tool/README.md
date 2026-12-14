@@ -51,7 +51,7 @@ In `slides/`:
 | `wish.py` | The pieces part C's pictures are drawn with: the bodies of a flat fractal and which hangs on which, a body with all that hangs on its sides stood upright about its line (in one of three ways, see below), the swollen bodies |
 | `across.py` | The line across (part C's slide 1, the yz bulbs) on every bulb, from one rule: a bulb has three pages through its middle (the flat one, the one through its spine and straight up, the one through its arm and straight up), and where two of them cross they hold the same places. So the page over the spine is the flat page rotated a quarter about the spine (the vertical bulbs, `wish.py`), and the page over the arm is the flat page rotated about the arm next to the plate and the upright page rotated about the upright next to the top; the two halves meet in the 45 bulb. One formula for the three: the bulb's own places beside its arm, rotated about the spine by any angle, by the picture's own approach (`surface`, `body`, `pieces`, `put`, `put_all`). `back` takes a point of space back the same way, for `lie.py`'s test. Its head tells it in full |
 | `own.py` | A bulb's own coordinates: the bulb laid onto a round disc, its root at 1, its far end at -1, the roots of its 90 bulbs at i and -i, and every bulb of its edge at the angle the formula's own count gives it (inside: the harmonic map with those values on the edge, which cannot fold). The disc's two axes are the bulb's spine and its arm, its centre the bulb's middle. A bulb too small for the grid to show its 90 bulbs has its coordinates from a bigger bulb's, by the formula's own steps (`_pulled`). `check_square` and `check_step` measure that one round of the formula squares these coordinates and that a step onto the middle bulb keeps them; `scale` says how long one unit of them is at a place. `across.py` reads a bulb's middle, arm and places from it |
-| `arms.py` | The arm through two partner points of a bulb (the points at the angles t and 1 - t of its edge), for part C's slide 2: the bulb's own straight line between them, which is the straight chord between the two on the round disc the bulb can be laid onto with its middle at the centre. There one round of the formula is plain squaring, so every line slide 5 takes back through the formula (the spine, the arm, the lines to the 45 bulbs) is such a chord through the centre; the arm through the two 90 bulbs is slide 5's arm. The disc is never made: the line is found from the warmth of the stretch of edge between the two partners (the share of the bulb's edge a walker from a place meets there first), as the line of one warmth. On every other bulb the middle bulb's arms are taken back through the formula. `python slides/arms.py`: the check (on a round disc the arms are straight chords; on each fractal the arm through the 90 bulbs lies on slide 5's arm) |
+| `arms.py` | The arm through two partner points of a bulb (the points at the angles t and 1 - t of its edge), for part C's slide 2: the bulb's own straight line between them, which is the straight chord between the two on the round disc the bulb can be laid onto with its middle at the centre. There one round of the formula is plain squaring, so every line slide 5 takes back through the formula (the spine, the arm, the lines to the 45 bulbs) is such a chord through the centre; the arm through the two 90 bulbs is slide 5's arm. The disc is never made: the line is found from the warmth of the stretch of edge between the two partners (the share of the bulb's edge a walker from a place meets there first), as the line of one warmth. On every other bulb the middle bulb's arms are taken back through the formula. The *net* (`arms.net`, `arms.coords`, `arms.places`): the arms through the rows of partner points, with more arms laid evenly between each two rows, cover the bulb, so every place of a bulb has two numbers: the arm it lies on, and its share of that arm's length from the spine. For the net the disc is made (three more solves of the warmth's equations), and the arms `arms.of` gives are the net's. Approach 3 stands a bulb upright by these two numbers (`wish.py`). `python slides/arms.py`: the check (on a round disc the arms are straight chords; on each fractal the arm through the 90 bulbs lies on slide 5's arm, the net's arms on the arms walked along the warmth, and a place taken to its two numbers and back is where it was) |
 | `skin.py` | `source`: a bulb's middle, its two arms (to the bulbs over and under its middle) and the angles of its edge, read from the flat fractal's tables; `across.py` reads them. The line across as it was first made, by hand on one bulb of each fractal (`put_yz`): part D's slides stand on it. And for part D's slides 3 and 4: the lines of bulbs set into the skin in three directions, and the skin raised to them (`wish.Scene.graft` puts them there). Its head tells the wish in full, and the names of the bulbs (xy, xz, yz) |
 | `mid.py` | Part D's slides 1 and 2: how a bare triangle of a bulb's skin is filled with bulbs. Six techniques, each one move made again on every piece it leaves; which bulb a point gets (the one next to the most of the bulbs its lines go to) and which bulbs a line gets (the flat edge's stretch between the bulbs at its two ends); the skin through the triangle's three lines; the circles on that skin. Its head tells the wish in full, and what comes of each technique |
 | `techs.py` | The words of the menu "Technique" of part D's slides 1 and 2 |
@@ -161,49 +161,80 @@ which bulb hangs on which, the partner points).
   way the bulb's arm joins its two 90 bulbs (which are partners: the angles 1/4 and 3/4). An arm is the bulb's own
   straight line between the two: the straight chord between them on the round disc the bulb can be laid onto with
   its middle at the centre, where one round of the formula is plain squaring; the arm through the 90 bulbs is the
-  arm slide 5 takes back through the formula (it lies within 0.0001 units of it on the Basilica and the Rabbit,
-  0.0008 on Twisted). On the Basilica and the Rabbit every arm crosses the spine at a right angle (90.0 to 90.3
+  arm slide 5 takes back through the formula (it lies within 0.0003 units of it on the Basilica and the Rabbit,
+  0.0057 on Twisted, where the net ends short of the long narrow stretch to each 90 bulb). On the Basilica and the Rabbit every arm crosses the spine at a right angle (90.0 to 90.3
   degrees) and is slightly bowed towards the bulb's ends (up to 0.055 units off the straight stretch on the
   Basilica). On Twisted the arms cross the spine at a slant, as slide 5's arm does (about 31 degrees at the
   middle): there the partner points do not lie across the spine from each other, and a line that crossed the spine
-  at a right angle would not end on partners. (Before, the slide joined partners by straight stretches.) Under
-  ways 2 and 3 the two ends of an arm stand one over the other; the arm between them need not be a straight
-  upright. The three ways (`wish.WAYS`, `wish.plan`): way 1 is the plain quarter; way 2 slides each side bulb along the
-  spine to the middle between the point under it and the point under its partner, and to the mean of their heights;
-  way 3 does the same and rotates each side bulb in the upright surface until the stretch to its partner stands
-  upright. For the Basilica the three give the same shape and for the Rabbit nearly. Every way is worked out for
+  at a right angle would not end on partners. (Before, the slide joined partners by straight stretches.)
+  The three ways (`wish.WAYS`, `wish.plan`): way 1 is the plain quarter; way 2 slides each side bulb along the
+  spine to the middle between the point under it and the point under its partner, and to the mean of their heights,
+  and the bulb's own places follow by their share of the way from spine to edge: the two ends of an arm then stand
+  one over the other, but the arm between them stays bent (on the Basilica an upright arm is spread 0.037 units along
+  the spine on average, 0.063 at most; on Twisted 0.18 and 0.22). Way 3 is way 2 *straightened*: every arm stands up
+  as one straight upright line, over the middle between the places under its two ends and as high either way as the
+  mean of their heights. A place of the bulb goes by its two numbers of the net (`arms.coords`): the arm it lies on
+  says where along the spine it stands, its share of the arm how high (`wish.shifted`, `wish._net_tables`). Each side
+  bulb stands where its hanging point stands, rotated in the upright surface until the stretch to its partner stands
+  upright, as before. The red arms of the slide then stand exactly straight (the arms of all bulbs with a spine of 0.5
+  or longer: spread 0.0000 along the spine). Between two rows of partner points the arms are the tool's own, laid
+  evenly (`arms.py` says why: on Twisted the formula's partner points crowd very unevenly along the edge). Where arms
+  lie close together in the flat bulb and stand apart upright, the surface between them is stretched (on Twisted's
+  middle bulb 7.6% of neighbouring places stand more than 3 grid steps apart, 0.9% more than 10); it is one sheet all
+  the same, and the 3D view draws it whole (`Scene._mesh`: a patch with all four corners the bulb's own is never a
+  tear in way 3). A bulb without arms (every point its own c: the Mandelbrot set) is stood up as in way 2.
+  For the Basilica and the Rabbit ways 1 and 2 give the same shape, or nearly; way 3 has their outline and their
+  side bulbs there and only moves the places inside a bulb onto the arms' straight lines (up to a twentieth of the
+  bulb's length along the spine, where the arms are bent most). Every way is worked out for
   every fractal all the same (`WAY_FRACTALS` in `ways.py`), each with its own steps, and the menu "Vertical bulbs" works on all
-  three: that the Basilica and the Rabbit come out alike three times is the check that each way is carried out
+  three: that the Basilica and the Rabbit come out alike in ways 1 and 2 is the check that each is carried out
   right. `python slides/ways_same.py` makes that check on what the pages show: the solids each slide keeps for ways
-  2 and 3, held against those of way 1 at the end of every step. On every slide the Basilica's are 0.0004 units of
-  space apart at most (a hundredth of a percent of the picture), the Rabbit's 0.011 (0.4 percent), Twisted's 0.16
-  (6 percent). The tool remembers the way picked, like the fractal, and slides 3, 4 and 6 to 8 show it: on
-  slides 6 to 8 a point lies down in that way (`LIE_LINE` in `ways.py`), the way's standing in reverse.
+  2 and 3, held against those of way 1 at the end of every step. In way 2 the Basilica's are 0.0004 units of
+  space apart at most on every slide (a hundredth of a percent of the picture), the Rabbit's 0.011 (0.4 percent),
+  Twisted's 0.17 (6.5 percent). Way 3 is reported and need not agree: on slide 2 its flat sheets are the same on
+  the Basilica and the Rabbit and the swollen solids 0.04 units apart at most (1.2 and 1.5 percent of the picture:
+  the swelling goes with the places), Twisted's 0.16. The tool remembers the way picked, like the fractal, and
+  slides 3, 4 and 6 to 8 show it: on slides 6 to 8 a point lies down in that way (`LIE_LINE` in `ways.py`), the
+  way's standing in reverse.
+  **Not yet everywhere:** the straightened way 3 is on slide 2. The other slides of part C still show way 3 as it
+  was before (side bulbs slid and rotated, the bulb's own places as in way 2) until they are built again with it.
+  Until then slide 2 with the straightened way 3 is built as a tool of its own (`--slides 2-2 --finest 3`, 191 MiB):
+  the tools of part C share the finest solids between slides that show the same shape, slides 1 to 4 no longer
+  share slide 2's, and slides 1 to 5 with both would be 351 MiB.
 - The three ways, measured (`python slides/ways_study.py`, about two minutes; its head says what each number is).
   On the 30 longest bulbs of Twisted, way 1 / way 2 / way 3:
 
   | | Way 1 | Way 2 | Way 3 |
   |---|---|---|---|
-  | Partner points upright: how far from one straight over the other (share of their distance; middle bulb, median of the bulbs) | 0.75, 0.76 | 0.035, 0.15 | 0.035, 0.15 |
-  | The half above against the half below mirrored (1: a mirror image; middle bulb, median) | 0.57, 0.59 | 0.73, 0.74 | 0.78, 0.76 |
-  | The same after a half rotation (middle bulb) | 0.945 | 0.930 | 0.925 |
-  | Neighbouring places of a bulb stretched or pressed by more than half | 4.9% | 32.7% | 32.7% |
-  | A side bulb against the edge it hangs on (grid steps; median, most) | 0.14, 1.4 | 0.16, 4.3 | 0.00, 2.9 |
-  | The 2D formula carries "one over the other" to the next bulb (0: exactly; median) | 0.026 | 0.060 | 0.060 |
+  | Partner points upright: how far from one straight over the other (share of their distance; middle bulb, median of the bulbs) | 0.75, 0.76 | 0.035, 0.15 | 0.006, 0.006 |
+  | The half above against the half below mirrored (1: a mirror image; middle bulb, median) | 0.57, 0.59 | 0.73, 0.74 | 0.68, 0.67 |
+  | The same after a half rotation (middle bulb) | 0.945 | 0.930 | 0.823 |
+  | Neighbouring places of a bulb stretched or pressed by more than half | 4.9% | 32.7% | 56.1% |
+  | A side bulb against the edge it hangs on (grid steps; median, most) | 0.14, 1.4 | 0.16, 4.3 | 0.00, 0.00 |
+  | The 2D formula carries "one over the other" to the next bulb (0: exactly; median) | 0.026 | 0.060 | 0.016 |
   | Slide 8's test, about spines alone, run in that way, keeps of the places inside the manual approach's pieces of slide 4 (`lie.numbers`, all 218 pieces) | 92.5% | 96.9% | 96.7% |
   | The same for the bulbs on bulbs alone (the pieces of the second round) | 36% | 98% | 96% |
+
+  (Way 3's column is of the straightened way 3, but for the last two rows, which were measured before the arms
+  were straightened and are measured again when slides 6 to 8 are built with it.)
 
   What they say. Partner points lie 45 degrees off "straight across the spine" on Twisted's middle bulb (0 on
   the Basilica, 0.3 on the Rabbit's). The two sides of a bulb of Twisted are one shape rotated by half a rotation
   (squaring cannot tell z from -z), not mirror images: after a half rotation the middle bulb's upper half is its
-  lower half to 93 to 95 parts in 100 in every way, and no way that carries the side bulbs as they are can make
+  lower half to 93 to 95 parts in 100 in ways 1 and 2, and no way that carries the side bulbs as they are can make
   the two halves mirror images in detail. Ways 2 and 3 put partner points over each other and pay with stretch
-  inside the bulb; way 3 also closes the joints of the side bulbs. Inside a bulb the 2D formula carries way 1's
-  "straight across the line" along better than the even share of the edge's shift that ways 2 and 3 give the
-  places between line and edge; at the edge itself it carries partner points exactly. The test of slide 8 works in
+  inside the bulb. Way 3 pays most: it stands whole arms straight, which on Twisted lie close together in the flat
+  bulb over long stretches and stand evenly apart upright, so more than half of the neighbouring places are
+  stretched or pressed by more than half. (Its two numbers for the mirror image count cells of 2 grid steps with a
+  place in them; where way 3 stands places further apart than a cell, cells stay empty, and both numbers come out
+  lower for that alone.) In return its partner points stand one over the other to 0.006 of their distance, its
+  side bulbs stand exactly on the edge they hang on, and the 2D formula carries its "one over the other" along
+  best of the three: the arms are the formula's own lines, taken from bulb to bulb by the formula. The test of
+  slide 8 works in
   each way (`lie.lay`: lying down is the way's standing in reverse): way 1 needs the bulb spines only and
-  lies down in one step that can be written out, ways 2 and 3 also need each bulb's partner points and find the
-  flat place by steps (`Scene.flat_of`). The two do not take a side bulb back alike, and that is where the last
+  lies down in one step that can be written out; way 2 also needs each bulb's partner points and finds the
+  flat place by steps, way 3 goes by the arms and finds it directly (`Scene.flat_of`, `arms.places`). Ways 1 and
+  2, 3 do not take a side bulb back alike, and that is where the last
   two rows of the table come from. Way 1 looks straight down from the point for the nearest place of the spine;
   beside a bend that is another place than the one the side bulb was stood up at, and of Twisted's bulbs on bulbs
   most of the places are lost. Ways 2 and 3 try every side bulb of the bulb under the point and take the point back

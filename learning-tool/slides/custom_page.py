@@ -36,7 +36,7 @@ OTHER = {'flat': 4.9, 'spines': 11.0, 'tree': 4.6, 'prepare': 0.5, 'shapes': 8.0
 TOOK = {'b2': {'prepare': 0.05, 'shapes': 1.1, 'fine': 0.4}, 'b3': {'prepare': 0.05, 'shapes': 4.3, 'fine': 0.4},
         'b4': {'prepare': 1.5, 'shapes': 5.9, 'fine': 0.5}, 'b5': {'prepare': 0.7, 'shapes': 8.9, 'fine': 0.8},
         'b6': {'prepare': 0.1, 'shapes': 4.4, 'fine': 0.7},
-        'c1': {'prepare': 3.0, 'shapes': 9.5, 'fine': 1.6}, 'cw': {'prepare': 4.3, 'shapes': 18.6, 'fine': 2.9},
+        'c1': {'prepare': 3.0, 'shapes': 9.5, 'fine': 1.6}, 'cw': {'prepare': 9.8, 'shapes': 23.5, 'fine': 3.4},
         'cy': {'prepare': 0.05, 'shapes': 57.7, 'fine': 4.7},
         'c2': {'prepare': 5.9, 'shapes': 17.6, 'fine': 2.3}, 'c3': {'prepare': 16.5, 'shapes': 4.5, 'fine': 0.7},
         'c4': {'prepare': 8.8, 'shapes': 18.0, 'fine': 2.7}, 'c5': {'prepare': 32.8, 'shapes': 24.1, 'fine': 4.0}}

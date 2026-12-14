@@ -502,9 +502,15 @@ def half_wide(Bd, G, b):
 # WAY 2: as way 1, but a side bulb is first slid along the own line: to the middle between the place under its own
 #        hanging point and the place under that point's partner on the other side of the bulb, and to the mean of the
 #        two heights. The bulb's own places follow: at the edge as far as the side bulbs there, at the line not at all.
-# WAY 3: as way 2, and each side bulb is rotated in the surface until the straight stretch from its hanging point to
-#        the partner stands upright.
-# Where the two sides of a bulb lie straight across its line from each other (Basilica, Rabbit), the three are the same.
+# WAY 3: as way 2, and STRAIGHTENED: every arm of the bulb (the bulb's own line between two partner points, arms.py)
+#        stands up as one straight upright line, over the middle between the places under its two ends and as high
+#        either way as the mean of their two heights. A place of the bulb has two numbers by the arms (arms.coords):
+#        the arm it lies on, and its share of that arm's length from the spine; it stands at that share of the upright
+#        line. Each side bulb stands where its hanging point stands, rotated in the surface until the straight stretch
+#        from its hanging point to the partner stands upright. Where a bulb has no arms (every point its own c: the
+#        Mandelbrot set; a bulb the formula does not lay onto the middle bulb) the bulb's own places follow as in way 2.
+# Where the two sides of a bulb lie straight across its line from each other (Basilica, Rabbit), ways 1 and 2 are the
+# same, and way 3 has the same outline and side bulbs; only the places inside the bulb go to their arms' straight lines.
 WAYS = (1, 2, 3)
 WAY = 1                              # the way a Scene stands bulbs upright, taken when it is made
 PAIRS = 6                            # partner points of the middle bulb's edge: found to this many halvings of the way round it
@@ -512,6 +518,8 @@ BACK_MOST = 60                       # the formula takes a body onto the middle 
 PAIR_NEAR = 6.0 * B.GRID             # a partner point found for a body lies within this many grid steps of the fractal's edge
 SHIFT_N = 512                        # what ways 2 and 3 shift by is kept at this many lengths along a line,
 SHIFT_SOFT = 0.012                   # evened out over this share of the line's length
+NET_N = 1025                         # way 3 keeps where an arm stands and how high at this many arms from the root to the far end
+STRAIGHT = 'straight 1'              # what way 3 does with the arms: part of the name of what is kept of a way 3 result (lie.py)
 
 
 def drawn(Bd):
@@ -645,11 +653,17 @@ def plan(G, b, way):
         'C', 'DL'    it is measured from the place C: along the line across DL, and how far to the side DL
         'F', 'AD'    and stands over the place F of the drawn line, what was measured along laid in the direction AD
         'TW'         the angle from across DL to AD                  'HANG'   how far to the side its hanging point is
-    and 'K': the partner points the body's own places are shifted by (pairs), or None."""
+    and 'K': the partner points the body's own places are shifted by (pairs), or None; 'NET': None, or (way 3, a
+    bulb with arms) where the arm x stands and how high: {'x', 'S', 'H'} (_net_tables)."""
     Bd = G['bodies'][b]; key = '_plan%d' % way
     if key in Bd: return Bd[key]
     K = pairs(G, b) if way > 1 else None
     if K is None and 'shown' not in Bd: Bd[key] = None; return None
+    NET = None
+    if way >= 3 and K is not None and not L.own_c(G['k']):
+        import arms as AR                                                  # (arms.py takes its partner points from here)
+        if G.get('_net_busy'): raise RuntimeError('wish.plan: way 3 is asked for while the arms are being worked out')
+        if AR.net(G) is not None and AR._steps(G, b) is not None: NET = _net_tables(Bd, K)
     kids = G['kids']; C = Bd['fl'].copy(); DL = Bd['fn'].copy(); F = Bd['fl'].copy(); AD = -1j * Bd['fn']; HANG = Bd['fo'].copy()
     for q, at, kind in Bd['kids']:
         if kind != 'side': continue
@@ -658,33 +672,61 @@ def plan(G, b, way):
         if K is not None:
             sf = s_ + float(np.interp(s_, K['s'], K['dsl'] if left else K['dsr'])); g = side * float(np.interp(s_, K['s'], K['dbl'] if left else K['dbr'])); d = 0j
             if way >= 3:
-                x = float(np.interp(s_, K['sl'] if left else K['sr'], K['x'])); d = complex(_cinterp(x, K['x'], K['zl']) - _cinterp(x, K['x'], K['zr'])); d = d / max(abs(d), 1e-12)
+                x = float(np.interp(s_, K['sl'] if left else K['sr'], K['x']))
+                if NET is not None:                                        # it stands where its hanging point stands: at the end of the arm that point lies on
+                    x = float(AR.coords(G, b, np.array([at]))[0][0]); sf = float(np.interp(x, NET['x'], NET['S'])); g = side * float(np.interp(x, NET['x'], NET['H'])) - hang
+                d = complex(_cinterp(x, K['x'], K['zl']) - _cinterp(x, K['x'], K['zr'])); d = d / max(abs(d), 1e-12)
             if way >= 3 and (d * np.conj(dl)).real > 0.2: hang = hang + g; dl = d; c = at - hang * d      # the stretch to the partner stands upright
             else: c = c - g * dl; hang = hang + g
         f, nn = _over(Bd, np.array([sf])); stack = [q]
         while stack:
             a = stack.pop(); C[a] = c; DL[a] = dl; F[a] = f[0]; AD[a] = -1j * nn[0]; HANG[a] = hang; stack.extend(kids.get(a, ()))
     A0 = -1j * DL; TW = np.where(np.abs(A0) > 0, np.angle(AD / np.where(np.abs(A0) > 0, A0, 1.0)), 0.0)
-    Bd[key] = {'C': C, 'DL': DL, 'F': F, 'AD': AD, 'TW': TW, 'HANG': HANG, 'K': K}; return Bd[key]
+    Bd[key] = {'C': C, 'DL': DL, 'F': F, 'AD': AD, 'TW': TW, 'HANG': HANG, 'K': K, 'NET': NET}; return Bd[key]
 
 
-def shifted(G, b, Pl, s0, b0):
-    """a place of body b that lies s0 along its line and b0 to the left of it in the flat fractal -> (how far
-    along and to the left it lies when the plan Pl has stood the body upright, the body's half-width there)"""
+def _net_tables(Bd, K):
+    """way 3, for a bulb with arms: where the arm x stands and how high (x: the row of pairs, counted on between the
+    rows) -> {'x': NET_N numbers from the root to the far end, 'S': how far along the body's line the arm stands (the
+    middle between the places under its two ends: 'cc', always on from row to row), 'H': how high it stands either
+    way (the mean of its two ends' heights: 'wm')}; between the rows without a corner"""
+    from scipy.interpolate import PchipInterpolator
+    x = K['x']; last = float(x[-1]); cc = np.maximum.accumulate(K['cc']) + 1e-4 * Bd['long'] * x / last; cc = cc * (Bd['long'] / cc[-1]); xs = np.linspace(0.0, last, NET_N)
+    return {'x': xs, 'S': PchipInterpolator(x, cc)(xs), 'H': np.maximum(PchipInterpolator(x, K['wm'])(xs), 0.0)}
+
+
+def shifted(G, b, Pl, s0, b0, P=None):
+    """a place of body b that lies s0 along its line and b0 to the left of it in the flat fractal (P: the place
+    itself, where the caller has it) -> (how far along and to the left it lies when the plan Pl has stood the body
+    upright, the body's half-width there)"""
     Bd = G['bodies'][b]; s0 = np.asarray(s0, float); b0 = np.asarray(b0, float); s1, b1 = s0, b0; K = Pl['K'] if Pl is not None else None; half_wide(Bd, G, b)
-    wd = np.where(b0 >= 0, np.interp(s0, Bd['ws'], Bd['wl']), np.interp(s0, Bd['ws'], Bd['wr']))
-    if K is not None:
+    wd = np.where(b0 >= 0, np.interp(s0, Bd['ws'], Bd['wl']), np.interp(s0, Bd['ws'], Bd['wr'])); N = Pl.get('NET') if Pl is not None else None
+    if N is not None:                                                      # way 3: on the arm's straight upright line, at the place's share of the arm
+        import arms as AR
+        if P is None: Lz, n = on_line(Bd, s0); P = Lz + b0 * n
+        x, lam = AR.coords(G, b, np.asarray(P, complex)); on = (s0 >= 0) & (s0 <= Bd['long'])
+        s1 = np.where(on, np.interp(x, N['x'], N['S']), s0); b1 = np.where(on, lam * np.interp(x, N['x'], N['H']), b0)
+    elif K is not None:
         left = b0 >= 0; f = np.where((s0 >= 0) & (s0 <= Bd['long']), np.clip(np.abs(b0) / np.maximum(wd, 1e-9), 0.0, 1.0), 0.0)
         b1 = b0 + f * np.where(left, np.interp(s0, K['s'], K['dbl']), -np.interp(s0, K['s'], K['dbr']))
         s1 = s0 + f * np.where(left, np.interp(s0, K['s'], K['dsl']), np.interp(s0, K['s'], K['dsr']))
     return s1, b1, wd
 
 
+def arm_stands(G, b, way, x, lam):
+    """where the places at the shares lam of the arm x of body b (arms.py) stand when approach `way` has stood the
+    body upright -> None (the approach does not go by the arms, or the body has none), or (how far along the body's
+    line, how high): one straight upright line"""
+    Pl = plan(G, b, way); N = Pl.get('NET') if Pl is not None else None
+    if N is None: return None
+    lam = np.asarray(lam, float); x = np.broadcast_to(np.asarray(x, float), lam.shape); return np.interp(x, N['x'], N['S']), lam * np.interp(x, N['x'], N['H'])
+
+
 def upright(G, b, way, P):
     """the plate places P of body b itself, as approach `way` stands the body upright (the xz copy) -> (how far
     along the body's line and how far to its left each lies in the flat fractal; the same in the upright copy:
     how far along the line it stands, and how high)"""
-    Bd = G['bodies'][b]; s0, b0, _ok = chart(Bd, np.asarray(P, complex)); s1, b1, _wd = shifted(G, b, plan(G, b, way), s0, b0)
+    Bd = G['bodies'][b]; s0, b0, _ok = chart(Bd, np.asarray(P, complex)); s1, b1, _wd = shifted(G, b, plan(G, b, way), s0, b0, P)
     return s0, b0, s1, b1
 
 
@@ -1050,15 +1092,19 @@ class Scene:
         """places P of body b itself, seen from its line: (how far along it and how far to its left each lies, flat;
         the same as the plan Pl stands it upright: ways 2 and 3 shift a place by its share of what they shift the
         edge by; the body's half-width there)"""
-        Bd = self.G['bodies'][b]; s0, b0, _ok = chart(Bd, P); s1, b1, wd = self._shift(b, Pl, s0, b0)
+        Bd = self.G['bodies'][b]; s0, b0, _ok = chart(Bd, P); s1, b1, wd = self._shift(b, Pl, s0, b0, P)
         return s0, b0, s1, b1, wd
 
-    def _shift(self, b, Pl, s0, b0): return shifted(self.G, b, Pl, s0, b0)
+    def _shift(self, b, Pl, s0, b0, P=None): return shifted(self.G, b, Pl, s0, b0, P)
 
     def flat_of(self, b, s1, b1, rounds=40):
         """the other way round: the place of body b that stands s1 along its line and b1 to the left of it when the
         body is upright in this scene's way -> (how far along and to the left it lies in the flat fractal)"""
-        Pl = plan(self.G, b, self.way); s1 = np.asarray(s1, float); b1 = np.asarray(b1, float); s0, b0 = s1.copy(), b1.copy()
+        Pl = plan(self.G, b, self.way); s1 = np.asarray(s1, float); b1 = np.asarray(b1, float); s0, b0 = s1.copy(), b1.copy(); N = Pl.get('NET') if Pl is not None else None
+        if N is not None:                                                 # way 3: the arm that stands there, and the share of it that is so high
+            import arms as AR
+            Bd = self.G['bodies'][b]; x = np.interp(s1, N['S'], N['x']); lam = np.clip(b1 / np.maximum(np.interp(x, N['x'], N['H']), 1e-9), -2.0, 2.0)
+            sa, ba, _ok = chart(Bd, AR.places(self.G, b, x, lam)); on = (s1 >= 0) & (s1 <= Bd['long']); return np.where(on, sa, s1), np.where(on, ba, b1)
         for _ in range(rounds):
             sa, ba, wd = self._shift(b, Pl, s0, b0); s0 = s0 + 0.7 * (s1 - sa); b0 = b0 + 0.7 * (b1 - ba)
         return s0, b0
@@ -1068,12 +1114,13 @@ class Scene:
         to its left each lies in the flat fractal; the same when the body stands upright in this scene's way)"""
         return self._own(b, plan(self.G, b, self.way), np.asarray(P, complex))[:4]
 
-    def on_surface(self, b, s, off, turn=1.0, h=0.0):
+    def on_surface(self, b, s, off, turn=1.0, h=0.0, stands=None):
         """the place of space of a place of body b itself while the body is stood up by `turn`: the place that lies s
-        along the body's line and off to the left of it in the flat fractal, h out of the body's surface (arrays)
-        -> (plate places, heights)"""
+        along the body's line and off to the left of it in the flat fractal, h out of the body's surface (arrays).
+        stands: where it stands when the body is upright (how far along the line, how high), where the caller knows
+        it (arm_stands) -> (plate places, heights)"""
         Bd = self.G['bodies'][b]; s = np.asarray(s, float); off = np.asarray(off, float); tau = float(turn)
-        s1, b1, wd = self._shift(b, plan(self.G, b, self.way), s, off); La, na = on_line(Bd, s); Lb, nb = _over(Bd, s1)
+        s1, b1 = stands if stands is not None else self._shift(b, plan(self.G, b, self.way), s, off)[:2]; La, na = on_line(Bd, s); Lb, nb = _over(Bd, s1)
         return _rise(La, na, off, Lb, nb, b1, h, tau, math.cos(tau * math.pi / 2.0), math.sin(tau * math.pi / 2.0) * Bd['up'])
 
     def _carried(self, Pl, lab, v, off, h, tau, cs, sn, g):
@@ -1160,6 +1207,10 @@ class Scene:
             return (X, Y, T) if zoom else (X.astype(np.float32), Y.astype(np.float32), T.astype(np.float32))
 
         dl = ds * size                                                        # how far apart a laid piece's places lie where they are laid
+        # way 3 lays a bulb's own places by its arms (shifted): one sheet without a tear, however long it makes a patch
+        # where the arms lie close together in the flat bulb. A patch with all four corners the bulb's own is never torn
+        sheet = None; Pl_ = plan(G, chain[-1], self.way) if chain else None
+        if Pl_ is not None and Pl_.get('NET') is not None: mine = mem & (full == chain[-1]); sheet = mine[cor[0]] & mine[cor[1]] & mine[cor[2]] & mine[cor[3]]
 
         def torn(X, Y, T, thick_):
             AT = [(X[c], Y[c], T[c], thick_[c]) for c in cor]
@@ -1174,6 +1225,7 @@ class Scene:
                 bad = np.zeros(len(qi), bool)
                 for i, j in ((0, 1), (2, 3), (0, 2), (1, 3)):
                     d = apart(i, j); bad |= (d > MESH_TORN * dl) & (d > MESH_STRETCH * size * np.sqrt(ds ** 2 + (AT[i][3] - AT[j][3]) ** 2))
+            if sheet is not None: bad &= ~sheet
             for i in range(4):                                                # a corner outside the family, laid far from the family's own corners (see _piece)
                 near = np.full(len(qi), np.inf)
                 for j in range(4):

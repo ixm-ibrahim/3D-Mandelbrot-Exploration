@@ -27,11 +27,39 @@ Which places of the edge lie between the partners is read from the edge's own an
 The arms of another bulb are the middle bulb's arms taken back through the formula, by the steps that take its
 partner points back (wish.pairs): the formula lays that bulb onto the middle bulb with every angle kept.
 
+THE NET. The arms through the rows of partner points never cross. Lay more arms evenly between each two rows, and
+together they cover the bulb: every place of a bulb lies on exactly one arm. So a place has two numbers (net):
+
+    x      which arm it lies on: the row of wish.pairs, counted on between the rows (0 at the root, half the rows at
+           the arm through the two 90 bulbs, the last row at the far end)
+    lam    where on that arm: 0 where the arm crosses the spine as it is drawn, +1 at its end on the left of the
+           spine, -1 at the one on the right, in between by the share of the arm's length gone from the spine
+
+For the net the disc IS made. How much of the edge each of its places takes up, seen from the middle, is one set
+of the warmth's equations solved (their answer for a single warm place at the middle, read at the edge); added up
+round the edge from the root it is the angle of each place of the edge on the disc. The places inside follow from
+the edge (two more solves). A partner point lies on the disc's edge where the place of the edge nearest to it
+lies; the arm of a row is the straight line between its two, and the arms between two rows end evenly between
+theirs, without a corner at a row. (On Twisted the partner points are crowded very unevenly on the disc's edge:
+the left points of the first rows take up most of the left half, those of the last rows almost nothing. Between
+two rows there is no rule of the formula that the tool follows: the arms there are the tool's own, laid evenly.)
+The arm a place lies on is found by halving, and the arms are taken back to the plate as rows of places, measured
+along. An arm of the net ends where the bulb narrows to the point a side bulb hangs at; the narrow stretch left
+to that point, the longer the bigger the side bulb, the arm goes straight through (of()).
+
+Approach 3 of standing a bulb upright (wish.plan, wish.shifted) stands every arm up as one straight upright line by
+these two numbers, which is what its name says: straightened. The arms of() gives are the net's own, so they come
+out exactly straight; the arm walked along the warmth (_middle) is kept as the check of the net (check()).
+
     import arms as AR
     AR.of(G, b, rows)     # {row: the arm between the two partners of that row of wish.pairs(G, b), as plate places
                           #  from the partner on the right of the bulb's line to the one on the left}; a row whose
-                          #  arm is not found is not in it; None: the bulb has no partner points
-    python arms.py        # check(): a round disc (arms must come out straight), and slide 5's arm on the three fractals
+                          #  arm is not found is not in it; None: the bulb has no partner points.
+                          #  shares=True: {row: (the places, the share lam each lies at)}
+    AR.coords(G, b, P)    # (x, lam) of the plate places P of bulb b; None: the bulb has no net
+    AR.places(G, b, x, lam)   # the other way round (lam beyond 1 or -1: straight on past the arm's end); None: no net
+    python arms.py        # check(): a round disc (arms must come out straight), slide 5's arm on the three fractals,
+                          # and the net against the arms walked along the warmth
 """
 import os, sys, math
 import numpy as np
@@ -41,11 +69,15 @@ import lines as L
 import wish as W
 import own as OW
 
-VERSION = 'arms 1'
+VERSION = 'arms 3'
 MOST = 400000                        # the warmth is worked out on at most this many places; a larger bulb: on every 2nd (3rd ...) place
+NX, NJ, NL = 512, 256, 128           # the net: so many arms from the root to the far end; each taken back to the plate at NJ steps of the
+                                     # disc's straight line, and kept at NL even shares of its length (half of them either side of the spine)
+BACK_PTS = 70000                     # the disc is taken back to the plate from about this many of the bulb's places, and all of its edge
 WALK = 0.4                           # a walk along an arm goes this share of a grid place at a time
-PLACES = 72                          # an arm is kept as this many places, evenly apart
+PLACES = 73                          # an arm is kept as this many places: at even shares of its length either side of the spine
 END_NEAR = 10.0                      # a walk has to end within this many grid places of the partner it goes to
+END_FAR = 0.06                       # an arm of the net ends within this share of its bulb's length of each of its two partner points
 
 
 def _bil(a, x, y):
@@ -76,6 +108,24 @@ class Warmth(object):
         a = (self.ang + 0.5) % 1.0 - 0.5; val = np.where(self.edge & (a > lo) & (a < hi), 1.0, 0.0); rhs = np.zeros(self.n)
         for dy, dx, eg in self.next: np.add.at(rhs, self.num[eg], np.roll(val, (-dy, -dx), axis=(0, 1))[eg])
         om = np.full(self.m.shape, np.nan); om[self.inner] = self.lu.solve(rhs); om[self.edge] = val[self.edge]; return om
+
+    def seen_from(self, x, y):
+        """how much of the whole edge each place of it takes up, seen from the place (column x, row y) inside the
+        bulb: a grid that adds up to 1 (0 off the edge). It is the settled warmth of that place, were it alone held
+        warm among the places of the edge, for every place of the edge at once: the same equations, asked the other
+        way round"""
+        ix, iy = int(math.floor(x)), int(math.floor(y)); fx, fy = x - ix, y - iy; rhs = np.zeros(self.n)
+        for yy, xx, wt in ((iy, ix, (1 - fy) * (1 - fx)), (iy, ix + 1, (1 - fy) * fx), (iy + 1, ix, fy * (1 - fx)), (iy + 1, ix + 1, fy * fx)):
+            if self.num[yy, xx] >= 0: rhs[self.num[yy, xx]] += wt
+        g = np.zeros(self.m.shape); g[self.inner] = self.lu.solve(rhs); om = np.zeros(self.m.shape)
+        for dy, dx, eg in self.next: ys, xs = np.nonzero(eg); np.add.at(om, (ys + dy, xs + dx), g[ys, xs])
+        return om / max(om.sum(), 1e-300)
+
+    def spread(self, val):
+        """the grid val, given on the edge, settled inside the bulb (every place the mean of its four neighbours): nan outside"""
+        rhs = np.zeros(self.n)
+        for dy, dx, eg in self.next: np.add.at(rhs, self.num[eg], np.roll(val, (-dy, -dx), axis=(0, 1))[eg])
+        out = np.full(self.m.shape, np.nan); out[self.inner] = self.lu.solve(rhs); out[self.edge] = val[self.edge]; return out
 
     def level_line(self, om, lev, start, ends):
         """the line along which the warmth om is lev, walked from the place `start` on it (column, row) both ways until
@@ -114,19 +164,34 @@ def _even(z, m):
     u = np.linspace(0.0, s[-1], m); return np.interp(u, s, z.real) + 1j * np.interp(u, s, z.imag)
 
 
-def _middle(G, rows):
-    """the arms of the middle bulb for the rows of its partner points -> {row: plate places from the right partner to the left}"""
-    b = G['mid']; K = W.pairs(G, b); C = OW.chart(G, b); Bd = G['bodies'][b]
-    if K is None or C is None: return {}
-    r0, r1, c0, c1 = C['box']; w = C['w']; m = np.isfinite(w.real); step = G['step']; s = max(1, int(math.ceil(math.sqrt(m.sum() / float(MOST)))))
+def _grid(G):
+    """the middle bulb as the grid its warmth settles on -> None (no partner points, no chart of its own), or (the
+    bulb's places, the edge's angle at each, the grid takes every s-th place of the plate's, with a rim of `off`
+    places, the chart's box)"""
+    b = G['mid']; K = W.pairs(G, b); C = OW.chart(G, b, 2)                 # (way 2: the chart is the same by every way, and way 3 itself asks for the arms: wish.plan)
+    if K is None or C is None: return None
+    w = C['w']; m = np.isfinite(w.real); s = max(1, int(math.ceil(math.sqrt(m.sum() / float(MOST)))))
     ang = np.where(m, np.angle(np.where(m, w, 1.0)) / (2.0 * math.pi), 0.0)
     if s > 1:                                                              # a large bulb: every s-th place, the biggest piece of it
         m = m[::s, ::s]; ang = ang[::s, ::s]; lab, n = ndi.label(m, structure=np.ones((3, 3)))
         if n > 1: m = lab == (1 + int(np.argmax(ndi.sum(m, lab, np.arange(1, n + 1)))))
         m = np.pad(ndi.binary_fill_holes(m), 1); ang = np.pad(ang, 1)
-    off = 1.0 if s > 1 else 0.0
+    return m, ang, s, (1.0 if s > 1 else 0.0), tuple(int(a) for a in C['box'])
 
-    def cell(z): return ((np.real(z) - G['x0']) / step - c0) / s + off, ((G['y0'] - np.imag(z)) / step - r0) / s + off
+
+def _cell(G, box, s, off, z):
+    """the plate places z as places of the grid of _grid: (columns, rows), not whole numbers"""
+    return ((np.real(z) - G['x0']) / G['step'] - box[2]) / s + off, ((G['y0'] - np.imag(z)) / G['step'] - box[0]) / s + off
+
+
+def _middle(G, rows):
+    """the arms of the middle bulb for the rows of its partner points, each walked along its warmth -> {row: plate
+    places from the right partner to the left}. The check of the net (check()): of() takes the net's arms"""
+    b = G['mid']; K = W.pairs(G, b); C = OW.chart(G, b, 2); Bd = G['bodies'][b]; g = _grid(G)
+    if g is None: return {}
+    m, ang, s, off, box = g; r0, r1, c0, c1 = box; step = G['step']
+
+    def cell(z): return _cell(G, box, s, off, z)
 
     def place(p): return (G['x0'] + step * ((p[:, 0] - off) * s + c0)) + 1j * (G['y0'] - step * ((p[:, 1] - off) * s + r0))
     Wm = Warmth(m, ang); out = {}; line = Bd['line']; lx, ly = cell(line); mx, my = cell(0j)
@@ -145,38 +210,105 @@ def _middle(G, rows):
     return out
 
 
-def _sig(G, rows): return '%s|%s|%s' % (VERSION, OW._sig(G), ','.join(str(int(r)) for r in rows))
+def _sig(G): return '%s|%s|%d|%d|%d|%d' % (VERSION, OW._sig(G), NX, NJ, NL, MOST)
 
 
-def _kept(G, rows):
-    """the middle bulb's arms for the rows, from the cache if they are there (cache\\arms_<k>.npz)"""
-    rows = tuple(sorted(set(int(r) for r in rows))); kept = G.setdefault('_arms', {})
-    if rows in kept: return kept[rows]
-    path = os.path.join(B.CACHE, 'arms_%s.npz' % G['k']); got = None
+def _make_net(G):
+    """the net of the middle bulb, worked out -> None, or {'box', 's', 'off' (the grid: _grid), 'X', 'LAM' (the two
+    numbers of every place of the grid; nan: not a place of the bulb), 'Z' (the arms as plate places: NX + 1 arms
+    from the root to the far end, each at NL + 1 even shares of its length from lam -1 to +1), 'last' (the last row)}"""
+    from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator, PchipInterpolator
+    g = _grid(G)
+    if g is None: return None
+    m, ang, s, off, box = g; b = G['mid']; Bd = G['bodies'][b]; K = W.pairs(G, b); step = G['step']; Wm = Warmth(m, ang); last = len(K['x']) - 1
+    # the edge on the disc: how much of it each of its places takes up seen from the middle, added up round the edge from the root
+    mx, my = _cell(G, box, s, off, 0j); om = Wm.seen_from(float(mx), float(my)); ey, ex = np.nonzero(Wm.edge & (om > 0))
+    te = ang[ey, ex] % 1.0; o = np.argsort(te, kind='stable'); te = te[o]; we = om[ey, ex][o]; tt = np.r_[0.0, te, 1.0]; aa = 2.0 * math.pi * np.r_[0.0, np.cumsum(we) - 0.5 * we, 1.0]
+    al = np.interp(ang % 1.0, tt, aa)
+    # the places inside follow from the edge
+    zeta = Wm.spread(np.where(Wm.edge, np.cos(al), 0.0)) + 1j * Wm.spread(np.where(Wm.edge, np.sin(al), 0.0))
+    # where the partner points lie on the disc's edge: each as the place of the edge nearest to it. The rows of partner points in
+    # between are laid evenly between them (no corner at a row), so that the arms lie side by side without a jump
+    gy, gx = np.nonzero(Wm.edge); ea = al[gy, gx]
+
+    def on_disc(z):
+        cx, cy = _cell(G, box, s, off, z); return float(ea[int(np.argmin((gx - cx) ** 2 + (gy - cy) ** 2))])
+    far = on_disc(Bd['line'][-1]); aL = np.array([0.0] + [on_disc(z) for z in K['zl'][1:-1]] + [far]); aR = np.array([2.0 * math.pi] + [on_disc(z) for z in K['zr'][1:-1]] + [far])
+    aL = np.maximum.accumulate(np.clip(aL, 0.0, far)); fr = 2.0 * math.pi - far; aR = np.maximum.accumulate(np.clip(2.0 * math.pi - aR, 0.0, fr))     # (on the right: counted the other way round)
+    xt = np.linspace(0.0, last, 16 * NX + 1); rows = np.arange(last + 1, dtype=float); aLt = PchipInterpolator(rows, aL)(xt); aRt = 2.0 * math.pi - PchipInterpolator(rows, aR)(xt)
+
+    def line(x):                                                           # the disc's straight line of the arm x: from its end on the right, and the way to its end on the left
+        R = np.exp(1j * np.interp(x, xt, aRt)); return R, np.exp(1j * np.interp(x, xt, aLt)) - R
+    # which arm a place lies on: found by halving (the arms lie in the order of their numbers), and where on it
+    z = zeta[m]; lo = np.zeros(len(z)); hi = np.full(len(z), float(last))
+    for _ in range(34):
+        md = 0.5 * (lo + hi); R, D = line(md); left = (np.conj(D) * (z - R)).imag > 0; lo = np.where(left, md, lo); hi = np.where(left, hi, md)
+    x = 0.5 * (lo + hi); R, D = line(x); tau = np.clip((np.conj(D) * (z - R)).real / np.maximum(np.abs(D) ** 2, 1e-30), 0.0, 1.0)
+    # the arms taken back to the plate, as rows of places
+    ys, xs = np.nonzero(m); keep = max(1, int(math.sqrt(len(ys) / float(BACK_PTS)))); pick = (((ys % keep) == 0) & ((xs % keep) == 0)) | Wm.edge[ys, xs]
+    zz = (G['x0'] + step * ((xs - off) * s + box[2])) + 1j * (G['y0'] - step * ((ys - off) * s + box[0]))
+    pts = np.stack([z.real[pick], z.imag[pick]], -1); vals = np.stack([zz.real[pick], zz.imag[pick]], -1); lin = LinearNDInterpolator(pts, vals); near = NearestNDInterpolator(pts, vals)
+    xi = last * np.arange(NX + 1) / float(NX); tj = np.arange(NJ + 1) / float(NJ); Ri, Di = line(xi); q = Ri[:, None] + tj[None, :] * Di[:, None]; qq = np.stack([q.real.ravel(), q.imag.ravel()], -1)
+    val = lin(qq); miss = ~np.isfinite(val[:, 0])
+    if miss.any(): val[miss] = near(qq[miss])
+    Zt = (val[:, 0] + 1j * val[:, 1]).reshape(q.shape)
+    # along each: how far it is to where it crosses the bulb's spine as it is drawn (where it does not: the disc's straight line
+    # from the root to the far end) and to its two ends
+    ell = np.concatenate([np.zeros((NX + 1, 1)), np.cumsum(np.abs(np.diff(Zt, axis=1)), axis=1)], axis=1)
+    tx = np.clip(-Ri.imag / np.where(np.abs(Di.imag) > 1e-12, Di.imag, 1e-12), 0.0, 1.0); tx[0] = tx[1]; tx[-1] = tx[-2]
+    _s, side, _ok = W.chart(Bd, Zt)
+    for n in range(1, NX):
+        cr = np.nonzero((side[n, :-1] < 0) & (side[n, 1:] >= 0))[0]
+        if len(cr): u = cr + side[n, cr] / (side[n, cr] - side[n, cr + 1]); tx[n] = float(u[int(np.argmin(np.abs(u / NJ - tx[n])))]) / NJ
+    tx[1:-1] = ndi.gaussian_filter1d(tx[1:-1], 2.0, mode='nearest')
+    lx = np.array([np.interp(tx[i], tj, ell[i]) for i in range(NX + 1)]); le = ell[:, -1]
+
+    def share(l, lx_, le_): return np.where(l >= lx_, (l - lx_) / np.maximum(le_ - lx_, 1e-12), -(lx_ - l) / np.maximum(lx_, 1e-12))
+    fi = np.clip(x * NX / float(last), 0.0, NX - 1e-9); i = fi.astype(int); a = fi - i; fj = np.clip(tau * NJ, 0.0, NJ - 1e-9); j = fj.astype(int); c = fj - j
+    l = (1 - a) * ((1 - c) * ell[i, j] + c * ell[i, j + 1]) + a * ((1 - c) * ell[i + 1, j] + c * ell[i + 1, j + 1])
+    lam = np.clip(share(l, (1 - a) * lx[i] + a * lx[i + 1], (1 - a) * le[i] + a * le[i + 1]), -1.0, 1.0)
+    X = np.full(m.shape, np.nan, np.float32); X[m] = x; LAM = np.full(m.shape, np.nan, np.float32); LAM[m] = lam
+    lm = np.linspace(-1.0, 1.0, NL + 1); Z = np.zeros((NX + 1, NL + 1), complex)
+    for n in range(NX + 1):
+        tq = np.interp(lm, share(ell[n], lx[n], le[n]) + 1e-9 * np.arange(NJ + 1), tj); Z[n] = np.interp(tq, tj, Zt[n].real) + 1j * np.interp(tq, tj, Zt[n].imag)
+    return {'box': box, 's': int(s), 'off': float(off), 'X': X, 'LAM': LAM, 'Z': Z, 'last': int(last)}
+
+
+def net(G):
+    """the net of the middle bulb (see the head) -> None (no partner points, or every point has its own c: no step of
+    the formula leads from bulb to bulb), or as _make_net gives it; kept, also in cache\\net_<k>.npz"""
+    if '_net' in G: return G['_net']
+    G['_net'] = None
+    if L.own_c(G['k']) or W.pairs(G, G['mid']) is None: return None
+    path = os.path.join(B.CACHE, 'net_%s.npz' % G['k']); N = None
     if os.path.isfile(path):
         try:
-            Z = np.load(path, allow_pickle=False)
-            if str(Z['sig']) == _sig(G, rows): got = {int(r): Z['z'][n] for n, r in enumerate(Z['rows'])}
-        except Exception: got = None
-    if got is None:
-        got = _middle(G, rows)
-        try:
-            os.makedirs(B.CACHE, exist_ok=True); tmp = path[:-4] + '.%d.part.npz' % os.getpid(); rs = sorted(got)
-            np.savez_compressed(tmp, sig=_sig(G, rows), rows=np.array(rs, int), z=np.array([got[r] for r in rs], complex).reshape(len(rs), PLACES)); os.replace(tmp, path)
-        except Exception: pass
-    kept[rows] = got; return got
+            F = np.load(path, allow_pickle=False)
+            if str(F['sig']) == _sig(G): N = {'box': tuple(int(a) for a in F['box']), 's': int(F['s']), 'off': float(F['off']), 'X': F['X'], 'LAM': F['LAM'], 'Z': F['Z'], 'last': int(F['last'])}
+        except Exception: N = None
+    if N is None:
+        G['_net_busy'] = True
+        try: N = _make_net(G)
+        finally: G['_net_busy'] = False
+        if N is not None:
+            try:
+                os.makedirs(B.CACHE, exist_ok=True); tmp = path[:-4] + '.%d.part.npz' % os.getpid()
+                np.savez_compressed(tmp, sig=_sig(G), box=np.array(N['box']), s=np.array(N['s']), off=np.array(N['off']), X=N['X'], LAM=N['LAM'], Z=N['Z'], last=np.array(N['last'])); os.replace(tmp, path)
+            except Exception: pass
+    G['_net'] = N; return N
 
 
-def of(G, b, rows):
-    """the arms of body b through the partner points of the rows of wish.pairs(G, b) -> {row: plate places from the
-    partner on the right of the body's line to the one on the left}, without the rows whose arm is not found; None:
-    the body has no partner points, or every point has its own c (no step of the formula leads from bulb to bulb)"""
-    K = W.pairs(G, b); k = G['k']
-    if K is None or L.own_c(k): return None
-    last = len(K['x']) - 1; rows = [int(r) for r in rows if 0 < int(r) < last]; mid = G['mid']
-    if b == mid: A = _kept(G, rows); return {r: A[r] for r in rows if r in A}
-    # another bulb: the middle bulb's arms, taken back by the steps that take the partner points back (as wish.pairs does)
-    A = _kept(G, sorted(set(rows) | set(last - r for r in rows))); rot = B._rot(k); c = B.F[k]['c']; step = G['step']; Bd = G['bodies'][b]
+def _steps(G, b):
+    """how the formula lays bulb b onto the middle bulb -> None (it does not, within wish.BACK_MOST steps, or the bulb
+    has no partner points), or (the places a place inside the bulb goes through on its way, the last of them in the
+    middle bulb; does the bulb's count of rows run the other way round than the middle bulb's; is its left the
+    middle bulb's right)"""
+    Bd = G['bodies'][b]
+    if '_steps' in Bd: return Bd['_steps']
+    Bd['_steps'] = None; K = W.pairs(G, b); mid = G['mid']
+    if K is None: return None
+    if b == mid: Bd['_steps'] = ([0j], False, False); return Bd['_steps']
+    k = G['k']; rot = B._rot(k); c = B.F[k]['c']; step = G['step']; Km = W.pairs(G, mid)
 
     def body_at(z):
         q = z * rot; ix = int(round((q.real - G['x0']) / step)); iy = int(round((G['y0'] - q.imag) / step))
@@ -184,28 +316,87 @@ def of(G, b, rows):
         return int(G['full'][iy, ix])
     way = [complex(Bd['line'][len(Bd['line']) // 2] / rot)]
     while body_at(way[-1]) != mid:
-        if len(way) > W.BACK_MOST or abs(way[-1]) > 4: return {}
+        if len(way) > W.BACK_MOST or abs(way[-1]) > 4: return None
         way.append(way[-1] ** 2 + c)
-    back = {}
-    for r, z in A.items():
-        z = z / rot
+    # which of the middle bulb's partner points a partner point on the bulb's left, a quarter of the rows in, goes to
+    last = len(K['x']) - 1; r = max(1, last // 4); z = complex(K['zl'][r]) / rot
+    for _ in range(len(way) - 1): z = z * z + c
+    z = z * rot; cand = ((abs(z - Km['zl'][r]), False, False), (abs(z - Km['zr'][r]), False, True), (abs(z - Km['zl'][last - r]), True, False), (abs(z - Km['zr'][last - r]), True, True))
+    d, rev, swap = min(cand); Bd['_steps'] = (way, rev, swap); return Bd['_steps']
+
+
+def _filled(N):
+    """the net's two grids with every place that is not the bulb's own given the numbers of the bulb's nearest place"""
+    if '_f' not in N:
+        bad = ~np.isfinite(N['X']); idx = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True)
+        N['_f'] = (N['X'][idx[0], idx[1]].astype(float), N['LAM'][idx[0], idx[1]].astype(float))
+    return N['_f']
+
+
+def coords(G, b, P):
+    """the plate places P of bulb b by the net -> (x, lam) (see the head; between the places of the grid from the four
+    places round P, a place that is not the bulb's own as the bulb's nearest place), or None: the bulb has no net"""
+    N = net(G); st = _steps(G, b) if N is not None else None
+    if st is None: return None
+    way, rev, swap = st; P = np.asarray(P, complex)
+    if len(way) > 1:
+        k = G['k']; rot = B._rot(k); c = B.F[k]['c']; z = P / rot
+        for _ in range(len(way) - 1): z = z * z + c
+        P = z * rot
+    X, LAM = _filled(N); fx, fy = _cell(G, N['box'], N['s'], N['off'], P)
+    fx = np.clip(np.nan_to_num(fx), 0.0, X.shape[1] - 1.000001); fy = np.clip(np.nan_to_num(fy), 0.0, X.shape[0] - 1.000001); ix = fx.astype(np.int64); iy = fy.astype(np.int64); ax = fx - ix; ay = fy - iy
+
+    def bil(a): return (1 - ay) * ((1 - ax) * a[iy, ix] + ax * a[iy, ix + 1]) + ay * ((1 - ax) * a[iy + 1, ix] + ax * a[iy + 1, ix + 1])
+    x = bil(X); lam = bil(LAM)
+    return (N['last'] - x) if rev else x, -lam if swap else lam
+
+
+def places(G, b, x, lam):
+    """the other way round: the plate places of bulb b on the arm x at lam (arrays); lam beyond +1 or -1: straight
+    on past the arm's end, as far again as lam is beyond. None: the bulb has no net"""
+    N = net(G); st = _steps(G, b) if N is not None else None
+    if st is None: return None
+    way, rev, swap = st; x = np.asarray(x, float); lam = np.asarray(lam, float); x, lam = np.broadcast_arrays(x, lam)
+    if rev: x = N['last'] - x
+    if swap: lam = -lam
+    Z = N['Z']; fi = np.clip(x * NX / float(N['last']), 0.0, NX - 1e-9); i = fi.astype(np.int64); a = fi - i; lc = np.clip(lam, -1.0, 1.0)
+    fj = np.clip((lc + 1.0) * 0.5 * NL, 0.0, NL - 1e-9); j = fj.astype(np.int64); c_ = fj - j
+    out = (1 - a) * ((1 - c_) * Z[i, j] + c_ * Z[i, j + 1]) + a * ((1 - c_) * Z[i + 1, j] + c_ * Z[i + 1, j + 1])
+    far = np.abs(lam) > 1.0
+    if far.any():
+        back = NL // 8; je = np.where(lam > 0, NL, 0); jb = np.where(lam > 0, NL - back, back); e = (1 - a) * Z[i, je] + a * Z[i + 1, je]; e0 = (1 - a) * Z[i, jb] + a * Z[i + 1, jb]
+        out = np.where(far, e + (np.abs(lam) - 1.0) * (e - e0) * (0.5 * NL / float(back)), out)
+    if len(way) > 1:                                                       # back through the formula, each time into the bulb the way goes through
+        k = G['k']; rot = B._rot(k); c = B.F[k]['c']; z = out / rot
         for ref in way[-2::-1]: q = np.sqrt(z - c); z = np.where(np.abs(q - ref) <= np.abs(q + ref), q, -q)
-        back[r] = z * rot
-    out = {}; near = 12.0 * step
+        out = z * rot
+    return out
+
+
+def of(G, b, rows, shares=False):
+    """the arms of body b through the partner points of the rows of wish.pairs(G, b) -> {row: plate places from the
+    partner on the right of the body's line to the one on the left}: the net's arms, with the partner points
+    themselves as their ends. shares: {row: (the places, the share lam of the arm's length each lies at: -1 to 1)}.
+    None: the body has no partner points or no net (every point has its own c, or the formula does not lay the body
+    onto the middle bulb)"""
+    K = W.pairs(G, b)
+    if K is None or net(G) is None or _steps(G, b) is None: return None
+    # (the net's arm ends where the bulb narrows to the point a side bulb hangs at: the bigger that bulb, the longer the narrow
+    #  stretch left to its hanging point, which the arm goes straight through. An end farther from its partner than END_FAR: not this arm)
+    last = len(K['x']) - 1; out = {}; lm = np.linspace(-1.0, 1.0, PLACES); far = END_FAR * G['bodies'][b]['long'] + 6.0 * G['step']
     for r in rows:
-        zr, zl = complex(K['zr'][r]), complex(K['zl'][r]); best = None
-        for z in (back.get(r), back.get(last - r)):
-            if z is None: continue
-            for zz in (z, z[::-1]):
-                d = abs(zz[0] - zr) + abs(zz[-1] - zl)
-                if best is None or d < best[0]: best = (d, zz)
-        if best is not None and best[0] < 2.0 * near: z = best[1].copy(); z[0] = zr; z[-1] = zl; out[r] = z
+        r = int(r)
+        if not (0 < r < last): continue
+        z = places(G, b, np.full(PLACES, float(r)), lm); zr, zl = complex(K['zr'][r]), complex(K['zl'][r])
+        if not np.isfinite(z.real).all() or max(abs(z[0] - zr), abs(z[-1] - zl)) > far: continue
+        z = np.r_[zr, z[1:-1], zl]; out[r] = (z, lm) if shares else z
     return out
 
 
 def check():
-    """a round disc: every arm must be the straight line between its two partners. Then the three fractals: the arm
-    through the two 90 bulbs must be the arm slide 5 takes back with the formula"""
+    """a round disc: every arm must be the straight line between its two partners. Then the three fractals: the
+    net's arm through the two 90 bulbs must be the arm slide 5 takes back with the formula, the net's arms must be
+    the arms walked along the warmth, and a place taken to its two numbers and back must be where it was"""
     R = 260; yy, xx = np.mgrid[-R - 3:R + 4, -R - 3:R + 4]; m = xx * xx + yy * yy <= R * R; ang = np.arctan2(-yy, xx) / (2.0 * math.pi); Wm = Warmth(m, ang)
     for t in (1 / 16.0, 1 / 8.0, 3 / 16.0, 1 / 4.0, 3 / 8.0):
         om = Wm.settled(-t, t); bad = ~np.isfinite(om); idx = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True); f = om[idx[0], idx[1]]
@@ -222,6 +413,16 @@ def check():
         two = L.round_back(c, cyc, lam)[-1]; five = np.concatenate([two[0], two[1][::-1]]) * rot; row = (len(K['x']) - 1) // 2; A = of(G, b, [row])
         if row not in A: print('%s: the arm through the 90 bulbs is not found' % B.F[k]['name']); continue
         gap = max(L.gap(five, q) for q in A[row][2:-2]); print('%s: the arm through the 90 bulbs lies at most %.4f units (%.1f grid places) off the arm of slide 5' % (B.F[k]['name'], gap, gap / G['step']))
+        rows = list(range(1, len(K['x']) - 1)); A = of(G, b, rows); Wk = _middle(G, rows); gaps = [max(L.gap(A[r_], q) for q in Wk[r_][3:-3]) for r_ in sorted(Wk) if r_ in A]
+        print('   the net: %d arms of %d rows; %d of them also walked along the warmth, which lie at most %.4f units (%.1f grid places) off the net\'s (on average %.4f)'
+              % (len(A), len(rows), len(gaps), max(gaps), max(gaps) / G['step'], float(np.mean(gaps))))
+        for b2 in [b] + [q for q in W.spine(G) if q != b][:2]:
+            N = net(G); Bd = G['bodies'][b2]; K2 = W.pairs(G, b2)
+            if K2 is None or _steps(G, b2) is None: print('   bulb %d: no net' % b2); continue
+            xx = np.random.RandomState(3).uniform(1.0, N['last'] - 1.0, 4000); ll = np.random.RandomState(4).uniform(-0.9, 0.9, 4000); P = places(G, b2, xx, ll); x2, l2 = coords(G, b2, P)
+            P2 = places(G, b2, x2, l2); A2 = of(G, b2, [N['last'] // 2]); xa, la = coords(G, b2, A2[N['last'] // 2][3:-3]) if A2 else (np.zeros(1), np.zeros(1))
+            print('   bulb %d (%.3f long, %d steps to the middle bulb): there and back a place is %.5f units off on average (most %.4f); along its arm through the 90 bulbs x stays within %.3f of the row, lam goes back %d times'
+                  % (b2, Bd['long'], len(_steps(G, b2)[0]) - 1, float(np.abs(P2 - P).mean()), float(np.abs(P2 - P).max()), float(np.abs(xa - N['last'] // 2).max()), int((np.diff(la) < -0.01).sum())))
 
 
 if __name__ == '__main__': check()
