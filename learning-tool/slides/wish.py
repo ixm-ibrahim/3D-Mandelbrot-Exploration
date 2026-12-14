@@ -521,19 +521,21 @@ def half_wide(Bd, G, b):
 WAYS = (1, 2, 3)
 WAY = 1                              # the way a Scene stands bulbs upright, taken when it is made
 PAIRS = 6                            # partner points of the middle bulb's edge: found to this many halvings of the way round it
+PAIRS_ENDS = 6                       # ... and nearer the root and the far end than the first and the last row of them: to this many halvings more (_edge_ends)
 BACK_MOST = 60                       # the formula takes a body onto the middle body in at most this many steps, or the body has no partner points
 PAIR_NEAR = 6.0 * B.GRID             # a partner point found for a body lies within this many grid steps of the fractal's edge
 SHIFT_N = 512                        # what ways 2 and 3 shift by is kept at this many lengths along a line,
 SHIFT_SOFT = 0.012                   # evened out over this share of the line's length
 NET_SOFT = 0.02                      # ... and evens the heights out along the line over this share of its length (_net_tables)
 NET_N = 1025                         # way 3 keeps where an arm stands and how high at this many arms from the root to the far end
-STRAIGHT = 'straight 2'              # what way 3 does with the arms: part of the name of what is kept of a way 3 result (way_sig)
+STRAIGHT = 'straight 3'              # what way 3 does with the arms: part of the name of what is kept of a way 3 result (way_sig)
+ENDS = 'ends'                        # the rows of partner points nearer a bulb's two ends (_edge_ends): part of the name of what is kept of a way 2 or way 3 result
 
 
 def way_sig(way):
-    """what the name of a kept result of standing bulbs upright in `way` carries beside the way's number: way 3's
-    straightening (lie.py's grids, the slides' label places)"""
-    return '|' + STRAIGHT if int(way) >= 3 else ''
+    """what the name of a kept result of standing bulbs upright in `way` carries beside the way's number: the rows of
+    partner points ways 2 and 3 go by, and way 3's straightening (lie.py's grids, the slides' label places)"""
+    return ('|%s %d' % (ENDS, PAIRS_ENDS) if int(way) >= 2 else '') + ('|' + STRAIGHT if int(way) >= 3 else '')
 
 
 def drawn(Bd):
@@ -597,6 +599,35 @@ def _edge_pairs(k):
     _edge[k] = (np.array([pts[t] for t in tt]), np.array([pts[1.0 - t] for t in tt])); return _edge[k]
 
 
+_ends = {}
+
+
+def _edge_ends(k):
+    """the partner points of the middle bulb's edge that lie nearer the root than the first row of _edge_pairs and
+    nearer the end opposite than the last row -> (their row numbers, counted on between the rows: a half, a quarter
+    ... of a row from the root, and as far from the last row number; the points of the left side; their partners on
+    the right), the row numbers going up, as places of the fractal's own plane.
+    The rows of _edge_pairs lie evenly round the edge by the formula's own count, and that count is not length: the
+    edge between the root and the first row is a sizeable part of the bulb (a twentieth of the Basilica's length, a
+    fifth of Twisted's, as much again at the far end), and nothing was known of it. Every halving of the count goes
+    the same share nearer the root, so a few more points say where that stretch of the edge lies. They are found as
+    the others are: by one more step back each, from the first row's two points, taking the point nearer the root;
+    the other point of each step back is the partner point as near the far end."""
+    if k in _ends: return _ends[k]
+    c = B.F[k]['c']; cyc = L.cycle(c); p = cyc['p']; m = cyc['m']; r = complex(L.root(c, cyc)); zl, zr = _edge_pairs(k); last = len(zl) + 1
+
+    def back_round(w):
+        z = w
+        for j in range(p - 1, 0, -1):
+            q = np.sqrt(z - c); z = q if abs(q - m[j]) <= abs(q + m[j]) else -q
+        q = np.sqrt(z - c); return q, -q
+    A, R_ = complex(zl[0]), complex(zr[0]); xs, ls, rs = [], [], []
+    for n in range(1, PAIRS_ENDS + 1):
+        a1, a2 = back_round(A); b1, b2 = back_round(R_); A, D = (a1, a2) if abs(a1 - r) <= abs(a2 - r) else (a2, a1); R_, C = (b1, b2) if abs(b1 - r) <= abs(b2 - r) else (b2, b1)
+        xs += [2.0 ** -n, last - 2.0 ** -n]; ls += [A, C]; rs += [R_, D]
+    o = np.argsort(xs); _ends[k] = (np.array(xs)[o], np.array(ls)[o], np.array(rs)[o]); return _ends[k]
+
+
 def _cinterp(x, xs, zs): return np.interp(x, xs, zs.real) + 1j * np.interp(x, xs, zs.imag)
 
 
@@ -608,13 +639,17 @@ def pairs(G, b):
         'cc'         the middle between sl and sr          'wm'   the mean of ol and or          'x'   their numbers
         's'          lengths along the line, evenly, and at them what ways 2 and 3 shift the edge of the left and of
                      the right side by: 'dsl', 'dsr' along the line (to cc), 'dbl', 'dbr' away from it (to wm)
+        'X', 'ZL', 'ZR', 'SL', 'SR', 'OL', 'OR', 'CC', 'WM'   the same rows with the rows nearer the two ends among
+                     them (_edge_ends: 'X' their numbers, a half, a quarter ... of a row from either end): what the
+                     shifts above, the arms' net (arms.py) and way 3's tables (_net_tables) are made from
     The formula takes every body onto the middle body in some steps, edge onto edge and line onto line: the partner
     points of the body are the points that go to partner points of the middle body (_edge_pairs). They are found by
     the same steps back, each time into the body the way goes through."""
     Bd = G['bodies'][b]
     if '_pairs' in Bd: return Bd['_pairs']
     k = G['k']; rot = B._rot(k); c = B.F[k]['c']; step = G['step']; mid = G['mid']; Bd['_pairs'] = None; own = L.own_c(k)
-    if not own: zl, zr = _edge_pairs(k)
+    ex = np.zeros(0); el = er = np.zeros(0, complex)
+    if not own: zl, zr = _edge_pairs(k); ex, el, er = _edge_ends(k)
 
     def body_at(z):
         w = z * rot; ix = int(round((w.real - G['x0']) / step)); iy = int(round((G['y0'] - w.imag) / step))
@@ -635,7 +670,9 @@ def pairs(G, b):
         for ref in way[-2::-1]:
             q = np.sqrt(zl - c); zl = np.where(np.abs(q - ref) <= np.abs(q + ref), q, -q)
             q = np.sqrt(zr - c); zr = np.where(np.abs(q - ref) <= np.abs(q + ref), q, -q)
-    zl = zl * rot; zr = zr * rot
+            q = np.sqrt(el - c); el = np.where(np.abs(q - ref) <= np.abs(q + ref), q, -q)
+            q = np.sqrt(er - c); er = np.where(np.abs(q - ref) <= np.abs(q + ref), q, -q)
+    zl = zl * rot; zr = zr * rot; el = el * rot; er = er * rot; nrow = len(zl) + 1
     sl, ol, _ = chart(Bd, zl); sr, orr, _ = chart(Bd, zr)
     # are they points of this body's edge? Each lies near the fractal's edge, with a place of the body close by
     both = np.concatenate([zl, zr]); Hh, Ww = G['inside'].shape; r = int(math.ceil(PAIR_NEAR)); good = np.zeros(len(both), bool)
@@ -644,20 +681,35 @@ def pairs(G, b):
         sl_ = (slice(max(iy[i] - r, 0), iy[i] + r + 1), slice(max(ix[i] - r, 0), ix[i] + r + 1))
         good[i] = max(G['far'][iy[i], ix[i]], G['out'][iy[i], ix[i]]) <= PAIR_NEAR * step and bool(((G['full'][sl_] == b) & G['inside'][sl_]).any())
     if good.mean() < 0.9: return None
-    if np.mean(ol) < np.mean(orr): zl, zr, sl, sr, ol, orr = zr, zl, sr, sl, orr, ol
-    if sl[0] + sr[0] > sl[-1] + sr[-1]: zl, zr, sl, sr, ol, orr = zl[::-1], zr[::-1], sl[::-1], sr[::-1], ol[::-1], orr[::-1]
+    if np.mean(ol) < np.mean(orr): zl, zr, sl, sr, ol, orr = zr, zl, sr, sl, orr, ol; el, er = er, el
+    if sl[0] + sr[0] > sl[-1] + sr[-1]: zl, zr, sl, sr, ol, orr = zl[::-1], zr[::-1], sl[::-1], sr[::-1], ol[::-1], orr[::-1]; ex, el, er = nrow - ex[::-1], el[::-1], er[::-1]
     Lg = Bd['long']; z = Bd['line']; eps = min(0.004, 0.02 * Lg); n0 = on_line(Bd, np.array([0.0]))[1][0]; n1 = on_line(Bd, np.array([Lg]))[1][0]
 
     def on(a): return np.maximum.accumulate(np.clip(a, 0.0, Lg))
     K = {'zl': np.r_[z[0] + eps * n0, zl, z[-1] + eps * n1], 'zr': np.r_[z[0] - eps * n0, zr, z[-1] - eps * n1],
          'sl': np.r_[0.0, on(sl), Lg], 'sr': np.r_[0.0, on(sr), Lg], 'ol': np.r_[0.0, np.maximum(ol, 0.0), 0.0], 'or': np.r_[0.0, np.maximum(-orr, 0.0), 0.0]}
     K['cc'] = 0.5 * (K['sl'] + K['sr']); K['wm'] = 0.5 * (K['ol'] + K['or']); K['x'] = np.arange(len(K['sl']), dtype=float)
+    # the rows nearer the two ends among them. One of those is left out where it is no use: a point that is not on this body's
+    # edge, or the two of a row no farther from the end than two places of the grid (a small bulb)
+    X = K['x']; ZL, ZR = K['zl'], K['zr']; SLr = np.r_[0.0, sl, Lg]; SRr = np.r_[0.0, sr, Lg]; OLr = np.r_[0.0, ol, 0.0]; ORr = np.r_[0.0, orr, 0.0]
+    if len(ex):
+        se, oe, _ = chart(Bd, el); sre, ore, _ = chart(Bd, er); both = np.concatenate([el, er]); goode = np.zeros(len(both), bool)
+        ix = np.clip(np.round((both.real - G['x0']) / step).astype(int), 0, Ww - 1); iy = np.clip(np.round((G['y0'] - both.imag) / step).astype(int), 0, Hh - 1)
+        for i in range(len(both)):
+            sl_ = (slice(max(iy[i] - r, 0), iy[i] + r + 1), slice(max(ix[i] - r, 0), ix[i] + r + 1))
+            goode[i] = max(G['far'][iy[i], ix[i]], G['out'][iy[i], ix[i]]) <= PAIR_NEAR * step and bool(((G['full'][sl_] == b) & G['inside'][sl_]).any())
+        mid_ = 0.5 * (np.clip(se, 0.0, Lg) + np.clip(sre, 0.0, Lg)); use = goode[:len(el)] & goode[len(el):] & (mid_ > 2.0 * step) & (mid_ < Lg - 2.0 * step)
+        if use.any():
+            o = np.argsort(np.r_[X, ex[use]], kind='stable'); X = np.r_[X, ex[use]][o]; ZL = np.r_[ZL, el[use]][o]; ZR = np.r_[ZR, er[use]][o]
+            SLr = np.r_[SLr, se[use]][o]; SRr = np.r_[SRr, sre[use]][o]; OLr = np.r_[OLr, oe[use]][o]; ORr = np.r_[ORr, ore[use]][o]
+    K['X'] = X; K['ZL'] = ZL; K['ZR'] = ZR; K['SL'] = on(SLr); K['SR'] = on(SRr); K['OL'] = np.maximum(OLr, 0.0); K['OR'] = np.maximum(-ORr, 0.0)
+    K['SL'][-1] = K['SR'][-1] = Lg; K['OL'][0] = K['OL'][-1] = K['OR'][0] = K['OR'][-1] = 0.0; K['CC'] = 0.5 * (K['SL'] + K['SR']); K['WM'] = 0.5 * (K['OL'] + K['OR'])
     # what ways 2 and 3 shift by, at lengths along the line: without the corners of a row of points, and nothing at the two ends
     s = np.linspace(0.0, Lg, SHIFT_N); t = s / Lg; K['s'] = s
 
     def soft(a): a = ndi.gaussian_filter1d(a, SHIFT_SOFT * SHIFT_N, mode='nearest'); return a - (a[0] + (a[-1] - a[0]) * t)
-    K['dsl'] = soft(np.interp(s, K['sl'], K['cc']) - s); K['dsr'] = soft(np.interp(s, K['sr'], K['cc']) - s)
-    K['dbl'] = soft(np.interp(s, K['sl'], K['wm'] - K['ol'])); K['dbr'] = soft(np.interp(s, K['sr'], K['wm'] - K['or']))
+    K['dsl'] = soft(np.interp(s, K['SL'], K['CC']) - s); K['dsr'] = soft(np.interp(s, K['SR'], K['CC']) - s)
+    K['dbl'] = soft(np.interp(s, K['SL'], K['WM'] - K['OL'])); K['dbr'] = soft(np.interp(s, K['SR'], K['WM'] - K['OR']))
     Bd['_pairs'] = K; return K
 
 
@@ -689,7 +741,7 @@ def plan(G, b, way):
                 x = float(np.interp(s_, K['sl'] if left else K['sr'], K['x']))
                 if NET is not None:                                        # it stands where its hanging point stands: at the end of the arm that point lies on
                     x = float(AR.coords(G, b, np.array([at]))[0][0]); sf = float(np.interp(x, NET['x'], NET['S'])); g = side * float(np.interp(x, NET['x'], NET['H'])) - hang
-                d = complex(_cinterp(x, K['x'], K['zl']) - _cinterp(x, K['x'], K['zr'])); d = d / max(abs(d), 1e-12)
+                d = complex(_cinterp(x, K['X'], K['ZL']) - _cinterp(x, K['X'], K['ZR'])); d = d / max(abs(d), 1e-12)
             if way >= 3 and (d * np.conj(dl)).real > 0.2: hang = hang + g; dl = d; c = at - hang * d      # the stretch to the partner stands upright
             else: c = c - g * dl; hang = hang + g
         f, nn = _over(Bd, np.array([sf])); stack = [q]
@@ -699,16 +751,22 @@ def plan(G, b, way):
     Bd[key] = {'C': C, 'DL': DL, 'F': F, 'AD': AD, 'TW': TW, 'HANG': HANG, 'K': K, 'NET': NET}; return Bd[key]
 
 
+def net_numbers(last, n):
+    """the arms a table is kept at: n of them evenly from the root (0) to the far end (last), and more of them towards
+    either end, where the rows of partner points lie closer and closer together (_edge_ends) -> their numbers, going up"""
+    fine = 2.0 ** -(np.arange(4 * (PAIRS_ENDS + 2) + 1) / 4.0); return np.unique(np.r_[np.linspace(0.0, float(last), n), fine, float(last) - fine])
+
+
 def _net_tables(Bd, K):
     """way 3, for a bulb with arms: where the arm x stands and how high (x: the row of pairs, counted on between the
-    rows) -> {'x': NET_N numbers from the root to the far end, 'S': how far along the body's line the arm stands (the
+    rows) -> {'x': the arms' numbers from the root to the far end (net_numbers), 'S': how far along the body's line the arm stands (the
     middle between the places under its two ends: 'cc', always on from row to row), 'H': how high it stands either
     way (the mean of its two ends' heights: 'wm')}; between the rows without a corner. The heights are evened out
     along the line over NET_SOFT of its length: where many rows stand close together (Twisted: most of them over the
     middle third of the line) the copy's edge would else go up and down from row to row like the teeth of a saw"""
     from scipy.interpolate import PchipInterpolator
-    x = K['x']; last = float(x[-1]); Lg = float(Bd['long']); cc = np.maximum.accumulate(K['cc']) + 1e-4 * Lg * x / last; cc = cc * (Lg / cc[-1]); xs = np.linspace(0.0, last, NET_N)
-    S = PchipInterpolator(x, cc)(xs); H = np.maximum(PchipInterpolator(x, K['wm'])(xs), 0.0)
+    x = K['X']; last = float(x[-1]); Lg = float(Bd['long']); cc = np.maximum.accumulate(K['CC']) + 1e-4 * Lg * x / last; cc = cc * (Lg / cc[-1]); xs = net_numbers(last, NET_N)
+    S = PchipInterpolator(x, cc)(xs); H = np.maximum(PchipInterpolator(x, K['WM'])(xs), 0.0)
     if NET_SOFT > 0 and Lg > 0:
         n = 4 * NET_N; u = np.linspace(0.0, Lg, n); hu = np.interp(u, S, H); sg = NET_SOFT * (n - 1); pad = int(4 * sg) + 1
         ext = np.r_[-hu[pad:0:-1], hu, -hu[-2:-pad - 2:-1]]                    # (past either end as on this side, upside down: the edge still comes down to the line there)
@@ -1177,6 +1235,8 @@ class Scene:
         the same as the plan Pl stands it upright: ways 2 and 3 shift a place by its share of what they shift the
         edge by; the body's half-width there)"""
         Bd = self.G['bodies'][b]; s0, b0, _ok = chart(Bd, P); s1, b1, wd = self._shift(b, Pl, s0, b0, P)
+        pg = getattr(self, '_page', None)                                 # (across.py: places that were found FROM where they stand upright stand there, to the place)
+        if pg is not None and pg[0] == int(b) and np.shape(pg[1]) == np.shape(s1): s1, b1 = pg[1], pg[2]
         return s0, b0, s1, b1, wd
 
     def _shift(self, b, Pl, s0, b0, P=None): return shifted(self.G, b, Pl, s0, b0, P)
@@ -1269,6 +1329,7 @@ class Scene:
         else:
             ds = s * step; gx0 = G['x0'] + c0 * step; gy0 = G['y0'] - r0 * step; hts = self.heights[sl]; num = G['num'][sl]
         thick = np.where(mem, np.maximum((1.0 - a) * PLATE / 2.0, a * hts), 0.0)
+        if free: thick = np.where(mem, np.maximum(thick, 1e-9), thick)        # (graft(anywhere): `where` reads only which side the heights are of; never none at all)
         if self._put is not None and self._put[6] is not None:               # graft(on): the surface goes on past the piece's edge there
             thick = np.where(self._put[6][at if zoom else sl] & ~mem, np.maximum((1.0 - a) * PLATE / 2.0, a * hts), thick)
         if chain and self.squeeze > 0 and a > 0:
@@ -1298,7 +1359,7 @@ class Scene:
         # covered by patches that lie the right way round as well (the sheet goes on on both sides of a fold), so leaving
         # it out opens no hole; kept, it would shade the places round it dark.
         sheet = None; back = None; Pl_ = plan(G, chain[-1], self.way) if chain else None
-        if Pl_ is not None and Pl_.get('NET') is not None:
+        if Pl_ is not None and Pl_.get('NET') is not None and self._put is None:      # (a piece put elsewhere, graft: it is not laid in the upright page, or not from these places)
             mine = mem & (full == chain[-1]); sheet = mine[cor[0]] & mine[cor[1]] & mine[cor[2]] & mine[cor[3]]; back = np.zeros(len(qi), bool)
             if sheet.any():
                 ov = mine[ys, xs]; s1_, b1_ = upright(G, chain[-1], self.way, P[ov])[2:]; SG = np.zeros(need.shape); BG = np.zeros(need.shape); SG[ys[ov], xs[ov]] = s1_; BG[ys[ov], xs[ov]] = b1_
@@ -1359,6 +1420,7 @@ class Scene:
         need = ndi.binary_dilation(mem, structure=np.ones((3, 3), bool), iterations=2) if chain else np.ones(mem.shape, bool)      # the same places whatever is left out below
         a_all = a; a = float(a[-1]) if isinstance(a, (tuple, list)) else float(a)
         thick = np.where(mem, np.maximum((1.0 - a) * PLATE / 2.0, a * self.heights[r0:r1, c0:c1]), 0.0)
+        if free: thick = np.where(mem, np.maximum(thick, 1e-9), thick)
         if self._put is not None and self._put[6] is not None: thick = np.where(self._put[6][r0:r1, c0:c1] & ~mem, np.maximum((1.0 - a) * PLATE / 2.0, a * self.heights[r0:r1, c0:c1]), thick)
         if chain and self.squeeze > 0 and a > 0:
             # the body's own places, stood up and swollen, would be the body that is there already: they stay a thin
@@ -1374,7 +1436,7 @@ class Scene:
         if free: numq = np.full(numq.shape, own_num(G, chain[-1]), numq.dtype)
         labs = G['full'][r0:r1, c0:c1][ys, xs] if chain else None
         backq = None; Pl_ = plan(G, chain[-1], self.way) if chain else None        # way 3: the patches of a bulb's own sheet that lie folded back (see _mesh)
-        if Pl_ is not None and Pl_.get('NET') is not None:
+        if Pl_ is not None and Pl_.get('NET') is not None and self._put is None:
             mine = mem & (G['full'][r0:r1, c0:c1] == chain[-1]); sheet = mine[:-1, :-1] & mine[:-1, 1:] & mine[1:, :-1] & mine[1:, 1:]
             if sheet.any():
                 ov = mine[ys, xs]; s1_, b1_ = upright(G, chain[-1], self.way, P[ov])[2:]; SG = np.zeros(need.shape); BG = np.zeros(need.shape); SG[ys[ov], xs[ov]] = s1_; BG[ys[ov], xs[ov]] = b1_

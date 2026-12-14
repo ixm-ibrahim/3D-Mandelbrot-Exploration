@@ -60,8 +60,9 @@ half lays its root: along the laid edge there and out of it, as large as the lai
 (SIZE). The 45 bulb is set once (by the low half).
 
 WHERE THE BODY BEGINS. Near the bulb's middle a half is no shape of its own: it lies inside the flat bulb's and the
-upright copy's solids. It is laid from FIN_FROM out, and its height grows from nothing there to all of it at
-FIN_FULL (_grown; back divides by the same share).
+upright copy's solids. Its height grows from nothing at FIN_FROM to all of it at FIN_FULL (_grown; back divides by
+the same share). Its places are laid from the middle out all the same: while the solids are flat plates the line is
+a plate as thick, the third through the bulb's middle, and it thins away to nothing there as the solids swell.
 
 THE CUTS. The two halves of a quarter are two pieces, cut on the ray to the 45 bulb, and one surface: each goes on
 a little past the cut (OVER_ROOM) as the OTHER half lays that place's mirror image in the ray (_laid), and its
@@ -69,6 +70,15 @@ piece is told which places next to it are the bulb's own (_fin_part's `on`, Scen
 heights, and the piece's surface ends open, not in a wall down to its middle. The two low halves of one side are
 one copy, cut on the arm; so are the two high halves of one end of the upright. While a half is on its way round
 its cut is closed, and opens over the last of the way (OPEN_FROM).
+
+THE UPPER HALF FROM EVEN PLACES. A half's surface for the 3D view is made of patches between places of the grid. The
+low half takes the flat bulb's own places of the grid, which it only rotates. The high half is the upright copy's,
+and approach 3 stands a bulb upright by its arms: where the arms lie close together in the flat bulb (Twisted: along
+most of its spine) places next to each other in the flat bulb stand ten and twenty times as far apart in the upright
+copy, and patches between THEM would be long splinters, some of them folded over. So there the high half is drawn
+from places that lie evenly in the upright copy's own page (_even): for each, the flat place whose copy stands there
+(the arm that stands there, and the share of it that is so high: wish.Scene.flat_of's way), laid as any place of the
+half is. The same surface, from places that suit it.
 
 EVERY BULB. Nothing here is fitted to a bulb: the middle, the arm and the edge's angles are the bulb's own, the
 upright copy is the Scene's own. A bulb too small for the grid to show its 90 bulbs has its coordinates from a
@@ -105,7 +115,7 @@ import own as OW
 RHO = np.linspace(0.0, 1.3, 53)      # the arm's places a surface is known at (1: the root of the bulb over the middle)
 NPSI = 97                            # ... and the places of a quarter of the line: from the flat 90 bulb (0) to the upright one (the last), the 45 bulb the middle one
 HALF_NEAR = 0.02                     # a side bulb this near the middle of a quarter (lam 1/2) is the 45 bulb: set once
-FIN_FROM = 0.2                       # the body's own places are laid from this far out, and are as high as they are from FIN_FULL out: between the
+FIN_FROM = 0.2                       # the body has a height of its own from this far out, and is as high as its places are from FIN_FULL out: between the
 FIN_FULL = 0.4                       # two the body's height grows from nothing (_grown). Nearer the middle the body is no shape of its own: it lies
                                      # inside the flat bulb's and the upright copy's solids
 SIZE = (0.6, 1.35)                   # a side bulb is set no smaller and no larger than this against the flat fractal
@@ -118,6 +128,7 @@ OVER = 0.4                           # the two halves of a quarter's body are cu
 OVER_ROOM = 2                        # surface with the other half (at most this share of the quarter): its places reach this many places of the grid
                                      # past the ray and half a patch of its surface for the 3D view more (_fin_part)
 OPEN_FROM = 0.9                      # while a half is on its way its cut is closed (a wall down to its middle); it opens over the last of the way
+EVEN_ROOM = 4                        # (approach 3) the even places a high half is drawn from reach this many places of the grid round all the half holds
 ARM_ENDS = 8.0                       # the net's arm is taken as the bulb's arm if it ends within this many steps of the grid of the two 90 bulbs' roots
 ARM_EASE = 0.2                       # ... and is taken onto the bulb's middle over this share of each half of it
 ARM_NECK = 0.9                       # ... how far out its places lie is asked of the bulb's own coordinates up to this far out; from there on: evenly along it
@@ -248,11 +259,13 @@ def _place(G, So, qi, rho, lam):
     return OW.place(So['_chart'], rho, _t_of(qi, 0.5 + (np.asarray(lam, float) - 0.5) * (la - 0.5) / 0.5))
 
 
-def _stand(Sc, chain, turns, a, P, labs, h):
-    """Scene.stand, asked from inside a graft too: the standing alone (and past upright the mirror image of before upright)"""
-    put, Sc._put = Sc._put, None; even, Sc._even = getattr(Sc, '_even', False), True
+def _stand(Sc, chain, turns, a, P, labs, h, page=None):
+    """Scene.stand, asked from inside a graft too: the standing alone (and past upright the mirror image of before upright).
+    page: (how far along the last body's spine, how high) its own places P stand in its upright copy, where they were
+    found from there (_even): they stand there, not where the way back from the flat place comes out"""
+    put, Sc._put = Sc._put, None; even, Sc._even = getattr(Sc, '_even', False), True; Sc._page = None if page is None else (int(chain[-1]), np.asarray(page[0], float), np.asarray(page[1], float))
     try: return Sc.stand(tuple(chain), tuple(turns), a, P, labs, h)
-    finally: Sc._put = put; Sc._even = even
+    finally: Sc._put = put; Sc._even = even; Sc._page = None
 
 
 def _stood(Sc, chain, P, t, a=1.0, back=False, labs=None, h=0.0):
@@ -313,15 +326,16 @@ def _foot(Q, q):
     return F['s'][i] + ((q - F['z'][i]) * np.conj(t)).real, t
 
 
-def _ups(Sc, Q, P, h):
+def _ups(Sc, Q, P, h, page=None):
     """THE UPRIGHT COPY ONTO THE ARM'S PAGE: the bulb's own flat places P with the heights h, as the upright copy has
     them (Scene.stand, the picture's approach), brought round the upright -> (the places (x, y, z) their middles (no
     height) come to, how far along Q['n'] their heights take them from there). A place keeps how high it stands; it
     lies as far along the arm's straight line as it stood from the upright along the copy's foot line (the far end
     of the spine: to the side that stands up), on the arm's page there; and as far out of that page as it stood
-    out of the copy's."""
+    out of the copy's. page: where the places stand in the upright copy, where that is known (_stand)."""
     b = Q['b']; P = np.asarray(P, complex).ravel(); n = len(P); h = np.array(np.broadcast_to(np.asarray(h, float), (n,)), float); thick = bool(h.any())
-    q1, z1 = _stand(Sc, (b,), (1.0,), Q['a'], np.concatenate([P, P]) if thick else P, np.full(2 * n if thick else n, b, np.int64), np.concatenate([np.zeros(n), h]) if thick else np.zeros(n))
+    if page is not None and thick: page = (np.concatenate([page[0], page[0]]), np.concatenate([page[1], page[1]]))
+    q1, z1 = _stand(Sc, (b,), (1.0,), Q['a'], np.concatenate([P, P]) if thick else P, np.full(2 * n if thick else n, b, np.int64), np.concatenate([np.zeros(n), h]) if thick else np.zeros(n), page)
     q1 = np.asarray(q1, complex); sg, t = _foot(Q, q1[:n]); al = Q['u'] * sg; q = Q['M'] + al * Q['d'] + np.interp(al, Q['al'], Q['de']) * Q['n']
     return np.stack([q.real, q.imag, np.asarray(z1, float)[:n]], -1), (Q['u'] * ((q1[n:] - q1[:n]) * np.conj(1j * t)).real if thick else np.zeros(n))
 
@@ -376,7 +390,7 @@ def _geom(Sc, chain, a=1.0):
     kept[key] = Q; _kept_for(kept, key); return Q
 
 
-def _half(Sc, Q, key, low, P, rho, lam, hg):
+def _half(Sc, Q, key, low, P, rho, lam, hg, page=None):
     """WHERE THE HALVES MEET (the head): the bulb's own places P (rho out, lam round the half's quarter, lam 1/2 to 1)
     with the heights hg, as one half of the quarter `key` of the line lays them, on the bulb as it lies flat -> (x, y, z).
     The half's own quarter (about the arm: low; about the upright), and the share f of what the ray to the 45 bulb is
@@ -388,7 +402,7 @@ def _half(Sc, Q, key, low, P, rho, lam, hg):
     def tab(T): return np.stack([np.interp(rc, RHO, T[:, k]) for k in range(3)], -1)
     if low:
         out = -Q['tau'] * Q['n']; return _lam3(Q, P, 0.0) + f * tab(S['D']) + hg[:, None] * ((1.0 - f) * np.array([out.real, out.imag, 0.0]) + f * tab(S['Kl']))
-    x, w = _ups(Sc, Q, P, hg)
+    x, w = _ups(Sc, Q, P, hg, page)
     return x - f * tab(S['D']) + (1.0 - f) * w[:, None] * np.array([Q['n'].real, Q['n'].imag, 0.0]) + f * hg[:, None] * tab(S['Kh'])
 
 
@@ -397,16 +411,20 @@ def _grown(rho):
     return _smooth(np.clip((np.asarray(rho, float) - FIN_FROM) / (FIN_FULL - FIN_FROM), 0.0, 1.0))
 
 
-def _laid(Sc, Q, key, low, P, h):
+def _laid(Sc, Q, key, low, P, h, page=None):
     """the bulb's own places P with the heights h as a half of the quarter `key` of the line lays them, on the bulb as
-    it lies flat -> (x, y, z). Near the middle of the bulb the body has a share of its height only (_grown). A place
+    it lies flat -> (x, y, z). Near the middle of the bulb the body has a share of its height only (_grown), and is
+    never thinner than the plate that the solids are while they are flat: there the line is a third plate through the
+    bulb's middle. A place
     past the half's cut (the ray to the 45 bulb) is laid as the OTHER half lays its mirror image in the ray: the
     other half's place as far out and as far round from the ray, as high against how high its own solid stands.
-    So each half goes on past its cut as one surface with the other."""
+    So each half goes on past its cut as one surface with the other. page: where the places stand in the upright
+    copy, where the high half's places were found from there (_even)."""
     G = Sc.G; So = Q['So']; S = Q['seam'][key]; qi, qo = (S['ql'], S['qh']) if low else (S['qh'], S['ql']); P = np.asarray(P, complex).ravel()
-    h = np.broadcast_to(np.asarray(h, float), P.shape); rho, lam = _own(G, So, qi, P); rho = np.clip(rho, 0.0, 1.0); lam = np.maximum(lam, 0.5 - OVER); hg = h * _grown(rho)
+    h = np.broadcast_to(np.asarray(h, float), P.shape); rho, lam = _own(G, So, qi, P); rho = np.clip(rho, 0.0, 1.0); lam = np.maximum(lam, 0.5 - OVER)
+    hg = np.sign(h) * np.maximum(np.abs(h) * _grown(rho), np.minimum(np.abs(h), (1.0 - float(Q['a'])) * W.PLATE / 2.0))      # (never thinner than the plate the solids are while they are flat)
     x = np.zeros((len(P), 3)); past = lam < 0.5; m = ~past
-    if m.any(): x[m] = _half(Sc, Q, key, low, P[m], rho[m], lam[m], hg[m])
+    if m.any(): x[m] = _half(Sc, Q, key, low, P[m], rho[m], lam[m], hg[m], None if (page is None or low) else (page[0][m], page[1][m]))
     if past.any():
         Po = _place(G, So, qo, rho[past], 1.0 - lam[past]); ratio = np.clip(_hs(Sc, Q['a'], Po) / _hs(Sc, Q['a'], P[past]), 0.25, 4.0)
         x[past] = _half(Sc, Q, key, not low, Po, rho[past], 1.0 - lam[past], S['s'] * hg[past] * ratio)
@@ -458,7 +476,7 @@ def _frame(X, rho, psi, d=0.03):
 
 def _fin_part(G, So, qi, mesh=None):
     """the bulb's own places that a half of the body of its line is made from, seen from quarter qi: from the ray to
-    the 45 bulb to the arm, by its own coordinates (_own), from FIN_FROM out -> (a grid of the flat fractal (bool),
+    the 45 bulb to the arm, by its own coordinates (_own), from the bulb's middle out -> (a grid of the flat fractal (bool),
     the part of the grid they lie in, `on`: the bulb's own places next to them (a grid, bool)).
     The half is cut on the ray to the 45 bulb, where the other half goes on with the same surface (_laid). A surface
     made of patches cannot end ON a ray: the places reach OVER_ROOM places of the grid past the two cuts and half
@@ -471,7 +489,7 @@ def _fin_part(G, So, qi, mesh=None):
         w = C['w']; ok = np.isfinite(w.real); end, side = skin.SECS[qi]; rho = np.abs(np.where(ok, w, 0.0))
         t = (np.angle(np.where(ok, w, 1.0)) / (2.0 * math.pi)) % 1.0; d = ((t - (0.25 if side > 0 else 0.75) + 0.5) % 1.0) - 0.5; lam = 1.0 - 4.0 * (d if (side > 0) == bool(end) else -d)
         lam = 0.5 + 0.5 * (lam - 0.5) / (np.interp(np.clip(rho, 0.0, RHO[-1]), RHO, So['_la'][qi]) - 0.5)                  # (1 on the arm: _own)
-        own = ok & So['own'][r0:r1, c0:c1] & (rho >= FIN_FROM); exact = own & (lam >= 0.5) & (lam <= 1.0)
+        own = ok & So['own'][r0:r1, c0:c1]; exact = own & (lam >= 0.5) & (lam <= 1.0)
         fm[qi] = {'own': own, 'far': ndi.distance_transform_edt(~exact).astype(np.float32) if exact.any() else np.full(own.shape, 1e9, np.float32), 'by': {}}
     F = fm[qi]
 
@@ -491,6 +509,57 @@ def _fin_part(G, So, qi, mesh=None):
         reach = need
     m, box = part(reach)
     return whole(m), box, whole(F['own'])
+
+
+def _even(Sc, Q, key, mesh=None):
+    """THE UPPER HALF FROM EVEN PLACES (the head), for the high half of the quarter `key` of the line of the bulb Q
+    is of -> None (the picture's approach does not stand this bulb upright by its arms: the half is drawn from the
+    flat bulb's own places, _fin_part), or
+        'part'    (a grid of the flat fractal (bool), the part of the grid they lie in): the stretch of the grid the half is
+                  drawn FROM (Scene.graft, anywhere). Each of its places is taken for a place of the upright copy's page:
+                  one place of the grid on is one step of the grid on in the page (along the bulb's spine; up)
+        'flat'    flat(P) -> (the bulb's own flat place whose copy stands at the page's place that the grid place P is
+                  taken for (a place past the copy's edge: the place of the edge under or over it), whether that is a
+                  place of the copy, whether it is one of the piece's own: of the half or within reach of it, the
+                  page's place itself: how far along the spine, how high)
+    The piece's own places are the half's (lam from 1/2 to 1, by the bulb's own coordinates of the flat place) and,
+    as _fin_part's, those within reach of them in the page: past the two cuts by OVER_ROOM places and half a patch."""
+    from scipy import ndimage as ndi
+    G = Sc.G; b = Q['b']; So = Q['So']; Pl = W.plan(G, b, Sc.way); N = Pl.get('NET') if Pl is not None else None
+    if N is None: return None
+    import arms as AR
+    qi = Q['seam'][key]['qh']; step = G['step']; kept = So.setdefault('_even', {}); kk = (qi, Sc.way); Hh, Wd = G['full'].shape
+
+    def flat_of(s1, b1):
+        x = np.interp(s1, N['S'], N['x']); hx = np.interp(x, N['x'], N['H']); ins = (s1 > N['S'][0]) & (s1 < N['S'][-1]) & (np.abs(b1) < hx)
+        return AR.places(G, b, x, np.clip(b1 / np.maximum(hx, 1e-9), -1.0, 1.0)), ins, (np.clip(s1, N['S'][0], N['S'][-1]), np.clip(b1, -hx, hx))
+    if kk not in kept:
+        rr = np.repeat(np.linspace(0.0, 1.0, 41), 33); ll = np.tile(np.linspace(0.5, 1.0, 33), 41); s1, b1 = W.upright(G, b, Sc.way, _place(G, So, qi, rr, ll))[2:]
+        pad = (OVER_ROOM + 2 * int(round(W.MESH_STRIDE / FIN_MESH)) + EVEN_ROOM) * step           # (room for the reach of a surface half as fine as the body's own)
+        s_lo = float(s1.min()) - pad; b_lo = float(b1.min()) - pad; nc = int(math.ceil((float(s1.max()) + pad - s_lo) / step)) + 1; nr = int(math.ceil((float(b1.max()) + pad - b_lo) / step)) + 1
+        if nr > Hh or nc > Wd: kept[kk] = None
+        else:
+            # (the stretch of the grid: round the bulb's middle. Which places of the grid they are says nothing, but the solid
+            #  there is the bulb's own, which is what a picture of the plate under a piece shows)
+            M = Q['M']; r0 = min(max(int(round((G['y0'] - M.imag) / step)) - nr // 2, 0), Hh - nr); c0 = min(max(int(round((M.real - G['x0']) / step)) - nc // 2, 0), Wd - nc)
+            Pf, ins, _pg = flat_of(np.tile(s_lo + step * np.arange(nc), nr), np.repeat(b_lo + step * np.arange(nr), nc)); exact = np.zeros(nr * nc, bool)
+            if ins.any(): lam = _own(G, So, qi, Pf[ins])[1]; exact[ins] = (lam >= 0.5) & (lam <= 1.0)
+            exact = exact.reshape(nr, nc); ins = ins.reshape(nr, nc)
+            kept[kk] = {'at': (r0, c0, s_lo, b_lo), 'ins': ins, 'far': ndi.distance_transform_edt(~exact).astype(np.float32) if exact.any() else np.full(exact.shape, 1e9, np.float32), 'by': {}}
+    E = kept[kk]
+    if E is None: return None
+    r0, c0, s_lo, b_lo = E['at']; nr, nc = E['ins'].shape; mesh = FIN_MESH if mesh is None else mesh; want = max(1, int(round(W.MESH_STRIDE / max(float(mesh), 1e-6))))
+    reach = OVER_ROOM + min(W.laid_stride(mesh, nr, nc), want) // 2
+    if reach not in E['by']: E['by'][reach] = E['ins'] & (E['far'] <= reach)
+    mm = E['by'][reach]
+    if not mm.any(): return None
+    m = np.zeros(G['full'].shape, bool); m[r0:r0 + nr, c0:c0 + nc] = mm
+
+    def flat(P):
+        P = np.asarray(P, complex); c = (P.real - G['x0']) / step - c0; r = (G['y0'] - P.imag) / step - r0; Pf, ins, pg = flat_of(s_lo + step * c, b_lo + step * r)
+        ri = np.rint(r).astype(np.int64); ci = np.rint(c).astype(np.int64); ok = (ri >= 0) & (ri < nr) & (ci >= 0) & (ci < nc)
+        return Pf, ins, ok & mm[np.clip(ri, 0, nr - 1), np.clip(ci, 0, nc - 1)], pg
+    return {'part': (m, (max(r0 - 3, 0), min(r0 + nr + 4, Hh), max(c0 - 3, 0), min(c0 + nc + 4, Wd))), 'flat': flat}
 
 
 def _move(Sc, chain, X, pk, low, a=1.0):
@@ -565,6 +634,18 @@ def pieces(Sc, chain, a=1.0, turn=1.0, cells=CELLS, mesh=None):
                     return moved(P, h, q, at + sz * (al[..., None] * e_to + ou[..., None] * e_out + np.asarray(h, float)[..., None] * e_h))
                 out.append({'q': int(q), 'where': where, 'tag': ('across', chain, jf, top, low, int(q)), 'part': None, 'size': sz, 'low': low,
                             'set': (i, root, tz, nz, at, e_to, e_out, e_h, size)})
+            Ev = None if low else _even(Sc, Q, (jf, top), mesh)
+            if Ev is not None:
+                def lay_even(P, h, labs, key=(jf, top), moved=moved, Ev=Ev):
+                    """the high half from even places of the upright copy's page (_even): the grid place P is taken for a
+                    place of that page; the flat place whose copy stands there, as high as the solid stands over it (on
+                    the side the heights h are handed for), laid as the half lays it (_laid). A place past the copy's
+                    edge: the edge's, with no height. While the half is on its way: see lay."""
+                    sh = np.shape(P); Pf, ins, mine, pg = Ev['flat'](np.asarray(P, complex).ravel()); hh = (-1.0 if float(np.sum(h)) < 0 else 1.0) * np.where(ins, _hs(Sc, a, Pf), 0.0)
+                    if turn < 1.0: hh = np.where(mine, hh, hh * min(1.0, max(0.0, (turn - OPEN_FROM) / (1.0 - OPEN_FROM))))
+                    q, z = moved(Pf, hh, b, _carry(Sc, chain, a, _laid(Sc, Q, key, False, Pf, hh, pg))); return np.reshape(q, sh), np.reshape(z, sh)
+                out.append({'q': None, 'where': lay_even, 'tag': ('across', chain, jf, top, low, 'fin'), 'part': Ev['part'], 'size': 1.0, 'low': low, 'set': (jf, top, qi), 'on': None, 'free': True})
+                continue
             m, mbox, on = _fin_part(G, So, qi, mesh)
             if not m.any(): continue
 
@@ -648,16 +729,19 @@ def back(Sc, b, x):
 
         def lay(Pp, hh):
             rho, lam = _own(G, So, qi, Pp); return _half(Sc, Q, kq, low, Pp, np.clip(rho, 0.0, 1.0), np.clip(lam, 0.5, None), hh), rho, lam
-        Pc = Tb['P'][i[c] % len(Tb['P'])].copy(); hc = Tb['h'][i[c]].copy(); xc = x[c]; rho = np.zeros(len(c)); lam = np.zeros(len(c)); err = np.full(len(c), np.inf); act = np.arange(len(c))
+        Pc = Tb['P'][i[c] % len(Tb['P'])].copy(); hc = Tb['h'][i[c]].copy(); xc = x[c]; act = np.arange(len(c))
+        Pb = Pc.copy(); hb = hc.copy(); rho = np.zeros(len(c)); lam = np.zeros(len(c)); err = np.full(len(c), np.inf)                   # the best of the steps is kept
         for it in range(BACK_STEPS + 1):
-            x0, r_, l_ = lay(Pc[act], hc[act]); res = xc[act] - x0; rho[act] = r_; lam[act] = l_; err[act] = np.linalg.norm(res, axis=1)
-            go = err[act] > 0.02 * G['step']
+            x0, r_, l_ = lay(Pc[act], hc[act]); res = xc[act] - x0; er = np.linalg.norm(res, axis=1); won = er < err[act]; w = act[won]
+            Pb[w] = Pc[w]; hb[w] = hc[w]; rho[w] = r_[won]; lam[w] = l_[won]; err[w] = er[won]; go = er > 0.02 * G['step']
             if it == BACK_STEPS or not go.any(): break
             act = act[go]; x0 = x0[go]; res = res[go]
-            J = np.stack([(lay(Pc[act] + e, hc[act])[0] - x0) / e, (lay(Pc[act] + 1j * e, hc[act])[0] - x0) / e, (lay(Pc[act], hc[act] + e)[0] - x0) / e], -1)
-            fine = np.abs(np.linalg.det(J)) > 1e-3; d = res.copy()                # where the laid place does not move with the plate place (off the bulb): the point's own offset
+            u = Q['M'] - Pc[act]; u = np.where(np.abs(u) > 1e-9, u / np.maximum(np.abs(u), 1e-12), 1.0)             # the plate place is moved towards the bulb's middle and across: at the edge that stays on the bulb
+            J = np.stack([(lay(Pc[act] + e * u, hc[act])[0] - x0) / e, (lay(Pc[act] + 1j * e * u, hc[act])[0] - x0) / e, (lay(Pc[act], hc[act] + e)[0] - x0) / e], -1)
+            fine = np.abs(np.linalg.det(J)) > 1e-3; d = np.zeros_like(res); d[:, 0] = e                              # on the very edge the body has no height and the laid place does not follow: one place of the grid inwards
             if fine.any(): d[fine] = np.linalg.solve(J[fine], res[fine][..., None])[..., 0]
-            d *= np.minimum(1.0, BACK_MOST / np.maximum(np.linalg.norm(d, axis=1), 1e-12))[:, None]; Pc[act] = Pc[act] + d[:, 0] + 1j * d[:, 1]; hc[act] = hc[act] + d[:, 2]
+            d *= np.minimum(1.0, BACK_MOST / np.maximum(np.linalg.norm(d, axis=1), 1e-12))[:, None]; Pc[act] = Pc[act] + (d[:, 0] + 1j * d[:, 1]) * u; hc[act] = hc[act] + d[:, 2]
+        Pc, hc = Pb, hb
         ok = (err <= near) & (lam >= 0.5 - 1e-3) & (lam <= 1.0 + 1e-3) & (rho >= FIN_FROM - 0.01) & R.look(G, G['inside'], Pc, False) & (R.look(G, G['full'], Pc, 0) == b)
         if not ok.any(): continue
         I.append(c[ok]); P.append(Pc[ok]); H.append(hc[ok] / np.maximum(_grown(rho[ok]), 1e-3)); V.append(np.zeros(int(ok.sum()), np.int64))
@@ -673,7 +757,7 @@ def put(Sc, chain, a=1.0, turn=1.0, fin=True, bulbs=True, halves=(True, False), 
     for Pc in pieces(Sc, chain, a, turn, cells, mesh):
         if Pc['low'] not in halves: continue
         if Pc['q'] is None:
-            if fin: Sc.graft(b, None, Pc['where'], Pc['tag'], a, part=Pc['part'], phase=turn, mesh=mesh, on=Pc['on']); n += 1
+            if fin: Sc.graft(b, None, Pc['where'], Pc['tag'], a, part=Pc['part'], phase=turn, mesh=mesh, on=Pc['on'], anywhere=bool(Pc.get('free'))); n += 1
         elif bulbs: Sc.graft(b, Pc['q'], Pc['where'], Pc['tag'], a, phase=turn, size=Pc['size']); n += 1
     return n
 

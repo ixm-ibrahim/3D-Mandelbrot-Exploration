@@ -79,7 +79,7 @@ import lines as L
 import wish as W
 import own as OW
 
-VERSION = 'arms 8'
+VERSION = 'arms 9'
 MOST = 400000                        # the warmth is worked out on at most this many places; a larger bulb: on every 2nd (3rd ...) place
 NX, NJ, NL = 512, 256, 128           # the net: so many arms from the root to the far end; each taken back to the plate at NJ even steps of its
                                      # own measure, and kept at NL even shares lam (half of them either side of the spine)
@@ -223,7 +223,7 @@ def _middle(G, rows):
     return out
 
 
-def _sig(G): return '%s|%s|%d|%d|%d|%d' % (VERSION, OW._sig(G), NX, NJ, NL, MOST)
+def _sig(G): return '%s|%s|%d|%d|%d|%d|%d' % (VERSION, OW._sig(G), NX, NJ, NL, MOST, W.PAIRS_ENDS)
 
 
 def _make_net(G):
@@ -245,18 +245,18 @@ def _make_net(G):
     # place is where its own angle round the edge puts it (the row r of `last` rows lies at r / (2 last) of the round on
     # one side and as far back on the other), which is never the same for two rows. The rows of partner points in between
     # are laid evenly between them (no corner at a row), so that the arms lie side by side without a jump
-    gy, gx = np.nonzero(Wm.edge); ea = al[gy, gx]; rr = np.arange(last + 1) / (2.0 * last)
+    gy, gx = np.nonzero(Wm.edge); ea = al[gy, gx]; rows = np.asarray(K['X'], float); rr = rows / (2.0 * last)      # (the rows nearer the two ends among them: wish._edge_ends)
 
     def on_disc(z):
         cx, cy = _cell(G, box, s, off, z); return float(ea[int(np.argmin((gx - cx) ** 2 + (gy - cy) ** 2))])
-    far = on_disc(Bd['line'][-1]); aL = np.array([0.0] + [on_disc(z) for z in K['zl'][1:-1]] + [far]); aR = np.array([2.0 * math.pi] + [on_disc(z) for z in K['zr'][1:-1]] + [far])
+    far = on_disc(Bd['line'][-1]); aL = np.array([0.0] + [on_disc(z) for z in K['ZL'][1:-1]] + [far]); aR = np.array([2.0 * math.pi] + [on_disc(z) for z in K['ZR'][1:-1]] + [far])
     cL = np.interp(rr, tt, aa); cR = np.interp(1.0 - rr, tt, aa)
     if np.abs(aL - cL)[1:-1].sum() <= np.abs(aL - (2.0 * math.pi - cR))[1:-1].sum():      # (the points on the left are the ones at the small angles)
         aL = (1.0 - ENDS_APART) * np.maximum.accumulate(np.clip(aL, 0.0, far)) + ENDS_APART * np.clip(cL, 0.0, far)
         aR = 2.0 * math.pi - ((1.0 - ENDS_APART) * np.maximum.accumulate(np.clip(2.0 * math.pi - aR, 0.0, 2.0 * math.pi - far)) + ENDS_APART * np.clip(2.0 * math.pi - cR, 0.0, 2.0 * math.pi - far))
         aL[0] = 0.0; aR[0] = 2.0 * math.pi; aL[-1] = aR[-1] = far
     aL = np.maximum.accumulate(np.clip(aL, 0.0, far)); fr = 2.0 * math.pi - far; aR = np.maximum.accumulate(np.clip(2.0 * math.pi - aR, 0.0, fr))     # (on the right: counted the other way round)
-    xt = np.linspace(0.0, last, 16 * NX + 1); rows = np.arange(last + 1, dtype=float); aLt = PchipInterpolator(rows, aL)(xt); aRt = 2.0 * math.pi - PchipInterpolator(rows, aR)(xt)
+    xt = W.net_numbers(last, 16 * NX + 1); aLt = PchipInterpolator(rows, aL)(xt); aRt = 2.0 * math.pi - PchipInterpolator(rows, aR)(xt)
 
     def ends(x):                                                           # the two ends of the arm x on the disc's edge: on the right, on the left
         return np.exp(1j * np.interp(x, xt, aRt)), np.exp(1j * np.interp(x, xt, aLt))
@@ -286,7 +286,7 @@ def _make_net(G):
     ys, xs = np.nonzero(m); keep = max(1, int(math.sqrt(len(ys) / float(BACK_PTS)))); pick = (((ys % keep) == 0) & ((xs % keep) == 0)) | Wm.edge[ys, xs]
     zz = (G['x0'] + step * ((xs - off) * s + box[2])) + 1j * (G['y0'] - step * ((ys - off) * s + box[0]))
     pts = np.stack([z.real[pick], z.imag[pick]], -1); vals = np.stack([zz.real[pick], zz.imag[pick]], -1); lin = LinearNDInterpolator(pts, vals); near = NearestNDInterpolator(pts, vals)
-    xi = last * np.arange(NX + 1) / float(NX); tj = np.arange(NJ + 1) / float(NJ); q = on_arm(xi[:, None], tj[None, :] + 0.0 * xi[:, None]); qq = np.stack([q.real.ravel(), q.imag.ravel()], -1)
+    xi = W.net_numbers(last, NX + 1); NA = len(xi) - 1; tj = np.arange(NJ + 1) / float(NJ); q = on_arm(xi[:, None], tj[None, :] + 0.0 * xi[:, None]); qq = np.stack([q.real.ravel(), q.imag.ravel()], -1)
     val = lin(qq); miss = ~np.isfinite(val[:, 0])
     if miss.any(): val[miss] = near(qq[miss])
     Zt = (val[:, 0] + 1j * val[:, 1]).reshape(q.shape)
@@ -297,24 +297,24 @@ def _make_net(G):
     wj = np.clip(np.minimum(tj, 1.0 - tj) * NJ / (3.0 * BACK_SOFT[1]), 0.0, 1.0)[None, :]; pin = np.where(tj[None, :] < 0.5, e0[:, None], e1[:, None]); Zt = wj * Zt + (1.0 - wj) * ((1.0 - wj) * pin + wj * Zt)
     # where on its arm a place lies: by the arm's own measure t (seen), counted from where the arm crosses the bulb's spine as it
     # is drawn (where it does not: the disc's straight line from the root to the far end) to its two ends
-    tx = np.full(NX + 1, 0.5)
-    for n in range(1, NX):                                                 # (first: where it crosses the disc's line from the root to the far end)
+    tx = np.full(NA + 1, 0.5)
+    for n in range(1, NA):                                                 # (first: where it crosses the disc's line from the root to the far end)
         cr = np.nonzero(np.sign(q[n, :-1].imag) * np.sign(q[n, 1:].imag) <= 0)[0]
         if len(cr): j = int(cr[len(cr) // 2]); d = q[n, j].imag - q[n, j + 1].imag; tx[n] = (j + (q[n, j].imag / d if abs(d) > 1e-14 else 0.5)) / NJ
     tx[0] = tx[1]; tx[-1] = tx[-2]
     _s, side, _ok = W.chart(Bd, Zt)
-    for n in range(1, NX):
+    for n in range(1, NA):
         cr = np.nonzero((side[n, :-1] < 0) & (side[n, 1:] >= 0))[0]
         if len(cr): u = cr + side[n, cr] / (side[n, cr] - side[n, cr + 1]); tx[n] = float(u[int(np.argmin(np.abs(u / NJ - tx[n])))]) / NJ
     tx[1:-1] = ndi.gaussian_filter1d(tx[1:-1], 2.0, mode='nearest'); tx = np.clip(tx, 0.02, 0.98)
 
     def share(t, tx_): return np.where(t >= tx_, (t - tx_) / (1.0 - tx_), -(tx_ - t) / tx_)
-    lam = np.clip(share(tau, np.interp(x * NX / float(last), np.arange(NX + 1.0), tx)), -1.0, 1.0)
+    lam = np.clip(share(tau, np.interp(x, xi, tx)), -1.0, 1.0)
     X = np.full(m.shape, np.nan, np.float32); X[m] = x; LAM = np.full(m.shape, np.nan, np.float32); LAM[m] = lam
-    lm = np.linspace(-1.0, 1.0, NL + 1); Z = np.zeros((NX + 1, NL + 1), complex)
-    for n in range(NX + 1):
+    lm = np.linspace(-1.0, 1.0, NL + 1); Z = np.zeros((NA + 1, NL + 1), complex)
+    for n in range(NA + 1):
         tq = np.where(lm >= 0, tx[n] + lm * (1.0 - tx[n]), tx[n] * (1.0 + lm)); Z[n] = np.interp(tq, tj, Zt[n].real) + 1j * np.interp(tq, tj, Zt[n].imag)
-    return {'box': box, 's': int(s), 'off': float(off), 'X': X, 'LAM': LAM, 'Z': Z, 'last': int(last)}
+    return {'box': box, 's': int(s), 'off': float(off), 'X': X, 'LAM': LAM, 'Z': Z, 'xi': xi, 'last': int(last)}
 
 
 def net(G):
@@ -327,7 +327,7 @@ def net(G):
     if os.path.isfile(path):
         try:
             F = np.load(path, allow_pickle=False)
-            if str(F['sig']) == _sig(G): N = {'box': tuple(int(a) for a in F['box']), 's': int(F['s']), 'off': float(F['off']), 'X': F['X'], 'LAM': F['LAM'], 'Z': F['Z'], 'last': int(F['last'])}
+            if str(F['sig']) == _sig(G): N = {'box': tuple(int(a) for a in F['box']), 's': int(F['s']), 'off': float(F['off']), 'X': F['X'], 'LAM': F['LAM'], 'Z': F['Z'], 'xi': F['xi'], 'last': int(F['last'])}
         except Exception: N = None
     if N is None:
         G['_net_busy'] = True
@@ -336,7 +336,7 @@ def net(G):
         if N is not None:
             try:
                 os.makedirs(B.CACHE, exist_ok=True); tmp = path[:-4] + '.%d.part.npz' % os.getpid()
-                np.savez_compressed(tmp, sig=_sig(G), box=np.array(N['box']), s=np.array(N['s']), off=np.array(N['off']), X=N['X'], LAM=N['LAM'], Z=N['Z'], last=np.array(N['last'])); os.replace(tmp, path)
+                np.savez_compressed(tmp, sig=_sig(G), box=np.array(N['box']), s=np.array(N['s']), off=np.array(N['off']), X=N['X'], LAM=N['LAM'], Z=N['Z'], xi=N['xi'], last=np.array(N['last'])); os.replace(tmp, path)
             except Exception: pass
     G['_net'] = N; return N
 
@@ -402,7 +402,7 @@ def places(G, b, x, lam):
     way, rev, swap = st; x = np.asarray(x, float); lam = np.asarray(lam, float); x, lam = np.broadcast_arrays(x, lam)
     if rev: x = N['last'] - x
     if swap: lam = -lam
-    Z = N['Z']; fi = np.clip(x * NX / float(N['last']), 0.0, NX - 1e-9); i = fi.astype(np.int64); a = fi - i; lc = np.clip(lam, -1.0, 1.0)
+    Z = N['Z']; xi = N['xi']; fi = np.clip(np.interp(x, xi, np.arange(len(xi), dtype=float)), 0.0, len(xi) - 1.0 - 1e-9); i = fi.astype(np.int64); a = fi - i; lc = np.clip(lam, -1.0, 1.0)
     fj = np.clip((lc + 1.0) * 0.5 * NL, 0.0, NL - 1e-9); j = fj.astype(np.int64); c_ = fj - j
     out = (1 - a) * ((1 - c_) * Z[i, j] + c_ * Z[i, j + 1]) + a * ((1 - c_) * Z[i + 1, j] + c_ * Z[i + 1, j + 1])
     far = np.abs(lam) > 1.0
