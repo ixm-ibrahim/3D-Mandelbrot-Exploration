@@ -57,7 +57,7 @@ STEP_SPACE = 0.006                   # how far the places of the grid of space a
 MARGIN = 0.12                        # the grid of space reaches this far beyond the flat fractal
 ROUNDS = 3                           # the rounds slide 4 placed by hand
 NEAREST = False                      # True: a point with no bulb under it takes the nearest bulb's own line (tried: it changes little)
-VERSION = 'lie 13'
+VERSION = 'lie 14'
 
 _owner = {}
 

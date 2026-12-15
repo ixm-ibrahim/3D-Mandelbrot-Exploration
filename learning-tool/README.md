@@ -518,7 +518,7 @@ halfway.
   Twisted's middle bulb one is left out where eleven were, and 99 in 100 are under 25 grid steps long where they
   were under 50. `Scene.graft(anywhere=True)` draws it; a piece put elsewhere is no longer judged by the upright page
   of the bulb it is drawn on (`Scene._mesh`: that page's folded patches were left out of the low halves too).
-- The two halves of a quarter are one surface (`_fin_part`, `OVER`, `OVER_ROOM`, `OPEN_FROM`;
+- The two halves of a quarter are one surface (`_fin_part`, `_laid`, `OVER_ROOM`, `OPEN_FROM`;
   `wish.Scene.graft`: `on`). The half about the arm and the half about the upright are two pieces, cut on the 45
   bulb's page. Both lay a place of that page at the same spot: the seam is the one place both rays are moved
   to. They still showed a hairline
@@ -526,9 +526,13 @@ halfway.
   a piece came to the piece's `where` with the height 0, so at the cut each half's surface dived to its middle
   sheet over one patch (nine to fifteen places of the grid), and the wall's shading flickered against the other
   half. Now a piece is told which places next to it are the bulb's own (`graft(on=...)`): they keep their
-  heights, and the surface ends open, not in a wall. Each half reaches two places of the grid and half a patch
-  past the cut, on the same surface as the other: a place past a half's cut is laid as the other half lays its
-  mirror image in the ray (`_laid`). While a half is on its way round
+  heights, and the surface ends open, not in a wall. Both halves end ON the seam: a patch that reaches across
+  the cut has its places past the cut laid on the seam itself, as far out as they lie, on the seam's own side
+  there (`_laid`; the seam's tables `M` and `F` of `_geom`), and a piece holds no place past its cut except near
+  the bulb's middle, where the body has no height of its own. (Until 15 Dec each half went on past the cut, two
+  places of the grid and half a patch, as the other half's surface, drawn from its own places. The two surfaces
+  of patches did not fall on each other: on Twisted each showed through the other in splinters along the
+  cuts of a line.) While a half is on its way round
   (slide 1's step 4) its cut is closed, and opens over the last tenth of the way.
 - What the lines cost a page (`across.FIN_MESH`). A line is eight pieces of its bulb's own body and 20 to 60 side
   bulbs; the bodies were nine tenths of the bytes. A body is smooth, so the 3D view's surface of it is made from
@@ -556,11 +560,11 @@ halfway.
 - The test with the three lines, measured (`lie.kept`, `across.back`; approach 3, eight bulbs with a line of each
   shape). Places inside the drawn pieces of the lines, at 0.85 of each piece's height. Of the places of the side
   bulbs the test keeps every one: 18 914 of 18 914 for the Basilica, 32 510 of 32 510 for the Rabbit, 36 566 of
-  36 566 for Twisted, 27 918 of 27 918 for the Mandelbrot set. Of the places of the bodies it keeps 37 935 of
-  38 084 (Basilica, 99.6%), 38 285 of 38 400 (Rabbit, 99.7%), 37 382 of 38 400 (Twisted, 97.3%) and 38 058 of
-  38 100 (Mandelbrot set, 99.9%). Taken back, a place of a drawn body returns its own plate place and height
-  within 1.5 steps of the grid for 20 263 of 20 434 places (Basilica), 21 478 of 21 732 (Rabbit), 16 488 of 18 446
-  (Twisted, 89%) and 21 895 of 21 898 (Mandelbrot set). The bodies' misses came with the line as the bulb's own
+  36 566 for Twisted, 27 918 of 27 918 for the Mandelbrot set. Of the places of the bodies it keeps 37 342 of
+  37 500 (Basilica, 99.6%), 38 280 of 38 400 (Rabbit, 99.7%), 37 317 of 38 400 (Twisted, 97.2%) and 36 730 of
+  36 732 (Mandelbrot set). Taken back, a place of a drawn body returns its own plate place and height
+  within 1.5 steps of the grid for 22 013 of 22 364 places (Basilica), 23 534 of 24 060 (Rabbit), 18 209 of 20 944
+  (Twisted, 87%) and 24 508 of 24 508 (Mandelbrot set). The bodies' misses came with the line as the bulb's own
   wedges (while it was laid over a ring the test kept every place): where a body's placing lies over itself
   (next) a point has two places it could be the copy of, and on Twisted a high half is now drawn a little beside
   where the way back looks for it (the bullet on even places, above).
