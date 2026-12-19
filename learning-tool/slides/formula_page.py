@@ -30,10 +30,14 @@ def grids(k):
     in the fractal's own plane, the same on the tool's rotated plate). Kept in cache."""
     import base as B, wish as W, lie as LI
     path = os.path.join(B.CACHE, 'formula_page_%d.npz' % k); st = STEP[k]; bx, by, bh = BOX[k]
+    xs = np.arange(-bx, bx + 1e-9, st); ys = np.arange(-by, by + 1e-9, st); hs = np.arange(-bh, bh + 1e-9, st)
     if os.path.isfile(path):
         Z = np.load(path)
-        if float(Z['step']) == st: return Z['T'], Z['F'], st, complex(Z['frame']), complex(Z['plate'])
-    xs = np.arange(-bx, bx + 1e-9, st); ys = np.arange(-by, by + 1e-9, st); hs = np.arange(-bh, bh + 1e-9, st)
+        if float(Z['step']) == st:
+            if 'rule' in Z.files and str(Z['rule']) == RULE: return Z['T'], Z['F'], st, complex(Z['frame']), complex(Z['plate'])
+            T = Z['T']; fr = complex(Z['frame']); ep = complex(Z['plate']); name, c = FM.FRACTALS[k]; F = np.zeros_like(T); Y, H = np.meshgrid(ys, hs, indexing='ij')
+            for i, x in enumerate(xs): zz = (x + 1j * Y) * fr; F[i] = FM.kept(c, zz.real, zz.imag, H, rounds=60)      # the test's half is kept
+            np.savez_compressed(path, T=T, F=F, step=st, frame=fr, plate=ep, rule=RULE); return T, F, st, fr, ep
     G = W.geo(k); z = G['bodies'][G['mid']]['line']; d = z[-1] - z[0]; ep = d / abs(d); mid = (z[0] + z[-1]) / 2
     fr = ep / np.exp(1j * np.deg2rad(B.F[k]['angle'])); name, c = FM.FRACTALS[k]
     T = np.zeros((len(xs), len(ys), len(hs)), bool); F = np.zeros_like(T); Y, H = np.meshgrid(ys, hs, indexing='ij'); t0 = time.time()
@@ -41,22 +45,28 @@ def grids(k):
         p = mid + (x + 1j * Y) * ep; kp, _n = LI.kept(k, p.ravel(), H.ravel(), way=3, across=True); T[i] = kp.reshape(Y.shape)
         zz = (x + 1j * Y) * fr; F[i] = FM.kept(c, zz.real, zz.imag, H, rounds=60)
         if i % 32 == 0: print('   %s: row %d of %d (%.0f s)' % (name, i, len(xs), time.time() - t0), flush=True)
-    np.savez_compressed(path, T=T, F=F, step=st, frame=fr, plate=ep); return T, F, st, fr, ep
+    np.savez_compressed(path, T=T, F=F, step=st, frame=fr, plate=ep, rule=RULE); return T, F, st, fr, ep
 
 
+RULE = 'line1'                       # the formula's rule the kept grids were made with (formula.ARM_END and the end rule of fold): another name makes the formula's grids anew
 FINER = {0: 3, 1: 3, 3: 2}           # the skins are taken from a grid this many times as fine, worked out near the skin alone (Twisted: the formula's skin has five times the others' points)
 BAND = 2                             # ... within this many places of the coarse grid from the coarse skin
 
 
 def finer(k):
     """both solids on a grid FINER times as fine: a place near a solid's skin is asked anew, every other place takes
-    the answer of the coarse place it lies in -> (test, formula, the fine step). Kept in cache."""
+    the answer of the coarse place it lies in -> (test, formula, the fine step). Kept in cache: the test's in one
+    file, the formula's in another that carries the formula's rule in its name."""
     import base as B, wish as W, lie as LI
-    T, F, st, fr, ep = grids(k); R = FINER[k]; path = os.path.join(B.CACHE, 'formula_page_fine_%d_%d_%d.npz' % (k, R, BAND))
-    if os.path.isfile(path): Z = np.load(path); return Z['T'], Z['F'], st / R
-    bx, by, bh = BOX[k]; name, c = FM.FRACTALS[k]; G = W.geo(k); z = G['bodies'][G['mid']]['line']; mid = (z[0] + z[-1]) / 2
-    off = (np.arange(R) - (R - 1) / 2.0) * st / R; o = np.stack(np.meshgrid(off, off, off, indexing='ij'), -1).reshape(-1, 3); out = []; t0 = time.time()
-    for V, which in ((T, 'test'), (F, 'formula')):
+    T, F, st, fr, ep = grids(k); R = FINER[k]; out = []; t0 = time.time()
+    both = os.path.join(B.CACHE, 'formula_page_fine_%d_%d_%d.npz' % (k, R, BAND))             # (how the two were kept before)
+    paths = (os.path.join(B.CACHE, 'formula_page_fine_T_%d_%d_%d.npz' % (k, R, BAND)), os.path.join(B.CACHE, 'formula_page_fine_F_%d_%d_%d_%s.npz' % (k, R, BAND, RULE)))
+    bx, by, bh = BOX[k]; name, c = FM.FRACTALS[k]
+    off = (np.arange(R) - (R - 1) / 2.0) * st / R; o = np.stack(np.meshgrid(off, off, off, indexing='ij'), -1).reshape(-1, 3)
+    for V, which, path in ((T, 'test', paths[0]), (F, 'formula', paths[1])):
+        if os.path.isfile(path): out.append(np.load(path)['V']); continue
+        if which == 'test' and os.path.isfile(both): V3 = np.load(both)['T']; np.savez_compressed(path, V=V3); out.append(V3); continue
+        if which == 'test': G = W.geo(k); z = G['bodies'][G['mid']]['line']; mid = (z[0] + z[-1]) / 2
         band = ndi.binary_dilation(V, iterations=BAND) & ~ndi.binary_erosion(V, iterations=BAND, border_value=1); ix, iy, ih = np.nonzero(band)
         V3 = np.repeat(np.repeat(np.repeat(V, R, 0), R, 1), R, 2); res = np.zeros((len(ix), R ** 3), bool)
         for a in range(0, len(ix), 12000):
@@ -67,8 +77,8 @@ def finer(k):
             res[sl] = np.asarray(kp).reshape(x.shape)
         j = np.arange(R); J = np.stack(np.meshgrid(j, j, j, indexing='ij'), -1).reshape(-1, 3)
         for n in range(R ** 3): V3[ix * R + J[n, 0], iy * R + J[n, 1], ih * R + J[n, 2]] = res[:, n]
-        out.append(V3); print('   %s: the %s finer near its skin, %d places asked (%.0f s)' % (name, which, res.size, time.time() - t0), flush=True)
-    np.savez_compressed(path, T=out[0], F=out[1]); return out[0], out[1], st / R
+        np.savez_compressed(path, V=V3); out.append(V3); print('   %s: the %s finer near its skin, %d places asked (%.0f s)' % (name, which, res.size, time.time() - t0), flush=True)
+    return out[0], out[1], st / R
 
 
 def skin(V, other, near=4):
@@ -96,7 +106,7 @@ def page():
         a = FM.against(k); b = FM.against_space(k)
         data[str(k)] = {'name': name, 'c': '%g %s %gi' % (c.real, '+' if c.imag >= 0 else '-', abs(c.imag)), 'dims': list(T.shape), 'step': st,
                         'turn': math.atan2(ep.imag, ep.real), 'test': {'n': nT, 'b': bT}, 'formula': {'n': nF, 'b': bF},
-                        'e': '%.2f' % math.degrees(math.atan2(e.imag, e.real)), 'L': '%.4f' % abs(r), 'q': FM.meet(c), 'period': FM.period(c),
+                        'e': '%.2f' % math.degrees(math.atan2(e.imag, e.real)), 'L': '%.4f' % abs(r), 'A': '%.4f' % FM.arm_end(c), 'q': FM.meet(c), 'period': FM.period(c),
                         'pages': ['%.3f' % v for v in a], 'space': ['%.3f' % v for v in b],
                         'cuts': png64(os.path.join(FM.LOOKS, 'formula_against_%d.png' % k))}
         print('%-9s skin: the test %d points, the formula %d' % (name, nT, nF), flush=True)
@@ -155,9 +165,9 @@ th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--gre
 <h2>Where the two differ, and why</h2>
 <ul>
 <li><b>The 45 bulb of a line across comes twice.</b> The low half of a quarter is the flat page rotated about the arm, the high half the upright page rotated about the upright. They fit only if the flat bulb's 45 bulb hangs at 45 degrees. The Basilica's hangs at 48.55 degrees from the spine, so it comes at 41.45 and at 48.55 degrees above the arm. The test shows one because the tool moves both onto the middle between them, which is chosen, not derived.</li>
-<li><b>Two bulbs at one place go round the arm and the upright as well.</b> On the Rabbit four bulbs stand about the arm's end and about the top, where the test has two.</li>
-<li><b>The skin between the three lines is not bare.</b> The formula's body has lobes there (the red of "Both"): 15 to 17 hundredths of the test's volume besides the test. A step without a jump cannot leave them out: next to a bulb's 45 bulb the step is one to one onto the surroundings of the next bulb's 90 bulb, where that bulb's line across rises.</li>
-<li><b>Twisted fails.</b> The formula's three lines are straight lines through 0. Twisted's spine is bent: its direction at 0 and the direction from 0 to its root lie 15 degrees apart (the Rabbit 1, the Basilica 0), and the fold lays parts of other bulbs down.</li>
+<li><b>A bulb beyond the end of the arm comes out smaller.</b> A quarter is made only where the middle bulb is under the point. Over the bulb that hangs on the arm's end the point gets no quarter; part B's step carries it, and part B's body over a bulb is lower than the bulb stood upright (the blue rims of the page across).</li>
+<li><b>The skin between the three lines is not bare.</b> The formula's body has lobes there (the red of "Both"): 12 to 17 hundredths of the test's volume besides the test. A step without a jump cannot leave them out: next to a bulb's 45 bulb the step is one to one onto the surroundings of the next bulb's 90 bulb, where that bulb's line across rises.</li>
+<li><b>Twisted fails.</b> The formula's three lines are straight lines through 0. Twisted's spine is bent: its direction at 0 and the direction from 0 to its root lie 15 degrees apart (the Rabbit 1, the Basilica 0), and the fold lays parts of other bulbs down. At the middle of the same bulb of the Mandelbrot set, c = 0.2819 + 0.5301i, they lie 2.5 degrees apart, and there the formula and the test share 0.869 of what either keeps.</li>
 </ul>
 <p class="cap">The formula and the measuring: <code>learning-tool/slides/formula.py</code>. This page: <code>learning-tool/slides/formula_page.py</code>.</p>
 </main>
@@ -209,7 +219,7 @@ function show(){const D=DATA[cur];press(document.getElementById("fr"),cur);press
   document.getElementById("line").textContent=LINES[mode];
   const key=document.getElementById("key");key.style.display=mode==="both"?"":"none";key.innerHTML='<i style="background:#d4482e"></i>the formula alone<i style="background:#3a7acc"></i>the test alone';
   document.getElementById("cuts").src=D.cuts;
-  document.getElementById("nums").textContent="For the "+D.name+" (c = "+D.c+", a cycle of "+D.period+"): e at "+D.e+" degrees, L = "+D.L+", q = "+D.q+". All three come from the path of 0 under z·z + c.";
+  document.getElementById("nums").textContent="For the "+D.name+" (c = "+D.c+", a cycle of "+D.period+"): e at "+D.e+" degrees, L = "+D.L+", A = "+D.A+", q = "+D.q+". All four come from the path of 0 under z·z + c.";
   for(const r of document.querySelectorAll("#tab tr[data-k]"))r.className=r.dataset.k===cur?"on":"";ask();}
 function build(){const fr=document.getElementById("fr"),md=document.getElementById("md");
   for(const k of ORDER){const b=el("button",{"data-v":k},DATA[k].name);b.onclick=()=>{cur=k;show();};fr.appendChild(b);}
@@ -219,10 +229,13 @@ function build(){const fr=document.getElementById("fr"),md=document.getElementBy
    "1. The point lies down. The smallest of |x|, |y|, |h| says beside which page it stands:\n"+
    "     |h| smallest   the flat page      it stays\n"+
    "     |y| smallest   the upright page   (x, y, h) <- (x, -h, y)    a quarter about the spine\n"+
-   "                    only where |x| < L and within 180/q degrees of the spine, seen from the nearer end\n"+
    "     |x| smallest   the page across\n"+
    "                    |y| >= |h|         (x, y, h) <- (h, y, -x)    a quarter about the arm\n"+
-   "                    |h| >  |y|         (x, y, h) <- (y, -h, -x)   about the upright, then the spine\n\n"+
+   "                    |h| >  |y|         (x, y, h) <- (y, -h, -x)   about the upright, then the spine\n"+
+   "   A quarter is made only between the ends of its line (|x| < L, |y| < A, |h| < A) and within\n"+
+   "   180/q degrees of the line, seen from the nearer end. About the upright it goes on beyond the\n"+
+   "   end into a bulb standing in line with it (q even), within the same 180/q degrees.\n"+
+   "   A point that gets no quarter stays: another bulb is under it, and step 2 takes it on.\n\n"+
    "2. One step of part B's formula (the furthest point):\n"+
    "     z <- (x + iy)² · e² + c\n"+
    "     h <- h · (2 |x + iy| + |h|)\n\n"+
