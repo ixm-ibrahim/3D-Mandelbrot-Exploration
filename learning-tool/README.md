@@ -63,6 +63,7 @@ In `slides/`:
 | `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a bulb's spine, which an earlier slide ran; no slide uses that rule now |
 | `lie.py` | Part C's test for one point of space, run for every point: part B's sphere test, and a point that is not kept is rotated a quarter about one of the three lines of a bulb and asked again: about the spine of the bulb under it (it lies down; in ways 2 and 3 of slide 2 it is slid back as well), or about the arm or the upright of a bulb whose line across is near (`across.back`). Every way is followed, and after a quarter the next one is about a bulb that hangs where the point came down, never the same bulb again (only what hangs on a bulb was carried round with it). In each of the three ways of standing a bulb upright. It runs the test on a grid of space and measures it against the manual approach's pieces of slide 3. Slides 5 to 7 stand on it |
+| `formula.py` | Part C's test as one formula for space: one step, repeated on the point itself, that looks up no bulb. It names the middle bulb's three lines alone (three numbers of c, from the path of 0), lays the point down about the line it stands beside and then makes one step of part B's formula. `python slides/formula.py` measures it against `lie.py`'s test, on the three pages through the middle bulb and in space, and draws `looks/formula_*.png`. No slide shows it yet; see "The test as one formula for space" |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
 | `c1/`, `cw/`, `cy/`, `c2/` to `c6/`, `c9/`, `c8/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `cy/` slide 3, `c2/` to `c6/` are slides 4 to 8, `c9/` is slide 9 and `c8/` slide 10) |
@@ -146,6 +147,8 @@ against). It is
 not yet *a formula for space*: one formula repeated on the point in space, as squaring and adding c is on the flat
 plane. The test still looks things up that are worked out beforehand on the flat fractal (every bulb's three lines,
 which bulb hangs on which, the partner points).
+(`formula.py` is such a formula, worked out after the slides and measured against the test: "The test as one
+formula for space", at the end of this part. The slides do not show it and still say "not yet a formula".)
 
 - Slides 1 to 4 are a wish, made by the manual approach (`wish.py`; the line across: `across.py`): bulb spines,
   upright surfaces and what stands upright are put where we say; the inflation
@@ -680,6 +683,91 @@ made.
   xz copy's own unevenness shows in the upper halves: on the Twisted fractal that copy folds a little beside
   the xz bulb on one side, and the line has the same crease there.
 - The first line ends in the flat bulb's own horn (`skin.inner`: `centred`; `skin._arm_at`; `skin._yz_lay`, `'arm'` of `skin._yz_base`). Where the line reaches the plate at an xy bulb it is the flat bulb there, rotated a quarter about the horn that ends in that bulb. The half that ends at the xy bulb is laid by the straight line from the bulb's middle to the xy bulb's root; on the Twisted fractal the horn's middle lies up to 0.03 beside that line and is hooked at the root, so the line's end stood beside the flat horn by as much as the horn is wide. Now (1) the bulb's arm runs along the middle of the horn (the places as far from the edge on either side), into the root along the hook; (2) the half is sheared along the straight line so that the arm's places lie on the arms' line; (3) the horn's own places (wholly from 0.88 of the arm's length on) are laid by the arm alone: as far along as the arm's nearest place, as high as they lie off it. On the Twisted fractal those places are within 0.001 of the flat horn rotated a quarter about its middle (before: 0.02 to 0.04). Basilica and Rabbit are as they were (their arms are straight; places move by 0.001).
+
+The test as one formula for space (`formula.py`; worked out after slides 1 to 8, shown on no slide yet). The test
+looks up every bulb's three lines and which bulb hangs on which. The formula names the three lines of one bulb
+alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by itself.
+
+- Why one bulb is enough. One step of z*z + c takes every bulb onto the next bulb of its chain, one to one, and
+  with it the bulb's spine, arm and upright onto the next bulb's. The middle bulb is the only bulb the step folds
+  double: its spine and its arm both go onto the next bulb's spine, its two lines at 45 degrees onto the next
+  bulb's arm. So every bulb's lines are the middle bulb's, taken back through the formula, and a point that is
+  followed forward comes over the middle bulb by itself. The quarter the test makes about the line of the bulb
+  under the point is then made there, about the middle bulb's line. Nothing says which bulb is under a point.
+- Three numbers of c, all from the path of 0 under the flat formula (`spine_dir`, `root`, `meet`). With p the
+  length of the cycle and z_j the place of 0 after j steps, one round of the cycle is z -> D z*z near 0, with
+  D = 2 z_1 * 2 z_2 * ... * 2 z_(p-1). (1) e = conj(D) / |D|: the direction the round leaves as it is, the spine's
+  direction at 0. (2) The root: the place the round leaves where it is, f^p(w) = w, by Newton's method from
+  e / |D|; L is how far it is from 0. It is the end of the test's own line to 16 digits on all three fractals.
+  (3) q: how many bulbs meet at the root, p over the root's own cycle length (the Basilica 2, the Rabbit 3,
+  Twisted 4).
+- The step, for a point (z, h), h with its sign; x + iy = z * conj(e), so x runs along the spine and y across it.
+  First the point lies down. The smallest of |x|, |y|, |h| says which of the middle bulb's three pages it stands
+  beside. |h| smallest, the flat page: it stays. |y| smallest, the upright page: a quarter about the spine,
+  (x, y, h) <- (x, -h, y). |x| smallest, the page across: a quarter about the arm, (x, y, h) <- (h, y, -x), where
+  |y| >= |h|, and about the upright and then the spine, (x, y, h) <- (y, -h, -x), where |h| > |y|. Then one step
+  of part B's formula, its first pick (`picks.py`, "the furthest point"): z <- (x + iy)^2 * e^2 + c and
+  h <- h * (2 |x + iy| + |h|). A point is kept if it never leaves the ball of radius 4. On the flat page the
+  formula is z*z + c: of 90 601 places of the Basilica's plane none is kept differently.
+- Where the spine ends. The quarter about the spine is made between the spine's ends alone, |x| < L, and there
+  inside the middle bulb's own share of the full turn: q bulbs meet at the root, each has 1/q of the turn, so a
+  point is laid down if it is within 180/q degrees of the spine as seen from the nearer end. Without that the
+  formula stands the Rabbit's two ears upright about the middle bulb's spine as well (upright page 0.477, and
+  1.28 times the test's volume besides the test); the test says the same in its own words ("only beside the line
+  itself, not past its ends, and only if the place the point comes down over belongs to the bulb or its family").
+  For the Basilica, where two bulbs meet, the share is all that lies between the ends.
+- Measured against the test (`lie.kept`, approach 3, with the lines across; `python slides/formula.py`). The pages
+  are the three planes through the middle bulb's middle, 420 by 420 places each; space is a grid 0.025 apart round
+  the middle bulb (685 685 places for the Basilica, 426 465 for the other two). "Both of either": of the places the test or the formula keeps, the
+  share both keep.
+
+  | | flat page | upright page | page across | space: both of either | of the test's places kept | kept besides, as a share of the test's |
+  |---|---|---|---|---|---|---|
+  | Basilica | 0.992 | 0.942 | 0.920 | 0.843 | 0.987 | 0.170 |
+  | Rabbit | 0.981 | 0.929 | 0.823 | 0.844 | 0.968 | 0.146 |
+  | Twisted | 0.935 | 0.405 | 0.379 | 0.301 | 0.935 | 2.110 |
+  | Part B's step alone, no fold: Basilica | 0.992 | 0.543 | 0.540 | 0.694 | 0.694 | 0.000 |
+  | Part B's step alone, no fold: Rabbit | 0.981 | 0.504 | 0.550 | 0.635 | 0.635 | 0.001 |
+
+  The flat page's last hundredths are the edge places of the test's own grid. On the Rabbit's upright page inside
+  the middle bulb's share the formula is the flat page rotated a quarter about the spine exactly (of 42 100 places
+  none differs). What is left on the upright page is mostly that the test stands the bulb upright by approach 3
+  and the formula by the plain quarter: against the test in approach 1 the upright page is 0.964 on the Basilica
+  and 0.971 on the Rabbit.
+- Where the formula and the test differ, and why. (1) The 45 bulb of a line across comes twice. The low half of a
+  quarter is the flat page rotated about the arm, the high half the upright page rotated about the upright; they
+  fit only if the flat bulb's 45 bulb hangs at 45 degrees. The Basilica's hangs at 48.55 degrees from the spine
+  (its root is the place w with f^2(w) = 0.5215i), so the two halves bring it at 41.45 and at 48.55 degrees above
+  the arm, 7.1 degrees apart. The test shows one, because `across.py` moves both rays onto the middle between
+  them: "What is left open (1)" above, chosen there, not derived. The formula does not choose, and shows both.
+  (2) Where two bulbs hang at one place (the Rabbit's pairs), the formula takes the pair round the arm and the
+  upright as well: four bulbs about the arm's end and about the top where the test has two. Of the places of the
+  Rabbit's page across that only one of the two keeps, 0.66 lie within 15 degrees of the arm or the upright and
+  0.28 within 15 degrees of a diagonal (the 45 bulbs), and 0.90 are the formula's; on the Basilica 0.61 lie
+  within 15 degrees of a diagonal. (3) The skin between the three lines is not bare. In upright planes between
+  the pages (the Basilica at 30, 48.55 and 67.5 degrees from the spine) the test's body is a plain diamond and the
+  formula's has lobes on its four sides, 0.144 to 0.165 of the test's places besides the test: that is the
+  "kept besides" of the table. It cannot be otherwise for a step without a jump: next to a bulb's 45 bulb the step
+  is one to one onto the surroundings of the next bulb's 90 bulb, where that bulb's line across rises, so a line
+  rises from the 45 bulb too, and from every side bulb after it. Slide 10's eight bare triangles are a shape
+  no such formula gives. (4) Over a bulb that is not the middle one the height is carried by part B's step, which
+  is right for a low point and not for a high one: the vertical bulbs' side bulbs on the Basilica's two large
+  bulbs beside the middle stand a little off the test's (the upright page's 0.942; squaring about the upright
+  instead, `STEPS['ball']`, gives 0.965 there and 0.644 in space, a body half as large again as the test's).
+  (5) Twisted fails. The formula's three lines are straight lines through 0. Twisted's c is not the middle of its
+  bulb of the Mandelbrot set, its cycle rotates as it is gone round, and its spine is a bent line: the direction e
+  (77.6 degrees) and the direction from 0 to the root (92.6 degrees) lie 15 degrees apart (the Basilica 0, the
+  Rabbit 1.0). The fold then lays parts of other bulbs down: twice the test's volume besides the test. At the
+  middle of the same bulb, c = 0.2819 + 0.5301i, the two directions lie 2.5 degrees apart; no test is at hand
+  there to measure against.
+- What else was tried (`STEPS`, `BARE`; `python slides/formula.py --all`). Part B's other heights after the fold:
+  "the old top" 0.728 and 0.638 in space (Basilica, Rabbit), "a point at the side" 0.741 and 0.721. No fold, the
+  point squared about the line it stands beside (`three`): pages 0.992, 0.965, 0.920 on the Basilica, but 0.850 on
+  the Rabbit's upright page, because it puts the pair of bulbs on top of the middle bulb into the page across,
+  and 0.648 and 0.556 in space.
+- What is open. The slides and their words (slides 7 and 8 end on "A test for one point of space, not yet a
+  formula"); the 45 bulb that comes twice; a fold about a bent spine, for fractals like Twisted; the formula in
+  the lab (`src/`), where it could be flown through.
 
 ## Part D's slides
 
