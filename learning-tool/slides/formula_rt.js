@@ -24,6 +24,7 @@
 //     RT.show(key, data)       the fractal: data as formula_page.rt() makes it, or as formula_c.js makes it for a c typed into the page
 //     RT.forget(key)           what was made for a fractal is given back
 //     RT.start(), RT.stop()    the picture is kept up to date / left alone
+//     RT.turn(on)              step 1 lays a point down by a quarter turn (the rule), or by a mirror (formula.FOLD)
 //     RT.cut(plane, lim, n, frame)   -> n*n bytes, a cut through 0 as formula.cut makes it (formula_page.py --check)
 //     RT.dump(every)           how far each ray of the fine picture came and how it ended (the same check)
 const RT = (function () {
@@ -71,10 +72,16 @@ vec2 opened(vec3 p){float a=abs(p.x),b=abs(p.y),hi=max(a,b);if(hi==0.0)return p.
   float dl=radians((p.x*p.y>0.0)?mix(uOpenA[i],uOpenA[i+1],w):mix(uOpenB[i],uOpenB[i+1],w))*f*t*t*(3.0-2.0*t),q=dl*dl;
   float sn=dl*(1.0+q*(-1.0/6.0+q*(1.0/120.0+q*(-1.0/5040.0+q/362880.0)))),cs=1.0+q*(-0.5+q*(1.0/24.0+q*(-1.0/720.0+q/40320.0)));
   return vec2(sign(p.x)*(a*cs-b*sn),sign(p.y)*(b*cs+a*sn));}
+uniform bool uTurn;                 // step 1 lays a point down by a quarter turn (the rule before); else by the mirror in the plane its cell shares with the next
+float sg(float v){return v<0.0?-1.0:1.0;}
+// formula._laid: the point laid down from beside the upright page (xz), or the page across (near the arm; else near the upright)
+vec3 laid(vec3 p,bool xz,bool arm){float x=p.x,y=p.y,h=p.z,a=abs(x),b=abs(y),d=abs(h);
+  if(uTurn)return xz?vec3(x,-h,y):(arm?vec3(h,y,-x):vec3(y,-h,-x));
+  return xz?vec3(x,sg(y)*d,sg(h)*b):(arm?vec3(sg(x)*d,y,sg(h)*a):vec3(sg(x)*b,sg(y)*d,sg(h)*a));}
 // formula.lay: step 1 without its ends -> 0: the flat page (the point stays), 1: the upright page, 2: the page across
-int lay(inout vec3 p){float x=p.x,y=p.y,h=p.z,a=abs(x),b=abs(y),d=abs(h);
-  if((d<=a)&&(d<=b))return 0;if(b<=a){p=vec3(x,-h,y);return 1;}
-  p=(b>=d)?vec3(h,y,-x):vec3(y,-h,-x);if(uOpen!=vec2(0.0))p.xy=opened(p);return 2;}
+int lay(inout vec3 p){float a=abs(p.x),b=abs(p.y),d=abs(p.z);
+  if((d<=a)&&(d<=b))return 0;if(b<=a){p=laid(p,true,false);return 1;}
+  p=laid(p,false,b>=d);if(uOpen!=vec2(0.0))p.xy=opened(p);return 2;}
 // formula.Piece.beyond: the place lies beyond an end of the spine (arm: beyond any of the four ends)
 bool beyond(vec2 p,bool arm){vec4 t=textureLod(uPiece,vec2(p.x+uPLim,uPLim-p.y)/(2.0*uPLim),0.0);return t.r>0.5||(arm&&t.g>0.5);}
 // step 1 (fold) -> 0: the point stays, 1: it is laid down, 2: laid down beyond a line's end, to stand up again after step 2
@@ -85,7 +92,7 @@ int fold(inout vec3 p){
   if(uHasA){float rr=sqrt(x*x+h*h);bool far=uLine&&(b>=uA)&&(rr*uCo<=(b-uA)*uSi);on=on||(arm&&far);arm=arm&&(((b<uA)&&(rr*uCo<=(uA-b)*uSi))||far);
     rr=sqrt(x*x+y*y);upr=upr&&(((d<uA)&&(rr*uCo<=(uA-d)*uSi))||(uLine&&(d>=uA)&&(rr*uCo<=(d-uA)*uSi)));}
   if(!(xz||arm||upr))return 0;
-  p=vec3(arm?h:(upr?y:x),(xz||upr)?-h:y,xz?y:-x);if((arm||upr)&&uOpen!=vec2(0.0))p.xy=opened(p);return on?2:1;}
+  p=laid(p,xz,arm);if((arm||upr)&&uOpen!=vec2(0.0))p.xy=opened(p);return on?2:1;}
 // a point of space (the fractal's own plane, height) -> kept after so many steps
 bool kept(vec3 q,int rounds){
   vec2 z=q.xy;float h=q.z;vec2 e2=vec2(uE.x*uE.x-uE.y*uE.y,2.0*uE.x*uE.y);
@@ -102,7 +109,7 @@ bool kept(vec3 q,int rounds){
       float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=h*(2.0*r+abs(h));
     }else{
       vec3 w=vec3(z.x*uE.x+z.y*uE.y,z.y*uE.x-z.x*uE.y,h);int m=fold(w);float r=length(w.xy);
-      vec3 s=vec3(w.x*w.x-w.y*w.y,2.0*w.x*w.y,w.z*(2.0*r+abs(w.z)));if(m==2)s=vec3(s.x,s.z,-s.y);
+      vec3 s=vec3(w.x*w.x-w.y*w.y,2.0*w.x*w.y,w.z*(2.0*r+abs(w.z)));if(m==2)s=uTurn?vec3(s.x,s.z,-s.y):vec3(s.x,sg(s.y)*abs(s.z),sg(s.z)*abs(s.y));
       z=vec2(s.x*e2.x-s.y*e2.y,s.x*e2.y+s.y*e2.x)+uC;h=s.z;}
     if(!(dot(z,z)+h*h<16.0))return false;}
   return true;}
@@ -190,7 +197,7 @@ void main(){vec2 ab=-uLim+2.0*uLim*(gl_FragCoord.xy-0.5)/(uSize-1.0);vec3 p=uPla
   vec2 z=vec2(p.x*uFrame.x-p.y*uFrame.y,p.x*uFrame.y+p.y*uFrame.x);o=vec4(kept(vec3(z,p.z),uRounds)?1.0:0.0,0.0,0.0,1.0);}`
 };
 const FOVY = 30 * Math.PI / 180, LEAST = 2e-3, LO = 4, GRIDS = [[64, 40, 128, 16], [128, 80, 256, 16]], MAXSTEPS = 9000, PN = 2048;
-let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, onState = null;
+let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, onState = null;
 let hi = null, lo = null, grid = [null, null], gtmp = [null, null], cnt = null, dummy = null, W = 0, H = 0, scale = 1;
 let on = false, raf = 0, dirty = true, phase = 0, nlo = 0, nhi = 0, steps = 0, K = 48, last = 0, initLo = true, initHi = true, busyUntil = 0, held = 0, leftNow = -1;
 let seen = null, seenHi = false, own = true, slow = 0;                // the eye the picture on the screen was made for, and whether it is the fine one
@@ -297,7 +304,7 @@ function formula(p, f) {                      // the fractal's numbers and table
   bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3); bind(4, f.piece); gl.uniform1i(u.uPiece, 4);
   const op = d.open || [0, 0], a0 = d.arm0 || [0, 0, 0, 1];
   gl.uniform1fv(u.uOpenA, f.openA); gl.uniform1fv(u.uOpenB, f.openB); gl.uniform1f(u.uOpenK, d.openK || 40);
-  gl.uniform1i(u.uPieceOn, d.piece ? 1 : 0); gl.uniform1f(u.uPLim, d.lim || 1); gl.uniform1f(u.uSame, d.same || 1e30); gl.uniform2f(u.uOpen, op[0], op[1]); gl.uniform2f(u.uArm0, a0[0], a0[1]); gl.uniform2f(u.uArmN, a0[2], a0[3]);
+  gl.uniform1i(u.uTurn, turn ? 1 : 0); gl.uniform1i(u.uPieceOn, d.piece ? 1 : 0); gl.uniform1f(u.uPLim, d.lim || 1); gl.uniform1f(u.uSame, d.same || 1e30); gl.uniform2f(u.uOpen, op[0], op[1]); gl.uniform2f(u.uArm0, a0[0], a0[1]); gl.uniform2f(u.uArmN, a0[2], a0[3]);
 }
 // ---------------------------------------------------------------- the eye
 function eye() {
@@ -461,7 +468,7 @@ function dump(every) {                        // what the fine picture holds, ev
 return {
   dump: dump, init: init, show: show, forget: unmake, reset: reset, look: look, middle: middle, zoom: zoom, cut: cut, state: state,
   start: function () { on = true; touch(); }, stop: function () { on = false; },
-  rounds: function (n) { rounds = n; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
+  rounds: function (n) { rounds = n; touch(); }, turn: function (on) { turn = !!on; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
   view: function (v) { if (v) { cam = v; touch(); } return cam; }, able: function () { return !!gl; }
 };
 })();

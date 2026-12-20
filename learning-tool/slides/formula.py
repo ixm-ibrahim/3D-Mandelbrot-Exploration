@@ -69,6 +69,16 @@ the formula was, Twisted and the test (lie.kept) share 0.557 of the places eithe
 along the spine's own direction at 0 (BENT = False), 0.625; about the spine, 0.739. The tool's two ways of rotating
 (approaches 1 and 3) share 0.785 of what either keeps there.
 
+WHERE THE SOLID BREAKS, FOR EVERY c (seams, faces). A quarter fits the flat part beside it where the solid over the
+flat page's left half is the mirror image, in the spine, of the solid over its right half. For a c on the real line
+it is. For any other c it is not, and the solid breaks off in a flat face on the planes that the cells of step 1
+share: of the points either side keeps there, one side alone keeps 0.017 for the Rabbit, 0.030 for the centre
+Twisted's c belongs to, 0.243 for Twisted. Laying the point down by a mirror instead of a turn (FOLD = 'mirror',
+_laid) closes those planes for every c and opens the pages: the two faces of a page are then different pictures.
+Neither is a fault of the measure: the break is the fractal's own handedness and can be moved, not removed, by
+any step 1 that leaves the flat page alone and lays every other point onto it (seams has the reason and what
+was tried).
+
 What was tried besides (STEPS): 'top', 'side', 'near' (part B's other heights), 'ball' (squared about the upright:
 the angle above the plane doubled as well) and `three` (no fold: the point is squared about the line it stands
 beside; it puts the Rabbit's top pair of bulbs into the page across, not the upright page).
@@ -79,10 +89,12 @@ beside; it puts the Rabbit's top pair of bulbs into the page across, not the upr
     FM.kept(c, X, Y, H)                  # points of space (the fractal's own plane, heights) -> kept
     FM.cut(c, 'yz')                      # a cut through the middle bulb's middle, in the frame of e
     FM.against(k), FM.against_space(k)   # the formula against the test (lie.kept): the three pages, the whole solid
+    FM.seams(c), FM.faces(c)             # where step 1 breaks: on the planes its cells share, and between the two faces of a page
 
     python slides/formula.py             prints both for each fractal and draws looks/formula_*.png (minutes: the
                                          test's tables are made first)
     python slides/formula.py --solid     the shaded pictures of the whole shapes as well
+    python slides/formula.py --seams     how well the cells of step 1 fit each other, and the two faces of each page, for the turn and for the mirror
     python slides/formula.py --all       part B's other heights and the step squared about the upright as well
 """
 import os, sys, math, time
@@ -93,7 +105,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LOOKS = os.path.join(HERE, 'looks')
 BAIL = 4.0                           # a point further than this from 0 has left
 ROUNDS = 80                          # steps a point is followed
-UP, ARM, SIDE = 1, 1, 1              # the three signs u, t, s of the fold (which side of a line goes up). The mirror choices give mirror shapes.
+FOLD = 'turn'                        # how step 1 lays a point down: 'turn' (a quarter turn, the rule), or what was tried: 'mirror' (the mirror in the plane a cell shares with the next: _laid, seams)
+UP, ARM, SIDE = 1, 1, 1              # the three signs u, t, s of the quarter turn (which side of a line goes up). The mirror choices give mirror shapes.
 FRACTALS = {0: ('Basilica', complex(-1.0, 0.0)), 1: ('Rabbit', complex(-.122561, .744862)), 3: ('Twisted', complex(.255, .555))}
 
 
@@ -730,6 +743,32 @@ def opened(X, Y, H, op):
 
 
 # ------------------------------------------------------------------------------------------------ the step
+def _sign(v): return np.where(np.asarray(v) < 0, -1.0, 1.0)
+
+
+def _laid(x, y, h, xz, arm, up, u=1, t=1, s=1):
+    """THE POINT LAID DOWN (step 1's own move) in the cells xz (beside the upright page), arm and up (beside the
+    page across: nearer the arm, nearer the upright) -> X, Y, H.
+
+    FOLD = 'turn', the rule: a quarter turn, (x, -u h, u y), (t h, y, -t x), (s y, -u h, -u s x).
+
+    FOLD = 'mirror', tried in its place (seams, faces): the three numbers keep their signs and change their sizes,
+    the smallest size becomes the height.
+        xz    (x, y, h) <- (x, sgn(y) |h|, sgn(h) |y|)             the mirror in the plane |y| = |h|
+        arm   (x, y, h) <- (sgn(x) |h|, y, sgn(h) |x|)             the mirror in the plane |x| = |h|
+        up    (x, y, h) <- (sgn(x) |y|, sgn(y) |h|, sgn(h) |x|)    both, one after the other
+    A cell's mirror leaves the points of the plane the cell shares with its neighbour where they are, so the
+    step is one unbroken map across every such plane, for every c. It breaks on the pages instead: a point just
+    left of the upright page is laid onto the flat page's left half and a point just right of it onto the right
+    half, so the page's two faces are two different pictures wherever the fractal's two sides differ, and where
+    one face has a bulb and the other has none the bulb is cut off flat in the page's own plane."""
+    if FOLD == 'turn':
+        return (np.where(arm, t * h, np.where(up, s * y, x)), np.where(xz | up, -u * h, y),
+                np.where(xz, u * y, np.where(arm, -t * x, np.where(up, -u * s * x, h))))
+    a, b, d = np.abs(x), np.abs(y), np.abs(h); sx, sy, sh = _sign(x), _sign(y), _sign(h)
+    return (np.where(arm, sx * d, np.where(up, sx * b, x)), np.where(xz | up, sy * d, y), np.where(xz, sh * b, np.where(arm | up, sh * a, h)))
+
+
 def fold(x, y, h, L=np.inf, q=2, u=None, t=None, s=None, A=np.inf, beyond=None, open_=(0.0, 0.0)):
     """step 1: the point lies down onto the flat page about the middle bulb's line it stands beside -> (x, y, h laid
     down; up: True where the point is stood up again after step 2). x, y: along the spine and to its left, measured
@@ -786,9 +825,7 @@ def fold(x, y, h, L=np.inf, q=2, u=None, t=None, s=None, A=np.inf, beyond=None, 
         arm = arm & (b < A); up = up & (d < A)
         if ARM_END == 'cone':
             arm = arm & (np.sqrt(x * x + h * h) * co <= (A - b) * si); up = up & (np.sqrt(x * x + y * y) * co <= (A - d) * si)
-    X = np.where(arm, t * h, np.where(up, s * y, x))
-    Y = np.where(xz | up, -u * h, y)
-    H = np.where(xz, u * y, np.where(arm, -t * x, np.where(up, -u * s * x, h)))
+    X, Y, H = _laid(x, y, h, xz, arm, up, u, t, s)
     if open_[0] != 0 or open_[1] != 0:
         XO, YO = opened(X, Y, H, open_); X = np.where(arm | up, XO, X); Y = np.where(arm | up, YO, Y)
     return X, Y, H, (on if beyond == 'up' else np.zeros(np.shape(a), bool))
@@ -800,8 +837,7 @@ def lay(x, y, h, open_=(0.0, 0.0)):
     quarter about the arm, or about the upright and the spine; opened))"""
     a, b, d = np.abs(x), np.abs(y), np.abs(h)
     flat = (d <= a) & (d <= b); xz = ~flat & (b <= a); yz = ~flat & ~xz; arm = yz & (b >= d); up = yz & ~arm
-    X = np.where(arm, ARM * h, np.where(up, SIDE * y, x)); Y = np.where(xz | up, -UP * h, y)
-    H = np.where(xz, UP * y, np.where(arm, -ARM * x, np.where(up, -UP * SIDE * x, h)))
+    X, Y, H = _laid(x, y, h, xz, arm, up, UP, ARM, SIDE)
     if open_[0] != 0 or open_[1] != 0:
         XO, YO = opened(X, Y, H, open_); X = np.where(yz, XO, X); Y = np.where(yz, YO, Y)
     return X, Y, H, np.where(flat, 0, np.where(xz, 1, 2))
@@ -853,7 +889,8 @@ def step_of(name, c):
 
     def whole(x, y, h):
         X, Y, H, up = fold(x, y, h, L, q, A=A, open_=op); a, b, d = g(X, Y, H)
-        return a, np.where(up, UP * d, b), np.where(up, -UP * b, d)       # (stood up again: the quarter about the spine's image, back)
+        if FOLD == 'turn': return a, np.where(up, UP * d, b), np.where(up, -UP * b, d)       # (stood up again: the quarter about the spine's image, back)
+        return a, np.where(up, _sign(b) * np.abs(d), b), np.where(up, _sign(d) * np.abs(b), d)       # (stood up again: the same mirror about the spine's image)
     return whole
 
 
@@ -967,6 +1004,75 @@ def cut(c, plane, step=None, e=None, frame=None, lim=1.0, n=420, rounds=ROUNDS):
     return kept(c, zz.real, zz.imag, h, step, e, rounds)
 
 
+# ------------------------------------------------------------------------------------------------ where a fold breaks
+def _own(c):
+    """the fold's own measure -> (the place of x along the spine and y to its left; the spine's length L from 0 to
+    the root, 0.5 where no bulb hangs on the middle bulb)"""
+    c = complex(c)
+    if period(c) <= 1:
+        e = spine_dir(c); return (lambda x, y: (np.asarray(x, float) + 1j * np.asarray(y, float)) * e), 0.5
+    Ch = line_chart(c)
+
+    def place(x, y):
+        x = np.asarray(x, float); y = np.asarray(y, float) + 0 * x; at, left = Ch.at(x.ravel()); return (at + y.ravel() * left).reshape(x.shape)
+    return place, float(measures(c)[0])
+
+
+def seams(c, n=200, eps=0.004):
+    """HOW WELL THE CELLS OF STEP 1 FIT EACH OTHER. Two cells meet on a plane where two of |x|, |y|, |h| are equal:
+    the flat cell and the upright page's, the flat cell and the page across's, the upright page's and the page
+    across's, and the two quarters of the page across. Each of the four comes with the two sizes of one sign and
+    of opposite signs: eight planes. On each, n * n pairs of points eps either side of it are asked -> (of the
+    points either side keeps, the share one side alone keeps, all eight planes together; the eight shares).
+
+    WHY THE TURN BREAKS THERE, AND WHY NOTHING OF ITS KIND MENDS IT. Round the spine lie four half pages: the flat
+    page's left half, the upright page's upper half, the flat page's right half, the upright page's lower half.
+    Step 1 leaves the flat cell alone, so beside the left half the solid is what part B's step makes of the left
+    half, and beside the right half of the right half. A quarter turn fills the cell between them with one of the
+    two, turned. On the plane where that cell meets the other half the solid over the left half then meets the
+    solid over the right half, turned: they fit only where the one is the mirror image of the other in the spine.
+    That holds for every c on the real line (the Basilica, San Marco: 0.001, 0.002 here, the width of eps). It
+    nearly holds where c is the centre of its bulb of the Mandelbrot set (the Rabbit 0.017, c = 0.2819+0.5301i
+    0.030). It fails as c leaves the centre, because the round then turns the bulb about the point it draws
+    everything to, and that point is no longer 0: half way from that centre to Twisted 0.094, Twisted 0.243.
+    Twisted's bulbs wind one way; their mirror images wind the other way.
+
+    Tried, all of either kept on the eight planes by one side alone:
+        the mirror (FOLD = 'mirror')          0.003 and less for every c: the break moves onto the pages (faces).
+        the turn measured on the bulb's own   the bulb laid out so that each of its rays and the ray's mirror
+        rays                                  partner are mirror images (a table for every c): the Rabbit 0.006,
+                                              c = 0.2819+0.5301i 0.008, Twisted 0.114. With the rays drawn as the
+                                              round carries them onto each other: Twisted 0.221.
+        the turn made larger or smaller so    the Rabbit 0.014, c = 0.2819+0.5301i 0.023, half way 0.080,
+        that the solid's corner on one        Twisted 0.215: the corners differ by 3 parts in 100, the pictures
+        diagonal comes onto the next          on them by far more.
+    """
+    c = complex(c); place, L = _own(c); T = min(0.45, 0.8 * L); t, u = np.meshgrid(np.linspace(0.02, T, n), np.linspace(0, 1, n)); out = []
+
+    def ask(x, y, h): z = place(x, y); return kept(c, z.real, z.imag, h)
+
+    def both(A, Bb): a = ask(*A); b = ask(*Bb); return int((a ^ b).sum()), int((a | b).sum())
+    w = t + u * (T - t) + eps
+    for sg in (1, -1): x = (2 * u - 1) * t * 0.95; out.append(both((x, t + eps, sg * (t - eps)), (x, t - eps, sg * (t + eps))))      # the two quarters of the page across
+    for sg in (1, -1): out.append(both((t + eps, w, sg * (t - eps)), (t - eps, w, sg * (t + eps))))                                  # flat | across
+    for sg in (1, -1): out.append(both((w, t + eps, sg * (t - eps)), (w, t - eps, sg * (t + eps))))                                  # flat | upright
+    for sg in (1, -1): out.append(both((t + eps, sg * (t - eps), w), (t - eps, sg * (t + eps), w)))                                  # upright | across
+    return sum(a for a, b in out) / max(1, sum(b for a, b in out)), [a / max(1, b) for a, b in out]
+
+
+def faces(c, n=260, eps=0.004):
+    """THE TWO FACES OF A PAGE: the points eps to the left of the upright page against those eps to its right, and
+    the same either side of the page across -> for each page, of the points either face keeps, the share one face
+    alone keeps. A turn lays both faces onto one place of the flat page (0.001 for the Rabbit, 0.046 and 0.052
+    for Twisted). The mirror lays them onto the two halves of the flat page: the Rabbit 0.059 and 0.027,
+    c = 0.2819+0.5301i 0.093 and 0.053, Twisted 0.314 and 0.464."""
+    c = complex(c); place, L = _own(c); T = min(0.9, 1.6 * L); u, v = np.meshgrid(np.linspace(-L, L, n) * 0.97, np.linspace(0.01, T, n)); w = np.linspace(-T, T, n)[None, :] + 0 * u
+
+    def ask(x, y, h): z = place(x, y); return kept(c, z.real, z.imag, h)
+    a, b = ask(u, eps + 0 * u, v), ask(u, -eps + 0 * u, v); d, f = ask(eps + 0 * u, w, v), ask(-eps + 0 * u, w, v)
+    return float((a ^ b).sum()) / max(1, int((a | b).sum())), float((d ^ f).sum()) / max(1, int((d | f).sum()))
+
+
 # ------------------------------------------------------------------------------------------------ pictures
 def sheet(masks, path, gap=6):
     hgt = max(m.shape[0] for m in masks); wid = sum(m.shape[1] for m in masks) + gap * (len(masks) - 1)
@@ -1077,6 +1183,11 @@ if __name__ == '__main__':
                 print('   %-6s pages: flat %.3f  upright %.3f  across %.3f    space: both of either %.3f  of the test kept %.3f  besides the test %.3f   (%.0f s)' % (
                     (st,) + tuple(a) + tuple(b) + (time.time() - t0,)))
         except Exception as err: print('   (the test could not be run here: %s)' % err)
+        if '--seams' in sys.argv:
+            for f in ('turn', 'mirror'):
+                FOLD = f; a = seams(c); b = faces(c)
+                print('   %-6s the cells: one side alone keeps %.4f of what either keeps (%s)   the faces of the upright page %.4f, of the page across %.4f' % (f, a[0], ' '.join('%.3f' % v for v in a[1]), b[0], b[1]))
+            FOLD = 'turn'
         if '--solid' in sys.argv:
             az = -math.degrees(math.atan2(e.imag, e.real)) + 180
             solid(c, os.path.join(LOOKS, 'formula_solid_%d.png' % k), az=az + 20); solid(c, os.path.join(LOOKS, 'formula_top_%d.png' % k), el=75, az=az)

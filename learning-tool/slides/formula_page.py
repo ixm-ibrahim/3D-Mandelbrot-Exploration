@@ -293,6 +293,7 @@ td.none{text-align:left;color:var(--grey)}
 <div class="row" id="md"></div>
 <div id="stage"><canvas id="cv" width="1600" height="1000"></canvas><canvas id="rt" width="800" height="500" hidden></canvas><div id="key"></div><div id="note"></div><p id="cwait" hidden></p></div>
 <div class="row" id="rtrow" hidden><span class="cap" style="margin:0">Steps a point is followed</span><span id="rounds" class="row" style="margin:0"></span><span class="sep"></span>
+<span class="cap" style="margin:0">A point is laid down by</span><span id="foldby" class="row" style="margin:0"></span><span class="sep"></span>
 <button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="mid">To the middle bulb</button><span class="cap" id="rtstate" style="margin:0"></span></div>
 <div class="row"><button id="reset">Reset view</button><button id="top">From above</button><button id="sidev">From the side</button><span class="cap" id="count" style="margin:0"></span></div>
 <p class="cap" id="ends"></p>
@@ -319,7 +320,8 @@ td.none{text-align:left;color:var(--grey)}
 <li><b>No quarter where the place is not measured back as itself.</b> Twisted's bulbs wind into the points where they meet, and its spine with them. A point high above such an end was laid down far to the side of the spine, onto a place that another part of the spine is nearer to: thin blades stood over the roots. A quarter is made only where the place it lays the point onto has the same x and y when it is measured again.</li>
 <li><b>The skin between the three lines is not bare.</b> The formula's body has lobes there (the red of "Both"; the last column of the table). A step without a jump cannot leave them out: next to a bulb's 45 bulb the step is one to one onto the surroundings of the next bulb's 90 bulb, where that bulb's line across rises.</li>
 <li><b>Twisted's spine is bent, and the fold is made about it as it is.</b> Twisted's c is not the centre of its bulb of the Mandelbrot set: 0 does not come back to 0, and the spine leaves 0 at 133 degrees, where the direction that 0's path alone gives (conj(D)) points to 78 and the root lies at 93. The spine is found from c alone, as the straight line of the bulb laid out as a round disc; it lies within 0.0002 of the spine the tool draws by warmth. Measured with the rule for a quarter's end that the formula had before this one: folded about the straight line along conj(D), the formula and the test share 0.557 of what either keeps; about the straight line along the spine's direction at 0, 0.625; about the bent spine, 0.739 (the table has today's number). The tool's own two ways of rotating (approaches 1 and 3) share 0.785 there.</li>
-<li><b>Twisted's skin stays rough.</b> A quarter about the spine fits the flat part beside it where the bulb is the same on both sides of its spine. Where c is the centre of its bulb of the set that nearly holds (the Rabbit; Twisted's centre, c = 0.2819 + 0.5301i: set it under Custom). Twisted's own bulb is not: its arm's end lies 53 degrees from the spine instead of 90, so the arm's end on the left of the spine lies 0.21 towards the root and the one on the right 0.21 towards the far end. Every second diagonal face of a quarter then meets the flat part with a step, and the steps repeat on every scale. The page across is not opened for it either: the opening is made for an arm square to the spine and is left out from 15 degrees off. Measuring the fold along the arm as it lies (a sheared measure) was tried: the skin is smoother and has holes instead.</li>
+<li><b>Twisted's skin stays rough, and no step of this kind makes it smooth.</b> Round the spine lie four half pages: the flat page's left half, the upright page's upper half, the flat page's right half, the upright page's lower half. Step 1 leaves the flat part alone, so beside the left half the solid is what part B makes of the left half, and beside the right half what it makes of the right half. A quarter turn fills the cell between them with one of the two, turned. Where that cell meets the other half, the solid over the left half meets the solid over the right half: they fit only where one is the mirror image of the other in the spine. For a c on the real line it is (the Basilica, San Marco). Where c is the centre of its bulb of the set it nearly is: of the points either side keeps on the planes two cells share, one side alone keeps 0.017 for the Rabbit and 0.030 for Twisted's centre (c = 0.2819 + 0.5301i: set it under Custom). Off the centre the round turns the bulb about a point that is no longer 0, and the bulbs that hang on it wind one way: half way to Twisted 0.094, Twisted 0.243. Each such break is a flat face, and it repeats on every scale. The page across is not opened for Twisted either: the opening is made for an arm square to the spine and is left out from 15 degrees off.</li>
+<li><b>What was tried against it.</b> <i>A mirror in place of the turn</i> (the ray-traced picture has both: "A point is laid down by"). A point is laid down by the mirror in the plane its cell shares with the next cell; that plane's points stay where they are, so the cells fit for every c (0.003 and less). The break moves onto the pages: a point just left of the upright page is laid onto the flat page's left half, a point just right of it onto the right half, and the page's two faces are two pictures (they differ on 0.06 of the Rabbit's upright page, on 0.31 of Twisted's and 0.46 of its page across). Where one face has a bulb and the other has none, the bulb is cut off flat. Against the test the mirror stands as the turn does: the Rabbit 0.874 for 0.876 of space, Twisted 0.696 for 0.681. <i>The turn measured on the bulb's own rays</i>, laid out so that a ray and its mirror partner are mirror images: the Rabbit 0.006, Twisted's centre 0.008, Twisted 0.114; it needs a table for every c and is not in this page. <i>The turn made larger or smaller</i> until the solid's corner on one diagonal comes onto the next: Twisted 0.215. <i>Measuring the fold along the arm as it lies</i> (a sheared measure): the skin is smoother and has holes.</li>
 </ul>
 <p class="cap">The formula and the measuring: <code>learning-tool/slides/formula.py</code>. This page: <code>learning-tool/slides/formula_page.py</code>; its own formula, for the ray-traced picture: <code>learning-tool/slides/formula_rt.js</code>; what it works out of a c of your own: <code>learning-tool/slides/formula_c.js</code>.</p>
 </main>
@@ -475,6 +477,9 @@ function build(){const fr=$("fr"),md=$("md"),rd=$("rounds");
    $("cgo").onclick=()=>{cust.state="idle";cAsk();};cFields(cust.x,cust.y);cust.inside=cDraw(cust.x,cust.y);}
   for(const m of MODES){if(m[0]==="rt")md.appendChild(el("span",{"class":"sep"}));const b=el("button",{"data-v":m[0]},m[1]);b.onclick=()=>{mode=m[0];show();};md.appendChild(b);}
   for(const n of STEPS){const b=el("button",{"data-v":String(n)},String(n));b.onclick=()=>{steps=n;RT.rounds(n);press(rd,String(n));};rd.appendChild(b);}
+  const fb=$("foldby");for(const m of [["turn","a quarter turn","The formula's rule. The solid breaks on the planes where two cells of step 1 meet, by as much as the fractal's two sides differ."],["mirror","a mirror","Tried in its place. No break on those planes for any c; the two faces of a page become two different pictures instead."]]){
+    const b=el("button",{"data-v":m[0],title:m[2]},m[1]);b.onclick=()=>{RT.turn(m[0]==="turn");press(fb,m[0]);};fb.appendChild(b);}
+  press(fb,Q.get("fold")==="mirror"?"mirror":"turn");if(Q.get("fold")==="mirror")RT.turn(false);
   $("step").textContent=
    "x: how far along the spine from 0 the spine's place nearest to z is (towards the root +)\n"+
    "y: how far z is from the spine, to its left +          h: up\n"+
@@ -582,6 +587,7 @@ def check(path, n=300):
        direction at 0: the flat page, the upright page and the page across through 0 (formula.cut), and a page that
        leans, beside 0 (formula.kept), which the fold meets in all its cases -> of the places either keeps, the
        share both keep. The two differ where a place lies next to the skin: there the seventh digit decides.
+       The same again with the point laid down by a mirror (formula.FOLD = 'mirror', the page's other button).
     2. A C THAT IS TYPED IN (TYPED). The same four pages for each, the c typed into the page's box: the page works
        out the spine, the measures, the opening and the parting lines itself (formula_c.js). Beside the shares:
        how far the page's numbers lie from formula.py's (the root, the spine's direction, L and A, the opening,
@@ -593,10 +599,11 @@ def check(path, n=300):
             "let t='';for(let i=0;i<o.length;i+=4096)t+=String.fromCharCode.apply(null,o.subarray(i,i+4096));return btoa(t);})};};")
     js = (_BROWSER % (500, 400)) + "await p.goto('file://%s?m=rt&rs=0.3');await p.waitForFunction(()=>RT.able(),null,{timeout:300000});const out={},typed={};" % path
     js += "for(const k of await p.evaluate(()=>ORDER)){out[k]=await p.evaluate(a=>{%s const d=DATA[a[0]].rt;RT.show(a[0],d);return cuts(d,a[1]);},[k,%d]);}" % (cuts, n)
+    js += "const mir={};for(const k of await p.evaluate(()=>ORDER)){mir[k]=await p.evaluate(a=>{%s const d=DATA[a[0]].rt;RT.turn(false);RT.show(a[0],d);const r=cuts(d,a[1]);RT.turn(true);return r;},[k,%d]);}" % (cuts, n)
     js += ("for(const t of %s){typed[t]=await p.evaluate(a=>{%s const t0=performance.now();if(!PAGE.typed(a[0]))return {none:document.getElementById('cnote').textContent};"
            "const d=DATA.typed.rt,r=cuts(d,a[1]),c=FC.parse(a[0]),F=FC.make(c),S=F.spine();r.ms=performance.now()-t0;r.c=c;r.piece=d.piece;r.bent=d.bent;r.open=d.open;r.openA=d.openA||null;r.openB=d.openB||null;r.e=d.e;r.root=F.root();"
            "r.L=d.hasL?d.L:null;r.A=d.hasA?d.A:null;r.q=d.q;r.turn=d.turn;r.box=d.box;r.far=d.far;r.spine=d.bent?Array.from(d.spine):null;return r;},[t,%d]);}" % (json.dumps([t for _n, t in TYPED] + ['0.5 + 0.5i']), cuts, n))
-    js += "console.log(JSON.stringify({out:out,typed:typed,errs:errs}));await b.close();})();"
+    js += "console.log(JSON.stringify({out:out,mir:mir,typed:typed,errs:errs}));await b.close();})();"
     got = json.loads(_node(js, 1500)); names = dict([(str(k), v[0]) for k, v in FM.FRACTALS.items()] + [(o[0], o[1]) for o in OWN]); cs = dict([(str(k), v[1]) for k, v in FM.FRACTALS.items()] + [(o[0], complex(o[2])) for o in OWN])
     print('problems:', got['errs']); worst = 1.0
 
@@ -610,7 +617,10 @@ def check(path, n=300):
         return row
     for key, r in got['out'].items():
         row = shares(cs[key], r); worst = min(worst, min(row)); print('%-22s pages %.2f wide: flat %.4f  upright %.4f  across %.4f  leaning %.4f' % ((names[key], 2 * r['lim']) + tuple(row)), flush=True)
-    print('typed into the box:')
+    print('laid down by a mirror (formula.FOLD = \'mirror\'; the page: "A point is laid down by"):'); FM.FOLD = 'mirror'
+    for key, r in got['mir'].items():
+        row = shares(cs[key], r); worst = min(worst, min(row)); print('%-22s pages %.2f wide: flat %.4f  upright %.4f  across %.4f  leaning %.4f' % ((names[key], 2 * r['lim']) + tuple(row)), flush=True)
+    FM.FOLD = 'turn'; print('typed into the box:')
     for name, text in TYPED:
         r = got['typed'][text]
         if 'none' in r: print('%-22s the page shows nothing: %s' % (name, r['none'])); worst = 0.0; continue
