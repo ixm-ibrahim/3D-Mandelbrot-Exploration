@@ -98,7 +98,9 @@ def main(argv):
     if p == 0: print('%s: the path of 0 leaves or settles on no cycle of at most 64 points; the formula has no lines to fold about' % name); return 1
     os.makedirs(FM.LOOKS, exist_ok=True); tmp = [os.path.join(FM.LOOKS, 'formula_look_%s_%s.part.png' % (name, w)) for w in 'ft']
     Vf = FM.solid(c, tmp[0], lim=lim, n=N, rounds=ROUNDS, el=38.0, az=ang)
-    num = {'name': name, 'c': [c.real, c.imag], 'cycle': p, 'q': q, 'L': abs(rt), 'A': float(A), 'e_degrees': math.degrees(np.angle(e)), 'root_degrees': math.degrees(np.angle(rt)), 'box': lim}
+    Ch = FM.chart(c); bend = 0.0 if Ch is None else float(np.abs((FM.spine(c) * np.conj(e)).imag).max())      # how far the spine leaves the straight line along its direction at 0
+    num = {'name': name, 'c': [c.real, c.imag], 'cycle': p, 'q': q, 'L': abs(rt), 'A': float(A), 'e_degrees': math.degrees(np.angle(e)), 'root_degrees': math.degrees(np.angle(rt)), 'box': lim,
+           'spine_long': abs(rt) if Ch is None else float(Ch.half), 'spine_off_straight': bend}
     if K is not None:
         FM.solid(c, tmp[1], lim=lim, n=N, el=38.0, az=ang, V=Vt); both = int((Vf & Vt).sum()); nt = max(1, int(Vt.sum()))
         num['space'] = [both / max(1, int((Vf | Vt).sum())), both / nt, int((Vf & ~Vt).sum()) / nt]
@@ -114,7 +116,8 @@ def main(argv):
     S = Image.new('RGB', (W_, PAD + 96 + ch + 44 + pw + 44 + 78), (255, 255, 255)); dr = ImageDraw.Draw(S)
     dr.text((PAD, PAD), title, font=_font(34, True), fill=(20, 20, 20))
     cs = ('%.6g%+.6gi' % (c.real, c.imag)) if c.imag else '%.6g' % c.real
-    dr.text((PAD, PAD + 46), 'c = %s    cycle of %d bulbs    %d meet at the root    spine reaches L = %.4f, arm A = %.4f' % (cs, p, q, abs(rt), A), font=_font(22), fill=(70, 70, 70))
+    sp = 'spine straight, L = %.4f' % abs(rt) if Ch is None else 'spine bent: %.4f long to the root, %.4f off the straight line at most' % (Ch.half, bend)
+    dr.text((PAD, PAD + 46), 'c = %s    cycle of %d bulbs    %d meet at the root    %s    arm A = %.4f' % (cs, p, q, sp, A), font=_font(22), fill=(70, 70, 70))
     y = PAD + 96
     for path, x, cap in ((tmp[0], PAD, 'The formula, from the tool\'s eye (38 degrees above the plate)'),
                          (tmp[1], 2 * PAD + cw, 'The tool\'s test (approach 3, lines across), same eye, same grid' if K is not None else 'The formula, from straight above (the tool\'s test does not run for this c)')):

@@ -48,7 +48,7 @@ def grids(k):
     np.savez_compressed(path, T=T, F=F, step=st, frame=fr, plate=ep, rule=RULE); return T, F, st, fr, ep
 
 
-RULE = 'line1'                       # the formula's rule the kept grids were made with (formula.ARM_END and the end rule of fold): another name makes the formula's grids anew
+RULE = 'spine2'                      # the formula's rule the kept grids were made with (formula.ARM_END and the end rule of fold): another name makes the formula's grids anew
 FINER = {0: 3, 1: 3, 3: 2}           # the skins are taken from a grid this many times as fine, worked out near the skin alone (Twisted: the formula's skin has five times the others' points)
 BAND = 2                             # ... within this many places of the coarse grid from the coarse skin
 
@@ -103,10 +103,11 @@ def page():
     data = {}
     for k, (name, c) in FM.FRACTALS.items():
         _T, _F, _st, fr, ep = grids(k); T, F, st = finer(k); nT, bT = skin(T, F, FINER[k] + 1); nF, bF = skin(F, T, FINER[k] + 1); e = FM.spine_dir(c); r = FM.root(c)
-        a = FM.against(k); b = FM.against_space(k)
+        a = FM.against(k); b = FM.against_space(k); L, A, q = FM.measures(c); P = FM.spine(c)
+        bent = 'is straight' if P is None else 'is bent: it lies up to %.3f off that direction, and the root is %.4f from 0' % (np.abs((P * np.conj(e)).imag).max(), abs(r))
         data[str(k)] = {'name': name, 'c': '%g %s %gi' % (c.real, '+' if c.imag >= 0 else '-', abs(c.imag)), 'dims': list(T.shape), 'step': st,
                         'turn': math.atan2(ep.imag, ep.real), 'test': {'n': nT, 'b': bT}, 'formula': {'n': nF, 'b': bF},
-                        'e': '%.2f' % math.degrees(math.atan2(e.imag, e.real)), 'L': '%.4f' % abs(r), 'A': '%.4f' % FM.arm_end(c), 'q': FM.meet(c), 'period': FM.period(c),
+                        'e': '%.2f' % math.degrees(math.atan2(e.imag, e.real)), 'L': '%.4f' % L, 'A': '%.4f' % A, 'q': q, 'period': FM.period(c), 'bent': bent,
                         'pages': ['%.3f' % v for v in a], 'space': ['%.3f' % v for v in b],
                         'cuts': png64(os.path.join(FM.LOOKS, 'formula_against_%d.png' % k))}
         print('%-9s skin: the test %d points, the formula %d' % (name, nT, nF), flush=True)
@@ -165,9 +166,10 @@ th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--gre
 <h2>Where the two differ, and why</h2>
 <ul>
 <li><b>The 45 bulb of a line across comes twice.</b> The low half of a quarter is the flat page rotated about the arm, the high half the upright page rotated about the upright. They fit only if the flat bulb's 45 bulb hangs at 45 degrees. The Basilica's hangs at 48.55 degrees from the spine, so it comes at 41.45 and at 48.55 degrees above the arm. The test shows one because the tool moves both onto the middle between them, which is chosen, not derived.</li>
-<li><b>A bulb beyond the end of the arm comes out smaller.</b> A quarter is made only where the middle bulb is under the point. Over the bulb that hangs on the arm's end the point gets no quarter; part B's step carries it, and part B's body over a bulb is lower than the bulb stood upright (the blue rims of the page across).</li>
-<li><b>The skin between the three lines is not bare.</b> The formula's body has lobes there (the red of "Both"): 12 to 17 hundredths of the test's volume besides the test. A step without a jump cannot leave them out: next to a bulb's 45 bulb the step is one to one onto the surroundings of the next bulb's 90 bulb, where that bulb's line across rises.</li>
-<li><b>Twisted fails.</b> The formula's three lines are straight lines through 0. Twisted's spine is bent: its direction at 0 and the direction from 0 to its root lie 15 degrees apart (the Rabbit 1, the Basilica 0), and the fold lays parts of other bulbs down. At the middle of the same bulb of the Mandelbrot set, c = 0.2819 + 0.5301i, they lie 2.5 degrees apart, and there the formula and the test share 0.869 of what either keeps.</li>
+<li><b>A bulb that hangs on the end of a line, off the line, comes out smaller.</b> A quarter is made where the middle bulb is under the point, and beyond an end of a straight line in the one bulb that stands in line with it (the Basilica: there the upright page is the flat page, place for place). The Rabbit's bulbs hang on each end 60 degrees off the line, three to an end. Over them the point gets no quarter; part B's step carries it, and part B's body over a bulb is lower than the bulb stood upright (the blue rims of the page across).</li>
+<li><b>The skin between the three lines is not bare.</b> The formula's body has lobes there (the red of "Both"): 12 to 19 hundredths of the test's volume besides the test. A step without a jump cannot leave them out: next to a bulb's 45 bulb the step is one to one onto the surroundings of the next bulb's 90 bulb, where that bulb's line across rises.</li>
+<li><b>Twisted's spine is bent, and the fold is made about it as it is.</b> Twisted's c is not the centre of its bulb of the Mandelbrot set: 0 does not come back to 0, and the spine leaves 0 at 133 degrees, where the direction that 0's path alone gives (conj(D)) points to 78 and the root lies at 93. The spine is found from c alone, as the straight line of the bulb laid out as a round disc; it lies within 0.0002 of the spine the tool draws by warmth. Folded about the straight line along conj(D), the formula and the test share 0.557 of what either keeps; about the straight line along the spine's direction at 0, 0.625; about the bent spine, 0.739. The tool's own two ways of rotating (approaches 1 and 3) share 0.785 there.</li>
+<li><b>The line across is taken square to the spine.</b> That is the arm where c is the centre of its bulb of the set. Twisted's own arm crosses its spine at 38 degrees (the tool's lines), and the formula does not follow it.</li>
 </ul>
 <p class="cap">The formula and the measuring: <code>learning-tool/slides/formula.py</code>. This page: <code>learning-tool/slides/formula_page.py</code>.</p>
 </main>
@@ -219,27 +221,36 @@ function show(){const D=DATA[cur];press(document.getElementById("fr"),cur);press
   document.getElementById("line").textContent=LINES[mode];
   const key=document.getElementById("key");key.style.display=mode==="both"?"":"none";key.innerHTML='<i style="background:#d4482e"></i>the formula alone<i style="background:#3a7acc"></i>the test alone';
   document.getElementById("cuts").src=D.cuts;
-  document.getElementById("nums").textContent="For the "+D.name+" (c = "+D.c+", a cycle of "+D.period+"): e at "+D.e+" degrees, L = "+D.L+", A = "+D.A+", q = "+D.q+". All four come from the path of 0 under z·z + c.";
+  document.getElementById("nums").textContent="For "+(D.name==="Twisted"?"":"the ")+D.name+" (c = "+D.c+", a cycle of "+D.period+"): the spine leaves 0 at "+D.e+" degrees and "+D.bent+". L = "+D.L+", A = "+D.A+", q = "+D.q+". All of it comes from the path of 0 under z·z + c.";
   for(const r of document.querySelectorAll("#tab tr[data-k]"))r.className=r.dataset.k===cur?"on":"";ask();}
 function build(){const fr=document.getElementById("fr"),md=document.getElementById("md");
   for(const k of ORDER){const b=el("button",{"data-v":k},DATA[k].name);b.onclick=()=>{cur=k;show();};fr.appendChild(b);}
   for(const m of MODES){const b=el("button",{"data-v":m[0]},m[1]);b.onclick=()=>{mode=m[0];show();};md.appendChild(b);}
   document.getElementById("step").textContent=
-   "x + iy = z · conj(e)          x along the spine, y across it, h up\n\n"+
+   "x: how far along the spine from 0 the spine's place nearest to z is (towards the root +)\n"+
+   "y: how far z is from the spine, to its left +          h: up\n"+
+   "The spine is the middle bulb's own straight line. In the plane it is bent, unless c is on the\n"+
+   "real line: there x + iy = z · conj(e).\n\n"+
    "1. The point lies down. The smallest of |x|, |y|, |h| says beside which page it stands:\n"+
    "     |h| smallest   the flat page      it stays\n"+
    "     |y| smallest   the upright page   (x, y, h) <- (x, -h, y)    a quarter about the spine\n"+
    "     |x| smallest   the page across\n"+
    "                    |y| >= |h|         (x, y, h) <- (h, y, -x)    a quarter about the arm\n"+
    "                    |h| >  |y|         (x, y, h) <- (y, -h, -x)   about the upright, then the spine\n"+
+   "   Its new flat place z is the spine's place x along it, and y to the left of it.\n"+
    "   A quarter is made only between the ends of its line (|x| < L, |y| < A, |h| < A) and within\n"+
-   "   180/q degrees of the line, seen from the nearer end. About the upright it goes on beyond the\n"+
-   "   end into a bulb standing in line with it (q even), within the same 180/q degrees.\n"+
+   "   180/q degrees of the line, seen from the nearer end. Beyond an end it goes on into a bulb\n"+
+   "   standing in line with it (q even), within the same 180/q degrees: about the upright, and\n"+
+   "   about a straight spine and its arm.\n"+
    "   A point that gets no quarter stays: another bulb is under it, and step 2 takes it on.\n\n"+
    "2. One step of part B's formula (the furthest point):\n"+
-   "     z <- (x + iy)² · e² + c\n"+
-   "     h <- h · (2 |x + iy| + |h|)\n\n"+
-   "A point is kept if it never leaves the ball of radius 4. On the flat page (h = 0) this is z·z + c.";
+   "     z <- z · z + c\n"+
+   "     h <- h · (2 |z| + |h|)\n\n"+
+   "3. Only a point laid down about a straight spine or its arm beyond that line's end stands up\n"+
+   "   again, a quarter about the line step 2 has laid the spine onto: steps 1 to 3 together are\n"+
+   "   part B's step taken on the page the point stands beside.\n\n"+
+   "A point is kept if it never leaves the ball of radius 4. On the flat page (h = 0) this is z·z + c.\n"+
+   "For a c on the real line whose bulbs meet two at a time it is z·z + c on the upright page too.";
   const t=document.getElementById("tab"),h=el("tr");for(const w of ["","flat page","upright page","page across","space: both of either","of the test's places kept","kept besides, as a share of the test's"])h.appendChild(el("th",{},w));t.appendChild(h);
   for(const k of ORDER){const D=DATA[k],r=el("tr",{"data-k":k});r.appendChild(el("td",{},D.name));for(const v of D.pages.concat(D.space))r.appendChild(el("td",{},v));t.appendChild(r);}
   let drag=null;const pts=new Map();
