@@ -25,7 +25,7 @@
 //     RT.forget(key)           what was made for a fractal is given back
 //     RT.start(), RT.stop()    the picture is kept up to date / left alone
 //     RT.turn(on)              step 1 lays a point down by a quarter turn (the rule), or by a mirror (formula.FOLD)
-//     RT.version(v)            3: the page across through the arm as it lies (formula.version(3), the rule); 1: square to the spine, as version 1 had it
+//     RT.version(v)            4: the rule (formula.version(4)): both cells of the page across lay a point onto one side of the arm, and the height is a size after step 2; 1: as version 1 had it
 //     RT.cut(plane, lim, n, frame)   -> n*n bytes, a cut through 0 as formula.cut makes it (formula_page.py --check)
 //     RT.dump(every)           how far each ray of the fine picture came and how it ended (the same check)
 const RT = (function () {
@@ -74,7 +74,7 @@ vec2 opened(vec3 p){float a=abs(p.x),b=abs(p.y),hi=max(a,b);if(hi==0.0)return p.
   float sn=dl*(1.0+q*(-1.0/6.0+q*(1.0/120.0+q*(-1.0/5040.0+q/362880.0)))),cs=1.0+q*(-0.5+q*(1.0/24.0+q*(-1.0/720.0+q/40320.0)));
   return vec2(sign(p.x)*(a*cs-b*sn),sign(p.y)*(b*cs+a*sn));}
 uniform bool uTurn;                 // step 1 lays a point down by a quarter turn (the rule before); else by the mirror in the plane its cell shares with the next
-uniform vec2 uArmCS;                // cos and sin of the angle from the spine to the arm as it lies (formula.arm_angle); (0, 1): the page across is square to the spine (version 1)
+uniform bool uAbsH;                 // formula.SIZE: after step 2 the height is a size, never negative (the rule); false: it keeps its sign (version 1)
 uniform float uSide;                // formula.SIDE: -1 (a point near the upright is laid onto the same side of the arm as a point near the arm), 1 (version 1)
 float sg(float v){return v<0.0?-1.0:1.0;}
 // formula._laid: the point laid down from beside the upright page (xz), or the page across (near the arm; else near the upright)
@@ -83,10 +83,6 @@ vec3 laid(vec3 p,bool xz,bool arm){float x=p.x,y=p.y,h=p.z,a=abs(x),b=abs(y),d=a
   return xz?vec3(x,sg(y)*d,sg(h)*b):(arm?vec3(sg(x)*d,y,sg(h)*a):vec3(sg(x)*b,sg(y)*d,sg(h)*a));}
 // formula.lay: step 1 without its ends -> 0: the flat page (the point stays), 1: the upright page, 2: the page across
 int lay(inout vec3 p){float a=abs(p.x),b=abs(p.y),d=abs(p.z);
-  if(uArmCS.x!=0.0){float s=p.x*uArmCS.x+p.y*uArmCS.y,t=p.x*uArmCS.y-p.y*uArmCS.x,ta=abs(t);      // the arm's own frame: s along the arm, t how far from it
-    if((d<=ta)&&(d<=b))return 0;if(b<=ta){p=laid(p,true,false);return 1;}
-    vec3 q=laid(vec3(t,s,p.z),false,abs(s)>=d);if(uOpen!=vec2(0.0))q.xy=opened(q);
-    p=vec3(q.y*uArmCS.x+q.x*uArmCS.y,q.y*uArmCS.y-q.x*uArmCS.x,q.z);return 2;}
   if((d<=a)&&(d<=b))return 0;if(b<=a){p=laid(p,true,false);return 1;}
   p=laid(p,false,b>=d);if(uOpen!=vec2(0.0))p.xy=opened(p);return 2;}
 // formula.Piece.beyond: the place lies beyond an end of the spine (arm: beyond any of the four ends)
@@ -106,17 +102,17 @@ bool kept(vec3 q,int rounds){
   for(int i=0;i<rounds;i++){
     if(uPieceOn){
       if(h!=0.0&&dot(z,z)<uPLim*uPLim){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=lay(w);
-        if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);bool arm=(m==2);vec2 ad=vec2(uArmN.y,-uArmN.x)*uArmCS.x+uArmN*uArmCS.y;vec2 to=at+w.y*left,fr=arm?uArm0+(w.x*uArmCS.x+w.y*uArmCS.y)*ad:at;
+        if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);bool arm=(m==2);vec2 to=at+w.y*left,fr=arm?uArm0+w.y*uArmN:at;
           float x3,y3;bool o3;chartOf(to,x3,y3,o3);
           if(dot(to,to)<uPLim*uPLim&&abs(x3-w.x)<uSame&&abs(y3-w.y)<uSame&&!(beyond(z,arm)||beyond(fr+(to-fr)/3.0,arm)||beyond(fr+(to-fr)*(2.0/3.0),arm)||beyond(to,arm))){z=to;h=w.z;}}}
-      float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=h*(2.0*r+abs(h));
+      float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=(uAbsH?abs(h):h)*(2.0*r+abs(h));
     }else if(uBent){
       if(dot(z,z)<uReach*uReach){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=fold(w);
         if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);z=at+w.y*left;h=w.z;}}
-      float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=h*(2.0*r+abs(h));
+      float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=(uAbsH?abs(h):h)*(2.0*r+abs(h));
     }else{
       vec3 w=vec3(z.x*uE.x+z.y*uE.y,z.y*uE.x-z.x*uE.y,h);int m=fold(w);float r=length(w.xy);
-      vec3 s=vec3(w.x*w.x-w.y*w.y,2.0*w.x*w.y,w.z*(2.0*r+abs(w.z)));if(m==2)s=uTurn?vec3(s.x,s.z,-s.y):vec3(s.x,sg(s.y)*abs(s.z),sg(s.z)*abs(s.y));
+      vec3 s=vec3(w.x*w.x-w.y*w.y,2.0*w.x*w.y,(uAbsH?abs(w.z):w.z)*(2.0*r+abs(w.z)));if(m==2)s=uTurn?vec3(s.x,s.z,-s.y):vec3(s.x,sg(s.y)*abs(s.z),sg(s.z)*abs(s.y));
       z=vec2(s.x*e2.x-s.y*e2.y,s.x*e2.y+s.y*e2.x)+uC;h=s.z;}
     if(!(dot(z,z)+h*h<16.0))return false;}
   return true;}
@@ -204,7 +200,7 @@ void main(){vec2 ab=-uLim+2.0*uLim*(gl_FragCoord.xy-0.5)/(uSize-1.0);vec3 p=uPla
   vec2 z=vec2(p.x*uFrame.x-p.y*uFrame.y,p.x*uFrame.y+p.y*uFrame.x);o=vec4(kept(vec3(z,p.z),uRounds)?1.0:0.0,0.0,0.0,1.0);}`
 };
 const FOVY = 30 * Math.PI / 180, LEAST = 2e-3, LO = 4, GRIDS = [[64, 40, 128, 16], [128, 80, 256, 16]], MAXSTEPS = 9000, PN = 2048;
-let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 3, onState = null;
+let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 4, onState = null;
 let hi = null, lo = null, grid = [null, null], gtmp = [null, null], cnt = null, dummy = null, W = 0, H = 0, scale = 1;
 let on = false, raf = 0, dirty = true, phase = 0, nlo = 0, nhi = 0, steps = 0, K = 48, last = 0, initLo = true, initHi = true, busyUntil = 0, held = 0, leftNow = -1;
 let seen = null, seenHi = false, own = true, slow = 0;                // the eye the picture on the screen was made for, and whether it is the fine one
@@ -271,8 +267,6 @@ function make(key, d) {
   const f = { key: key, d: d, spine: dummy, idx: dummy, piece: dummy, M: d.piece ? 2048 : 1024 }, op = d.open || [0, 0];
   f.openA = new Float32Array(65); f.openB = new Float32Array(65);        // the opening for every distance from 0 (a fractal that has no table: the one number)
   for (let i = 0; i < 65; i++) { f.openA[i] = d.openA ? d.openA[i] : op[0]; f.openB[i] = d.openB ? d.openB[i] : op[1]; }
-  const v1 = d.v1 || { open: op, openA: d.openA, openB: d.openB }; f.openA1 = new Float32Array(65); f.openB1 = new Float32Array(65);      // version 1's opening, to compare
-  for (let i = 0; i < 65; i++) { f.openA1[i] = v1.openA ? v1.openA[i] : v1.open[0]; f.openB1[i] = v1.openB ? v1.openB[i] : v1.open[1]; }
   if (d.bent) {
     let pl = d.spine;
     if (typeof pl === "string") { const bin = atob(pl), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); pl = new Float32Array(u.buffer); }
@@ -311,9 +305,9 @@ function formula(p, f) {                      // the fractal's numbers and table
   gl.uniform1f(u.uReach, d.bent ? d.reach : 1); gl.uniform1f(u.uHalf, d.bent ? d.half : 0); gl.uniform1f(u.uLong, d.bent ? d.long : 1);
   gl.uniform1f(u.uDs, d.bent ? d.long / (d.n - 1) : 1); gl.uniform1f(u.uM, f.M); gl.uniform1i(u.uN, d.bent ? d.n : 8);
   bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3); bind(4, f.piece); gl.uniform1i(u.uPiece, 4);
-  const one = ver === 1, op = (one && d.v1 ? d.v1.open : d.open) || [0, 0], a0 = d.arm0 || [0, 0, 0, 1], ar = !one && d.arm ? d.arm : [0, 1];
-  gl.uniform1fv(u.uOpenA, one ? f.openA1 : f.openA); gl.uniform1fv(u.uOpenB, one ? f.openB1 : f.openB); gl.uniform1f(u.uOpenK, d.openK || 40);
-  gl.uniform2f(u.uArmCS, ar[0], ar[1]); gl.uniform1f(u.uSide, one ? 1 : (d.side || -1));
+  const one = ver === 1, op = d.open || [0, 0], a0 = d.arm0 || [0, 0, 0, 1];                       // (version 1: the other side, and the height keeps its sign; the opening is the same)
+  gl.uniform1fv(u.uOpenA, f.openA); gl.uniform1fv(u.uOpenB, f.openB); gl.uniform1f(u.uOpenK, d.openK || 40);
+  gl.uniform1f(u.uSide, one ? 1 : -1); gl.uniform1i(u.uAbsH, one ? 0 : 1);
   gl.uniform1i(u.uTurn, turn ? 1 : 0); gl.uniform1i(u.uPieceOn, d.piece ? 1 : 0); gl.uniform1f(u.uPLim, d.lim || 1); gl.uniform1f(u.uSame, d.same || 1e30); gl.uniform2f(u.uOpen, op[0], op[1]); gl.uniform2f(u.uArm0, a0[0], a0[1]); gl.uniform2f(u.uArmN, a0[2], a0[3]);
 }
 // ---------------------------------------------------------------- the eye
@@ -478,7 +472,7 @@ function dump(every) {                        // what the fine picture holds, ev
 return {
   dump: dump, init: init, show: show, forget: unmake, reset: reset, look: look, middle: middle, zoom: zoom, cut: cut, state: state,
   start: function () { on = true; touch(); }, stop: function () { on = false; },
-  rounds: function (n) { rounds = n; touch(); }, turn: function (on) { turn = !!on; touch(); }, version: function (v) { ver = v === 1 ? 1 : 3; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
+  rounds: function (n) { rounds = n; touch(); }, turn: function (on) { turn = !!on; touch(); }, version: function (v) { ver = v === 1 ? 1 : 4; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
   view: function (v) { if (v) { cam = v; touch(); } return cam; }, able: function () { return !!gl; }
 };
 })();

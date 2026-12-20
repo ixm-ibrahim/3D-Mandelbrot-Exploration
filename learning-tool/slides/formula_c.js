@@ -222,11 +222,11 @@ function make(c) {                             // everything of one c, each work
     }
     return out;
   }
-  function along(w, start, co, side, d0, k, phi) {  // the opening for every distance from 0 (formula._along): d0 up to the bulb's place, beyond it by seam(); phi: where the arm lies
+  function along(w, start, co, side, d0, k) {  // the opening for every distance from 0 (formula._along): d0 up to the bulb's place, beyond it by seam()
     const out = new Array(OPEN_N + 1).fill(d0), c0 = co(start), rr = [Math.hypot(c0[0], c0[1])], dd = [d0], deg = 180 / Math.PI, most = Math.max(OPEN_MOST, Math.abs(d0));
     for (const z of seam(w, start)) {
       const q = co(z), rho = Math.hypot(q[0], q[1]); if (!(rho > rr[rr.length - 1]) || !isFinite(rho)) continue;
-      const ang = phi === undefined || phi === 90 ? Math.atan2(side * q[0], q[1]) * deg : side * (phi - Math.atan2(q[1], q[0]) * deg);
+      const ang = Math.atan2(side * q[0], q[1]) * deg;
       rr.push(rho); dd.push(Math.min(most, Math.max(-most, (45 - ang) * k)));
     }
     for (let i = 0, j = 0; i <= OPEN_N; i++) {
@@ -236,30 +236,14 @@ function make(c) {                             // everything of one c, each work
     }
     return out;
   }
-  function armAngle() {                        // formula.arm_angle: the degrees from the spine to the arm's end, on the spine's own measure (90: square)
-    if ("armA" in K) return K.armA; K.armA = 90; if (P() <= 1) return 90;
-    const w = armPlace(), Ch = lineChart(); if (!w || !Ch) return 90;
-    let q = Ch.of(w), x = q[0], y = q[1]; if (y < 0) { x = -x; y = -y; }
-    K.armA = Math.atan2(y, x) * 180 / Math.PI; return K.armA;
-  }
-  function openTable() { opening(); return [K.openA, K.openB]; }      // the opening for every distance from 0: OPEN_N + 1 values, OPEN_R / OPEN_N apart
-  function opening() { return openOf(true).open; }                    // by how many degrees the page across is opened -> [on the root's side of the arm, on the far side]
-  function opening1() { const o = openOf(false); return { open: o.open, openA: o.openA, openB: o.openB }; }      // the same as version 1 had it (square to the spine; none from 15 degrees off)
-  function openOf(v3) {
-    const key = v3 ? "open" : "open1", kA = key + "A", kB = key + "B", done = () => ({ open: K[key], openA: K[kA], openB: K[kB] });
+  function openTable() { const o = openOf(); return [o.openA, o.openB]; }      // the opening for every distance from 0: OPEN_N + 1 values, OPEN_R / OPEN_N apart
+  function opening() { return openOf().open; }                        // by how many degrees the page across is opened -> [on the root's side of the arm, on the far side] (none from 15 degrees off square)
+  function openOf() {
+    const key = "open", kA = key + "A", kB = key + "B", done = () => ({ open: K[key], openA: K[kA], openB: K[kB] });
     if (key in K) return done(); K[key] = [0, 0]; K[kA] = new Array(OPEN_N + 1).fill(0); K[kB] = new Array(OPEN_N + 1).fill(0); if (P() <= 1) return done();
     let w = armPlace(); const Ch = chart(), e = spineDir(), deg = 180 / Math.PI; if (!w) return done();
     const co = z => (Ch ? Ch.of(z) : [re(z, e), im(z, e)]);
     if (co(w)[1] < 0) w = neg(w);
-    if (v3 && usesPiece()) {                   // (version 3: every angle is measured from the arm as it lies)
-      const phi = armAngle(), a = hang(w, mul(e, cis(phi / 2 / deg)), 60), b = hang(neg(w), mul(e, cis((phi + 180) / 2 / deg)), 60); if (!a || !b) return done();
-      const ca = co(a), cb = co(b), pa = phi - Math.atan2(ca[1], ca[0]) * deg, pb = Math.atan2(cb[1], cb[0]) * deg - phi;
-      if (pa > 10 && pa < 80 && pb > 10 && pb < 80) {
-        const dA = 45 - pa, dB = 45 - pb, line = measures()[2] % 2 === 0; K[key] = [dA, dB];
-        K[kA] = line ? along(w, a, co, 1, dA, 1, phi) : new Array(OPEN_N + 1).fill(dA); K[kB] = line ? along(neg(w), b, co, -1, dB, 1, phi) : new Array(OPEN_N + 1).fill(dB);
-      }
-      return done();
-    }
     const cw = co(w), skew = Math.abs(Math.atan2(cw[0], cw[1]) * deg), a = hang(w, mul(e, cis(Math.PI / 4))), b = hang(neg(w), mul(e, cis(3 * Math.PI / 4)));
     if (!a || !b || skew >= 15) return done();
     const ca = co(a), cb = co(b), pa = Math.atan2(ca[0], ca[1]) * deg, pb = Math.atan2(-cb[0], cb[1]) * deg;
@@ -364,7 +348,7 @@ function make(c) {                             // everything of one c, each work
     for (const turn of [mod(-a), mod(180 - a)]) { const t = turn * Math.PI / 180; if (c[0] * Math.sin(t) + c[1] * Math.cos(t) <= 0) return Math.round(turn); }
     return Math.round(mod(-a));
   }
-  return { period: P, root: root, meet: meet, armPlace: armPlace, spine: spine, spineDir: spineDir, chart: chart, lineChart: lineChart, measures: measures, opening: opening, opening1: opening1, armAngle: armAngle, openTable: openTable, partings: partings, usesPiece: usesPiece, angle: angle };
+  return { period: P, root: root, meet: meet, armPlace: armPlace, spine: spine, spineDir: spineDir, chart: chart, lineChart: lineChart, measures: measures, opening: opening, openTable: openTable, partings: partings, usesPiece: usesPiece, angle: angle };
 }
 function slopes(x, y) {                        // the slopes of the smooth line through the places (a cubic between each two; the third derivative is one across the second and the last but one place)
   const n = x.length, h = new Float64Array(n - 1), dl = new Float64Array(n - 1), s = new Float64Array(n);
@@ -397,8 +381,8 @@ function derive(c) {
   if (p === 0) return { ok: false, why: "For this c the path of 0 leaves, or settles on no cycle of at most 64 points: there is no middle bulb, and the formula has no lines to fold about." };
   const e = F.spineDir(), [L, A, q] = F.measures(), piece = F.usesPiece(), Ch = piece ? F.lineChart() : F.chart(), op = piece || !Ch ? F.opening() : [0, 0], r = F.root(), S = F.spine();
   const d = { c: c, e: e, q: q, hasL: isFinite(L), hasA: isFinite(A), L: isFinite(L) ? L : 0, A: isFinite(A) ? A : 0, bent: !!Ch, piece: piece, open: op, turn: F.angle() * Math.PI / 180 };
-  if (piece || !Ch) { const T = F.openTable(); d.openA = T[0]; d.openB = T[1]; d.openK = OPEN_N / OPEN_R; d.v1 = F.opening1(); }
-  d.side = -1; if (piece) { const g = F.armAngle(); d.arm = g === 90 ? [0, 1] : [Math.cos(g * Math.PI / 180), Math.sin(g * Math.PI / 180)]; d.armDeg = g; }
+  if (piece || !Ch) { const T = F.openTable(); d.openA = T[0]; d.openB = T[1]; d.openK = OPEN_N / OPEN_R; }
+  d.side = -1;
   if (Ch) { const sp = new Float32Array(2 * Ch.n); for (let i = 0; i < Ch.n; i++) { sp[2 * i] = Ch.X[i]; sp[2 * i + 1] = Ch.Y[i]; } d.n = Ch.n; d.half = Ch.half; d.long = Ch.long; d.reach = piece ? PIECE_LIM : L + (isFinite(A) ? A : L); d.spine = sp; }
   if (piece) { const Pt = F.partings(), a0 = Ch.at(0); d.lim = PIECE_LIM; d.same = SAME; d.part = [flat(Pt[0][1]), flat(Pt[0][2]), flat(Pt[1][1]), flat(Pt[1][2])]; d.arm0 = [a0[0][0], a0[0][1], a0[1][0], a0[1][1]]; }
   let bent = "is straight";

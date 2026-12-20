@@ -30,7 +30,7 @@ the spine. q: how many bulbs meet at each end.
            |h| smallest : the flat page.     It stays.
            |y| smallest : the upright page.  A quarter about the spine:   (x, y, h) <- (x, -h, y)
            |x| smallest : the page across.   |y| >= |h|, a quarter about the arm:   (x, y, h) <- (h, y, -x)
-                                             |h| >  |y|, about the upright and the spine: (x, y, h) <- (y, -h, -x)
+                                             |h| >  |y|, about the upright and the spine: (x, y, h) <- (-y, -h, x)
        The point's new flat place is the spine's place x along it, and y to the left of it. Beside the page
        across the quarter is opened (opening, opened): the bulb half way round from the arm's end to the
        spine's end is put on the page's diagonal, where a quarter rotated as it is shows it twice. Beyond that
@@ -53,7 +53,8 @@ the spine. q: how many bulbs meet at each end.
        where the parting lines are not found. Folding everywhere instead was tried: the Rabbit's three pages are
        then whole copies of the flat page, and its skin is dust, because a quarter fits the flat part beside it
        only where the flat picture is the same on both sides of the line the quarter is made about.
-    2. PART B'S STEP (its first pick, picks.py 'far'):   z <- z*z + c,   h <- h * (2 |z| + |h|)
+    2. PART B'S STEP (its first pick, picks.py 'far'):   z <- z*z + c,   h <- |h| * (2 |z| + |h|)
+       The new height is a size: how far the furthest point of the point's circle lands. It is never negative.
     3. STAND UP AGAIN, only a point that step 1 laid down about a straight spine or its arm beyond that line's
        end: (x', y', h') <- (x', h', -y'), a quarter back about the line step 2 has laid the spine and the arm
        onto. Steps 1 to 3 together are part B's step taken on the page the point stands beside instead of the flat
@@ -69,57 +70,72 @@ the formula was, Twisted and the test (lie.kept) share 0.557 of the places eithe
 along the spine's own direction at 0 (BENT = False), 0.625; about the spine, 0.739. The tool's two ways of rotating
 (approaches 1 and 3) share 0.785 of what either keeps there.
 
-VERSION 3 (version(3), the rule as it stands; version(1) gives the rule as it was). Two changes to step 1, both beside
-the page across. Version 1 showed one fault: the page across of a c off the centre of its bulb was cut off flat along
-its diagonals (Twisted).
+VERSION 4 (version(4), the rule as it stands; version(1) and version(3) give the rules as they were). Version 1
+showed one fault: the page across of a c off the centre of its bulb was cut off flat along its diagonals (Twisted).
+Version 4 is version 1 with two changes, one to each step.
 
-    THE PAGE ACROSS GOES THROUGH THE ARM AS IT LIES (ACROSS, arm_angle, lay). Version 1 took the arm to be square to
-    the spine. Measured on the spine, the arm's end lies at 90.00 degrees for the Basilica, 90.02 for the Rabbit,
-    89.75 for c = 0.2819+0.5301i, 90.12 for c = 0.3795+0.3349i (centres); at 70.08 half way to Twisted, 53.38 for
-    Twisted, 117.27 for c = -0.08+0.70i, 114.61 for c = -0.95+0.12i. The 45 degree bulbs lean with the arm: from the
-    arm they hang at 38.9 and 39.7 degrees (the Rabbit), 36.9 and 38.6, 35.8 and 38.1 at the centres; 31.4 and 35.2,
-    28.4 and 21.9 (Twisted), 26.0 and 27.8, 32.8 and 31.0 off them. So in the arm's own frame an off centre bulb is
-    built as a centre is, and in a frame square to the spine it is not: Twisted's arm bulb lay 8 degrees from the
-    diagonal of version 1's page across, where a quarter ends, and the opening, made for a square arm, was left out
-    from 15 degrees off. Now: s is the place along the arm, t how far the point is from the arm; the three pages are
-    |h| = 0, |y| = 0, |t| = 0 and the smallest says which the point stands beside; beside the page across the
-    quarter is (t, s, h) <- (h, s, -t) near the arm and (-s, -h, t) near the upright; the opening is measured from
-    the arm for every c (Twisted 16.6 and 23.2 degrees, half way 13.6 and 9.8; the Rabbit 6.1 and 5.4 as before).
+    BOTH CELLS OF THE PAGE ACROSS LAY A POINT ONTO THE SAME SIDE OF THE ARM (SIDE = -1). The two cells meet on the
+    page's diagonals, |y| = |h|. Version 1's quarters gave (h, h, -x) and (h, -h, -x) there: a place and its mirror
+    image in the spine, one shape only where the fractal is its own mirror image. Now they give (h, h, -x) and
+    (-h, -h, x): a place and its partner through 0, at heights of one size. z*z + c takes a place and its partner
+    to one place, for every c.
 
-    BOTH CELLS OF THE PAGE ACROSS LAY A POINT ONTO THE SAME SIDE OF THE ARM (SIDE = -1). With SIDE = 1 a point near
-    the arm came onto the root's side of the arm and a point near the upright onto the far side: each diagonal of the
-    page across showed half of the root's side's 45 degree bulb against half of the far side's, which are one shape
-    only where the fractal is its own mirror image. Of the 36 planes that two cells share, a quarter turn that shows
-    one picture on each page must break on 12; SIDE = 1 broke on 20, SIDE = -1 breaks on the 12 (seams, square to
-    the spine: Twisted 0.243 and 0.199). It is no mirror of version 1's shape: the upright page is the same.
+    AFTER STEP 2 THE HEIGHT IS A SIZE (SIZE): h <- |h| (2|z| + |h|). Version 1 kept h's sign through step 2. Two
+    points that step 1 and step 2 bring to one place at heights +h and -h then took different quarters at their
+    next turn, (x, -h, y) and (x, h, y), the two sides of the spine: the solid broke on planes where step 1 itself
+    fits, and the first change alone took Twisted's eight planes from 0.243 to 0.199 only (seams). With a size the
+    two are one point from step 2 on, and the solid is its own image under (z, h) -> (-z, -h) for every c (of
+    200 000 points round Twisted's middle bulb, and round the Rabbit's, none differs from its partner; with
+    version 1 4955 points did, of 15161 kept round Twisted, and 367 of 35834 round the Rabbit).
 
-    What it changes (a cut 1.2 wide, 200 by 200 places, the upright page and the page across): the Basilica 0 and 0
-    places, the Rabbit 0 and 0.008 of them, c = 0.2819+0.5301i 0.000 and 0.012, half way 0.007 and 0.057, Twisted
-    0.015 and 0.059. The page across of a c off its centre is the centres' shape again: eight sides, a bulb on each
-    diagonal, no straight cut. Against the test (against, against_space; the test's own planes): Twisted's upright
-    page 0.777 where version 1 had 0.709, its page across 0.708 for 0.715, space 0.677 for 0.681; the Rabbit's page
-    across 0.948 for 0.950 and the rest as it was; the Basilica as it was.
+    Measured (seams: of the points either side keeps on a plane two cells share, the share one side alone keeps;
+    0.002 is the width of eps). The page across's two diagonals: 0.000 and 0.000 for every c, where version 1 had
+    0.018 (the Rabbit), 0.034 (c = 0.2819+0.5301i), 0.088 (half way to Twisted), 0.221 (Twisted), 0.111
+    (c = -0.08+0.70i). Of the other six planes three fit as well now (0.000 to 0.014) and three do not: one about
+    each of the three lines (WHERE THE SOLID BREAKS, below). All eight together: the Rabbit 0.007 for 0.017,
+    c = 0.2819+0.5301i 0.010 for 0.030, half way 0.045 for 0.094, Twisted 0.084 for 0.243, c = -0.08+0.70i 0.076
+    for 0.125. A c on the real line is its own mirror image in every line: the Basilica is the same solid, place
+    for place.
+    What it changes (a cut 1.2 wide, 200 by 200 places; the upright page, the page across): the Basilica 0 and 0
+    of the places, the Rabbit 0.000 and 0.007, c = 0.2819+0.5301i 0.000 and 0.008, half way 0.005 and 0.022,
+    Twisted 0.011 and 0.040. Against the test (against, against_space): the Basilica as it was; the Rabbit's page
+    across 0.949 for 0.950, space 0.875 for 0.876; Twisted's upright page 0.767 for 0.709, its page across 0.695
+    for 0.715, space 0.689 for 0.681 (it keeps 0.825 of the test's places for 0.864, and besides them 0.197 of the
+    test's volume for 0.269).
 
-    What it costs at Twisted: its 45 degree bulbs hang 28.4 and 21.9 degrees from the arm, so the opening stretches
-    the quarter's picture 1.6 and 2.1 times round the upright (a centre: 1.15 times). The page across has no
-    straight cut along its diagonals and reads as broad faces with few bulbs; version 1's had bulbs between two
-    straight cuts; not opened (OPEN = False) it keeps the bulbs and has a ridge along the diagonal on the root's
-    side. Not mended: Twisted's upright page is as rough as it was (the break below).
+    TRIED BETWEEN VERSION 1 AND THIS, measured on each rule's own walls (walls: of the pairs of points 0.004 apart
+    that lie in two cells, the share of which one alone is kept; for half way, Twisted, c = -0.08+0.70i; a wall
+    that fits reads 0.036, 0.085, 0.025, the skin itself). Version 1: 0.097, 0.248, 0.119. This rule: 0.065,
+    0.146, 0.068.
+        version 3 (version(3))       the page across through the arm as it lies and straight up, turned in the arm's
+                                     own frame, opened from the arm, SIDE = -1: 0.104, 0.220, 0.098 (with the height
+                                     a size 0.107, 0.246, 0.096). Opened by 17 and 23 degrees, Twisted's page across
+                                     lost its straight cuts and its bulbs. On the upright it showed the arm's end
+                                     where the upright page shows bare skin.
+        the leaning page             the page across through the arm's end as the flat page shows it and as the
+        (ACROSS = 'ends')            upright page shows it, each cell turned by the angle between the pages (no
+                                     length changes): 0.114, 0.151, 0.125; with the height a size 0.048, 0.088,
+                                     0.054, the least of all. It breaks least because it has least to break:
+                                     Twisted's solid is broad smooth faces with few bulbs (solid).
+        the spine and the arm as     the place measured along the spine and along the arm, the square rule on
+        the frame (ACROSS =          those two numbers: 0.132, 0.176, 0.146 (with the height a size 0.105, 0.161, 0.108). The
+        'oblique')                   standing pages are sheared pictures, streaked where no quarter is made.
+        version 2 (formula2.py)      withdrawn: a closed form in place of the tables, with a mirror for the turn.
+                                     The mirror doubles every bulb off a fold line. With turns, one side and the
+                                     arm's ends for the page across, the closed form gives the centres' pages with
+                                     fuller bulbs than these tables do, and falls apart off the centre, where its
+                                     heights are scaled by a map that is right only near the spine.
 
-    Tried before it and withdrawn (formula2.py, version 2): a closed form in place of the tables, with a mirror for
-    the turn. The mirror doubles every bulb off a fold line. With turns, one side and the arm's ends for the page
-    across, the closed form gives the centres' pages with fuller bulbs than these tables do, and falls apart off the
-    centre, where its heights are scaled by a map that is right only near the spine.
-
-WHERE THE SOLID BREAKS, FOR EVERY c (seams, faces). A quarter fits the flat part beside it where the solid over the
-flat page's left half is the mirror image, in the spine, of the solid over its right half. For a c on the real line
-it is. For any other c it is not, and the solid breaks off in a flat face on the planes that the cells of step 1
-share: of the points either side keeps there, one side alone keeps 0.017 for the Rabbit, 0.030 for the centre
-Twisted's c belongs to, 0.243 for Twisted. Laying the point down by a mirror instead of a turn (FOLD = 'mirror',
-_laid) closes those planes for every c and opens the pages: the two faces of a page are then different pictures.
-Neither is a fault of the measure: the break is the fractal's own handedness and can be moved, not removed, by
-any step 1 that leaves the flat page alone and lays every other point onto it (seams has the reason and what
-was tried).
+WHERE THE SOLID BREAKS, FOR EVERY c (seams, faces, walls). A quarter fits the flat part beside it where the solid
+over the flat page's left half is the mirror image, in the spine, of the solid over its right half. For a c on the
+real line it is. For any other c it is not, and the solid breaks off in a flat face on one of the two planes that
+the quarter's cell shares with the flat cell; on the other it fits. The same holds about the arm and about the
+upright: three planes of the eight break, and on those three, of the points either side keeps, one side alone keeps
+0.013 to 0.028 for the Rabbit, 0.030 to 0.048 for the centre Twisted's c belongs to, 0.154 to 0.192 half way,
+0.243 to 0.468 for Twisted. Laying the point down by a mirror instead of a turn (FOLD = 'mirror', _laid) closes
+those planes for every c and opens the pages: the two faces of a page are then different pictures. Neither is a
+fault of the measure: the break is the fractal's own handedness and can be moved, not removed, by any step 1 that
+leaves the flat page alone and lays every other point onto it (seams has the reason and what was tried).
 
 What was tried besides (STEPS): 'top', 'side', 'near' (part B's other heights), 'ball' (squared about the upright:
 the angle above the plane doubled as well) and `three` (no fold: the point is squared about the line it stands
@@ -128,11 +144,12 @@ beside; it puts the Rabbit's top pair of bulbs into the page across, not the upr
     import formula as FM
     FM.spine(c), FM.spine_dir(c), FM.root(c), FM.arm_end(c), FM.meet(c)   # the spine, its direction at 0, the root, the arm's reach, how many bulbs meet: from c alone
     FM.partings(c), FM.opening(c)        # the lines that part the middle bulb from what hangs on its ends; by how much the page across is opened
-    FM.arm_angle(c), FM.version(1)       # where the arm lies, in degrees from the spine; the rule as version 1 had it (version(3): back)
+    FM.arm_angle(c), FM.version(1)       # where the arm lies, in degrees from the spine; the rule as version 1 had it (version(4): back)
     FM.kept(c, X, Y, H)                  # points of space (the fractal's own plane, heights) -> kept
     FM.cut(c, 'yz')                      # a cut through the middle bulb's middle, in the frame of e
     FM.against(k), FM.against_space(k)   # the formula against the test (lie.kept): the three pages, the whole solid
     FM.seams(c), FM.faces(c)             # where step 1 breaks: on the planes its cells share, and between the two faces of a page
+    FM.walls(c)                          # the same on the rule's own walls, whatever the page across is (ACROSS)
 
     python slides/formula.py             prints both for each fractal and draws looks/formula_*.png (minutes: the
                                          test's tables are made first)
@@ -150,9 +167,13 @@ BAIL = 4.0                           # a point further than this from 0 has left
 ROUNDS = 80                          # steps a point is followed
 FOLD = 'turn'                        # how step 1 lays a point down: 'turn' (a quarter turn, the rule), or what was tried: 'mirror' (the mirror in the plane a cell shares with the next: _laid, seams)
 UP, ARM, SIDE = 1, 1, -1             # the three signs u, t, s of the quarter turn (which side of a line goes up). Version 1 had SIDE = 1: beside the page
-                                     # across a point near the arm and a point near the upright were then laid onto the two sides of the arm, and the page's
-                                     # diagonal carried the root's side's bulb from one cell and the far side's from the other (version)
-ACROSS = 'arm'                       # the page across: 'arm' (through the arm as it lies: arm_angle), or version 1's 'square' (square to the spine)
+                                     # across a point near the arm and a point near the upright were then laid onto the two sides of the arm (version)
+SIZE = True                          # after step 2 the height is a size, never negative (the rule); False: it keeps the sign it had (versions 1 to 3)
+ACROSS = 'square'                    # the page across: 'square' (square to the spine: the rule, and version 1's), or what was tried: 'arm' (through the
+                                     # arm as it lies and straight up: version 3), 'ends' (through the arm's end as the flat page and as the upright page
+                                     # show it: the page leans), 'oblique' (the place measured along the spine and along the arm)
+OPEN_CUT = 15.0                      # ('ends', 'oblique') a sector of the page across is opened onto its half-way bulb in full where that takes less
+                                     # than this many degrees, less beyond it, and not at all from twice as many
 FRACTALS = {0: ('Basilica', complex(-1.0, 0.0)), 1: ('Rabbit', complex(-.122561, .744862)), 3: ('Twisted', complex(.255, .555))}
 
 
@@ -686,7 +707,7 @@ def arm_angle(c):
             if w is not None:
                 x, y, _ok = Ch.of(np.array([w])); x, y = float(x[0]), float(y[0])
                 if y < 0: x, y = -x, -y
-                _ARMA[c] = math.degrees(math.atan2(y, x))
+                g = math.degrees(math.atan2(y, x)); _ARMA[c] = 90.0 if abs(g - 90.0) < 1e-9 else g
     return _ARMA[c]
 
 
@@ -694,10 +715,29 @@ _ARMA = {}
 
 
 def version(v):
-    """the rule of version v: 3 (the page across through the arm as it lies, one side for both of its cells), or 1
-    (the page across square to the spine, SIDE = 1). The openings found so far are forgotten."""
-    global ACROSS, SIDE
-    ACROSS, SIDE = ('arm', -1) if v == 3 else ('square', 1); _OPEN.clear()
+    """the rule of version v: 4 (the rule: the page across square to the spine, both of its cells laid onto one side of
+    the arm, the height a size after step 2), 3 (the page across through the arm as it lies and straight up; the
+    height keeps its sign), or 1 (square to the spine, SIDE = 1, the height keeps its sign). The openings found so
+    far are forgotten."""
+    global ACROSS, SIDE, SIZE
+    ACROSS, SIDE, SIZE = ('square', -1, True) if v == 4 else ('arm', -1, False) if v == 3 else ('square', 1, False); _OPEN.clear()
+
+
+def ends_frame(arm):
+    """THE LEANING PAGE ACROSS (ACROSS = 'ends', tried), for an arm that lies `arm` degrees from the spine -> ca, sa, N, q, g, HA, HB.
+
+    The flat page shows the arm's end at A = (ca, sa, 0), ca and sa the cosine and sine of `arm`. The upright page
+    is the flat page turned a quarter about the spine, so it shows the same end at U = (ca, 0, -sa). The page across
+    is the plane through 0, A and U. Where the arm is square to the spine (ca = 0) that is the plane square to the
+    spine; where it leans, the page leans with it. N = sqrt(sa^2 + 2 ca^2): (sa, -ca, ca) / N is the page's unit
+    normal. q = sqrt(1 - ca^4): the sine of the angle between A and U, whose cosine is ca^2. That angle, psi, is 90
+    degrees or less: the page across has two sectors psi wide (between A and U, and opposite) and two 180 - psi
+    wide. g: 1 where the arm leans towards the root (ca > 0), else -1; the narrow sectors are turned onto the
+    narrower side of the arm on the flat page, which is the root's side where g = 1. HA, HB: half the width, in
+    degrees, of the sector that is turned onto the root's side of the arm, and onto the far side."""
+    ca, sa = math.cos(math.radians(arm)), math.sin(math.radians(arm)); psi = math.degrees(math.acos(min(1.0, ca * ca))); g = 1.0 if ca > 0 else -1.0
+    HA, HB = (psi / 2, 90 - psi / 2) if g > 0 else (90 - psi / 2, psi / 2)
+    return ca, sa, math.sqrt(sa * sa + 2 * ca * ca), math.sqrt(max(1 - ca ** 4, 1e-30)), g, HA, HB
 
 
 def opening(c):
@@ -735,11 +775,26 @@ def opening(c):
     co = (lambda z: (lambda x, y, ok: (float(x[0]), float(y[0])))(*Ch.of(np.array([z])))) if Ch is not None else (lambda z: ((z * e.conjugate()).real, (z * e.conjugate()).imag))
     if co(w)[1] < 0: w = -w
     xw, yw = co(w); skew = abs(math.degrees(math.atan2(xw, yw)))
-    if ACROSS == 'arm' and piece(c) is not None:                          # (version 3: every angle is measured from the arm as it lies)
+    if ACROSS == 'oblique' and piece(c) is not None and arm_angle(c) != 90.0:      # (tried: the angles are those of the frame of the spine and the arm)
+        phi = arm_angle(c); ca, sa = math.cos(math.radians(phi)), math.sin(math.radians(phi)); cop = lambda z: (lambda x, y: (x - y * (ca / sa), y / sa))(*co(z))
+        a = hang(c, w, e * np.exp(1j * math.radians(phi / 2)), most=60.0); b = hang(c, -w, e * np.exp(1j * math.radians((phi + 180) / 2)), most=60.0)
+        if a is None or b is None: return _OPEN[c]
+        (xa, ya), (xb, yb) = cop(a), cop(b); pa = math.degrees(math.atan2(xa, ya)); pb = math.degrees(math.atan2(-xb, yb))
+        if 10 < pa < 80 and 10 < pb < 80:
+            kA, kB = (min(1.0, max(0.0, 2 - abs(45 - q) / OPEN_CUT)) for q in (pa, pb)); dA, dB = (45 - pa) * kA, (45 - pb) * kB; line = OPEN_ALONG and measures(c)[2] % 2 == 0
+            _OPEN[c] = Opening(dA, dB, _along(c, w, a, cop, 1, dA, kA) if line and kA > 0 else None, _along(c, -w, b, cop, -1, dB, kB) if line and kB > 0 else None)
+        return _OPEN[c]
+    if ACROSS in ('arm', 'ends') and piece(c) is not None:                # (version 3, and the leaning page: every angle is measured from the arm as it lies)
         phi = arm_angle(c); a = hang(c, w, e * np.exp(1j * math.radians(phi / 2)), most=60.0); b = hang(c, -w, e * np.exp(1j * math.radians((phi + 180) / 2)), most=60.0)
         if a is None or b is None: return _OPEN[c]
         (xa, ya), (xb, yb) = co(a), co(b); pa = phi - math.degrees(math.atan2(ya, xa)); pb = math.degrees(math.atan2(yb, xb)) - phi
-        if 10 < pa < 80 and 10 < pb < 80:
+        if 10 < pa < 80 and 10 < pb < 80 and ACROSS == 'ends' and phi != 90.0:
+            # ('ends') a sector's half is HA or HB degrees and not 45; it is opened onto its half-way bulb in full
+            # where that takes less than OPEN_CUT degrees, and not at all from twice as many
+            HA, HB = ends_frame(phi)[5:]; kA, kB = (min(1.0, max(0.0, 2 - abs(H - p) / OPEN_CUT)) for H, p in ((HA, pa), (HB, pb)))
+            dA, dB = (HA - pa) * kA, (HB - pb) * kB; line = OPEN_ALONG and measures(c)[2] % 2 == 0
+            _OPEN[c] = Opening(dA, dB, _along(c, w, a, co, 1, dA, kA, phi, HA) if line and kA > 0 else None, _along(c, -w, b, co, -1, dB, kB, phi, HB) if line and kB > 0 else None, (HA, HB))
+        elif 10 < pa < 80 and 10 < pb < 80:
             dA, dB = 45 - pa, 45 - pb; line = OPEN_ALONG and measures(c)[2] % 2 == 0
             _OPEN[c] = Opening(dA, dB, _along(c, w, a, co, 1, dA, 1.0, phi) if line else None, _along(c, -w, b, co, -1, dB, 1.0, phi) if line else None)
         return _OPEN[c]
@@ -759,8 +814,8 @@ OPEN_ALONG = True                    # beyond the 45 degree bulb's place the ope
 class Opening(tuple):
     """(dA, dB): by how many degrees the page across is opened at the two 45 degree bulbs' places. a, b: the same
     for every distance from 0, OPEN_N + 1 values OPEN_R / OPEN_N apart (beyond OPEN_R: the last)"""
-    def __new__(cls, dA=0.0, dB=0.0, a=None, b=None):
-        o = tuple.__new__(cls, (float(dA), float(dB)))
+    def __new__(cls, dA=0.0, dB=0.0, a=None, b=None, half=(45.0, 45.0)):
+        o = tuple.__new__(cls, (float(dA), float(dB))); o.half = (float(half[0]), float(half[1]))        # (half: half a sector's width on either side, 'ends')
         o.a = np.full(OPEN_N + 1, float(dA)) if a is None else np.asarray(a, float); o.b = np.full(OPEN_N + 1, float(dB)) if b is None else np.asarray(b, float); return o
 
 
@@ -791,7 +846,7 @@ def seam(c, w, start, far=OPEN_R * 1.05, grow=1.04, most=400):
     return out
 
 
-def _along(c, w, start, co, side, d0, k, phi=90.0):
+def _along(c, w, start, co, side, d0, k, phi=90.0, half=45.0):
     """the opening for every distance from 0 (Opening.a, .b): d0 up to the bulb's place `start`, beyond it 45 less
     the angle at which seam() lies at that distance, times k. phi: where the arm lies (arm_angle); the angle is
     measured from it."""
@@ -801,7 +856,7 @@ def _along(c, w, start, co, side, d0, k, phi=90.0):
         x, y = co(z); rho = math.hypot(x, y)
         if rho <= rr[-1] or not np.isfinite(rho): continue
         ang = math.degrees(math.atan2(side * x, y)) if phi == 90.0 else side * (phi - math.degrees(math.atan2(y, x)))
-        rr.append(rho); dd.append(min(most, max(-most, (45 - ang) * k)))
+        rr.append(rho); dd.append(min(most, max(-most, (half - ang) * k)))
     far = r > rr[0]; out[far] = np.interp(r[far], rr, dd); return out
 
 
@@ -826,6 +881,17 @@ def opened(X, Y, H, op):
     else: D = np.where(X * Y > 0, op[0], op[1])
     f = np.clip(1 - np.abs(H) / np.maximum(np.abs(X), 1e-300), 0, 1); phi = np.radians(phi - D * f * t * t * (3 - 2 * t))
     return np.sign(X) * rho * np.sin(phi), np.sign(Y) * rho * np.cos(phi)
+
+
+def opened_ends(T, S, f, op):
+    """opened() for the leaning page (ACROSS = 'ends'): a point laid down from beside the page across, T from the arm (towards the root +) and
+    S along it. The angle between the place and the arm, phi, runs from 0 on the arm to half the sector's width
+    (op.half: on the root's side of the arm, on the far side) where the sector's two cells meet, and becomes
+    phi - D f t*t (3 - 2t), t = phi over that half. f: 1 on the page across, 0 where its cell meets the next."""
+    rho = np.hypot(T, S); phi = np.degrees(np.arctan2(np.abs(T), np.abs(S))); A = T * S > 0; t = np.clip(phi / np.where(A, op.half[0], op.half[1]), 0, 1)
+    u = np.clip(rho * (OPEN_N / OPEN_R), 0, OPEN_N); i = np.minimum(u.astype(int), OPEN_N - 1); u = u - i
+    D = np.where(A, op.a[i] * (1 - u) + op.a[i + 1] * u, op.b[i] * (1 - u) + op.b[i + 1] * u)
+    phi = np.radians(phi - D * f * t * t * (3 - 2 * t)); return _sign(T) * rho * np.sin(phi), _sign(S) * rho * np.cos(phi)
 
 
 # ------------------------------------------------------------------------------------------------ the step
@@ -927,6 +993,30 @@ def lay(x, y, h, open_=(0.0, 0.0), arm=90.0):
     three pages are |h| = 0, |y| = 0 and |t| = 0, and the smallest of the three says which the point stands beside;
     beside the page across the quarter is made in the arm's own frame, (t, s, h) for (x, y, h). arm = 90: s = y,
     t = x, the square rule."""
+    if arm != 90.0 and ACROSS == 'oblique' and FOLD == 'turn':
+        # TRIED. The place is measured along the spine and along the arm (xp, yp: the two numbers of the place in
+        # the frame of those two lines, each a true length), the square rule is made on those numbers, and the place
+        # it gives is read back in the same frame.
+        ca, sa = math.cos(math.radians(arm)), math.sin(math.radians(arm)); xp, yp = x - y * (ca / sa), y / sa
+        a, b, d = np.abs(xp), np.abs(yp), np.abs(h)
+        flat = (d <= a) & (d <= b); xz = ~flat & (b <= a); yz = ~flat & ~xz; near = yz & (b >= d); up = yz & ~near
+        X, Y, H = _laid(xp, yp, h, xz, near, up, UP, ARM, SIDE)
+        if open_[0] != 0 or open_[1] != 0:
+            XO, YO = opened(X, Y, H, open_); X = np.where(yz, XO, X); Y = np.where(yz, YO, Y)
+        return X + Y * ca, Y * sa, H, np.where(flat, 0, np.where(xz, 1, 2))
+    if arm != 90.0 and ACROSS == 'ends' and FOLD == 'turn':
+        # TRIED (the leaning page). w: how far the point is from the page across (towards the root +). pA, pU: its places along A and
+        # along U. The three pages are |h| = 0, |y| = 0, |w| = 0. Beside the page across the point is nearer A or
+        # nearer U; it is turned about that line, by the angle between the pages, until the page across lies on the
+        # flat page (about U: on the upright page, which the quarter about the spine lays flat). No length changes.
+        ca, sa, N, q, g, HA, HB = ends_frame(arm); w = (sa * x - ca * y + ca * h) / N; pA = ca * x + sa * y; pU = ca * x - sa * h
+        b, d, ta = np.abs(y), np.abs(h), np.abs(w)
+        flat = (d <= ta) & (d <= b); xz = ~flat & (b <= ta); yz = ~flat & ~xz; near = yz & (np.abs(pA) >= np.abs(pU))
+        T = g * np.where(near, pU - ca * ca * pA, pA - ca * ca * pU) / q; S = np.where(near, pA, pU); H = np.where(near, g * w, -g * w)
+        if open_[0] != 0 or open_[1] != 0:
+            TO, SO = opened_ends(T, S, np.clip(1 - ta / np.maximum(np.minimum(d, b), 1e-300), 0, 1), open_); T = np.where(yz, TO, T); S = np.where(yz, SO, S)
+        no = np.zeros(np.shape(yz), bool); X1, Y1, H1 = _laid(x, y, h, xz, no, no, UP, ARM, SIDE)
+        return np.where(yz, S * ca + T * sa, X1), np.where(yz, S * sa - T * ca, Y1), np.where(yz, H, H1), np.where(flat, 0, np.where(xz, 1, 2))
     if arm != 90.0:
         ca, sa = math.cos(math.radians(arm)), math.sin(math.radians(arm)); s = x * ca + y * sa; t = x * sa - y * ca
         b, d, ta = np.abs(y), np.abs(h), np.abs(t)
@@ -945,8 +1035,9 @@ def lay(x, y, h, open_=(0.0, 0.0), arm=90.0):
 
 
 def far(x, y, h):
-    """step 2 without c: part B's first pick. The circle round the place, as wide as the point is high, is squared; the new height is how far its furthest point lands"""
-    r = np.sqrt(x * x + y * y); return x * x - y * y, 2 * x * y, h * (2 * r + np.abs(h))
+    """step 2 without c: part B's first pick. The circle round the place, as wide as the point is high, is squared; the
+    new height is how far its furthest point lands: a size (SIZE; False: with the sign the height had)"""
+    r = np.sqrt(x * x + y * y); return x * x - y * y, 2 * x * y, (np.abs(h) if SIZE else h) * (2 * r + np.abs(h))
 
 
 def top(x, y, h): r = np.sqrt(x * x + y * y); return x * x - y * y, 2 * x * y, 2 * r * h
@@ -1039,7 +1130,7 @@ def _kept_piece(c, X, Y, H, g, rounds=ROUNDS, bail=BAIL):
                                                        end only a slice would fall inside.
     No quarter is made beyond an end of the spine itself (as _kept_bent). Step 2 is the same step."""
     Ch = line_chart(c); P = piece(c); L = Ch.half; op = opening(c); a0, l0 = Ch.at(np.array([0.0])); a0, l0 = a0[0], l0[0]
-    phi = arm_angle(c) if ACROSS == 'arm' else 90.0; ca, sa = (0.0, 1.0) if phi == 90.0 else (math.cos(math.radians(phi)), math.sin(math.radians(phi)))
+    phi = arm_angle(c) if ACROSS in ('arm', 'ends', 'oblique') else 90.0; ca, sa = (0.0, 1.0) if phi == 90.0 else (math.cos(math.radians(phi)), math.sin(math.radians(phi)))
     adir = -1j * l0 * ca + l0 * sa                                        # the arm's direction at 0
     X = np.asarray(X, float); shape = X.shape; z = (X + 1j * np.asarray(Y, float)).ravel(); h = (np.asarray(H, float) + 0 * X).ravel().copy()
     alive = np.arange(z.size); out = np.zeros(z.size, bool)
@@ -1161,6 +1252,35 @@ def seams(c, n=200, eps=0.004):
     for sg in (1, -1): out.append(both((w, t + eps, sg * (t - eps)), (w, t - eps, sg * (t + eps))))                                  # flat | upright
     for sg in (1, -1): out.append(both((t + eps, sg * (t - eps), w), (t - eps, sg * (t + eps), w)))                                  # upright | across
     return sum(a for a, b in out) / max(1, sum(b for a, b in out)), [a / max(1, b) for a, b in out]
+
+
+def walls(c, n=400000, eps=0.004, R=None, seed=5):
+    """HOW OFTEN THE SOLID BREAKS ON THE PLANES THAT THE RULE'S OWN CELLS SHARE, whatever the page across is (ACROSS).
+    seams asks on version 1's eight planes, which are no cell's walls where the page across leans. Here n pairs of
+    points eps apart are drawn anywhere within R of 0 (on the spine's measure; R: 0.53 of the spine's half length,
+    0.5 at most) -> (of the pairs that lie in two cells and of which either point is kept, the share of which one
+    alone is kept; the same share for the pairs that lie in one cell, which is the skin itself crossing between
+    two points; for each two cells that meet: how many of how many). Cells: 0 the flat page's, 1 the upright
+    page's, 2 the page across's near the arm, 3 the page across's near the upright. A wall that fits has the share
+    of the pairs in one cell."""
+    c = complex(c); Ch = line_chart(c); phi = arm_angle(c) if ACROSS != 'square' else 90.0; R = min(0.5, 0.53 * Ch.half) if R is None else R
+    ca, sa = math.cos(math.radians(phi)), math.sin(math.radians(phi)); rng = np.random.default_rng(seed)
+    P = rng.uniform(-R, R, (n, 3)); d = rng.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; Q = P + eps * d
+
+    def cell(X):
+        x, y, h = X[:, 0], X[:, 1], X[:, 2]; b, dd = np.abs(y), np.abs(h)
+        if phi != 90.0 and ACROSS == 'ends':
+            N = ends_frame(phi)[2]; a = np.abs(sa * x - ca * y + ca * h) / N; near = np.abs(ca * x + sa * y) >= np.abs(ca * x - sa * h)
+        elif phi != 90.0 and ACROSS == 'oblique': a, b = np.abs(x - y * (ca / sa)), np.abs(y / sa); near = b >= dd
+        elif phi != 90.0 and ACROSS == 'arm': a = np.abs(x * sa - y * ca); near = np.abs(x * ca + y * sa) >= dd
+        else: a = np.abs(x); near = b >= dd
+        flat = (dd <= a) & (dd <= b); xz = ~flat & (b <= a); return np.where(flat, 0, np.where(xz, 1, np.where(near, 2, 3)))
+
+    def keep(X): at, left = Ch.at(X[:, 0]); z = at + X[:, 1] * left; return kept(c, z.real, z.imag, X[:, 2])
+    kp, kq, cp, cq = keep(P), keep(Q), cell(P), cell(Q); either = kp | kq; diff = kp ^ kq; same = cp == cq; pairs = {}
+    for a, b in ((0, 1), (0, 2), (1, 3), (2, 3)):
+        m = (((cp == a) & (cq == b)) | ((cp == b) & (cq == a))) & either; pairs[(a, b)] = (int(diff[m].sum()), int(m.sum()))
+    return float(diff[~same & either].sum()) / max(1, int((~same & either).sum())), float(diff[same & either].sum()) / max(1, int((same & either).sum())), pairs
 
 
 def faces(c, n=260, eps=0.004):
