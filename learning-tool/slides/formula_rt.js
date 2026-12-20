@@ -1,0 +1,366 @@
+// formula_rt.js : formula.py's formula worked out on the graphics card, ray by ray (WebGL 2). formula_page.py puts
+// this file into its page. Nothing of a fractal is stored but what the formula itself takes from c: c, the three
+// measures L, A, q and, where the spine is bent, the spine's places. So the picture has no grid: it is worked out
+// anew for every view, as fine as the view is.
+//
+// HOW A PICTURE IS MADE. A ray is followed from the eye through each point of the picture until it comes to a point
+// the formula keeps (kept(), the same step as formula.kept and formula._kept_bent). The formula says "kept" or "not
+// kept" and nothing of how far the kept points are, so a ray can only be walked: one step is as long as one point
+// of the picture is wide there. To walk it only where something is:
+//   1. THE BOXES. The view is cut into boxes: TX by TY across the picture, GD deep, each as deep as the one before
+//      times a fixed number (the far ones are as much larger as they look smaller). In each the formula is asked at
+//      4 * ND places. A box is "on" if it or a box next to it holds a kept place.
+//   2. THE WALK. A ray jumps over the boxes that are not on and walks the others. Where it meets a kept point, the
+//      place between its last two steps is halved seven times.
+//   3. THE PICTURE. The surface is lit by the direction it faces, taken from the depths of the neighbouring points.
+// First a coarse picture (a quarter of the points each way) is made, at once; then the fine one, a part each frame.
+// A part of the shape thinner than a box's samples lie apart (about 3 points of the picture) AND further than one
+// box from anything else can be missed.
+//
+// THE NUMBERS ARE SINGLE PRECISION (7 digits): the view cannot be made smaller than about 1/2000 of the whole.
+//
+//     RT.init(canvas, onState) -> true if the browser can do it
+//     RT.show(key, data)       the fractal: data as formula_page.rt() makes it
+//     RT.start(), RT.stop()    the picture is kept up to date / left alone
+//     RT.cut(plane, lim, n, frame)   -> n*n bytes, a cut through 0 as formula.cut makes it (formula_page.py --check)
+//     RT.dump(every)           how far each ray of the fine picture came and how it ended (the same check)
+const RT = (function () {
+"use strict";
+const VS = `#version 300 es
+void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.0-1.0,0.0,1.0);}`;
+const HEAD = `#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+`;
+// ---------------------------------------------------------------- the formula (formula.py: fold, far, kept, _kept_bent, Chart)
+const FORMULA = `
+uniform vec2 uC,uE;                 // c; the direction of a straight spine
+uniform float uL,uA,uCo,uSi;        // the spine's length from 0 to the root, the arm's reach, cos and sin of 180/q degrees
+uniform float uReach,uHalf,uLong,uDs,uM;   // the bent spine: where it is looked up, its half and whole length, how far its places lie apart, the side of the table of nearest places
+uniform int uN;                     // how many places the bent spine has
+uniform bool uHasL,uHasA,uBent,uLine;      // uLine: a quarter is made beyond an end too (a straight spine, q even)
+uniform sampler2D uSpine,uIdx;      // the bent spine's places; for a place of the plane, the number of the spine's nearest place
+
+vec2 spineAt(float s){float f=clamp(s,0.0,uLong)/uDs;int i=min(int(floor(f)),uN-2);
+  return mix(texelFetch(uSpine,ivec2(i,0),0).xy,texelFetch(uSpine,ivec2(i+1,0),0).xy,f-float(i));}
+// Chart.of: how far along the spine from 0 (towards the root +), how far to its left, and whether not beyond an end
+void chartOf(vec2 p,out float x,out float y,out bool ok){
+  ivec2 ij=clamp(ivec2(floor((p+uReach)/(2.0*uReach)*uM)),ivec2(0),ivec2(int(uM)-1));vec4 q=texelFetch(uIdx,ij,0);
+  int i0=int(q.r*255.0+0.5)+256*int(q.g*255.0+0.5);int a0=clamp(i0-3,0,uN-7);
+  vec2 v0=texelFetch(uSpine,ivec2(a0,0),0).xy;float best=1e30,bt=0.0,bd=0.0;int bk=a0;
+  for(int k=0;k<6;k++){vec2 v1=texelFetch(uSpine,ivec2(a0+k+1,0),0).xy;vec2 e=v1-v0;float t=clamp(dot(p-v0,e)/dot(e,e),0.0,1.0);
+    vec2 off=p-v0-t*e;float d=length(off);if(d<best){best=d;bk=a0+k;bt=t;bd=(e.x*off.y-e.y*off.x>=0.0)?d:-d;}v0=v1;}
+  x=(float(bk)+bt)*uDs-uHalf;y=bd;ok=!(bk==0&&bt<=0.0)&&!(bk==uN-2&&bt>=1.0);}
+// Chart.at: the spine's place x along it, and the direction to its left there
+void chartAt(float x,out vec2 at,out vec2 left){float s=clamp(x+uHalf,0.0,uLong),g=3.0*uDs;at=spineAt(s);
+  vec2 d=spineAt(min(s+g,uLong))-spineAt(max(s-g,0.0));left=vec2(-d.y,d.x)/max(length(d),1e-30);}
+// step 1 (fold) -> 0: the point stays, 1: it is laid down, 2: laid down beyond a line's end, to stand up again after step 2
+int fold(inout vec3 p){
+  float x=p.x,y=p.y,h=p.z,a=abs(x),b=abs(y),d=abs(h);
+  bool fl=(d<=a)&&(d<=b);bool xz=!fl&&(b<=a);bool yz=!fl&&!xz;bool arm=yz&&(b>=d);bool upr=yz&&!arm;bool on=false;
+  if(uHasL){float rr=sqrt(y*y+h*h);bool far=uLine&&(a>=uL)&&(rr*uCo<=(a-uL)*uSi);on=xz&&far;xz=xz&&(((a<uL)&&(rr*uCo<=(uL-a)*uSi))||far);}
+  if(uHasA){float rr=sqrt(x*x+h*h);bool far=uLine&&(b>=uA)&&(rr*uCo<=(b-uA)*uSi);on=on||(arm&&far);arm=arm&&(((b<uA)&&(rr*uCo<=(uA-b)*uSi))||far);
+    rr=sqrt(x*x+y*y);upr=upr&&(((d<uA)&&(rr*uCo<=(uA-d)*uSi))||(uLine&&(d>=uA)&&(rr*uCo<=(d-uA)*uSi)));}
+  if(!(xz||arm||upr))return 0;
+  p=vec3(arm?h:(upr?y:x),(xz||upr)?-h:y,xz?y:-x);return on?2:1;}
+// a point of space (the fractal's own plane, height) -> kept after so many steps
+bool kept(vec3 q,int rounds){
+  vec2 z=q.xy;float h=q.z;vec2 e2=vec2(uE.x*uE.x-uE.y*uE.y,2.0*uE.x*uE.y);
+  for(int i=0;i<rounds;i++){
+    if(uBent){
+      if(dot(z,z)<uReach*uReach){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=fold(w);
+        if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);z=at+w.y*left;h=w.z;}}
+      float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=h*(2.0*r+abs(h));
+    }else{
+      vec3 w=vec3(z.x*uE.x+z.y*uE.y,z.y*uE.x-z.x*uE.y,h);int m=fold(w);float r=length(w.xy);
+      vec3 s=vec3(w.x*w.x-w.y*w.y,2.0*w.x*w.y,w.z*(2.0*r+abs(w.z)));if(m==2)s=vec3(s.x,s.z,-s.y);
+      z=vec2(s.x*e2.x-s.y*e2.y,s.x*e2.y+s.y*e2.x)+uC;h=s.z;}
+    if(!(dot(z,z)+h*h<16.0))return false;}
+  return true;}
+`;
+// ---------------------------------------------------------------- the eye, and the boxes the view is cut into
+const EYE = `
+uniform vec3 uCam,uRight,uUp,uFwd,uBoxMin,uBoxMax;uniform float uTanX,uTanY,uTn,uTf,uLog;
+uniform ivec4 uG;                   // boxes across, boxes up, boxes deep, and how many layers lie side by side in the table
+vec3 rayDir(vec2 uv){return normalize(uFwd+uRight*(uv.x*uTanX)+uUp*(uv.y*uTanY));}
+vec2 span(vec3 rd){vec3 r=mix(rd,vec3(1e-9),lessThan(abs(rd),vec3(1e-9)));vec3 a=(uBoxMin-uCam)/r,b=(uBoxMax-uCam)/r;vec3 lo=min(a,b),hi=max(a,b);
+  return vec2(max(max(max(lo.x,lo.y),lo.z),uTn),min(min(min(hi.x,hi.y),hi.z),uTf));}
+`;
+const FS = {
+  // the number of the spine's nearest place, for every place of the square the spine is looked up in
+  idx: HEAD + `uniform sampler2D uSpine;uniform int uN;uniform float uReach,uM;out vec4 o;
+void main(){vec2 p=(gl_FragCoord.xy/uM*2.0-1.0)*uReach;float best=1e30;int bi=0;
+  for(int i=0;i<uN;i++){vec2 v=texelFetch(uSpine,ivec2(i,0),0).xy-p;float d=dot(v,v);if(d<best){best=d;bi=i;}}
+  o=vec4(float(bi%256)/255.0,float(bi/256)/255.0,0.0,1.0);}`,
+  // a box holds a kept place
+  occ: HEAD + FORMULA + EYE + `uniform int uRounds,uND;out vec4 o;
+const vec2 OFF[4]=vec2[4](vec2(.125,.625),vec2(.375,.125),vec2(.625,.875),vec2(.875,.375));
+void main(){ivec2 fc=ivec2(gl_FragCoord.xy);ivec2 tile=fc/uG.xy;ivec2 cell=fc-tile*uG.xy;int k=tile.x+tile.y*uG.w;float hit=0.0;
+  if(k<uG.z){for(int m=0;m<uND&&hit==0.0;m++){float t=uTn*exp((float(k)+(float(m)+0.5)/float(uND))*uLog);
+    for(int s=0;s<4;s++){vec2 q=OFF[s];if((m&1)==1)q.x=1.0-q.x;vec3 rd=rayDir((vec2(cell)+q)/vec2(uG.xy)*2.0-1.0);vec2 sp=span(rd);
+      if(t<sp.x||t>sp.y)continue;if(kept(uCam+rd*t,uRounds)){hit=1.0;break;}}}}
+  o=vec4(hit,0.0,0.0,1.0);}`,
+  // ... or a box next to it does
+  dil: HEAD + `uniform sampler2D uOcc;uniform ivec4 uG;out vec4 o;
+float occ(ivec3 c){if(any(lessThan(c,ivec3(0)))||any(greaterThanEqual(c,uG.xyz)))return 0.0;return texelFetch(uOcc,ivec2(c.x+(c.z%uG.w)*uG.x,c.y+(c.z/uG.w)*uG.y),0).r;}
+void main(){ivec2 fc=ivec2(gl_FragCoord.xy);ivec2 tile=fc/uG.xy;ivec3 c=ivec3(fc-tile*uG.xy,tile.x+tile.y*uG.w);float a=0.0;
+  if(c.z<uG.z)for(int dz=-1;dz<=1;dz++)for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)a=max(a,occ(c+ivec3(dx,dy,dz)));
+  o=vec4(a,0.0,0.0,1.0);}`,
+  // the walk. A point of the picture holds: how far its ray has come, 0 walking / 1 met / 2 through, its last place not kept, whether it has one
+  march: HEAD + FORMULA + EYE + `uniform sampler2D uState,uGrid;uniform vec2 uRes;uniform float uPix,uMin;uniform int uRounds,uSteps;uniform bool uInit;out vec4 o;
+bool on(ivec2 ij,int k){return texelFetch(uGrid,ivec2(ij.x+(k%uG.w)*uG.x,ij.y+(k/uG.w)*uG.y),0).r>0.5;}
+void main(){ivec2 fc=ivec2(gl_FragCoord.xy);vec3 rd=rayDir(gl_FragCoord.xy/uRes*2.0-1.0);vec2 sp=span(rd);vec4 s;
+  if(uInit){if(sp.y<=sp.x){o=vec4(0.0,2.0,0.0,0.0);return;}s=vec4(sp.x,0.0,sp.x,0.0);}
+  else{s=texelFetch(uState,fc,0);if(s.y!=0.0){o=s;return;}}
+  ivec2 ij=clamp(ivec2(gl_FragCoord.xy/uRes*vec2(uG.xy)),ivec2(0),uG.xy-1);float t=s.x,tp=s.z,seen=s.w,stat=0.0;bool force=false;
+  for(int i=0;i<uSteps;i++){
+    if(t>=sp.y){stat=2.0;break;}
+    float fine=max(t*uPix,uMin);
+    if(!force){int k=clamp(int(floor(log(t/uTn)/uLog)),0,uG.z-1);
+      if(!on(ij,k)){int k2=k+1;for(int j=0;j<48;j++){if(k2>=uG.z||on(ij,k2))break;k2++;}
+        t=max(t+fine,uTn*exp(float(k2)*uLog));tp=t;seen=1.0;force=true;continue;}}
+    force=false;
+    if(kept(uCam+rd*t,uRounds)){stat=1.0;break;}
+    tp=t;seen=1.0;t+=fine;}
+  if(stat==1.0&&seen>0.5){float lo=tp,hi=t;for(int i=0;i<7;i++){float m=0.5*(lo+hi);if(kept(uCam+rd*m,uRounds))hi=m;else lo=m;}t=hi;}
+  o=vec4(t,stat,tp,seen);}`,
+  // the picture: the fine one where a ray has come to its end, the coarse one elsewhere
+  show: HEAD + EYE + `uniform sampler2D uHi,uLo;uniform vec2 uResHi,uResLo;uniform bool uHiOn;out vec4 o;
+vec4 get(bool hi,ivec2 ij){return hi?texelFetch(uHi,clamp(ij,ivec2(0),ivec2(uResHi)-1),0):texelFetch(uLo,clamp(ij,ivec2(0),ivec2(uResLo)-1),0);}
+vec3 pos(bool hi,ivec2 ij,float t){return uCam+rayDir((vec2(ij)+0.5)/(hi?uResHi:uResLo)*2.0-1.0)*t;}
+vec3 side(bool hi,ivec2 ij,ivec2 d,vec4 s,vec3 P){vec4 a=get(hi,ij+d),b=get(hi,ij-d);bool ha=a.y==1.0,hb=b.y==1.0;
+  if(ha&&(!hb||abs(a.x-s.x)<=abs(b.x-s.x)))return pos(hi,ij+d,a.x)-P;if(hb)return P-pos(hi,ij-d,b.x);return vec3(0.0);}
+vec3 shade(bool hi,ivec2 ij,vec4 s){vec3 P=pos(hi,ij,s.x),v=normalize(uCam-P);
+  vec3 n=vec3(0.0);
+  for(int w=1;w<=2;w++){vec3 dx=side(hi,ij,ivec2(w,0),s,P),dy=side(hi,ij,ivec2(0,w),s,P);vec3 c=cross(dx,dy);float l=length(c);if(l>0.0)n+=c/l*(w==1?1.0:0.6);}
+  n=length(n)>0.0?normalize(n):v;if(dot(n,v)<0.0)n=-n;
+  float lit=0.26+0.58*max(0.0,dot(vec3(dot(n,uRight),dot(n,uUp),-dot(n,uFwd)),normalize(vec3(-0.35,0.80,0.50))))+0.16*dot(n,v);   // (the points' light, and a little from the eye: a side turned from the light keeps its relief)
+  float dark=0.0,r=hi?3.0:1.5,unit=s.x*uTanY*2.0/(hi?uResHi.y:uResLo.y);                    // a hollow is darker: the points round it lie nearer the eye
+  for(int a=0;a<8;a++){float an=float(a)*0.7853982;vec4 q=get(hi,ij+ivec2(round(vec2(cos(an),sin(an))*r*(1.0+float(a&1)))));
+    if(q.y==1.0)dark+=clamp((s.x-q.x)/(unit*r*3.0),0.0,1.0);}
+  vec3 col=vec3(0.80,0.77,0.70)*lit*(1.0-0.45*dark/8.0);
+  return s.w<0.5?mix(col,vec3(0.55,0.60,0.68),0.6):col;}                                       // (the eye is inside the shape: where the view begins)
+void main(){ivec2 ih=ivec2(gl_FragCoord.xy);vec3 bg=vec3(0.98);vec4 s=uHiOn?get(true,ih):vec4(0.0);vec3 col;
+  if(uHiOn&&s.y==1.0)col=shade(true,ih,s);else if(uHiOn&&s.y==2.0)col=bg;
+  else{ivec2 il=ivec2(gl_FragCoord.xy*uResLo/uResHi);vec4 q=get(false,il);col=q.y==1.0?shade(false,il,q):bg;}
+  o=vec4(col,1.0);}`,
+  // how many rays are still walking
+  count: HEAD + `uniform sampler2D uS;uniform ivec2 uBlock;out vec4 o;
+void main(){ivec2 b=ivec2(gl_FragCoord.xy)*uBlock,sz=textureSize(uS,0);float n=0.0;
+  for(int y=0;y<uBlock.y;y++)for(int x=0;x<uBlock.x;x++){ivec2 q=b+ivec2(x,y);if(q.x<sz.x&&q.y<sz.y&&texelFetch(uS,q,0).y==0.0)n+=1.0;}
+  o=vec4(min(n,255.0)/255.0,0.0,0.0,1.0);}`,
+  // a cut through 0, as formula.cut makes it (and one that leans)
+  cut: HEAD + FORMULA + `uniform int uPlane,uRounds;uniform float uLim,uSize;uniform vec2 uFrame;out vec4 o;
+void main(){vec2 ab=-uLim+2.0*uLim*(gl_FragCoord.xy-0.5)/(uSize-1.0);vec3 p=uPlane==0?vec3(ab,0.0):(uPlane==1?vec3(ab.x,0.0,ab.y):(uPlane==2?vec3(0.0,ab):
+  ab.x*vec3(0.8,0.6,0.0)+ab.y*vec3(-0.36,0.48,0.8)+0.07*vec3(0.48,-0.64,0.6)));          // (3: a page that leans, beside 0)
+  vec2 z=vec2(p.x*uFrame.x-p.y*uFrame.y,p.x*uFrame.y+p.y*uFrame.x);o=vec4(kept(vec3(z,p.z),uRounds)?1.0:0.0,0.0,0.0,1.0);}`
+};
+const FOVY = 30 * Math.PI / 180, LEAST = 2e-3, LO = 4, GRIDS = [[64, 40, 128, 16], [128, 80, 256, 16]], M = 1024, MAXSTEPS = 9000;
+let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, onState = null;
+let hi = null, lo = null, grid = [null, null], gtmp = [null, null], cnt = null, dummy = null, W = 0, H = 0, scale = 1;
+let on = false, raf = 0, dirty = true, phase = 0, nlo = 0, nhi = 0, steps = 0, K = 48, last = 0, initLo = true, initHi = true, busyUntil = 0, held = 0, leftNow = -1;
+let seen = null, seenHi = false, own = true, slow = 0;                // the eye the picture on the screen was made for, and whether it is the fine one
+
+function prog(name) {
+  const p = gl.createProgram();
+  for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS[name]]]) {
+    const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(name + ": " + gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(name + ": " + gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ""); u[a] = gl.getUniformLocation(p, a); }
+  return { p: p, u: u };
+}
+function tex(w, h, internal, format, type, data) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, data || null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t;
+}
+function target(w, h, float) {
+  const t = float ? tex(w, h, gl.RGBA32F, gl.RGBA, gl.FLOAT) : tex(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE), f = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("no picture can be drawn into");
+  return { t: t, f: f, w: w, h: h };
+}
+function free(o) { if (o) { gl.deleteTexture(o.t); gl.deleteFramebuffer(o.f); } }
+function pair(w, h) { return { a: target(w, h, true), b: target(w, h, true), w: w, h: h }; }
+function bind(unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
+function draw(p, to, w, h) { gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+
+function init(canvas, state) {
+  cv = canvas; onState = state;
+  try {
+    gl = cv.getContext("webgl2", { antialias: false, alpha: false, depth: false, preserveDrawingBuffer: true });
+    if (!gl || !gl.getExtension("EXT_color_buffer_float")) { gl = null; return false; }
+    for (const n in FS) P[n] = prog(n);
+    dummy = tex(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    for (let i = 0; i < 2; i++) { const g = GRIDS[i], w = g[0] * g[3], h = g[1] * Math.ceil(g[2] / g[3]); grid[i] = target(w, h, false); gtmp[i] = target(w, h, false); }
+    cnt = target(16, 16, false);
+  } catch (e) { console.error(e); gl = null; return false; }
+  events(); return true;
+}
+// ---------------------------------------------------------------- a fractal
+function make(key, d) {
+  const f = { key: key, d: d, spine: dummy, idx: dummy };
+  if (d.bent) {
+    const bin = atob(d.spine), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    f.spine = tex(d.n, 1, gl.RG32F, gl.RG, gl.FLOAT, new Float32Array(u.buffer));
+    const t = target(M, M, false), p = P.idx; gl.useProgram(p.p); bind(0, f.spine);
+    gl.uniform1i(p.u.uSpine, 0); gl.uniform1i(p.u.uN, d.n); gl.uniform1f(p.u.uReach, d.reach); gl.uniform1f(p.u.uM, M); draw(p, t.f, M, M); f.idx = t.t; gl.deleteFramebuffer(t.f);
+  }
+  f.dist0 = d.far;                             // how far off the eye of the first view stands (formula_page.reach)
+  return f;
+}
+function formula(p, f) {                      // the fractal's numbers and tables, for a program that asks the formula
+  const d = f.d, u = p.u, h = Math.PI / d.q;
+  gl.uniform2f(u.uC, d.c[0], d.c[1]); gl.uniform2f(u.uE, d.e[0], d.e[1]); gl.uniform1f(u.uL, d.hasL ? d.L : 1e30); gl.uniform1f(u.uA, d.hasA ? d.A : 1e30);
+  gl.uniform1f(u.uCo, Math.cos(h)); gl.uniform1f(u.uSi, Math.sin(h)); gl.uniform1i(u.uHasL, d.hasL ? 1 : 0); gl.uniform1i(u.uHasA, d.hasA ? 1 : 0);
+  gl.uniform1i(u.uBent, d.bent ? 1 : 0); gl.uniform1i(u.uLine, !d.bent && d.q % 2 === 0 ? 1 : 0);
+  gl.uniform1f(u.uReach, d.bent ? d.reach : 1); gl.uniform1f(u.uHalf, d.bent ? d.half : 0); gl.uniform1f(u.uLong, d.bent ? d.long : 1);
+  gl.uniform1f(u.uDs, d.bent ? d.long / (d.n - 1) : 1); gl.uniform1f(u.uM, M); gl.uniform1i(u.uN, d.bent ? d.n : 8);
+  bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3);
+}
+// ---------------------------------------------------------------- the eye
+function eye() {
+  const ph = cam.az + F.d.turn, c = Math.cos(ph), s = Math.sin(ph), ce = Math.cos(cam.el), se = Math.sin(cam.el);
+  const right = [c, -s, 0], up = [s * se, c * se, ce], back = [-s * ce, -c * ce, se], C = [0, 1, 2].map(i => cam.T[i] + cam.dist * back[i]);
+  const b = F.d.box, tanY = Math.tan(FOVY / 2), tanX = tanY * W / H; let near = 0, far = 0;
+  for (let i = 0; i < 3; i++) { const o = Math.max(Math.abs(C[i]) - b[i], 0); near += o * o; const g = Math.abs(C[i]) + b[i]; far += g * g; }
+  near = Math.max(Math.sqrt(near) * 0.98, cam.dist * 0.08, 1e-5); far = Math.max(Math.sqrt(far), near * 1.5);
+  return { right: right, up: up, fwd: back.map(v => -v), C: C, tanX: tanX, tanY: tanY, near: near, far: far, dist: cam.dist };
+}
+function ray(E, px, py) {                     // through the point px, py of the picture (counted from its lower left)
+  const u = px / W * 2 - 1, v = py / H * 2 - 1, d = [0, 1, 2].map(i => E.fwd[i] + E.right[i] * u * E.tanX + E.up[i] * v * E.tanY), l = Math.hypot(d[0], d[1], d[2]);
+  return d.map(x => x / l);
+}
+function eyeTo(p, E, g) {
+  const u = p.u, b = F.d.box;
+  gl.uniform3fv(u.uCam, E.C); gl.uniform3fv(u.uRight, E.right); gl.uniform3fv(u.uUp, E.up); gl.uniform3fv(u.uFwd, E.fwd);
+  gl.uniform1f(u.uTanX, E.tanX); gl.uniform1f(u.uTanY, E.tanY); gl.uniform3f(u.uBoxMin, -b[0], -b[1], -b[2]); gl.uniform3f(u.uBoxMax, b[0], b[1], b[2]);
+  gl.uniform1f(u.uTn, E.near); gl.uniform1f(u.uTf, E.far); if (g) { gl.uniform1f(u.uLog, Math.log(E.far / E.near) / g[2]); gl.uniform4i(u.uG, g[0], g[1], g[2], g[3]); }
+}
+// ---------------------------------------------------------------- one picture
+function size() {
+  const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), w = Math.max(160, Math.min(1280, Math.round(r.width * d * scale))), h = Math.round(w * 0.625);
+  if (w === W && h === H && hi) return;
+  W = w; H = h; cv.width = w; cv.height = h; seen = null; if (hi) { free(hi.a); free(hi.b); free(lo.a); free(lo.b); }
+  hi = pair(w, h); lo = pair(Math.ceil(w / LO), Math.ceil(h / LO)); dirty = true;
+}
+function boxes(i, E, res) {                   // which boxes of the view are on
+  const g = GRIDS[i], w = grid[i].w, h = grid[i].h, logr = Math.log(E.far / E.near) / g[2], wide = 2 * E.tanX / g[0];
+  let p = P.occ; gl.useProgram(p.p); formula(p, F); eyeTo(p, E, g);
+  gl.uniform1i(p.u.uRounds, Math.max(8, Math.round(rounds * 0.8))); gl.uniform1i(p.u.uND, Math.max(2, Math.min(10, Math.ceil(2 * logr / wide)))); draw(p, gtmp[i].f, w, h);
+  p = P.dil; gl.useProgram(p.p); bind(0, gtmp[i].t); gl.uniform1i(p.u.uOcc, 0); gl.uniform4i(p.u.uG, g[0], g[1], g[2], g[3]); draw(p, grid[i].f, w, h);
+}
+function march(S, i, E, first, n) {
+  const p = P.march; gl.useProgram(p.p); formula(p, F); eyeTo(p, E, GRIDS[i]);
+  bind(0, S.a.t); gl.uniform1i(p.u.uState, 0); bind(1, grid[i].t); gl.uniform1i(p.u.uGrid, 1);
+  gl.uniform2f(p.u.uRes, S.w, S.h); gl.uniform1f(p.u.uPix, 2 * E.tanY / S.h * 0.85); gl.uniform1f(p.u.uMin, 3e-7);
+  gl.uniform1i(p.u.uRounds, rounds); gl.uniform1i(p.u.uSteps, n); gl.uniform1i(p.u.uInit, first ? 1 : 0);
+  draw(p, S.b.f, S.w, S.h); const t = S.a; S.a = S.b; S.b = t;
+}
+function left(S) {                            // how many rays are still walking (counted to 255 a block)
+  const p = P.count, bx = Math.ceil(S.w / 16), by = Math.ceil(S.h / 16); gl.useProgram(p.p); bind(0, S.a.t); gl.uniform1i(p.u.uS, 0); gl.uniform2i(p.u.uBlock, bx, by);
+  draw(p, cnt.f, 16, 16); const px = new Uint8Array(16 * 16 * 4); gl.readPixels(0, 0, 16, 16, gl.RGBA, gl.UNSIGNED_BYTE, px); let n = 0; for (let i = 0; i < px.length; i += 4) n += px[i]; return n;
+}
+function paint(E) {
+  const p = P.show; gl.useProgram(p.p); eyeTo(p, E, null); bind(0, hi.a.t); gl.uniform1i(p.u.uHi, 0); bind(1, lo.a.t); gl.uniform1i(p.u.uLo, 1);
+  seen = E; seenHi = phase >= 1 && !initHi; gl.uniform2f(p.u.uResHi, W, H); gl.uniform2f(p.u.uResLo, lo.w, lo.h); gl.uniform1i(p.u.uHiOn, seenHi ? 1 : 0); draw(p, null, W, H);
+}
+function wait(S) { const b = new Float32Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, S.a.f); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, b); }   // until the card has made it: no more is asked of it than it does
+function busy() { return held > 0 || performance.now() < busyUntil; }
+function ask() { if (on && !raf) raf = requestAnimationFrame(frame); }
+function touch() { dirty = true; if (onState && F) onState(state()); ask(); }
+function frame(now) {
+  raf = 0; if (!on || !F) return; size();
+  if (dirty) { dirty = false; phase = 0; nlo = 0; nhi = 0; steps = 0; initLo = initHi = true; leftNow = -1; }
+  const E = eye(); let more = true;
+  if (phase === 0) {
+    if (nlo < 2) { if (initLo) boxes(0, E); march(lo, 0, E, initLo, 160); initLo = false; nlo++; wait(lo); }
+    if (nlo >= 2) { if (busy()) more = false; else phase = 1; }
+    if (!more && busy()) setTimeout(ask, 120);
+  } else if (phase === 1) {
+    if (initHi) { boxes(1, E); last = performance.now(); }
+    march(hi, 1, E, initHi, K); initHi = false; nhi++; steps += K;
+    if (nhi % 3 === 0 || steps >= MAXSTEPS) {
+      leftNow = left(hi);                     // (reading it waits for the card: the time since the last reading is what three frames took it)
+      const t = performance.now(), dt = (t - last) / 3; last = t;
+      if (nhi > 3 && nhi % 3 === 0) { if (dt > 60) K = Math.max(6, Math.round(K / 1.5)); else if (dt < 26) K = Math.min(240, Math.round(K * 1.25) + 1);
+        slow = dt > 250 && K === 6 ? slow + 1 : 0; if (own && slow >= 3 && scale > 0.45) { scale *= 0.7; slow = 0; dirty = true; } }     // (a slow card: a smaller picture)
+      if (leftNow === 0 || steps >= MAXSTEPS) phase = 2;
+    }
+  }
+  paint(E); if (onState) onState(state());
+  if (phase < 2 && more) ask();
+}
+function state() { return { done: phase === 2 && !dirty, coarse: phase === 0 || dirty, end: cam.dist <= LEAST * 1.001, zoom: F ? F.dist0 / cam.dist : 1, left: leftNow, steps: steps, w: W, h: H, k: K }; }
+// ---------------------------------------------------------------- the hand
+function pick(px, py) {                       // the point of the shape under a point of the picture as it stands on the screen (null: none)
+  const buf = new Float32Array(4), E = seen; if (!E) return null;
+  for (const S of [hi, lo]) {
+    if (S === hi && !seenHi) continue;
+    const x = Math.min(S.w - 1, Math.floor(px / W * S.w)), y = Math.min(S.h - 1, Math.floor(py / H * S.h));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, S.a.f); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.FLOAT, buf);
+    if (buf[1] === 1) { const d = ray(E, (x + 0.5) / S.w * W, (y + 0.5) / S.h * H); return [0, 1, 2].map(i => E.C[i] + d[i] * buf[0]); }
+  }
+  return null;
+}
+function at(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (1 - (e.clientY - r.top) / r.height) * H]; }
+function zoomAt(px, py, k) {                  // the view grows about the point of the shape under px, py (about the same depth as the middle, where there is none)
+  if (!F || !hi) return; const E = eye(), most = F.dist0 * 3; k = Math.max(LEAST / cam.dist, Math.min(most / cam.dist, k));
+  let Pt = pick(px, py);
+  if (!Pt) { const d = ray(E, px, py), t = cam.dist / (d[0] * E.fwd[0] + d[1] * E.fwd[1] + d[2] * E.fwd[2]); Pt = [0, 1, 2].map(i => E.C[i] + d[i] * t); }
+  cam.T = [0, 1, 2].map(i => Pt[i] + k * (cam.T[i] - Pt[i])); cam.dist *= k; busyUntil = performance.now() + 220; touch();
+}
+function events() {
+  const pts = new Map(); let pinch = null, panning = false;
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+  cv.addEventListener("pointerdown", e => {
+    if (!F || !hi) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); held = pts.size; panning = e.button === 2 || e.button === 1 || e.shiftKey;
+    if (pts.size === 1 && !panning) {         // the shape turns about the point that is taken hold of
+      const E = eye(), q = at(e), Pt = pick(q[0], q[1]);
+      if (Pt) { const dz = [0, 1, 2].reduce((s, i) => s + (Pt[i] - E.C[i]) * E.fwd[i], 0); if (dz > 0) { cam.T = [0, 1, 2].map(i => E.C[i] + E.fwd[i] * dz); cam.dist = dz; } }
+    }
+    pinch = pts.size === 2 ? { d: dist2(), m: mid2() } : null;
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId) || !F) return; const q = pts.get(e.pointerId), dx = e.clientX - q[0], dy = e.clientY - q[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const r = cv.getBoundingClientRect();
+    if (pts.size === 1 && !panning) { cam.az += dx * 0.008; cam.el = Math.max(-1.55, Math.min(1.55, cam.el + dy * 0.008)); touch(); }
+    else if (pts.size === 1) move(dx, dy, r);
+    else if (pinch) { const d = dist2(), m = mid2(); move(m[0] - pinch.m[0], m[1] - pinch.m[1], r); zoomAt((m[0] - r.left) / r.width * W, (1 - (m[1] - r.top) / r.height) * H, pinch.d / d); pinch = { d: d, m: m }; }
+  });
+  const up = e => { pts.delete(e.pointerId); held = pts.size; pinch = null; ask(); };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  function dist2() { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) || 1; }
+  function mid2() { const a = [...pts.values()]; return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2]; }
+  function move(dx, dy, r) { const E = eye(), u = cam.dist * 2 * E.tanY / r.height; cam.T = [0, 1, 2].map(i => cam.T[i] - E.right[i] * dx * u + E.up[i] * dy * u); touch(); }
+  cv.addEventListener("wheel", e => { e.preventDefault(); const q = at(e); zoomAt(q[0], q[1], Math.exp(e.deltaY * 0.0015)); }, { passive: false });
+  cv.addEventListener("dblclick", e => { const q = at(e), Pt = pick(q[0], q[1]); if (Pt) { cam.T = Pt; touch(); } });
+  window.addEventListener("resize", () => { if (on) ask(); });
+}
+// ---------------------------------------------------------------- what the page asks
+function show(key, d) { if (!gl) return; if (!made[key]) made[key] = make(key, d); const was = F; F = made[key]; if (was !== F) { seen = null; reset(); } else touch(); }
+function reset() { if (!F) return; cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: F.dist0 }; touch(); }
+function look(az, el) { cam.az = az; cam.el = el; touch(); }
+function middle() { if (!F) return; const d = F.d; cam.T = [0, 0, 0]; cam.dist = Math.min(F.dist0, 5.5 * (d.hasL ? d.L : 1)); touch(); }
+function zoom(k) { if (hi) zoomAt(W / 2, H / 2, k); }
+function cut(plane, lim, n, frame, r) {       // a cut through 0: n*n bytes, the first row the lowest (formula_page.py --check)
+  const t = target(n, n, false), p = P.cut; gl.useProgram(p.p); formula(p, F);
+  gl.uniform1i(p.u.uPlane, plane); gl.uniform1i(p.u.uRounds, r || 80); gl.uniform1f(p.u.uLim, lim); gl.uniform1f(p.u.uSize, n); gl.uniform2f(p.u.uFrame, frame[0], frame[1]);
+  draw(p, t.f, n, n); const px = new Uint8Array(n * n * 4); gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px); free(t);
+  const out = new Uint8Array(n * n); for (let i = 0; i < n * n; i++) out[i] = px[4 * i] > 127 ? 1 : 0; return out;
+}
+function dump(every) {                        // what the fine picture holds, every so many points: for formula_page.py --check
+  const E = eye(), buf = new Float32Array(W * H * 4), out = []; gl.bindFramebuffer(gl.FRAMEBUFFER, hi.a.f); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, buf);
+  for (let y = Math.floor(every / 2); y < H; y += every) for (let x = Math.floor(every / 2); x < W; x += every) { const o = 4 * (y * W + x); out.push(x, y, buf[o], buf[o + 1], buf[o + 3]); }
+  return { w: W, h: H, eye: E, box: F.d.box, pix: 2 * E.tanY / H * 0.85, rays: out };
+}
+return {
+  dump: dump, init: init, show: show, reset: reset, look: look, middle: middle, zoom: zoom, cut: cut, state: state,
+  start: function () { on = true; touch(); }, stop: function () { on = false; },
+  rounds: function (n) { rounds = n; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
+  view: function (v) { if (v) { cam = v; touch(); } return cam; }, able: function () { return !!gl; }
+};
+})();

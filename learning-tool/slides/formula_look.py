@@ -6,12 +6,14 @@
     python slides/formula_look.py twisted k3 "Twisted"                    k0, k1, k3: the Basilica, the Rabbit, Twisted
     python slides/formula_look.py airplane -1.754878 "The Airplane" lim=0.5     the box reaches 0.5 from the middle
     python slides/formula_look.py fifth -0.5044+0.5628j "Five bulbs" notest     the formula alone
+    ... rule=<name>                                                             (formula_page.py's mark on what it reads, see below)
 
 The sheet (looks/formula_look_<name>.png): the formula's solid and the test's from the tool's eye (38 degrees above
 the plate, the plate rotated as the tool rotates it), on one grid of 300 by 300 by 186 places in a box as wide as the
 fractal; under them the three pages through the middle bulb's middle, 420 by 420 places each, grey where both keep a
 place, blue the test alone, red the formula alone. The numbers printed and written on the sheet: of the places
-either keeps, the share both keep, for each page and for the box.
+either keeps, the share both keep, for each page and for the box. Both solids, the three pages and the numbers are
+kept as well (formula_look_page_<name>.npz beside the test's tables): formula_page.py shows them.
 
 The test is lie.kept, approach 3, with the lines across. It does not run for every c: the tool takes no c whose
 path of 0 has not settled on its cycle after 6000 steps (San Marco, c = -0.75: the edge between two bulbs of the
@@ -59,8 +61,8 @@ def _test(K, lim, rot, mid, ep, shape):
 
 
 def main(argv):
-    name, arg = argv[0], argv[1]; rest = argv[2:]; title = next((a for a in rest if a not in ('notest', 'warm') and not a.startswith('lim=')), name)
-    notest = 'notest' in rest; warm = 'warm' in rest; LIM = [float(a[4:]) for a in rest if a.startswith('lim=')]
+    name, arg = argv[0], argv[1]; rest = argv[2:]; title = next((a for a in rest if a not in ('notest', 'warm') and not a.startswith(('lim=', 'rule='))), name)
+    notest = 'notest' in rest; warm = 'warm' in rest; LIM = [float(a[4:]) for a in rest if a.startswith('lim=')]; rule = next((a[5:] for a in rest if a.startswith('rule=')), '')
     import base as B
     if arg not in OWN:
         B.CACHE = os.path.join(HERE, 'cache_look', name)
@@ -111,6 +113,8 @@ def main(argv):
         if T is not None: pages.append(float((T[i] & f).sum()) / max(1, int((T[i] | f).sum()))); cuts.append(FM.overlay(T[i], f))
         else: cuts.append(FM.overlay(f, f))
     if T is not None: num['pages'] = pages
+    np.savez_compressed(os.path.join(B.CACHE, 'formula_look_page_%s.npz' % name), Vf=Vf, Vt=Vt if Vt is not None else np.zeros(0, bool), cuts=np.array([np.asarray(x, np.uint8) for x in cuts]),
+                        num=json.dumps(num), ang=ang, lim=lim, rule=rule)             # what formula_page.py shows of this fractal
     # ---- the sheet
     W_, PAD = 1800, 30; cw = (W_ - 3 * PAD) // 2; ch = int(cw * 620 / 900); pw = (W_ - 4 * PAD) // 3
     S = Image.new('RGB', (W_, PAD + 96 + ch + 44 + pw + 44 + 78), (255, 255, 255)); dr = ImageDraw.Draw(S)

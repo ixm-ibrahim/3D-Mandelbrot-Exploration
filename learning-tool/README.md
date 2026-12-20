@@ -64,8 +64,9 @@ In `slides/`:
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a bulb's spine, which an earlier slide ran; no slide uses that rule now |
 | `lie.py` | Part C's test for one point of space, run for every point: part B's sphere test, and a point that is not kept is rotated a quarter about one of the three lines of a bulb and asked again: about the spine of the bulb under it (it lies down; in ways 2 and 3 of slide 2 it is slid back as well), or about the arm or the upright of a bulb whose line across is near (`across.back`). Every way is followed, and after a quarter the next one is about a bulb that hangs where the point came down, never the same bulb again (only what hangs on a bulb was carried round with it). In each of the three ways of standing a bulb upright. It runs the test on a grid of space and measures it against the manual approach's pieces of slide 3. Slides 5 to 7 stand on it |
 | `formula.py` | Part C's test as one formula for space: one step, repeated on the point itself, that looks up no bulb. It names the middle bulb's three lines alone (the spine as it runs, bent where the bulb bends it, the arm's reach and the count of bulbs at the root: all from the path of 0), lays the point down about the line it stands beside and then makes one step of part B's formula. `python slides/formula.py` measures it against `lie.py`'s test, on the three pages through the middle bulb and in space, and draws `looks/formula_*.png`. No slide shows it yet; see "The test as one formula for space" |
-| `formula_page.py` | One page in one file, `site_formula/formula.html` (4.1 MB), that shows `formula.py`'s solid beside the test's: both are run on one grid of space, three times as fine near their skins (Twisted twice), and the page holds each skin as points with the direction it faces and draws them lit, to be turned and zoomed (WebGL). Three choices: the formula, the test, both in one place with the formula's skin red where the test has nothing and the test's blue where the formula has nothing. Under the picture: the step, the numbers of `formula.against` and `against_space`, the three pages through the middle bulb, and where the two differ. `--look` photographs it in a headless browser. It is not a slide of the tool |
-| `formula_look.py` | One sheet for one fractal, any c: the formula's solid beside the test's, and the three pages through the middle bulb with the differences coloured (`looks/formula_look_<name>.png`). `python slides/formula_look.py <name> <c or k0, k1, k3> "<title>"`. For a c the tool's test does not run for (San Marco) it draws the formula alone. The tables of a fractal of the reader's own are made in runs of their own first, because the test's first run differs from its later ones; see "The test as one formula for space" |
+| `formula_page.py` | One page in one file, `site_formula/formula.html` (6.1 MB), that shows `formula.py`'s solid beside the test's, for thirteen fractals: the three of the slides, San Marco and nine custom ones (`OWN`). For the three both solids are run on one grid of space, three times as fine near their skins (Twisted twice); for the others the page takes both solids from what `formula_look.py` keeps of their sheet. The page holds each skin as points with the direction it faces and draws them lit, to be turned and zoomed (WebGL). Four choices: the formula, the test, both in one place with the formula's skin red where the test has nothing and the test's blue where the formula has nothing, and the formula ray-traced (`formula_rt.js`). Under the picture: the step, the numbers, the three pages through the middle bulb, and where the two differ. `--look` photographs it in a headless browser, `--check` holds the page's own formula against `formula.py`. It is not a slide of the tool |
+| `formula_rt.js` | The formula worked out by the page itself, on the graphics card (WebGL 2), for every point of the picture: a ray from the eye is walked until it comes to a kept point. Nothing of the shape is stored, only what the formula takes from c (c, L, A, q, the places of a bent spine), so the view can be made as small as single precision allows, about 1/2000 of the whole. `formula_page.py` puts the file into its page; see "The test as one formula for space" |
+| `formula_look.py` | One sheet for one fractal, any c: the formula's solid beside the test's, and the three pages through the middle bulb with the differences coloured (`looks/formula_look_<name>.png`). `python slides/formula_look.py <name> <c or k0, k1, k3> "<title>"`. For a c the tool's test does not run for (San Marco) it draws the formula alone. It keeps both solids, the pages and the numbers beside the test's tables, for `formula_page.py`. The tables of a fractal of the reader's own are made in runs of their own first, because the test's first run differs from its later ones; see "The test as one formula for space" |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
 | `c1/`, `cw/`, `cy/`, `c2/` to `c6/`, `c9/`, `c8/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `cy/` slide 3, `c2/` to `c6/` are slides 4 to 8, `c9/` is slide 9 and `c8/` slide 10) |
@@ -876,6 +877,35 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
   what lies beside the spine as far as its share of the turn at the ends reaches, wider than the bulb at
   places: pieces of the bulb on the arm's end stand over the spine that the test does not have (57 places of
   120 521 the largest, on formula_look's grid).
+- The page and its ray-traced picture (`formula_page.py`, `formula_rt.js`; `site_formula/formula.html`). The page
+  holds thirteen fractals: the three, San Marco, c = -0.76, the Fat rabbit (these three without a test) and the
+  seven of the table above. For each it draws the skins of the formula's and the test's solid as points, and it
+  can work the formula out itself, for every point of the picture, on the graphics card. That needs no grid:
+  the page is given c, L, A, q and the places of a bent spine, and its step is `fold`, `far` and `Chart` written
+  again for the card (single precision).
+  How a picture is made. A ray is walked from the eye, a step as long as a point of the picture is wide there.
+  The formula says kept or not kept and nothing of how far the kept points are, so nothing shorter is safe. To
+  walk only where something is, the view is first cut into boxes (128 across, 80 up, 256 deep, each as deep as
+  the one before times a fixed number); a box is on if it or a box next to it holds a kept place among 8 or
+  more places asked; a ray jumps over the boxes that are not on. The count of steps a ray needs then does not
+  grow as the view is made smaller (the Basilica: 323 to 597 steps a picture at 4, 16, 64, 256 and 1022 times
+  as large). A coarse
+  picture (a quarter of the points each way) comes at once, the fine one a part each frame. "Steps a point is
+  followed" is 80 as in the measurements, or 160, 320, 640: more steps take away the points that leave later.
+  Checked (`python slides/formula_page.py --check`, a headless browser that draws on the processor). (1) The
+  step: four pages of every fractal, 300 by 300 places, three through 0 and one that leans beside it, the page's
+  formula against `formula.cut` and `formula.kept`: of the places either keeps both keep 0.9991 at least (52
+  pages; 1.0000 on 41). What differs lies next to the skin, where the seventh digit decides. (2) The rays: every
+  9th point of the picture each way, 1836 rays, on the whole of Twisted and on the Basilica 66 times as large.
+  Of the rays that met the shape, `formula.kept` keeps the place a quarter step behind the meeting on 0.961 and
+  0.985 and does not keep the place a quarter step before it on 0.990 and 0.993 (the rest: parts thinner than
+  half a step). Walked again by `formula.kept`, a step at a time: of 1538 rays that went through, none passes two
+  kept places in a row; of 2134 that met the shape, 2 do before the meeting (Twisted). So a part of the shape as
+  thick as a point of the picture is missed where it is smaller than the places asked in a box lie apart (about
+  half a box, 5 points of the picture at full size) and further than a box from anything else: loose dust.
+  The points' picture was wrong for a c off the real line and is set right: it tested depth the wrong way
+  round, so the far skin was drawn in front, which shows the shape mirrored (the underside, laid out as seen
+  from above). For a c on the real line the two are the same picture.
 - What else was tried (`STEPS`, `BARE`; `python slides/formula.py --all`). Part B's other heights after the fold:
   "the old top" 0.727 in space on the Basilica and 0.245 on the Rabbit (three times the test's volume besides the
   test), "a point at the side" 0.740 and 0.741. No fold, the point squared about the line it stands beside
@@ -887,7 +917,9 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
   line beyond the end of a bent spine; a c on the edge of its bulb of the set and off the real line (the Fat
   rabbit), where nothing checks the spine; an end rule that follows the middle bulb's outline and not its
   share of the turn alone (the Fat rabbit's hexagon, the places lost where five bulbs meet); the test's first run for a fractal of the reader's own; the formula in the lab
-  (`src/`), where it could be flown through.
+  (`src/`). The page's ray-traced picture: a c typed in by the reader (the spine is found by `formula.py`, the
+  page is given its places), more than 7 digits (a view smaller than 1/2000 of the whole), and loose dust smaller
+  than half a box.
 
 ## Part D's slides
 
