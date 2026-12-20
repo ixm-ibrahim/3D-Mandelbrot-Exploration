@@ -1,4 +1,4 @@
-# Only the scripts, their notes and the frame page are kept. Everything the scripts make (frames, counted shapes,
+# Only the scripts, their notes, the frame page and version 2's page (written by hand) are kept. Everything the scripts make (frames, counted shapes,
 # animated pictures, the slide pages, the built tool) is made again by running them.
 *
 !*/
@@ -7,6 +7,7 @@
 !*.js
 !*.md
 !/frame.html
+!/slides/formula2_page.html
 cache/
 frames/
 ftrial/

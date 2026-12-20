@@ -68,6 +68,8 @@ In `slides/`:
 | `formula_rt.js` | The formula worked out by the page itself, on the graphics card (WebGL 2), for every point of the picture: a ray from the eye is walked until it comes to a kept point. Nothing of the shape is stored, only what the formula takes from c (c, L, A, q, the spine's places, the four lines that part the middle bulb from what hangs on its ends, the opening of the page across), so the view can be made as small as single precision allows, about 1/2000 of the whole. `formula_page.py` puts the file into its page; see "The test as one formula for space" |
 | `formula_c.js` | All that `formula.py` takes from c, worked out in the browser for a c set in the page's row: the cycle, the root, how many bulbs meet, the spine and its measure, the arm's end, the opening (for every distance from 0), the parting lines, the angle the plate is rotated by. Each function is `formula.py`'s function of the same name, step for step; `formula_page.py --check` holds its numbers against `formula.py`'s. `formula_page.py` puts the file into its page |
 | `formula_look.py` | One sheet for one fractal, any c: the formula's solid beside the test's, and the three pages through the middle bulb with the differences coloured (`looks/formula_look_<name>.png`). `python slides/formula_look.py <name> <c or k0, k1, k3> "<title>"`. For a c the tool's test does not run for (San Marco) it draws the formula alone. It keeps both solids, the pages and the numbers beside the test's tables, for `formula_page.py`. The tables of a fractal of the reader's own are made in runs of their own first, because the test's first run differs from its later ones; see "The test as one formula for space" |
+| `formula2.py` | The formula for space, version 2 (`formula.py` and its page are version 1 and stay as they are). One step with no table for any c: three numbers of c (the middle bulb's root, the count of bulbs there, the twist there), the point measured in the root's own coordinate, a lay-down that fits on 28 of the 36 walls between its cells for every c, then part B's step. Also other powers, and a first Mandelbrot solid (not solved). `python slides/formula2.py` prints the numbers and how well the cells fit and draws `looks/formula2_*.png`; `--solid` the shaded pictures. See "The formula for space, version 2" |
+| `formula2_page.html` | Version 2's page, written by hand (nothing is baked in: the page works the three numbers out for any c and the graphics card does the rest): the solid ray traced, any c, version 1's quarter turns beside version 2's lay-down, the twist on and off, powers 2 to 4, a cut along each of the three pages, the Mandelbrot solid, burning ship and tricorn |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
 | `c1/`, `cw/`, `cy/`, `c2/` to `c6/`, `c9/`, `c8/` | One folder for each slide of part C, in the slides' order (`cw/` is slide 2, `cy/` slide 3, `c2/` to `c6/` are slides 4 to 8, `c9/` is slide 9 and `c8/` slide 10) |
@@ -1083,6 +1085,58 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
   the test's first run for a fractal of the reader's own; the formula in the lab
   (`src/`). The page's ray-traced picture: more than 7 digits (a view smaller than 1/2000 of the whole), and
   loose dust smaller than half a box.
+
+The formula for space, version 2 (`formula2.py`, `formula2_page.html`). Version 1 is the formula above, kept as it
+is (`formula.py`, `formula_page.py`; the commit before version 2 is `e7fbc82`). Version 2 keeps part B's step and
+changes how a point lies down, and needs no table.
+
+- What it takes from c: three numbers, all from the path of 0. `r`, the middle bulb's root. `q`, how many bulbs
+  meet there. `kappa`, the twist there: `M` is the root's multiplier over one turn of its `q` bulbs and
+  `kappa = arg M / ln |M|`. What hangs on the root winds about it as a spiral that turns `kappa` radians each
+  time the distance grows e times. `kappa` is 0 on the real line, -0.010 for the Rabbit, 0.798 for Twisted.
+- Step 1, the root's coordinate: `zeta = tanh((1 - i kappa) artanh(z / r))`, the height times the size of the map.
+  It is conformal, puts the spine's ends at +1 and -1 and unwinds the spiral at both. It stands in the place of
+  version 1's bent spine, its partings and its opening of the page across, which all mended the same winding
+  with a table each. The spine's direction at 0 comes out as the root's direction turned by `atan(kappa)`:
+  131.3 degrees for Twisted, where version 1's drawn spine has 133.2.
+- Step 2, the lay-down: the smallest of |x|, |y|, |h| becomes the height; |y| smallest: place `(s|x|, |h|)`;
+  |x| smallest: place `(s min(|y|,|h|), max(|y|,|h|))`; `s` the sign of h. It is made inside the middle bulb's
+  share of the turn at each root (180 / q degrees either side of the spine: version 1's first rule) and within
+  two spine half lengths of 0.
+- Why this lay-down. The six planes where two of |x|, |y|, |h| are equal cut space into 24 cells with 36 walls.
+  The solid has no cut on a wall where the two cells' lay-downs agree up to the half turn z -> -z, the one
+  symmetry every Julia set of z*z + c has. Round each half of the spine and of the arm two of the four cells
+  are flat and fixed, so 8 walls must break unless c is on the real line. Version 2's lay-down fits on the
+  other 28 for every c; version 1's quarter turns break on 20, among them both diagonals of the page across.
+  That was the flat part half way along the page across's outline in Twisted.
+- Measured (`walls`: of the points either side of a wall keeps, the share one side alone keeps; all walls that
+  can break together; version 1's turns in the same coordinate beside it):
+
+  | c | version 2 | version 1's turns | version 2 without the twist |
+  |---|---|---|---|
+  | Basilica | 0.000 | 0.000 | 0.000 |
+  | Rabbit | 0.009 | 0.030 | 0.006 |
+  | Twisted | 0.063 | 0.175 | 0.101 |
+  | Twisted, the centre of its bulb | 0.018 | 0.058 | 0.015 |
+  | Rabbit, off centre (-0.08 + 0.70i) | 0.038 | 0.076 | 0.065 |
+  | Basilica, off centre (-0.95 + 0.12i) | 0.032 | 0.092 | 0.059 |
+  | 1/5 (0.3795 + 0.3349i) | 0.031 | 0.093 | 0.025 |
+  | inside the cardioid (-0.4 + 0.3i) | 0.069 | 0.157 | 0.092 |
+
+  The walls of the page across's diagonals and about the upright read 0.000 for every c. The twist helps off the
+  centre of a bulb and costs 0.003 to 0.006 at a centre, where `kappa` is small but not 0.
+- Other powers: for z^n + c the same step after `w = z^(n/2)` in the wedge of the nearest of the bulb's n ends,
+  with `h <- (|z| + |h|)^n - |z|^n`. On the page; not measured.
+- The Mandelbrot solid (`mandel`): the larger of y, h is squared with x, the smaller is the height, c is added
+  to the point stood up again. Both cuts through the real line are the Mandelbrot set. Not solved: between them
+  the solid is thin sheets, because a height that gets c's height added every round stays only under about
+  (1 - |m|)^2 / 4. The other solid tried, the points (c, h) that c's own Julia solid keeps, has a cliff all
+  round the set's edge and a blade on every pinch.
+- Open: the 8 walls that must break (0.13 and 0.21 for Twisted); the share of the turn as straight lines cuts
+  the middle bulb's sides where 5 or more bulbs meet at the root; a c drawn to no cycle takes the flat formula's
+  own fixed place as its root, which nothing checks; the tricorn and the burning ship have the Mandelbrot
+  solid's step only; version 2 against `lie.py`'s test.
+
 
 ## Part D's slides
 

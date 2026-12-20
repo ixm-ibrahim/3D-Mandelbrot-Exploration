@@ -20,7 +20,8 @@ THE STEP for a point (z, h):
        and the two ends of the spine at +1 and -1, and unwinds the spiral at both ends: the bent spine becomes the
        line from -1 to 1, the arm the line across it. With kappa = 0 it is z / r. zeta = x + iy.
     2. LIE DOWN. The smallest of |x|, |y|, |h| becomes the height. Where that is not |h| (and the point is inside
-       the middle bulb's share of the turn at each root, 180 / q degrees either side of the spine):
+       the middle bulb's share of the turn at each root, 180 / q degrees either side of the spine, and within two
+       spine half lengths of 0):
            |y| smallest : place (s |x|, |h|),                         height |y|      s = the sign of h
            |x| smallest : place (s min(|y|, |h|), max(|y|, |h|)),     height |x|
        then back through the map of 1.
@@ -54,6 +55,10 @@ about the real line is made, and the point stands up again before c is added:
     the larger of y, h (in size) is squared together with x, the smaller is the height;    p <- Q(p) + c, from 0
 Its cuts through the real line, flat and upright, are both the Mandelbrot set. `kind`: 'ship' (the sizes of x and
 of the larger are taken first: the burning ship), 'conj' (the larger with its sign turned: the tricorn).
+NOT SOLVED: between its two pages this solid is thin sheets, not bulbs. c's height is added every round, so a height
+stays only while it is under about (1 - |m|)^2 / 4, m the cycle's multiplier: 0.25 at most, 0 at the edge. The other
+solid tried, {(c, h): the point (c, h) is kept by c's own Julia solid}, is as high as c is far from its Julia set:
+that is not 0 on the Mandelbrot set's edge (a cliff all the way round) and a blade stands on every pinch.
 
     import formula2 as F2
     F2.numbers(c)                        # r, q, kappa
@@ -172,11 +177,17 @@ def lay1(x, y, h, on=None):
 LAYS = {'v2': lay, 'v1': lay1}
 
 
+REACH = 2.0                          # step 2 is made inside the ball of this many spine half lengths about 0 (zeta's measure)
+
+
 def share(q):
-    """inside the middle bulb's share of the turn at each root (zeta's measure: the roots at +1 and -1)"""
-    if q <= 1: return lambda x, y, h: np.ones(np.shape(x), bool)
+    """inside the middle bulb's share of the turn at each root (zeta's measure: the roots at +1 and -1), and inside
+    the ball of radius REACH: with a twist the map of step 1 has a pole at a finite place (zeta = infinity), and
+    points beyond it would be laid onto places that are not theirs"""
+    ball = lambda x, y, h: x * x + y * y + h * h < REACH * REACH
+    if q <= 1: return ball
     co, si = math.cos(math.pi / q), math.sin(math.pi / q)
-    return lambda x, y, h: (np.abs(x) < 1) & (np.sqrt(y * y + h * h) * co <= (1 - np.abs(x)) * si)
+    return lambda x, y, h: ball(x, y, h) & (np.abs(x) < 1) & (np.sqrt(y * y + h * h) * co <= (1 - np.abs(x)) * si)
 
 
 # ------------------------------------------------------------------------------------------------ the formula

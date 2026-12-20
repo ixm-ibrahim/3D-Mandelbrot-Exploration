@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formula for space v2</title>
+<meta name="claude:search" content="An interactive 3D viewer for version 2 of a formula that extends the Julia sets of z squared plus c into space. Pick a fractal or type your own c, drag to turn the solid, cut it along its three pages, and switch between the version 2 and version 1 lay-down, other powers, a Mandelbrot solid, the burning ship and the tricorn. A dark ray-traced canvas with a control panel beside it; a 3D Julia set and Mandelbrot explorer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one screen; the canvas takes the room, a 300px panel of controls sits beside it and drops below on a phone */
+  --ground: #f3f1ec; --panel: #fbfaf7; --ink: #1d232b; --soft: #5d6772; --line: #d5d1c7; --accent: #b4472e;
+  --stage: #10151c; --stone: #c9c2b2;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #12161c; --panel: #181d25; --ink: #e6e3dc; --soft: #9aa3ad; --line: #2c333d; --accent: #e0785c; --stage: #0b0e13; --stone: #c9c2b2; color-scheme: dark; } }
+:root[data-theme="dark"] { --ground: #12161c; --panel: #181d25; --ink: #e6e3dc; --soft: #9aa3ad; --line: #2c333d; --accent: #e0785c; --stage: #0b0e13; --stone: #c9c2b2; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 14px/1.45 var(--body); display: flex; flex-direction: column; }
+header { padding: 12px 16px 8px; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+h1 { font-size: 18px; font-weight: 600; margin: 0; text-wrap: balance; }
+header p { margin: 0; color: var(--soft); max-width: 70ch; }
+main { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 0 16px 16px; }
+#stage { flex: 1; min-width: 0; min-height: 280px; position: relative; background: var(--stage); border-radius: 6px; overflow: hidden; }
+canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#note { position: absolute; left: 10px; bottom: 8px; color: #aab3bd; font: 12px var(--mono); pointer-events: none; }
+#panel { width: 300px; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--soft); }
+select, input[type=number] { font: 14px var(--body); color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; width: 100%; }
+select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tick { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font: 12px var(--mono); font-variant-numeric: tabular-nums; }
+dt { color: var(--soft); } dd { margin: 0; }
+.rule { border-top: 1px solid var(--line); padding-top: 10px; font-size: 12.5px; color: var(--soft); }
+.rule b { color: var(--ink); font-weight: 600; } .rule code { font: 12px var(--mono); color: var(--ink); }
+.rule ol { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 760px) { main { flex-direction: column; } #panel { width: auto; } #stage { min-height: 52vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Formula for space, version 2</h1>
+  <p>One step repeated on a point of space. Three numbers of c, no table. Drag to turn, scroll to zoom.</p>
+</header>
+<main>
+  <div id="stage"><canvas id="view"></canvas><div id="note"></div></div>
+  <div id="panel">
+    <label>Solid
+      <select id="mode">
+        <option value="0">Julia set, version 2</option>
+        <option value="1">Mandelbrot solid (first try, not solved)</option>
+        <option value="2">Julia set of the Mandelbrot solid's step</option>
+      </select></label>
+    <label>Fractal
+      <select id="preset"></select></label>
+    <div class="pair">
+      <label>c, real part <input id="cre" type="number" step="0.001" value="0.255"></label>
+      <label>c, imaginary part <input id="cim" type="number" step="0.001" value="0.555"></label>
+    </div>
+    <div class="pair">
+      <label>Power
+        <select id="power"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+      <label>Kind
+        <select id="kind"><option value="0">plain</option><option value="1">burning ship</option><option value="2">tricorn</option></select></label>
+    </div>
+    <label>Lay-down
+      <select id="lay"><option value="0">version 2</option><option value="1">version 1, quarter turns</option></select></label>
+    <label class="tick"><input id="twist" type="checkbox" checked> Unwind the twist at the roots</label>
+    <label>Cut the solid along
+      <select id="cut"><option value="0">nothing</option><option value="1">the flat page</option><option value="2">the upright page</option><option value="3">the page across</option></select></label>
+    <label>Detail
+      <select id="steps"><option value="170">draft</option><option value="300" selected>normal</option><option value="520">fine</option></select></label>
+    <dl>
+      <dt>cycle of 0</dt><dd id="np">–</dd>
+      <dt>root r</dt><dd id="nr">–</dd>
+      <dt>bulbs at the root q</dt><dd id="nq">–</dd>
+      <dt>twist κ</dt><dd id="nk">–</dd>
+    </dl>
+    <div class="rule"><b>The step for a point (z, h)</b>
+      <ol>
+        <li>Measure it in the root's coordinate: <code>ζ = tanh((1 − iκ) artanh(z / r))</code>, the height times the map's size there. ζ = x + iy.</li>
+        <li>Lie down, inside the middle bulb's share of the turn at each root: the smallest of |x|, |y|, |h| becomes the height. |y| smallest: place <code>(s|x|, |h|)</code>. |x| smallest: place <code>(s·min(|y|,|h|), max(|y|,|h|))</code>. s is the sign of h. Then back through the map.</li>
+        <li><code>z ← z² + c</code>, <code>h ← h(2|z| + |h|)</code>.</li>
+      </ol>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------- the three numbers of c (formula2.numbers)
+const C = {
+  mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
+  div: (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; },
+  abs: a => Math.hypot(a[0], a[1]),
+  dist: (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
+  powi: (a, n) => { let r = [1, 0]; for (let i = 0; i < n; i++) r = C.mul(r, a); return r; },
+  powr: (a, p) => { const m = Math.hypot(a[0], a[1]); if (!m) return [0, 0]; const t = Math.atan2(a[1], a[0]) * p, s = Math.pow(m, p); return [s * Math.cos(t), s * Math.sin(t)]; }
+};
+function flat(c, n, z) { const w = C.powi(z, n); return [w[0] + c[0], w[1] + c[1]]; }
+function cycle(c, n) {
+  let z = [0, 0];
+  for (let i = 0; i < 3000; i++) { z = flat(c, n, z); if (C.abs(z) > 1e3) return 0; }
+  let w = z, m = [1, 0];
+  for (let p = 1; p <= 48; p++) {
+    m = C.mul(m, C.mul([n, 0], C.powi(w, n - 1))); w = flat(c, n, w);
+    if (C.dist(w, z) < 1e-7) return C.abs(m) < 1 ? p : 0;
+  }
+  return 0;
+}
+function round(c, n, p, w) { let d = [1, 0]; for (let i = 0; i < p; i++) { d = C.mul(d, C.mul([n, 0], C.powi(w, n - 1))); w = flat(c, n, w); } return [w, d]; }
+function numbers(c, n) {
+  const found = cycle(c, n), p = Math.max(1, found); let z = c.slice(), D = [1, 0];
+  for (let j = 1; j < p; j++) { D = C.mul(D, C.mul([n, 0], C.powi(z, n - 1))); z = flat(c, n, z); }
+  const w0 = C.abs(D) > 1e-12 ? C.powr(D, -1 / (n - 1)) : [1, 0]; let best = null;
+  const starts = [[1, 0], [1.25, 0], [.8, 0], [1.6, 0], [.6, 0], [Math.cos(.4), Math.sin(.4)], [Math.cos(.4), -Math.sin(.4)], [2.2, 0], [Math.cos(1), Math.sin(1)], [Math.cos(1), -Math.sin(1)]];
+  for (let si = 0; si < starts.length; si++) {
+    let w = C.mul(w0, starts[si]);
+    for (let it = 0; it < 100; it++) {
+      const [v, d] = round(c, n, p, w), dm = [d[0] - 1, d[1]];
+      if (C.abs(dm) < 1e-14 || !isFinite(C.abs(v))) break;
+      const st = C.div([v[0] - w[0], v[1] - w[1]], dm), nw = [w[0] - st[0], w[1] - st[1]], moved = C.dist(nw, w); w = nw;
+      if (moved < 1e-14) break;
+    }
+    const [v, d] = round(c, n, p, w);
+    if (isFinite(C.abs(v)) && C.dist(v, w) < 1e-9 && C.abs(d) > 1 - 1e-9 && C.abs(w) > 1e-9) {
+      if (!best || C.dist(w, w0) < C.dist(best, w0)) best = w;
+      if (si === 0) break;
+    }
+  }
+  const r = best || w0; let m = p;
+  for (let k = 1; k <= p; k++) if (p % k === 0 && C.dist(round(c, n, k, r)[0], r) < 1e-7) { m = k; break; }
+  const q = p / m, M = C.powi(round(c, n, m, r)[1], q), aM = C.abs(M);
+  let kap = aM > 1 + 1e-6 ? Math.atan2(M[1], M[0]) / Math.log(aM) : 0; kap = Math.max(-3, Math.min(3, kap));
+  return { p: found, r, q, kap };
+}
+
+// ---------------------------------------------------------------- the shaders
+const VERT = `#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+const COMMON = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform vec3 uEye, uRight, uUp, uBack, uCentre; uniform float uRad, uZoom;
+vec3 ray(vec2 px){ vec2 uv = (px * 2. - uRes) / uRes.y * uZoom; return normalize(uRight * uv.x + uUp * uv.y - uBack * 2.4); }
+float near(){ return length(uEye - uCentre) - uRad; }
+`;
+const MARCH = COMMON + `
+uniform vec2 uC, uRoot, uE; uniform float uQ, uKap; uniform int uN, uMode, uLay, uKind, uCut, uSteps;
+out vec4 o;
+const float PI = 3.14159265358979;
+vec2 cmul(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); }
+vec2 cdiv(vec2 a, vec2 b){ return vec2(a.x*b.x + a.y*b.y, a.y*b.x - a.x*b.y) / dot(b, b); }
+vec2 clog(vec2 a){ return vec2(.5 * log(dot(a, a)), atan(a.y, a.x)); }
+vec2 cpowr(vec2 a, float p){ float r = length(a); if (r == 0.) return vec2(0.); float t = atan(a.y, a.x) * p; return pow(r, p) * vec2(cos(t), sin(t)); }
+vec2 catanh(vec2 u){ return .5 * (clog(vec2(1. + u.x, u.y)) - clog(vec2(1. - u.x, -u.y))); }
+vec2 ctanh(vec2 a){ if (a.x > 12.) return vec2(1., 0.); if (a.x < -12.) return vec2(-1., 0.);
+  vec2 e = exp(2. * a.x) * vec2(cos(2. * a.y), sin(2. * a.y)); return cdiv(e - vec2(1., 0.), e + vec2(1., 0.)); }
+
+// step 1: (z) -> zeta and the size of the map (the height's factor)
+vec3 toRoot(vec2 z){
+  vec2 u = cdiv(z, uRoot); float dU = 1.;
+  if (uN != 2) { float n = float(uN); float a = -2. * PI / n * floor(atan(u.y, u.x) * n / (2. * PI) + .5);
+    u = cmul(u, vec2(cos(a), sin(a))); dU = .5 * n * pow(length(u), .5 * n - 1.); u = cpowr(u, .5 * n); }
+  vec2 ik = vec2(1., -uKap); vec2 s = cmul(ik, catanh(u)); float k = -floor(s.y / PI + .5);
+  vec2 zt = ctanh(s + vec2(uKap * PI * k, 0.));
+  float sc = length(cmul(ik, vec2(1., 0.) - cmul(zt, zt))) / max(length(vec2(1., 0.) - cmul(u, u)), 1e-20) * dU / length(uRoot);
+  return vec3(zt, sc);
+}
+vec3 fromRoot(vec2 zt, float eta){
+  vec2 ik = vec2(1., -uKap); vec2 U = ctanh(cdiv(catanh(zt), ik)); vec2 u = U; float dU = 1.;
+  if (uN != 2) { float n = float(uN); u = cpowr(U, 2. / n); dU = .5 * n * pow(length(u), .5 * n - 1.); }
+  float sc = length(cmul(ik, vec2(1., 0.) - cmul(zt, zt))) / max(length(vec2(1., 0.) - cmul(U, U)), 1e-20) * dU / length(uRoot);
+  return vec3(cmul(u, uRoot), eta / sc);
+}
+bool share(vec3 p){ if (dot(p, p) >= 4.) return false; if (uQ < 1.5) return true; float a = PI / uQ; return abs(p.x) < 1. && length(p.yz) * cos(a) <= (1. - abs(p.x)) * sin(a); }
+// step 2: version 2's lay-down, and version 1's quarter turns
+vec3 lay2(vec3 p){ vec3 a = abs(p); float s = p.z < 0. ? -1. : 1.;
+  if (a.y <= a.x) return vec3(s * a.x, a.z, a.y);
+  return vec3(s * min(a.y, a.z), max(a.y, a.z), a.x); }
+vec3 lay1(vec3 p){ vec3 a = abs(p);
+  if (a.y <= a.x) return vec3(p.x, -p.z, p.y);
+  if (a.y >= a.z) return vec3(p.z, p.y, -p.x);
+  return vec3(p.y, -p.z, -p.x); }
+float lift(float r, float h){ if (uN == 2) return h * (2. * r + abs(h)); float n = float(uN); return sign(h) * (pow(r + abs(h), n) - pow(r, n)); }
+vec2 raise(vec2 z){ return uN == 2 ? vec2(z.x*z.x - z.y*z.y, 2. * z.x * z.y) : cpowr(z, float(uN)); }
+
+bool keptJulia(vec3 p){
+  vec2 z = p.xy; float h = p.z;
+  for (int i = 0; i < 64; i++) {
+    if (h != 0.) {
+      vec3 t = toRoot(z); vec3 q = vec3(t.xy, h * t.z); vec3 a = abs(q);
+      if (a.x < 1e6 && a.y < 1e6 && a.z < 1e6 && !(a.z <= a.x && a.z <= a.y) && share(q)) {
+        vec3 l = uLay == 0 ? lay2(q) : lay1(q);
+        if (share(l)) { vec3 w = fromRoot(l.xy, l.z); if (abs(w.x) < 1e6 && abs(w.y) < 1e6 && abs(w.z) < 1e6) { z = w.xy; h = w.z; } }
+      }
+    }
+    h = lift(length(z), h); z = raise(z) + uC;
+    if (dot(z, z) + h * h > 16.) return false;
+  }
+  return true;
+}
+// the Mandelbrot solid's Q: the larger of y, h is raised with x, the smaller is the height
+vec3 quarter(vec3 p){
+  bool up = abs(p.z) > abs(p.y); float b = up ? p.z : p.y, d = up ? p.y : p.z, x = p.x;
+  if (uKind == 1) { x = abs(x); b = abs(b); } if (uKind == 2) b = -b;
+  vec2 w = raise(vec2(x, b)); d = lift(length(vec2(x, b)), d);
+  return up ? vec3(w.x, d, w.y) : vec3(w.x, w.y, d);
+}
+bool keptQ(vec3 p, vec3 c){ for (int i = 0; i < 64; i++) { p = quarter(p) + c; if (dot(p, p) > 16.) return false; } return true; }
+bool solid(vec3 p){
+  if (uCut == 1 && p.z > 0.) return false;
+  if (uCut == 2 && dot(p.xy, vec2(-uE.y, uE.x)) > 0.) return false;
+  if (uCut == 3 && dot(p.xy, uE) > 0.) return false;
+  if (uMode == 0) return keptJulia(p);
+  if (uMode == 1) return keptQ(vec3(0.), p);
+  return keptQ(p, vec3(uC, 0.));
+}
+void main(){
+  vec3 rd = ray(gl_FragCoord.xy); vec3 oc = uEye - uCentre; float b = dot(oc, rd), disc = b * b - dot(oc, oc) + uRad * uRad;
+  if (disc < 0.) { o = vec4(0.); return; }
+  float t0 = max(-b - sqrt(disc), 0.), t1 = -b + sqrt(disc), dt = (t1 - t0) / float(uSteps), t = t0; bool hit = false;
+  for (int i = 0; i < 600; i++) { if (i >= uSteps) break; if (solid(uEye + rd * (t + dt))) { hit = true; break; } t += dt; }
+  if (!hit) { o = vec4(0.); return; }
+  float lo = t, hi = t + dt;
+  for (int j = 0; j < 7; j++) { float m = .5 * (lo + hi); if (solid(uEye + rd * m)) hi = m; else lo = m; }
+  float d = clamp((hi - near()) / (2. * uRad), 0., .999999);
+  vec3 e = fract(d * vec3(1., 255., 65025.)); e -= e.yzz * vec3(1. / 255., 1. / 255., 0.);
+  o = vec4(e, 1.);
+}`;
+const SHADE = COMMON + `
+uniform sampler2D uDepth; uniform vec3 uStone, uGround, uAccent; uniform vec2 uE; uniform int uCut;
+out vec4 o;
+float depth(ivec2 ij, out float hit){ vec4 c = texelFetch(uDepth, clamp(ij, ivec2(0), ivec2(uRes) - 1), 0); hit = c.a; return near() + dot(c.rgb, vec3(1., 1. / 255., 1. / 65025.)) * 2. * uRad; }
+vec3 pos(ivec2 ij, out float hit, out float t){ t = depth(ij, hit); return uEye + ray(vec2(ij) + .5) * t; }
+void main(){
+  ivec2 ij = ivec2(gl_FragCoord.xy); float hit, t, ha, hb, ta, tb;
+  vec3 P = pos(ij, hit, t); if (hit < .5) { o = vec4(uGround, 1.); return; }
+  vec3 n = vec3(0.);
+  for (int k = 1; k <= 2; k++) {                       // the surface's direction from its depth, one and two points away
+    vec3 A = pos(ij + ivec2(k, 0), ha, ta), B = pos(ij - ivec2(k, 0), hb, tb);
+    vec3 dx = (ha > .5 && (hb < .5 || abs(ta - t) < abs(t - tb))) ? A - P : P - B;
+    A = pos(ij + ivec2(0, k), ha, ta); B = pos(ij - ivec2(0, k), hb, tb);
+    vec3 dy = (ha > .5 && (hb < .5 || abs(ta - t) < abs(t - tb))) ? A - P : P - B;
+    vec3 m = cross(dx, dy); float len = length(m); if (len > 0.) n += m / len;
+  }
+  n = normalize(n); if (dot(n, uEye - P) < 0.) n = -n;
+  float occ = 0.;
+  for (int k = 0; k < 8; k++) { float a = 6.2831853 * float(k) / 8.; float h2, t2; t2 = depth(ij + ivec2(round(vec2(cos(a), sin(a)) * 6.)), h2);
+    occ += h2 > .5 ? clamp((t - t2) / .05, 0., 1.) : 0.; }
+  vec3 L = normalize(uRight * -.45 + uUp * .75 + uBack * .6);
+  float lit = .3 + .7 * max(dot(n, L), 0.) + .12 * max(dot(n, -uRight), 0.);
+  vec3 col = uStone * lit * (1. - .55 * occ / 8.);
+  float onCut = 9.;
+  if (uCut == 1) onCut = abs(P.z); if (uCut == 2) onCut = abs(dot(P.xy, vec2(-uE.y, uE.x))); if (uCut == 3) onCut = abs(dot(P.xy, uE));
+  if (onCut < .012) col = mix(uAccent, uStone, .25);
+  o = vec4(mix(col, uGround, clamp((t - near()) / (2. * uRad) - .35, 0., .5)), 1.);
+}`;
+
+// ---------------------------------------------------------------- the page
+const PRESETS = [["Twisted", .255, .555], ["Rabbit", -.122561, .744862], ["Basilica", -1, 0], ["Twisted, centre of its bulb", .2819, .5301],
+  ["Rabbit, off centre", -.08, .70], ["Basilica, off centre", -.95, .12], ["Five bulbs at the root (1/5)", .379514, .334932],
+  ["Five bulbs, second kind (2/5)", -.50434, .562766], ["Airplane", -1.754878, 0], ["Inside the cardioid", -.4, .3], ["Circle", 0, 0], ["Custom c", null, null]];
+const $ = id => document.getElementById(id);
+const canvas = $("view"), gl = canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
+const st = { yaw: -1.9, pitch: .62, zoom: .6, nums: null, dirty: true, moving: false, timer: 0 };
+PRESETS.forEach((p, i) => { const o = document.createElement("option"); o.value = i; o.textContent = p[0]; $("preset").appendChild(o); });
+
+function program(fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+let march, shade, tex, fbo, texW = 0, texH = 0;
+function setup() {
+  march = program(MARCH); shade = program(SHADE);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  tex = gl.createTexture(); fbo = gl.createFramebuffer();
+}
+function target(w, h) {
+  if (w === texW && h === texH) return;
+  texW = w; texH = h; gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+}
+function rgb(name) { const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(), n = parseInt(v.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+
+function read() {
+  const mode = +$("mode").value, n = +$("power").value, c = [parseFloat($("cre").value) || 0, parseFloat($("cim").value) || 0];
+  const nums = numbers(c, n); if (!$("twist").checked) nums.kap = 0;
+  st.nums = nums; st.c = c; st.n = n; st.mode = mode;
+  const julia = mode === 0;
+  $("np").textContent = nums.p ? "length " + nums.p : "none: the root is the flat formula's own";
+  $("nr").textContent = nums.r[0].toFixed(4) + (nums.r[1] < 0 ? " − " : " + ") + Math.abs(nums.r[1]).toFixed(4) + "i";
+  $("nq").textContent = nums.q; $("nk").textContent = nums.kap.toFixed(3);
+  $("kind").disabled = julia; $("lay").disabled = !julia; $("twist").disabled = !julia; $("preset").disabled = mode === 1; $("cre").disabled = $("cim").disabled = mode === 1;
+  st.dirty = true;
+}
+function draw() {
+  if (!st.dirty) return; st.dirty = false;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), scale = st.moving ? .4 : 1;
+  const w = Math.max(64, Math.round(canvas.clientWidth * dpr * scale)), h = Math.max(64, Math.round(canvas.clientHeight * dpr * scale));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  target(w, h);
+  const mandel = st.mode === 1, centre = mandel ? [-.6, 0, 0] : [0, 0, 0], rad = mandel ? 1.75 : 1.9, dist = 6.2;
+  const cp = Math.cos(st.pitch), back = [cp * Math.cos(st.yaw), cp * Math.sin(st.yaw), Math.sin(st.pitch)];
+  const right = [-Math.sin(st.yaw), Math.cos(st.yaw), 0], up = [back[1] * right[2] - back[2] * right[1], back[2] * right[0] - back[0] * right[2], back[0] * right[1] - back[1] * right[0]];
+  const eye = centre.map((v, i) => v + back[i] * dist), nm = st.nums;
+  // the spine's direction at 0: the root's, turned back by the twist
+  const ang = Math.atan2(nm.r[1], nm.r[0]) + Math.atan(nm.kap), e = st.mode === 0 ? [Math.cos(ang), Math.sin(ang)] : [1, 0];
+  const common = p => {
+    gl.useProgram(p); const u = n => gl.getUniformLocation(p, n);
+    gl.uniform2f(u("uRes"), w, h); gl.uniform3fv(u("uEye"), eye); gl.uniform3fv(u("uRight"), right); gl.uniform3fv(u("uUp"), up); gl.uniform3fv(u("uBack"), back);
+    gl.uniform3fv(u("uCentre"), centre); gl.uniform1f(u("uRad"), rad); gl.uniform1f(u("uZoom"), st.zoom * .82);
+    gl.uniform2fv(u("uE"), e); gl.uniform1i(u("uCut"), +$("cut").value); return u;
+  };
+  let u = common(march);
+  gl.uniform2fv(u("uC"), st.c); gl.uniform2fv(u("uRoot"), nm.r); gl.uniform1f(u("uQ"), nm.q); gl.uniform1f(u("uKap"), nm.kap);
+  gl.uniform1i(u("uN"), st.n); gl.uniform1i(u("uMode"), st.mode); gl.uniform1i(u("uLay"), +$("lay").value); gl.uniform1i(u("uKind"), +$("kind").value);
+  gl.uniform1i(u("uSteps"), st.moving ? 110 : +$("steps").value);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  u = common(shade);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u("uDepth"), 0);
+  gl.uniform3fv(u("uStone"), rgb("--stone")); gl.uniform3fv(u("uGround"), rgb("--stage")); gl.uniform3fv(u("uAccent"), rgb("--accent"));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function loop() { draw(); requestAnimationFrame(loop); }
+function settle() { st.moving = true; st.dirty = true; clearTimeout(st.timer); st.timer = setTimeout(() => { st.moving = false; st.dirty = true; }, 220); }
+
+if (!gl) { $("note").textContent = "This browser has no WebGL 2, which the picture needs."; }
+else {
+  try { setup(); } catch (err) { $("note").textContent = "The shader did not compile: " + err.message; throw err; }
+  $("preset").addEventListener("change", () => { const p = PRESETS[+$("preset").value]; if (p[1] !== null) { $("cre").value = p[1]; $("cim").value = p[2]; } read(); });
+  for (const id of ["cre", "cim"]) $(id).addEventListener("input", () => { $("preset").value = PRESETS.length - 1; read(); });
+  for (const id of ["mode", "power", "kind", "lay", "twist", "cut", "steps"]) $(id).addEventListener("change", read);
+  let drag = null;
+  canvas.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => { if (!drag) return; st.yaw -= (e.clientX - drag[0]) * .008; st.pitch = Math.max(-1.5, Math.min(1.5, st.pitch + (e.clientY - drag[1]) * .008)); drag = [e.clientX, e.clientY]; settle(); });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  canvas.addEventListener("wheel", e => { e.preventDefault(); st.zoom = Math.max(.15, Math.min(2.5, st.zoom * Math.exp(e.deltaY * .0012))); settle(); }, { passive: false });
+  addEventListener("resize", () => { st.dirty = true; });
+  addEventListener("keydown", e => { const k = { ArrowLeft: [.12, 0], ArrowRight: [-.12, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[e.key]; if (k && document.activeElement === document.body) { st.yaw += k[0]; st.pitch = Math.max(-1.5, Math.min(1.5, st.pitch + k[1])); settle(); } });
+  new MutationObserver(() => { st.dirty = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  read(); loop();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
