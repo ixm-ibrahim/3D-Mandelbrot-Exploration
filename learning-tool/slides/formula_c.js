@@ -7,6 +7,8 @@
 //     FC.parse(text)   -> [re, im] of a c as it is typed ("-0.5044 + 0.5628i", "-0.75", "0.3i", "0.25, 0.5"), or null
 //     FC.derive(c)     -> {ok, why, rt, facts}: rt as formula_page.rt() makes it, but for how far the solid reaches
 //                         (box, far: formula_rt.js works them out itself); facts as formula_page.facts()
+//                         A c with one bulb alone (a cycle of 1) or with none (0 leaves, or settles on no cycle) has no
+//                         lines: rt.lone, and the formula makes no quarter for it (formula.LONE)
 //     FC.all(c)        -> the numbers in between, for formula_page.py --check
 //
 // A complex number is [re, im].
@@ -377,18 +379,19 @@ function parse(text) {
   return null;
 }
 function derive(c) {
-  const F = make(c), p = F.period();
-  if (p === 0) return { ok: false, why: "For this c the path of 0 leaves, or settles on no cycle of at most 64 points: there is no middle bulb, and the formula has no lines to fold about." };
+  const F = make(c), p = F.period(), g = v => String(parseFloat(v.toPrecision(8))), name = g(c[0]) + (c[1] >= 0 ? " + " : " - ") + g(Math.abs(c[1])) + "i";
+  if (p <= 1)                                  // one bulb alone, or no cycle (the path of 0 leaves, or settles on none of at most 64 points): no lines, no quarter (formula.LONE)
+    return { ok: true, rt: { c: c, e: [1, 0], q: 1, hasL: false, hasA: false, L: 0, A: 0, bent: false, piece: false, open: [0, 0], turn: 0, side: -1, lone: true },
+      facts: { c: name, e: "0.00", L: "inf", A: "inf", q: 1, period: p, bent: "is straight" } };
   const e = F.spineDir(), [L, A, q] = F.measures(), piece = F.usesPiece(), Ch = piece ? F.lineChart() : F.chart(), op = piece || !Ch ? F.opening() : [0, 0], r = F.root(), S = F.spine();
-  const d = { c: c, e: e, q: q, hasL: isFinite(L), hasA: isFinite(A), L: isFinite(L) ? L : 0, A: isFinite(A) ? A : 0, bent: !!Ch, piece: piece, open: op, turn: F.angle() * Math.PI / 180 };
+  const d = { c: c, e: e, q: q, hasL: isFinite(L), hasA: isFinite(A), L: isFinite(L) ? L : 0, A: isFinite(A) ? A : 0, bent: !!Ch, piece: piece, open: op, turn: 0 };      // (the row's own picture has the real line across: so has the solid)
   if (piece || !Ch) { const T = F.openTable(); d.openA = T[0]; d.openB = T[1]; d.openK = OPEN_N / OPEN_R; }
   d.side = -1;
   if (Ch) { const sp = new Float32Array(2 * Ch.n); for (let i = 0; i < Ch.n; i++) { sp[2 * i] = Ch.X[i]; sp[2 * i + 1] = Ch.Y[i]; } d.n = Ch.n; d.half = Ch.half; d.long = Ch.long; d.reach = piece ? PIECE_LIM : L + (isFinite(A) ? A : L); d.spine = sp; }
   if (piece) { const Pt = F.partings(), a0 = Ch.at(0); d.lim = PIECE_LIM; d.same = SAME; d.part = [flat(Pt[0][1]), flat(Pt[0][2]), flat(Pt[1][1]), flat(Pt[1][2])]; d.arm0 = [a0[0][0], a0[0][1], a0[1][0], a0[1][1]]; }
   let bent = "is straight";
   if (S) { let far = 0; for (const z of S[0]) far = Math.max(far, Math.abs(im(z, e))); bent = "is bent: it lies up to " + far.toFixed(3) + " off that direction, and the root is " + abs(r).toFixed(4) + " from 0"; }
-  const g = v => String(parseFloat(v.toPrecision(8)));
-  return { ok: true, rt: d, facts: { c: g(c[0]) + (c[1] >= 0 ? " + " : " - ") + g(Math.abs(c[1])) + "i", e: (Math.atan2(e[1], e[0]) * 180 / Math.PI).toFixed(2), L: isFinite(L) ? L.toFixed(4) : "inf", A: isFinite(A) ? A.toFixed(4) : "inf", q: q, period: p, bent: bent } };
+  return { ok: true, rt: d, facts: { c: name, e: (Math.atan2(e[1], e[0]) * 180 / Math.PI).toFixed(2), L: isFinite(L) ? L.toFixed(4) : "inf", A: isFinite(A) ? A.toFixed(4) : "inf", q: q, period: p, bent: bent } };
 }
 function all(c) {                              // the numbers in between (formula_page.py --check)
   const F = make(c), p = F.period(), o = { period: p }; if (p === 0) return o;

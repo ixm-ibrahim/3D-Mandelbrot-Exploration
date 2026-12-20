@@ -25,7 +25,9 @@
 //     RT.forget(key)           what was made for a fractal is given back
 //     RT.start(), RT.stop()    the picture is kept up to date / left alone
 //     RT.turn(on)              step 1 lays a point down by a quarter turn (the rule), or by a mirror (formula.FOLD)
-//     RT.version(v)            4: the rule (formula.version(4)): both cells of the page across lay a point onto one side of the arm, and the height is a size after step 2; 1: as version 1 had it
+//     RT.version(v)            5: the rule (formula.version(5)); 4: step 2 as part B has it, and a quarter for one bulb alone too; 1: as version 1 had it
+//     RT.colour(n)             what a point is coloured by: 0 nothing, 1 its bulb, 2 the page it is laid down beside, 3 how near its path comes to 0
+//     RT.axes(on)              the three lines through 0 and the grid of the flat page are drawn
 //     RT.cut(plane, lim, n, frame)   -> n*n bytes, a cut through 0 as formula.cut makes it (formula_page.py --check)
 //     RT.dump(every)           how far each ray of the fine picture came and how it ended (the same check)
 const RT = (function () {
@@ -76,7 +78,15 @@ vec2 opened(vec3 p){float a=abs(p.x),b=abs(p.y),hi=max(a,b);if(hi==0.0)return p.
 uniform bool uTurn;                 // step 1 lays a point down by a quarter turn (the rule before); else by the mirror in the plane its cell shares with the next
 uniform bool uAbsH;                 // formula.SIZE: after step 2 the height is a size, never negative (the rule); false: it keeps its sign (version 1)
 uniform float uSide;                // formula.SIDE: -1 (a point near the upright is laid onto the same side of the arm as a point near the arm), 1 (version 1)
+uniform bool uRound;                // formula.ROUND: step 2's point is given the length |p|*|p| (the rule, version 5)
+uniform bool uLone;                 // formula.LONE: one bulb alone, or no cycle: no quarter is made
+uniform bool uMand;                 // the point of space is c itself, and 0 is followed (the Mandelbrot solid: step 2 alone, the height with its sign)
+uniform int uTint;                  // what a point is coloured by (tint): 0 nothing, 1 its bulb, 2 the page it is laid down beside, 3 how near its path comes to 0
+uint gHash;int gFirst;float gTrap;int gPer;
 float sg(float v){return v<0.0?-1.0:1.0;}
+// formula.far: step 2 without c
+vec3 sq(vec2 w,float h,bool size){float r=length(w),d=(size?abs(h):h)*(2.0*r+abs(h));vec3 s=vec3(w.x*w.x-w.y*w.y,2.0*w.x*w.y,d);
+  if(uRound&&h!=0.0){float n=sqrt(r*r*r*r+d*d);if(n>0.0)s*=(r*r+h*h)/n;}return s;}
 // formula._laid: the point laid down from beside the upright page (xz), or the page across (near the arm; else near the upright)
 vec3 laid(vec3 p,bool xz,bool arm){float x=p.x,y=p.y,h=p.z,a=abs(x),b=abs(y),d=abs(h);
   if(uTurn)return xz?vec3(x,-h,y):(arm?vec3(h,y,-x):vec3(uSide*y,-h,-uSide*x));
@@ -96,26 +106,46 @@ int fold(inout vec3 p){
     rr=sqrt(x*x+y*y);upr=upr&&(((d<uA)&&(rr*uCo<=(uA-d)*uSi))||(uLine&&(d>=uA)&&(rr*uCo<=(d-uA)*uSi)));}
   if(!(xz||arm||upr))return 0;
   p=laid(p,xz,arm);if((arm||upr)&&uOpen!=vec2(0.0))p.xy=opened(p);return on?2:1;}
+// which piece of the plane a flat place lies in: 0 the middle bulb's, 1 2 beyond the spine's two ends, 3 4 beyond the arm's
+int piece(vec2 z){
+  if(uPieceOn){if(dot(z,z)>=uPLim*uPLim)return 5;vec4 t=textureLod(uPiece,vec2(z.x+uPLim,uPLim-z.y)/(2.0*uPLim),0.0);vec2 dir=vec2(uArmN.y,-uArmN.x);
+    if(t.r>0.5)return dot(z-uArm0,dir)>=0.0?1:2;if(t.g>0.5)return dot(z-uArm0,uArmN)>=0.0?3:4;return 0;}
+  vec2 w=vec2(z.x*uE.x+z.y*uE.y,z.y*uE.x-z.x*uE.y);
+  if(uHasL&&abs(w.x)>uL)return w.x>0.0?1:2;if(uHasA&&abs(w.y)>uA)return w.y>0.0?3:4;return 0;}
+// the page a point stands beside: 0 the flat page, 1 the upright page, 2 the page across
+int pageOf(vec3 w){float a=abs(w.x),b=abs(w.y),d=abs(w.z);return (d<=a&&d<=b)?0:(b<=a?1:2);}
+void note(int i,vec2 z,float h){if(uTint>0){if(i<14)gHash=(gHash^uint(piece(z)))*16777619u;gTrap=min(gTrap,dot(z,z)+h*h);}}
 // a point of space (the fractal's own plane, height) -> kept after so many steps
 bool kept(vec3 q,int rounds){
   vec2 z=q.xy;float h=q.z;vec2 e2=vec2(uE.x*uE.x-uE.y*uE.y,2.0*uE.x*uE.y);
+  if(uMand){z=vec2(0.0);h=0.0;
+    for(int i=0;i<rounds;i++){vec3 s=sq(z,h,false);z=s.xy+q.xy;h=s.z+q.z;if(uTint>0)gTrap=min(gTrap,dot(z,z)+h*h);if(!(dot(z,z)+h*h<16.0))return false;}
+    if(uTint==1){vec3 a=vec3(z,h);for(int i=1;i<=24;i++){vec3 s=sq(z,h,false);z=s.xy+q.xy;h=s.z+q.z;vec3 d=vec3(z,h)-a;if(dot(d,d)<1e-6){gPer=i;break;}}}
+    return true;}
   for(int i=0;i<rounds;i++){
     if(uPieceOn){
-      if(h!=0.0&&dot(z,z)<uPLim*uPLim){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=lay(w);
+      if(h!=0.0&&dot(z,z)<uPLim*uPLim){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=lay(w);int was=gFirst;
         if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);bool arm=(m==2);vec2 to=at+w.y*left,fr=arm?uArm0+w.y*uArmN:at;
           float x3,y3;bool o3;chartOf(to,x3,y3,o3);
-          if(dot(to,to)<uPLim*uPLim&&abs(x3-w.x)<uSame&&abs(y3-w.y)<uSame&&!(beyond(z,arm)||beyond(fr+(to-fr)/3.0,arm)||beyond(fr+(to-fr)*(2.0/3.0),arm)||beyond(to,arm))){z=to;h=w.z;}}}
-      float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=(uAbsH?abs(h):h)*(2.0*r+abs(h));
+          if(dot(to,to)<uPLim*uPLim&&abs(x3-w.x)<uSame&&abs(y3-w.y)<uSame&&!(beyond(z,arm)||beyond(fr+(to-fr)/3.0,arm)||beyond(fr+(to-fr)*(2.0/3.0),arm)||beyond(to,arm))){z=to;h=w.z;if(was==0)gFirst=m;}}}
+      note(i,z,h);vec3 s=sq(z,h,uAbsH);z=s.xy+uC;h=s.z;
     }else if(uBent){
-      if(dot(z,z)<uReach*uReach){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=fold(w);
-        if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);z=at+w.y*left;h=w.z;}}
-      float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=(uAbsH?abs(h):h)*(2.0*r+abs(h));
+      if(dot(z,z)<uReach*uReach){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int pg=pageOf(w);int m=fold(w);
+        if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);z=at+w.y*left;h=w.z;if(gFirst==0)gFirst=pg;}}
+      note(i,z,h);vec3 s=sq(z,h,uAbsH);z=s.xy+uC;h=s.z;
     }else{
-      vec3 w=vec3(z.x*uE.x+z.y*uE.y,z.y*uE.x-z.x*uE.y,h);int m=fold(w);float r=length(w.xy);
-      vec3 s=vec3(w.x*w.x-w.y*w.y,2.0*w.x*w.y,(uAbsH?abs(w.z):w.z)*(2.0*r+abs(w.z)));if(m==2)s=uTurn?vec3(s.x,s.z,-s.y):vec3(s.x,sg(s.y)*abs(s.z),sg(s.z)*abs(s.y));
+      vec3 w=vec3(z.x*uE.x+z.y*uE.y,z.y*uE.x-z.x*uE.y,h);int pg=pageOf(w);int m=uLone?0:fold(w);if(m>0&&gFirst==0)gFirst=pg;
+      note(i,vec2(w.x*uE.x-w.y*uE.y,w.x*uE.y+w.y*uE.x),w.z);
+      vec3 s=sq(w.xy,w.z,uAbsH);if(m==2)s=uTurn?vec3(s.x,s.z,-s.y):vec3(s.x,sg(s.y)*abs(s.z),sg(s.z)*abs(s.y));
       z=vec2(s.x*e2.x-s.y*e2.y,s.x*e2.y+s.y*e2.x)+uC;h=s.z;}
     if(!(dot(z,z)+h*h<16.0))return false;}
   return true;}
+// what a kept point is coloured by -> its colour before the light
+vec3 hue(float t){return 0.55+0.45*cos(6.2831853*(t+vec3(0.0,0.33,0.67)));}
+vec3 tint(vec3 q,int rounds){gHash=2166136261u;gFirst=0;gTrap=1e30;gPer=0;kept(q,rounds);
+  if(uTint==1){if(uMand)return gPer==0?vec3(0.62):hue(float(gPer)*0.381966);gHash^=gHash>>15;gHash*=2246822519u;gHash^=gHash>>13;return hue(float(gHash>>8)/16777216.0);}
+  if(uTint==2)return gFirst==0?vec3(0.80,0.77,0.70):(gFirst==1?vec3(0.36,0.58,0.86):vec3(0.90,0.56,0.30));
+  return hue(0.62*sqrt(gTrap));}
 `;
 // ---------------------------------------------------------------- the eye, and the boxes the view is cut into
 const EYE = `
@@ -164,7 +194,13 @@ void main(){ivec2 fc=ivec2(gl_FragCoord.xy);vec3 rd=rayDir(gl_FragCoord.xy/uRes*
   if(stat==1.0&&seen>0.5){float lo=tp,hi=t;for(int i=0;i<7;i++){float m=0.5*(lo+hi);if(kept(uCam+rd*m,uRounds))hi=m;else lo=m;}t=hi;}
   o=vec4(t,stat,tp,seen);}`,
   // the picture: the fine one where a ray has come to its end, the coarse one elsewhere
-  show: HEAD + EYE + `uniform sampler2D uHi,uLo;uniform vec2 uResHi,uResLo;uniform bool uHiOn;out vec4 o;
+  // what each point of a picture that has met the shape is coloured by
+  // (asked a little behind the skin, uIn points of the picture deep: the skin itself is the edge of the bulb, where the smallest bulbs sit)
+  tint: HEAD + FORMULA + EYE + `uniform sampler2D uState;uniform vec2 uRes;uniform int uRounds;uniform float uPix,uIn;out vec4 o;
+void main(){vec4 s=texelFetch(uState,ivec2(gl_FragCoord.xy),0);if(s.y!=1.0){o=vec4(0.0);return;}
+  vec3 rd=rayDir(gl_FragCoord.xy/uRes*2.0-1.0);vec3 q=uCam+rd*(s.x+uIn*max(s.x*uPix,3e-7));if(!kept(q,uRounds))q=uCam+rd*s.x;
+  o=vec4(tint(q,uRounds),1.0);}`,
+  show: HEAD + EYE + `uniform sampler2D uHi,uLo,uTintHi,uTintLo;uniform vec2 uResHi,uResLo;uniform bool uHiOn,uTintOn;uniform int uAxes;uniform float uGridStep;out vec4 o;
 vec4 get(bool hi,ivec2 ij){return hi?texelFetch(uHi,clamp(ij,ivec2(0),ivec2(uResHi)-1),0):texelFetch(uLo,clamp(ij,ivec2(0),ivec2(uResLo)-1),0);}
 vec3 pos(bool hi,ivec2 ij,float t){return uCam+rayDir((vec2(ij)+0.5)/(hi?uResHi:uResLo)*2.0-1.0)*t;}
 vec3 side(bool hi,ivec2 ij,ivec2 d,vec4 s,vec3 P){vec4 a=get(hi,ij+d),b=get(hi,ij-d);bool ha=a.y==1.0,hb=b.y==1.0;
@@ -177,11 +213,24 @@ vec3 shade(bool hi,ivec2 ij,vec4 s){vec3 P=pos(hi,ij,s.x),v=normalize(uCam-P);
   float dark=0.0,r=hi?3.0:1.5,unit=s.x*uTanY*2.0/(hi?uResHi.y:uResLo.y);                    // a hollow is darker: the points round it lie nearer the eye
   for(int a=0;a<8;a++){float an=float(a)*0.7853982;vec4 q=get(hi,ij+ivec2(round(vec2(cos(an),sin(an))*r*(1.0+float(a&1)))));
     if(q.y==1.0)dark+=clamp((s.x-q.x)/(unit*r*3.0),0.0,1.0);}
-  vec3 col=vec3(0.80,0.77,0.70)*lit*(1.0-0.45*dark/8.0);
+  vec3 base=vec3(0.80,0.77,0.70);if(uTintOn){vec4 tc=hi?texelFetch(uTintHi,clamp(ij,ivec2(0),ivec2(uResHi)-1),0):texelFetch(uTintLo,clamp(ij,ivec2(0),ivec2(uResLo)-1),0);if(tc.a>0.5)base=tc.rgb;}
+  vec3 col=base*lit*(1.0-0.45*dark/8.0);
   return s.w<0.5?mix(col,vec3(0.55,0.60,0.68),0.6):col;}                                       // (the eye is inside the shape: where the view begins)
-void main(){ivec2 ih=ivec2(gl_FragCoord.xy);vec3 bg=vec3(0.98);vec4 s=uHiOn?get(true,ih):vec4(0.0);vec3 col;
-  if(uHiOn&&s.y==1.0)col=shade(true,ih,s);else if(uHiOn&&s.y==2.0)col=bg;
-  else{ivec2 il=ivec2(gl_FragCoord.xy*uResLo/uResHi);vec4 q=get(false,il);col=q.y==1.0?shade(false,il,q):bg;}
+// the three lines through 0 (the real line red, the line of i green, straight up blue) and the grid of the flat page: in front of
+// the shape as they are, behind it faint
+vec3 lines(vec3 col,float ts){vec3 rd=rayDir(gl_FragCoord.xy/uResHi*2.0-1.0);float px=uTanY*2.0/uResHi.y;
+  if(abs(rd.z)>1e-6){float tp=-uCam.z/rd.z;if(tp>0.0){vec2 g=(uCam+rd*tp).xy;vec2 lim=uBoxMax.xy+0.3;
+    if(abs(g.x)<lim.x&&abs(g.y)<lim.y){vec2 f=abs(fract(g/uGridStep+0.5)-0.5)*uGridStep;float w=tp*px*0.75/max(abs(rd.z),0.06);
+      float a=1.0-smoothstep(0.6*w,1.4*w,min(f.x,f.y));col=mix(col,vec3(0.45,0.47,0.52),a*(tp<ts?0.42:0.07));}}}
+  for(int k=0;k<3;k++){vec3 ax=k==0?vec3(1.0,0.0,0.0):(k==1?vec3(0.0,1.0,0.0):vec3(0.0,0.0,1.0));float len=(k==0?uBoxMax.x:(k==1?uBoxMax.y:uBoxMax.z))+0.3;
+    float b=dot(rd,ax),d=dot(rd,uCam),e=dot(ax,uCam),den=1.0-b*b;if(den<1e-6)continue;float tr=(b*e-d)/den,sl=(e-b*d)/den;if(tr<=0.0||abs(sl)>len)continue;
+    float dist=length(uCam+rd*tr-ax*sl),w=tr*px*1.5,a=1.0-smoothstep(0.7*w,1.3*w,dist);
+    vec3 c=k==0?vec3(0.83,0.24,0.16):(k==1?vec3(0.16,0.58,0.26):vec3(0.20,0.42,0.86));col=mix(col,c,a*(tr<ts?0.95:0.30));}
+  return col;}
+void main(){ivec2 ih=ivec2(gl_FragCoord.xy);vec3 bg=vec3(0.98);vec4 s=uHiOn?get(true,ih):vec4(0.0);vec3 col;float ts=1e30;
+  if(uHiOn&&s.y==1.0){col=shade(true,ih,s);ts=s.x;}else if(uHiOn&&s.y==2.0)col=bg;
+  else{ivec2 il=ivec2(gl_FragCoord.xy*uResLo/uResHi);vec4 q=get(false,il);if(q.y==1.0){col=shade(false,il,q);ts=q.x;}else col=bg;}
+  if(uAxes>0)col=lines(col,ts);
   o=vec4(col,1.0);}`,
   // how many rays are still walking
   count: HEAD + `uniform sampler2D uS;uniform ivec2 uBlock;out vec4 o;
@@ -200,8 +249,8 @@ void main(){vec2 ab=-uLim+2.0*uLim*(gl_FragCoord.xy-0.5)/(uSize-1.0);vec3 p=uPla
   vec2 z=vec2(p.x*uFrame.x-p.y*uFrame.y,p.x*uFrame.y+p.y*uFrame.x);o=vec4(kept(vec3(z,p.z),uRounds)?1.0:0.0,0.0,0.0,1.0);}`
 };
 const FOVY = 30 * Math.PI / 180, LEAST = 2e-3, LO = 4, GRIDS = [[64, 40, 128, 16], [128, 80, 256, 16]], MAXSTEPS = 9000, PN = 2048;
-let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 4, onState = null;
-let hi = null, lo = null, grid = [null, null], gtmp = [null, null], cnt = null, dummy = null, W = 0, H = 0, scale = 1;
+let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 5, colour = 0, axes = false, gone = null, onState = null;
+let hi = null, lo = null, tintHi = null, tintLo = null, grid = [null, null], gtmp = [null, null], cnt = null, dummy = null, W = 0, H = 0, scale = 1;
 let on = false, raf = 0, dirty = true, phase = 0, nlo = 0, nhi = 0, steps = 0, K = 48, last = 0, initLo = true, initHi = true, busyUntil = 0, held = 0, leftNow = -1;
 let seen = null, seenHi = false, own = true, slow = 0;                // the eye the picture on the screen was made for, and whether it is the fine one
 
@@ -279,12 +328,19 @@ function make(key, d) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, PN, PN, 0, gl.RG, gl.UNSIGNED_BYTE, pieceMap(d)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   }
-  if (!d.box) { const r = reach(f); d.box = r.box; d.far = r.far; }      // (a c typed into the page: formula_c.js does not say how far the solid reaches)
+  f.rr = d.box ? 20 : 0; f.ver = 5; fits(f);                             // (a c typed into the page: formula_c.js does not say how far the solid reaches)
   f.dist0 = d.far;                             // how far off the eye of the first view stands (formula_page.reach)
   return f;
 }
-function reach(f) {                           // formula_page.reach on the graphics card: how far the solid reaches along x, y and up, and how far off the first view's eye stands
-  const w = 85 * 9, h = 85 * 8, t = target(w, h, false), p = P.reach; gl.useProgram(p.p); formula(p, f); gl.uniform1i(p.u.uRounds, 20); draw(p, t.f, w, h);
+// The box a ray is walked in holds what the rule keeps after 20 steps. Fewer steps than 20, or another rule (RT.version), keep more:
+// the box is measured anew and only grows.
+function fits(f) {
+  const r = Math.min(20, rounds); if (f.rr && f.rr <= r && f.ver === ver) return false;
+  const g = reach(f, r), b = f.d.box; f.d.box = b ? [0, 1, 2].map(i => Math.max(b[i], g.box[i])) : g.box; if (!f.d.far) f.d.far = g.far;
+  f.rr = f.rr ? Math.min(f.rr, r) : r; f.ver = ver; return true;
+}
+function reach(f, r) {                        // formula_page.reach on the graphics card: how far the solid reaches along x, y and up, and how far off the first view's eye stands
+  const w = 85 * 9, h = 85 * 8, t = target(w, h, false), p = P.reach; gl.useProgram(p.p); formula(p, f); gl.uniform1i(p.u.uRounds, r); draw(p, t.f, w, h);
   const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); free(t);
   const cs = Math.cos(f.d.turn), sn = Math.sin(f.d.turn), ce = Math.cos(0.66), se = Math.sin(0.66), ty = Math.tan(FOVY / 2); let mx = -1, my = 0, mh = 0, far = 0;
   for (let k = 0; k < 69; k++) for (let j = 0; j < 85; j++) for (let i = 0; i < 85; i++) {
@@ -296,7 +352,7 @@ function reach(f) {                           // formula_page.reach on the graph
   if (mx < 0) return { box: [2.2, 2.2, 1.8], far: 6 };                    // (nothing is kept on this grid)
   return { box: [Math.min(2.2, mx + 0.12), Math.min(2.2, my + 0.12), Math.min(1.8, mh + 0.12)], far: 1.04 * far };
 }
-function unmake(key) { const f = made[key]; if (!f) return; for (const t of [f.spine, f.idx, f.piece]) if (t !== dummy) gl.deleteTexture(t); delete made[key]; if (F === f) F = null; }
+function unmake(key) { const f = made[key]; if (!f) return; for (const t of [f.spine, f.idx, f.piece]) if (t !== dummy) gl.deleteTexture(t); delete made[key]; if (F === f) { F = null; gone = key; } }
 function formula(p, f) {                      // the fractal's numbers and tables, for a program that asks the formula
   const d = f.d, u = p.u, h = Math.PI / d.q;
   gl.uniform2f(u.uC, d.c[0], d.c[1]); gl.uniform2f(u.uE, d.e[0], d.e[1]); gl.uniform1f(u.uL, d.hasL ? d.L : 1e30); gl.uniform1f(u.uA, d.hasA ? d.A : 1e30);
@@ -306,6 +362,7 @@ function formula(p, f) {                      // the fractal's numbers and table
   gl.uniform1f(u.uDs, d.bent ? d.long / (d.n - 1) : 1); gl.uniform1f(u.uM, f.M); gl.uniform1i(u.uN, d.bent ? d.n : 8);
   bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3); bind(4, f.piece); gl.uniform1i(u.uPiece, 4);
   const one = ver === 1, op = d.open || [0, 0], a0 = d.arm0 || [0, 0, 0, 1];                       // (version 1: the other side, and the height keeps its sign; the opening is the same)
+  gl.uniform1i(u.uRound, ver === 5 ? 1 : 0); gl.uniform1i(u.uLone, ver === 5 && d.lone ? 1 : 0); gl.uniform1i(u.uMand, d.mand ? 1 : 0); gl.uniform1i(u.uTint, p === P.tint ? colour : 0);
   gl.uniform1fv(u.uOpenA, f.openA); gl.uniform1fv(u.uOpenB, f.openB); gl.uniform1f(u.uOpenK, d.openK || 40);
   gl.uniform1f(u.uSide, one ? 1 : -1); gl.uniform1i(u.uAbsH, one ? 0 : 1);
   gl.uniform1i(u.uTurn, turn ? 1 : 0); gl.uniform1i(u.uPieceOn, d.piece ? 1 : 0); gl.uniform1f(u.uPLim, d.lim || 1); gl.uniform1f(u.uSame, d.same || 1e30); gl.uniform2f(u.uOpen, op[0], op[1]); gl.uniform2f(u.uArm0, a0[0], a0[1]); gl.uniform2f(u.uArmN, a0[2], a0[3]);
@@ -333,8 +390,8 @@ function eyeTo(p, E, g) {
 function size() {
   const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), w = Math.max(160, Math.min(1280, Math.round(r.width * d * scale))), h = Math.round(w * 0.625);
   if (w === W && h === H && hi) return;
-  W = w; H = h; cv.width = w; cv.height = h; seen = null; if (hi) { free(hi.a); free(hi.b); free(lo.a); free(lo.b); }
-  hi = pair(w, h); lo = pair(Math.ceil(w / LO), Math.ceil(h / LO)); dirty = true;
+  W = w; H = h; cv.width = w; cv.height = h; seen = null; if (hi) { free(hi.a); free(hi.b); free(lo.a); free(lo.b); free(tintHi); free(tintLo); }
+  hi = pair(w, h); lo = pair(Math.ceil(w / LO), Math.ceil(h / LO)); tintHi = target(w, h, false); tintLo = target(lo.w, lo.h, false); dirty = true;
 }
 function boxes(i, E, res) {                   // which boxes of the view are on
   const g = GRIDS[i], w = grid[i].w, h = grid[i].h, logr = Math.log(E.far / E.near) / g[2], wide = 2 * E.tanX / g[0];
@@ -353,9 +410,17 @@ function left(S) {                            // how many rays are still walking
   const p = P.count, bx = Math.ceil(S.w / 16), by = Math.ceil(S.h / 16); gl.useProgram(p.p); bind(0, S.a.t); gl.uniform1i(p.u.uS, 0); gl.uniform2i(p.u.uBlock, bx, by);
   draw(p, cnt.f, 16, 16); const px = new Uint8Array(16 * 16 * 4); gl.readPixels(0, 0, 16, 16, gl.RGBA, gl.UNSIGNED_BYTE, px); let n = 0; for (let i = 0; i < px.length; i += 4) n += px[i]; return n;
 }
+function tints(S, to, E) {                    // what each point of the picture S is coloured by
+  const p = P.tint; gl.useProgram(p.p); formula(p, F); eyeTo(p, E, null); bind(0, S.a.t); gl.uniform1i(p.u.uState, 0);
+  gl.uniform2f(p.u.uRes, S.w, S.h); gl.uniform1i(p.u.uRounds, rounds); gl.uniform1f(p.u.uPix, 2 * E.tanY / H); gl.uniform1f(p.u.uIn, 3); draw(p, to.f, S.w, S.h);
+}
 function paint(E) {
+  seen = E; seenHi = phase >= 1 && !initHi;
+  if (colour) { tints(lo, tintLo, E); if (seenHi) tints(hi, tintHi, E); }
   const p = P.show; gl.useProgram(p.p); eyeTo(p, E, null); bind(0, hi.a.t); gl.uniform1i(p.u.uHi, 0); bind(1, lo.a.t); gl.uniform1i(p.u.uLo, 1);
-  seen = E; seenHi = phase >= 1 && !initHi; gl.uniform2f(p.u.uResHi, W, H); gl.uniform2f(p.u.uResLo, lo.w, lo.h); gl.uniform1i(p.u.uHiOn, seenHi ? 1 : 0); draw(p, null, W, H);
+  bind(5, tintHi.t); gl.uniform1i(p.u.uTintHi, 5); bind(6, tintLo.t); gl.uniform1i(p.u.uTintLo, 6); gl.uniform1i(p.u.uTintOn, colour ? 1 : 0);
+  gl.uniform1i(p.u.uAxes, axes ? 1 : 0); gl.uniform1f(p.u.uGridStep, Math.pow(2, Math.round(Math.log2(Math.max(cam.dist, 1e-6) / 10))));
+  gl.uniform2f(p.u.uResHi, W, H); gl.uniform2f(p.u.uResLo, lo.w, lo.h); gl.uniform1i(p.u.uHiOn, seenHi ? 1 : 0); draw(p, null, W, H);
 }
 function wait(S) { const b = new Float32Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, S.a.f); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, b); }   // until the card has made it: no more is asked of it than it does
 function busy() { return held > 0 || performance.now() < busyUntil; }
@@ -423,10 +488,6 @@ function events() {
   cv.addEventListener("pointerdown", e => {
     if (!F || !hi) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); held = pts.size; panning = e.button === 2 || e.button === 1 || e.shiftKey;
     down = { id: e.pointerId, t: performance.now(), x: e.clientX, y: e.clientY };
-    if (pts.size === 1 && !panning) {         // the shape turns about the point that is taken hold of
-      const E = eye(), q = at(e), Pt = pick(q[0], q[1]);
-      if (Pt) { const dz = [0, 1, 2].reduce((s, i) => s + (Pt[i] - E.C[i]) * E.fwd[i], 0); if (dz > 0) { cam.T = [0, 1, 2].map(i => E.C[i] + E.fwd[i] * dz); cam.dist = dz; } }
-    }
     pinch = pts.size === 2 ? { d: dist2(), m: mid2() } : null;
   });
   cv.addEventListener("pointermove", e => {
@@ -453,7 +514,10 @@ function events() {
   window.addEventListener("resize", () => { if (on) ask(); });
 }
 // ---------------------------------------------------------------- what the page asks
-function show(key, d) { if (!gl) return; if (!made[key]) made[key] = make(key, d); const was = F; F = made[key]; if (was !== F) { seen = null; reset(); } else touch(); }
+function show(key, d) {                      // (a fractal made anew under the same key, a c of the row that moves: the eye stays where it is)
+  if (!gl) return; const again = gone === key && !made[key]; if (!made[key]) made[key] = make(key, d); const was = F; F = made[key]; gone = null; fits(F);
+  if (was !== F && !again) { seen = null; reset(); } else touch();
+}
 function reset() { if (!F) return; cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: F.dist0 }; touch(); }
 function look(az, el) { cam.az = az; cam.el = el; touch(); }
 function middle() { if (!F) return; const d = F.d; cam.T = [0, 0, 0]; cam.dist = Math.min(F.dist0, 5.5 * (d.hasL ? d.L : 1)); touch(); }
@@ -472,7 +536,9 @@ function dump(every) {                        // what the fine picture holds, ev
 return {
   dump: dump, init: init, show: show, forget: unmake, reset: reset, look: look, middle: middle, zoom: zoom, cut: cut, state: state,
   start: function () { on = true; touch(); }, stop: function () { on = false; },
-  rounds: function (n) { rounds = n; touch(); }, turn: function (on) { turn = !!on; touch(); }, version: function (v) { ver = v === 1 ? 1 : 4; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
+  rounds: function (n) { rounds = Math.max(1, Math.min(5000, Math.round(n))); if (F) fits(F); touch(); }, turn: function (on) { turn = !!on; touch(); },
+  version: function (v) { ver = v === 1 ? 1 : v === 4 ? 4 : 5; if (F) fits(F); touch(); },
+  colour: function (n) { colour = n | 0; touch(); }, axes: function (on) { axes = !!on; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
   view: function (v) { if (v) { cam = v; touch(); } return cam; }, able: function () { return !!gl; }
 };
 })();

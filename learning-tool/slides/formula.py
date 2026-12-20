@@ -53,8 +53,12 @@ the spine. q: how many bulbs meet at each end.
        where the parting lines are not found. Folding everywhere instead was tried: the Rabbit's three pages are
        then whole copies of the flat page, and its skin is dust, because a quarter fits the flat part beside it
        only where the flat picture is the same on both sides of the line the quarter is made about.
-    2. PART B'S STEP (its first pick, picks.py 'far'):   z <- z*z + c,   h <- |h| * (2 |z| + |h|)
-       The new height is a size: how far the furthest point of the point's circle lands. It is never negative.
+    2. PART B'S STEP (its first pick, picks.py 'far'), AT THE LENGTH OF A SQUARE (far):
+           (w, k) = (z*z, |h| * (2 |z| + |h|))             k is a size: how far the furthest point of the point's
+                                                           circle lands. It is never negative.
+           (w, k) <- (w, k) * (|z|^2 + h^2) / |(w, k)|     its length becomes the old length, squared (ROUND)
+           z <- w + c,   h <- k
+       On the flat page nothing is changed. (Part B's step alone squares |z| + |h|: VERSION 5, below.)
     3. STAND UP AGAIN, only a point that step 1 laid down about a straight spine or its arm beyond that line's
        end: (x', y', h') <- (x', h', -y'), a quarter back about the line step 2 has laid the spine and the arm
        onto. Steps 1 to 3 together are part B's step taken on the page the point stands beside instead of the flat
@@ -70,7 +74,46 @@ the formula was, Twisted and the test (lie.kept) share 0.557 of the places eithe
 along the spine's own direction at 0 (BENT = False), 0.625; about the spine, 0.739. The tool's two ways of rotating
 (approaches 1 and 3) share 0.785 of what either keeps there.
 
-VERSION 4 (version(4), the rule as it stands; version(1) and version(3) give the rules as they were). Version 1
+VERSION 5 (version(5), the rule as it stands; version(4), version(3) and version(1) give the rules as they were).
+Version 4 with one change to step 2 and one to step 1.
+
+    STEP 2'S POINT IS GIVEN THE LENGTH |p|*|p| (ROUND). Part B's step takes the height to |h| (2|z| + |h|), and
+    |z|^2 + |h| (2|z| + |h|) = (|z| + |h|)^2: the step squares |z| + |h|, not the distance from 0. For c = 0 it
+    keeps |z| + |h| <= 1, two cones base to base, and step 1 turned that body onto the three pages: pieces of three
+    such bodies that meet in creases. Every bulb's body had that pointed shape. Now the point part B's step gives
+    is moved along its line through 0 until it is |z|^2 + h^2 from 0. For c = 0 the solid is the ball of radius 1
+    (of 200 000 points of the cube 2.6 wide none is kept outside it and none within 0.999 of 0 is lost; version 4
+    kept 37 639 of them, the ball 47 640). The flat page is z*z + c as before, place for place. The direction is
+    part B's, so a point high over the plane still goes up and leaves. (Tried in its place, STEP = 'ball': the
+    square of |z| + ih in the upright half plane over z, the step of the usual bulb in space. A point that is
+    higher than it is far from the upright comes down again on the other side: spikes on the Rabbit, a cloud of
+    dust for Twisted.)
+
+    NO LINES, NO QUARTER (LONE = 'none'). The spine and the arm end where the next bulbs of the middle bulb's chain
+    hang. A c whose middle bulb is alone (a cycle of 1: the heart of the Mandelbrot set) has no chain, and a c
+    whose fractal is dust (0 leaves: period 0) has no bulb. Versions 1 to 4 made a quarter everywhere about the
+    real line for the first and kept nothing to speak of for the second. Off the real line the first is not its
+    own mirror image in that line, so the cells of step 1 did not fit, and each misfit is a flat face (seams: of
+    the points either side keeps on a plane two cells share, the share one side alone keeps): c = 0.3i 0.042 on
+    three of the eight planes, c = 0.2+0.3i 0.077 to 0.170, c = 0.6i 0.615 to 0.680. Now step 1 is left out for
+    such a c: 0.000, 0.000, 0.006. What it costs: for a real c with one bulb alone the upright page is no longer
+    the flat page's copy, and the solid jumps where c leaves the heart (the quarters appear with the chain).
+
+    Measured. The planes two cells share (seams), all eight together, version 5 for version 4: the Basilica 0.000
+    for 0.001, the Rabbit 0.007 for 0.007, c = 0.2819+0.5301i 0.011 for 0.010, half way to Twisted 0.048 for
+    0.045, Twisted 0.084 for 0.084, c = -0.08+0.70i 0.051 for 0.076. The three planes that do not fit (WHERE THE
+    SOLID BREAKS, below): the Rabbit 0.012 to 0.025, Twisted 0.172 to 0.448. Against the test (against,
+    against_space): the pages stand as they did (the Basilica 0.992, 0.965, 0.948; the Rabbit 0.981, 0.944, 0.915;
+    Twisted 0.935, 0.741, 0.700), and space falls: the Basilica 0.660 for 0.841, the Rabbit 0.700 for 0.875,
+    Twisted 0.648 for 0.689. The test's bodies are the cones: the formula keeps 0.995, 0.987 and 0.894 of the
+    test's places, and besides them 0.509, 0.410 and 0.379 of the test's volume, the round of each body.
+
+    THE MANDELBROT SOLID (mandel). A point (x + iy, h) of space is taken as c, and 0 is followed by step 2 alone,
+    the height keeping its sign: z <- w + (x + iy), h <- k + h. The point is kept if 0 never leaves. No quarter is
+    made: the lines of step 1 belong to one c's middle bulb, and here every point has its own c. Its flat page is
+    the Mandelbrot set.
+
+VERSION 4 (version(4)). Version 1
 showed one fault: the page across of a c off the centre of its bulb was cut off flat along its diagonals (Twisted).
 Version 4 is version 1 with two changes, one to each step.
 
@@ -144,7 +187,7 @@ beside; it puts the Rabbit's top pair of bulbs into the page across, not the upr
     import formula as FM
     FM.spine(c), FM.spine_dir(c), FM.root(c), FM.arm_end(c), FM.meet(c)   # the spine, its direction at 0, the root, the arm's reach, how many bulbs meet: from c alone
     FM.partings(c), FM.opening(c)        # the lines that part the middle bulb from what hangs on its ends; by how much the page across is opened
-    FM.arm_angle(c), FM.version(1)       # where the arm lies, in degrees from the spine; the rule as version 1 had it (version(4): back)
+    FM.arm_angle(c), FM.version(1)       # where the arm lies, in degrees from the spine; the rule as version 1 had it (version(5): back)
     FM.kept(c, X, Y, H)                  # points of space (the fractal's own plane, heights) -> kept
     FM.cut(c, 'yz')                      # a cut through the middle bulb's middle, in the frame of e
     FM.against(k), FM.against_space(k)   # the formula against the test (lie.kept): the three pages, the whole solid
@@ -169,6 +212,11 @@ FOLD = 'turn'                        # how step 1 lays a point down: 'turn' (a q
 UP, ARM, SIDE = 1, 1, -1             # the three signs u, t, s of the quarter turn (which side of a line goes up). Version 1 had SIDE = 1: beside the page
                                      # across a point near the arm and a point near the upright were then laid onto the two sides of the arm (version)
 SIZE = True                          # after step 2 the height is a size, never negative (the rule); False: it keeps the sign it had (versions 1 to 3)
+ROUND = True                         # step 2's point is given the length |p|*|p|, the square of how far the point was from 0 (the rule, version 5: c = 0 is a ball);
+                                     # False: part B's step as it is (versions 1 to 4: |z| + |h| is squared, c = 0 is two cones base to base)
+LONE = 'none'                        # a c with one bulb alone (a cycle of 1) or with no cycle (0 leaves): 'none' (no quarter is made: the bulb has no ends and
+                                     # hangs on no bulb, so nothing is to stand up; the rule, version 5), 'fold' (a quarter everywhere about the real line,
+                                     # the line straight up and the line across: versions 1 to 4; off the real line the solid breaks on flat faces)
 ACROSS = 'square'                    # the page across: 'square' (square to the spine: the rule, and version 1's), or what was tried: 'arm' (through the
                                      # arm as it lies and straight up: version 3), 'ends' (through the arm's end as the flat page and as the upright page
                                      # show it: the page leans), 'oblique' (the place measured along the spine and along the arm)
@@ -715,12 +763,14 @@ _ARMA = {}
 
 
 def version(v):
-    """the rule of version v: 4 (the rule: the page across square to the spine, both of its cells laid onto one side of
+    """the rule of version v: 5 (the rule: version 4, step 2's point given the length |p|*|p|, and no quarter for a c
+    with one bulb alone or no cycle), 4 (the page across square to the spine, both of its cells laid onto one side of
     the arm, the height a size after step 2), 3 (the page across through the arm as it lies and straight up; the
     height keeps its sign), or 1 (square to the spine, SIDE = 1, the height keeps its sign). The openings found so
     far are forgotten."""
-    global ACROSS, SIDE, SIZE
-    ACROSS, SIDE, SIZE = ('square', -1, True) if v == 4 else ('arm', -1, False) if v == 3 else ('square', 1, False); _OPEN.clear()
+    global ACROSS, SIDE, SIZE, ROUND, LONE
+    ACROSS, SIDE, SIZE = ('square', -1, True) if v in (4, 5) else ('arm', -1, False) if v == 3 else ('square', 1, False); _OPEN.clear()
+    ROUND, LONE = (True, 'none') if v == 5 else (False, 'fold')
 
 
 def ends_frame(arm):
@@ -1034,10 +1084,14 @@ def lay(x, y, h, open_=(0.0, 0.0), arm=90.0):
     return X, Y, H, np.where(flat, 0, np.where(xz, 1, 2))
 
 
-def far(x, y, h):
+def far(x, y, h, size=None):
     """step 2 without c: part B's first pick. The circle round the place, as wide as the point is high, is squared; the
-    new height is how far its furthest point lands: a size (SIZE; False: with the sign the height had)"""
-    r = np.sqrt(x * x + y * y); return x * x - y * y, 2 * x * y, (np.abs(h) if SIZE else h) * (2 * r + np.abs(h))
+    new height is how far its furthest point lands: a size (SIZE; False, or size=False: with the sign the height had). ROUND: the
+    point this gives is then moved along its line through 0 until it is |p|*|p| from 0, p the point it came from: a
+    point of the ball of radius 1 round 0 stays in it, a point outside it leaves, as z*z does it on the flat page."""
+    r = np.sqrt(x * x + y * y); a, b, d = x * x - y * y, 2 * x * y, (np.abs(h) if (SIZE if size is None else size) else h) * (2 * r + np.abs(h))
+    if not ROUND: return a, b, d
+    k = np.where(h == 0, 1.0, (r * r + h * h) / np.maximum(np.sqrt(r ** 4 + d * d), 1e-300)); return a * k, b * k, d * k       # (the same direction from 0, as far from 0 as |p|*|p|; the flat page: z*z as it is)
 
 
 def top(x, y, h): r = np.sqrt(x * x + y * y); return x * x - y * y, 2 * x * y, 2 * r * h
@@ -1076,6 +1130,7 @@ def step_of(name, c):
     if callable(name): return name
     if name in BARE: return BARE[name]
     g = STEPS[name]; one = period(c) <= 1; L = np.inf if one else abs(root(c)); q = 1 if one else meet(c)   # (no chain of bulbs: nothing ends the lines)
+    if one and LONE == 'none': return g                                # (one bulb alone, or none: no quarter is made)
     A = np.inf if one else arm_end(c)                                 # (measures(c) where the spine is straight)
     op = opening(c)
 
@@ -1183,6 +1238,21 @@ def _kept_bent(c, X, Y, H, g, rounds=ROUNDS, bail=BAIL):
         a, b, d = g(z.real, z.imag, h); z = a + 1j * b + c; h = d
         ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
         if not ok.all(): z, h, alive = z[ok], h[ok], alive[ok]
+        if alive.size == 0: break
+    out[alive] = True
+    return out.reshape(shape)
+
+
+def mandel(X, Y, H, rounds=ROUNDS, bail=BAIL):
+    """THE MANDELBROT SOLID: the points (X + iY, H) of space that, taken as c, keep 0 -> kept (bool). 0 is followed by
+    step 2 alone (far), the height keeping its sign, and the point is added whole: z <- w + (X + iY), h <- k + H.
+    No quarter is made. On the flat page (H = 0) it is the Mandelbrot set."""
+    X = np.asarray(X, float); shape = X.shape; cz = (X + 1j * np.asarray(Y, float)).ravel(); ch = (np.asarray(H, float) + 0 * X).ravel()
+    z = np.zeros_like(cz); h = np.zeros_like(ch); alive = np.arange(cz.size); out = np.zeros(cz.size, bool)
+    for _ in range(rounds):
+        a, b, d = far(z.real, z.imag, h, size=False); z = (a + 1j * b) + cz; h = d + ch
+        ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
+        if not ok.all(): z, h, cz, ch, alive = z[ok], h[ok], cz[ok], ch[ok], alive[ok]
         if alive.size == 0: break
     out[alive] = True
     return out.reshape(shape)
