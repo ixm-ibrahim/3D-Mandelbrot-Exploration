@@ -33,7 +33,9 @@ the spine. q: how many bulbs meet at each end.
                                              |h| >  |y|, about the upright and the spine: (x, y, h) <- (y, -h, -x)
        The point's new flat place is the spine's place x along it, and y to the left of it. Beside the page
        across the quarter is opened (opening, opened): the bulb half way round from the arm's end to the
-       spine's end is put on the page's diagonal, where a quarter rotated as it is shows it twice.
+       spine's end is put on the page's diagonal, where a quarter rotated as it is shows it twice. Beyond that
+       bulb's place the opening follows the bulb's own spine (seam), so that the bulb stands along the
+       diagonal: opened by one angle for every distance, its far end came twice, side by side.
        WHERE A QUARTER ENDS (partings, Piece, _kept_piece). From each of the middle bulb's four ends (the root,
        the far end, the arm's two ends) lines run out between the bulbs that meet there and cross no bulb. They
        part the plane into the middle bulb's own piece (the bulb with all that hangs on it between its ends) and
@@ -624,10 +626,22 @@ def opening(c):
     between the arm's end and the far end (internal angle 3/8). 0, 0 where there is no chain of bulbs or the
     places are not found. Where the arm's end does not lie square to the spine (c off the centre of its bulb of
     the set: Twisted's lies at 53 degrees, measured along the bent spine) the opening is made less, and none from
-    15 degrees off."""
+    15 degrees off.
+
+    BEYOND THE BULB'S PLACE THE OPENING FOLLOWS THE BULB (-> Opening: the two numbers, and .a, .b: the opening for
+    every distance from 0). The diagonal of the page across is where the quarter about the arm and the quarter
+    about the upright meet: each shows the flat page up to one line and the other shows the same again, mirrored.
+    With one D for every distance that line is the straight line from 0 through the bulb's place. But the bulb
+    does not stand along that line: the Basilica's leans 4 degrees towards the arm, its far end lies at 49.5
+    degrees. So the far end, and the small bulb on it, lay on one side of the line and came twice: a bulb with two
+    ends side by side. The bulb's own spine is the line the round takes onto the arm's line (as the arm is the line
+    a round takes onto the spine): seam(). Where a bulb stands in line there (q even), D for a distance beyond the
+    bulb's place is 45 less the angle at which that line lies at that distance (OPEN_MOST at most), so the bulb's
+    spine lies on the diagonal and each quarter shows one half of the bulb. Up to the bulb's place, and where no
+    bulb stands in line (q odd), D is the one number."""
     c = complex(c)
     if c in _OPEN: return _OPEN[c]
-    _OPEN[c] = (0.0, 0.0)
+    _OPEN[c] = Opening()
     if not OPEN or period(c) <= 1: return _OPEN[c]
     w = arm_place(c); Ch = chart(c); e = spine_dir(c)
     if w is None: return _OPEN[c]
@@ -636,25 +650,82 @@ def opening(c):
     xw, yw = co(w); skew = abs(math.degrees(math.atan2(xw, yw))); a = hang(c, w, e * np.exp(1j * math.pi / 4)); b = hang(c, -w, e * np.exp(3j * math.pi / 4))
     if a is None or b is None or skew >= 15: return _OPEN[c]
     (xa, ya), (xb, yb) = co(a), co(b); pa = math.degrees(math.atan2(xa, ya)); pb = math.degrees(math.atan2(-xb, yb))
-    if 20 < pa < 70 and 20 < pb < 70: k = 1 - skew / 15; _OPEN[c] = ((45 - pa) * k, (45 - pb) * k)
+    if 20 < pa < 70 and 20 < pb < 70:
+        k = 1 - skew / 15; dA, dB = (45 - pa) * k, (45 - pb) * k; line = OPEN_ALONG and measures(c)[2] % 2 == 0
+        _OPEN[c] = Opening(dA, dB, _along(c, w, a, co, 1, dA, k) if line else None, _along(c, -w, b, co, -1, dB, k) if line else None)
     return _OPEN[c]
+
+
+OPEN_N, OPEN_R, OPEN_MOST = 64, 1.6, 20.0        # the opening for every distance from 0: the table's parts, how far it reaches, the most degrees
+OPEN_ALONG = True                    # beyond the 45 degree bulb's place the opening follows that bulb's own spine (False: one number for every distance)
+
+
+class Opening(tuple):
+    """(dA, dB): by how many degrees the page across is opened at the two 45 degree bulbs' places. a, b: the same
+    for every distance from 0, OPEN_N + 1 values OPEN_R / OPEN_N apart (beyond OPEN_R: the last)"""
+    def __new__(cls, dA=0.0, dB=0.0, a=None, b=None):
+        o = tuple.__new__(cls, (float(dA), float(dB)))
+        o.a = np.full(OPEN_N + 1, float(dA)) if a is None else np.asarray(a, float); o.b = np.full(OPEN_N + 1, float(dB)) if b is None else np.asarray(b, float); return o
+
+
+def seam(c, w, start, far=OPEN_R * 1.05, grow=1.04, most=400):
+    """THE 45 DEGREE BULB'S OWN SPINE, AND ON: the places the round takes onto the line from 0 through w beyond w
+    (w: the arm's end), from `start` (the place it takes to w: the bulb's place on the middle bulb's edge) outwards
+    -> the places, until one lies `far` from 0. Each is found by Newton's method from the one before; a step that
+    leaves the line is halved."""
+    c = complex(c); p = period(c); out = []; z = start; t0 = 1.0
+
+    def solve(z, target):
+        for _ in range(60):
+            v, d = _round(c, p, z)
+            if d == 0 or not np.isfinite(abs(v)): return None
+            z, was = z - (v - target) / d, z
+            if abs(z - was) < 1e-13: break
+        v, d = _round(c, p, z); return z if np.isfinite(abs(v)) and abs(v - target) < 1e-9 * max(1.0, abs(target)) else None
+    for i in range(1, most + 1):
+        todo = [grow ** i]
+        while todo:
+            zz = solve(z, todo[-1] * w)
+            if zz is None or abs(zz - z) > 0.2 * max(abs(z), 0.05):
+                if len(todo) > 12: return out
+                todo.append((t0 + todo[-1]) / 2); continue
+            z, t0 = zz, todo.pop()
+        out.append(z)
+        if abs(z) > far: break
+    return out
+
+
+def _along(c, w, start, co, side, d0, k):
+    """the opening for every distance from 0 (Opening.a, .b): d0 up to the bulb's place `start`, beyond it 45 less
+    the angle at which seam() lies at that distance, times k"""
+    r = np.arange(OPEN_N + 1) * (OPEN_R / OPEN_N); out = np.full(OPEN_N + 1, float(d0)); x, y = co(start); rr = [math.hypot(x, y)]; dd = [float(d0)]
+    for z in seam(c, w, start):
+        x, y = co(z); rho = math.hypot(x, y)
+        if rho <= rr[-1] or not np.isfinite(rho): continue
+        rr.append(rho); dd.append(min(OPEN_MOST, max(-OPEN_MOST, (45 - math.degrees(math.atan2(side * x, y))) * k)))
+    far = r > rr[0]; out[far] = np.interp(r[far], rr, dd); return out
 
 
 _OPEN = {}
 OPEN = True                          # the page across is opened until the 45 degree bulbs hang on its diagonals (opening); False: the quarter is turned as it is
 
 
-def opened(X, Y, H, dA, dB):
+def opened(X, Y, H, op):
     """a point laid down from beside the page across (flat place X along the spine and Y along the arm, height H),
     with the quarter opened: the angle between the place and the arm, phi (0 on the arm, 45 degrees on the
-    diagonal), becomes phi - D t*t (3 - 2t), t = phi / 45, D = dA where the place lies between the arm and the
-    root's side (X Y > 0), dB on the other side. The step is smooth: nothing is opened on the arm itself, so the
+    diagonal), becomes phi - D t*t (3 - 2t), t = phi / 45. D: the opening (op: an Opening, or two numbers) for the
+    place's distance from 0, op.a where the place lies between the arm and the root's side (X Y > 0), op.b on the
+    other side; the distance stays. The step is smooth: nothing is opened on the arm itself, so the
     bulb on the arm's end keeps its shape there, and the full D is reached on the diagonal. Off the page the
     opening fades, by 1 - |H| / |X|: where the cell of the page across meets its neighbours (|H| = |X|) nothing is
     opened, and the cells meet as they did."""
-    if dA == 0 and dB == 0: return X, Y
+    if op[0] == 0 and op[1] == 0: return X, Y
     rho = np.hypot(X, Y); phi = np.degrees(np.arctan2(np.abs(X), np.abs(Y))); t = phi / 45.0
-    f = np.clip(1 - np.abs(H) / np.maximum(np.abs(X), 1e-300), 0, 1); phi = np.radians(phi - np.where(X * Y > 0, dA, dB) * f * t * t * (3 - 2 * t))
+    if hasattr(op, 'a'):
+        u = np.clip(rho * (OPEN_N / OPEN_R), 0, OPEN_N); i = np.minimum(u.astype(int), OPEN_N - 1); u = u - i
+        D = np.where(X * Y > 0, op.a[i] * (1 - u) + op.a[i + 1] * u, op.b[i] * (1 - u) + op.b[i + 1] * u)
+    else: D = np.where(X * Y > 0, op[0], op[1])
+    f = np.clip(1 - np.abs(H) / np.maximum(np.abs(X), 1e-300), 0, 1); phi = np.radians(phi - D * f * t * t * (3 - 2 * t))
     return np.sign(X) * rho * np.sin(phi), np.sign(Y) * rho * np.cos(phi)
 
 
@@ -719,7 +790,7 @@ def fold(x, y, h, L=np.inf, q=2, u=None, t=None, s=None, A=np.inf, beyond=None, 
     Y = np.where(xz | up, -u * h, y)
     H = np.where(xz, u * y, np.where(arm, -t * x, np.where(up, -u * s * x, h)))
     if open_[0] != 0 or open_[1] != 0:
-        XO, YO = opened(X, Y, H, *open_); X = np.where(arm | up, XO, X); Y = np.where(arm | up, YO, Y)
+        XO, YO = opened(X, Y, H, open_); X = np.where(arm | up, XO, X); Y = np.where(arm | up, YO, Y)
     return X, Y, H, (on if beyond == 'up' else np.zeros(np.shape(a), bool))
 
 
@@ -732,7 +803,7 @@ def lay(x, y, h, open_=(0.0, 0.0)):
     X = np.where(arm, ARM * h, np.where(up, SIDE * y, x)); Y = np.where(xz | up, -UP * h, y)
     H = np.where(xz, UP * y, np.where(arm, -ARM * x, np.where(up, -UP * SIDE * x, h)))
     if open_[0] != 0 or open_[1] != 0:
-        XO, YO = opened(X, Y, H, *open_); X = np.where(yz, XO, X); Y = np.where(yz, YO, Y)
+        XO, YO = opened(X, Y, H, open_); X = np.where(yz, XO, X); Y = np.where(yz, YO, Y)
     return X, Y, H, np.where(flat, 0, np.where(xz, 1, 2))
 
 

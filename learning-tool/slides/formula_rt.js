@@ -45,6 +45,7 @@ uniform sampler2D uPiece;           // the plane cut by the partings (formula.Pi
 uniform bool uPieceOn;              // a quarter ends at the partings (formula._kept_piece)
 uniform float uPLim,uSame;          // how far uPiece reaches from 0; how near a place must be measured back (formula.SAME)
 uniform vec2 uArm0,uArmN,uOpen;     // the spine's place at 0 and the direction to its left there; by how many degrees the page across is opened (formula.opening)
+uniform float uOpenA[65],uOpenB[65],uOpenK;    // the same for every distance from 0 (formula.Opening.a, .b), and how many of its parts a distance of 1 is
 
 vec2 spineAt(float s){float f=clamp(s,0.0,uLong)/uDs;int i=min(int(floor(f)),uN-2);
   return mix(texelFetch(uSpine,ivec2(i,0),0).xy,texelFetch(uSpine,ivec2(i+1,0),0).xy,f-float(i));}
@@ -66,7 +67,8 @@ vec2 opened(vec3 p){float a=abs(p.x),b=abs(p.y),hi=max(a,b);if(hi==0.0)return p.
   float u=min(a,b)/hi;bool big=u>0.41421356;float v=big?(1.0-u)/(1.0+u):u,s=v*v;
   float th=v*(1.0+s*(-1.0/3.0+s*(0.2+s*(-1.0/7.0+s*(1.0/9.0+s*(-1.0/11.0+s*(1.0/13.0-s/15.0)))))));if(big)th=0.78539816-th;
   float t=((a<=b)?th:1.57079633-th)/0.78539816,f=clamp(1.0-abs(p.z)/max(a,1e-30),0.0,1.0);            // t: the angle from the arm, in eighths of a turn
-  float dl=radians((p.x*p.y>0.0)?uOpen.x:uOpen.y)*f*t*t*(3.0-2.0*t),q=dl*dl;
+  float w=clamp(sqrt(a*a+b*b)*uOpenK,0.0,64.0);int i=int(min(w,63.0));w-=float(i);
+  float dl=radians((p.x*p.y>0.0)?mix(uOpenA[i],uOpenA[i+1],w):mix(uOpenB[i],uOpenB[i+1],w))*f*t*t*(3.0-2.0*t),q=dl*dl;
   float sn=dl*(1.0+q*(-1.0/6.0+q*(1.0/120.0+q*(-1.0/5040.0+q/362880.0)))),cs=1.0+q*(-0.5+q*(1.0/24.0+q*(-1.0/720.0+q/40320.0)));
   return vec2(sign(p.x)*(a*cs-b*sn),sign(p.y)*(b*cs+a*sn));}
 // formula.lay: step 1 without its ends -> 0: the flat page (the point stays), 1: the upright page, 2: the page across
@@ -252,7 +254,9 @@ function pieceMap(d) {                        // formula.Piece: PN * PN places o
   return out;
 }
 function make(key, d) {
-  const f = { key: key, d: d, spine: dummy, idx: dummy, piece: dummy, M: d.piece ? 2048 : 1024 };
+  const f = { key: key, d: d, spine: dummy, idx: dummy, piece: dummy, M: d.piece ? 2048 : 1024 }, op = d.open || [0, 0];
+  f.openA = new Float32Array(65); f.openB = new Float32Array(65);        // the opening for every distance from 0 (a fractal that has no table: the one number)
+  for (let i = 0; i < 65; i++) { f.openA[i] = d.openA ? d.openA[i] : op[0]; f.openB[i] = d.openB ? d.openB[i] : op[1]; }
   if (d.bent) {
     let pl = d.spine;
     if (typeof pl === "string") { const bin = atob(pl), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); pl = new Float32Array(u.buffer); }
@@ -292,6 +296,7 @@ function formula(p, f) {                      // the fractal's numbers and table
   gl.uniform1f(u.uDs, d.bent ? d.long / (d.n - 1) : 1); gl.uniform1f(u.uM, f.M); gl.uniform1i(u.uN, d.bent ? d.n : 8);
   bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3); bind(4, f.piece); gl.uniform1i(u.uPiece, 4);
   const op = d.open || [0, 0], a0 = d.arm0 || [0, 0, 0, 1];
+  gl.uniform1fv(u.uOpenA, f.openA); gl.uniform1fv(u.uOpenB, f.openB); gl.uniform1f(u.uOpenK, d.openK || 40);
   gl.uniform1i(u.uPieceOn, d.piece ? 1 : 0); gl.uniform1f(u.uPLim, d.lim || 1); gl.uniform1f(u.uSame, d.same || 1e30); gl.uniform2f(u.uOpen, op[0], op[1]); gl.uniform2f(u.uArm0, a0[0], a0[1]); gl.uniform2f(u.uArmN, a0[2], a0[3]);
 }
 // ---------------------------------------------------------------- the eye
@@ -380,17 +385,33 @@ function pick(px, py) {                       // the point of the shape under a 
   return null;
 }
 function at(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (1 - (e.clientY - r.top) / r.height) * H]; }
-function zoomAt(px, py, k) {                  // the view grows about the point of the shape under px, py (about the same depth as the middle, where there is none)
-  if (!F || !hi) return; const E = eye(), most = F.dist0 * 3; k = Math.max(LEAST / cam.dist, Math.min(most / cam.dist, k));
-  let Pt = pick(px, py);
+function under(px, py) {                      // the point of the shape under px, py (where there is none: the point of that ray as deep as the middle)
+  const E = eye(); let Pt = pick(px, py);
   if (!Pt) { const d = ray(E, px, py), t = cam.dist / (d[0] * E.fwd[0] + d[1] * E.fwd[1] + d[2] * E.fwd[2]); Pt = [0, 1, 2].map(i => E.C[i] + d[i] * t); }
+  return Pt;
+}
+function grow(Pt, k) {                        // the view grows about the point Pt: 1/k times as large
+  const most = F.dist0 * 3; k = Math.max(LEAST / cam.dist, Math.min(most / cam.dist, k));
   cam.T = [0, 1, 2].map(i => Pt[i] + k * (cam.T[i] - Pt[i])); cam.dist *= k; busyUntil = performance.now() + 220; touch();
+}
+function zoomAt(px, py, k) { if (!F || !hi) return; grow(under(px, py), k); }
+// A double-click, a double tap: the view grows about the place under it (GLIDE_K: 2.5 times as large; with shift, as
+// much smaller), in GLIDE_N steps, so the eye sees where it goes. The place is found once, before the first step: the
+// pictures under way are coarse.
+const GLIDE_K = 0.4, GLIDE_N = 8;
+let glided = 0;
+function glide(px, py, out) {
+  const now = performance.now(); if (!F || !hi || now - glided < 350) return; glided = now;
+  const f = F, Pt = under(px, py), k = Math.pow(out ? 1 / GLIDE_K : GLIDE_K, 1 / GLIDE_N); let i = 0;
+  const step = () => { if (F !== f || !on) return; grow(Pt, k); if (++i < GLIDE_N) requestAnimationFrame(step); };
+  step();
 }
 function events() {
   const pts = new Map(); let pinch = null, panning = false;
   cv.addEventListener("contextmenu", e => e.preventDefault());
   cv.addEventListener("pointerdown", e => {
     if (!F || !hi) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); held = pts.size; panning = e.button === 2 || e.button === 1 || e.shiftKey;
+    down = { id: e.pointerId, t: performance.now(), x: e.clientX, y: e.clientY };
     if (pts.size === 1 && !panning) {         // the shape turns about the point that is taken hold of
       const E = eye(), q = at(e), Pt = pick(q[0], q[1]);
       if (Pt) { const dz = [0, 1, 2].reduce((s, i) => s + (Pt[i] - E.C[i]) * E.fwd[i], 0); if (dz > 0) { cam.T = [0, 1, 2].map(i => E.C[i] + E.fwd[i] * dz); cam.dist = dz; } }
@@ -404,13 +425,20 @@ function events() {
     else if (pts.size === 1) move(dx, dy, r);
     else if (pinch) { const d = dist2(), m = mid2(); move(m[0] - pinch.m[0], m[1] - pinch.m[1], r); zoomAt((m[0] - r.left) / r.width * W, (1 - (m[1] - r.top) / r.height) * H, pinch.d / d); pinch = { d: d, m: m }; }
   });
-  const up = e => { pts.delete(e.pointerId); held = pts.size; pinch = null; ask(); };
+  // (a double tap of a finger: not every browser tells it as a double-click)
+  let down = null, tap = null;
+  const up = e => {
+    if (e.type === "pointerup" && e.pointerType === "touch" && down && down.id === e.pointerId && pts.size === 1 && performance.now() - down.t < 300 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10) {
+      const t = performance.now(); if (tap && t - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40) { tap = null; const q = at(e); glide(q[0], q[1], false); } else tap = { t: t, x: e.clientX, y: e.clientY };
+    }
+    pts.delete(e.pointerId); held = pts.size; pinch = null; ask();
+  };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   function dist2() { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) || 1; }
   function mid2() { const a = [...pts.values()]; return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2]; }
   function move(dx, dy, r) { const E = eye(), u = cam.dist * 2 * E.tanY / r.height; cam.T = [0, 1, 2].map(i => cam.T[i] - E.right[i] * dx * u + E.up[i] * dy * u); touch(); }
   cv.addEventListener("wheel", e => { e.preventDefault(); const q = at(e); zoomAt(q[0], q[1], Math.exp(e.deltaY * 0.0015)); }, { passive: false });
-  cv.addEventListener("dblclick", e => { const q = at(e), Pt = pick(q[0], q[1]); if (Pt) { cam.T = Pt; touch(); } });
+  cv.addEventListener("dblclick", e => { e.preventDefault(); const q = at(e); glide(q[0], q[1], e.shiftKey); });
   window.addEventListener("resize", () => { if (on) ask(); });
 }
 // ---------------------------------------------------------------- what the page asks

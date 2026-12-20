@@ -1,6 +1,6 @@
 // formula_c.js : all that formula.py's formula takes from c, worked out in the browser, for a c typed into the page.
 // formula_page.py puts this file into its page. Every function here is the function of the same name in formula.py,
-// step for step (period, root, meet, arm_place, drawn, _layout, spine, Chart, measures, hang, opening, _height, _off,
+// step for step (period, root, meet, arm_place, drawn, _layout, spine, Chart, measures, hang, seam, _along, opening, _height, _off,
 // _climb, _gaps, _home, sector, partings), and custom.angle for the angle the plate is rotated by. Nothing is looked
 // up: the answer comes from the path of 0 under z*z + c.
 //
@@ -21,6 +21,7 @@ function csqrt(a) { const r = abs(a), x = Math.sqrt(Math.max(0, (r + a[0]) / 2))
 function linspace(a, b, n) { const o = new Array(n); for (let i = 0; i < n; i++) o[i] = a + (b - a) * i / (n - 1); return o; }
 function nearest0(found) { let best = null; for (const w of found) if (best === null || abs(w) < abs(best)) best = w; return best; }
 const PIECE_LIM = 2.2, SAME = 0.01;
+const OPEN_N = 64, OPEN_R = 1.6, OPEN_MOST = 20;      // formula.py's: the opening for every distance from 0 (the table's parts, how far it reaches, the most degrees)
 
 function period(c) {
   let zr = 0, zi = 0, t;
@@ -205,15 +206,48 @@ function make(c) {                             // everything of one c, each work
     }
     return nearest0(found);
   }
+  // the 45 degree bulb's own spine, and on (formula.seam): the places the round takes onto the line from 0 through w
+  // beyond w, from `start` (the place it takes to w) outwards, each found from the one before
+  function seam(w, start) {
+    const p = P(), out = [], far = OPEN_R * 1.05; let z = start, t0 = 1;
+    const go = (z, target) => { const zz = solve(c, p, z, target, 60, 1e-13), v = round(c, p, zz)[0]; return fin(v) && fin(zz) && abs(sub(v, target)) < 1e-9 * Math.max(1, abs(target)) ? zz : null; };
+    for (let i = 1; i <= 400; i++) {
+      const todo = [Math.pow(1.04, i)];
+      while (todo.length) {
+        const t = todo[todo.length - 1], zz = go(z, sc(w, t));
+        if (!zz || abs(sub(zz, z)) > 0.2 * Math.max(abs(z), 0.05)) { if (todo.length > 12) return out; todo.push((t0 + t) / 2); continue; }
+        z = zz; t0 = todo.pop();
+      }
+      out.push(z); if (abs(z) > far) break;
+    }
+    return out;
+  }
+  function along(w, start, co, side, d0, k) {  // the opening for every distance from 0 (formula._along): d0 up to the bulb's place, beyond it by seam()
+    const out = new Array(OPEN_N + 1).fill(d0), c0 = co(start), rr = [Math.hypot(c0[0], c0[1])], dd = [d0], deg = 180 / Math.PI;
+    for (const z of seam(w, start)) {
+      const q = co(z), rho = Math.hypot(q[0], q[1]); if (!(rho > rr[rr.length - 1]) || !isFinite(rho)) continue;
+      rr.push(rho); dd.push(Math.min(OPEN_MOST, Math.max(-OPEN_MOST, (45 - Math.atan2(side * q[0], q[1]) * deg) * k)));
+    }
+    for (let i = 0, j = 0; i <= OPEN_N; i++) {
+      const r = i * (OPEN_R / OPEN_N); if (!(r > rr[0])) continue;
+      while (j + 1 < rr.length && rr[j + 1] < r) j++;
+      out[i] = j + 1 < rr.length ? dd[j] + (dd[j + 1] - dd[j]) * (r - rr[j]) / (rr[j + 1] - rr[j]) : dd[rr.length - 1];
+    }
+    return out;
+  }
+  function openTable() { opening(); return [K.openA, K.openB]; }      // the opening for every distance from 0: OPEN_N + 1 values, OPEN_R / OPEN_N apart
   function opening() {                         // by how many degrees the page across is opened -> [on the root's side of the arm, on the far side]
-    if ("open" in K) return K.open; K.open = [0, 0]; if (P() <= 1) return K.open;
+    if ("open" in K) return K.open; K.open = [0, 0]; K.openA = new Array(OPEN_N + 1).fill(0); K.openB = new Array(OPEN_N + 1).fill(0); if (P() <= 1) return K.open;
     let w = armPlace(); const Ch = chart(), e = spineDir(), deg = 180 / Math.PI; if (!w) return K.open;
     const co = z => (Ch ? Ch.of(z) : [re(z, e), im(z, e)]);
     if (co(w)[1] < 0) w = neg(w);
     const cw = co(w), skew = Math.abs(Math.atan2(cw[0], cw[1]) * deg), a = hang(w, mul(e, cis(Math.PI / 4))), b = hang(neg(w), mul(e, cis(3 * Math.PI / 4)));
     if (!a || !b || skew >= 15) return K.open;
     const ca = co(a), cb = co(b), pa = Math.atan2(ca[0], ca[1]) * deg, pb = Math.atan2(-cb[0], cb[1]) * deg;
-    if (pa > 20 && pa < 70 && pb > 20 && pb < 70) { const k = 1 - skew / 15; K.open = [(45 - pa) * k, (45 - pb) * k]; }
+    if (pa > 20 && pa < 70 && pb > 20 && pb < 70) {
+      const k = 1 - skew / 15, dA = (45 - pa) * k, dB = (45 - pb) * k, line = measures()[2] % 2 === 0; K.open = [dA, dB];     // (a bulb stands in line: the opening follows it)
+      K.openA = line ? along(w, a, co, 1, dA, k) : new Array(OPEN_N + 1).fill(dA); K.openB = line ? along(neg(w), b, co, -1, dB, k) : new Array(OPEN_N + 1).fill(dB);
+    }
     return K.open;
   }
   // ---- the middle bulb's own piece of the plane
@@ -311,7 +345,7 @@ function make(c) {                             // everything of one c, each work
     for (const turn of [mod(-a), mod(180 - a)]) { const t = turn * Math.PI / 180; if (c[0] * Math.sin(t) + c[1] * Math.cos(t) <= 0) return Math.round(turn); }
     return Math.round(mod(-a));
   }
-  return { period: P, root: root, meet: meet, armPlace: armPlace, spine: spine, spineDir: spineDir, chart: chart, lineChart: lineChart, measures: measures, opening: opening, partings: partings, usesPiece: usesPiece, angle: angle };
+  return { period: P, root: root, meet: meet, armPlace: armPlace, spine: spine, spineDir: spineDir, chart: chart, lineChart: lineChart, measures: measures, opening: opening, openTable: openTable, partings: partings, usesPiece: usesPiece, angle: angle };
 }
 function slopes(x, y) {                        // the slopes of the smooth line through the places (a cubic between each two; the third derivative is one across the second and the last but one place)
   const n = x.length, h = new Float64Array(n - 1), dl = new Float64Array(n - 1), s = new Float64Array(n);
@@ -344,6 +378,7 @@ function derive(c) {
   if (p === 0) return { ok: false, why: "For this c the path of 0 leaves, or settles on no cycle of at most 64 points: there is no middle bulb, and the formula has no lines to fold about." };
   const e = F.spineDir(), [L, A, q] = F.measures(), piece = F.usesPiece(), Ch = piece ? F.lineChart() : F.chart(), op = piece || !Ch ? F.opening() : [0, 0], r = F.root(), S = F.spine();
   const d = { c: c, e: e, q: q, hasL: isFinite(L), hasA: isFinite(A), L: isFinite(L) ? L : 0, A: isFinite(A) ? A : 0, bent: !!Ch, piece: piece, open: op, turn: F.angle() * Math.PI / 180 };
+  if (piece || !Ch) { const T = F.openTable(); d.openA = T[0]; d.openB = T[1]; d.openK = OPEN_N / OPEN_R; }
   if (Ch) { const sp = new Float32Array(2 * Ch.n); for (let i = 0; i < Ch.n; i++) { sp[2 * i] = Ch.X[i]; sp[2 * i + 1] = Ch.Y[i]; } d.n = Ch.n; d.half = Ch.half; d.long = Ch.long; d.reach = piece ? PIECE_LIM : L + (isFinite(A) ? A : L); d.spine = sp; }
   if (piece) { const Pt = F.partings(), a0 = Ch.at(0); d.lim = PIECE_LIM; d.same = SAME; d.part = [flat(Pt[0][1]), flat(Pt[0][2]), flat(Pt[1][1]), flat(Pt[1][2])]; d.arm0 = [a0[0][0], a0[0][1], a0[1][0], a0[1][1]]; }
   let bent = "is straight";
@@ -355,7 +390,7 @@ function all(c) {                              // the numbers in between (formul
   const F = make(c), p = F.period(), o = { period: p }; if (p === 0) return o;
   o.root = F.root(); o.e = F.spineDir(); o.meet = p > 1 ? F.meet() : 1; o.measures = F.measures().map(v => (isFinite(v) ? v : null)); o.arm = p > 1 ? F.armPlace() : null;
   const S = F.spine(); o.spine = S ? flat(S[0]) : null; const Ch = p > 1 ? F.lineChart() : null; o.chart = Ch ? { n: Ch.n, half: Ch.half, z: Array.from(Ch.X).map((x, i) => [x, Ch.Y[i]]) } : null;
-  o.open = F.opening(); o.piece = F.usesPiece(); const Pt = p > 1 ? F.partings() : null; o.part = Pt ? [flat(Pt[0][1]), flat(Pt[0][2]), flat(Pt[1][1]), flat(Pt[1][2])] : null; o.angle = F.angle();
+  o.open = F.opening(); o.openT = F.openTable(); o.piece = F.usesPiece(); const Pt = p > 1 ? F.partings() : null; o.part = Pt ? [flat(Pt[0][1]), flat(Pt[0][2]), flat(Pt[1][1]), flat(Pt[1][2])] : null; o.angle = F.angle();
   return o;
 }
 return { parse: parse, derive: derive, all: all, make: make };

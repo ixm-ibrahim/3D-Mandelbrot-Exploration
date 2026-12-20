@@ -18,17 +18,23 @@ precision allows, about 1/2000 of the whole. For that the page holds what the fo
 c, L, A, q, the places of the spine, the four lines that part the middle bulb from what hangs on its ends, and
 by how much the page across is opened.
 
-A C OF YOUR OWN. A c typed into the page's box is worked out by the page itself (formula_c.js: formula.py's
-working out of the spine, the measures, the opening and the parting lines, in the browser) and shown ray-traced,
-with its three pages through the middle bulb.
+A C OF YOUR OWN. Beside the four fractals stands the button Custom, with the row the slides of part C have for a
+fractal of the reader's own (cslide.py's CUSTOM_ROW; the same words, box and opening c): the flat fractal of c,
+small, and x and y of c = x + y i, each on a slider and as a number. The small picture follows a slider at once.
+When a slider is let go or a number is entered, the page works the c out itself (formula_c.js: formula.py's
+working out of the spine, the measures, the opening and the parting lines, in the browser; on a thread of its own,
+so the page does not stand still) and shows it ray-traced, with its three pages through the middle bulb.
+
+A double-click (a double tap) on the picture makes it larger about the place under it; with shift, smaller.
 
 `--check` asks the page's formula and formula.cut for the same pages of the four fractals and of twelve c that
-it types into the box, and prints how far they agree.
+it gives the row, and prints how far they agree; it also sets a c in the row by hand and double-clicks.
 
     python slides/formula_page.py          makes site_formula/formula.html (the test's grids first: minutes, kept in cache)
     python slides/formula_page.py 1        only the Rabbit's grids (0 the Basilica, 1 the Rabbit, 3 Twisted); no page
     python slides/formula_page.py --look   and a look at the page in a headless browser (looks/formula_page*.png)
     python slides/formula_page.py --check  and the page's own formula against formula.cut, page by page
+    python slides/formula_page.py --hands  and only the last part of --check: the row and the double-click, by hand
 """
 import os, sys, io, json, math, time, zlib, base64, subprocess
 import numpy as np
@@ -37,6 +43,7 @@ from scipy import ndimage as ndi
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import formula as FM
+import cslide as CS
 
 OUT = os.path.join(os.path.dirname(HERE), 'site_formula', 'formula.html')
 BOX = {0: (1.70, 0.95, 0.80), 1: (1.00, 1.00, 0.80), 3: (1.00, 1.00, 0.80)}     # half the grid's size along the spine, across, up
@@ -66,7 +73,7 @@ def grids(k):
     np.savez_compressed(path, T=T, F=F, step=st, frame=fr, plate=ep, rule=RULE); return T, F, st, fr, ep
 
 
-RULE = 'piece2'                      # the formula's rule the kept grids were made with (formula.ARM_END and the end rule of fold): another name makes the formula's grids anew
+RULE = 'piece3'                      # the formula's rule the kept grids were made with (formula.ARM_END and the end rule of fold): another name makes the formula's grids anew
 FINER = {0: 3, 1: 3, 3: 2}           # the skins are taken from a grid this many times as fine, worked out near the skin alone (Twisted: the formula's skin has five times the others' points)
 BAND = 2                             # ... within this many places of the coarse grid from the coarse skin
 
@@ -124,10 +131,41 @@ OWN = (
     ('sanmarco', 'San Marco', '-0.75+0j', 'San Marco', None, False,
      'c = -0.75: where the Basilica\'s bulb of the set touches the big one. Two bulbs meet at each end and the spine is straight. The tool\'s test does not run here: the path of 0 creeps to its cycle and never settles.'),
 )
-# what --check types into the page's box, besides the four: the page's own working out of a c (formula_c.js) and its formula against formula.py
+# what --check gives the page's row of a c of the reader's own, besides the four: the page's own working out of a c (formula_c.js) and its formula against formula.py
 TYPED = (('Beside San Marco', '-0.76'), ('Cycle of 4, real c', '-1.3107'), ('Airplane', '-1.754878'), ('Kokopelli', '-0.15652 + 1.032247i'), ('Twisted\'s centre', '0.2819 + 0.5301i'),
          ('Half way to Twisted', '0.26845+0.54255i'), ('Rabbit off centre', '-0.1 + 0.75i'), ('Five bulbs', '-0.5044, 0.5628'), ('Fat rabbit', '-0.125 + 0.649519i'), ('One bulb alone', '0.1 + 0.2i'),
          ('The Rabbit, mirrored', '-0.122561 - 0.744862i'), ('Cycle of 7', '0.121 + 0.6106i'))
+# The row of a c of the reader's own is the one the slides of part C have (cslide.CUSTOM_ROW): its button, its words
+# for x, y and the small picture, the c it opens with and the box c stays in are cslide's. What the row says here:
+CUSTOM_WORDS = {
+    'idle': 'A fractal of your own: set c = x + y i. The small picture shows the flat fractal of this c at once. Let a slider go, or enter a number, '
+            'and this page works out what the formula takes from c and shows the formula\'s solid, ray-traced.',
+    'held': 'Let the slider go: the page works this c out and shows it.',
+    'working': 'Working out the lines of this c: from under a second to a few seconds.',
+    'done': 'Worked out for @: the picture and the three pages below are the formula\'s. Drag a slider: the small picture follows at once, the big one when the slider is let go.',
+    'dust': CS.CUSTOM_WORDS['dust'],
+    'cannot': 'This browser cannot make the ray-traced picture, the only picture the page has for a c of your own.',
+    'threw': 'The page could not work out the lines of this c.',
+    'unread': 'The page cannot read this as a number. Write it as -0.5044 + 0.5628i.'}
+
+
+def custom():
+    """what the page's script needs of the row (CU)"""
+    return {'name': CS.CUSTOM_NAME, 'c': list(CS.CUSTOM_C), 'box': list(CS.CUSTOM_BOX), 'words': CUSTOM_WORDS}
+
+
+def custom_row():
+    """cslide.py's row; the number fields take every number of the box, not only the sliders' thousandths"""
+    row = CS.custom_row()
+    a = row.index('<div id="cbar"'); row = row[:a] + row[row.index('<p id="cnote">'):]          # no bar: the working out is short here
+    row = row.replace('<p id="cnote">', '<p id="cnote" role="status">')
+    for f in ('cxn', 'cyn'):
+        a = row.index('id="%s"' % f); b = row.index('>', a); row = row[:a] + row[a:b].replace('step="0.001"', 'step="any"') + row[b:]
+    for need in ('id="custom"', 'id="cprev"', 'id="cx"', 'id="cy"', 'id="cxn"', 'id="cyn"', 'id="cgo"', 'id="cnote"'):
+        if need not in row: raise SystemExit('cslide.py\'s row of a fractal of the reader\'s own has no %s' % need)
+    return row
+
+
 ABOUT = {0: 'c = -1: the slides\' Basilica. A cycle of 2, the spine is straight.', 1: 'c = -0.122561 + 0.744862i: the slides\' Rabbit. A cycle of 3, three bulbs meet at each end.',
          3: 'c = 0.255 + 0.555i: the slides\' Twisted. A cycle of 4, four bulbs meet at each end; c is not the centre of its bulb of the set, and the spine is bent.'}
 
@@ -167,7 +205,9 @@ def rt(c, turn):
     c = complex(c); L, A, q = FM.measures(c); P = FM.piece(c); Ch = FM.line_chart(c) if P is not None else FM.chart(c); e = FM.spine_dir(c)
     op = FM.opening(c) if P is not None or Ch is None else (0.0, 0.0)             # (formula._kept_bent opens nothing)
     d = {'c': [c.real, c.imag], 'e': [e.real, e.imag], 'q': int(q), 'hasL': bool(np.isfinite(L)), 'hasA': bool(np.isfinite(A)), 'L': float(L) if np.isfinite(L) else 0.0,
-         'A': float(A) if np.isfinite(A) else 0.0, 'bent': Ch is not None, 'piece': P is not None, 'open': [float(op[0]), float(op[1])], 'turn': float(turn)}; d.update(reach(c, turn))
+         'A': float(A) if np.isfinite(A) else 0.0, 'bent': Ch is not None, 'piece': P is not None, 'open': [float(op[0]), float(op[1])], 'turn': float(turn)}
+    if hasattr(op, 'a'): d.update(openA=[round(float(v), 6) for v in op.a], openB=[round(float(v), 6) for v in op.b], openK=FM.OPEN_N / FM.OPEN_R)      # (the opening for every distance from 0)
+    d.update(reach(c, turn))
     if Ch is not None:
         d.update(n=len(Ch.z), half=float(Ch.half), long=float(Ch.long), reach=float(FM.PIECE_LIM if P is not None else L + (A if np.isfinite(A) else L)),
                  spine=base64.b64encode(np.c_[Ch.z.real, Ch.z.imag].astype('<f4').tobytes()).decode('ascii'))
@@ -204,8 +244,10 @@ def page():
         if Vt is not None:
             nT, bT = skin(Vt, Vf, 2); d.update(test={'n': nT, 'b': bT}, pages=['%.3f' % v for v in num['pages']], space=['%.3f' % v for v in num['space']])
         data[key] = d; order.append(key); print('%-20s skin: the test %s points, the formula %d' % (name, d['test']['n'] if d['test'] else 'has no', nF), flush=True)
-    js = open(os.path.join(HERE, 'formula_rt.js'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'formula_c.js'), encoding='utf-8').read()
-    html = PAGE.replace('/*RT*/', js).replace('/*ORDER*/', json.dumps(order)).replace('/*DATA*/', json.dumps(data, separators=(',', ':')))
+    js, fc = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('formula_rt.js', 'formula_c.js'))
+    if '</script' in js.lower() + fc.lower(): raise SystemExit('a script of the page holds the end of a script')
+    html = PAGE.replace('/*RT*/', js).replace('/*FC*/', fc).replace('/*ROW*/', custom_row()).replace('/*CUSTOM*/', json.dumps(custom()))
+    html = html.replace('/*ORDER*/', json.dumps(order)).replace('/*DATA*/', json.dumps(data, separators=(',', ':')))
     os.makedirs(os.path.dirname(OUT), exist_ok=True); open(OUT, 'w', encoding='utf-8').write(html)
     print('%s  %.2f MB' % (OUT, os.path.getsize(OUT) / 1e6)); return OUT
 
@@ -223,8 +265,13 @@ h1{font-size:25px;line-height:1.25;margin:6px 0 4px}h2{font-size:18px;margin:30p
 button{font:inherit;padding:6px 13px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
 button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 button:disabled{color:#b3b6ba;cursor:default;background:var(--paper)}
-input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:17em;max-width:100%}
-input:focus{outline:2px solid var(--blue);outline-offset:1px}input.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.custom{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.custom canvas{flex:0 0 auto;width:140px;height:100px;aspect-ratio:auto;cursor:default;border:1px solid var(--line);border-radius:6px;background:#fff}
+.custom .cset{display:flex;flex:1 1 300px;flex-wrap:wrap;gap:8px 14px;align-items:center}.custom label{display:flex;align-items:center;gap:8px}
+.custom input{font:inherit;margin:0}.custom input[type=range]{width:170px}
+.custom input[type=number]{width:7.4em;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.custom input:focus{outline:2px solid var(--blue);outline-offset:1px}.custom p{flex:1 1 100%;margin:0;font-size:15px;color:#3a424b}
+#cwait{position:absolute;left:0;top:0;right:0;bottom:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px 12%;background:#fafafa;font-size:17px}
 #stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafafa;touch-action:none}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;cursor:grab}canvas:active{cursor:grabbing}
 #note{position:absolute;left:10px;bottom:8px;max-width:calc(100% - 20px);color:var(--grey);font-size:14px;pointer-events:none;background:rgba(250,250,250,.82);padding:1px 7px;border-radius:5px}
@@ -242,11 +289,9 @@ td.none{text-align:left;color:var(--grey)}
 <h1>The test as one formula for space</h1>
 <p class="status">A formula: one step, repeated on the point itself. It looks up no bulb. Measured against the test of slides 7 and 8.</p>
 <div class="row" id="fr"></div>
-<form class="row" id="cform"><label class="cap" for="cbox" style="margin:0">A c of your own</label><input id="cbox" type="text" placeholder="-0.5044 + 0.5628i" autocomplete="off" spellcheck="false">
-<button type="submit" id="cgo">Show this c</button><span class="cap" id="cmsg" style="margin:0" role="status"></span></form>
-<p class="cap" id="about"></p>
+/*ROW*/<p class="cap" id="about"></p>
 <div class="row" id="md"></div>
-<div id="stage"><canvas id="cv" width="1600" height="1000"></canvas><canvas id="rt" width="800" height="500" hidden></canvas><div id="key"></div><div id="note"></div></div>
+<div id="stage"><canvas id="cv" width="1600" height="1000"></canvas><canvas id="rt" width="800" height="500" hidden></canvas><div id="key"></div><div id="note"></div><p id="cwait" hidden></p></div>
 <div class="row" id="rtrow" hidden><span class="cap" style="margin:0">Steps a point is followed</span><span id="rounds" class="row" style="margin:0"></span><span class="sep"></span>
 <button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="mid">To the middle bulb</button><span class="cap" id="rtstate" style="margin:0"></span></div>
 <div class="row"><button id="reset">Reset view</button><button id="top">From above</button><button id="sidev">From the side</button><span class="cap" id="count" style="margin:0"></span></div>
@@ -269,28 +314,33 @@ td.none{text-align:left;color:var(--grey)}
 <h2>Where the two differ, and why</h2>
 <ul>
 <li><b>The page across is opened, so that the 45 bulb comes once.</b> The page across is the flat page's quarter about the arm, used four times: 45 degrees either side of the arm. But the bulb that hangs half way round from the arm's end to the spine's end does not hang at 45 degrees of the flat page: the Basilica's hangs at 48.55 degrees from the spine, San Marco's at 59.12, the Rabbit's at 51.13. A quarter rotated as it is holds that bulb and 3.55 (14.12, 6.13) degrees more, and the page across shows the bulb twice, either side of each diagonal. The quarter is opened by that angle: nothing on the arm, all of it on the diagonal, less off the page. The test shows one bulb too, by moving both onto the middle between them.</li>
+<li><b>Beyond the 45 bulb's place the opening follows that bulb.</b> The diagonal is where the quarter about the arm and the quarter about the upright meet: each shows the flat page up to one line, and the other shows the same again, mirrored. With one angle for every distance that line is the straight line from 0 through the bulb's place. The bulb does not stand along it: the Basilica's leans 4 degrees towards the arm, its far end lies at 49.5 degrees, not 48.55. So the far end and the small bulb on it lay on one side of the line and came twice: one bulb with two ends side by side. The bulb's own spine is the line that one round takes onto the arm's line, as the arm is the line a round takes onto the spine. The opening is now read off that line for every distance from 0, so the bulb's spine lies on the diagonal and each quarter shows one half of the bulb. For c = -1.3107 (a cycle of 4) the chain of bulbs on the 45 bulb's end came as two chains that parted; it is one now.</li>
 <li><b>A quarter ends at the lines that part the middle bulb from what hangs on its ends.</b> Before, it ended at straight lines 180/q degrees from the bulb's line, seen from the line's end (q bulbs meet there). For q = 2 that is no end at all, so the Basilica was folded everywhere and carried bulbs all along its pages. For the Rabbit (60 degrees) and Twisted (45) the straight lines ran through what hangs on the middle bulb itself and cut it off: the Rabbit's page across was a bare eight-sided shape. Folding everywhere is no way out for them: a quarter fits the flat part beside it only where the flat picture is the same on both sides of the line it is made about, which holds for the Basilica's whole picture and for the Rabbit's middle bulb with what hangs on it, not for the Rabbit's whole picture (its skin turns to dust). The lines that leave an end between its bulbs and cross no bulb are the border that the fractal itself has.</li>
 <li><b>No quarter where the place is not measured back as itself.</b> Twisted's bulbs wind into the points where they meet, and its spine with them. A point high above such an end was laid down far to the side of the spine, onto a place that another part of the spine is nearer to: thin blades stood over the roots. A quarter is made only where the place it lays the point onto has the same x and y when it is measured again.</li>
 <li><b>The skin between the three lines is not bare.</b> The formula's body has lobes there (the red of "Both"; the last column of the table). A step without a jump cannot leave them out: next to a bulb's 45 bulb the step is one to one onto the surroundings of the next bulb's 90 bulb, where that bulb's line across rises.</li>
 <li><b>Twisted's spine is bent, and the fold is made about it as it is.</b> Twisted's c is not the centre of its bulb of the Mandelbrot set: 0 does not come back to 0, and the spine leaves 0 at 133 degrees, where the direction that 0's path alone gives (conj(D)) points to 78 and the root lies at 93. The spine is found from c alone, as the straight line of the bulb laid out as a round disc; it lies within 0.0002 of the spine the tool draws by warmth. Measured with the rule for a quarter's end that the formula had before this one: folded about the straight line along conj(D), the formula and the test share 0.557 of what either keeps; about the straight line along the spine's direction at 0, 0.625; about the bent spine, 0.739 (the table has today's number). The tool's own two ways of rotating (approaches 1 and 3) share 0.785 there.</li>
-<li><b>Twisted's skin stays rough.</b> A quarter about the spine fits the flat part beside it where the bulb is the same on both sides of its spine. Where c is the centre of its bulb of the set that nearly holds (the Rabbit; Twisted's centre, c = 0.2819 + 0.5301i: type it in). Twisted's own bulb is not: its arm's end lies 53 degrees from the spine instead of 90, so the arm's end on the left of the spine lies 0.21 towards the root and the one on the right 0.21 towards the far end. Every second diagonal face of a quarter then meets the flat part with a step, and the steps repeat on every scale. The page across is not opened for it either: the opening is made for an arm square to the spine and is left out from 15 degrees off. Measuring the fold along the arm as it lies (a sheared measure) was tried: the skin is smoother and has holes instead.</li>
+<li><b>Twisted's skin stays rough.</b> A quarter about the spine fits the flat part beside it where the bulb is the same on both sides of its spine. Where c is the centre of its bulb of the set that nearly holds (the Rabbit; Twisted's centre, c = 0.2819 + 0.5301i: set it under Custom). Twisted's own bulb is not: its arm's end lies 53 degrees from the spine instead of 90, so the arm's end on the left of the spine lies 0.21 towards the root and the one on the right 0.21 towards the far end. Every second diagonal face of a quarter then meets the flat part with a step, and the steps repeat on every scale. The page across is not opened for it either: the opening is made for an arm square to the spine and is left out from 15 degrees off. Measuring the fold along the arm as it lies (a sheared measure) was tried: the skin is smoother and has holes instead.</li>
 </ul>
-<p class="cap">The formula and the measuring: <code>learning-tool/slides/formula.py</code>. This page: <code>learning-tool/slides/formula_page.py</code>; its own formula, for the ray-traced picture: <code>learning-tool/slides/formula_rt.js</code>; what it works out of a c that is typed in: <code>learning-tool/slides/formula_c.js</code>.</p>
+<p class="cap">The formula and the measuring: <code>learning-tool/slides/formula.py</code>. This page: <code>learning-tool/slides/formula_page.py</code>; its own formula, for the ray-traced picture: <code>learning-tool/slides/formula_rt.js</code>; what it works out of a c of your own: <code>learning-tool/slides/formula_c.js</code>.</p>
 </main>
 <script>
 /*RT*/
 </script>
+<script id="fcsrc">
+/*FC*/
+</script>
 <script>
 "use strict";
-const DATA=/*DATA*/, ORDER=/*ORDER*/;
+const DATA=/*DATA*/, ORDER=/*ORDER*/, CU=/*CUSTOM*/;
 const MODES=[["formula","The formula"],["test","The test"],["both","Both: where they differ"],["rt","The formula, ray-traced: zoom in"]], STEPS=[80,160,320,640];
 const LINES={formula:"The formula's solid: every point of space followed by the one step. The vertical bulbs and the lines across are there without a bulb being looked up.",
   test:"The test's solid (slides 7 and 8): part B's test, and a point that fails it is rotated a quarter about a line of the bulb under it and asked again. Each bulb's lines are looked up.",
   both:"Both solids in one place. Red: skin of the formula's solid where the test has nothing. Blue: skin of the test's solid where the formula has nothing. Plain: where they agree.",
   rt:"The formula, asked anew for every point of the picture: a ray from the eye is walked until it comes to a point the formula keeps. Nothing of the shape is stored, so the view can be made as small as the graphics card's numbers allow (7 digits: about 1/2000 of the whole). A coarse picture comes at once and is sharpened while the view stands still. More steps take away the points that leave later: that is what shows as finer detail far in."};
-const NOTES={pts:"Drag to turn. Wheel or pinch to zoom.",rt:"Drag to turn. Wheel or pinch: zoom in on the place under the pointer. Shift-drag or right-drag: move. Double-click: that place to the middle."};
+const NOTES={pts:"Drag to turn. Wheel, pinch or double-click: zoom in on the place under the pointer (shift-double-click: out).",
+  rt:"Drag to turn. Wheel, pinch or double-click: zoom in on the place under the pointer (shift-double-click: out). Shift-drag or right-drag: move."};
 const Q=new URLSearchParams(location.search);
-let cur=DATA[Q.get("f")]?Q.get("f"):ORDER[0], mode=Q.get("m")||"formula", view={az:0,el:0.66,zoom:1}, bufs={}, gl, prog, loc={}, pending=false, rtOK=null, wait=false, steps=80;
+let cur=DATA[Q.get("f")]?Q.get("f"):ORDER[0], mode=Q.get("m")||"formula", view={az:0,el:0.66,zoom:1,T:[0,0,0]}, bufs={}, gl, prog, loc={}, pending=false, rtOK=null, wait=false, steps=80;
 const cv=document.getElementById("cv"), rc=document.getElementById("rt"), $=id=>document.getElementById(id);
 function el(t,a,txt){const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;}
 async function inflate(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -320,7 +370,7 @@ async function draw(){if(!gl||mode==="rt")return;size();const D=DATA[cur],k=cur,
   const a=view.az+D.turn,c=Math.cos(a),s=Math.sin(a),ce=Math.cos(view.el),se=Math.sin(view.el);
   gl.uniform3f(loc.rx,c,-s,0);gl.uniform3f(loc.ry,s*se,c*se,ce);gl.uniform3f(loc.rz,-s*ce,-c*ce,se);
   const half=D.dims[0]*D.steps[0]/2, u=view.zoom/(half*1.05), asp=cv.width/cv.height;
-  gl.uniform3f(loc.mid,(D.dims[0]-1)/2,(D.dims[1]-1)/2,(D.dims[2]-1)/2);gl.uniform3f(loc.st,D.steps[0],D.steps[1],D.steps[2]);
+  gl.uniform3f(loc.mid,(D.dims[0]-1)/2+view.T[0]/D.steps[0],(D.dims[1]-1)/2+view.T[1]/D.steps[1],(D.dims[2]-1)/2+view.T[2]/D.steps[2]);gl.uniform3f(loc.st,D.steps[0],D.steps[1],D.steps[2]);
   gl.uniform2f(loc.sc,u,u*asp);gl.uniform1f(loc.ps,Math.max(1.5,D.steps[0]*u*cv.width/2*1.8));
   got.forEach((g,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.UNSIGNED_SHORT,false,12,0);
     gl.enableVertexAttribArray(loc.fl);gl.vertexAttribPointer(loc.fl,1,gl.UNSIGNED_BYTE,false,12,6);
@@ -329,19 +379,67 @@ async function draw(){if(!gl||mode==="rt")return;size();const D=DATA[cur],k=cur,
   $("count").textContent=got.map((g,i)=>(sets[i][0]==="test"?"the test ":"the formula ")+g.n.toLocaleString("en")+" points of skin").join(", ");}
 function press(box,val){for(const b of box.children)if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",b.dataset.v===val?"true":"false");}
 function rtState(s){window.RTSTATE=s;const z=s.zoom;$("rtstate").textContent="Seen "+(z>=100?Math.round(z):z>=10?z.toFixed(1):z.toFixed(2))+" times as large"+(s.end?" (as far in as the numbers go)":"")+(s.done?".":s.coarse?", coarse picture.":", sharpening.");}
-function say(t){$("cmsg").textContent=t;}
-// a c typed into the page: formula_c.js works out all the formula takes from it, formula_rt.js draws it (now: at once, for --check)
-function typed(text,now){const c=FC.parse(text);
-  if(!c){say("The page cannot read this as a number. Write it as -0.5044 + 0.5628i.");return false;}
-  if(rtOK===false){say("This browser cannot make the ray-traced picture, the only picture the page has for a c of your own.");return false;}
-  const go=()=>{let r;try{r=FC.derive(c);}catch(e){console.error(e);say("The page could not work out the lines of this c.");return false;}
-    if(!r.ok){say(r.why);return false;}
+// ---------------------------------------------------------------- a c of the reader's own: the row of part C's slides
+// own: the row is open (the button Custom is pressed). cust: its c = x + y i; key: the c that DATA.typed was worked out
+// for; state: idle, asked (the working out is under way), failed (why); inside: the path of 0 stays (else: dust);
+// moved: a slider is being moved, the small picture shows the c it passes (peek: whether that one stays).
+let own=false, fcw=null, fcurl=null, fcn=0, waiting=null;
+const cust={x:CU.c[0],y:CU.c[1],key:"",state:"idle",why:"",inside:true,moved:false,peek:true};
+function cKey(){return cust.x+","+cust.y;}
+function cHas(){return !!DATA.typed&&cust.key===cKey()&&rtOK!==false;}
+function cBox(v,lo,hi,was){v=parseFloat(v);return isNaN(v)?was:Math.max(lo,Math.min(hi,Math.round(v*1e9)/1e9));}
+function cFields(x,y){$("cx").value=String(x);$("cxn").value=String(x);$("cy").value=String(y);$("cyn").value=String(y);}
+// the flat fractal of c = cx + cy i, small (as the slides draw it): the places that stay are dark. -> does the path of 0 stay?
+function cDraw(cx,cy){const pv=$("cprev"),g=pv.getContext("2d"),w=pv.width,h=pv.height,im=g.createImageData(w,h);let x=0,y=0,t,n,stays=true;
+  for(n=0;n<600;n++){t=x*x-y*y+cx;y=2*x*y+cy;x=t;if(x*x+y*y>16){stays=false;break;}}
+  for(let py=0;py<h;py++)for(let px=0;px<w;px++){x=(px+0.5-w/2)*3.6/w;y=(h/2-py-0.5)*3.6/w;
+    for(n=0;n<90;n++){t=x*x-y*y+cx;y=2*x*y+cy;x=t;if(x*x+y*y>16)break;}
+    const v=n>=90?38:255-Math.min(84,n*4),i=(py*w+px)*4;im.data[i]=v;im.data[i+1]=v;im.data[i+2]=n>=90?46:v;im.data[i+3]=255;}
+  g.putImageData(im,0,0);return stays;}
+// what the row says, whether its button rests, and the words over the picture while it is not this c's
+function cShow(){const W=CU.words;let t;
+  if(rtOK===false)t=W.cannot;
+  else if(cust.moved?!cust.peek:!cust.inside)t=W.dust;
+  else if(cust.moved)t=W.held;
+  else if(cust.state==="asked")t=W.working;
+  else if(cust.state==="failed")t=cust.why;
+  else if(cHas())t=W.done.split("@").join(DATA.typed.name);
+  else t=W.idle;
+  $("custom").hidden=!own;$("cnote").textContent=t;$("cgo").disabled=rtOK===false||!cust.inside||cust.moved||cust.state==="asked"||cHas();
+  const off=own&&!cHas()&&!(cust.moved&&cur==="typed");$("cwait").hidden=!off;$("cwait").textContent=off?t:"";return off;}
+// FC.derive on a thread of its own, so the page does not stand still (where a page cannot have one: here, a moment later).
+// A c that is asked for while another is worked out takes its place.
+function derive(c,done){const n=++fcn,here=()=>{let r=null;try{r=FC.derive(c);}catch(e){console.error(e);}return r;};
+  if(waiting){clearTimeout(waiting.t);waiting=null;if(fcw){fcw.terminate();fcw=null;}}
+  if(fcw===null){try{if(!fcurl)fcurl=URL.createObjectURL(new Blob([$("fcsrc").textContent,
+      "\nonmessage=function(e){var r=null;try{r=FC.derive(e.data.c);}catch(x){}postMessage({n:e.data.n,r:r});};"],{type:"text/javascript"}));fcw=new Worker(fcurl);
+    const lost=()=>{const w=waiting;waiting=null;if(fcw)fcw.terminate();fcw=false;if(w){clearTimeout(w.t);w.done(w.here());}};
+    fcw.onmessage=e=>{const w=waiting;if(w&&e.data.n===w.n){clearTimeout(w.t);waiting=null;w.done(e.data.r);}};fcw.onerror=lost;fcw.lost=lost;}catch(e){fcw=false;}}
+  if(fcw){waiting={n:n,done:done,here:here,t:setTimeout(()=>{if(waiting&&waiting.n===n)fcw.lost();},45000)};fcw.postMessage({n:n,c:c});}
+  else setTimeout(()=>{if(n===fcn)done(here());},30);}
+// the row's c is worked out and shown (now: at once and here, for --check)
+function cAsk(now){if(rtOK===false||!cust.inside){show();return;}
+  if(cHas()){cur="typed";show();return;}
+  const key=cKey(),c=[cust.x,cust.y];cust.state="asked";cust.why="";show();
+  const got=r=>{if(key!==cKey())return;
+    if(!r||!r.ok){cust.state="failed";cust.why=r&&r.why?r.why:CU.words.threw;show();return;}
     if(rtOK)RT.forget("typed");const f=r.facts,bent=f.bent.indexOf("is bent")===0;
     DATA.typed=Object.assign({name:"c = "+f.c,typed:1,own:2,test:null,pages:null,space:null,cuts:null,ends:"",rt:r.rt,
       about:"c = "+f.c+": a cycle of "+f.period+(f.period>1?(f.q>1?", "+f.q+" bulbs meet at each end":", the middle bulb hangs on no other bulb of its cycle")+"; the spine is "+(bent?"bent":"straight")+".":": one bulb alone, no chain of bulbs, so nothing ends the lines.")+
         " Worked out by this page from c alone"+(r.rt.piece||f.period<2||(!bent&&f.q%2===0)?"":" (the lines that part the middle bulb from what hangs on its ends were not found: a quarter ends at straight lines instead)")+". It has the ray-traced picture for it, and the three pages below."},f);
-    cur="typed";mode="rt";say("");show();return true;};
-  if(now)return go();say("Working out the lines of this c.");setTimeout(go,30);return true;}
+    cust.key=key;cust.state="idle";cur="typed";mode="rt";show();};
+  if(now){let r=null;try{r=FC.derive(c);}catch(e){console.error(e);}got(r);}else derive(c,got);}
+// another c in the row: the picture follows (a c whose path of 0 flies off has none)
+function cSet(x,y,now){const B=CU.box;x=cBox(x,B[0],B[1],cust.x);y=cBox(y,B[2],B[3],cust.y);
+  if(x!==cust.x||y!==cust.y){cust.x=x;cust.y=y;cust.state="idle";cust.why="";if(waiting){clearTimeout(waiting.t);waiting=null;if(fcw){fcw.terminate();fcw=null;}}}
+  cust.moved=false;cFields(x,y);cust.inside=cDraw(x,y);if(own&&cust.state!=="asked"&&cust.state!=="failed")cAsk(now);else show();}
+// a slider that is being moved: the small picture and the number follow; c is set when the slider is let go
+function cPeek(){const B=CU.box,x=cBox($("cx").value,B[0],B[1],cust.x),y=cBox($("cy").value,B[2],B[3],cust.y);
+  $("cxn").value=String(x);$("cyn").value=String(y);cust.moved=true;cust.peek=cDraw(x,y);cShow();}
+// a c given as one text (the page's address: ?c=-0.5044+0.5628i; --check): into the row, and worked out
+function typed(text,now){const c=FC.parse(text);own=true;
+  if(!c){cust.state="failed";cust.why=CU.words.unread;show();return false;}
+  cSet(c[0],c[1],now);return now?cHas():true;}
 // the three pages through 0 of a typed c, asked of the page's own formula -> a picture
 function pagesOf(d){const n=360,gap=6,lim=d.hasL?Math.max(0.25,Math.min(1.2,2.2*d.L)):1.6,c=el("canvas",{width:3*n+2*gap,height:n}),g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,n);
   for(let pl=0;pl<3;pl++){const u=RT.cut(pl,lim,n,d.e,80),im=g.createImageData(n,n);
@@ -350,26 +448,31 @@ function pagesOf(d){const n=360,gap=6,lim=d.hasL?Math.max(0.25,Math.min(1.2,2.2*
 function show(){let D=DATA[cur];
   if(D.typed)mode="rt";
   if(!D.test&&(mode==="test"||mode==="both"))mode="formula";
-  if(mode==="rt"&&rtOK===null){if(!wait){wait=true;press($("fr"),cur);press($("md"),mode);$("rtrow").hidden=false;$("rtstate").textContent="Getting the graphics card ready.";
+  if(mode==="rt"&&rtOK===null){if(!wait){wait=true;press($("fr"),own?"typed":cur);press($("md"),mode);$("rtrow").hidden=false;$("rtstate").textContent="Getting the graphics card ready.";
     setTimeout(()=>{rtOK=RT.init(rc,rtState);if(rtOK&&Q.get("rs"))RT.scale(parseFloat(Q.get("rs")));wait=false;show();},40);}return;}
-  if(mode==="rt"&&!rtOK){if(D.typed){cur=ORDER[0];D=DATA[cur];say("This browser cannot make the ray-traced picture, the only picture the page has for a c of your own.");}mode="formula";}
-  const rt=mode==="rt";
-  press($("fr"),cur);press($("md"),mode);press($("rounds"),String(steps));$("cbox").className=D.typed?"on":"";
-  for(const b of $("md").children){if(b.dataset.v==="formula")b.disabled=!!D.typed;if(b.dataset.v==="test"||b.dataset.v==="both")b.disabled=!D.test;if(b.dataset.v==="rt")b.disabled=rtOK===false;}
+  if(mode==="rt"&&!rtOK){if(D.typed){cur=ORDER[0];D=DATA[cur];}mode="formula";}
+  const rt=mode==="rt",off=cShow();
+  press($("fr"),own?"typed":cur);press($("md"),mode);press($("rounds"),String(steps));
+  for(const b of $("md").children){if(b.tagName!=="BUTTON")continue;b.disabled=off;if(b.dataset.v==="formula"&&D.typed)b.disabled=true;if((b.dataset.v==="test"||b.dataset.v==="both")&&!D.test)b.disabled=true;if(b.dataset.v==="rt"&&rtOK===false)b.disabled=true;}
   cv.hidden=rt;rc.hidden=!rt;$("rtrow").hidden=!rt;$("note").textContent=rt?NOTES.rt:NOTES.pts;$("mid").hidden=!D.rt.hasL;
-  $("about").textContent=D.about+(D.test||D.typed?"":" This page has the formula alone for it.");
+  $("about").textContent=off?"":D.about+(D.test||D.typed?"":" This page has the formula alone for it.");
   $("line").textContent=LINES[mode]+(rtOK===false?" (This browser cannot make the ray-traced picture: it needs WebGL 2 with pictures of decimal numbers.)":"");
   $("ends").textContent=rt?"No grid and no window: the whole shape.":D.ends;
   const key=$("key");key.style.display=mode==="both"?"":"none";key.innerHTML='<i style="background:#d4482e"></i>the formula alone<i style="background:#3a7acc"></i>the test alone';
   $("nums").textContent="For "+(D.typed?D.name:D.name+" (c = "+D.c+")")+", a cycle of "+D.period+": the spine leaves 0 at "+D.e+" degrees and "+D.bent+". L = "+D.L+", A = "+D.A+", q = "+D.q+". All of it comes from the path of 0 under z·z + c.";
   for(const r of document.querySelectorAll("#tab tr[data-k]"))r.className=r.dataset.k===cur?"on":"";
-  if(rt){$("count").textContent="";RT.show(cur,D.rt);RT.start();}else{if(rtOK)RT.stop();ask();}
+  if(rt&&!off){$("count").textContent="";RT.show(cur,D.rt);RT.start();}else{if(rtOK)RT.stop();if(!rt)ask();}       // (under the words nothing is drawn anew)
   if(D.typed&&!D.cuts){const pg=pagesOf(D.rt);D.cuts=pg.src;D.wide=pg.wide;}
   $("cuts").src=D.cuts;$("cutcap").textContent="The flat page, the upright page over the spine, the page across. "+(D.typed?"Each "+D.wide+" wide, worked out by this page. Dark: the formula keeps the place.":
     D.test?"Grey: both keep the place. Blue: the test alone. Red: the formula alone.":"Grey: the formula keeps the place. The tool's test does not run for this c.");}
 function build(){const fr=$("fr"),md=$("md"),rd=$("rounds");
-  ORDER.forEach(k=>{const b=el("button",{"data-v":k},DATA[k].name);b.onclick=()=>{cur=k;say("");show();};fr.appendChild(b);});
-  $("cform").addEventListener("submit",e=>{e.preventDefault();typed($("cbox").value);});
+  ORDER.forEach(k=>{const b=el("button",{"data-v":k},DATA[k].name);b.onclick=()=>{own=false;if(cur!==k)view.T=[0,0,0];cur=k;show();};fr.appendChild(b);});
+  {const b=el("button",{"data-v":"typed"},CU.name);b.onclick=()=>{own=true;if(cust.state==="failed"&&cust.why===CU.words.unread)cust.state="idle";cSet(cust.x,cust.y);};fr.appendChild(b);
+   const X=$("cx"),Y=$("cy"),XN=$("cxn"),YN=$("cyn"),let_go=()=>setTimeout(()=>{if(cust.moved)cSet(cust.x,cust.y);},60);
+   X.oninput=Y.oninput=cPeek;X.onchange=()=>cSet(X.value,cust.y);Y.onchange=()=>cSet(cust.x,Y.value);
+   X.onpointerup=Y.onpointerup=X.onkeyup=Y.onkeyup=X.onblur=Y.onblur=let_go;       // (a slider let go where it was taken: no change is told)
+   XN.onchange=()=>cSet(XN.value,cust.y);YN.onchange=()=>cSet(cust.x,YN.value);
+   $("cgo").onclick=()=>{cust.state="idle";cAsk();};cFields(cust.x,cust.y);cust.inside=cDraw(cust.x,cust.y);}
   for(const m of MODES){if(m[0]==="rt")md.appendChild(el("span",{"class":"sep"}));const b=el("button",{"data-v":m[0]},m[1]);b.onclick=()=>{mode=m[0];show();};md.appendChild(b);}
   for(const n of STEPS){const b=el("button",{"data-v":String(n)},String(n));b.onclick=()=>{steps=n;RT.rounds(n);press(rd,String(n));};rd.appendChild(b);}
   $("step").textContent=
@@ -387,7 +490,10 @@ function build(){const fr=$("fr"),md=$("md"),rd=$("rounds");
    "   Beside the page across the quarter is opened: phi, the angle between the new place and the\n"+
    "   arm, becomes phi - D · t·t·(3 - 2t) · (1 - |h| / |x|), t = phi / 45 (x, h: the new ones).\n"+
    "   D is the angle that puts the bulb half way round from the arm's end to the spine's end on\n"+
-   "   the diagonal: 45 less the angle at which it hangs.\n\n"+
+   "   the diagonal: 45 less the angle at which it hangs. Beyond that bulb's place D follows the\n"+
+   "   bulb, where a bulb stands in line there (two or four bulbs meet at an end): for each distance\n"+
+   "   from 0, 45 less the angle at which the bulb's own spine lies at that distance (the places\n"+
+   "   one round takes onto the arm's line), 20 at most. So that spine lies on the diagonal.\n\n"+
    "   WHERE A QUARTER ENDS. From each of the bulb's four ends (the root, the far end, the arm's\n"+
    "   two ends) lines run out between the bulbs that meet there and cross no bulb. They part the\n"+
    "   plane: the middle bulb's own piece, and what hangs on each end. A quarter is made if the\n"+
@@ -416,15 +522,26 @@ function build(){const fr=$("fr"),md=$("md"),rd=$("rounds");
     if(pts.size===1){view.az+=dx*0.008;view.el=Math.max(-1.55,Math.min(1.55,view.el+dy*0.008));}else if(drag){view.zoom=Math.max(0.5,Math.min(12,drag.z*dist()/drag.d));}ask();});
   const up=e=>{pts.delete(e.pointerId);drag=null;};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
   function dist(){const a=[...pts.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1;}
-  cv.addEventListener("wheel",e=>{e.preventDefault();view.zoom=Math.max(0.5,Math.min(12,view.zoom*Math.exp(-e.deltaY*0.0015)));ask();},{passive:false});
-  $("reset").onclick=()=>{if(mode==="rt")RT.reset();else{view={az:0,el:0.66,zoom:1};ask();}};
+  // the points' picture grows about the place under the pointer: the place the eye looks at (view.T) moves in the picture's plane
+  function grow(e,k){const D=DATA[cur],r=cv.getBoundingClientRect(),z=Math.max(0.5,Math.min(12,view.zoom*k)),half=D.dims[0]*D.steps[0]/2,asp=r.width/r.height;
+    const nx=(e.clientX-r.left)/r.width*2-1,ny=1-(e.clientY-r.top)/r.height*2,u0=view.zoom/(half*1.05),u1=z/(half*1.05),dx=nx*(1/u0-1/u1),dy=ny/asp*(1/u0-1/u1);
+    const a=view.az+D.turn,c=Math.cos(a),s=Math.sin(a),ce=Math.cos(view.el),se=Math.sin(view.el),far=half*1.2;
+    view.T=[view.T[0]+dx*c+dy*s*se,view.T[1]-dx*s+dy*c*se,view.T[2]+dy*ce].map(v=>Math.max(-far,Math.min(far,v)));view.zoom=z;ask();}
+  let glide=0,tap=null,down=null;
+  function glideTo(e,out){const t=performance.now();if(t-glide<350)return;glide=t;let i=0;const k=Math.pow(out?0.4:2.5,1/8),step=()=>{grow(e,k);if(++i<8)requestAnimationFrame(step);};step();}
+  cv.addEventListener("wheel",e=>{e.preventDefault();grow(e,Math.exp(-e.deltaY*0.0015));},{passive:false});
+  cv.addEventListener("dblclick",e=>{e.preventDefault();glideTo(e,e.shiftKey);});
+  cv.addEventListener("pointerdown",e=>{down={id:e.pointerId,t:performance.now(),x:e.clientX,y:e.clientY};});
+  cv.addEventListener("pointerup",e=>{if(e.pointerType!=="touch"||!down||down.id!==e.pointerId||performance.now()-down.t>300||Math.hypot(e.clientX-down.x,e.clientY-down.y)>10)return;      // (a double tap of a finger)
+    const t=performance.now();if(tap&&t-tap.t<400&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<40){tap=null;glideTo(e,false);}else tap={t:t,x:e.clientX,y:e.clientY};});
+  $("reset").onclick=()=>{if(mode==="rt")RT.reset();else{view={az:0,el:0.66,zoom:1,T:[0,0,0]};ask();}};
   $("top").onclick=()=>{if(mode==="rt")RT.look(0,1.55);else{view.az=0;view.el=1.55;ask();}};
   $("sidev").onclick=()=>{if(mode==="rt")RT.look(0,0);else{view.az=0;view.el=0.0;ask();}};
   $("zin").onclick=()=>RT.zoom(0.5);$("zout").onclick=()=>RT.zoom(2);$("mid").onclick=()=>RT.middle();
   window.addEventListener("resize",ask);}
 build();if(typeof DecompressionStream==="undefined"){$("note").textContent="This browser is too old to unpack the picture. The pages and the numbers below are whole.";}else{setup();}show();
-window.PAGE={go:function(k,m){cur=k;if(m)mode=m;show();},typed:function(t){return typed(t,true);}};
-if(Q.get("c")){$("cbox").value=Q.get("c");typed(Q.get("c"));}
+window.PAGE={go:function(k,m){own=false;cur=k;if(m)mode=m;show();},typed:function(t){return typed(t,true);},view:function(){return view;},row:function(){return {own:own,has:cHas(),state:cust.state,c:[cust.x,cust.y],thread:!!fcw,name:DATA.typed?DATA.typed.name:""};}};
+if(Q.get("c"))typed(Q.get("c"));
 </script></body></html>
 '''
 
@@ -440,16 +557,19 @@ _BROWSER = ("const {chromium}=require('playwright');(async()=>{const b=await chr
 
 
 def look(path):
-    """the page in a headless browser: the points of three fractals, the ray-traced picture of the four (whole and far in), and a c typed into the box"""
+    """the page in a headless browser: the points of three fractals, the ray-traced picture of the four (whole and far in), and the row of a c of the reader's own"""
     png = os.path.join(FM.LOOKS, 'formula_page.png'); done = "await p.waitForFunction(()=>window.RTSTATE&&window.RTSTATE.done,null,{timeout:600000});"
     js = (_BROWSER % (1100, 900)) + "await p.goto('file://%s?rs=0.6');await p.waitForTimeout(2500);const shot=async n=>p.screenshot({path:'%s'.replace('.png',n+'.png')});await shot('');" % (path, png)
     js += "for(const [n,k,m] of [['_1','1','formula'],['_2','1','both'],['_3','3','formula'],['_5','sanmarco','formula']]){await p.evaluate(a=>PAGE.go(a[0],a[1]),[k,m]);await p.waitForTimeout(2000);await shot(n);}"
     js += "for(const k of ['3','0','sanmarco','1']){await p.evaluate(a=>PAGE.go(a,'rt'),k);await p.waitForFunction(()=>RT.able(),null,{timeout:300000});await p.waitForTimeout(300);" + done + "await shot('_rt_'+k);}"
     js += "await p.click('#top');await p.waitForTimeout(300);" + done + "await shot('_rt_1_above');"
     js += "await p.evaluate(()=>PAGE.go('3','rt'));await p.waitForTimeout(300);" + done + "for(let i=0;i<5;i++){await p.evaluate(()=>RT.zoom(0.25));await p.waitForTimeout(400);}" + done + "await shot('_rt_3_in');"
-    js += "await p.fill('#cbox','-0.15652 + 1.032247i');await p.click('#cgo');await p.waitForFunction(()=>DATA.typed&&DATA.typed.cuts,null,{timeout:300000});await p.waitForTimeout(300);" + done + "await shot('_typed');"
+    has = "await p.waitForFunction(a=>{const r=PAGE.row();return r.has&&r.c[0]===a[0]&&r.c[1]===a[1]&&DATA.typed.cuts;},%s,{timeout:300000});await p.waitForTimeout(300);"
+    put = "await p.fill('#cxn','%s');await p.press('#cxn','Enter');await p.fill('#cyn','%s');await p.press('#cyn','Enter');"
+    js += "await p.click('#fr button[data-v=typed]');" + has % json.dumps(list(CS.CUSTOM_C)) + done + "await shot('_custom');"
+    js += put % ('-0.15652', '1.032247') + has % '[-0.15652,1.032247]' + done + "await shot('_typed');"
     js += "await p.evaluate(()=>{RT.middle();});await p.waitForTimeout(300);" + done + "await shot('_typed_in');await p.screenshot({path:'%s'.replace('.png','_typed_whole.png'),fullPage:true});" % png
-    js += "await p.fill('#cbox','0.5 + 0.5i');await p.click('#cgo');await p.waitForTimeout(1500);await shot('_typed_none');"
+    js += put % ('0.5', '0.5') + "await p.waitForTimeout(1500);await shot('_typed_none');"
     js += "await p.evaluate(()=>PAGE.go('0','formula'));await p.waitForTimeout(800);await p.screenshot({path:'%s'.replace('.png','_whole.png'),fullPage:true});console.log('problems:',JSON.stringify(errs));await b.close();})();" % png
     print(_node(js, 1500))
 
@@ -473,8 +593,8 @@ def check(path, n=300):
             "let t='';for(let i=0;i<o.length;i+=4096)t+=String.fromCharCode.apply(null,o.subarray(i,i+4096));return btoa(t);})};};")
     js = (_BROWSER % (500, 400)) + "await p.goto('file://%s?m=rt&rs=0.3');await p.waitForFunction(()=>RT.able(),null,{timeout:300000});const out={},typed={};" % path
     js += "for(const k of await p.evaluate(()=>ORDER)){out[k]=await p.evaluate(a=>{%s const d=DATA[a[0]].rt;RT.show(a[0],d);return cuts(d,a[1]);},[k,%d]);}" % (cuts, n)
-    js += ("for(const t of %s){typed[t]=await p.evaluate(a=>{%s const t0=performance.now();if(!PAGE.typed(a[0]))return {none:document.getElementById('cmsg').textContent};"
-           "const d=DATA.typed.rt,r=cuts(d,a[1]),c=FC.parse(a[0]),F=FC.make(c),S=F.spine();r.ms=performance.now()-t0;r.c=c;r.piece=d.piece;r.bent=d.bent;r.open=d.open;r.e=d.e;r.root=F.root();"
+    js += ("for(const t of %s){typed[t]=await p.evaluate(a=>{%s const t0=performance.now();if(!PAGE.typed(a[0]))return {none:document.getElementById('cnote').textContent};"
+           "const d=DATA.typed.rt,r=cuts(d,a[1]),c=FC.parse(a[0]),F=FC.make(c),S=F.spine();r.ms=performance.now()-t0;r.c=c;r.piece=d.piece;r.bent=d.bent;r.open=d.open;r.openA=d.openA||null;r.openB=d.openB||null;r.e=d.e;r.root=F.root();"
            "r.L=d.hasL?d.L:null;r.A=d.hasA?d.A:null;r.q=d.q;r.turn=d.turn;r.box=d.box;r.far=d.far;r.spine=d.bent?Array.from(d.spine):null;return r;},[t,%d]);}" % (json.dumps([t for _n, t in TYPED] + ['0.5 + 0.5i']), cuts, n))
     js += "console.log(JSON.stringify({out:out,typed:typed,errs:errs}));await b.close();})();"
     got = json.loads(_node(js, 1500)); names = dict([(str(k), v[0]) for k, v in FM.FRACTALS.items()] + [(o[0], o[1]) for o in OWN]); cs = dict([(str(k), v[1]) for k, v in FM.FRACTALS.items()] + [(o[0], complex(o[2])) for o in OWN])
@@ -496,6 +616,7 @@ def check(path, n=300):
         if 'none' in r: print('%-22s the page shows nothing: %s' % (name, r['none'])); worst = 0.0; continue
         c = complex(*r['c']); row = shares(c, r); worst = min(worst, min(row)); L, A, q = FM.measures(c); P = FM.piece(c); Ch = FM.line_chart(c) if P is not None else FM.chart(c)
         op = FM.opening(c) if P is not None or Ch is None else (0.0, 0.0); off = [abs(complex(*r['root']) - FM.root(c)), abs(complex(*r['e']) - FM.spine_dir(c)), max(abs(r['open'][0] - op[0]), abs(r['open'][1] - op[1]))]
+        if hasattr(op, 'a'): off.append(float(max(np.abs(np.array(r['openA']) - op.a).max(), np.abs(np.array(r['openB']) - op.b).max())) if r.get('openA') else 1.0)      # (the opening for every distance)
         for mine, theirs in ((r['L'], L), (r['A'], A)): off.append(abs(mine - theirs) if mine is not None and np.isfinite(theirs) else float((mine is None) != (not np.isfinite(theirs))))
         if r['spine'] is not None and Ch is not None and len(r['spine']) == 2 * len(Ch.z): z = np.array(r['spine']).reshape(-1, 2); off.append(float(np.abs(z[:, 0] + 1j * z[:, 1] - Ch.z).max()))
         else: off.append(float((r['spine'] is None) != (Ch is None)))
@@ -503,7 +624,44 @@ def check(path, n=300):
         print('%-22s pages %.2f wide: flat %.4f  upright %.4f  across %.4f  leaning %.4f   the page\'s numbers off by at most %.1e%s, worked out in %.1f s' % (
             (name, 2 * r['lim']) + tuple(row) + (max(off), '' if same else ' (q, or the rule for the ends, is ANOTHER)', r['ms'] / 1000)), flush=True)
         if not same: worst = 0.0
-    r = got['typed']['0.5 + 0.5i']; print('%-22s %s' % ('c = 0.5 + 0.5i', 'the page says: ' + r['none'] if 'none' in r else 'the page draws it, and should not')); print('the least share: %.4f' % worst); rays(path); return worst
+    r = got['typed']['0.5 + 0.5i']; print('%-22s %s' % ('c = 0.5 + 0.5i', 'the page says: ' + r['none'] if 'none' in r else 'the page draws it, and should not')); print('the least share: %.4f' % worst); rays(path); hands(path); return worst
+
+
+def hands(path):
+    """THE ROW AND THE DOUBLE-CLICK, BY HAND. The button Custom is pressed: the row's opening c is worked out. A c is
+    entered into the row's two numbers; a slider is moved by the keys. Then a double-click on the ray-traced picture
+    and one with shift, and the same on the points' picture: by how much each makes the picture larger (GLIDE: 2.5)."""
+    done = "await p.waitForTimeout(700);await p.waitForFunction(()=>window.RTSTATE&&window.RTSTATE.done,null,{timeout:600000});"
+    has = "await p.waitForFunction(a=>{const r=PAGE.row();return r.has&&r.c[0]===a[0]&&r.c[1]===a[1]&&DATA.typed.cuts;},%s,{timeout:300000});"
+    row = "Object.assign(PAGE.row(),{note:document.getElementById('cnote').textContent,cover:!document.getElementById('cwait').hidden,pressed:document.querySelector('#fr button[aria-pressed=true]').textContent,go:!document.getElementById('cgo').disabled})"
+    js = (_BROWSER % (1100, 900)) + "await p.goto('file://%s?rs=0.3');await p.waitForTimeout(1500);const out={};let t0=Date.now();" % path
+    js += "await p.click('#fr button[data-v=typed]');out.asked=await p.evaluate(()=>%s);" % row + has % json.dumps(list(CS.CUSTOM_C)) + "out.open=await p.evaluate(()=>%s);out.open.ms=Date.now()-t0;t0=Date.now();" % row
+    js += "await p.fill('#cxn','-0.5044');await p.press('#cxn','Enter');await p.fill('#cyn','0.5628');await p.press('#cyn','Enter');" + has % '[-0.5044,0.5628]' + "out.set=await p.evaluate(()=>%s);out.set.ms=Date.now()-t0;" % row
+    js += "await p.focus('#cx');for(let i=0;i<3;i++)await p.keyboard.press('ArrowRight');" + has % '[-0.501,0.5628]' + "out.slid=await p.evaluate(()=>%s);" % row
+    js += "await p.fill('#cxn','0.5');await p.press('#cxn','Enter');await p.waitForTimeout(600);out.dust=await p.evaluate(()=>%s);" % row
+    js += "await p.fill('#cxn','-0.5044');await p.press('#cxn','Enter');" + has % '[-0.5044,0.5628]' + done
+    js += "const bx=await (await p.$('#rt')).boundingBox(),X=bx.x+bx.width*0.42,Y=bx.y+bx.height*0.55,z=()=>p.evaluate(()=>window.RTSTATE.zoom);out.z=[await z()];"
+    js += "await p.mouse.click(X,Y);await p.waitForTimeout(600);out.z=[await z()];await p.mouse.dblclick(X,Y);" + done + "out.z.push(await z());await p.keyboard.down('Shift');await p.mouse.dblclick(X,Y);await p.keyboard.up('Shift');" + done + "out.z.push(await z());"
+    js += "await p.evaluate(()=>PAGE.go('1','formula'));await p.waitForTimeout(1500);const v=()=>p.evaluate(()=>{const w=PAGE.view();return [w.zoom,w.T[0],w.T[1],w.T[2]];});out.v=[await v()];"
+    js += "const cx=await (await p.$('#cv')).boundingBox(),U=cx.x+cx.width*0.7,V=cx.y+cx.height*0.4;await p.mouse.dblclick(U,V);await p.waitForTimeout(900);out.v.push(await v());"
+    js += "await p.keyboard.down('Shift');await p.mouse.dblclick(U,V);await p.keyboard.up('Shift');await p.waitForTimeout(900);out.v.push(await v());await p.screenshot({path:'%s'});" % os.path.join(FM.LOOKS, 'formula_page_hands.png')
+    js += "console.log(JSON.stringify({out:out,errs:errs}));await b.close();})();"
+    got = json.loads(_node(js, 1500)); o = got['out']; bad = list(got['errs'])
+    print('the row, by hand:')
+    print('  Custom pressed            the button pressed: %s; over the picture: %r' % (o['asked']['pressed'], o['asked']['note'][:44]))
+    for key, word in (('open', 'the opening c'), ('set', 'two numbers entered'), ('slid', 'a slider, three keys')):
+        r = o[key]; print('  %-25s %s, shown: %s%s, on a thread of its own: %s, Work out rests: %s' % (word, r['name'], r['has'] and not r['cover'], ', after %.1f s' % (r['ms'] / 1000) if 'ms' in r else '', r['thread'], not r['go']))
+        if not r['has'] or r['cover'] or r['pressed'] != CS.CUSTOM_NAME: bad.append('the row: %s is not shown' % word)
+        if not r['thread']: bad.append('the row: %s was not worked out on a thread of its own' % word)
+    print('  %-25s the row says: %r; the words stand over the picture: %s' % ('c = 0.5 + 0.5628i', o['dust']['note'][:52], o['dust']['cover']))
+    if o['dust']['has'] or not o['dust']['cover']: bad.append('the row shows a picture for a c that falls to dust')
+    z = o['z']; v = o['v']
+    print('the double-click:')
+    print('  ray-traced                %.3f times as large; with shift %.3f times (2.5 and 0.4)' % (z[1] / z[0], z[2] / z[1]))
+    print('  the points                %.3f times as large, the eye\'s place moved by %.3f; with shift %.3f times' % (v[1][0] / v[0][0], math.dist(v[1][1:], v[0][1:]), v[2][0] / v[1][0]))
+    if abs(z[1] / z[0] - 2.5) > 0.02 or abs(z[2] / z[1] - 0.4) > 0.01: bad.append('a double-click on the ray-traced picture does not make it 2.5 times as large')
+    if abs(v[1][0] / v[0][0] - 2.5) > 0.02 or abs(v[2][0] / v[1][0] - 0.4) > 0.01 or math.dist(v[1][1:], v[0][1:]) < 0.05: bad.append('a double-click on the points\' picture does not make it 2.5 times as large about its place')
+    print('problems:', bad); return bad
 
 
 def rays(path, every=9):
@@ -546,4 +704,5 @@ if __name__ == '__main__':
     else:
         path = page()
         if '--check' in sys.argv: check(path)
+        if '--hands' in sys.argv: hands(path)
         if '--look' in sys.argv: look(path)
