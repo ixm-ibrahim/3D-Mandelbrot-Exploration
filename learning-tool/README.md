@@ -1126,7 +1126,9 @@ changes how a point lies down, and needs no table.
   The walls of the page across's diagonals and about the upright read 0.000 for every c. The twist helps off the
   centre of a bulb and costs 0.003 to 0.006 at a centre, where `kappa` is small but not 0.
 - Other powers: for z^n + c the same step after `w = z^(n/2)` in the wedge of the nearest of the bulb's n ends,
-  with `h <- (|z| + |h|)^n - |z|^n`. On the page; not measured.
+  with `h <- (|z| + |h|)^n - |z|^n`. Not solved: that map shrinks a height to nothing at 0, so every height over 0
+  is laid onto a place near 0 and kept, and a spike stands on the upright (the page shows it for c = 0, n = 3).
+  Power 2 is not touched by this.
 - The Mandelbrot solid (`mandel`): the larger of y, h is squared with x, the smaller is the height, c is added
   to the point stood up again. Both cuts through the real line are the Mandelbrot set. Not solved: between them
   the solid is thin sheets, because a height that gets c's height added every round stays only under about
@@ -1135,7 +1137,7 @@ changes how a point lies down, and needs no table.
 - Open: the 8 walls that must break (0.13 and 0.21 for Twisted); the share of the turn as straight lines cuts
   the middle bulb's sides where 5 or more bulbs meet at the root; a c drawn to no cycle takes the flat formula's
   own fixed place as its root, which nothing checks; the tricorn and the burning ship have the Mandelbrot
-  solid's step only; version 2 against `lie.py`'s test.
+  solid's step only (the burning ship's Julia sets come out whole with it: its sets have both mirrors); version 2 against `lie.py`'s test.
 
 
 ## Part D's slides

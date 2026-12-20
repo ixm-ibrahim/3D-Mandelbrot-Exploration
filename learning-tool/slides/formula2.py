@@ -48,7 +48,8 @@ through it is still a bulb.
 
 OTHER POWERS. For z^n + c the same step is made after w = z^(n/2) in the wedge of the nearest of the bulb's n ends
 (the n-th power is the square of w, and the set's turn by 1/n of a circle is the half turn of w), with
-h <- (|z| + |h|)^n - |z|^n.
+h <- (|z| + |h|)^n - |z|^n. NOT SOLVED: the map w = z^(n/2) shrinks a height to nothing at 0, so every height
+over 0 is laid onto a place near 0 and is kept: a spike stands on the upright (the page shows it for c = 0, n = 3).
 
 THE MANDELBROT SOLID (mandel). The parameter plane has one symmetry, the mirror in the real line, so only the quarter
 about the real line is made, and the point stands up again before c is added:
