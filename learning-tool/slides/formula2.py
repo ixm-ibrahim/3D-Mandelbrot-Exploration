@@ -1,6 +1,24 @@
 # -*- coding: utf-8 -*-
 """formula2.py : THE FORMULA FOR SPACE, VERSION 2. One step, repeated on the point itself, with no table for any c.
 
+WITHDRAWN. The formula is version 3: formula.py (version 1 with two changes). What failed here, seen on sharp
+pictures and not in the number `walls` gives:
+    the lay-down is a mirror   it shows one quarter of the flat picture twice on each standing page, so every bulb
+                               that does not stand on a fold line comes twice (Twisted's upright page: two bulbs on
+                               top where the flat page has one). formula.py had tried a mirror already (FOLD).
+    the share is a straight    the quarter beside the page across is not ended at the arm's ends: what hangs on the
+    cone about the spine       arm is copied into the page across (four bulbs at an arm's end for two). Where four
+                               or more bulbs meet the cone is a diamond that cuts the bulbs on the arm.
+    the root's coordinate      is right near the spine. Far from it, with a large twist (Twisted: 0.85), a height
+    with its twist             times the size of the map is no height: arcs and sheets stand far from the body.
+What holds from it (measured for formula.py's version 3): the root r and the twist give the spine in closed form,
+z = r tanh(t / (1 - i kappa)), within 0.003 to 0.008 of the drawn spine where c is at most half way from the centre of
+its bulb and 0.055 off for Twisted; with K = artanh(B(0)) / artanh(z_p / r) (z_p: where 0 comes after one round, B(0)
+the same in the bulb laid out as a disc, from the cycle's multiplier; K = r D at a centre) the map
+tanh(K artanh(z / r)) lays the middle bulb out as nearly the unit disc for every c tried. Neither is used yet.
+
+What follows is version 2 as it was written.
+
 Version 1 is formula.py (kept as it was). It lays a point down by quarter turns and needs, for every c, the bent
 spine drawn out, the middle bulb's piece cut out along its rays and the page across opened by a table. Version 2
 keeps v1's step and changes how a point lies down, in two ways, and needs three numbers of c.
