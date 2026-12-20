@@ -63,9 +63,10 @@ In `slides/`:
 | `ways_same.py` | The solids a slide keeps for ways 2 and 3 held against those of way 1: on the Basilica and the Rabbit the three have to agree. Ends with exit code 1 if they do not |
 | `rules.py` | What part C looks up for a place of the flat plane (which body it lies in). It also holds the rule of two points across a bulb's spine, which an earlier slide ran; no slide uses that rule now |
 | `lie.py` | Part C's test for one point of space, run for every point: part B's sphere test, and a point that is not kept is rotated a quarter about one of the three lines of a bulb and asked again: about the spine of the bulb under it (it lies down; in ways 2 and 3 of slide 2 it is slid back as well), or about the arm or the upright of a bulb whose line across is near (`across.back`). Every way is followed, and after a quarter the next one is about a bulb that hangs where the point came down, never the same bulb again (only what hangs on a bulb was carried round with it). In each of the three ways of standing a bulb upright. It runs the test on a grid of space and measures it against the manual approach's pieces of slide 3. Slides 5 to 7 stand on it |
-| `formula.py` | Part C's test as one formula for space: one step, repeated on the point itself, that looks up no bulb. It names the middle bulb's three lines alone (the spine as it runs, bent where the bulb bends it, the arm's reach and the count of bulbs at the root: all from the path of 0), lays the point down about the line it stands beside and then makes one step of part B's formula. `python slides/formula.py` measures it against `lie.py`'s test, on the three pages through the middle bulb and in space, and draws `looks/formula_*.png`. No slide shows it yet; see "The test as one formula for space" |
-| `formula_page.py` | One page in one file, `site_formula/formula.html` (6.1 MB), that shows `formula.py`'s solid beside the test's, for thirteen fractals: the three of the slides, San Marco and nine custom ones (`OWN`). For the three both solids are run on one grid of space, three times as fine near their skins (Twisted twice); for the others the page takes both solids from what `formula_look.py` keeps of their sheet. The page holds each skin as points with the direction it faces and draws them lit, to be turned and zoomed (WebGL). Four choices: the formula, the test, both in one place with the formula's skin red where the test has nothing and the test's blue where the formula has nothing, and the formula ray-traced (`formula_rt.js`). Under the picture: the step, the numbers, the three pages through the middle bulb, and where the two differ. `--look` photographs it in a headless browser, `--check` holds the page's own formula against `formula.py`. It is not a slide of the tool |
-| `formula_rt.js` | The formula worked out by the page itself, on the graphics card (WebGL 2), for every point of the picture: a ray from the eye is walked until it comes to a kept point. Nothing of the shape is stored, only what the formula takes from c (c, L, A, q, the places of a bent spine), so the view can be made as small as single precision allows, about 1/2000 of the whole. `formula_page.py` puts the file into its page; see "The test as one formula for space" |
+| `formula.py` | Part C's test as one formula for space: one step, repeated on the point itself, that looks up no bulb. It names the middle bulb's three lines alone (the spine as it runs, bent where the bulb bends it, the arm's reach and the count of bulbs at the root: all from the path of 0), lays the point down about the line it stands beside and then makes one step of part B's formula. A quarter ends at the lines that part the middle bulb from what hangs on its ends (`partings`), and the page across is opened until its 45 bulb comes once (`opening`). `python slides/formula.py` measures it against `lie.py`'s test, on the three pages through the middle bulb and in space, and draws `looks/formula_*.png`. No slide shows it yet; see "The test as one formula for space" |
+| `formula_page.py` | One page in one file, `site_formula/formula.html` (4.7 MB), that shows `formula.py`'s solid beside the test's, for four fractals: the three of the slides and San Marco (`OWN`), and for any c typed into its box (`formula_c.js`; ray-traced, with its three pages). For the three both solids are run on one grid of space, three times as fine near their skins (Twisted twice); San Marco's solid is what `formula_look.py` keeps of its sheet. The page holds each skin as points with the direction it faces and draws them lit, to be turned and zoomed (WebGL). Four choices: the formula, the test, both in one place with the formula's skin red where the test has nothing and the test's blue where the formula has nothing, and the formula ray-traced (`formula_rt.js`). Under the picture: the step, the numbers, the three pages through the middle bulb, and where the two differ. `--look` photographs it in a headless browser, `--check` holds the page's own formula against `formula.py`, for the four and for twelve c it types into the box. It is not a slide of the tool |
+| `formula_rt.js` | The formula worked out by the page itself, on the graphics card (WebGL 2), for every point of the picture: a ray from the eye is walked until it comes to a kept point. Nothing of the shape is stored, only what the formula takes from c (c, L, A, q, the spine's places, the four lines that part the middle bulb from what hangs on its ends, the opening of the page across), so the view can be made as small as single precision allows, about 1/2000 of the whole. `formula_page.py` puts the file into its page; see "The test as one formula for space" |
+| `formula_c.js` | All that `formula.py` takes from c, worked out in the browser for a c typed into the page: the cycle, the root, how many bulbs meet, the spine and its measure, the arm's end, the opening, the parting lines, the angle the plate is rotated by. Each function is `formula.py`'s function of the same name, step for step; `formula_page.py --check` holds its numbers against `formula.py`'s. `formula_page.py` puts the file into its page |
 | `formula_look.py` | One sheet for one fractal, any c: the formula's solid beside the test's, and the three pages through the middle bulb with the differences coloured (`looks/formula_look_<name>.png`). `python slides/formula_look.py <name> <c or k0, k1, k3> "<title>"`. For a c the tool's test does not run for (San Marco) it draws the formula alone. It keeps both solids, the pages and the numbers beside the test's tables, for `formula_page.py`. The tables of a fractal of the reader's own are made in runs of their own first, because the test's first run differs from its later ones; see "The test as one formula for space" |
 | `cslide.py`, `cslide_script.js` | What the slides of parts A and C share: the page with its player, its check, a look at it in a browser |
 | `cslide_view.js` | The picture of a slide of part C: the shapes of the frame that shows, drawn in space (`cslide.py` records and packs them) |
@@ -755,7 +756,50 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
   of part B's formula, its first pick (`picks.py`, "the furthest point"): z <- z*z + c and
   h <- h * (2 |z| + |h|). A point is kept if it never leaves the ball of radius 4. On the flat page the
   formula is z*z + c: of 90 601 places of the Basilica's plane none is kept differently.
-- Where a quarter ends (`fold`). A quarter is the test's quarter only where the middle bulb is the bulb under the
+- Where a quarter ends (`partings`, `Piece`, `_kept_piece`): at the lines that part the middle bulb from what
+  hangs on its ends. The rule before this one (the next point) ended a quarter at straight lines 180/q degrees
+  from its line, seen from the line's end. That made the fractals differ in kind. For q = 2 the angle is 90
+  degrees and the rule ends nothing: the Basilica and San Marco were folded everywhere and carried bulbs all
+  along the upright page and the page across. For the Rabbit (60 degrees) and Twisted (45) the straight lines
+  ran through what hangs on the middle bulb itself: the Rabbit's page across was a bare eight-sided shape,
+  Twisted's a bare four-sided one. Folding everywhere is not the way out. Tried (all of space laid down about
+  the straight line through the root): the Rabbit's three pages are then whole copies of the flat page, and its
+  skin is dust. A quarter fits the flat part beside it only where the flat picture is the same on both sides of
+  the line the quarter is made about; that holds for the Basilica's whole picture and for the Rabbit's middle
+  bulb with what hangs on it, not for the Rabbit's whole picture. So a quarter needs an end, and the fractal
+  has one of its own. Between two bulbs that meet at an end a way leads out of the fractal, and the line of
+  steepest climb from it runs out to the far distance and crosses no bulb (an external ray). The two such lines
+  next to the middle bulb at each of its four ends (the root, the far end, the arm's two ends) part the plane:
+  the middle bulb's own piece, the bulb with all that hangs on it between its ends, and what hangs on each end.
+  `partings` finds them from c alone: the ways out on a small circle about the root, each taken nearer the root
+  by the round taken back, the climb, and for the arm's ends the far end's lines taken back through one round.
+  `Piece` keeps the cut plane as two maps of 2048 by 2048 places. A quarter is made where the point's own flat
+  place, the place it is laid onto and the way to that place (two places on it) lie on the middle bulb's side:
+  about the spine, beyond neither end of the spine (what hangs on the arm's ends stands up with the bulb);
+  about the arm and the upright, beyond none of the four ends (the rotated quarter is cut at 45 degrees either
+  side of the arm, and of what hangs on an end only a slice would fall inside). Where two bulbs meet at each end
+  of a straight spine nothing hangs off the line, and the rule of the next two points stays. The Rabbit and
+  Twisted now carry their bulbs along both pages as the Basilica does.
+- A quarter is made only where the place it lays the point onto is measured back as that place (`SAME`). Twisted's
+  bulbs wind into the points where they meet, and its spine with them. A point high above such an end was laid
+  down far to the side of the spine, onto a place that another part of the spine is nearer to: blades stood
+  over the roots (how far the solid reaches up, on a coarse grid after 20 steps: 0.85 with them, 0.35
+  without). The place is measured again, and the quarter is made if x and y come back within 0.01.
+- The page across is opened (`opening`, `opened`). The page across is the flat page's quarter about the arm, used
+  four times: 45 degrees either side of the arm. The bulb half way round from the arm's end to the root (the
+  round takes its place to the arm's end; `hang`) does not hang at 45 degrees of the flat page: at 48.55
+  degrees from the spine on the Basilica, 59.12 on San Marco, 51.13 on the Rabbit. A quarter rotated as it is
+  held that bulb and 3.55 (14.12, 6.13) degrees more, and the page across showed it twice, either side of each
+  diagonal. The angle phi between a laid-down place and the arm now becomes phi - D t t (3 - 2t), t = phi / 45,
+  D the angle that puts the bulb on the diagonal (another D on the far side of the arm, for the bulb between
+  the arm's end and the far end), times 1 - |h| / |x| of the laid-down point, so that nothing changes where the
+  page across's part of space meets its neighbours. Nothing is opened on the arm itself: opened by the same
+  share at every angle instead, San Marco's bulbs on the arm's ends came out 46 hundredths wider. Where the
+  arm's end does not lie square to the spine the opening is made less, and none from 15 degrees off (Twisted:
+  53 degrees from the spine instead of 90). The Basilica's page across against the test: 0.920 before, 0.948
+  now.
+- Where a quarter ended before, and still does where the parting lines are not used (`fold`, `ENDS = 'cone'`). A
+  quarter is the test's quarter only where the middle bulb is the bulb under the
   point and the quarter lays the point over the middle bulb again. So it is made between the ends of its line
   alone (|x| < L about the spine, |y| < A about the arm, |h| < A about the upright), and there inside the middle
   bulb's own share of the full turn: q bulbs meet at an end, each has 1/q of the turn, so a point is laid down if
@@ -800,14 +844,21 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
 
   | | flat page | upright page | page across | space: both of either | of the test's places kept | kept besides, as a share of the test's |
   |---|---|---|---|---|---|---|
-  | Basilica | 0.992 | 0.965 | 0.920 | 0.832 | 0.993 | 0.193 |
-  | Rabbit | 0.981 | 0.939 | 0.955 | 0.864 | 0.967 | 0.120 |
-  | Twisted | 0.935 | 0.782 | 0.681 | 0.739 | 0.838 | 0.134 |
-  | Twisted, folded about the straight line along the spine's direction at 0 (`BENT = False`) | 0.935 | 0.734 | 0.715 | 0.625 | 0.858 | 0.372 |
-  | Twisted, folded about the straight line along e, as it was | 0.935 | 0.461 | 0.708 | 0.557 | 0.903 | 0.620 |
+  | Basilica | 0.992 | 0.965 | 0.948 | 0.840 | 0.992 | 0.182 |
+  | Rabbit | 0.981 | 0.939 | 0.950 | 0.876 | 0.966 | 0.103 |
+  | Twisted | 0.935 | 0.709 | 0.715 | 0.681 | 0.864 | 0.269 |
+  | With the rule before (straight ends, the page across not opened): Basilica | 0.992 | 0.965 | 0.920 | 0.832 | 0.993 | 0.193 |
+  | With the rule before: Rabbit | 0.981 | 0.939 | 0.955 | 0.864 | 0.967 | 0.120 |
+  | With the rule before: Twisted | 0.935 | 0.782 | 0.681 | 0.739 | 0.838 | 0.134 |
+  | With the rule before: Twisted, folded about the straight line along the spine's direction at 0 (`BENT = False`) | 0.935 | 0.734 | 0.715 | 0.625 | 0.858 | 0.372 |
+  | With the rule before: Twisted, folded about the straight line along e, as it was | 0.935 | 0.461 | 0.708 | 0.557 | 0.903 | 0.620 |
   | Part B's step alone, no fold: Basilica | 0.992 | 0.543 | 0.540 | 0.694 | 0.694 | 0.000 |
   | Part B's step alone, no fold: Rabbit | 0.981 | 0.504 | 0.550 | 0.635 | 0.635 | 0.001 |
 
+  The first three rows are the grid of `formula_page.py` (the numbers its page shows). With the rule as it is now
+  Twisted shares less with the test than before, 0.681 for 0.739: it keeps more of the test's places (0.864 for
+  0.838) and twice as much besides them (0.269 for 0.134 of the test's volume), the bulbs along its pages that
+  the straight ends cut off and the test does not have either.
   The flat page's last hundredths are the edge places of the test's own grid. The pages are flat planes; the
   upright one stands on the straight stretch from the root to the far end, so over a bent spine it is not the
   sheet the quarter is made about. What is left on the upright page is mostly that the test stands the bulb
@@ -816,7 +867,8 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
   own upright page against its own flat page, on the Basilica: 0.966 in approach 3, 1.000 in approach 1. On
   Twisted the tool's two approaches share 0.785 of the places of space either keeps; the formula has 0.739
   against approach 3 and 0.704 against approach 1.
-- Fractals of the reader's own (`python slides/formula_look.py <name> <c> "<title>"`: one sheet a fractal, the
+- Fractals of the reader's own, measured with the rule before (straight ends, the page across not opened; the
+  sheets were not made again but San Marco's) (`python slides/formula_look.py <name> <c> "<title>"`: one sheet a fractal, the
   formula's solid beside the test's and the three pages, in `looks/formula_look_<name>.png`). The pages here span
   the whole box, which is as wide as the fractal (the Airplane and Kokopelli: 0.5 to each side of the middle
   bulb), and space is the box, 300 by 300 by 186 places. On these grids the Basilica has 0.991, 0.963, 0.922 and
@@ -848,7 +900,8 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
   tables in runs of their own first and measures in a run that reads them; the numbers above are from such runs.
   Whether the three fractals of the slides differ the same way between a first build and a later one was not
   looked at: their tables were all read.
-- Where the formula and the test differ, and why. (1) The 45 bulb of a line across comes twice. The low half of a
+- Where the formula and the test differ, and why (written for the rule before; the page across is opened since,
+  so (1) is how it was, and the end rule of (2), (5) and (6) is the straight one). (1) The 45 bulb of a line across comes twice. The low half of a
   quarter is the flat page rotated about the arm, the high half the upright page rotated about the upright; they
   fit only if the flat bulb's 45 bulb hangs at 45 degrees. The Basilica's hangs at 48.55 degrees from the spine
   (its root is the place w with f^2(w) = 0.5215i), so the two halves bring it at 41.45 and at 48.55 degrees above
@@ -877,12 +930,24 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
   what lies beside the spine as far as its share of the turn at the ends reaches, wider than the bulb at
   places: pieces of the bulb on the arm's end stand over the spine that the test does not have (57 places of
   120 521 the largest, on formula_look's grid).
-- The page and its ray-traced picture (`formula_page.py`, `formula_rt.js`; `site_formula/formula.html`). The page
-  holds thirteen fractals: the three, San Marco, c = -0.76, the Fat rabbit (these three without a test) and the
-  seven of the table above. For each it draws the skins of the formula's and the test's solid as points, and it
-  can work the formula out itself, for every point of the picture, on the graphics card. That needs no grid:
-  the page is given c, L, A, q and the places of a bent spine, and its step is `fold`, `far` and `Chart` written
-  again for the card (single precision).
+- The page and its ray-traced picture (`formula_page.py`, `formula_rt.js`, `formula_c.js`;
+  `site_formula/formula.html`). The page holds four fractals, the three and San Marco (without a test), and a
+  box for a c of the reader's own. For each of the four it draws the skins of the formula's and the test's
+  solid as points, and it can work the formula out itself, for every point of the picture, on the graphics
+  card. That needs no grid: the page is given c, L, A, q, the places of the spine, the four parting lines and
+  the opening, and its step is `fold`, `lay`, `opened`, `far`, `Chart` and `Piece` written again for the card
+  (single precision). The cut plane is drawn from the four lines by the browser, 2048 by 2048 places. The
+  opening's angle and turn are worked out by series, not by the card's own atan, sin and cos: with those the
+  skin lay half a step off `formula.py`'s at 66 times as large (of the rays that met the shape `formula.kept`
+  kept the place a quarter step behind on 0.465; by series 0.983).
+  A c typed into the box is worked out by the page (`formula_c.js`: `formula.py`'s period, root, meet,
+  arm_place, drawn, _layout, spine, Chart, measures, hang, opening, _gaps, _climb, partings, and custom.angle,
+  written again for the browser), and how far its solid reaches by the card (`reach`). It is shown ray-traced,
+  with its three pages through the middle bulb, asked of the page's own formula. For 22 c the browser's numbers
+  were held against `formula.py`'s: the root, the arm's end, the spine's places and the parting lines agree to
+  1e-10 or better, and each line has the same count of places. The numbers of a c take 0.1 to 0.5 seconds, on the
+  edge of a bulb of the set 3 to 9 (San Marco, the Fat rabbit). A c whose 0 leaves, or settles on no cycle of
+  at most 64 points, gets a sentence and no picture.
   How a picture is made. A ray is walked from the eye, a step as long as a point of the picture is wide there.
   The formula says kept or not kept and nothing of how far the kept points are, so nothing shorter is safe. To
   walk only where something is, the view is first cut into boxes (128 across, 80 up, 256 deep, each as deep as
@@ -893,14 +958,18 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
   picture (a quarter of the points each way) comes at once, the fine one a part each frame. "Steps a point is
   followed" is 80 as in the measurements, or 160, 320, 640: more steps take away the points that leave later.
   Checked (`python slides/formula_page.py --check`, a headless browser that draws on the processor). (1) The
-  step: four pages of every fractal, 300 by 300 places, three through 0 and one that leans beside it, the page's
-  formula against `formula.cut` and `formula.kept`: of the places either keeps both keep 0.9991 at least (52
-  pages; 1.0000 on 41). What differs lies next to the skin, where the seventh digit decides. (2) The rays: every
+  step: four pages of each of the four fractals and of twelve c typed into the box (the nine custom ones the
+  page held before, one bulb alone, the Rabbit mirrored, a cycle of 7), 300 by 300 places, three through 0 and
+  one that leans beside it, the page's formula against `formula.cut` and `formula.kept`: of the places either
+  keeps both keep 0.9950 at least (64 pages; 1.0000 on 38, and on all sixteen of the four fractals but two
+  flat pages, 0.9999 and 0.9998). What differs lies next to the skin, where the seventh digit decides. For the
+  typed c the page's own numbers (root, direction, L, A, opening, the spine's places) lie within 3e-8 of
+  `formula.py`'s: the spine's places are single precision. (2) The rays: every
   9th point of the picture each way, 1836 rays, on the whole of Twisted and on the Basilica 66 times as large.
-  Of the rays that met the shape, `formula.kept` keeps the place a quarter step behind the meeting on 0.961 and
-  0.985 and does not keep the place a quarter step before it on 0.990 and 0.993 (the rest: parts thinner than
-  half a step). Walked again by `formula.kept`, a step at a time: of 1538 rays that went through, none passes two
-  kept places in a row; of 2134 that met the shape, 2 do before the meeting (Twisted). So a part of the shape as
+  Of the rays that met the shape, `formula.kept` keeps the place a quarter step behind the meeting on 0.942 and
+  0.983 and does not keep the place a quarter step before it on 0.968 and 0.989 (the rest: parts thinner than
+  half a step). Walked again by `formula.kept`, a step at a time: of 1499 rays that went through and 2173 that
+  met the shape, none passes two kept places in a row before its end. So a part of the shape as
   thick as a point of the picture is missed where it is smaller than the places asked in a box lie apart (about
   half a box, 5 points of the picture at full size) and further than a box from anything else: loose dust.
   The points' picture was wrong for a c off the real line and is set right: it tested depth the wrong way
@@ -912,14 +981,18 @@ alone, the middle bulb (the bulb that holds 0), and reaches every other bulb by 
   (`three`): pages 0.992, 0.965, 0.920 on the Basilica, but 0.850 on the Rabbit's upright page, because it puts
   the pair of bulbs on top of the middle bulb into the page across, and 0.648 and 0.556 in space.
 - What is open. The slides and their words (slides 7 and 8 end on "A test for one point of space, not yet a
-  formula"); the 45 bulb that comes twice; the arm of a bulb whose c is off the centre of its bulb of the set
-  (Twisted's crosses the spine at 38 degrees, the formula's line across is square to the spine); the bulb in
+  formula"); the arm of a bulb whose c is off the centre of its bulb of the set, and with it Twisted's rough
+  skin. A quarter about the spine fits the flat part beside it where the bulb is the same on both sides of its
+  spine; Twisted's arm's end lies 53 degrees from the spine instead of 90 (0.21 along the spine, 0.28 to its
+  side), so every second diagonal face of a quarter meets the flat part with a step, on every scale, and the
+  page across is not opened for it. Measuring the fold along the arm as it lies (x less 0.743 y in place of x)
+  was tried in the page's own formula: Twisted's skin is smoother and has holes instead, and the fractal half
+  way to Twisted shows fewer of the bulbs along its edges; it was not kept. Also open: the bulb in
   line beyond the end of a bent spine; a c on the edge of its bulb of the set and off the real line (the Fat
-  rabbit), where nothing checks the spine; an end rule that follows the middle bulb's outline and not its
-  share of the turn alone (the Fat rabbit's hexagon, the places lost where five bulbs meet); the test's first run for a fractal of the reader's own; the formula in the lab
-  (`src/`). The page's ray-traced picture: a c typed in by the reader (the spine is found by `formula.py`, the
-  page is given its places), more than 7 digits (a view smaller than 1/2000 of the whole), and loose dust smaller
-  than half a box.
+  rabbit), where nothing checks the spine; the sheets of the reader's own fractals with the rule as it is now;
+  the test's first run for a fractal of the reader's own; the formula in the lab
+  (`src/`). The page's ray-traced picture: more than 7 digits (a view smaller than 1/2000 of the whole), and
+  loose dust smaller than half a box.
 
 ## Part D's slides
 

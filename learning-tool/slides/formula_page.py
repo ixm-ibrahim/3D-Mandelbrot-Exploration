@@ -9,15 +9,21 @@ not), each with the direction its skin faces and a mark where the other solid ha
 lit, from any side (WebGL). It also holds the three pages through the middle bulb (formula.against's pictures) and
 the numbers of formula.against and formula.against_space.
 
-SAN MARCO AND THE CUSTOM FRACTALS (OWN). The same for each, from what formula_look.py keeps of its sheet: both
-solids on the sheet's grid (300 by 300 by 186 places), the three pages, the numbers. Where the tool's test does not
-run for a c (San Marco, c = -0.76, the Fat rabbit) the page has the formula alone.
+SAN MARCO (OWN). The same, from what formula_look.py keeps of its sheet: the formula's solid on the sheet's grid
+(300 by 300 by 186 places) and the three pages. The tool's test does not run for it.
 
 THE FORMULA, RAY-TRACED. For every fractal the page can also work the formula out itself, for every point of the
 picture, on the graphics card (formula_rt.js, WebGL 2): no grid, so the view can be made as small as single
 precision allows, about 1/2000 of the whole. For that the page holds what the formula takes from c and no more (rt):
-c, L, A, q and the places of a bent spine. `--check` asks the page's formula and formula.cut for the same three
-pages of every fractal and prints how far they agree.
+c, L, A, q, the places of the spine, the four lines that part the middle bulb from what hangs on its ends, and
+by how much the page across is opened.
+
+A C OF YOUR OWN. A c typed into the page's box is worked out by the page itself (formula_c.js: formula.py's
+working out of the spine, the measures, the opening and the parting lines, in the browser) and shown ray-traced,
+with its three pages through the middle bulb.
+
+`--check` asks the page's formula and formula.cut for the same pages of the four fractals and of twelve c that
+it types into the box, and prints how far they agree.
 
     python slides/formula_page.py          makes site_formula/formula.html (the test's grids first: minutes, kept in cache)
     python slides/formula_page.py 1        only the Rabbit's grids (0 the Basilica, 1 the Rabbit, 3 Twisted); no page
@@ -60,7 +66,7 @@ def grids(k):
     np.savez_compressed(path, T=T, F=F, step=st, frame=fr, plate=ep, rule=RULE); return T, F, st, fr, ep
 
 
-RULE = 'spine2'                      # the formula's rule the kept grids were made with (formula.ARM_END and the end rule of fold): another name makes the formula's grids anew
+RULE = 'piece2'                      # the formula's rule the kept grids were made with (formula.ARM_END and the end rule of fold): another name makes the formula's grids anew
 FINER = {0: 3, 1: 3, 3: 2}           # the skins are taken from a grid this many times as fine, worked out near the skin alone (Twisted: the formula's skin has five times the others' points)
 BAND = 2                             # ... within this many places of the coarse grid from the coarse skin
 
@@ -111,30 +117,17 @@ def png64(path):
     return 'data:image/png;base64,' + base64.b64encode(open(path, 'rb').read()).decode('ascii')
 
 
-# San Marco and the custom fractals: the page's key, the button's name, c as formula_look.py takes it, the sheet's
-# title, how far the sheet's box reaches (None: as far as the fractal), whether the tool's test runs for c, a line about it
+# San Marco: the page's key, the button's name, c as formula_look.py takes it, the sheet's title, how far the sheet's
+# box reaches (None: as far as the fractal), whether the tool's test runs for c, a line about it. (Any other c is
+# typed into the page, which works its lines out itself: formula_c.js.)
 OWN = (
     ('sanmarco', 'San Marco', '-0.75+0j', 'San Marco', None, False,
      'c = -0.75: where the Basilica\'s bulb of the set touches the big one. Two bulbs meet at each end and the spine is straight. The tool\'s test does not run here: the path of 0 creeps to its cycle and never settles.'),
-    ('sm76', 'Beside San Marco', '-0.76+0j', 'Custom: next to San Marco, c = -0.76', None, False,
-     'c = -0.76: next to San Marco, inside the Basilica\'s bulb of the set. The tool finds no root for the middle bulb, so it has no test.'),
-    ('p4', 'Cycle of 4, real c', '-1.3107+0j', 'Custom: a bulb on the Basilica\'s bulb (cycle of 4)', None, True,
-     'c = -1.3107: the centre of the bulb on the Basilica\'s bulb of the set. A cycle of 4, two bulbs meet at each end, the spine is straight.'),
-    ('airplane', 'Airplane', '-1.754878+0j', 'Custom: the Airplane, round its middle bulb', 0.5, True,
-     'c = -1.754878: the Airplane, a cycle of 3 on the real line. The middle bulb is 0.11 long and hangs on no other bulb of its cycle. The grid of points holds its surroundings alone; the ray-traced picture holds the whole shape.'),
-    ('kokopelli', 'Kokopelli', '-0.15652+1.032247j', 'Custom: Kokopelli, round its middle bulb', 0.5, True,
-     'c = -0.15652 + 1.032247i: Kokopelli, a cycle of 4. The middle bulb is 0.086 long and hangs on no other bulb of its cycle. The grid of points holds its surroundings alone; the ray-traced picture holds the whole shape.'),
-    ('quarter', 'Twisted\'s centre', '0.2819+0.5301j', 'Custom: the centre of Twisted\'s bulb of the set', None, True,
-     'c = 0.2819 + 0.5301i: the centre of the bulb of the set that Twisted\'s c lies in. A cycle of 4, four bulbs meet at each end.'),
-    ('half', 'Half way to Twisted', '0.26845+0.54255j', 'Custom: half way from the centre of its bulb of the set to Twisted', 1.4, True,
-     'c = 0.26845 + 0.54255i: half way from that centre to Twisted\'s c. The spine lies up to 0.17 off its own direction at 0.'),
-    ('rabbitish', 'Rabbit off centre', '-0.1+0.75j', 'Custom: a Rabbit off the centre of its bulb of the set', 1.5, True,
-     'c = -0.1 + 0.75i: a Rabbit whose c is off the centre of its bulb of the set. The spine lies up to 0.07 off its own direction at 0.'),
-    ('fifth', 'Five bulbs', '-0.5044+0.5628j', 'Custom: five bulbs round the root (the example of custom.py)', None, True,
-     'c = -0.5044 + 0.5628i: a cycle of 5, five bulbs meet at each end (the example of custom.py).'),
-    ('fatrabbit', 'Fat rabbit', '-0.125+0.649519j', 'Custom: Fat rabbit (on the edge of the Rabbit\'s bulb of the set)', None, False,
-     'c = -0.125 + 0.649519i: on the edge of the Rabbit\'s bulb of the set, where the three bulbs touch. The tool\'s test does not run here.'),
 )
+# what --check types into the page's box, besides the four: the page's own working out of a c (formula_c.js) and its formula against formula.py
+TYPED = (('Beside San Marco', '-0.76'), ('Cycle of 4, real c', '-1.3107'), ('Airplane', '-1.754878'), ('Kokopelli', '-0.15652 + 1.032247i'), ('Twisted\'s centre', '0.2819 + 0.5301i'),
+         ('Half way to Twisted', '0.26845+0.54255i'), ('Rabbit off centre', '-0.1 + 0.75i'), ('Five bulbs', '-0.5044, 0.5628'), ('Fat rabbit', '-0.125 + 0.649519i'), ('One bulb alone', '0.1 + 0.2i'),
+         ('The Rabbit, mirrored', '-0.122561 - 0.744862i'), ('Cycle of 7', '0.121 + 0.6106i'))
 ABOUT = {0: 'c = -1: the slides\' Basilica. A cycle of 2, the spine is straight.', 1: 'c = -0.122561 + 0.744862i: the slides\' Rabbit. A cycle of 3, three bulbs meet at each end.',
          3: 'c = 0.255 + 0.555i: the slides\' Twisted. A cycle of 4, four bulbs meet at each end; c is not the centre of its bulb of the set, and the spine is bent.'}
 
@@ -167,14 +160,20 @@ def reach(c, turn):
 
 def rt(c, turn):
     """all the page's own formula (formula_rt.js) is given of a fractal: c, the direction of a straight spine, L,
-    A, q (formula.measures), the places of a bent spine (formula.Chart), the angle the plate is rotated by, how
-    far the solid reaches and how far off the first view's eye stands (reach)"""
-    c = complex(c); L, A, q = FM.measures(c); Ch = FM.chart(c); e = FM.spine_dir(c)
+    A, q (formula.measures), the places of the spine the quarters are measured on (formula.Chart; none where the
+    fold is made about a straight line), where a quarter ends at the partings (formula.piece) their four lines,
+    by how much the page across is opened (formula.opening), the angle the plate is rotated by, how far the solid
+    reaches and how far off the first view's eye stands (reach)"""
+    c = complex(c); L, A, q = FM.measures(c); P = FM.piece(c); Ch = FM.line_chart(c) if P is not None else FM.chart(c); e = FM.spine_dir(c)
+    op = FM.opening(c) if P is not None or Ch is None else (0.0, 0.0)             # (formula._kept_bent opens nothing)
     d = {'c': [c.real, c.imag], 'e': [e.real, e.imag], 'q': int(q), 'hasL': bool(np.isfinite(L)), 'hasA': bool(np.isfinite(A)), 'L': float(L) if np.isfinite(L) else 0.0,
-         'A': float(A) if np.isfinite(A) else 0.0, 'bent': Ch is not None, 'turn': float(turn)}; d.update(reach(c, turn))
+         'A': float(A) if np.isfinite(A) else 0.0, 'bent': Ch is not None, 'piece': P is not None, 'open': [float(op[0]), float(op[1])], 'turn': float(turn)}; d.update(reach(c, turn))
     if Ch is not None:
-        d.update(n=len(Ch.z), half=float(Ch.half), long=float(Ch.long), reach=float(L + (A if np.isfinite(A) else L)),
+        d.update(n=len(Ch.z), half=float(Ch.half), long=float(Ch.long), reach=float(FM.PIECE_LIM if P is not None else L + (A if np.isfinite(A) else L)),
                  spine=base64.b64encode(np.c_[Ch.z.real, Ch.z.imag].astype('<f4').tobytes()).decode('ascii'))
+    if P is not None:
+        (_r, a1, b1), (_w, a2, b2) = FM.partings(c); a0, l0 = Ch.at(np.array([0.0])); flat = lambda z: [round(float(v), 6) for v in np.c_[z.real, z.imag].ravel()]
+        d.update(lim=FM.PIECE_LIM, same=FM.SAME or 1e30, part=[flat(a1), flat(b1), flat(a2), flat(b2)], arm0=[float(a0[0].real), float(a0[0].imag), float(l0[0].real), float(l0[0].imag)])
     return d
 
 
@@ -205,7 +204,7 @@ def page():
         if Vt is not None:
             nT, bT = skin(Vt, Vf, 2); d.update(test={'n': nT, 'b': bT}, pages=['%.3f' % v for v in num['pages']], space=['%.3f' % v for v in num['space']])
         data[key] = d; order.append(key); print('%-20s skin: the test %s points, the formula %d' % (name, d['test']['n'] if d['test'] else 'has no', nF), flush=True)
-    js = open(os.path.join(HERE, 'formula_rt.js'), encoding='utf-8').read()
+    js = open(os.path.join(HERE, 'formula_rt.js'), encoding='utf-8').read() + '\n' + open(os.path.join(HERE, 'formula_c.js'), encoding='utf-8').read()
     html = PAGE.replace('/*RT*/', js).replace('/*ORDER*/', json.dumps(order)).replace('/*DATA*/', json.dumps(data, separators=(',', ':')))
     os.makedirs(os.path.dirname(OUT), exist_ok=True); open(OUT, 'w', encoding='utf-8').write(html)
     print('%s  %.2f MB' % (OUT, os.path.getsize(OUT) / 1e6)); return OUT
@@ -224,6 +223,8 @@ h1{font-size:25px;line-height:1.25;margin:6px 0 4px}h2{font-size:18px;margin:30p
 button{font:inherit;padding:6px 13px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
 button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 button:disabled{color:#b3b6ba;cursor:default;background:var(--paper)}
+input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:17em;max-width:100%}
+input:focus{outline:2px solid var(--blue);outline-offset:1px}input.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 #stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafafa;touch-action:none}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;cursor:grab}canvas:active{cursor:grabbing}
 #note{position:absolute;left:10px;bottom:8px;max-width:calc(100% - 20px);color:var(--grey);font-size:14px;pointer-events:none;background:rgba(250,250,250,.82);padding:1px 7px;border-radius:5px}
@@ -241,6 +242,8 @@ td.none{text-align:left;color:var(--grey)}
 <h1>The test as one formula for space</h1>
 <p class="status">A formula: one step, repeated on the point itself. It looks up no bulb. Measured against the test of slides 7 and 8.</p>
 <div class="row" id="fr"></div>
+<form class="row" id="cform"><label class="cap" for="cbox" style="margin:0">A c of your own</label><input id="cbox" type="text" placeholder="-0.5044 + 0.5628i" autocomplete="off" spellcheck="false">
+<button type="submit" id="cgo">Show this c</button><span class="cap" id="cmsg" style="margin:0" role="status"></span></form>
 <p class="cap" id="about"></p>
 <div class="row" id="md"></div>
 <div id="stage"><canvas id="cv" width="1600" height="1000"></canvas><canvas id="rt" width="800" height="500" hidden></canvas><div id="key"></div><div id="note"></div></div>
@@ -256,7 +259,7 @@ td.none{text-align:left;color:var(--grey)}
 <p class="cap" id="nums"></p>
 
 <h2>Measured against the test</h2>
-<p>Of the places the test or the formula keeps, the share both keep: on the three pages through the middle bulb's middle, and in space. The three of the slides on the grid of this page, the others on the grid of their sheet (300 by 300 by 186 places).</p>
+<p>Of the places the test or the formula keeps, the share both keep: on the three pages through the middle bulb's middle, and in space, on the grid of this page. The tool's test runs for the three fractals of the slides alone.</p>
 <div class="wrap"><table id="tab"></table></div>
 
 <h2>The three pages through the middle bulb</h2>
@@ -265,13 +268,14 @@ td.none{text-align:left;color:var(--grey)}
 
 <h2>Where the two differ, and why</h2>
 <ul>
-<li><b>The 45 bulb of a line across comes twice.</b> The low half of a quarter is the flat page rotated about the arm, the high half the upright page rotated about the upright. They fit only if the flat bulb's 45 bulb hangs at 45 degrees. The Basilica's hangs at 48.55 degrees from the spine, so it comes at 41.45 and at 48.55 degrees above the arm. The test shows one because the tool moves both onto the middle between them, which is chosen, not derived.</li>
-<li><b>A bulb that hangs on the end of a line, off the line, comes out smaller.</b> A quarter is made where the middle bulb is under the point, and beyond an end of a straight line in the one bulb that stands in line with it (the Basilica: there the upright page is the flat page, place for place). The Rabbit's bulbs hang on each end 60 degrees off the line, three to an end. Over them the point gets no quarter; part B's step carries it, and part B's body over a bulb is lower than the bulb stood upright (the blue rims of the page across).</li>
-<li><b>The skin between the three lines is not bare.</b> The formula's body has lobes there (the red of "Both"): 12 to 19 hundredths of the test's volume besides the test. A step without a jump cannot leave them out: next to a bulb's 45 bulb the step is one to one onto the surroundings of the next bulb's 90 bulb, where that bulb's line across rises.</li>
-<li><b>Twisted's spine is bent, and the fold is made about it as it is.</b> Twisted's c is not the centre of its bulb of the Mandelbrot set: 0 does not come back to 0, and the spine leaves 0 at 133 degrees, where the direction that 0's path alone gives (conj(D)) points to 78 and the root lies at 93. The spine is found from c alone, as the straight line of the bulb laid out as a round disc; it lies within 0.0002 of the spine the tool draws by warmth. Folded about the straight line along conj(D), the formula and the test share 0.557 of what either keeps; about the straight line along the spine's direction at 0, 0.625; about the bent spine, 0.739. The tool's own two ways of rotating (approaches 1 and 3) share 0.785 there.</li>
-<li><b>The line across is taken square to the spine.</b> That is the arm where c is the centre of its bulb of the set. Twisted's own arm crosses its spine at 38 degrees (the tool's lines), and the formula does not follow it.</li>
+<li><b>The page across is opened, so that the 45 bulb comes once.</b> The page across is the flat page's quarter about the arm, used four times: 45 degrees either side of the arm. But the bulb that hangs half way round from the arm's end to the spine's end does not hang at 45 degrees of the flat page: the Basilica's hangs at 48.55 degrees from the spine, San Marco's at 59.12, the Rabbit's at 51.13. A quarter rotated as it is holds that bulb and 3.55 (14.12, 6.13) degrees more, and the page across shows the bulb twice, either side of each diagonal. The quarter is opened by that angle: nothing on the arm, all of it on the diagonal, less off the page. The test shows one bulb too, by moving both onto the middle between them.</li>
+<li><b>A quarter ends at the lines that part the middle bulb from what hangs on its ends.</b> Before, it ended at straight lines 180/q degrees from the bulb's line, seen from the line's end (q bulbs meet there). For q = 2 that is no end at all, so the Basilica was folded everywhere and carried bulbs all along its pages. For the Rabbit (60 degrees) and Twisted (45) the straight lines ran through what hangs on the middle bulb itself and cut it off: the Rabbit's page across was a bare eight-sided shape. Folding everywhere is no way out for them: a quarter fits the flat part beside it only where the flat picture is the same on both sides of the line it is made about, which holds for the Basilica's whole picture and for the Rabbit's middle bulb with what hangs on it, not for the Rabbit's whole picture (its skin turns to dust). The lines that leave an end between its bulbs and cross no bulb are the border that the fractal itself has.</li>
+<li><b>No quarter where the place is not measured back as itself.</b> Twisted's bulbs wind into the points where they meet, and its spine with them. A point high above such an end was laid down far to the side of the spine, onto a place that another part of the spine is nearer to: thin blades stood over the roots. A quarter is made only where the place it lays the point onto has the same x and y when it is measured again.</li>
+<li><b>The skin between the three lines is not bare.</b> The formula's body has lobes there (the red of "Both"; the last column of the table). A step without a jump cannot leave them out: next to a bulb's 45 bulb the step is one to one onto the surroundings of the next bulb's 90 bulb, where that bulb's line across rises.</li>
+<li><b>Twisted's spine is bent, and the fold is made about it as it is.</b> Twisted's c is not the centre of its bulb of the Mandelbrot set: 0 does not come back to 0, and the spine leaves 0 at 133 degrees, where the direction that 0's path alone gives (conj(D)) points to 78 and the root lies at 93. The spine is found from c alone, as the straight line of the bulb laid out as a round disc; it lies within 0.0002 of the spine the tool draws by warmth. Measured with the rule for a quarter's end that the formula had before this one: folded about the straight line along conj(D), the formula and the test share 0.557 of what either keeps; about the straight line along the spine's direction at 0, 0.625; about the bent spine, 0.739 (the table has today's number). The tool's own two ways of rotating (approaches 1 and 3) share 0.785 there.</li>
+<li><b>Twisted's skin stays rough.</b> A quarter about the spine fits the flat part beside it where the bulb is the same on both sides of its spine. Where c is the centre of its bulb of the set that nearly holds (the Rabbit; Twisted's centre, c = 0.2819 + 0.5301i: type it in). Twisted's own bulb is not: its arm's end lies 53 degrees from the spine instead of 90, so the arm's end on the left of the spine lies 0.21 towards the root and the one on the right 0.21 towards the far end. Every second diagonal face of a quarter then meets the flat part with a step, and the steps repeat on every scale. The page across is not opened for it either: the opening is made for an arm square to the spine and is left out from 15 degrees off. Measuring the fold along the arm as it lies (a sheared measure) was tried: the skin is smoother and has holes instead.</li>
 </ul>
-<p class="cap">The formula and the measuring: <code>learning-tool/slides/formula.py</code>. This page: <code>learning-tool/slides/formula_page.py</code>; its own formula, for the ray-traced picture: <code>learning-tool/slides/formula_rt.js</code>.</p>
+<p class="cap">The formula and the measuring: <code>learning-tool/slides/formula.py</code>. This page: <code>learning-tool/slides/formula_page.py</code>; its own formula, for the ray-traced picture: <code>learning-tool/slides/formula_rt.js</code>; what it works out of a c that is typed in: <code>learning-tool/slides/formula_c.js</code>.</p>
 </main>
 <script>
 /*RT*/
@@ -325,25 +329,47 @@ async function draw(){if(!gl||mode==="rt")return;size();const D=DATA[cur],k=cur,
   $("count").textContent=got.map((g,i)=>(sets[i][0]==="test"?"the test ":"the formula ")+g.n.toLocaleString("en")+" points of skin").join(", ");}
 function press(box,val){for(const b of box.children)if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",b.dataset.v===val?"true":"false");}
 function rtState(s){window.RTSTATE=s;const z=s.zoom;$("rtstate").textContent="Seen "+(z>=100?Math.round(z):z>=10?z.toFixed(1):z.toFixed(2))+" times as large"+(s.end?" (as far in as the numbers go)":"")+(s.done?".":s.coarse?", coarse picture.":", sharpening.");}
-function show(){const D=DATA[cur];
+function say(t){$("cmsg").textContent=t;}
+// a c typed into the page: formula_c.js works out all the formula takes from it, formula_rt.js draws it (now: at once, for --check)
+function typed(text,now){const c=FC.parse(text);
+  if(!c){say("The page cannot read this as a number. Write it as -0.5044 + 0.5628i.");return false;}
+  if(rtOK===false){say("This browser cannot make the ray-traced picture, the only picture the page has for a c of your own.");return false;}
+  const go=()=>{let r;try{r=FC.derive(c);}catch(e){console.error(e);say("The page could not work out the lines of this c.");return false;}
+    if(!r.ok){say(r.why);return false;}
+    if(rtOK)RT.forget("typed");const f=r.facts,bent=f.bent.indexOf("is bent")===0;
+    DATA.typed=Object.assign({name:"c = "+f.c,typed:1,own:2,test:null,pages:null,space:null,cuts:null,ends:"",rt:r.rt,
+      about:"c = "+f.c+": a cycle of "+f.period+(f.period>1?(f.q>1?", "+f.q+" bulbs meet at each end":", the middle bulb hangs on no other bulb of its cycle")+"; the spine is "+(bent?"bent":"straight")+".":": one bulb alone, no chain of bulbs, so nothing ends the lines.")+
+        " Worked out by this page from c alone"+(r.rt.piece||f.period<2||(!bent&&f.q%2===0)?"":" (the lines that part the middle bulb from what hangs on its ends were not found: a quarter ends at straight lines instead)")+". It has the ray-traced picture for it, and the three pages below."},f);
+    cur="typed";mode="rt";say("");show();return true;};
+  if(now)return go();say("Working out the lines of this c.");setTimeout(go,30);return true;}
+// the three pages through 0 of a typed c, asked of the page's own formula -> a picture
+function pagesOf(d){const n=360,gap=6,lim=d.hasL?Math.max(0.25,Math.min(1.2,2.2*d.L)):1.6,c=el("canvas",{width:3*n+2*gap,height:n}),g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,n);
+  for(let pl=0;pl<3;pl++){const u=RT.cut(pl,lim,n,d.e,80),im=g.createImageData(n,n);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=u[(n-1-y)*n+x]?40:245,o=4*(y*n+x);im.data[o]=im.data[o+1]=im.data[o+2]=v;im.data[o+3]=255;}g.putImageData(im,pl*(n+gap),0);}
+  return {src:c.toDataURL("image/png"),wide:String(parseFloat((2*lim).toFixed(2)))};}
+function show(){let D=DATA[cur];
+  if(D.typed)mode="rt";
   if(!D.test&&(mode==="test"||mode==="both"))mode="formula";
   if(mode==="rt"&&rtOK===null){if(!wait){wait=true;press($("fr"),cur);press($("md"),mode);$("rtrow").hidden=false;$("rtstate").textContent="Getting the graphics card ready.";
     setTimeout(()=>{rtOK=RT.init(rc,rtState);if(rtOK&&Q.get("rs"))RT.scale(parseFloat(Q.get("rs")));wait=false;show();},40);}return;}
-  if(mode==="rt"&&!rtOK)mode="formula";
+  if(mode==="rt"&&!rtOK){if(D.typed){cur=ORDER[0];D=DATA[cur];say("This browser cannot make the ray-traced picture, the only picture the page has for a c of your own.");}mode="formula";}
   const rt=mode==="rt";
-  press($("fr"),cur);press($("md"),mode);press($("rounds"),String(steps));
-  for(const b of $("md").children){if(b.dataset.v==="test"||b.dataset.v==="both")b.disabled=!D.test;if(b.dataset.v==="rt")b.disabled=rtOK===false;}
+  press($("fr"),cur);press($("md"),mode);press($("rounds"),String(steps));$("cbox").className=D.typed?"on":"";
+  for(const b of $("md").children){if(b.dataset.v==="formula")b.disabled=!!D.typed;if(b.dataset.v==="test"||b.dataset.v==="both")b.disabled=!D.test;if(b.dataset.v==="rt")b.disabled=rtOK===false;}
   cv.hidden=rt;rc.hidden=!rt;$("rtrow").hidden=!rt;$("note").textContent=rt?NOTES.rt:NOTES.pts;$("mid").hidden=!D.rt.hasL;
-  $("about").textContent=D.about+(D.test?"":" This page has the formula alone for it.");
+  $("about").textContent=D.about+(D.test||D.typed?"":" This page has the formula alone for it.");
   $("line").textContent=LINES[mode]+(rtOK===false?" (This browser cannot make the ray-traced picture: it needs WebGL 2 with pictures of decimal numbers.)":"");
   $("ends").textContent=rt?"No grid and no window: the whole shape.":D.ends;
   const key=$("key");key.style.display=mode==="both"?"":"none";key.innerHTML='<i style="background:#d4482e"></i>the formula alone<i style="background:#3a7acc"></i>the test alone';
-  $("cuts").src=D.cuts;$("cutcap").textContent="The flat page, the upright page over the spine, the page across. "+(D.test?"Grey: both keep the place. Blue: the test alone. Red: the formula alone.":"Grey: the formula keeps the place. The tool's test does not run for this c.");
-  $("nums").textContent="For "+D.name+" (c = "+D.c+", a cycle of "+D.period+"): the spine leaves 0 at "+D.e+" degrees and "+D.bent+". L = "+D.L+", A = "+D.A+", q = "+D.q+". All of it comes from the path of 0 under z·z + c.";
+  $("nums").textContent="For "+(D.typed?D.name:D.name+" (c = "+D.c+")")+", a cycle of "+D.period+": the spine leaves 0 at "+D.e+" degrees and "+D.bent+". L = "+D.L+", A = "+D.A+", q = "+D.q+". All of it comes from the path of 0 under z·z + c.";
   for(const r of document.querySelectorAll("#tab tr[data-k]"))r.className=r.dataset.k===cur?"on":"";
-  if(rt){$("count").textContent="";RT.show(cur,D.rt);RT.start();}else{if(rtOK)RT.stop();ask();}}
+  if(rt){$("count").textContent="";RT.show(cur,D.rt);RT.start();}else{if(rtOK)RT.stop();ask();}
+  if(D.typed&&!D.cuts){const pg=pagesOf(D.rt);D.cuts=pg.src;D.wide=pg.wide;}
+  $("cuts").src=D.cuts;$("cutcap").textContent="The flat page, the upright page over the spine, the page across. "+(D.typed?"Each "+D.wide+" wide, worked out by this page. Dark: the formula keeps the place.":
+    D.test?"Grey: both keep the place. Blue: the test alone. Red: the formula alone.":"Grey: the formula keeps the place. The tool's test does not run for this c.");}
 function build(){const fr=$("fr"),md=$("md"),rd=$("rounds");
-  ORDER.forEach((k,i)=>{if(i>0&&DATA[k].own!==DATA[ORDER[i-1]].own)fr.appendChild(el("span",{"class":"sep"}));const b=el("button",{"data-v":k},DATA[k].name);b.onclick=()=>{cur=k;show();};fr.appendChild(b);});
+  ORDER.forEach(k=>{const b=el("button",{"data-v":k},DATA[k].name);b.onclick=()=>{cur=k;say("");show();};fr.appendChild(b);});
+  $("cform").addEventListener("submit",e=>{e.preventDefault();typed($("cbox").value);});
   for(const m of MODES){if(m[0]==="rt")md.appendChild(el("span",{"class":"sep"}));const b=el("button",{"data-v":m[0]},m[1]);b.onclick=()=>{mode=m[0];show();};md.appendChild(b);}
   for(const n of STEPS){const b=el("button",{"data-v":String(n)},String(n));b.onclick=()=>{steps=n;RT.rounds(n);press(rd,String(n));};rd.appendChild(b);}
   $("step").textContent=
@@ -358,10 +384,20 @@ function build(){const fr=$("fr"),md=$("md"),rd=$("rounds");
    "                    |y| >= |h|         (x, y, h) <- (h, y, -x)    a quarter about the arm\n"+
    "                    |h| >  |y|         (x, y, h) <- (y, -h, -x)   about the upright, then the spine\n"+
    "   Its new flat place z is the spine's place x along it, and y to the left of it.\n"+
-   "   A quarter is made only between the ends of its line (|x| < L, |y| < A, |h| < A) and within\n"+
-   "   180/q degrees of the line, seen from the nearer end. Beyond an end it goes on into a bulb\n"+
-   "   standing in line with it (q even), within the same 180/q degrees: about the upright, and\n"+
-   "   about a straight spine and its arm.\n"+
+   "   Beside the page across the quarter is opened: phi, the angle between the new place and the\n"+
+   "   arm, becomes phi - D · t·t·(3 - 2t) · (1 - |h| / |x|), t = phi / 45 (x, h: the new ones).\n"+
+   "   D is the angle that puts the bulb half way round from the arm's end to the spine's end on\n"+
+   "   the diagonal: 45 less the angle at which it hangs.\n\n"+
+   "   WHERE A QUARTER ENDS. From each of the bulb's four ends (the root, the far end, the arm's\n"+
+   "   two ends) lines run out between the bulbs that meet there and cross no bulb. They part the\n"+
+   "   plane: the middle bulb's own piece, and what hangs on each end. A quarter is made if the\n"+
+   "   point's own flat place, the place it is laid onto and the way to that place lie\n"+
+   "     about the spine               beyond neither end of the spine\n"+
+   "     about the arm, the upright    beyond none of the four ends\n"+
+   "   and if the place it is laid onto is measured back as that same place (x and y again).\n"+
+   "   Two bulbs at each end of a straight spine (the Basilica, San Marco): nothing hangs off the\n"+
+   "   line there. The quarter is made everywhere, and beyond an end it goes on into the bulb that\n"+
+   "   stands in line: about the upright, and about the spine and the arm.\n"+
    "   A point that gets no quarter stays: another bulb is under it, and step 2 takes it on.\n\n"+
    "2. One step of part B's formula (the furthest point):\n"+
    "     z <- z · z + c\n"+
@@ -387,7 +423,8 @@ function build(){const fr=$("fr"),md=$("md"),rd=$("rounds");
   $("zin").onclick=()=>RT.zoom(0.5);$("zout").onclick=()=>RT.zoom(2);$("mid").onclick=()=>RT.middle();
   window.addEventListener("resize",ask);}
 build();if(typeof DecompressionStream==="undefined"){$("note").textContent="This browser is too old to unpack the picture. The pages and the numbers below are whole.";}else{setup();}show();
-window.PAGE={go:function(k,m){cur=k;if(m)mode=m;show();}};
+window.PAGE={go:function(k,m){cur=k;if(m)mode=m;show();},typed:function(t){return typed(t,true);}};
+if(Q.get("c")){$("cbox").value=Q.get("c");typed(Q.get("c"));}
 </script></body></html>
 '''
 
@@ -403,44 +440,70 @@ _BROWSER = ("const {chromium}=require('playwright');(async()=>{const b=await chr
 
 
 def look(path):
-    """the page in a headless browser: the points of three fractals, and the ray-traced picture of four (whole and far in)"""
+    """the page in a headless browser: the points of three fractals, the ray-traced picture of the four (whole and far in), and a c typed into the box"""
     png = os.path.join(FM.LOOKS, 'formula_page.png'); done = "await p.waitForFunction(()=>window.RTSTATE&&window.RTSTATE.done,null,{timeout:600000});"
     js = (_BROWSER % (1100, 900)) + "await p.goto('file://%s?rs=0.6');await p.waitForTimeout(2500);const shot=async n=>p.screenshot({path:'%s'.replace('.png',n+'.png')});await shot('');" % (path, png)
-    js += "for(const [n,k,m] of [['_1','1','formula'],['_2','1','both'],['_3','3','formula'],['_4','half','both'],['_5','sanmarco','formula']]){await p.evaluate(a=>PAGE.go(a[0],a[1]),[k,m]);await p.waitForTimeout(2000);await shot(n);}"
-    js += "for(const k of ['3','0','sanmarco','kokopelli']){await p.evaluate(a=>PAGE.go(a,'rt'),k);await p.waitForFunction(()=>RT.able(),null,{timeout:300000});await p.waitForTimeout(300);" + done + "await shot('_rt_'+k);}"
-    js += "await p.evaluate(()=>{RT.middle();});await p.waitForTimeout(300);" + done + "await shot('_rt_kokopelli_in');"
-    js += "await p.evaluate(()=>PAGE.go('1','rt'));await p.waitForTimeout(300);" + done + "await p.click('#top');await p.waitForTimeout(300);" + done + "await shot('_rt_1_above');"
+    js += "for(const [n,k,m] of [['_1','1','formula'],['_2','1','both'],['_3','3','formula'],['_5','sanmarco','formula']]){await p.evaluate(a=>PAGE.go(a[0],a[1]),[k,m]);await p.waitForTimeout(2000);await shot(n);}"
+    js += "for(const k of ['3','0','sanmarco','1']){await p.evaluate(a=>PAGE.go(a,'rt'),k);await p.waitForFunction(()=>RT.able(),null,{timeout:300000});await p.waitForTimeout(300);" + done + "await shot('_rt_'+k);}"
+    js += "await p.click('#top');await p.waitForTimeout(300);" + done + "await shot('_rt_1_above');"
     js += "await p.evaluate(()=>PAGE.go('3','rt'));await p.waitForTimeout(300);" + done + "for(let i=0;i<5;i++){await p.evaluate(()=>RT.zoom(0.25));await p.waitForTimeout(400);}" + done + "await shot('_rt_3_in');"
+    js += "await p.fill('#cbox','-0.15652 + 1.032247i');await p.click('#cgo');await p.waitForFunction(()=>DATA.typed&&DATA.typed.cuts,null,{timeout:300000});await p.waitForTimeout(300);" + done + "await shot('_typed');"
+    js += "await p.evaluate(()=>{RT.middle();});await p.waitForTimeout(300);" + done + "await shot('_typed_in');await p.screenshot({path:'%s'.replace('.png','_typed_whole.png'),fullPage:true});" % png
+    js += "await p.fill('#cbox','0.5 + 0.5i');await p.click('#cgo');await p.waitForTimeout(1500);await shot('_typed_none');"
     js += "await p.evaluate(()=>PAGE.go('0','formula'));await p.waitForTimeout(800);await p.screenshot({path:'%s'.replace('.png','_whole.png'),fullPage:true});console.log('problems:',JSON.stringify(errs));await b.close();})();" % png
     print(_node(js, 1500))
 
 
 def check(path, n=300):
     """THE PAGE'S OWN FORMULA (formula_rt.js: single precision, on the graphics card) AGAINST formula.py (double
-    precision). Two checks, printed.
+    precision). Three checks, printed.
 
-    1. THE STEP. Four pages of every fractal, n by n places each, in the frame of the spine's direction at 0: the
-       flat page, the upright page and the page across through 0 (formula.cut), and a page that leans, beside 0
-       (formula.kept), which the fold meets in all its cases -> of the places either keeps, the share both keep. The
-       two differ where a place lies next to the skin: there the seventh digit decides.
-    2. THE RAYS (rays). The ray-traced picture itself, for the whole of Twisted and for a place 60 times as large
+    1. THE STEP. Four pages of each of the page's four fractals, n by n places each, in the frame of the spine's
+       direction at 0: the flat page, the upright page and the page across through 0 (formula.cut), and a page that
+       leans, beside 0 (formula.kept), which the fold meets in all its cases -> of the places either keeps, the
+       share both keep. The two differ where a place lies next to the skin: there the seventh digit decides.
+    2. A C THAT IS TYPED IN (TYPED). The same four pages for each, the c typed into the page's box: the page works
+       out the spine, the measures, the opening and the parting lines itself (formula_c.js). Beside the shares:
+       how far the page's numbers lie from formula.py's (the root, the spine's direction, L and A, the opening,
+       the spine's places).
+    3. THE RAYS (rays). The ray-traced picture itself, for the whole of Twisted and for a place 60 times as large
        on the Basilica."""
-    js = (_BROWSER % (500, 400)) + "await p.goto('file://%s?m=rt&rs=0.3');await p.waitForFunction(()=>RT.able(),null,{timeout:300000});const out={};" % path
-    js += ("for(const k of await p.evaluate(()=>ORDER)){out[k]=await p.evaluate(a=>{const d=DATA[a[0]].rt;RT.stop();RT.show(a[0],d);const lim=Math.max(0.25,Math.min(1.2,2.2*(d.hasL?d.L:1)));"
-           "return {lim:lim,cuts:[0,1,2,3].map(pl=>{const u=RT.cut(pl,lim,a[1],d.e),o=new Uint8Array(Math.ceil(u.length/8));for(let i=0;i<u.length;i++)if(u[i])o[i>>3]|=128>>(i&7);"
-           "let t='';for(let i=0;i<o.length;i+=4096)t+=String.fromCharCode.apply(null,o.subarray(i,i+4096));return btoa(t);})};},[k,%d]);}" % n)
-    js += "console.log(JSON.stringify({out:out,errs:errs}));await b.close();})();"
+    cuts = ("const cuts=(d,n)=>{RT.stop();const lim=Math.max(0.25,Math.min(1.2,2.2*(d.hasL?d.L:1)));"
+            "return {lim:lim,cuts:[0,1,2,3].map(pl=>{const u=RT.cut(pl,lim,n,d.e),o=new Uint8Array(Math.ceil(u.length/8));for(let i=0;i<u.length;i++)if(u[i])o[i>>3]|=128>>(i&7);"
+            "let t='';for(let i=0;i<o.length;i+=4096)t+=String.fromCharCode.apply(null,o.subarray(i,i+4096));return btoa(t);})};};")
+    js = (_BROWSER % (500, 400)) + "await p.goto('file://%s?m=rt&rs=0.3');await p.waitForFunction(()=>RT.able(),null,{timeout:300000});const out={},typed={};" % path
+    js += "for(const k of await p.evaluate(()=>ORDER)){out[k]=await p.evaluate(a=>{%s const d=DATA[a[0]].rt;RT.show(a[0],d);return cuts(d,a[1]);},[k,%d]);}" % (cuts, n)
+    js += ("for(const t of %s){typed[t]=await p.evaluate(a=>{%s const t0=performance.now();if(!PAGE.typed(a[0]))return {none:document.getElementById('cmsg').textContent};"
+           "const d=DATA.typed.rt,r=cuts(d,a[1]),c=FC.parse(a[0]),F=FC.make(c),S=F.spine();r.ms=performance.now()-t0;r.c=c;r.piece=d.piece;r.bent=d.bent;r.open=d.open;r.e=d.e;r.root=F.root();"
+           "r.L=d.hasL?d.L:null;r.A=d.hasA?d.A:null;r.q=d.q;r.turn=d.turn;r.box=d.box;r.far=d.far;r.spine=d.bent?Array.from(d.spine):null;return r;},[t,%d]);}" % (json.dumps([t for _n, t in TYPED] + ['0.5 + 0.5i']), cuts, n))
+    js += "console.log(JSON.stringify({out:out,typed:typed,errs:errs}));await b.close();})();"
     got = json.loads(_node(js, 1500)); names = dict([(str(k), v[0]) for k, v in FM.FRACTALS.items()] + [(o[0], o[1]) for o in OWN]); cs = dict([(str(k), v[1]) for k, v in FM.FRACTALS.items()] + [(o[0], complex(o[2])) for o in OWN])
     print('problems:', got['errs']); worst = 1.0
-    for key, r in got['out'].items():
-        c = cs[key]; row = []; lim = r['lim']; s = np.linspace(-lim, lim, n); A, Bb = np.meshgrid(s, s[::-1]); f = FM.spine_dir(c)
+
+    def shares(c, r):
+        row = []; lim = r['lim']; s = np.linspace(-lim, lim, n); A, Bb = np.meshgrid(s, s[::-1]); f = FM.spine_dir(c)
         for i, plane in enumerate(('xy', 'xz', 'yz', 'leans')):
             g = np.unpackbits(np.frombuffer(base64.b64decode(r['cuts'][i]), np.uint8))[:n * n].reshape(n, n)[::-1].astype(bool)
             if i < 3: k = FM.cut(c, plane, lim=lim, n=n)
             else: x = 0.8 * A - 0.36 * Bb + 0.07 * 0.48; y = 0.6 * A + 0.48 * Bb - 0.07 * 0.64; zz = (x + 1j * y) * f; k = FM.kept(c, zz.real, zz.imag, 0.8 * Bb + 0.07 * 0.6)
             row.append(float((g & k).sum()) / max(1, int((g | k).sum())))
-        worst = min(worst, min(row)); print('%-20s pages %.2f wide: flat %.4f  upright %.4f  across %.4f  leaning %.4f' % ((names[key], 2 * lim) + tuple(row)), flush=True)
-    print('the least share: %.4f' % worst); rays(path); return worst
+        return row
+    for key, r in got['out'].items():
+        row = shares(cs[key], r); worst = min(worst, min(row)); print('%-22s pages %.2f wide: flat %.4f  upright %.4f  across %.4f  leaning %.4f' % ((names[key], 2 * r['lim']) + tuple(row)), flush=True)
+    print('typed into the box:')
+    for name, text in TYPED:
+        r = got['typed'][text]
+        if 'none' in r: print('%-22s the page shows nothing: %s' % (name, r['none'])); worst = 0.0; continue
+        c = complex(*r['c']); row = shares(c, r); worst = min(worst, min(row)); L, A, q = FM.measures(c); P = FM.piece(c); Ch = FM.line_chart(c) if P is not None else FM.chart(c)
+        op = FM.opening(c) if P is not None or Ch is None else (0.0, 0.0); off = [abs(complex(*r['root']) - FM.root(c)), abs(complex(*r['e']) - FM.spine_dir(c)), max(abs(r['open'][0] - op[0]), abs(r['open'][1] - op[1]))]
+        for mine, theirs in ((r['L'], L), (r['A'], A)): off.append(abs(mine - theirs) if mine is not None and np.isfinite(theirs) else float((mine is None) != (not np.isfinite(theirs))))
+        if r['spine'] is not None and Ch is not None and len(r['spine']) == 2 * len(Ch.z): z = np.array(r['spine']).reshape(-1, 2); off.append(float(np.abs(z[:, 0] + 1j * z[:, 1] - Ch.z).max()))
+        else: off.append(float((r['spine'] is None) != (Ch is None)))
+        same = r['q'] == q and r['piece'] == (P is not None) and r['bent'] == (Ch is not None)
+        print('%-22s pages %.2f wide: flat %.4f  upright %.4f  across %.4f  leaning %.4f   the page\'s numbers off by at most %.1e%s, worked out in %.1f s' % (
+            (name, 2 * r['lim']) + tuple(row) + (max(off), '' if same else ' (q, or the rule for the ends, is ANOTHER)', r['ms'] / 1000)), flush=True)
+        if not same: worst = 0.0
+    r = got['typed']['0.5 + 0.5i']; print('%-22s %s' % ('c = 0.5 + 0.5i', 'the page says: ' + r['none'] if 'none' in r else 'the page draws it, and should not')); print('the least share: %.4f' % worst); rays(path); return worst
 
 
 def rays(path, every=9):

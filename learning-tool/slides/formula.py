@@ -31,12 +31,26 @@ the spine. q: how many bulbs meet at each end.
            |y| smallest : the upright page.  A quarter about the spine:   (x, y, h) <- (x, -h, y)
            |x| smallest : the page across.   |y| >= |h|, a quarter about the arm:   (x, y, h) <- (h, y, -x)
                                              |h| >  |y|, about the upright and the spine: (x, y, h) <- (y, -h, -x)
-       The point's new flat place is the spine's place x along it, and y to the left of it. A quarter is made
-       between the ends of its line (|x| < L, |y| < A, |h| < A), inside the middle bulb's own share of the full
-       turn at each end: q bulbs meet there, so within 180/q degrees of the line as seen from the end. Beyond an
-       end of a straight spine it is made in the bulb that stands in line with the line: there is one when q is
-       even, within the same 180/q degrees on the far side. A point that gets no quarter stays as it is: another
-       bulb is under it, and step 2 takes it on (see fold).
+       The point's new flat place is the spine's place x along it, and y to the left of it. Beside the page
+       across the quarter is opened (opening, opened): the bulb half way round from the arm's end to the
+       spine's end is put on the page's diagonal, where a quarter rotated as it is shows it twice.
+       WHERE A QUARTER ENDS (partings, Piece, _kept_piece). From each of the middle bulb's four ends (the root,
+       the far end, the arm's two ends) lines run out between the bulbs that meet there and cross no bulb. They
+       part the plane into the middle bulb's own piece (the bulb with all that hangs on it between its ends) and
+       what hangs on each end. A quarter is made where the point's own flat place, the place it is laid onto and
+       the way to that place lie on the middle bulb's side: about the spine, beyond neither end of the spine;
+       about the arm and the upright, beyond none of the four ends. And it is made only where the place it lays
+       the point onto is measured back as that same place (SAME): where a spine winds into its root (Twisted) a
+       place far to its side is nearer to another part of it.
+       Where two bulbs meet at each end of a straight spine (the Basilica, San Marco) nothing hangs off the line:
+       the quarter is made everywhere, and beyond an end it goes on into the bulb that stands in line (fold).
+       A point that gets no quarter stays as it is: another bulb is under it, and step 2 takes it on.
+       THE RULE BEFORE THIS ONE (ENDS = 'cone', fold): a quarter ended at straight lines 180/q degrees from its
+       line, seen from the line's end. For q = 2 that is no end; for q = 3 and 4 the lines cut through what hangs
+       on the middle bulb itself (the Rabbit's page across was a bare eight-sided shape). It is still the rule
+       where the parting lines are not found. Folding everywhere instead was tried: the Rabbit's three pages are
+       then whole copies of the flat page, and its skin is dust, because a quarter fits the flat part beside it
+       only where the flat picture is the same on both sides of the line the quarter is made about.
     2. PART B'S STEP (its first pick, picks.py 'far'):   z <- z*z + c,   h <- h * (2 |z| + |h|)
     3. STAND UP AGAIN, only a point that step 1 laid down about a straight spine or its arm beyond that line's
        end: (x', y', h') <- (x', h', -y'), a quarter back about the line step 2 has laid the spine and the arm
@@ -48,9 +62,10 @@ three lines and asked again", step 2 is "part B decides", one step of it at a ti
 formula is z*z + c. For a c on the real line whose bulbs meet two at a time (the Basilica, San Marco) it is z*z + c
 on the upright page as well, x + ih for z: that page is the flat page, place for place.
 
-Folded about the straight line along e, as the formula was, Twisted and the test (lie.kept) share 0.557 of the
-places either keeps; about the straight line along the spine's own direction at 0 (BENT = False), 0.625; about the
-spine, 0.739. The tool's two ways of rotating (approaches 1 and 3) share 0.785 of what either keeps there.
+Measured with the rule before this one (ENDS = 'cone', OPEN = False): folded about the straight line along e, as
+the formula was, Twisted and the test (lie.kept) share 0.557 of the places either keeps; about the straight line
+along the spine's own direction at 0 (BENT = False), 0.625; about the spine, 0.739. The tool's two ways of rotating
+(approaches 1 and 3) share 0.785 of what either keeps there.
 
 What was tried besides (STEPS): 'top', 'side', 'near' (part B's other heights), 'ball' (squared about the upright:
 the angle above the plane doubled as well) and `three` (no fold: the point is squared about the line it stands
@@ -58,6 +73,7 @@ beside; it puts the Rabbit's top pair of bulbs into the page across, not the upr
 
     import formula as FM
     FM.spine(c), FM.spine_dir(c), FM.root(c), FM.arm_end(c), FM.meet(c)   # the spine, its direction at 0, the root, the arm's reach, how many bulbs meet: from c alone
+    FM.partings(c), FM.opening(c)        # the lines that part the middle bulb from what hangs on its ends; by how much the page across is opened
     FM.kept(c, X, Y, H)                  # points of space (the fractal's own plane, heights) -> kept
     FM.cut(c, 'yz')                      # a cut through the middle bulb's middle, in the frame of e
     FM.against(k), FM.against_space(k)   # the formula against the test (lie.kept): the three pages, the whole solid
@@ -395,12 +411,264 @@ def measures(c):
     return Ch.half, (np.inf if w is None else abs(float(Ch.of(np.array([w]))[1][0]))), meet(c)
 
 
+# ------------------------------------------------------------------------------------------------ the middle bulb's own piece of the plane
+def _height(c, z, most=20000, big=1e12):
+    """outside the fractal: (the log of how high z stands above it, the direction uphill); (None, None): z does not leave"""
+    w = complex(z); d = 1 + 0j; n = 0
+    while n < most:
+        if abs(w) > big: break
+        d = 2 * w * d; w = w * w + c; n += 1
+        if abs(d) > 1e150: d *= 1e-100
+    else: return None, None
+    g = (d / w).conjugate(); return math.log(math.log(abs(w))) - n * math.log(2.0), g / abs(g)
+
+
+def _off(c, z):
+    """about how far z is from the fractal (0: it does not leave)"""
+    w = complex(z); d = 1 + 0j
+    for _ in range(20000):
+        if abs(w) > 1e6: break
+        d = 2 * w * d; w = w * w + c
+    else: return 0.0
+    a = abs(w); return a * math.log(a) / abs(d) if 0 < abs(d) < 1e300 else 0.0
+
+
+def _climb(c, z, R=3.0, most=6000):
+    """the line of steepest climb from z, outside the fractal, out to |z| = R -> places. It crosses no bulb."""
+    pts = [complex(z)]
+    for _ in range(most):
+        z = pts[-1]
+        if abs(z) >= R: break
+        g, d = _height(c, z)
+        if d is None: break
+        s = min(0.3 * _off(c, z), 0.03) or 1e-6; g2, d2 = _height(c, z + 0.5 * s * d)
+        pts.append(z + s * (d if d2 is None else d2))
+    return np.array(pts)
+
+
+def _gaps(c, E, k):
+    """the k widest ways out between the bulbs that meet at E -> one place in each, in order round E (None: fewer are
+    found). Looked for on a small circle about E: a run of places that leave is a way out, its highest place is
+    taken, and of the runs the k highest. Where the bulbs only touch (San Marco) the ways out are hair-thin near E:
+    the circle is made larger and looked at more finely until k are found."""
+    for delta in (0.02, 0.05, 0.1, 0.2, 0.35):
+        rad = delta * max(abs(E), 0.05)
+        for n in (4096, 32768):
+            th = np.arange(n) * 2 * math.pi / n; w = E + rad * np.exp(1j * th); G = np.full(n, -np.inf); live = np.arange(n)
+            for i in range(4000):
+                a = np.abs(w); out = a > 1e6
+                if out.any(): G[live[out]] = np.log(np.log(a[out])) - i * math.log(2.0); w = w[~out]; live = live[~out]
+                if live.size == 0: break
+                w = w * w + c
+            fin = np.isfinite(G)
+            if not fin.any() or fin.all(): continue
+            idx = (np.arange(n) + int(np.argmin(G))) % n; f = fin[idx]; runs = []; start = None
+            for j in range(n):
+                if f[j] and start is None: start = j
+                if start is not None and (not f[j] or j == n - 1):
+                    seg = idx[start:(j + 1 if f[j] else j)]; runs.append(seg[int(np.argmax(G[seg]))]); start = None
+            if len(runs) >= k:
+                runs.sort(key=lambda j: -G[j]); return [E + rad * np.exp(1j * th[j]) for j in sorted(runs[:k])]
+    return None
+
+
+def _turns(poly):
+    """how often a closed line goes round 0"""
+    d = np.diff(np.angle(np.r_[poly, poly[:1]])); return ((d + math.pi) % (2 * math.pi) - math.pi).sum() / (2 * math.pi)
+
+
+def _home(E, rays):
+    """of the lines that leave E between its bulbs, the two that hold 0 between them, the second to the left of the first (None: none do)"""
+    rays = sorted(rays, key=lambda x: np.angle(x[-1])); k = len(rays)
+    for j in range(k):
+        a, b = rays[j], rays[(j + 1) % k]
+        if abs(_turns(sector(a, b))) > 0.5: return a, b
+    return None
+
+
+def sector(a, b, R=3.2):
+    """the piece of the plane between two lines that leave one place: the first line out, round at |z| = R to the second, and back"""
+    ta, tb = np.angle(a[-1]), np.angle(b[-1])
+    if tb <= ta: tb += 2 * math.pi
+    return np.r_[a, R * np.exp(1j * np.linspace(ta, tb, 64)), b[::-1]]
+
+
+def partings(c):
+    """THE LINES THAT PART THE MIDDLE BULB FROM WHAT HANGS ON ITS ENDS, from c alone -> ((root, line, line),
+    (arm's end, line, line)), each line from its end out to |z| = 3; None where there are none (no chain of bulbs,
+    or the ways out are not found).
+
+    At the root q bulbs meet (two pieces of the fractal where q = 1). Between two neighbours a way leads out of the
+    fractal, and the line of steepest climb from a place of that way runs out to the far distance without crossing
+    a bulb (an external ray, to mathematicians). The two lines next to the middle bulb cut the plane in two: the
+    side that holds 0 is the middle bulb's own side of that end, the other side holds what hangs on the end. The
+    place the climb starts from is first taken nearer the root, by taking the round back with the root staying
+    (Newton's method), to within a ten-thousandth of the bulb's length: the lines then follow the bulbs where they
+    wind into the root (Twisted). The lines at the far end are these through 0. The lines at the arm's ends are
+    the far end's lines taken back through one round to the arm's end (the round lays the arm's end onto the far
+    end without folding), and climbed on from where they stop."""
+    c = complex(c)
+    if c in _PART: return _PART[c]
+    p = period(c); _PART[c] = None
+    if p <= 1: return None
+    r = root(c); g = _gaps(c, r, max(meet(c), 2))
+    if g is None: return None
+    lam = _round(c, p, r)[1]; rays = []
+    for z in g:
+        if abs(lam) > 1.02:
+            for _ in range(200):
+                if abs(z - r) < 1e-4 * abs(r): break
+                u = r + (z - r) / lam
+                for _ in range(40):
+                    v, d = _round(c, p, u); u, was = u - (v - z) / d, u
+                    if abs(u - was) < 1e-15: break
+                if not abs(u - r) < abs(z - r): break
+                z = u
+        rays.append(np.r_[r, _climb(c, z)])
+    home = _home(r, rays); w = arm_place(c)
+    if home is None or w is None: return None
+    if (w * (1j * r).conjugate()).real < 0: w = -w                   # (the arm's end to the left of the spine)
+    back = []
+    for ray in home:
+        pts = [w]
+        for t in -ray[1:]:
+            u = pts[-1]
+            for _ in range(40):
+                v, d = _round(c, p, u)
+                if d == 0: break
+                u, was = u - (v - t) / d, u
+                if abs(u - was) < 1e-15: break
+            if not np.isfinite(abs(u)) or abs(u - pts[-1]) > 0.2: break
+            pts.append(u)
+        back.append(np.r_[np.array(pts[:-1]), _climb(c, pts[-1])] if len(pts) > 2 else None)
+    if back[0] is None or back[1] is None: return None
+    homew = _home(w, back)
+    if homew is None: return None
+    thin = lambda z: np.r_[z[:1], z[1:-1][::max(1, (len(z) - 2) // 400)], z[-1:]]
+    _PART[c] = ((r, thin(home[0]), thin(home[1])), (w, thin(homew[0]), thin(homew[1]))); return _PART[c]
+
+
+_PART = {}
+PIECE_LIM, PIECE_SIZE = 2.2, 2048
+
+
+class Piece:
+    """the plane cut by partings(c), as two maps of PIECE_SIZE places a side over -PIECE_LIM .. PIECE_LIM:
+    beyond a spine's end (`spine`), beyond an arm's end (`arm`). The middle bulb's own piece is what lies beyond
+    no end: the bulb and everything that hangs on it between its four ends."""
+    def __init__(self, c):
+        from PIL import ImageDraw
+        Pt = partings(c); n = PIECE_SIZE; self.ok = Pt is not None; self.maps = np.zeros((2, n, n), np.float32)
+        if not self.ok: return
+        px = lambda z: [((x.real + PIECE_LIM) / (2 * PIECE_LIM) * n - 0.5, (PIECE_LIM - x.imag) / (2 * PIECE_LIM) * n - 0.5) for x in z]
+        for i, (E, a, b) in enumerate(Pt):
+            S = sector(a, b); both = None
+            for poly in (S, -S):
+                im = Image.new('L', (n, n), 0); ImageDraw.Draw(im).polygon(px(poly), fill=255); m = np.asarray(im) > 127; both = m if both is None else both & m
+            self.maps[i] = ~both
+
+    def beyond(self, z, arm=False):
+        """the places z beyond a spine's end (arm: beyond any end) -> bool"""
+        z = np.asarray(z, complex); n = PIECE_SIZE
+        fx = np.clip((z.real + PIECE_LIM) / (2 * PIECE_LIM) * n - 0.5, 0, n - 1.001); fy = np.clip((PIECE_LIM - z.imag) / (2 * PIECE_LIM) * n - 0.5, 0, n - 1.001)
+        ix = fx.astype(np.int64); iy = fy.astype(np.int64); tx = fx - ix; ty = fy - iy; out = None
+        for m in (self.maps[:1] if not arm else self.maps):
+            v = m[iy, ix] * (1 - tx) * (1 - ty) + m[iy, ix + 1] * tx * (1 - ty) + m[iy + 1, ix] * (1 - tx) * ty + m[iy + 1, ix + 1] * tx * ty
+            out = (v > 0.5) if out is None else out | (v > 0.5)
+        return out
+
+
+def piece(c):
+    """the Piece of c (None: the end rule of fold() is used instead: no chain of bulbs, a straight spine with a bulb
+    in line beyond each end, where the fold is made everywhere, or no partings)"""
+    c = complex(c)
+    if c not in _PIECE:
+        _PIECE[c] = None
+        if ENDS == 'piece' and period(c) > 1 and not (spine(c) is None and meet(c) % 2 == 0):
+            P = Piece(c); _PIECE[c] = P if P.ok else None
+    return _PIECE[c]
+
+
+_PIECE = {}
+ENDS = 'piece'                       # where a quarter ends: 'piece' (the partings), or what was the rule before: 'cone' (fold's straight cones)
+
+
+def hang(c, target, about, most=40.0):
+    """the place of the middle bulb's edge that one round takes to `target`: Newton's method from 60 places along
+    `about`; of the answers within `most` degrees of that direction, the one nearest 0 (None: none)"""
+    c = complex(c); p = period(c); found = []
+    for t in np.linspace(0.03, 1.5, 60):
+        w = about * t
+        for _ in range(80):
+            v, d = _round(c, p, w)
+            if d == 0 or not np.isfinite(abs(v)): break
+            w, was = w - (v - target) / d, w
+            if abs(w - was) < 1e-14: break
+        v, d = _round(c, p, w)
+        if not np.isfinite(abs(v)) or abs(v - target) > 1e-9: continue
+        if (w * about.conjugate()).real < abs(w) * math.cos(math.radians(most)): continue
+        found.append(w)
+    return min(found, key=abs) if found else None
+
+
+def opening(c):
+    """BY HOW MANY DEGREES THE PAGE ACROSS IS OPENED, on the root's side of the arm and on the far side -> (dA, dB).
+
+    The page across is made of the flat page's quarter about the arm, used four times (fold). A quarter turn carries
+    45 degrees either side of the arm. But the bulb that hangs half way between the arm's end and the root, the
+    "45 degree bulb" (the round takes its place to the arm's end; internal angle 1/8), does not hang at 45 degrees
+    of the flat page: the Basilica's hangs at 48.55 degrees from the spine, San Marco's at 59.12, the Rabbit's at
+    51.13 and 129.67. So the turned quarter held all of that bulb and then 3.55 (14.12, 6.13) degrees more, and the
+    page across showed it twice, either side of each diagonal. dA = 45 - (the angle between the arm and that bulb's
+    place) is what the quarter must be opened by for the place to lie on the diagonal; dB the same for the bulb
+    between the arm's end and the far end (internal angle 3/8). 0, 0 where there is no chain of bulbs or the
+    places are not found. Where the arm's end does not lie square to the spine (c off the centre of its bulb of
+    the set: Twisted's lies at 53 degrees, measured along the bent spine) the opening is made less, and none from
+    15 degrees off."""
+    c = complex(c)
+    if c in _OPEN: return _OPEN[c]
+    _OPEN[c] = (0.0, 0.0)
+    if not OPEN or period(c) <= 1: return _OPEN[c]
+    w = arm_place(c); Ch = chart(c); e = spine_dir(c)
+    if w is None: return _OPEN[c]
+    co = (lambda z: (lambda x, y, ok: (float(x[0]), float(y[0])))(*Ch.of(np.array([z])))) if Ch is not None else (lambda z: ((z * e.conjugate()).real, (z * e.conjugate()).imag))
+    if co(w)[1] < 0: w = -w
+    xw, yw = co(w); skew = abs(math.degrees(math.atan2(xw, yw))); a = hang(c, w, e * np.exp(1j * math.pi / 4)); b = hang(c, -w, e * np.exp(3j * math.pi / 4))
+    if a is None or b is None or skew >= 15: return _OPEN[c]
+    (xa, ya), (xb, yb) = co(a), co(b); pa = math.degrees(math.atan2(xa, ya)); pb = math.degrees(math.atan2(-xb, yb))
+    if 20 < pa < 70 and 20 < pb < 70: k = 1 - skew / 15; _OPEN[c] = ((45 - pa) * k, (45 - pb) * k)
+    return _OPEN[c]
+
+
+_OPEN = {}
+OPEN = True                          # the page across is opened until the 45 degree bulbs hang on its diagonals (opening); False: the quarter is turned as it is
+
+
+def opened(X, Y, H, dA, dB):
+    """a point laid down from beside the page across (flat place X along the spine and Y along the arm, height H),
+    with the quarter opened: the angle between the place and the arm, phi (0 on the arm, 45 degrees on the
+    diagonal), becomes phi - D t*t (3 - 2t), t = phi / 45, D = dA where the place lies between the arm and the
+    root's side (X Y > 0), dB on the other side. The step is smooth: nothing is opened on the arm itself, so the
+    bulb on the arm's end keeps its shape there, and the full D is reached on the diagonal. Off the page the
+    opening fades, by 1 - |H| / |X|: where the cell of the page across meets its neighbours (|H| = |X|) nothing is
+    opened, and the cells meet as they did."""
+    if dA == 0 and dB == 0: return X, Y
+    rho = np.hypot(X, Y); phi = np.degrees(np.arctan2(np.abs(X), np.abs(Y))); t = phi / 45.0
+    f = np.clip(1 - np.abs(H) / np.maximum(np.abs(X), 1e-300), 0, 1); phi = np.radians(phi - np.where(X * Y > 0, dA, dB) * f * t * t * (3 - 2 * t))
+    return np.sign(X) * rho * np.sin(phi), np.sign(Y) * rho * np.cos(phi)
+
+
 # ------------------------------------------------------------------------------------------------ the step
-def fold(x, y, h, L=np.inf, q=2, u=None, t=None, s=None, A=np.inf, beyond=None):
+def fold(x, y, h, L=np.inf, q=2, u=None, t=None, s=None, A=np.inf, beyond=None, open_=(0.0, 0.0)):
     """step 1: the point lies down onto the flat page about the middle bulb's line it stands beside -> (x, y, h laid
     down; up: True where the point is stood up again after step 2). x, y: along the spine and to its left, measured
     on the spine where it is bent (Chart). L: how far the bulb's root is from 0 along the spine (the spine's ends);
-    A: how far its arm reaches; q: how many bulbs meet at each of these ends. beyond: BEYOND for this call. A quarter is made
+    A: how far its arm reaches; q: how many bulbs meet at each of these ends. beyond: BEYOND for this call. open_: by
+    how much the page across is opened (opening).
+
+    THE ENDS HERE ARE STRAIGHT LINES. This is the rule where the partings are not used (piece(c) is None): a straight
+    spine with two bulbs at each end (q = 2: the lines below are no end at all, the quarter is made everywhere), no
+    chain of bulbs, or no parting lines found. Everywhere else _kept_piece ends the quarters. A quarter is made
     where the middle bulb is the bulb under the point and the quarter lays the point over the middle bulb again:
     between the line's ends, inside the middle bulb's own share of the full turn at each end. That share is 1/q of
     the turn: within 180/q degrees of the line as seen from that end (q = 2: all that lies between the ends; q = 1:
@@ -450,7 +718,22 @@ def fold(x, y, h, L=np.inf, q=2, u=None, t=None, s=None, A=np.inf, beyond=None):
     X = np.where(arm, t * h, np.where(up, s * y, x))
     Y = np.where(xz | up, -u * h, y)
     H = np.where(xz, u * y, np.where(arm, -t * x, np.where(up, -u * s * x, h)))
+    if open_[0] != 0 or open_[1] != 0:
+        XO, YO = opened(X, Y, H, *open_); X = np.where(arm | up, XO, X); Y = np.where(arm | up, YO, Y)
     return X, Y, H, (on if beyond == 'up' else np.zeros(np.shape(a), bool))
+
+
+def lay(x, y, h, open_=(0.0, 0.0)):
+    """step 1 without its ends: the page the point stands beside and the point laid down onto the flat page about
+    that page's line -> (x, y, h laid down; the page: 0 flat, 1 upright (a quarter about the spine), 2 across (a
+    quarter about the arm, or about the upright and the spine; opened))"""
+    a, b, d = np.abs(x), np.abs(y), np.abs(h)
+    flat = (d <= a) & (d <= b); xz = ~flat & (b <= a); yz = ~flat & ~xz; arm = yz & (b >= d); up = yz & ~arm
+    X = np.where(arm, ARM * h, np.where(up, SIDE * y, x)); Y = np.where(xz | up, -UP * h, y)
+    H = np.where(xz, UP * y, np.where(arm, -ARM * x, np.where(up, -UP * SIDE * x, h)))
+    if open_[0] != 0 or open_[1] != 0:
+        XO, YO = opened(X, Y, H, *open_); X = np.where(yz, XO, X); Y = np.where(yz, YO, Y)
+    return X, Y, H, np.where(flat, 0, np.where(xz, 1, 2))
 
 
 def far(x, y, h):
@@ -495,9 +778,10 @@ def step_of(name, c):
     if name in BARE: return BARE[name]
     g = STEPS[name]; one = period(c) <= 1; L = np.inf if one else abs(root(c)); q = 1 if one else meet(c)   # (no chain of bulbs: nothing ends the lines)
     A = np.inf if one else arm_end(c)                                 # (measures(c) where the spine is straight)
+    op = opening(c)
 
     def whole(x, y, h):
-        X, Y, H, up = fold(x, y, h, L, q, A=A); a, b, d = g(X, Y, H)
+        X, Y, H, up = fold(x, y, h, L, q, A=A, open_=op); a, b, d = g(X, Y, H)
         return a, np.where(up, UP * d, b), np.where(up, -UP * b, d)       # (stood up again: the quarter about the spine's image, back)
     return whole
 
@@ -505,6 +789,7 @@ def step_of(name, c):
 def kept(c, X, Y, H, step=None, e=None, rounds=ROUNDS, bail=BAIL):
     """the points of space over the places X + iY of the fractal's own plane at the heights H -> kept (bool)"""
     c = complex(c); name = STEP if step is None else step
+    if e is None and name in STEPS and piece(c) is not None: return _kept_piece(c, X, Y, H, STEPS[name], rounds, bail)
     if e is None and BENT and name in STEPS and chart(c) is not None: return _kept_bent(c, X, Y, H, STEPS[name], rounds, bail)
     e = complex(spine_dir(c) if e is None else e); e2 = e * e
     step = step_of(name, c)
@@ -514,6 +799,53 @@ def kept(c, X, Y, H, step=None, e=None, rounds=ROUNDS, bail=BAIL):
     for _ in range(rounds):
         w = z * np.conj(e); a, b, d = step(w.real, w.imag, h)
         z = (a + 1j * b) * e2 + c; h = d
+        ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
+        if not ok.all(): z, h, alive = z[ok], h[ok], alive[ok]
+        if alive.size == 0: break
+    out[alive] = True
+    return out.reshape(shape)
+
+
+def line_chart(c):
+    """the Chart the quarters are measured on: the bent spine's, or one of the straight spine (a c on the real line)"""
+    c = complex(c)
+    if c not in _LINE: _LINE[c] = chart(c) or Chart(c, pts=np.array([0j, root(c) / 2]))
+    return _LINE[c]
+
+
+_LINE = {}
+SAME = 0.01                          # a quarter is made where the place it lays the point onto is measured back as that place, within this (0: not asked)
+
+
+def _kept_piece(c, X, Y, H, g, rounds=ROUNDS, bail=BAIL):
+    """kept() where a quarter ends at the partings: step 1 is lay(), measured on the spine as it is (Chart), and
+    it is made where the point's own flat place, the place it is laid onto, and the way to that place from the
+    line the quarter is made about (two places on it, a third and two thirds of the way) all lie on the middle
+    bulb's side of the ends:
+        the upright page (a quarter about the spine)   beyond neither end of the spine. What hangs on the arm's
+                                                       ends stands up with the bulb: the whole of it lies between
+                                                       the spine's ends.
+        the page across (about the arm, the upright)   beyond none of the four ends: the turned quarter is cut at
+                                                       45 degrees either side of the arm, and of what hangs on an
+                                                       end only a slice would fall inside.
+    No quarter is made beyond an end of the spine itself (as _kept_bent). Step 2 is the same step."""
+    Ch = line_chart(c); P = piece(c); L = Ch.half; op = opening(c); a0, l0 = Ch.at(np.array([0.0])); a0, l0 = a0[0], l0[0]
+    X = np.asarray(X, float); shape = X.shape; z = (X + 1j * np.asarray(Y, float)).ravel(); h = (np.asarray(H, float) + 0 * X).ravel().copy()
+    alive = np.arange(z.size); out = np.zeros(z.size, bool)
+    for _ in range(rounds):
+        near = (np.abs(z) < PIECE_LIM) & (h != 0)
+        if near.any():
+            i = np.nonzero(near)[0]; x, y, ok = Ch.of(z[i]); x2, y2, h2, page = lay(x, y, h[i], op)
+            mv = ok & (page > 0) & (np.abs(x2) < L)
+            if mv.any():
+                j = i[mv]; at, left = Ch.at(x2[mv]); to = at + y2[mv] * left; arm = page[mv] == 2; fr = np.where(arm, a0 + y2[mv] * l0, at)
+                x3, y3, _ok = Ch.of(to); same = (np.abs(to) < PIECE_LIM) & (np.abs(x3 - x2[mv]) < SAME) & (np.abs(y3 - y2[mv]) < SAME) if SAME else True
+                clear = same & ~(P.beyond(z[j]) | P.beyond(fr + (to - fr) / 3) | P.beyond(fr + (to - fr) * 2 / 3) | P.beyond(to))
+                if arm.any():
+                    k = np.nonzero(arm)[0]; zk, fk, tk = z[j][k], fr[k], to[k]
+                    clear[k] &= ~(P.beyond(zk, True) | P.beyond(fk + (tk - fk) / 3, True) | P.beyond(fk + (tk - fk) * 2 / 3, True) | P.beyond(tk, True))
+                z[j[clear]] = to[clear]; h[j[clear]] = h2[mv][clear]
+        a, b, d = g(z.real, z.imag, h); z = a + 1j * b + c; h = d
         ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
         if not ok.all(): z, h, alive = z[ok], h[ok], alive[ok]
         if alive.size == 0: break

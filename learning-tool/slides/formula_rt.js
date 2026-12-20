@@ -1,10 +1,11 @@
 // formula_rt.js : formula.py's formula worked out on the graphics card, ray by ray (WebGL 2). formula_page.py puts
 // this file into its page. Nothing of a fractal is stored but what the formula itself takes from c: c, the three
-// measures L, A, q and, where the spine is bent, the spine's places. So the picture has no grid: it is worked out
-// anew for every view, as fine as the view is.
+// measures L, A, q, the spine's places, the four lines that part the middle bulb from what hangs on its ends, and
+// by how much the page across is opened. So the picture has no grid: it is worked out anew for every view, as fine
+// as the view is.
 //
 // HOW A PICTURE IS MADE. A ray is followed from the eye through each point of the picture until it comes to a point
-// the formula keeps (kept(), the same step as formula.kept and formula._kept_bent). The formula says "kept" or "not
+// the formula keeps (kept(), the same step as formula.kept, _kept_piece and _kept_bent). The formula says "kept" or "not
 // kept" and nothing of how far the kept points are, so a ray can only be walked: one step is as long as one point
 // of the picture is wide there. To walk it only where something is:
 //   1. THE BOXES. The view is cut into boxes: TX by TY across the picture, GD deep, each as deep as the one before
@@ -20,7 +21,8 @@
 // THE NUMBERS ARE SINGLE PRECISION (7 digits): the view cannot be made smaller than about 1/2000 of the whole.
 //
 //     RT.init(canvas, onState) -> true if the browser can do it
-//     RT.show(key, data)       the fractal: data as formula_page.rt() makes it
+//     RT.show(key, data)       the fractal: data as formula_page.rt() makes it, or as formula_c.js makes it for a c typed into the page
+//     RT.forget(key)           what was made for a fractal is given back
 //     RT.start(), RT.stop()    the picture is kept up to date / left alone
 //     RT.cut(plane, lim, n, frame)   -> n*n bytes, a cut through 0 as formula.cut makes it (formula_page.py --check)
 //     RT.dump(every)           how far each ray of the fine picture came and how it ended (the same check)
@@ -31,7 +33,7 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
 const HEAD = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 `;
-// ---------------------------------------------------------------- the formula (formula.py: fold, far, kept, _kept_bent, Chart)
+// ---------------------------------------------------------------- the formula (formula.py: fold, lay, opened, far, kept, _kept_piece, _kept_bent, Chart, Piece)
 const FORMULA = `
 uniform vec2 uC,uE;                 // c; the direction of a straight spine
 uniform float uL,uA,uCo,uSi;        // the spine's length from 0 to the root, the arm's reach, cos and sin of 180/q degrees
@@ -39,6 +41,10 @@ uniform float uReach,uHalf,uLong,uDs,uM;   // the bent spine: where it is looked
 uniform int uN;                     // how many places the bent spine has
 uniform bool uHasL,uHasA,uBent,uLine;      // uLine: a quarter is made beyond an end too (a straight spine, q even)
 uniform sampler2D uSpine,uIdx;      // the bent spine's places; for a place of the plane, the number of the spine's nearest place
+uniform sampler2D uPiece;           // the plane cut by the partings (formula.Piece): red beyond an end of the spine, green beyond an end of the arm
+uniform bool uPieceOn;              // a quarter ends at the partings (formula._kept_piece)
+uniform float uPLim,uSame;          // how far uPiece reaches from 0; how near a place must be measured back (formula.SAME)
+uniform vec2 uArm0,uArmN,uOpen;     // the spine's place at 0 and the direction to its left there; by how many degrees the page across is opened (formula.opening)
 
 vec2 spineAt(float s){float f=clamp(s,0.0,uLong)/uDs;int i=min(int(floor(f)),uN-2);
   return mix(texelFetch(uSpine,ivec2(i,0),0).xy,texelFetch(uSpine,ivec2(i+1,0),0).xy,f-float(i));}
@@ -53,6 +59,22 @@ void chartOf(vec2 p,out float x,out float y,out bool ok){
 // Chart.at: the spine's place x along it, and the direction to its left there
 void chartAt(float x,out vec2 at,out vec2 left){float s=clamp(x+uHalf,0.0,uLong),g=3.0*uDs;at=spineAt(s);
   vec2 d=spineAt(min(s+g,uLong))-spineAt(max(s-g,0.0));left=vec2(-d.y,d.x)/max(length(d),1e-30);}
+// formula.opened: a point laid down from beside the page across, with the quarter opened. The angle and the turn are
+// worked out by series that are right to the last digit of a single-precision number: a graphics card's own atan,
+// sin and cos need not be, and at 60 times as large a ten-thousandth of a degree is a point of the picture.
+vec2 opened(vec3 p){float a=abs(p.x),b=abs(p.y),hi=max(a,b);if(hi==0.0)return p.xy;
+  float u=min(a,b)/hi;bool big=u>0.41421356;float v=big?(1.0-u)/(1.0+u):u,s=v*v;
+  float th=v*(1.0+s*(-1.0/3.0+s*(0.2+s*(-1.0/7.0+s*(1.0/9.0+s*(-1.0/11.0+s*(1.0/13.0-s/15.0)))))));if(big)th=0.78539816-th;
+  float t=((a<=b)?th:1.57079633-th)/0.78539816,f=clamp(1.0-abs(p.z)/max(a,1e-30),0.0,1.0);            // t: the angle from the arm, in eighths of a turn
+  float dl=radians((p.x*p.y>0.0)?uOpen.x:uOpen.y)*f*t*t*(3.0-2.0*t),q=dl*dl;
+  float sn=dl*(1.0+q*(-1.0/6.0+q*(1.0/120.0+q*(-1.0/5040.0+q/362880.0)))),cs=1.0+q*(-0.5+q*(1.0/24.0+q*(-1.0/720.0+q/40320.0)));
+  return vec2(sign(p.x)*(a*cs-b*sn),sign(p.y)*(b*cs+a*sn));}
+// formula.lay: step 1 without its ends -> 0: the flat page (the point stays), 1: the upright page, 2: the page across
+int lay(inout vec3 p){float x=p.x,y=p.y,h=p.z,a=abs(x),b=abs(y),d=abs(h);
+  if((d<=a)&&(d<=b))return 0;if(b<=a){p=vec3(x,-h,y);return 1;}
+  p=(b>=d)?vec3(h,y,-x):vec3(y,-h,-x);if(uOpen!=vec2(0.0))p.xy=opened(p);return 2;}
+// formula.Piece.beyond: the place lies beyond an end of the spine (arm: beyond any of the four ends)
+bool beyond(vec2 p,bool arm){vec4 t=textureLod(uPiece,vec2(p.x+uPLim,uPLim-p.y)/(2.0*uPLim),0.0);return t.r>0.5||(arm&&t.g>0.5);}
 // step 1 (fold) -> 0: the point stays, 1: it is laid down, 2: laid down beyond a line's end, to stand up again after step 2
 int fold(inout vec3 p){
   float x=p.x,y=p.y,h=p.z,a=abs(x),b=abs(y),d=abs(h);
@@ -61,12 +83,18 @@ int fold(inout vec3 p){
   if(uHasA){float rr=sqrt(x*x+h*h);bool far=uLine&&(b>=uA)&&(rr*uCo<=(b-uA)*uSi);on=on||(arm&&far);arm=arm&&(((b<uA)&&(rr*uCo<=(uA-b)*uSi))||far);
     rr=sqrt(x*x+y*y);upr=upr&&(((d<uA)&&(rr*uCo<=(uA-d)*uSi))||(uLine&&(d>=uA)&&(rr*uCo<=(d-uA)*uSi)));}
   if(!(xz||arm||upr))return 0;
-  p=vec3(arm?h:(upr?y:x),(xz||upr)?-h:y,xz?y:-x);return on?2:1;}
+  p=vec3(arm?h:(upr?y:x),(xz||upr)?-h:y,xz?y:-x);if((arm||upr)&&uOpen!=vec2(0.0))p.xy=opened(p);return on?2:1;}
 // a point of space (the fractal's own plane, height) -> kept after so many steps
 bool kept(vec3 q,int rounds){
   vec2 z=q.xy;float h=q.z;vec2 e2=vec2(uE.x*uE.x-uE.y*uE.y,2.0*uE.x*uE.y);
   for(int i=0;i<rounds;i++){
-    if(uBent){
+    if(uPieceOn){
+      if(h!=0.0&&dot(z,z)<uPLim*uPLim){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=lay(w);
+        if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);bool arm=(m==2);vec2 to=at+w.y*left,fr=arm?uArm0+w.y*uArmN:at;
+          float x3,y3;bool o3;chartOf(to,x3,y3,o3);
+          if(dot(to,to)<uPLim*uPLim&&abs(x3-w.x)<uSame&&abs(y3-w.y)<uSame&&!(beyond(z,arm)||beyond(fr+(to-fr)/3.0,arm)||beyond(fr+(to-fr)*(2.0/3.0),arm)||beyond(to,arm))){z=to;h=w.z;}}}
+      float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=h*(2.0*r+abs(h));
+    }else if(uBent){
       if(dot(z,z)<uReach*uReach){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=fold(w);
         if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);z=at+w.y*left;h=w.z;}}
       float r=length(z);z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+uC;h=h*(2.0*r+abs(h));
@@ -148,13 +176,18 @@ void main(){ivec2 ih=ivec2(gl_FragCoord.xy);vec3 bg=vec3(0.98);vec4 s=uHiOn?get(
 void main(){ivec2 b=ivec2(gl_FragCoord.xy)*uBlock,sz=textureSize(uS,0);float n=0.0;
   for(int y=0;y<uBlock.y;y++)for(int x=0;x<uBlock.x;x++){ivec2 q=b+ivec2(x,y);if(q.x<sz.x&&q.y<sz.y&&texelFetch(uS,q,0).y==0.0)n+=1.0;}
   o=vec4(min(n,255.0)/255.0,0.0,0.0,1.0);}`,
+  // formula_page.reach: 85 by 85 places of the plane at 69 heights, side by side, each kept or not after uRounds steps
+  reach: HEAD + FORMULA + `uniform int uRounds;out vec4 o;
+void main(){ivec2 fc=ivec2(gl_FragCoord.xy);ivec2 tile=fc/85;ivec2 cell=fc-tile*85;int k=tile.x+tile.y*9;float hit=0.0;
+  if(k<69&&kept(vec3(-2.1+4.2*vec2(cell)/84.0,-1.7+3.4*float(k)/68.0),uRounds))hit=1.0;
+  o=vec4(hit,0.0,0.0,1.0);}`,
   // a cut through 0, as formula.cut makes it (and one that leans)
   cut: HEAD + FORMULA + `uniform int uPlane,uRounds;uniform float uLim,uSize;uniform vec2 uFrame;out vec4 o;
 void main(){vec2 ab=-uLim+2.0*uLim*(gl_FragCoord.xy-0.5)/(uSize-1.0);vec3 p=uPlane==0?vec3(ab,0.0):(uPlane==1?vec3(ab.x,0.0,ab.y):(uPlane==2?vec3(0.0,ab):
   ab.x*vec3(0.8,0.6,0.0)+ab.y*vec3(-0.36,0.48,0.8)+0.07*vec3(0.48,-0.64,0.6)));          // (3: a page that leans, beside 0)
   vec2 z=vec2(p.x*uFrame.x-p.y*uFrame.y,p.x*uFrame.y+p.y*uFrame.x);o=vec4(kept(vec3(z,p.z),uRounds)?1.0:0.0,0.0,0.0,1.0);}`
 };
-const FOVY = 30 * Math.PI / 180, LEAST = 2e-3, LO = 4, GRIDS = [[64, 40, 128, 16], [128, 80, 256, 16]], M = 1024, MAXSTEPS = 9000;
+const FOVY = 30 * Math.PI / 180, LEAST = 2e-3, LO = 4, GRIDS = [[64, 40, 128, 16], [128, 80, 256, 16]], MAXSTEPS = 9000, PN = 2048;
 let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, onState = null;
 let hi = null, lo = null, grid = [null, null], gtmp = [null, null], cnt = null, dummy = null, W = 0, H = 0, scale = 1;
 let on = false, raf = 0, dirty = true, phase = 0, nlo = 0, nhi = 0, steps = 0, K = 48, last = 0, initLo = true, initHi = true, busyUntil = 0, held = 0, leftNow = -1;
@@ -201,25 +234,65 @@ function init(canvas, state) {
   events(); return true;
 }
 // ---------------------------------------------------------------- a fractal
-function make(key, d) {
-  const f = { key: key, d: d, spine: dummy, idx: dummy };
-  if (d.bent) {
-    const bin = atob(d.spine), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    f.spine = tex(d.n, 1, gl.RG32F, gl.RG, gl.FLOAT, new Float32Array(u.buffer));
-    const t = target(M, M, false), p = P.idx; gl.useProgram(p.p); bind(0, f.spine);
-    gl.uniform1i(p.u.uSpine, 0); gl.uniform1i(p.u.uN, d.n); gl.uniform1f(p.u.uReach, d.reach); gl.uniform1f(p.u.uM, M); draw(p, t.f, M, M); f.idx = t.t; gl.deleteFramebuffer(t.f);
+function sector(a, b, R) {                    // formula.sector: the piece of the plane between two lines that leave one place
+  const n = a.length, m = b.length, ta = Math.atan2(a[n - 1], a[n - 2]), out = Array.from(a); let tb = Math.atan2(b[m - 1], b[m - 2]); if (tb <= ta) tb += 2 * Math.PI;
+  for (let i = 0; i < 64; i++) { const t = ta + (tb - ta) * i / 63; out.push(R * Math.cos(t), R * Math.sin(t)); }
+  for (let i = m - 2; i >= 0; i -= 2) out.push(b[i], b[i + 1]); return out;
+}
+function pieceMap(d) {                        // formula.Piece: PN * PN places over -lim .. lim, the first row the highest; two bytes a place: beyond a spine's end, beyond an arm's end
+  const out = new Uint8Array(PN * PN * 2), cvs = document.createElement("canvas"); cvs.width = cvs.height = PN; const g = cvs.getContext("2d", { willReadFrequently: true }), k = PN / (2 * d.lim);
+  for (let e = 0; e < 2; e++) {
+    const S = sector(d.part[2 * e], d.part[2 * e + 1], 3.2); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, PN, PN); g.fillStyle = "#fff";
+    for (const sg of [1, -1]) {                // (the same at the far end: the lines through 0)
+      g.beginPath(); for (let i = 0; i < S.length; i += 2) { const x = (sg * S[i] + d.lim) * k, y = (d.lim - sg * S[i + 1]) * k; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+      g.closePath(); g.fill(); g.globalCompositeOperation = "destination-in";
+    }
+    const px = g.getImageData(0, 0, PN, PN).data; for (let i = 0, n = PN * PN; i < n; i++) out[2 * i + e] = 255 - px[4 * i + 3];
   }
+  return out;
+}
+function make(key, d) {
+  const f = { key: key, d: d, spine: dummy, idx: dummy, piece: dummy, M: d.piece ? 2048 : 1024 };
+  if (d.bent) {
+    let pl = d.spine;
+    if (typeof pl === "string") { const bin = atob(pl), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); pl = new Float32Array(u.buffer); }
+    f.spine = tex(d.n, 1, gl.RG32F, gl.RG, gl.FLOAT, pl);
+    const t = target(f.M, f.M, false), p = P.idx; gl.useProgram(p.p); bind(0, f.spine);
+    gl.uniform1i(p.u.uSpine, 0); gl.uniform1i(p.u.uN, d.n); gl.uniform1f(p.u.uReach, d.reach); gl.uniform1f(p.u.uM, f.M); draw(p, t.f, f.M, f.M); f.idx = t.t; gl.deleteFramebuffer(t.f);
+  }
+  if (d.piece) {
+    f.piece = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, f.piece); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, PN, PN, 0, gl.RG, gl.UNSIGNED_BYTE, pieceMap(d)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  if (!d.box) { const r = reach(f); d.box = r.box; d.far = r.far; }      // (a c typed into the page: formula_c.js does not say how far the solid reaches)
   f.dist0 = d.far;                             // how far off the eye of the first view stands (formula_page.reach)
   return f;
 }
+function reach(f) {                           // formula_page.reach on the graphics card: how far the solid reaches along x, y and up, and how far off the first view's eye stands
+  const w = 85 * 9, h = 85 * 8, t = target(w, h, false), p = P.reach; gl.useProgram(p.p); formula(p, f); gl.uniform1i(p.u.uRounds, 20); draw(p, t.f, w, h);
+  const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); free(t);
+  const cs = Math.cos(f.d.turn), sn = Math.sin(f.d.turn), ce = Math.cos(0.66), se = Math.sin(0.66), ty = Math.tan(FOVY / 2); let mx = -1, my = 0, mh = 0, far = 0;
+  for (let k = 0; k < 69; k++) for (let j = 0; j < 85; j++) for (let i = 0; i < 85; i++) {
+    if (px[4 * ((Math.floor(k / 9) * 85 + j) * w + (k % 9) * 85 + i)] < 128) continue;
+    const x = -2.1 + 4.2 * i / 84, y = -2.1 + 4.2 * j / 84, hh = -1.7 + 3.4 * k / 68, back = -sn * ce * x - cs * ce * y + se * hh;
+    mx = Math.max(mx, Math.abs(x)); my = Math.max(my, Math.abs(y)); mh = Math.max(mh, Math.abs(hh));
+    far = Math.max(far, Math.abs(cs * x - sn * y) / (1.6 * ty) + back, Math.abs(sn * se * x + cs * se * y + ce * hh) / ty + back);
+  }
+  if (mx < 0) return { box: [2.2, 2.2, 1.8], far: 6 };                    // (nothing is kept on this grid)
+  return { box: [Math.min(2.2, mx + 0.12), Math.min(2.2, my + 0.12), Math.min(1.8, mh + 0.12)], far: 1.04 * far };
+}
+function unmake(key) { const f = made[key]; if (!f) return; for (const t of [f.spine, f.idx, f.piece]) if (t !== dummy) gl.deleteTexture(t); delete made[key]; if (F === f) F = null; }
 function formula(p, f) {                      // the fractal's numbers and tables, for a program that asks the formula
   const d = f.d, u = p.u, h = Math.PI / d.q;
   gl.uniform2f(u.uC, d.c[0], d.c[1]); gl.uniform2f(u.uE, d.e[0], d.e[1]); gl.uniform1f(u.uL, d.hasL ? d.L : 1e30); gl.uniform1f(u.uA, d.hasA ? d.A : 1e30);
   gl.uniform1f(u.uCo, Math.cos(h)); gl.uniform1f(u.uSi, Math.sin(h)); gl.uniform1i(u.uHasL, d.hasL ? 1 : 0); gl.uniform1i(u.uHasA, d.hasA ? 1 : 0);
   gl.uniform1i(u.uBent, d.bent ? 1 : 0); gl.uniform1i(u.uLine, !d.bent && d.q % 2 === 0 ? 1 : 0);
   gl.uniform1f(u.uReach, d.bent ? d.reach : 1); gl.uniform1f(u.uHalf, d.bent ? d.half : 0); gl.uniform1f(u.uLong, d.bent ? d.long : 1);
-  gl.uniform1f(u.uDs, d.bent ? d.long / (d.n - 1) : 1); gl.uniform1f(u.uM, M); gl.uniform1i(u.uN, d.bent ? d.n : 8);
-  bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3);
+  gl.uniform1f(u.uDs, d.bent ? d.long / (d.n - 1) : 1); gl.uniform1f(u.uM, f.M); gl.uniform1i(u.uN, d.bent ? d.n : 8);
+  bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3); bind(4, f.piece); gl.uniform1i(u.uPiece, 4);
+  const op = d.open || [0, 0], a0 = d.arm0 || [0, 0, 0, 1];
+  gl.uniform1i(u.uPieceOn, d.piece ? 1 : 0); gl.uniform1f(u.uPLim, d.lim || 1); gl.uniform1f(u.uSame, d.same || 1e30); gl.uniform2f(u.uOpen, op[0], op[1]); gl.uniform2f(u.uArm0, a0[0], a0[1]); gl.uniform2f(u.uArmN, a0[2], a0[3]);
 }
 // ---------------------------------------------------------------- the eye
 function eye() {
@@ -358,7 +431,7 @@ function dump(every) {                        // what the fine picture holds, ev
   return { w: W, h: H, eye: E, box: F.d.box, pix: 2 * E.tanY / H * 0.85, rays: out };
 }
 return {
-  dump: dump, init: init, show: show, reset: reset, look: look, middle: middle, zoom: zoom, cut: cut, state: state,
+  dump: dump, init: init, show: show, forget: unmake, reset: reset, look: look, middle: middle, zoom: zoom, cut: cut, state: state,
   start: function () { on = true; touch(); }, stop: function () { on = false; },
   rounds: function (n) { rounds = n; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
   view: function (v) { if (v) { cam = v; touch(); } return cam; }, able: function () { return !!gl; }
