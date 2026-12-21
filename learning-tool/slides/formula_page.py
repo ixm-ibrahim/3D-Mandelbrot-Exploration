@@ -29,7 +29,7 @@ asked next. A c whose fractal is dust is shown as the points that stay a few ste
 THE MANDELBROT SOLID has a button beside the fractals (formula.mandel): every point of space is its own c.
 
 THE MENUS stay at the top of the page. For the ray-traced picture: the iterations, a colour (by bulb, by page, by
-path), the rule (version 7, 6, 5, 4, 1, a mirror). For both pictures: the axes with the flat page's grid, and the view.
+path), the rule (version 7, the unswirl warp of unswirl.py for comparison, 6, 5, 4, 1, a mirror). For both pictures: the axes with the flat page's grid, and the view.
 
 A double-click (a double tap) on the picture makes it larger about the place under it; with shift, smaller.
 
@@ -41,6 +41,7 @@ gives the row and of the Mandelbrot solid, and prints how far they agree; it als
     python slides/formula_page.py --look   and a look at the page in a headless browser (looks/formula_page*.png)
     python slides/formula_page.py --check  and the page's own formula against formula.cut, page by page
     python slides/formula_page.py --hands  and only the last part of --check: the controls and the double-click, by hand
+    python slides/formula_page.py --warp   and only the page's rule "unswirl warp" against unswirl.py (Twisted)
 """
 import os, sys, io, json, math, time, zlib, base64, subprocess
 import numpy as np
@@ -210,7 +211,24 @@ def reach(c, turn):
     return known[key]
 
 
-def rt(c, turn, own=False):
+WARP_N = 400                          # how many places the page's table of the unswirl warp has along x
+
+
+def warp(c, box):
+    """the unswirl warp of a c that has a twist (unswirl.table), for the page: over the box of the plane the solid
+    reaches (and 0.05 more), for each place how far off the place of the partner's plane lies that the warp carries
+    onto it, as whole numbers of 16 bits (unit: what 1 of them is). Kept in cache."""
+    import unswirl as UW
+    bx, by = box[0] + 0.05, box[1] + 0.05; path = os.path.join(HERE, 'cache', 'formula_page_warp_%.6f_%.6f_%d_%.3f_%.3f.npz' % (c.real, c.imag, WARP_N, bx, by))
+    if not os.path.isfile(path):
+        xs, ys, T, bad = UW.table(c, (-bx, bx, -by, by), WARP_N); D = T - (xs[None, :] + 1j * ys[:, None]); os.makedirs(os.path.dirname(path), exist_ok=True)
+        np.savez_compressed(path, xs=xs, ys=ys, D=D, bad=float(bad.mean()))
+    Z = np.load(path); xs, ys, D = Z['xs'], Z['ys'], Z['D']; unit = float(max(np.abs(D.real).max(), np.abs(D.imag).max())) / 32767.0
+    q = np.round(np.stack([D.real, D.imag], -1) / unit).astype('<i2')                  # (rows: y from below; along a row: x; then the two parts)
+    return {'box': [float(xs[0]), float(ys[0]), float(xs[-1]), float(ys[-1])], 'n': [len(xs), len(ys)], 'unit': unit, 'data': base64.b64encode(q.tobytes()).decode('ascii')}
+
+
+def rt(c, turn, own=False, table=False):
     """all the page's own formula (formula_rt.js) is given of a fractal: c, the direction of a straight spine, L,
     A, q (formula.measures), the places of the spine the quarters are measured on (formula.Chart; none where the
     fold is made about a straight line), where a quarter ends at the partings (formula.piece) their four lines,
@@ -218,7 +236,8 @@ def rt(c, turn, own=False):
     reaches and how far off the first view's eye stands (reach).
 
     Where c has a twist (formula.family) all of these are its partner's, and with them: cw, the c's of the family;
-    ct, c itself; own, the same numbers of c itself (own=True), for the rules before version 7."""
+    ct, c itself; own, the same numbers of c itself (own=True), for the rules before version 7; warp (table=True),
+    the table of the unswirl warp (warp), for the rule of that name."""
     ct = complex(c); F = None if own else FM.family(ct); c = ct if F is None else FM.partner(ct)
     L, A, q = FM.measures(c); P = FM.piece(c); Ch = FM.line_chart(c) if P is not None else FM.chart(c); e = FM.spine_dir(c)
     op = FM.opening(c) if P is not None or Ch is None else (0.0, 0.0)             # (formula._kept_bent opens nothing)
@@ -228,6 +247,7 @@ def rt(c, turn, own=False):
     d['side'] = int(FM.SIDE); d['lone'] = bool(FM.period(c) <= 1 and FM.LONE == 'none')
     if not own: d.update(reach(ct, turn))                                  # (c's own lines: the page measures how far that solid reaches)
     if F is not None: d.update(ct=[ct.real, ct.imag], cw=[round(float(v), 9) for v in np.c_[F[1].real, F[1].imag].ravel()], own=rt(ct, turn, own=True))
+    if F is not None and table: d['warp'] = warp(ct, d['box'])
     if Ch is not None:
         d.update(n=len(Ch.z), half=float(Ch.half), long=float(Ch.long), reach=float(FM.PIECE_LIM if P is not None else L + (A if np.isfinite(A) else L)),
                  spine=base64.b64encode(np.c_[Ch.z.real, Ch.z.imag].astype('<f4').tobytes()).decode('ascii'))
@@ -256,7 +276,7 @@ def page():
         d.update(name=name, own=0, about=ABOUT[k], dims=list(T.shape), steps=[st, st, st], turn=math.atan2(ep.imag, ep.real), test={'n': nT, 'b': bT}, formula={'n': nF, 'b': bF},
                  pages=['%.3f' % v for v in a], space=['%.3f' % v for v in b], cuts=png64(os.path.join(FM.LOOKS, 'formula_against_%d.png' % k)),
                  ends='The grid of points ends %s from the middle bulb\'s middle, where the tool\'s own window ends: a flat face at the side of the picture is where the grid ends, not a part of the shape.' % (
-                     '1.7 along the spine' if k == 0 else '%.1f' % far), rt=rt(c, math.radians(B.F[k]['angle'])))
+                     '1.7 along the spine' if k == 0 else '%.1f' % far), rt=rt(c, math.radians(B.F[k]['angle']), table=True))
         data[str(k)] = d; order.append(str(k)); print('%-20s skin: the test %d points, the formula %d' % (name, nT, nF), flush=True)
     for key, name, arg, title, lim, test, about in OWN:
         c = complex(arg); Vf, Vt, cuts, num, ang, lim = own(key, arg, title, lim, test); d = facts(c); nF, bF = skin(Vf, Vf if Vt is None else Vt, 2)
@@ -279,7 +299,7 @@ def page():
 PAGE = r'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Part C: the test as one formula for space</title>
-<meta name="claude:search" content="An interactive page for version 7 of a formula that extends the Mandelbrot set and the Julia sets of z squared plus c into space: the Basilica, the Rabbit, Twisted, San Marco, the Mandelbrot solid or any c of your own (disconnected ones too), ray traced on the graphics card with live sliders, an iterations box, colours by bulb, by page or by path, axes and a grid, and switches back to versions 6, 5, 4 and 1; with the rule written out, three cuts, and notes on the five tests the rule is built against (the Basilica, the Rabbit, Twisted, any c, the Mandelbrot solid): how version 7 gives a twisted fractal its partner and its twin so that Twisted's cells fit, and what that costs.">
+<meta name="claude:search" content="An interactive page for version 7 of a formula that extends the Mandelbrot set and the Julia sets of z squared plus c into space: the Basilica, the Rabbit, Twisted, San Marco, the Mandelbrot solid or any c of your own (disconnected ones too), ray traced on the graphics card with live sliders, an iterations box, colours by bulb, by page or by path, axes and a grid, and switches back to versions 6, 5, 4 and 1 and to the unswirl warp (the exact map that takes Twisted's swirl out, for comparison); with the rule written out, three cuts, and notes on the five tests the rule is built against (the Basilica, the Rabbit, Twisted, any c, the Mandelbrot solid): how version 7 gives a twisted fractal its partner and its twin so that Twisted's cells fit, and what that costs.">
 <style>
 :root{--ink:#1f2328;--grey:#6e7278;--line:#d9dce0;--blue:#3a7acc;--red:#d4482e;--paper:#fff;--soft:#f5f6f7}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 "Segoe UI",Arial,"DejaVu Sans",sans-serif;color:var(--ink);background:var(--paper)}
@@ -329,7 +349,7 @@ td.none{text-align:left;color:var(--grey)}
 /*ROW*/<div class="row" id="opts">
 <span id="rtopts" class="row" style="margin:0" hidden><span class="lab" id="itlab">Iterations</span><span class="num" role="group" aria-labelledby="itlab"><button type="button" class="st" id="itm" aria-label="Fewer iterations">&minus;</button><input type="number" id="it" min="1" max="5000" step="any" value="80" aria-label="Iterations: how many steps a point is followed"><button type="button" class="st" id="itp" aria-label="More iterations">+</button></span>
 <span class="sep"></span><label class="lab" for="colour">Colour</label><select id="colour"><option value="0">plain</option><option value="1">by bulb</option><option value="2">by page</option><option value="3">by path</option></select>
-<span class="sep"></span><label class="lab" for="rule">Rule</label><select id="rule"><option value="7">version 7</option><option value="6">version 6</option><option value="5">version 5</option><option value="4">version 4</option><option value="1">version 1</option><option value="mirror">a mirror</option></select><span class="sep"></span></span>
+<span class="sep"></span><label class="lab" for="rule">Rule</label><select id="rule"><option value="7">version 7</option><option value="8">unswirl warp</option><option value="6">version 6</option><option value="5">version 5</option><option value="4">version 4</option><option value="1">version 1</option><option value="mirror">a mirror</option></select><span class="sep"></span></span>
 <button id="axes" aria-pressed="false">Axes and grid</button><span class="sep"></span>
 <button id="reset">Reset view</button><button id="top">From above</button><button id="sidev">From the side</button>
 <span id="rtzoom" class="row" style="margin:0" hidden><button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="mid">To the middle bulb</button></span>
@@ -356,6 +376,7 @@ td.none{text-align:left;color:var(--grey)}
 <h2>Where the two differ, and why</h2>
 <ul>
 <li><b>Version 7: a point carries its twist as a weight. Test 3: Twisted's cells fit within 0.03.</b> <i>Why version 6 broke.</i> Round the spine lie the flat page's left half, the upright page's upper half, the flat page's right half and its lower half. The quarter turn lays the cell beside the upper half onto the right half. On the cell's wall to the right, the point it lays a point onto is that point's own image in the flat page: the wall fits for every c. On its wall to the left it is the point's mirror image in the spine: that wall fits only if what is followed from there on is the mirror image of c's fractal. Version 6 followed c itself, so it broke for every c whose fractal is not its own mirror image. <i>The family.</i> One round of z &middot; z + c scales and turns what lies beside the cycle 0 is drawn to, by a number m. A c whose m is not real has a twist. c(w) is the c of the same bulb of the Mandelbrot set whose round has Re m + i w Im m: c itself at w = 1, its <i>partner</i> at w = 0 (no twist: its fractal is its own mirror image as nearly as the Rabbit's is), its <i>twin</i> at w = -1 (the twist the other way). Near the middle bulb the twin's fractal is the mirror image of c's in the partner's spine: for Twisted, within 0.3 of 0, 0.076 of the places of either belong to one alone, where c against its own mirror image has 0.326. <i>The rule.</i> Step 1 is made about the partner's lines. A point carries a weight w, 1 at first; where it is laid down, w is multiplied by r (3 - r&sup2;) / 2, r being how far off its page the point stands over its height: 1 on the wall that fits, -1 on the wall that needs the mirror image, 0 on the page. Step 2 adds c(w). So a cell holds the whole family between its walls: c on one wall, the twin on the other, the partner on the page. A point that is never laid down keeps w = 1: the flat page is c's own fractal, and so is the body over it up to the first wall. A c without a twist (the Basilica, the Rabbit, San Marco, every centre, every c on the real line) is version 6's solid, place for place. <i>Measured</i>, as the share of kept points on the walls that one side alone keeps (version 6 in brackets): Twisted 0.030 (0.100), its worst wall 0.093 (0.486); half way to Twisted 0.015 (0.056); c = -0.08 + 0.70i 0.009 (0.055); c = -1 + 0.1i 0.007 (0.061); c = 0.6i 0.000 (0.248); Twisted's centre 0.011 (0.011). <i>One bulb alone, or dust:</i> c(w) = Re c + i w Im c. The twin is the conjugate of c, whose fractal is the mirror image of c's place for place, so those cells fit exactly: the flat faces of a c on the line of i are gone. <i>What it costs.</i> The upright page and the page across of a c with a twist show its partner's fractal, not its own, and they stand on the partner's spine, the straight line through 0 and the two roots. The tool's test stands its pages on c's own bent spine, which leaves 0 forty degrees from that line for Twisted: the table's numbers for Twisted's upright page and page across (0.285, 0.514) no longer compare the same pages. Of the test's places in space the formula keeps 0.990, and 1.7 times as many besides: the partner's bulbs are fatter than Twisted's. What is left on the walls (0.030) is that the twin is a mirror image only nearly: where three or more bulbs meet, they stand in one order round the meeting place, and a mirror image has the other order. A c whose fractal is dust and whose partner's is not (c = -1 + 0.3i: the partner is the Basilica) keeps a body beside its standing pages, bounded where c(w) leaves the Mandelbrot set, though its flat page is dust. <i>Test 4, in part.</i> Nothing jumps where c leaves the big heart or the Basilica's bulb, on the real line or off it. Where c leaves a bulb that does not lie on the real line (the Rabbit's) the lines jump from that bulb's partner to the real line. <i>Test 5 waits</i>: the Mandelbrot solid of this page is still step 2 alone.</li>
+<li><b>The unswirl warp (Rule: unswirl warp), built beside version 7 for comparison.</b> <i>What it is.</i> The flat fractal of a c with a twist is its partner's flat fractal warped: one map W of the plane, one place to one place, carries the partner's flat formula onto c's, W(z · z + c0) = W(z) · W(z) + c. It is angle-true outside the fractal; inside a bulb it winds the bulb round its cycle point. The rule uses that map at every height alike: a point (z, h) is kept where the partner's version 6 keeps (W<sup>-1</sup>(z), h). <i>What it gives</i> (Twisted). The flat page is Twisted's own fractal (0 of 90,000 places differ with the map itself; 8 as this page reads it from its table), nothing is torn, and the cells fit as the partner's do: 0.012, the worst wall 0.050 (version 7: 0.030 and 0.093; version 6: 0.100 and 0.486). <i>What it costs.</i> Inside Twisted's bulbs the map stretches every small circle 16 to 1, and no map that takes this swirl out stretches less than 14 to 1. A place 0.8 of the way out of a bulb lands 0.08 of the way out of the partner's bulb, so nearly all of a bulb's floor gets the height of the partner's bulb at its top: the bulbs are flat-topped terraces with fluted cliffs, as high as they are wide. With the partner whose bulbs are as thin as Twisted's (multiplier 0.816 in place of 0.095) the map only turns, stretches 53 to 1, and the bulbs come out as blades wound round the cycle's points. This page holds the map for Twisted alone; for a fractal with no twist the rule is version 6, and a c of your own with a twist is shown by version 7.</li>
 <li><b>Version 6 (Rule: version 6): five tests in order. The first two pass, the third does not.</b> The rule is built against five tests, each of which adds one thing to the one before, and a later test is not worked on while an earlier one fails. <i>1, the Basilica</i>, its own mirror image in the spine and in the arm: the upright page and the page across carry the flat picture's bulbs with their own bulbs, and the bulbs between the pages are round, not stretched. <i>2, the Rabbit</i>: the same where the spine is not the real line. <i>3, Twisted</i>: the same where the fractal is not its own mirror image in its spine. <i>4, any c</i>: the same, with no jump as c enters the Mandelbrot set. <i>5, the Mandelbrot solid.</i> <i>Test 1: step 2 is the square of the sphere.</i> z &middot; z + c takes a small round patch of the flat page to a round patch. Part B's step does not do that off the page: beside the height's own scale it shears, and a ball at the edge of the flat cell (35 degrees above the plane) lands 3.0 times as long as it is thick. Version 5 set the length right and kept the shear. The new step squares the distance from 0 and squares the direction on the sphere of directions: one scale along the line from 0, one for every direction across it, no shear. On the Basilica's skin between its pages a small round patch is scaled, over six steps, 1.12 times as much one way as the other (nine places in ten below 1.22); version 5 has 1.18 (1.30), versions 1 to 4 have 1.34 (1.69). For c = 0 the solid is the ball of radius 1 with the quarters made: of 200 000 points none is kept outside it and none within 0.999 of 0 is lost. The flat page is z &middot; z + c, place for place. <i>Test 2: a quarter beside the upright's end.</i> Above the Rabbit's top, where the upright page and the page across meet, one cell made its quarter and the other did not (the place it is laid onto lies beyond the arm's end): a slab with flat faces stood there. Beside the page across, nearer the upright than the arm, only the point's own place must now lie beyond no end. On those two planes one side alone kept 0.036 and 0.040 of the kept points; it keeps 0.019 and 0.002, and all eight planes 0.007. A cut square to the Rabbit's spine is round. <i>Test 3 fails.</i> Of each pair of planes two cells share one fits (0.000 to 0.004 for Twisted) and one breaks: 0.185, 0.485 and 0.486 for Twisted. The next note says why no change to step 2 and no other quarter closes them. <i>Test 4, in part.</i> Version 5 made no quarter for a c with one bulb alone or for dust, so the solid jumped wherever c enters a bulb. Version 1's rule is back: such a c is folded about the real line, everywhere. Along the real line there is no jump now. Off it there is: the bulb that c enters has a spine of its own, which is not the real line, and a c with one bulb alone off the real line has flat faces, which is test 3's fault again. <i>Test 5 waits.</i> The Mandelbrot solid of this page is step 2 alone, not the formula's own.</li>
 <li><b>Version 5 (Rule: version 5): c = 0 a ball by its length alone, and no quarter for a c without lines.</b> Version 6 keeps the ball and takes the second change back. <i>Why c = 0 was not a ball.</i> It was the formula, not a fault of the picture. Part B's step takes the height to |h| &middot; (2|z| + |h|), and |z|&sup2; + |h| &middot; (2|z| + |h|) is (|z| + |h|)&sup2;: the step squares |z| + |h|, not the distance from 0. For c = 0 it keeps |z| + |h| &le; 1, two cones base to base, and step 1 turned that body onto three pages: pieces of three such bodies that meet in creases. Every bulb's body had that pointed shape. <i>The change.</i> Step 2's point keeps its direction and is given the length |z|&sup2; + h&sup2;, the old length squared. On the flat page nothing changes. For c = 0 the solid is the ball of radius 1: of 200 000 points none is kept outside it and none within 0.999 of 0 is lost. <i>The flat faces for a c on the line of i.</i> Versions 1 to 4 gave a c with one bulb alone (a cycle of 1: the big heart of the Mandelbrot set) a quarter about the real line. Off the real line that fractal is not its own mirror image in it, so the cells of step 1 did not fit, and each misfit is a flat face: on the planes two cells share, one side alone kept 0.042 of the points for c = 0.3i, 0.077 to 0.170 for c = 0.2 + 0.3i, 0.615 to 0.680 for c = 0.6i. A c with one bulb alone has no chain of bulbs: nothing ends a spine and nothing stands on an arm, so there is nothing for a quarter to stand up. Version 5 makes none there (0.000, 0.000, 0.006), and none for a c whose fractal is dust, which the page now shows as well. <i>What it costs.</i> For a real c with one bulb alone the upright page was a copy of the flat page; it is a smooth body's cut now. The solid jumps where c leaves the heart: the quarters appear with the chain of bulbs. Against the test the pages stand as they did (the table), and space falls: the Basilica 0.660 for 0.841, the Rabbit 0.700 for 0.875, Twisted 0.648 for 0.689. The test's bodies are the cones: the formula keeps 0.995, 0.987 and 0.894 of the test's places and half as many again besides (0.51, 0.41, 0.38 of the test's count), the round of each body. Rule: version 4 above the ray-traced picture shows the solid before.</li>
 <li><b>Version 4: version 1 with two changes.</b> Version 1 showed one fault: off the centre of its bulb of the Mandelbrot set (Twisted) the page across was cut off flat along its diagonals, half way between the arm and the upright. <i>First, both cells of the page across lay a point onto the same side of the arm.</i> The cell near the arm and the cell near the upright meet on those diagonals, |y| = |h|. Version 1's two quarters gave (h, h, -x) and (h, -h, -x) there: a place and its mirror image in the spine, one shape only where the fractal is its own mirror image. Now they give (h, h, -x) and (-h, -h, x): a place and its partner through 0. z&middot;z + c takes a place and its partner to one place, for every c. <i>Second, after step 2 the height is a size</i>, |h| &middot; (2|z| + |h|), never negative. Version 1 kept h's sign through step 2, so two points that came to one place at heights +h and -h took different quarters at their next turn, (x, -h, y) and (x, h, y), the two sides of the spine. That broke the solid on planes where step 1 itself fits, and it is why the first change alone was not enough (Twisted: 0.243 to 0.199 of the points on the planes that two cells share). Measured on those planes, as the share of kept points that one side alone keeps: the two diagonals of the page across 0.000 for every c, where version 1 had 0.018 for the Rabbit, 0.088 half way to Twisted (c = 0.26845 + 0.54255i under Custom), 0.221 for Twisted and 0.111 for c = -0.08 + 0.70i. All eight planes together: the Rabbit 0.007 for 0.017, half way 0.045 for 0.094, Twisted 0.084 for 0.243. The solid is now its own image under (z, h) to (-z, -h) for every c: of 200 000 points round Twisted's middle bulb none differs from its partner, where 4955 did in version 1. A c on the real line is its own mirror image in every line, so the Basilica and San Marco are the same solids as before, place for place; the Rabbit's page across changes on 0.007 of a cut's places, Twisted's on 0.040. Against the test Twisted's upright page shares 0.767 where version 1 had 0.709, its page across 0.695 for 0.715, space 0.689 for 0.681. Rule: version 1 above the ray-traced picture shows the old rule. (The numbers of this note are version 4's; the points of Formula and the three cuts above are version 5's.)</li>
@@ -551,7 +572,8 @@ function show(){let D=DATA[cur];
   $("nums").textContent=D.mand?"The Mandelbrot solid takes no lines: every point of space is its own c, and step 2 alone is repeated on 0.":
     "For "+(D.typed?D.name:D.name+" (c = "+D.c+")")+(D.partner?", which has a twist: the lines are its partner's, c = "+D.partner+" (Rule, version 6 and before: c's own lines). The partner":"")+
     (D.rt.lone?(D.period===1?", a cycle of 1":"")+": no lines are taken from it. Step 1 is made about the real line, everywhere (Rule, version 5: step 1 is left out).":
-    ", a cycle of "+D.period+": the spine leaves 0 at "+D.e+" degrees and "+D.bent+". L = "+D.L+", A = "+D.A+", q = "+D.q+". All of it comes from the path of 0 under z·z + c.");
+    ", a cycle of "+D.period+": the spine leaves 0 at "+D.e+" degrees and "+D.bent+". L = "+D.L+", A = "+D.A+", q = "+D.q+". All of it comes from the path of 0 under z·z + c.")+
+    ($("rule").value!=="8"?"":!D.partner?" Rule, unswirl warp: no twist, so nothing is warped; this is version 6.":D.rt.warp?" Rule, unswirl warp: the flat place of every point is carried to the partner's plane, at every height alike, and the partner's version 6 is asked there. The map comes from a table of "+D.rt.warp.n[0]+" by "+D.rt.warp.n[1]+" places; a place is followed forward up to 48 steps to where the table reads true, and taken back.":" Rule, unswirl warp: this page holds the warp's table for Twisted alone; this c is shown by version 7.");
   for(const r of document.querySelectorAll("#tab tr[data-k]"))r.className=r.dataset.k===cur?"on":"";
   if(rt&&!off){$("count").textContent="";RT.rounds(effSteps());RT.show(cur,D.rt);RT.start();}else{if(rtOK)RT.stop();if(!rt)ask();}       // (under the words nothing is drawn anew)
   keyShow();cutShow();if((D.typed||D.mand)&&!D.cuts)cutsLater();
@@ -559,7 +581,7 @@ function show(){let D=DATA[cur];
 // the rule the ray-traced picture is made by (the box Rule)
 function rule(){const v=$("rule").value;ownLines();RT.version(v==="mirror"?6:parseInt(v,10));RT.turn(v!=="mirror");for(const k of ["typed","mand"])if(DATA[k])DATA[k].cuts=null;}
 // a c of the reader's own that has a twist: the rules before version 7 fold about its own lines, which are worked out when such a rule is first asked for
-function ownLines(){const T=DATA.typed;if(!T||!T.rt.ct||T.rt.own||$("rule").value==="7")return;try{T.rt.own=FC.lines(T.rt.ct).rt;}catch(e){console.error(e);}}
+function ownLines(){const T=DATA.typed;if(!T||!T.rt.ct||T.rt.own||$("rule").value==="7"||$("rule").value==="8")return;try{T.rt.own=FC.lines(T.rt.ct).rt;}catch(e){console.error(e);}}
 function build(){const fr=$("fr"),md=$("md");
   ORDER.forEach(k=>{const b=el("button",{"data-v":k},DATA[k].name);b.onclick=()=>{own=false;if(cur!==k)view.T=[0,0,0];cur=k;show();};fr.appendChild(b);});
   {const b=el("button",{"data-v":"mand",title:"The Mandelbrot solid: every point of space is c itself"},DATA.mand.name);b.onclick=()=>{own=false;cur="mand";mode="rt";show();};fr.appendChild(b);}
@@ -576,8 +598,8 @@ function build(){const fr=$("fr"),md=$("md");
   {const it=$("it");it.onchange=()=>itSet(it.value);it.addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();itStep(e.key==="ArrowUp"?1:-1);}});
    hold($("itm"),()=>itStep(-1));hold($("itp"),()=>itStep(1));if(Q.get("n"))steps=Math.max(1,Math.min(5000,parseInt(Q.get("n"),10)||80));}
   {const cs=$("colour");if(/^[0-3]$/.test(Q.get("col")||""))cs.value=Q.get("col");colour=parseInt(cs.value,10);cs.onchange=()=>{colour=parseInt(cs.value,10);if(rtOK)RT.colour(colour);show();};
-   const rl=$("rule"),f0=Q.get("fold");rl.value=f0==="mirror"?"mirror":f0==="v1"?"1":f0==="v4"?"4":f0==="v5"?"5":f0==="v6"?"6":"7";rl.onchange=()=>{if(rtOK)rule();show();};
-   rl.title="Version 7: the rule (a point carries its twist as a weight; step 1 about the partner's lines). Version 6: no weight, step 1 about c's own lines. Version 5: step 2 is part B's with the length of a square, and no quarter for one bulb alone or dust. Version 4: step 2 as part B has it (c = 0 is two cones). Version 1: besides, the two cells of the page across on two sides of the arm, and the height keeps its sign. A mirror: version 6 with a mirror in place of the quarter turn.";
+   const rl=$("rule"),f0=Q.get("fold");rl.value=f0==="mirror"?"mirror":f0==="v1"?"1":f0==="v4"?"4":f0==="v5"?"5":f0==="v6"?"6":f0==="warp"?"8":"7";rl.onchange=()=>{if(rtOK)rule();show();};
+   rl.title="Version 7: the rule (a point carries its twist as a weight; step 1 about the partner's lines). Unswirl warp: for comparison. Every point's flat place is carried to the partner's plane by the map that turns one fractal into the other, at every height alike, and the partner's version 6 is asked there (this page holds that map for Twisted alone; a fractal with no twist: version 6). Version 6: no weight, step 1 about c's own lines. Version 5: step 2 is part B's with the length of a square, and no quarter for one bulb alone or dust. Version 4: step 2 as part B has it (c = 0 is two cones). Version 1: besides, the two cells of the page across on two sides of the arm, and the height keeps its sign. A mirror: version 6 with a mirror in place of the quarter turn.";
    const ax=$("axes");axes=Q.get("axes")==="1";ax.setAttribute("aria-pressed",String(axes));ax.onclick=()=>{axes=!axes;ax.setAttribute("aria-pressed",String(axes));if(rtOK)RT.axes(axes);keyShow();if(mode!=="rt")ask();};}
   $("step").textContent=
    "x: how far along the spine from 0 the spine's place nearest to z is (towards the root +)\n"+
@@ -790,7 +812,31 @@ def check(path, n=300):
             (name, 2 * r['lim']) + tuple(row) + (max(off), '' if same else ' (q, or the rule for the ends, is ANOTHER)', '' if c == ct else ' (a twist: the partner\'s lines)', r['ms'] / 1000)), flush=True)
         if not same: worst = 0.0
     row = shares(None, got['mand']); worst = min(worst, min(row)); print('%-26s pages %.2f wide: flat %.4f  upright %.4f  across %.4f  leaning %.4f' % (('The Mandelbrot solid', 2 * got['mand']['lim']) + tuple(row)))
-    print('the least share: %.4f' % worst); rays(path); hands(path); return worst
+    print('the least share: %.4f' % worst); warped(path, n); rays(path); hands(path); return worst
+
+
+def warped(path, n=300, lim=1.25, R=60):
+    """the page's rule "unswirl warp" against unswirl.kept, for Twisted: four cuts through 0 of n by n places (the
+    flat page, the planes x-height and y-height, one that leans), of the places either keeps the share both keep;
+    and the warped flat cut against Twisted's own flat fractal, which the true warp gives back place for place."""
+    import unswirl as UW
+    c = FM.FRACTALS[3][1]
+    js = (_BROWSER % (1100, 900)) + "await p.goto('file://%s?m=rt&rs=0.5&f=3&fold=warp');await p.waitForFunction(()=>RT.able()&&window.RTSTATE,null,{timeout:300000});await p.waitForTimeout(1500);" % path
+    js += "const out={};out.cuts=await p.evaluate(a=>{RT.version(8);const r=[];for(let k=0;k<4;k++)r.push(Array.from(RT.cut(k,a[0],a[1],[1,0],a[2])).join(''));return r;},[%r,%d,%d]);" % (lim, n, R)
+    js += "out.w=await p.evaluate(()=>DATA['3'].rt.warp);console.log(JSON.stringify({out:out,errs:errs}));await b.close();})();"
+    got = json.loads(_node(js, 900)); out = got['out']; w = out['w']; print('the unswirl warp (Twisted). problems:', got['errs'])
+    q = np.frombuffer(base64.b64decode(w['data']), '<i2').reshape(w['n'][1], w['n'][0], 2).astype(float) * w['unit']
+    xs = np.linspace(w['box'][0], w['box'][2], w['n'][0]); ys = np.linspace(w['box'][1], w['box'][3], w['n'][1]); wp = UW.Warp(xs, ys, (xs[None, :] + 1j * ys[:, None]) + q[..., 0] + 1j * q[..., 1], c)
+    s = np.linspace(-lim, lim, n); A, Bb = np.meshgrid(s, s); O = np.zeros_like(A); row = []
+    planes = [(A, Bb, O), (A, O, Bb), (O, A, Bb), tuple(A * u + Bb * v + 0.07 * k for u, v, k in zip((0.8, 0.6, 0.0), (-0.36, 0.48, 0.8), (0.48, -0.64, 0.6)))]
+    for k, (X, Y, H) in enumerate(planes):
+        G = np.array(list(out['cuts'][k]), int).reshape(n, n).astype(bool); P = UW.kept(c, wp, X, Y, H, rounds=R); row.append((G & P).sum() / max(1, (G | P).sum()))
+    z = A + 1j * Bb; K = np.ones(z.shape, bool)
+    for i in range(R): z = np.where(K, z * z + c, z); K &= np.abs(z) < 4
+    G = np.array(list(out['cuts'][0]), int).reshape(n, n).astype(bool)
+    print('   pages %.2f wide, %d steps: flat %.4f  x and height %.4f  y and height %.4f  leaning %.4f; the warped flat cut and Twisted\'s own flat fractal differ in %d of %d places (the fractal: %d)' % (
+        (2 * lim, R) + tuple(row) + (int((G ^ K).sum()), n * n, int(K.sum()))), flush=True)
+    return min(row)
 
 
 def hands(path):
@@ -816,7 +862,7 @@ def hands(path):
     js += "out.it=[await p.evaluate(()=>PAGE.steps())];await p.click('#itp');out.it.push(await p.evaluate(()=>PAGE.steps()));await p.click('#itm');await p.click('#itm');out.it.push(await p.evaluate(()=>PAGE.steps()));"
     js += "await p.fill('#it','33');await p.press('#it','Enter');out.it.push(await p.evaluate(()=>PAGE.steps()));await p.fill('#it','80');await p.press('#it','Enter');out.it.push(await p.evaluate(()=>PAGE.steps()));" + done
     js += "const sel=async(id,v)=>{await p.selectOption(id,v);" + done + "};const tried=[];"
-    js += "for(const v of ['1','2','3','0']){await sel('#colour',v);tried.push('colour '+v);}await p.click('#axes');" + done + "tried.push('axes');for(const v of ['6','4','1','mirror','5','7']){await sel('#rule',v);tried.push('rule '+v);}"
+    js += "for(const v of ['1','2','3','0']){await sel('#colour',v);tried.push('colour '+v);}await p.click('#axes');" + done + "tried.push('axes');for(const v of ['6','4','1','mirror','5','8','7']){await sel('#rule',v);tried.push('rule '+v);}"
     js += "await p.click('#fr button[data-v=mand]');" + done + "out.mand=await p.evaluate(()=>({pressed:document.querySelector('#fr button[aria-pressed=true]').textContent,cover:!document.getElementById('cwait').hidden,box:DATA.mand.rt.box}));await sel('#colour','1');"
     js += "await p.screenshot({path:'%s'});await sel('#colour','0');await p.click('#axes');out.tried=tried;" % os.path.join(FM.LOOKS, 'formula_page_mand.png')
     js += "await p.click('#fr button[data-v=typed]');" + has % '[-0.5044,0.5628]' + done
@@ -896,5 +942,6 @@ if __name__ == '__main__':
     else:
         path = page()
         if '--check' in sys.argv: check(path)
+        if '--warp' in sys.argv: warped(path)
         if '--hands' in sys.argv: hands(path)
         if '--look' in sys.argv: look(path)

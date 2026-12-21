@@ -118,6 +118,13 @@ third of the five tests named under VERSION 6: Twisted, which is not its own mir
     whole body is the partner's and c's fractal is left in a slit 0.03 high along the flat page. The weight above
     keeps c's body in the flat cells and changes it only where a point is laid down.
 
+    BESIDE IT, FOR COMPARISON (unswirl.py; the page's Rule, unswirl warp). The one map of the plane that carries
+    the partner's flat fractal onto c's, used at every height alike: (z, h) is kept where the partner's version 6
+    keeps (W^-1(z), h). The flat page is c's own fractal, nothing is torn, and the cells fit as the partner's do
+    (Twisted 0.012, its worst wall 0.050). But inside the bulbs that map stretches a small circle 16 to 1 for
+    Twisted, and no map that takes the swirl out stretches less than 14 to 1: the partner's round bulbs come out
+    as flat-topped terraces with fluted cliffs.
+
 VERSION 6 (version(6)). Version 4's step 1, for every c, and a new step 2. It is made for the first of five tests, each of which
 adds one thing to the one before: (1) the Basilica, its own mirror image in the spine and in the arm; (2) the Rabbit,
 whose spine is not the real line; (3) Twisted, which is not its own mirror image in its spine; (4) any c, where the

@@ -1187,6 +1187,47 @@ version 6's solid, place for place.
   met it, and 0 of the 1391 that went through passed anything. The controls by hand: no problem, and every rule
   of the box is shown without a fault.
 
+The unswirl warp (`unswirl.py`; the page's Rule, unswirl warp): built beside version 7 for comparison, not the
+rule. Version 7 takes a fractal's swirl out by degrees, with a weight. The warp takes it out exactly.
+
+- What it is. The flat fractal of a c with a twist is its partner's flat fractal warped: one map W of the plane,
+  one place to one place, with W(z z + c0) = W(z) W(z) + c. A point (z, h) is kept where the partner's version 6
+  keeps (W^-1(z), h): the same warp of the flat place at every height.
+- How it is found (`path`, `step`, `back`). c is walked to its partner in 32 steps through the c's of its bulb
+  (the multiplier's angle changed by equal parts). For two neighbouring c's a place is followed forward under the
+  first, until it is far from 0 (there the two formulas differ by the shift (ca - cb) / 2z) or beside the cycle
+  (there one round is a scaling and turning by the multiplier, of the number u that says where the place lies;
+  the warp is u -> u |u|^beta, beta = log(mb / ma) / log |ma|), and taken back under the second, each time to
+  the one of the two places beside where the point stood. It is angle-true outside the fractal and stretches
+  every small circle inside it by one ratio, K = (1 + k) / (1 - k), k = |beta| / |2 + beta|.
+- Measured (Twisted). 6000 places: the two sides of W^-1(z z + c) = W^-1(z)^2 + c0 differ by 3e-9 at most, inside
+  lands inside and outside lands outside for all of them, a place is moved 0.27 at most. The warped flat page
+  against Twisted's own flat fractal: 0 of 90,000 places differ. The cells fit as the partner's do (`formula.seams`):
+  0.012, the worst wall 0.050; version 7 (on the partner's walls) 0.030 and 0.093; version 6 (on c's own) 0.100 and 0.486.
+- What it costs. K is 16.0 for Twisted (-0.08+0.70i 4.1, -0.9+0.1i 3.1). beta = 10.5 - 7.1i: a place 0.8 of the way
+  out of a bulb lands 0.08 of the way out of the partner's bulb, and one 0.95 of the way out 0.55. Nearly all of a
+  bulb's floor is given the height of the partner's bulb at its top and the flank falls in the last twentieth:
+  the bulbs are flat-topped terraces with fluted cliffs, as high as they are wide, because the heights are the
+  partner's and the partner's bulbs are fat (multiplier 0.095) where Twisted's are thin (0.816).
+- The partner is a choice (`path(c, steps, to)`). Any c of the bulb with a real multiplier has no swirl. To the
+  multiplier of c's own size (0.2558 + 0.5057i for Twisted) the warp only turns and keeps how far out of its bulb
+  a place lies; K is 52.8 and the bulbs come out as blades wound round the cycle's points, with shredded sides.
+  The least K over all real multipliers is 14.3. Not done: a height scaled by the warp's own scale at the place,
+  which goes to 0 and to infinity at the cycle and at every place that comes to it.
+- A table of it is not enough (`table`, `Warp`). The warp winds ever finer toward the fractal's edge: read between
+  the places of a table by straight lines, 7.6 in 100 places of Twisted's flat fractal come out wrong with 400
+  places a side and 3.5 with 1600. `Warp`, called, follows a place forward under c up to 48 steps to where the
+  table reads true (a path that leaves: its last place, by the shift far out; one that stays: the place before
+  which it was stretched most), reads there and takes it back under the partner: 2 places in 97,301 wrong with
+  400 places a side.
+- The page. `formula_page.warp` gives the page Twisted's table (400 by 416 places, 16-bit, 0.9 MB of the page) and
+  `formula_rt.js` reads it as `Warp` does (`unswirl` in the shader; rule 8). A fractal with no twist: version 6.
+  A c of the reader's own with a twist: version 7, and the page says so. Checked (`python slides/formula_page.py
+  --warp`, a part of `--check`): the page's rule against `unswirl.kept`, four cuts of 300 by 300 places, of the
+  places either keeps the share both keep 0.9995 to 1.0000; the page's warped flat cut and Twisted's own flat
+  fractal differ in 8 of 90,000 places. The rest of `--check` is as under version 7 (the least share 0.9772), and
+  the controls by hand show the rule without a fault.
+
 The formula for space, version 6 (`formula.py`, `formula_page.py`, `formula_rt.js`). Version 5 is the formula as
 it stood at commit `8f0932e`; `formula.version(5)` and the page's box Rule give it back. Version 6 is built against
 five tests in order, each of which adds one thing to the one before, and a later test is not worked on while an
