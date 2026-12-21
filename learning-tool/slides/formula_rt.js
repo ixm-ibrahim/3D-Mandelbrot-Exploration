@@ -25,7 +25,7 @@
 //     RT.forget(key)           what was made for a fractal is given back
 //     RT.start(), RT.stop()    the picture is kept up to date / left alone
 //     RT.turn(on)              step 1 lays a point down by a quarter turn (the rule), or by a mirror (formula.FOLD)
-//     RT.version(v)            5: the rule (formula.version(5)); 4: step 2 as part B has it, and a quarter for one bulb alone too; 1: as version 1 had it
+//     RT.version(v)            6: the rule (formula.version(6)); 5: step 2 part B's at the length of a square, no quarter for one bulb alone; 4: step 2 as part B has it; 1: as version 1 had it
 //     RT.colour(n)             what a point is coloured by: 0 nothing, 1 its bulb, 2 the page it is laid down beside, 3 how near its path comes to 0
 //     RT.axes(on)              the three lines through 0 and the grid of the flat page are drawn
 //     RT.cut(plane, lim, n, frame)   -> n*n bytes, a cut through 0 as formula.cut makes it (formula_page.py --check)
@@ -78,14 +78,18 @@ vec2 opened(vec3 p){float a=abs(p.x),b=abs(p.y),hi=max(a,b);if(hi==0.0)return p.
 uniform bool uTurn;                 // step 1 lays a point down by a quarter turn (the rule before); else by the mirror in the plane its cell shares with the next
 uniform bool uAbsH;                 // formula.SIZE: after step 2 the height is a size, never negative (the rule); false: it keeps its sign (version 1)
 uniform float uSide;                // formula.SIDE: -1 (a point near the upright is laid onto the same side of the arm as a point near the arm), 1 (version 1)
-uniform bool uRound;                // formula.ROUND: step 2's point is given the length |p|*|p| (the rule, version 5)
+uniform bool uRound;                // formula.ROUND: step 2's point is given the length |p|*|p| (version 5)
+uniform bool uSphere;               // formula.sphere: step 2 is the square of the sphere (version 6)
+uniform bool uTop;                  // formula.TOP: beside the page across, nearer the upright than the arm, only the point's own place must lie beyond no end (version 6)
 uniform bool uLone;                 // formula.LONE: one bulb alone, or no cycle: no quarter is made
 uniform bool uMand;                 // the point of space is c itself, and 0 is followed (the Mandelbrot solid: step 2 alone, the height with its sign)
 uniform int uTint;                  // what a point is coloured by (tint): 0 nothing, 1 its bulb, 2 the page it is laid down beside, 3 how near its path comes to 0
 uint gHash;int gFirst;float gTrap;int gPer;
 float sg(float v){return v<0.0?-1.0:1.0;}
 // formula.far: step 2 without c
-vec3 sq(vec2 w,float h,bool size){float r=length(w),d=(size?abs(h):h)*(2.0*r+abs(h));vec3 s=vec3(w.x*w.x-w.y*w.y,2.0*w.x*w.y,d);
+vec3 sq(vec2 w,float h,bool size){
+  if(uSphere){float r2=dot(w,w),h2=h*h,p2=r2+h2,den=p2+h2;if(den==0.0)return vec3(0.0);float k=p2/den;return vec3((w.x*w.x-w.y*w.y)*k,2.0*w.x*w.y*k,2.0*(size?abs(h):h)*sqrt(p2)*k);}
+  float r=length(w),d=(size?abs(h):h)*(2.0*r+abs(h));vec3 s=vec3(w.x*w.x-w.y*w.y,2.0*w.x*w.y,d);
   if(uRound&&h!=0.0){float n=sqrt(r*r*r*r+d*d);if(n>0.0)s*=(r*r+h*h)/n;}return s;}
 // formula._laid: the point laid down from beside the upright page (xz), or the page across (near the arm; else near the upright)
 vec3 laid(vec3 p,bool xz,bool arm){float x=p.x,y=p.y,h=p.z,a=abs(x),b=abs(y),d=abs(h);
@@ -127,7 +131,7 @@ bool kept(vec3 q,int rounds){
       if(h!=0.0&&dot(z,z)<uPLim*uPLim){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=lay(w);int was=gFirst;
         if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);bool arm=(m==2);vec2 to=at+w.y*left,fr=arm?uArm0+w.y*uArmN:at;
           float x3,y3;bool o3;chartOf(to,x3,y3,o3);
-          if(dot(to,to)<uPLim*uPLim&&abs(x3-w.x)<uSame&&abs(y3-w.y)<uSame&&!(beyond(z,arm)||beyond(fr+(to-fr)/3.0,arm)||beyond(fr+(to-fr)*(2.0/3.0),arm)||beyond(to,arm))){z=to;h=w.z;if(was==0)gFirst=m;}}}
+          if(dot(to,to)<uPLim*uPLim&&abs(x3-w.x)<uSame&&abs(y3-w.y)<uSame&&!(beyond(z,arm)||beyond(fr+(to-fr)/3.0,false)||beyond(fr+(to-fr)*(2.0/3.0),false)||beyond(to,false)||(arm&&(!uTop||abs(y)>=abs(h))&&(beyond(fr+(to-fr)/3.0,true)||beyond(fr+(to-fr)*(2.0/3.0),true)||beyond(to,true))))){z=to;h=w.z;if(was==0)gFirst=m;}}}
       note(i,z,h);vec3 s=sq(z,h,uAbsH);z=s.xy+uC;h=s.z;
     }else if(uBent){
       if(dot(z,z)<uReach*uReach){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int pg=pageOf(w);int m=fold(w);
@@ -249,7 +253,7 @@ void main(){vec2 ab=-uLim+2.0*uLim*(gl_FragCoord.xy-0.5)/(uSize-1.0);vec3 p=uPla
   vec2 z=vec2(p.x*uFrame.x-p.y*uFrame.y,p.x*uFrame.y+p.y*uFrame.x);o=vec4(kept(vec3(z,p.z),uRounds)?1.0:0.0,0.0,0.0,1.0);}`
 };
 const FOVY = 30 * Math.PI / 180, LEAST = 2e-3, LO = 4, GRIDS = [[64, 40, 128, 16], [128, 80, 256, 16]], MAXSTEPS = 9000, PN = 2048;
-let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 5, colour = 0, axes = false, gone = null, onState = null;
+let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 6, colour = 0, axes = false, gone = null, onState = null;
 let hi = null, lo = null, tintHi = null, tintLo = null, grid = [null, null], gtmp = [null, null], cnt = null, dummy = null, W = 0, H = 0, scale = 1;
 let on = false, raf = 0, dirty = true, phase = 0, nlo = 0, nhi = 0, steps = 0, K = 48, last = 0, initLo = true, initHi = true, busyUntil = 0, held = 0, leftNow = -1;
 let seen = null, seenHi = false, own = true, slow = 0;                // the eye the picture on the screen was made for, and whether it is the fine one
@@ -362,7 +366,7 @@ function formula(p, f) {                      // the fractal's numbers and table
   gl.uniform1f(u.uDs, d.bent ? d.long / (d.n - 1) : 1); gl.uniform1f(u.uM, f.M); gl.uniform1i(u.uN, d.bent ? d.n : 8);
   bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3); bind(4, f.piece); gl.uniform1i(u.uPiece, 4);
   const one = ver === 1, op = d.open || [0, 0], a0 = d.arm0 || [0, 0, 0, 1];                       // (version 1: the other side, and the height keeps its sign; the opening is the same)
-  gl.uniform1i(u.uRound, ver === 5 ? 1 : 0); gl.uniform1i(u.uLone, ver === 5 && d.lone ? 1 : 0); gl.uniform1i(u.uMand, d.mand ? 1 : 0); gl.uniform1i(u.uTint, p === P.tint ? colour : 0);
+  gl.uniform1i(u.uRound, ver === 5 ? 1 : 0); gl.uniform1i(u.uSphere, ver === 6 ? 1 : 0); gl.uniform1i(u.uTop, ver === 6 ? 1 : 0); gl.uniform1i(u.uLone, ver === 5 && d.lone ? 1 : 0); gl.uniform1i(u.uMand, d.mand ? 1 : 0); gl.uniform1i(u.uTint, p === P.tint ? colour : 0);
   gl.uniform1fv(u.uOpenA, f.openA); gl.uniform1fv(u.uOpenB, f.openB); gl.uniform1f(u.uOpenK, d.openK || 40);
   gl.uniform1f(u.uSide, one ? 1 : -1); gl.uniform1i(u.uAbsH, one ? 0 : 1);
   gl.uniform1i(u.uTurn, turn ? 1 : 0); gl.uniform1i(u.uPieceOn, d.piece ? 1 : 0); gl.uniform1f(u.uPLim, d.lim || 1); gl.uniform1f(u.uSame, d.same || 1e30); gl.uniform2f(u.uOpen, op[0], op[1]); gl.uniform2f(u.uArm0, a0[0], a0[1]); gl.uniform2f(u.uArmN, a0[2], a0[3]);
@@ -537,7 +541,7 @@ return {
   dump: dump, init: init, show: show, forget: unmake, reset: reset, look: look, middle: middle, zoom: zoom, cut: cut, state: state,
   start: function () { on = true; touch(); }, stop: function () { on = false; },
   rounds: function (n) { rounds = Math.max(1, Math.min(5000, Math.round(n))); if (F) fits(F); touch(); }, turn: function (on) { turn = !!on; touch(); },
-  version: function (v) { ver = v === 1 ? 1 : v === 4 ? 4 : 5; if (F) fits(F); touch(); },
+  version: function (v) { ver = v === 1 ? 1 : v === 4 ? 4 : v === 5 ? 5 : 6; if (F) fits(F); touch(); },
   colour: function (n) { colour = n | 0; touch(); }, axes: function (on) { axes = !!on; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
   view: function (v) { if (v) { cam = v; touch(); } return cam; }, able: function () { return !!gl; }
 };

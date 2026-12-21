@@ -53,12 +53,13 @@ the spine. q: how many bulbs meet at each end.
        where the parting lines are not found. Folding everywhere instead was tried: the Rabbit's three pages are
        then whole copies of the flat page, and its skin is dust, because a quarter fits the flat part beside it
        only where the flat picture is the same on both sides of the line the quarter is made about.
-    2. PART B'S STEP (its first pick, picks.py 'far'), AT THE LENGTH OF A SQUARE (far):
-           (w, k) = (z*z, |h| * (2 |z| + |h|))             k is a size: how far the furthest point of the point's
-                                                           circle lands. It is never negative.
-           (w, k) <- (w, k) * (|z|^2 + h^2) / |(w, k)|     its length becomes the old length, squared (ROUND)
-           z <- w + c,   h <- k
-       On the flat page nothing is changed. (Part B's step alone squares |z| + |h|: VERSION 5, below.)
+    2. THE SQUARE OF THE SPHERE (sphere). With p*p = |z|^2 + h^2, the square of the point's distance from 0:
+           w = z*z * p*p / (p*p + h*h)                     the point's distance from 0 is squared, and so is its
+           k = 2 |h| |p| * p*p / (p*p + h*h)               direction: the directions from 0 are a sphere, the sphere
+           z <- w + c,   h <- k                            is the plane of numbers closed by one point (straight up),
+                                                           and a number of it goes to its square. k is a size.
+       On the flat page it is z*z + c. A small round patch of a sphere round 0 lands as a round patch (VERSION 6,
+       below; part B's step, version 1 to 5's, is `far`).
     3. STAND UP AGAIN, only a point that step 1 laid down about a straight spine or its arm beyond that line's
        end: (x', y', h') <- (x', h', -y'), a quarter back about the line step 2 has laid the spine and the arm
        onto. Steps 1 to 3 together are part B's step taken on the page the point stands beside instead of the flat
@@ -74,8 +75,49 @@ the formula was, Twisted and the test (lie.kept) share 0.557 of the places eithe
 along the spine's own direction at 0 (BENT = False), 0.625; about the spine, 0.739. The tool's two ways of rotating
 (approaches 1 and 3) share 0.785 of what either keeps there.
 
-VERSION 5 (version(5), the rule as it stands; version(4), version(3) and version(1) give the rules as they were).
-Version 4 with one change to step 2 and one to step 1.
+VERSION 6 (version(6), the rule as it stands; version(5), version(4), version(3) and version(1) give the rules as
+they were). Version 4's step 1, for every c, and a new step 2. It is made for the first of five tests, each of which
+adds one thing to the one before: (1) the Basilica, its own mirror image in the spine and in the arm; (2) the Rabbit,
+whose spine is not the real line; (3) Twisted, which is not its own mirror image in its spine; (4) any c, where the
+solid must change without a jump as c enters the Mandelbrot set; (5) the Mandelbrot solid.
+
+    STEP 2 IS THE SQUARE OF THE SPHERE (STEP = 'sphere'). z*z + c takes a small round patch of the flat page to a
+    round patch. Part B's step (far) does not do that off the page: it takes the height to |h| (2|z| + |h|), so
+    beside the height's own scale, 2|z| + 2|h|, it shears (the height changes by 2|h| for each step outwards), and
+    a ball at the edge of the flat cell (35 degrees above the plane) lands 3.0 times as long as it is thick.
+    Version 5 set the length right and left the direction. The sphere's square has one scale along the line from
+    0, 2|p|, and one scale for every direction across it, 2|p| cos t / (2 - cos^2 t), t the angle above the plane:
+    equal on the plane, 0.61 of the first at 35 degrees, with no shear. Measured on the Basilica's skin between
+    its pages (smear: 2 500 places; the largest over the smallest factor by which six steps together scale a small
+    round patch of the skin): 1.12 (nine in ten below 1.22), where version 5 has 1.18 (1.30) and versions 1 to 4
+    1.34 (1.69); for a small ball, 1.54, 1.47 and 2.04. For c = 0 the solid is the ball of radius 1 with the
+    quarters made (of 200 000 points none kept outside it, none lost within 0.999).
+
+    A QUARTER FOR EVERY c AGAIN (LONE = 'fold'). Version 5 left step 1 out for a c with one bulb alone and for
+    dust. That removed the flat faces of such a c off the real line, and with them every bulb off the flat page,
+    and it made the solid jump where c enters a bulb of the set (test 4). Version 1's rule is back: such a c is
+    folded about the real line, everywhere. Its flat faces off the real line are test 3's fault, below.
+
+    A QUARTER BESIDE THE UPRIGHT'S END (TOP, test 2). Where the spine is bent a quarter ends at the parting lines
+    (WHERE A QUARTER ENDS). Above the upright's end, where the upright page and the page across meet (|x| = |y|),
+    the cell beside the upright page made its quarter (its place on the spine lies beyond no end of the spine)
+    and the cell beside the page across did not (the place it is laid onto, h along the spine, lies beyond the
+    arm's end). The two cells kept different bodies: a slab with flat faces on |x| = |y| above the Rabbit's top.
+    Beside the page across, nearer the upright than the arm, only the point's own flat place must now lie beyond
+    no end. Of the kept points on those two planes one side alone kept 0.036 and 0.040 for the Rabbit; it keeps
+    0.019 and 0.002 (all eight planes: 0.012 before, 0.007 now).
+
+    WHAT NO STEP OF THIS KIND CAN DO (tests 3 and 4). Round the spine the image of a point turns with the point
+    (one degree for one degree) wherever the step keeps round bulbs round. The flat page's left half goes to one
+    side of the spine's image and its right half to the other, 180 degrees apart, and the upright page must go to
+    one of those two. So in one of the two quarters between the flat page and the upright page the image has 180
+    degrees to turn while the point turns 90: it jumps (a flat face, as here), or it turns twice as fast (every
+    bulb of that quarter half as thick as it is long, and half as thick again at each return to the spine). A step
+    that does neither and leaves the flat page alone makes no quarter at all: the upright page then carries no
+    bulbs. A fractal that is its own mirror image in the spine escapes this, because the two sides are one picture.
+    The height of each flat face is the difference between the fractal's two sides, no more.
+
+VERSION 5 (version(5)). Version 4 with one change to step 2 and one to step 1.
 
     STEP 2'S POINT IS GIVEN THE LENGTH |p|*|p| (ROUND). Part B's step takes the height to |h| (2|z| + |h|), and
     |z|^2 + |h| (2|z| + |h|) = (|z| + |h|)^2: the step squares |z| + |h|, not the distance from 0. For c = 0 it
@@ -187,7 +229,7 @@ beside; it puts the Rabbit's top pair of bulbs into the page across, not the upr
     import formula as FM
     FM.spine(c), FM.spine_dir(c), FM.root(c), FM.arm_end(c), FM.meet(c)   # the spine, its direction at 0, the root, the arm's reach, how many bulbs meet: from c alone
     FM.partings(c), FM.opening(c)        # the lines that part the middle bulb from what hangs on its ends; by how much the page across is opened
-    FM.arm_angle(c), FM.version(1)       # where the arm lies, in degrees from the spine; the rule as version 1 had it (version(5): back)
+    FM.arm_angle(c), FM.version(1)       # where the arm lies, in degrees from the spine; the rule as version 1 had it (version(6): back)
     FM.kept(c, X, Y, H)                  # points of space (the fractal's own plane, heights) -> kept
     FM.cut(c, 'yz')                      # a cut through the middle bulb's middle, in the frame of e
     FM.against(k), FM.against_space(k)   # the formula against the test (lie.kept): the three pages, the whole solid
@@ -212,11 +254,11 @@ FOLD = 'turn'                        # how step 1 lays a point down: 'turn' (a q
 UP, ARM, SIDE = 1, 1, -1             # the three signs u, t, s of the quarter turn (which side of a line goes up). Version 1 had SIDE = 1: beside the page
                                      # across a point near the arm and a point near the upright were then laid onto the two sides of the arm (version)
 SIZE = True                          # after step 2 the height is a size, never negative (the rule); False: it keeps the sign it had (versions 1 to 3)
-ROUND = True                         # step 2's point is given the length |p|*|p|, the square of how far the point was from 0 (the rule, version 5: c = 0 is a ball);
+ROUND = False                        # (version 5, with STEP = 'far') step 2's point is given the length |p|*|p|, the square of how far the point was from 0 (version 5: c = 0 is a ball);
                                      # False: part B's step as it is (versions 1 to 4: |z| + |h| is squared, c = 0 is two cones base to base)
-LONE = 'none'                        # a c with one bulb alone (a cycle of 1) or with no cycle (0 leaves): 'none' (no quarter is made: the bulb has no ends and
-                                     # hangs on no bulb, so nothing is to stand up; the rule, version 5), 'fold' (a quarter everywhere about the real line,
-                                     # the line straight up and the line across: versions 1 to 4; off the real line the solid breaks on flat faces)
+LONE = 'fold'                        # a c with one bulb alone (a cycle of 1) or with no cycle (0 leaves): 'none' (no quarter is made: the bulb has no ends and
+                                     # hangs on no bulb, so nothing is to stand up; version 5), 'fold' (the rule: a quarter everywhere about the real line,
+                                     # the line straight up and the line across: versions 1 to 4 and 6; off the real line the solid breaks on flat faces)
 ACROSS = 'square'                    # the page across: 'square' (square to the spine: the rule, and version 1's), or what was tried: 'arm' (through the
                                      # arm as it lies and straight up: version 3), 'ends' (through the arm's end as the flat page and as the upright page
                                      # show it: the page leans), 'oblique' (the place measured along the spine and along the arm)
@@ -763,14 +805,14 @@ _ARMA = {}
 
 
 def version(v):
-    """the rule of version v: 5 (the rule: version 4, step 2's point given the length |p|*|p|, and no quarter for a c
-    with one bulb alone or no cycle), 4 (the page across square to the spine, both of its cells laid onto one side of
+    """the rule of version v: 6 (the rule: version 4's step 1 for every c, step 2 the square of the sphere), 5 (version
+    4, step 2's point given the length |p|*|p|, and no quarter for a c with one bulb alone or no cycle), 4 (the page across square to the spine, both of its cells laid onto one side of
     the arm, the height a size after step 2), 3 (the page across through the arm as it lies and straight up; the
     height keeps its sign), or 1 (square to the spine, SIDE = 1, the height keeps its sign). The openings found so
     far are forgotten."""
-    global ACROSS, SIDE, SIZE, ROUND, LONE
-    ACROSS, SIDE, SIZE = ('square', -1, True) if v in (4, 5) else ('arm', -1, False) if v == 3 else ('square', 1, False); _OPEN.clear()
-    ROUND, LONE = (True, 'none') if v == 5 else (False, 'fold')
+    global ACROSS, SIDE, SIZE, ROUND, LONE, STEP, TOP
+    ACROSS, SIDE, SIZE = ('square', -1, True) if v in (4, 5, 6) else ('arm', -1, False) if v == 3 else ('square', 1, False); _OPEN.clear(); STEP = 'sphere' if v == 6 else 'far'
+    ROUND, LONE = (True, 'none') if v == 5 else (False, 'fold'); TOP = (v == 6)
 
 
 def ends_frame(arm):
@@ -1093,6 +1135,23 @@ def far(x, y, h, size=None):
     if not ROUND: return a, b, d
     k = np.where(h == 0, 1.0, (r * r + h * h) / np.maximum(np.sqrt(r ** 4 + d * d), 1e-300)); return a * k, b * k, d * k       # (the same direction from 0, as far from 0 as |p|*|p|; the flat page: z*z as it is)
 
+def sphere(x, y, h, size=None):
+    """step 2 without c, THE SQUARE OF THE SPHERE (version 6). The point's distance from 0 is squared, and its
+    direction is squared as a point of the sphere of directions round 0: that sphere is the plane of complex numbers
+    closed by one point (straight up; 0 is straight down, the flat page is the circle of radius 1), and a number w
+    of it goes to w*w. In x, y, h, with p*p = |z|^2 + h^2:
+
+        z <- z*z * p*p / (p*p + h*h),      h <- 2 |h| |p| * p*p / (p*p + h*h)
+
+    On the flat page it is z*z. A small round patch of any sphere round 0 lands as a round patch: the square of a
+    complex number keeps shapes, and this is that square on every sphere. Only the patch's thickness along the ray
+    from 0 is scaled by another number than its width (by 2|p|; the width by 2|p| cos(t) / (2 - cos(t)^2), t the
+    angle above the plane: the same on the plane, 0.61 of it at 35 degrees, where the flat page's cell ends).
+    The height above the plane never comes down again: straight up stays straight up."""
+    r2 = x * x + y * y; h2 = h * h; p2 = r2 + h2; k = p2 / np.maximum(p2 + h2, 1e-300); hh = np.abs(h) if (SIZE if size is None else size) else h
+    return (x * x - y * y) * k, 2 * x * y * k, 2 * hh * np.sqrt(p2) * k
+
+
 
 def top(x, y, h): r = np.sqrt(x * x + y * y); return x * x - y * y, 2 * x * y, 2 * r * h
 def side(x, y, h): r = np.sqrt(x * x + y * y); return x * x - y * y, 2 * x * y, h * np.sqrt(4 * r * r + h * h)
@@ -1119,9 +1178,9 @@ def three(x, y, h):
     return tuple(np.where(up, C[i], np.where(arm, Bm[i], A[i])) for i in range(3))
 
 
-STEPS = {'far': far, 'top': top, 'side': side, 'near': near, 'ball': ball}     # step 2, after the fold
+STEPS = {'far': far, 'top': top, 'side': side, 'near': near, 'ball': ball, 'sphere': sphere}     # step 2, after the fold
 BARE = {'three': three, 'lathe': sq_spine, 'flat': far}                         # whole steps without a fold ('flat': part B alone)
-STEP = 'far'
+STEP = 'sphere'                      # step 2: 'sphere' (the rule, version 6), 'far' (part B's step: versions 1 to 5)
 
 
 def step_of(name, c):
@@ -1169,6 +1228,7 @@ def line_chart(c):
 
 
 _LINE = {}
+TOP = True                           # beside the page across, nearer the upright than the arm, a quarter is made beyond the upright's end as well (the rule, version 6); False: versions 1 to 5
 SAME = 0.01                          # a quarter is made where the place it lays the point onto is measured back as that place, within this (0: not asked)
 
 
@@ -1199,8 +1259,10 @@ def _kept_piece(c, X, Y, H, g, rounds=ROUNDS, bail=BAIL):
                 x3, y3, _ok = Ch.of(to); same = (np.abs(to) < PIECE_LIM) & (np.abs(x3 - x2[mv]) < SAME) & (np.abs(y3 - y2[mv]) < SAME) if SAME else True
                 clear = same & ~(P.beyond(z[j]) | P.beyond(fr + (to - fr) / 3) | P.beyond(fr + (to - fr) * 2 / 3) | P.beyond(to))
                 if arm.any():
-                    k = np.nonzero(arm)[0]; zk, fk, tk = z[j][k], fr[k], to[k]
-                    clear[k] &= ~(P.beyond(zk, True) | P.beyond(fk + (tk - fk) / 3, True) | P.beyond(fk + (tk - fk) * 2 / 3, True) | P.beyond(tk, True))
+                    k = np.nonzero(arm)[0]; zk, fk, tk = z[j][k], fr[k], to[k]; own = P.beyond(zk, True)
+                    way = P.beyond(fk + (tk - fk) / 3, True) | P.beyond(fk + (tk - fk) * 2 / 3, True) | P.beyond(tk, True)
+                    if TOP: way &= (np.abs(y[mv][k]) >= np.abs(h[j][k]))          # (nearer the upright than the arm: the place it is laid onto may lie beyond the arm's end)
+                    clear[k] &= ~(own | way)
                 z[j[clear]] = to[clear]; h[j[clear]] = h2[mv][clear]
         a, b, d = g(z.real, z.imag, h); z = a + 1j * b + c; h = d
         ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
@@ -1245,12 +1307,13 @@ def _kept_bent(c, X, Y, H, g, rounds=ROUNDS, bail=BAIL):
 
 def mandel(X, Y, H, rounds=ROUNDS, bail=BAIL):
     """THE MANDELBROT SOLID: the points (X + iY, H) of space that, taken as c, keep 0 -> kept (bool). 0 is followed by
-    step 2 alone (far), the height keeping its sign, and the point is added whole: z <- w + (X + iY), h <- k + H.
-    No quarter is made. On the flat page (H = 0) it is the Mandelbrot set."""
+    step 2 alone (STEP), the height keeping its sign, and the point is added whole: z <- w + (X + iY), h <- k + H.
+    No quarter is made, so this is not yet the formula's own solid (test 5 waits for tests 3 and 4). On the flat page
+    (H = 0) it is the Mandelbrot set."""
     X = np.asarray(X, float); shape = X.shape; cz = (X + 1j * np.asarray(Y, float)).ravel(); ch = (np.asarray(H, float) + 0 * X).ravel()
     z = np.zeros_like(cz); h = np.zeros_like(ch); alive = np.arange(cz.size); out = np.zeros(cz.size, bool)
     for _ in range(rounds):
-        a, b, d = far(z.real, z.imag, h, size=False); z = (a + 1j * b) + cz; h = d + ch
+        a, b, d = STEPS[STEP](z.real, z.imag, h, size=False); z = (a + 1j * b) + cz; h = d + ch
         ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
         if not ok.all(): z, h, cz, ch, alive = z[ok], h[ok], cz[ok], ch[ok], alive[ok]
         if alive.size == 0: break
