@@ -25,14 +25,19 @@ function nearest0(found) { let best = null; for (const w of found) if (best === 
 const PIECE_LIM = 2.2, SAME = 0.01;
 const OPEN_N = 64, OPEN_R = 1.6, OPEN_MOST = 20;      // formula.py's: the opening for every distance from 0 (the table's parts, how far it reaches, the most degrees)
 
+function draws(c, zr, zi, p) {                 // formula._draws: the cycle of p points through z draws what lies beside it (a dendrite's c, such as i, lands 0 on a cycle that does not: no bulb, no lines)
+  let mr = 1, mi = 0, t;
+  for (let k = 0; k < p; k++) { t = 2 * (mr * zr - mi * zi); mi = 2 * (mr * zi + mi * zr); mr = t; t = zr * zr - zi * zi + c[0]; zi = 2 * zr * zi + c[1]; zr = t; }
+  return Math.hypot(mr, mi) <= 1.001;
+}
 function period(c) {
   let zr = 0, zi = 0, t;
   for (let i = 0; i < 4000; i++) { t = zr * zr - zi * zi + c[0]; zi = 2 * zr * zi + c[1]; zr = t; if (Math.hypot(zr, zi) > 4) return 0; }
   let wr = zr, wi = zi;
-  for (let p = 1; p <= 64; p++) { t = wr * wr - wi * wi + c[0]; wi = 2 * wr * wi + c[1]; wr = t; if (Math.hypot(wr - zr, wi - zi) < 1e-6) return p; }
+  for (let p = 1; p <= 64; p++) { t = wr * wr - wi * wi + c[0]; wi = 2 * wr * wi + c[1]; wr = t; if (Math.hypot(wr - zr, wi - zi) < 1e-6) return draws(c, zr, zi, p) ? p : 0; }
   for (let i = 0; i < 200000; i++) { t = zr * zr - zi * zi + c[0]; zi = 2 * zr * zi + c[1]; zr = t; }
   wr = zr; wi = zi; let least = Infinity;
-  for (let p = 1; p <= 64; p++) { t = wr * wr - wi * wi + c[0]; wi = 2 * wr * wi + c[1]; wr = t; const d = Math.hypot(wr - zr, wi - zi); if (d < 1e-4 && d < 1e-2 * least) return p; least = Math.min(least, d); }
+  for (let p = 1; p <= 64; p++) { t = wr * wr - wi * wi + c[0]; wi = 2 * wr * wi + c[1]; wr = t; const d = Math.hypot(wr - zr, wi - zi); if (d < 1e-4 && d < 1e-2 * least) return draws(c, zr, zi, p) ? p : 0; least = Math.min(least, d); }
   return 0;
 }
 function round(c, p, w) {                      // one round of the cycle from w -> [f^p(w), its derivative]

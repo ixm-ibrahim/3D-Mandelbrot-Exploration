@@ -321,7 +321,8 @@ def period(c, most=64, tol=1e-6):
     """the length of the cycle 0 is drawn to (0: 0 leaves, or is drawn to no cycle of at most `most` points). On the
     edge between two bulbs of the set (San Marco, c = -0.75) 0 creeps to its cycle and never settles within tol:
     there the path is followed fifty times longer, and the length is the first p after which 0 is back a hundred
-    times nearer than after any shorter count."""
+    times nearer than after any shorter count. A cycle that 0 lands ON but that drives everything beside it away
+    (_draws: a dendrite, c = i) is no cycle 0 is drawn to: the fractal has no bulb, and the answer is 0."""
     c = complex(c); z = 0j
     if c in _PERIOD: return _PERIOD[c]
     for _ in range(4000):
@@ -330,14 +331,25 @@ def period(c, most=64, tol=1e-6):
     w = z
     for p in range(1, most + 1):
         w = w * w + c
-        if abs(w - z) < tol: _PERIOD[c] = p; return p
+        if abs(w - z) < tol: _PERIOD[c] = p if _draws(c, z, p) else 0; return _PERIOD[c]
     for _ in range(200000): z = z * z + c
     w = z; least = np.inf; _PERIOD[c] = 0
     for p in range(1, most + 1):
         w = w * w + c; d = abs(w - z)
-        if d < 1e-4 and d < 1e-2 * least: _PERIOD[c] = p; break
+        if d < 1e-4 and d < 1e-2 * least: _PERIOD[c] = p if _draws(c, z, p) else 0; break
         least = min(least, d)
     return _PERIOD[c]
+
+
+
+def _draws(c, z, p):
+    """the cycle of p points through z draws what lies beside it: its multiplier, 2z * 2z' * ... round the cycle,
+    is no larger than 1. Where c is the tip or a branch point of a dendrite of the set (c = i: 0 -> i -> -1+i ->
+    -i -> -1+i ...) 0 lands on a cycle whose multiplier is larger (4 + 4i): no bulb holds it, and the fractal has
+    no lines. Before this was asked such a c was given the lines of a bulb that is not there."""
+    m = 1 + 0j
+    for _ in range(p): m *= 2 * z; z = z * z + c
+    return abs(m) <= 1.001
 
 
 _PERIOD = {}

@@ -1540,6 +1540,33 @@ version 2 as it was written. It keeps part B's step and changes how a point lies
   solid's step only (the burning ship's Julia sets come out whole with it: its sets have both mirrors); version 2 against `lie.py`'s test.
 
 
+Version 1 alone (`clean_page.py`, `step_page.py`, `formula_step.js`): two pages that hold the rule tagged
+`formula-v1` and nothing of versions 2 to 7. They are where the work starts over from.
+
+- The clean page (`python slides/clean_page.py [--check]`, `site_formula/clean.html`). The ray-traced solid under
+  rule 1 for the Basilica, the Rabbit, Twisted, San Marco, the Mandelbrot solid and a c of the reader's own
+  (disconnected ones too), with the controls of the formula page (live sliders, the increment, iterations, colours,
+  axes and grid, the views) and without its Rule box, its points picture and its notes on the later versions. The
+  three cuts through 0 are made in the browser by the same shader. Checked: the shader's rule 1 against
+  `formula.version(1)` on four cuts for the four fractals, nine typed c and the Mandelbrot solid (the least share
+  both keep 0.9989), and `formula.version(1)` against the tagged `formula.py` on 40,000 points for eight c (no point
+  differs).
+- The step-through page (`python slides/step_page.py [--check]`, `site_formula/step.html`). One point of space
+  walked through the rule a part at a time, forward and back: measured on the spine, the nearest of the three
+  pages, whether a quarter may be made there (each test with its answer), the quarter, the square, standing up
+  again, and whether it has left. Buttons for the Basilica, the Rabbit, Twisted, San Marco, a dendrite (c = i) and
+  dust (c = 0.285 + 0.01i), and any c typed in; a list of points named by where they stand, and any three numbers.
+  Two pictures: the fractal's own space with the lines the rule uses (spine, arm, upright, parting lines), and the
+  point in the middle bulb's own measure, where the three pages are three flat squares.
+- `formula_step.js` is version 1's step on one point in whole numbers, every part of it kept (`FS.lines(c)`,
+  `FS.model(d).step(z, h)`). Checked against `formula.version(1)`: 20,000 points of space, 60 rounds, 14 c (the six
+  buttons and one c for each way step 1 is made): no point is treated differently.
+- A dendrite's c has no lines (`formula._draws`, `formula_c.js` `draws`). For c = i the path of 0 lands on a cycle
+  of 2 that drives everything beside it away (multiplier 4 + 4i). `period` took that for a bulb's cycle and the
+  rule was given the lines of a bulb that is not there (L = 3.99, A = 0.018). A cycle now counts only if its
+  multiplier is no larger than 1: such a c is treated as dust is, the real line the spine and a quarter made
+  everywhere. No c that has a bulb is changed by this.
+
 ## Part D's slides
 
 Part D asks how the bare skin of a bulb is filled. Part C ends with three lines of bulbs on a bulb: on its sides
