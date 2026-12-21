@@ -75,8 +75,50 @@ the formula was, Twisted and the test (lie.kept) share 0.557 of the places eithe
 along the spine's own direction at 0 (BENT = False), 0.625; about the spine, 0.739. The tool's two ways of rotating
 (approaches 1 and 3) share 0.785 of what either keeps there.
 
-VERSION 6 (version(6), the rule as it stands; version(5), version(4), version(3) and version(1) give the rules as
-they were). Version 4's step 1, for every c, and a new step 2. It is made for the first of five tests, each of which
+VERSION 7 (version(7), the rule as it stands; version(6), version(5), version(4), version(3) and version(1) give the
+rules as they were). Version 6 for every c that has no twist; for a c that has one, a weight. It is made for the
+third of the five tests named under VERSION 6: Twisted, which is not its own mirror image in its spine.
+
+    WHY VERSION 6 BROKE THERE. Round the spine lie the flat page's left half, the upright page's upper half, the
+    flat page's right half and the upright page's lower half. The quarter turn lays the cell beside the upper half
+    onto the right half. On that cell's wall to the right the point it lays a point onto is the point's own image
+    in the flat page: the wall fits for every c. On its wall to the left it is the point's mirror image in the
+    spine: the wall fits only if what is followed from there on is the mirror image of c's fractal.
+
+    THE FAMILY (family). One round of z*z + c scales and turns what lies beside the cycle 0 is drawn to, by a
+    number m (multiplier). Where m is not real c has a twist. c(w) is the c of the same bulb of the Mandelbrot set
+    whose round has Re m + i w Im m: c at w = 1, its PARTNER at w = 0 (no twist), its TWIN at w = -1 (the twist the
+    other way). Near the middle bulb the twin's fractal is the mirror image of c's in the partner's spine. One bulb
+    alone, or dust: c(w) = Re c + i w Im c; the twin is the conjugate of c and the mirror image is exact.
+
+    THE RULE (_kept_family). Step 1 is made about the partner's lines. A point carries a weight w, 1 at first.
+    Where step 1 lays it down, w <- w * weigh(r), r = -y/h beside the upright page and x/h beside the page across:
+    1 on the wall that fits, -1 on the wall that needs the mirror image, 0 on the page. Step 2 adds c(w). So a cell
+    holds the whole family between its walls, and the pages show the partner's fractal. A point that is never laid
+    down keeps w = 1: the flat page is c's own fractal.
+
+    MEASURED (seams, on the partner's walls; version 6 on c's own walls in brackets): Twisted 0.030 (0.100), its
+    worst wall 0.093 (0.486); half way to Twisted 0.015 (0.056); -0.08+0.70i 0.009 (0.055); -1+0.1i 0.007 (0.061);
+    0.6i 0.000 (0.248); c = 0.2819+0.5301i 0.011 (0.011). What is left is that the twin is a mirror image only
+    nearly: where three or more bulbs meet they stand in one order round the meeting place, and a mirror image has
+    the other order (Twisted, within 0.3 of 0: 0.076 of the places of either belong to one alone; c against its
+    own mirror image 0.326).
+
+    WHAT IT COSTS. The upright page and the page across of a c with a twist show the partner's fractal and stand on
+    the partner's spine, the straight line through 0 and the two roots; the tool's test stands them on c's own bent
+    spine (for Twisted 40 degrees from it at 0), so against() no longer compares the same pages there (Twisted:
+    0.285 and 0.514 for 0.701 and 0.672; in space the formula keeps 0.990 of the test's places and 1.7 times as
+    many besides). A c whose fractal is dust and whose partner's is not keeps a body beside its standing pages,
+    bounded where c(w) leaves the Mandelbrot set. Where c leaves a bulb off the real line the lines jump from that
+    bulb's partner to the real line (test 4, still open). The Mandelbrot solid is still step 2 alone (test 5).
+
+    TRIED FOR IT, NOT KEPT. A weight that only fades (1 on the flat page, 0 from the first wall on and wherever the
+    point stands steeply at any later step; step 2 adds the partner's c + w (c - partner's c)): the walls fit as
+    the partner's own do (Twisted 0.014), but every point off the flat page comes near a wall at some step, so the
+    whole body is the partner's and c's fractal is left in a slit 0.03 high along the flat page. The weight above
+    keeps c's body in the flat cells and changes it only where a point is laid down.
+
+VERSION 6 (version(6)). Version 4's step 1, for every c, and a new step 2. It is made for the first of five tests, each of which
 adds one thing to the one before: (1) the Basilica, its own mirror image in the spine and in the arm; (2) the Rabbit,
 whose spine is not the real line; (3) Twisted, which is not its own mirror image in its spine; (4) any c, where the
 solid must change without a jump as c enters the Mandelbrot set; (5) the Mandelbrot solid.
@@ -805,14 +847,15 @@ _ARMA = {}
 
 
 def version(v):
-    """the rule of version v: 6 (the rule: version 4's step 1 for every c, step 2 the square of the sphere), 5 (version
+    """the rule of version v: 7 (the rule: version 6, and a c that has a twist is folded about its partner's lines, each
+    point with a weight: _kept_family), 6 (version 4's step 1 for every c, step 2 the square of the sphere), 5 (version
     4, step 2's point given the length |p|*|p|, and no quarter for a c with one bulb alone or no cycle), 4 (the page across square to the spine, both of its cells laid onto one side of
     the arm, the height a size after step 2), 3 (the page across through the arm as it lies and straight up; the
     height keeps its sign), or 1 (square to the spine, SIDE = 1, the height keeps its sign). The openings found so
     far are forgotten."""
-    global ACROSS, SIDE, SIZE, ROUND, LONE, STEP, TOP
-    ACROSS, SIDE, SIZE = ('square', -1, True) if v in (4, 5, 6) else ('arm', -1, False) if v == 3 else ('square', 1, False); _OPEN.clear(); STEP = 'sphere' if v == 6 else 'far'
-    ROUND, LONE = (True, 'none') if v == 5 else (False, 'fold'); TOP = (v == 6)
+    global ACROSS, SIDE, SIZE, ROUND, LONE, STEP, TOP, FAMILY
+    ACROSS, SIDE, SIZE = ('square', -1, True) if v in (4, 5, 6, 7) else ('arm', -1, False) if v == 3 else ('square', 1, False); _OPEN.clear(); STEP = 'sphere' if v in (6, 7) else 'far'
+    ROUND, LONE = (True, 'none') if v == 5 else (False, 'fold'); TOP = v in (6, 7); FAMILY = (v == 7)
 
 
 def ends_frame(arm):
@@ -1203,6 +1246,7 @@ def step_of(name, c):
 def kept(c, X, Y, H, step=None, e=None, rounds=ROUNDS, bail=BAIL):
     """the points of space over the places X + iY of the fractal's own plane at the heights H -> kept (bool)"""
     c = complex(c); name = STEP if step is None else step
+    if FAMILY and e is None and name in STEPS and family(c) is not None and not (period(c) <= 1 and LONE == 'none'): return _kept_family(c, X, Y, H, name, rounds, bail)
     if e is None and name in STEPS and piece(c) is not None: return _kept_piece(c, X, Y, H, STEPS[name], rounds, bail)
     if e is None and BENT and name in STEPS and chart(c) is not None: return _kept_bent(c, X, Y, H, STEPS[name], rounds, bail)
     e = complex(spine_dir(c) if e is None else e); e2 = e * e
@@ -1228,6 +1272,7 @@ def line_chart(c):
 
 
 _LINE = {}
+FAMILY = True                        # a point carries a weight, and step 2 adds the c of c's family at that weight; step 1 is made about the lines of c's partner (the rule, version 7: family, _kept_family); False: versions 1 to 6
 TOP = True                           # beside the page across, nearer the upright than the arm, a quarter is made beyond the upright's end as well (the rule, version 6); False: versions 1 to 5
 SAME = 0.01                          # a quarter is made where the place it lays the point onto is measured back as that place, within this (0: not asked)
 
@@ -1244,12 +1289,27 @@ def _kept_piece(c, X, Y, H, g, rounds=ROUNDS, bail=BAIL):
                                                        45 degrees either side of the arm, and of what hangs on an
                                                        end only a slice would fall inside.
     No quarter is made beyond an end of the spine itself (as _kept_bent). Step 2 is the same step."""
-    Ch = line_chart(c); P = piece(c); L = Ch.half; op = opening(c); a0, l0 = Ch.at(np.array([0.0])); a0, l0 = a0[0], l0[0]
-    phi = arm_angle(c) if ACROSS in ('arm', 'ends', 'oblique') else 90.0; ca, sa = (0.0, 1.0) if phi == 90.0 else (math.cos(math.radians(phi)), math.sin(math.radians(phi)))
-    adir = -1j * l0 * ca + l0 * sa                                        # the arm's direction at 0
+    lie = _piece_fold(c)
     X = np.asarray(X, float); shape = X.shape; z = (X + 1j * np.asarray(Y, float)).ravel(); h = (np.asarray(H, float) + 0 * X).ravel().copy()
     alive = np.arange(z.size); out = np.zeros(z.size, bool)
     for _ in range(rounds):
+        lie(z, h)
+        a, b, d = g(z.real, z.imag, h); z = a + 1j * b + c; h = d
+        ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
+        if not ok.all(): z, h, alive = z[ok], h[ok], alive[ok]
+        if alive.size == 0: break
+    out[alive] = True
+    return out.reshape(shape)
+
+
+def _piece_fold(c):
+    """step 1 of _kept_piece for c -> a function (z, h) that lays the points down where they are (the two arrays are
+    changed in place)"""
+    Ch = line_chart(c); P = piece(c); L = Ch.half; op = opening(c); a0, l0 = Ch.at(np.array([0.0])); a0, l0 = a0[0], l0[0]
+    phi = arm_angle(c) if ACROSS in ('arm', 'ends', 'oblique') else 90.0; ca, sa = (0.0, 1.0) if phi == 90.0 else (math.cos(math.radians(phi)), math.sin(math.radians(phi)))
+    adir = -1j * l0 * ca + l0 * sa                                        # the arm's direction at 0
+
+    def lie(z, h):
         near = (np.abs(z) < PIECE_LIM) & (h != 0)
         if near.any():
             i = np.nonzero(near)[0]; x, y, ok = Ch.of(z[i]); x2, y2, h2, page = lay(x, y, h[i], op, phi)
@@ -1264,12 +1324,7 @@ def _kept_piece(c, X, Y, H, g, rounds=ROUNDS, bail=BAIL):
                     if TOP: way &= (np.abs(y[mv][k]) >= np.abs(h[j][k]))          # (nearer the upright than the arm: the place it is laid onto may lie beyond the arm's end)
                     clear[k] &= ~(own | way)
                 z[j[clear]] = to[clear]; h[j[clear]] = h2[mv][clear]
-        a, b, d = g(z.real, z.imag, h); z = a + 1j * b + c; h = d
-        ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
-        if not ok.all(): z, h, alive = z[ok], h[ok], alive[ok]
-        if alive.size == 0: break
-    out[alive] = True
-    return out.reshape(shape)
+    return lie
 
 
 def _kept_bent(c, X, Y, H, g, rounds=ROUNDS, bail=BAIL):
@@ -1288,18 +1343,154 @@ def _kept_bent(c, X, Y, H, g, rounds=ROUNDS, bail=BAIL):
     (straight 0.862).
     c = 0.2819+0.5301i 0.871 (0.866), c = -0.5044+0.5628i 0.792 (0.792), c = 0.26845+0.54255i 0.823 (0.701 along
     conj(D)), c = -0.1+0.75i 0.830 (0.774 along conj(D)); the last four on formula_look's grid."""
-    Ch = chart(c); L, A, q = measures(c)
+    lie = _bent_fold(c)
     X = np.asarray(X, float); shape = X.shape; z = (X + 1j * np.asarray(Y, float)).ravel(); h = (np.asarray(H, float) + 0 * X).ravel().copy()
-    alive = np.arange(z.size); out = np.zeros(z.size, bool); reach = L + (A if np.isfinite(A) else L)
+    alive = np.arange(z.size); out = np.zeros(z.size, bool)
     for _ in range(rounds):
+        lie(z, h)
+        a, b, d = g(z.real, z.imag, h); z = a + 1j * b + c; h = d
+        ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
+        if not ok.all(): z, h, alive = z[ok], h[ok], alive[ok]
+        if alive.size == 0: break
+    out[alive] = True
+    return out.reshape(shape)
+
+
+def _bent_fold(c):
+    """step 1 of _kept_bent for c -> a function (z, h) that lays the points down where they are (in place)"""
+    Ch = chart(c); L, A, q = measures(c); reach = L + (A if np.isfinite(A) else L)
+
+    def lie(z, h):
         near = np.abs(z) < reach
         if near.any():
             i = np.nonzero(near)[0]; x, y, ok = Ch.of(z[i]); x2, y2, h2, _up = fold(x, y, h[i], L, q, A=A, beyond=BEYOND_BENT)
             mv = ok & ((x2 != x) | (y2 != y) | (h2 != h[i])) & (np.abs(x2) < L)
             if mv.any(): j = i[mv]; at, left = Ch.at(x2[mv]); z[j] = at + y2[mv] * left; h[j] = h2[mv]
-        a, b, d = g(z.real, z.imag, h); z = a + 1j * b + c; h = d
+    return lie
+
+
+def _round_c(c, z, p):
+    """f = z*z + c made p times on z -> f^p(z) - z, the multiplier (f^p)'(z), and their slopes in c and in z"""
+    w = z; dz = 1 + 0j; dc = 0j; ddz = 0j; dcz = 0j
+    for _ in range(p):
+        ddz = 2 * (dz * dz + w * ddz); dcz = 2 * (dc * dz + w * dcz); dz, dc = 2 * w * dz, 2 * w * dc + 1; w = w * w + c
+    return w - z, dz, dc, dz - 1, dcz, ddz
+
+
+def multiplier(c):
+    """the multiplier of the cycle 0 is drawn to: by how much one round scales and turns what lies beside the cycle
+    (its size is less than 1; 0 at the centre of the bulb of the Mandelbrot set that c lies in) -> (multiplier, a
+    point of the cycle), or (None, None) where 0 is drawn to no cycle"""
+    c = complex(c); p = period(c)
+    if p < 1: return None, None
+    z = 0j
+    for _ in range(4000): z = z * z + c
+    for _ in range(60):
+        F, m, Fc, Fz, mc, mz = _round_c(c, z, p)
+        if abs(F) < 1e-15 or Fz == 0: break
+        z -= F / Fz
+    return _round_c(c, z, p)[1], z
+
+
+_FAMILY = {}
+FAMILY_N = 33                        # how many c's of a family are kept (w from -1 to 1 in equal parts; between them a straight line)
+
+
+def family(c, steps=4):
+    """THE FAMILY OF c (version 7): c with its twist made w times as large, for w from -1 to 1 -> (the w's, their
+    c's), or None where c has no twist (the family is c alone).
+
+    Where 0 is drawn to a cycle of two or more points, by the multiplier m of that cycle (multiplier): the c of the
+    same bulb of the Mandelbrot set whose cycle's multiplier is  Re m + i w Im m.  One round scales as much along
+    the spine for every w, and turns w times as far. It is walked to from c, the multiplier's imaginary part
+    changed by a small part at each step, c and the cycle's point found again by Newton's rule.
+        w = 1    c itself.
+        w = 0    the PARTNER of c (partner): the twist taken out. Its fractal is its own mirror image in its spine
+                 (as nearly as the Rabbit's is), and its spine is straight.
+        w = -1   the TWIN of c: the twist the other way. Near the middle bulb its fractal is the mirror image of
+                 c's in the partner's spine (Twisted: within 0.3 of 0, 0.076 of the places of either belong to one
+                 alone; c against its own mirror image 0.326; c against its partner 0.181).
+    One bulb alone, or dust (0 leaves): Re c + i w Im c. The partner lies on the real line and the twin is the
+    conjugate of c, whose fractal is the mirror image of c's in the real line, place for place.
+    A c whose multiplier is real (the Basilica, the Rabbit, every centre, every c on the real line) has no twist."""
+    c = complex(c)
+    if c in _FAMILY: return _FAMILY[c]
+    p = period(c); ws = np.linspace(-1, 1, FAMILY_N); out = None
+    if p <= 1:
+        if abs(c.imag) > 1e-6: out = (ws, c.real + 1j * ws * c.imag)
+    else:
+        m, z = multiplier(c)
+        if m is not None and abs(m.imag) > 1e-9:
+            c2 = c; cs = [c]; w0 = 1.0
+            for w in ws[::-1][1:]:
+                for s_ in np.linspace(w0, w, steps + 1)[1:]:
+                    t = complex(m.real, s_ * m.imag)
+                    for _ in range(40):
+                        F, mm, Fc, Fz, mc, mz = _round_c(c2, z, p); G = mm - t; det = Fc * mz - Fz * mc
+                        if det == 0: break
+                        c2 -= (F * mz - Fz * G) / det; z -= (Fc * G - mc * F) / det
+                        if abs(F) + abs(G) < 1e-14: break
+                w0 = w; cs.append(complex(c2))
+            cs = np.array(cs[::-1]); mid = complex(cs[FAMILY_N // 2]); m0, _z = multiplier(mid) if period(mid) == p else (None, None); m1, _z = multiplier(complex(cs[0])) if period(complex(cs[0])) == p else (None, None)
+            if m0 is not None and m1 is not None and abs(m0 - m.real) < 1e-6 and abs(m1 - np.conj(m)) < 1e-6 and abs(mid - c) > 1e-6: out = (ws, cs)      # (else Newton's rule left the bulb, or c is a centre typed to six places: no twist)
+    _FAMILY[c] = out; return out
+
+
+def partner(c):
+    """the c whose lines step 1 is made about (version 7): c with its twist taken out (family, w = 0); c itself
+    where it has no twist"""
+    F = family(c); return complex(c) if F is None else complex(F[1][FAMILY_N // 2])
+
+
+def weigh(r):
+    """by how much a point's weight is multiplied where it is laid down (version 7). r: how far off its page the
+    point stands, over its height, from -1 to 1 -> r (3 - r r) / 2: 1 and -1 on the two walls of the cell, 0 on the
+    page, and level at both walls"""
+    return r * (3 - r * r) / 2
+
+
+def _kept_family(c, X, Y, H, name, rounds=ROUNDS, bail=BAIL):
+    """kept() for a c that has a twist (version 7).
+
+    WHY. Round the spine lie the flat page's left half, the upright page's upper half, the flat page's right half
+    and the upright page's lower half. The quarter turn lays the cell beside the upper half onto the right half.
+    On the wall to the right the point it lays a point onto is that point's own image in the flat page: the wall
+    fits for every c. On the wall to the left it is the point's mirror image in the spine: the wall fits only if
+    what is followed from there on is the mirror image of c's fractal. That is the fractal of c's twin (family).
+    So the cell is given the whole family between its walls: c on the wall that fits, the twin on the other wall,
+    the partner on the page between them. The same holds about the arm and about the upright.
+
+    THE RULE. A point carries a weight w, 1 at first. The lines are the partner's: step 1 is the partner's step 1,
+    whole. Where step 1 lays the point down, with x along the spine, y to its left and h the height before:
+        r = -y / h   beside the upright page        r = x / h   beside the page across
+        w <- w * weigh(r)
+    and step 2 adds c_w, the c of the family at w. A point that is never laid down keeps w = 1: the flat page is
+    c's own fractal, and so is what stands over it up to the first wall. On the pages themselves w = 0: they show
+    the partner's fractal."""
+    ws, cs = family(c); c0 = partner(c); g = STEPS[name]; kind = 'piece' if piece(c0) is not None else 'bent' if (BENT and chart(c0) is not None) else 'line'
+    if kind == 'piece': Ch = line_chart(c0); lie = _piece_fold(c0)
+    elif kind == 'bent': Ch = chart(c0); lie = _bent_fold(c0)
+    else:
+        e = complex(spine_dir(c0)); e2 = e * e; one = period(c0) <= 1; L = np.inf if one else abs(root(c0)); q = 1 if one else meet(c0); A = np.inf if one else arm_end(c0); op = opening(c0)
+    X = np.asarray(X, float); shape = X.shape; z = (X + 1j * np.asarray(Y, float)).ravel(); h = (np.asarray(H, float) + 0 * X).ravel().copy()
+    w = np.ones(z.size); alive = np.arange(z.size); out = np.zeros(z.size, bool)
+    for _ in range(rounds):
+        if kind == 'line':
+            v = z * np.conj(e); x, y = v.real, v.imag; x2, y2, h2, up = fold(x, y, h, L, q, A=A, open_=op); mv = np.nonzero(((x2 != x) | (y2 != y) | (h2 != h)) & ~up)[0]; hb = h
+        else:
+            zb = z.copy(); hb = h.copy(); lie(z, h); mv = np.nonzero((z != zb) | (h != hb))[0]
+            if mv.size: x, y, _ok = Ch.of(zb[mv])
+        if mv.size:
+            xm, ym = (x[mv], y[mv]) if kind == 'line' else (x, y); w[mv] *= weigh(np.clip(np.where(np.abs(ym) <= np.abs(xm), -ym, xm) / hb[mv], -1, 1))
+        cw = np.interp(w, ws, cs.real) + 1j * np.interp(w, ws, cs.imag)
+        if kind == 'line':
+            a, b, d = g(x2, y2, h2)
+            if FOLD == 'turn': b, d = np.where(up, UP * d, b), np.where(up, -UP * b, d)
+            else: b, d = np.where(up, _sign(b) * np.abs(d), b), np.where(up, _sign(d) * np.abs(b), d)
+            z = (a + 1j * b) * e2 + cw; h = d
+        else: a, b, d = g(z.real, z.imag, h); z = a + 1j * b + cw; h = d
         ok = (z.real * z.real + z.imag * z.imag + h * h) < bail * bail
-        if not ok.all(): z, h, alive = z[ok], h[ok], alive[ok]
+        if not ok.all(): z, h, w, alive = z[ok], h[ok], w[ok], alive[ok]
         if alive.size == 0: break
     out[alive] = True
     return out.reshape(shape)

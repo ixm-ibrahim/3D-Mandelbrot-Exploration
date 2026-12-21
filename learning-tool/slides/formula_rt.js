@@ -81,6 +81,8 @@ uniform float uSide;                // formula.SIDE: -1 (a point near the uprigh
 uniform bool uRound;                // formula.ROUND: step 2's point is given the length |p|*|p| (version 5)
 uniform bool uSphere;               // formula.sphere: step 2 is the square of the sphere (version 6)
 uniform bool uTop;                  // formula.TOP: beside the page across, nearer the upright than the arm, only the point's own place must lie beyond no end (version 6)
+uniform bool uFam;                  // formula.FAMILY: c has a twist. uC is its partner, whose lines these are, and step 2 adds the c of its family at the point's weight (version 7)
+uniform vec2 uCw[33];               // formula.family: the c's of the family, the weight from -1 to 1 in equal parts
 uniform bool uLone;                 // formula.LONE: one bulb alone, or no cycle: no quarter is made
 uniform bool uMand;                 // the point of space is c itself, and 0 is followed (the Mandelbrot solid: step 2 alone, the height with its sign)
 uniform int uTint;                  // what a point is coloured by (tint): 0 nothing, 1 its bulb, 2 the page it is laid down beside, 3 how near its path comes to 0
@@ -119,9 +121,13 @@ int piece(vec2 z){
 // the page a point stands beside: 0 the flat page, 1 the upright page, 2 the page across
 int pageOf(vec3 w){float a=abs(w.x),b=abs(w.y),d=abs(w.z);return (d<=a&&d<=b)?0:(b<=a?1:2);}
 void note(int i,vec2 z,float h){if(uTint>0){if(i<14)gHash=(gHash^uint(piece(z)))*16777619u;gTrap=min(gTrap,dot(z,z)+h*h);}}
+// formula.weigh: by how much a point's weight is multiplied where it is laid down (r: how far off its page it stands, over its height)
+float weigh(float r){r=clamp(r,-1.0,1.0);return r*(3.0-r*r)*0.5;}
+// the c that step 2 adds for a point of weight w (formula.family)
+vec2 cOf(float w){if(!uFam)return uC;float f=clamp((w+1.0)*16.0,0.0,32.0);int i=int(min(f,31.0));return mix(uCw[i],uCw[i+1],f-float(i));}
 // a point of space (the fractal's own plane, height) -> kept after so many steps
 bool kept(vec3 q,int rounds){
-  vec2 z=q.xy;float h=q.z;vec2 e2=vec2(uE.x*uE.x-uE.y*uE.y,2.0*uE.x*uE.y);
+  vec2 z=q.xy;float h=q.z;float u=1.0;vec2 e2=vec2(uE.x*uE.x-uE.y*uE.y,2.0*uE.x*uE.y);
   if(uMand){z=vec2(0.0);h=0.0;
     for(int i=0;i<rounds;i++){vec3 s=sq(z,h,false);z=s.xy+q.xy;h=s.z+q.z;if(uTint>0)gTrap=min(gTrap,dot(z,z)+h*h);if(!(dot(z,z)+h*h<16.0))return false;}
     if(uTint==1){vec3 a=vec3(z,h);for(int i=1;i<=24;i++){vec3 s=sq(z,h,false);z=s.xy+q.xy;h=s.z+q.z;vec3 d=vec3(z,h)-a;if(dot(d,d)<1e-6){gPer=i;break;}}}
@@ -131,17 +137,17 @@ bool kept(vec3 q,int rounds){
       if(h!=0.0&&dot(z,z)<uPLim*uPLim){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int m=lay(w);int was=gFirst;
         if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);bool arm=(m==2);vec2 to=at+w.y*left,fr=arm?uArm0+w.y*uArmN:at;
           float x3,y3;bool o3;chartOf(to,x3,y3,o3);
-          if(dot(to,to)<uPLim*uPLim&&abs(x3-w.x)<uSame&&abs(y3-w.y)<uSame&&!(beyond(z,arm)||beyond(fr+(to-fr)/3.0,false)||beyond(fr+(to-fr)*(2.0/3.0),false)||beyond(to,false)||(arm&&(!uTop||abs(y)>=abs(h))&&(beyond(fr+(to-fr)/3.0,true)||beyond(fr+(to-fr)*(2.0/3.0),true)||beyond(to,true))))){z=to;h=w.z;if(was==0)gFirst=m;}}}
-      note(i,z,h);vec3 s=sq(z,h,uAbsH);z=s.xy+uC;h=s.z;
+          if(dot(to,to)<uPLim*uPLim&&abs(x3-w.x)<uSame&&abs(y3-w.y)<uSame&&!(beyond(z,arm)||beyond(fr+(to-fr)/3.0,false)||beyond(fr+(to-fr)*(2.0/3.0),false)||beyond(to,false)||(arm&&(!uTop||abs(y)>=abs(h))&&(beyond(fr+(to-fr)/3.0,true)||beyond(fr+(to-fr)*(2.0/3.0),true)||beyond(to,true))))){if(uFam)u*=weigh(m==1?-y/h:x/h);z=to;h=w.z;if(was==0)gFirst=m;}}}
+      note(i,z,h);vec3 s=sq(z,h,uAbsH);z=s.xy+cOf(u);h=s.z;
     }else if(uBent){
       if(dot(z,z)<uReach*uReach){float x,y;bool ok;chartOf(z,x,y,ok);vec3 w=vec3(x,y,h);int pg=pageOf(w);int m=fold(w);
-        if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);z=at+w.y*left;h=w.z;if(gFirst==0)gFirst=pg;}}
-      note(i,z,h);vec3 s=sq(z,h,uAbsH);z=s.xy+uC;h=s.z;
+        if(ok&&m>0&&abs(w.x)<uL){vec2 at,left;chartAt(w.x,at,left);if(uFam)u*=weigh(pg==1?-y/h:x/h);z=at+w.y*left;h=w.z;if(gFirst==0)gFirst=pg;}}
+      note(i,z,h);vec3 s=sq(z,h,uAbsH);z=s.xy+cOf(u);h=s.z;
     }else{
-      vec3 w=vec3(z.x*uE.x+z.y*uE.y,z.y*uE.x-z.x*uE.y,h);int pg=pageOf(w);int m=uLone?0:fold(w);if(m>0&&gFirst==0)gFirst=pg;
+      vec3 w=vec3(z.x*uE.x+z.y*uE.y,z.y*uE.x-z.x*uE.y,h);vec3 w0=w;int pg=pageOf(w);int m=uLone?0:fold(w);if(m>0&&gFirst==0)gFirst=pg;if(uFam&&m==1)u*=weigh(pg==1?-w0.y/w0.z:w0.x/w0.z);
       note(i,vec2(w.x*uE.x-w.y*uE.y,w.x*uE.y+w.y*uE.x),w.z);
       vec3 s=sq(w.xy,w.z,uAbsH);if(m==2)s=uTurn?vec3(s.x,s.z,-s.y):vec3(s.x,sg(s.y)*abs(s.z),sg(s.z)*abs(s.y));
-      z=vec2(s.x*e2.x-s.y*e2.y,s.x*e2.y+s.y*e2.x)+uC;h=s.z;}
+      z=vec2(s.x*e2.x-s.y*e2.y,s.x*e2.y+s.y*e2.x)+cOf(u);h=s.z;}
     if(!(dot(z,z)+h*h<16.0))return false;}
   return true;}
 // what a kept point is coloured by -> its colour before the light
@@ -253,7 +259,7 @@ void main(){vec2 ab=-uLim+2.0*uLim*(gl_FragCoord.xy-0.5)/(uSize-1.0);vec3 p=uPla
   vec2 z=vec2(p.x*uFrame.x-p.y*uFrame.y,p.x*uFrame.y+p.y*uFrame.x);o=vec4(kept(vec3(z,p.z),uRounds)?1.0:0.0,0.0,0.0,1.0);}`
 };
 const FOVY = 30 * Math.PI / 180, LEAST = 2e-3, LO = 4, GRIDS = [[64, 40, 128, 16], [128, 80, 256, 16]], MAXSTEPS = 9000, PN = 2048;
-let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 6, colour = 0, axes = false, gone = null, onState = null;
+let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 7, colour = 0, shown = null, axes = false, gone = null, onState = null;
 let hi = null, lo = null, tintHi = null, tintLo = null, grid = [null, null], gtmp = [null, null], cnt = null, dummy = null, W = 0, H = 0, scale = 1;
 let on = false, raf = 0, dirty = true, phase = 0, nlo = 0, nhi = 0, steps = 0, K = 48, last = 0, initLo = true, initHi = true, busyUntil = 0, held = 0, leftNow = -1;
 let seen = null, seenHi = false, own = true, slow = 0;                // the eye the picture on the screen was made for, and whether it is the fine one
@@ -356,7 +362,9 @@ function reach(f, r) {                        // formula_page.reach on the graph
   if (mx < 0) return { box: [2.2, 2.2, 1.8], far: 6 };                    // (nothing is kept on this grid)
   return { box: [Math.min(2.2, mx + 0.12), Math.min(2.2, my + 0.12), Math.min(1.8, mh + 0.12)], far: 1.04 * far };
 }
-function unmake(key) { const f = made[key]; if (!f) return; for (const t of [f.spine, f.idx, f.piece]) if (t !== dummy) gl.deleteTexture(t); delete made[key]; if (F === f) { F = null; gone = key; } }
+function unmake(key) { for (const k of [key, key + "|own"]) { const f = made[k]; if (!f) continue; for (const t of [f.spine, f.idx, f.piece]) if (t !== dummy) gl.deleteTexture(t); delete made[k]; if (F === f) { F = null; gone = key; } } }
+// Version 7 folds about the lines of c's partner (d: the partner's numbers; d.cw: the c's of c's family; d.ct: c itself). The rules before fold about c's own lines: d.own.
+function linesOf(key, d) { const o = ver !== 7 && d.own; return o ? [key + "|own", d.own] : [key, d]; }
 function formula(p, f) {                      // the fractal's numbers and tables, for a program that asks the formula
   const d = f.d, u = p.u, h = Math.PI / d.q;
   gl.uniform2f(u.uC, d.c[0], d.c[1]); gl.uniform2f(u.uE, d.e[0], d.e[1]); gl.uniform1f(u.uL, d.hasL ? d.L : 1e30); gl.uniform1f(u.uA, d.hasA ? d.A : 1e30);
@@ -366,7 +374,8 @@ function formula(p, f) {                      // the fractal's numbers and table
   gl.uniform1f(u.uDs, d.bent ? d.long / (d.n - 1) : 1); gl.uniform1f(u.uM, f.M); gl.uniform1i(u.uN, d.bent ? d.n : 8);
   bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3); bind(4, f.piece); gl.uniform1i(u.uPiece, 4);
   const one = ver === 1, op = d.open || [0, 0], a0 = d.arm0 || [0, 0, 0, 1];                       // (version 1: the other side, and the height keeps its sign; the opening is the same)
-  gl.uniform1i(u.uRound, ver === 5 ? 1 : 0); gl.uniform1i(u.uSphere, ver === 6 ? 1 : 0); gl.uniform1i(u.uTop, ver === 6 ? 1 : 0); gl.uniform1i(u.uLone, ver === 5 && d.lone ? 1 : 0); gl.uniform1i(u.uMand, d.mand ? 1 : 0); gl.uniform1i(u.uTint, p === P.tint ? colour : 0);
+  gl.uniform1i(u.uRound, ver === 5 ? 1 : 0); gl.uniform1i(u.uSphere, ver >= 6 ? 1 : 0); gl.uniform1i(u.uTop, ver >= 6 ? 1 : 0);
+  gl.uniform1i(u.uFam, ver === 7 && d.cw ? 1 : 0); if (d.cw && u.uCw) gl.uniform2fv(u.uCw, d.cw); gl.uniform1i(u.uLone, ver === 5 && d.lone ? 1 : 0); gl.uniform1i(u.uMand, d.mand ? 1 : 0); gl.uniform1i(u.uTint, p === P.tint ? colour : 0);
   gl.uniform1fv(u.uOpenA, f.openA); gl.uniform1fv(u.uOpenB, f.openB); gl.uniform1f(u.uOpenK, d.openK || 40);
   gl.uniform1f(u.uSide, one ? 1 : -1); gl.uniform1i(u.uAbsH, one ? 0 : 1);
   gl.uniform1i(u.uTurn, turn ? 1 : 0); gl.uniform1i(u.uPieceOn, d.piece ? 1 : 0); gl.uniform1f(u.uPLim, d.lim || 1); gl.uniform1f(u.uSame, d.same || 1e30); gl.uniform2f(u.uOpen, op[0], op[1]); gl.uniform2f(u.uArm0, a0[0], a0[1]); gl.uniform2f(u.uArmN, a0[2], a0[3]);
@@ -519,7 +528,7 @@ function events() {
 }
 // ---------------------------------------------------------------- what the page asks
 function show(key, d) {                      // (a fractal made anew under the same key, a c of the row that moves: the eye stays where it is)
-  if (!gl) return; const again = gone === key && !made[key]; if (!made[key]) made[key] = make(key, d); const was = F; F = made[key]; gone = null; fits(F);
+  if (!gl) return; shown = [key, d]; const [k, dd] = linesOf(key, d), again = gone === key && !made[k]; if (!made[k]) made[k] = make(k, dd); const was = F; F = made[k]; gone = null; fits(F);
   if (was !== F && !again) { seen = null; reset(); } else touch();
 }
 function reset() { if (!F) return; cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: F.dist0 }; touch(); }
@@ -541,7 +550,7 @@ return {
   dump: dump, init: init, show: show, forget: unmake, reset: reset, look: look, middle: middle, zoom: zoom, cut: cut, state: state,
   start: function () { on = true; touch(); }, stop: function () { on = false; },
   rounds: function (n) { rounds = Math.max(1, Math.min(5000, Math.round(n))); if (F) fits(F); touch(); }, turn: function (on) { turn = !!on; touch(); },
-  version: function (v) { ver = v === 1 ? 1 : v === 4 ? 4 : v === 5 ? 5 : 6; if (F) fits(F); touch(); },
+  version: function (v) { ver = v === 1 ? 1 : v === 4 ? 4 : v === 5 ? 5 : v === 6 ? 6 : 7; if (gl && shown && F) { const [k, dd] = linesOf(shown[0], shown[1]); if (!made[k]) made[k] = make(k, dd); F = made[k]; } if (F) fits(F); touch(); },
   colour: function (n) { colour = n | 0; touch(); }, axes: function (on) { axes = !!on; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
   view: function (v) { if (v) { cam = v; touch(); } return cam; }, able: function () { return !!gl; }
 };

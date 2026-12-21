@@ -59,6 +59,42 @@ function solve(c, p, w, target, most, tol) {   // f^p(w) = target from w (Newton
   }
   return w;
 }
+function roundC(c, z, p) {                     // formula._round_c: f^p(z) - z, the multiplier (f^p)'(z), and their slopes in c and in z
+  let w = z, dz = ONE, dc = [0, 0], ddz = [0, 0], dcz = [0, 0];
+  for (let k = 0; k < p; k++) {
+    ddz = sc(add(mul(dz, dz), mul(w, ddz)), 2); dcz = sc(add(mul(dc, dz), mul(w, dcz)), 2);
+    const a = sc(mul(w, dz), 2), b = add(sc(mul(w, dc), 2), ONE); dz = a; dc = b; w = add(mul(w, w), c);
+  }
+  return [sub(w, z), dz, dc, sub(dz, ONE), dcz, ddz];
+}
+function multiplier(c, p) {                    // formula.multiplier -> [the multiplier of the cycle 0 is drawn to, a point of the cycle], or null
+  if (p < 1) return null; let z = [0, 0];
+  for (let i = 0; i < 4000; i++) z = add(mul(z, z), c);
+  for (let i = 0; i < 60; i++) { const R = roundC(c, z, p); if (abs(R[0]) < 1e-15 || zero(R[3]) || !fin(R[0])) break; z = sub(z, div(R[0], R[3])); }
+  const m = roundC(c, z, p)[1]; return fin(m) && fin(z) ? [m, z] : null;
+}
+const FAMILY_N = 33;
+function family(c) {                           // formula.family: c with its twist made w times as large, w from -1 to 1 -> the c's (FAMILY_N of them), or null: c has no twist
+  const p = period(c), n = FAMILY_N, h = (n - 1) / 2, cs = new Array(n);
+  if (p <= 1) { if (Math.abs(c[1]) <= 1e-6) return null; for (let i = 0; i < n; i++) cs[i] = [c[0], (i - h) / h * c[1]]; return cs; }
+  const M = multiplier(c, p); if (!M || Math.abs(M[0][1]) <= 1e-9) return null;
+  const m = M[0]; let z = M[1], c2 = c, w0 = 1; cs[n - 1] = c;
+  for (let i = n - 2; i >= 0; i--) {
+    const w = (i - h) / h;
+    for (let k = 1; k <= 4; k++) {
+      const t = [m[0], (w0 + (w - w0) * k / 4) * m[1]];
+      for (let j = 0; j < 40; j++) {
+        const [F, mm, Fc, Fz, mc, mz] = roundC(c2, z, p), G = sub(mm, t), det = sub(mul(Fc, mz), mul(Fz, mc)); if (zero(det) || !fin(det)) break;
+        c2 = sub(c2, div(sub(mul(F, mz), mul(Fz, G)), det)); z = sub(z, div(sub(mul(Fc, G), mul(mc, F)), det)); if (abs(F) + abs(G) < 1e-14) break;
+      }
+    }
+    w0 = w; cs[i] = c2;
+  }
+  const ok = (q, t) => { if (!fin(q) || period(q) !== p) return false; const Q = multiplier(q, p); return !!Q && abs(sub(Q[0], t)) < 1e-6; };
+  if (!ok(cs[h], [m[0], 0]) || !ok(cs[0], conj(m)) || abs(sub(cs[h], c)) <= 1e-6) return null;      // (Newton's rule left the bulb, or c is a centre typed to six places: no twist)
+  return cs;
+}
+function partner(c) { const F = family(c); return F ? F[(FAMILY_N - 1) / 2] : c; }        // formula.partner: the c whose lines step 1 is made about
 function fold0(c, p) {                         // D = 2 z_1 * ... * 2 z_(p-1), and z_p
   let z = c, D = ONE; for (let k = 1; k < p; k++) { D = sc(mul(D, z), 2); z = add(mul(z, z), c); } return [D, z];
 }
@@ -378,7 +414,13 @@ function parse(text) {
   }
   return null;
 }
+// Version 7: where c has a twist the lines are those of its partner (d.c), d.cw are the c's of its family and d.ct is c itself. lines(c) are the lines of c itself (the rules before).
 function derive(c) {
+  const F = family(c); if (!F) return lines(c);
+  const r = lines(F[(FAMILY_N - 1) / 2]), g = v => String(parseFloat(v.toPrecision(8)));
+  r.rt.ct = c; r.rt.cw = flat(F); r.facts.partner = r.facts.c; r.facts.c = g(c[0]) + (c[1] >= 0 ? " + " : " - ") + g(Math.abs(c[1])) + "i"; r.facts.own = period(c); return r;
+}
+function lines(c) {
   const F = make(c), p = F.period(), g = v => String(parseFloat(v.toPrecision(8))), name = g(c[0]) + (c[1] >= 0 ? " + " : " - ") + g(Math.abs(c[1])) + "i";
   if (p <= 1)                                  // one bulb alone, or no cycle (the path of 0 leaves, or settles on none of at most 64 points): no lines, no quarter (formula.LONE)
     return { ok: true, rt: { c: c, e: [1, 0], q: 1, hasL: false, hasA: false, L: 0, A: 0, bent: false, piece: false, open: [0, 0], turn: 0, side: -1, lone: true },
@@ -400,6 +442,6 @@ function all(c) {                              // the numbers in between (formul
   o.open = F.opening(); o.openT = F.openTable(); o.piece = F.usesPiece(); const Pt = p > 1 ? F.partings() : null; o.part = Pt ? [flat(Pt[0][1]), flat(Pt[0][2]), flat(Pt[1][1]), flat(Pt[1][2])] : null; o.angle = F.angle();
   return o;
 }
-return { parse: parse, derive: derive, all: all, make: make };
+return { parse: parse, derive: derive, lines: lines, family: family, partner: partner, multiplier: multiplier, period: period, all: all, make: make };
 })();
 if (typeof module !== "undefined") module.exports = FC;
