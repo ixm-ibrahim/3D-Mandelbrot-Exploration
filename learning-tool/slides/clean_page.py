@@ -1,11 +1,16 @@
 # -*- coding: utf-8 -*-
-"""clean_page.py : VERSION 1 OF THE FORMULA FOR SPACE, ALONE, ON A PAGE OF ITS OWN (site_formula/clean.html).
+"""clean_page.py : VERSION 1 OF THE FORMULA FOR SPACE, AND THE CANDIDATE FOR VERSION 2, ON A PAGE OF THEIR OWN (site_formula/clean.html).
 
 The start of the work on the formula anew. The page holds one rule, version 1 (formula.version(1): the rule as it
 stood at the tag formula-v1; 0 of 40,000 points differ for each of eight c), and nothing of the versions after it:
 no box Rule, no notes on them, no test of the tool beside it. What it keeps of formula_page.py is the ray-traced
 picture (formula_rt.js, its rule 1) and the controls: the four fractals, the Mandelbrot solid, a c of the reader's
 own with sliders that are followed as they move, the iterations, the colours, the axes, the view.
+
+The candidate for version 2 (the box Rule; ?v=1 opens version 1) is version 1 with the middle bulb decided first: a point over the
+bulb 0 lies in is kept at once if it stands under the bulb's dome, h h < rho R(z) (R: the bulb's conformal radius as seen from z,
+rho = R(0); formula_c.js dome works it out on a grid, formula_rt.js rule 2 asks it), and a point still over that bulb once step 1
+has laid it down is lost. It is in the page alone: formula.py has no such rule yet, and --check is of version 1.
 
 A fractal's lines are c's own (formula.py's spine, arm and ends of the middle bulb; for a c of the reader's own
 formula_c.js works them out, FC.lines). A c without lines (one bulb alone, or dust) is folded about the real line.
@@ -106,11 +111,12 @@ pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;paddin
 #cuts{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
 .cap{color:var(--grey);font-size:14px;margin:6px 0 0}
 </style></head><body><main>
-<h1>A formula for space: version 1</h1>
-<p class="status">One step, repeated on the point itself: the point is laid down beside one of three pages, then squared. This page holds version 1 alone.</p>
+<h1>A formula for space: version 1, and a candidate for version 2</h1>
+<p class="status" id="status"></p>
 <div id="bar">
 <div class="row"><span id="fr" class="row" style="margin:0"></span></div>
 /*ROW*/<div class="row" id="opts">
+<label class="lab" for="ver">Rule</label><select id="ver"><option value="2">version 2 candidate</option><option value="1">version 1</option></select><span class="sep"></span>
 <span class="lab" id="itlab">Iterations</span><span class="num" role="group" aria-labelledby="itlab"><button type="button" class="st" id="itm" aria-label="Fewer iterations">&minus;</button><input type="number" id="it" min="1" max="5000" step="any" value="80" aria-label="Iterations: how many steps a point is followed"><button type="button" class="st" id="itp" aria-label="More iterations">+</button></span>
 <span class="sep"></span><label class="lab" for="colour">Colour</label><select id="colour"><option value="0">plain</option><option value="1">by bulb</option><option value="2">by page</option><option value="3">by path</option></select>
 <span class="sep"></span><button id="axes" aria-pressed="false">Axes and grid</button><span class="sep"></span>
@@ -146,7 +152,7 @@ const TINTS=["","Colour: each bulb of the flat fractal has its own; a point that
   "Colour by the first quarter a point is given.","Colour by how near to 0 the point's path comes."];
 const Q=new URLSearchParams(location.search);
 let cur=DATA[Q.get("f")]&&Q.get("f")!=="typed"?Q.get("f"):ORDER[0], rtOK=null, wait=false;
-let steps=80, dustAdd=5, axes=false, colour=0;      // steps: the iterations of a fractal that has an inside; dustAdd: for dust, how many more than 0 takes to leave
+let steps=80, dustAdd=5, axes=false, colour=0, verSel=Q.get("v")==="1"?1:2, RULE1="";      // steps: the iterations of a fractal that has an inside; dustAdd: for dust, how many more than 0 takes to leave
 const rc=document.getElementById("rt"), $=id=>document.getElementById(id);
 function el(t,a,txt){const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;}
 function press(box,val){for(const b of box.children)if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",b.dataset.v===val?"true":"false");}
@@ -193,10 +199,10 @@ function cShow(){const W=CU.words,T=DATA.typed;let t;
 // the lines of c (FC.lines: c's own) on a thread of its own, so the page does not stand still (where a page cannot have one: here, a moment later)
 function derive(c,done){const n=++fcn,here=()=>{let r=null;try{r=FC.lines(c);}catch(e){console.error(e);}return r;};
   if(fcw===null){try{if(!fcurl)fcurl=URL.createObjectURL(new Blob([$("fcsrc").textContent,
-      "\nonmessage=function(e){var r=null;try{r=FC.lines(e.data.c);}catch(x){}postMessage({n:e.data.n,r:r});};"],{type:"text/javascript"}));fcw=new Worker(fcurl);
+      "\nonmessage=function(e){var r=null;try{r=FC.lines(e.data.c);if(r&&r.ok&&e.data.dome)r.rt.dome=FC.dome(e.data.c,DOME_N)||null;}catch(x){}postMessage({n:e.data.n,r:r});};".replace("DOME_N",String(DOME_N))],{type:"text/javascript"}));fcw=new Worker(fcurl);
     const lost=()=>{const w=waiting;waiting=null;if(fcw)fcw.terminate();fcw=false;if(w){clearTimeout(w.t);w.done(w.here());}};
     fcw.onmessage=e=>{const w=waiting;if(w&&e.data.n===w.n){clearTimeout(w.t);waiting=null;w.done(e.data.r);}};fcw.onerror=lost;fcw.lost=lost;}catch(e){fcw=false;}}
-  if(fcw){waiting={n:n,done:done,here:here,t:setTimeout(()=>{if(waiting&&waiting.n===n)fcw.lost();},45000)};fcw.postMessage({n:n,c:c});}
+  if(fcw){waiting={n:n,done:done,here:here,t:setTimeout(()=>{if(waiting&&waiting.n===n)fcw.lost();},45000)};fcw.postMessage({n:n,c:c,dome:verSel===2});}
   else setTimeout(()=>{if(n===fcn)done(here());},30);}
 // the row's c is worked out and shown (now: at once and here, for --check). The picture of the c before stays until then.
 function cAsk(now){if(rtOK===false){show();return;}
@@ -244,19 +250,37 @@ function keyShow(){const key=$("key"),sw=(c,t)=>'<span><i style="background:'+c+
   if(colour===2)h+=sw("#ccc4b3","no quarter")+sw("#5c94db","from beside the upright page")+sw("#e68f4d","from beside the page across");
   if(axes)h+=(h?"<br>":"")+sw("#d43d29","the real line")+sw("#29943f","the line of i")+sw("#336bdb","up");
   key.style.display=h?"":"none";key.innerHTML=h;}
+// the version 2 candidate's table for a fractal (FC.dome: the middle bulb's dome), worked out once; null: the c has none, and version 1 is shown
+const DOME_N=384;
+function domeFor(D){const r=D&&D.rt;if(!r||r.mand||verSel!==2||r.dome!==undefined)return;const o=r.own||r;let dm=null;try{dm=FC.dome(o.c,DOME_N)||null;}catch(e){console.error(e);}r.dome=dm;if(r.own)r.own.dome=dm;}
+function ruleShow(){const two=verSel===2;
+  $("status").textContent=two?"The candidate for version 2: version 1, with the middle bulb decided first by its own dome. The rest of the rule is version 1's: the point is laid down beside one of three pages, then squared."
+    :"Version 1. One step, repeated on the point itself: the point is laid down beside one of three pages, then squared.";
+  $("step").textContent=(two?RULE2:"")+RULE1;}
+const RULE2="THE CANDIDATE FOR VERSION 2 is version 1 below with two lines more. The middle bulb is the bulb 0 lies in.\n\n"+
+  "0. Before step 1: a point over the middle bulb that stands under the bulb's dome is kept, and followed no further:\n"+
+  "     h · h < rho · R(z)\n"+
+  "   R(z): how wide the middle bulb is as seen from z. With w the map that lays the bulb onto the disc of\n"+
+  "   radius 1 (0 onto 0), R = (1 - |w|·|w|) / |w'|: beside the bulb's edge twice the way to the edge. rho = R(0).\n"+
+  "   For c = 0 the bulb is the disc of radius 1, R = 1 - |z|·|z|, and the dome is the ball of radius 1.\n"+
+  "1. as below. A point that still lies over the middle bulb once it is laid down is lost.\n"+
+  "2. as below.\n\n"+
+  "The page finds R on a grid of the plane. A c whose cycle barely draws (San Marco) or that has no bulb\n"+
+  "(dust) has no dome here: it is shown by version 1.\n\n"+
+  "VERSION 1\n\n";
 function show(){const D=DATA[cur];
   if(rtOK===null){if(!wait){wait=true;press($("fr"),own?"typed":cur);$("rtstate").textContent="Getting the graphics card ready. ";
-    setTimeout(()=>{rtOK=RT.init(rc,rtState);if(rtOK){if(Q.get("rs"))RT.scale(parseFloat(Q.get("rs")));RT.version(1);RT.turn(true);RT.colour(colour);RT.axes(axes);}wait=false;show();},40);}return;}
+    setTimeout(()=>{rtOK=RT.init(rc,rtState);if(rtOK){if(Q.get("rs"))RT.scale(parseFloat(Q.get("rs")));RT.version(verSel);RT.turn(true);RT.colour(colour);RT.axes(axes);}wait=false;show();},40);}return;}
   const off=cShow();
   press($("fr"),own?"typed":cur);$("it").value=String(effSteps());$("mid").hidden=!D.rt.hasL;$("note").textContent=rtOK?NOTE:"";
-  for(const id of ["it","itm","itp","colour","axes","reset","top","sidev","zin","zout","mid"])$(id).disabled=!rtOK;
+  for(const id of ["ver","it","itm","itp","colour","axes","reset","top","sidev","zin","zout","mid"])$(id).disabled=!rtOK;
   $("about").textContent=off?"":D.about;$("tint").textContent=colour?TINTS[colour]:"";if(!rtOK)$("rtstate").textContent="";
   $("nums").textContent=D.mand?"The Mandelbrot solid takes no lines: every point of space is its own c, and step 2 alone is repeated on 0.":
     "For "+(D.typed?D.name:D.name+" (c = "+D.c+")")+
     (D.rt.lone?(D.period===1?", a cycle of 1":"")+": no lines are taken from it. Step 1 is made about the real line, everywhere.":
     ", a cycle of "+D.period+": the spine leaves 0 at "+D.e+" degrees and "+D.bent+". L = "+D.L+", A = "+D.A+", q = "+D.q+". All of it comes from the path of 0 under z·z + c.");
   if(D.cuts&&D.cutN!==effSteps())D.cuts=null;
-  if(rtOK&&!off){RT.rounds(effSteps());RT.show(cur,D.rt);RT.start();}else if(rtOK)RT.stop();       // (under the words nothing is drawn anew)
+  if(rtOK&&!off){domeFor(D);RT.rounds(effSteps());RT.show(cur,D.rt);RT.start();}else if(rtOK)RT.stop();       // (under the words nothing is drawn anew)
   keyShow();cutShow();if(rtOK&&!off&&!D.cuts)cutsLater();
   document.documentElement.style.setProperty("--bar",$("bar").offsetHeight+"px");}
 function build(){const fr=$("fr");
@@ -273,6 +297,7 @@ function build(){const fr=$("fr");
    cFields(cust.x,cust.y);cDraw(cust.x,cust.y);cust.esc=escOf(cust.x,cust.y);}
   {const it=$("it");it.onchange=()=>itSet(it.value);it.addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();itStep(e.key==="ArrowUp"?1:-1);}});
    hold($("itm"),()=>itStep(-1));hold($("itp"),()=>itStep(1));if(Q.get("n"))steps=Math.max(1,Math.min(5000,parseInt(Q.get("n"),10)||80));}
+  {const vs=$("ver");vs.value=String(verSel);vs.onchange=()=>{verSel=vs.value==="1"?1:2;for(const k in DATA)DATA[k].cuts=null;ruleShow();if(rtOK){domeFor(DATA[cur]);RT.version(verSel);}show();};}
   {const cs=$("colour");if(/^[0-3]$/.test(Q.get("col")||""))cs.value=Q.get("col");colour=parseInt(cs.value,10);cs.onchange=()=>{colour=parseInt(cs.value,10);if(rtOK)RT.colour(colour);show();};
    const ax=$("axes");axes=Q.get("axes")==="1";ax.setAttribute("aria-pressed",String(axes));ax.onclick=()=>{axes=!axes;ax.setAttribute("aria-pressed",String(axes));if(rtOK)RT.axes(axes);keyShow();};}
   $("step").textContent=
@@ -318,6 +343,7 @@ function build(){const fr=$("fr");
    "THE MANDELBROT SOLID (the button; not a part of version 1's rule). A point (x + y i, h) of\n"+
    "space is taken as c. 0 is followed by step 2 alone:  z <- z · z + (x + y i),\n"+
    "h <- h · (2 |z| + |h|) + h of the point. The point is kept if 0 never leaves.";
+  RULE1=$("step").textContent;ruleShow();
   $("reset").onclick=()=>RT.reset();$("top").onclick=()=>RT.look(0,1.55);$("sidev").onclick=()=>RT.look(0,0);
   $("zin").onclick=()=>RT.zoom(0.5);$("zout").onclick=()=>RT.zoom(2);$("mid").onclick=()=>RT.middle();
   window.addEventListener("resize",()=>{document.documentElement.style.setProperty("--bar",$("bar").offsetHeight+"px");});}
@@ -341,7 +367,7 @@ def check(path, n=240, R=60):
     leans), of the places either keeps the share both keep; then the controls are worked once."""
     FM.version(1)
     cuts = "(lim,n,R)=>{const r=[];for(let k=0;k<4;k++)r.push(Array.from(RT.cut(k,lim,n,[1,0],R)).join(''));return r;}"
-    js = (FP._BROWSER % (1100, 900)) + "await p.goto('file://%s?rs=0.5');await p.waitForFunction(()=>window.RTSTATE&&RT.able(),null,{timeout:300000});const cuts=%s;const out={};" % (path, cuts)
+    js = (FP._BROWSER % (1100, 900)) + "await p.goto('file://%s?rs=0.5&v=1');await p.waitForFunction(()=>window.RTSTATE&&RT.able(),null,{timeout:300000});const cuts=%s;const out={};" % (path, cuts)
     js += "for(const k of ORDER_.concat(['mand'])){out[k]=await p.evaluate(a=>{PAGE.go(a[0]);const d=DATA[a[0]].rt,lim=d.mand?2.1:1.3;return {lim:lim,cuts:(%s)(lim,a[1],a[2])};},[k,%d,%d]);}" % (cuts, n, R)
     js = js.replace('ORDER_', json.dumps([f[0] for f in FRACTALS]))
     js += "out.typed=[];for(const t of %s){out.typed.push(await p.evaluate(a=>{const ok=PAGE.typed(a[0]);const T=DATA.typed,d=T.rt,lim=d.hasL?Math.max(0.3,Math.min(1.3,2.4*d.L)):1.5,R=Math.min(a[2],PAGE.steps());return {ok:ok,name:T.name,esc:T.esc,R:R,lone:!!d.lone,lim:lim,cuts:(%s)(lim,a[1],R)};},[t,%d,%d]));}" % (

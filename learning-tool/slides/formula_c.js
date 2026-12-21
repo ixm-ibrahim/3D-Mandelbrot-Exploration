@@ -393,6 +393,61 @@ function make(c) {                             // everything of one c, each work
   }
   return { period: P, root: root, meet: meet, armPlace: armPlace, spine: spine, spineDir: spineDir, chart: chart, lineChart: lineChart, measures: measures, opening: opening, openTable: openTable, partings: partings, usesPiece: usesPiece, angle: angle };
 }
+// ---------------------------------------------------------------- the middle bulb's dome (the version 2 candidate)
+// U: the bulb 0 lies in. w: the map that lays U onto the disc of radius 1, 0 onto 0. R(z) = (1 - |w|^2) / |w'| is how wide U is as seen from z
+// (beside U's edge: twice the way to the edge), rho = R(0). A point over U is kept at once if h h < rho R(z): for c = 0 that is the ball of radius 1.
+// U on a grid of n by n places: the places whose path under f^p comes into a disc about the cycle's point that f^p makes smaller, and that hang
+// together with that disc. log|w| = log|z| + v with v smooth: v is the grid's answer to Laplace's equation with -log|z| on U's edge.
+// -> {n, box: [the first place (x and y alike), places per unit], data: for every place rho R and 1 (over U; else 0 and 0), rho}, or null: c has no
+//    bulb (dust), or its cycle barely draws (|multiplier| >= 0.99: San Marco)
+function dome(c, n) {
+  n = n || 256; const p = period(c); if (p < 1) return null;
+  const ml = multiplier(c, p); if (!ml) return null; const mu = abs(ml[0]); if (!(mu < 0.99)) return null;
+  let z0 = [0, 0]; for (let i = 0; i < 6000 * p; i++) z0 = add(mul(z0, z0), c); z0 = newton(c, p, z0) || z0;          // the cycle's point in U: where 0 settles under f^p
+  const g = (x, y) => { let t; for (let k = 0; k < p; k++) { t = x * x - y * y + c[0]; y = 2 * x * y + c[1]; x = t; } return [x, y]; };
+  let rD = 0;                                  // the disc about z0 that f^p makes smaller: on its edge, so inside. It lies in U
+  for (let r = 1e-4; r < 2; r *= 1.25) {
+    let ok = true; for (let k = 0; k < 64 && ok; k++) { const a = 2 * Math.PI * k / 64, w = g(z0[0] + r * Math.cos(a), z0[1] + r * Math.sin(a)); ok = Math.hypot(w[0] - z0[0], w[1] - z0[1]) < 0.999 * r; }
+    if (!ok) break; rD = r;
+  }
+  if (!rD) return null;
+  const most = Math.min(4000, Math.ceil(60 / (1 - mu)) + 200);
+  const drawn = (x, y) => {                    // the path of the place under f^p comes into the disc
+    for (let k = 0; k < most; k++) {
+      const dx = x - z0[0], dy = y - z0[1]; if (dx * dx + dy * dy < rD * rD) return true;
+      const w = g(x, y); if (!(w[0] * w[0] + w[1] * w[1] < 16) || (k > 8 && Math.abs(w[0] - x) + Math.abs(w[1] - y) < 1e-13)) return false; x = w[0]; y = w[1];
+    }
+    return false;
+  };
+  const bulb = (m, B) => {                     // U on m by m places of the square that reaches B from 0 -> [the places, how far U reaches, U lies off the square's edge]
+    const s = 2 * B / m, o = (0.5 - m / 2) * s, A = new Uint8Array(m * m), U = new Uint8Array(m * m);
+    for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) if (drawn(o + i * s, o + j * s)) A[j * m + i] = 1;
+    const i0 = Math.round((z0[0] - o) / s), j0 = Math.round((z0[1] - o) / s); if (!(i0 >= 0 && i0 < m && j0 >= 0 && j0 < m) || !A[j0 * m + i0]) return null;
+    const st = [j0 * m + i0]; U[st[0]] = 1; let far = 0, inside = true;
+    while (st.length) {
+      const k = st.pop(), i = k % m, j = (k - i) / m; far = Math.max(far, Math.abs(o + i * s), Math.abs(o + j * s)); if (i < 2 || j < 2 || i > m - 3 || j > m - 3) { inside = false; continue; }
+      for (const q of [k - 1, k + 1, k - m, k + m]) if (A[q] && !U[q]) { U[q] = 1; st.push(q); }
+    }
+    return [U, far, inside];
+  };
+  const first = bulb(128, 2); if (!first) return null;
+  let B = Math.min(2, first[1] + 0.12), got = bulb(n, B); if (got && !got[2]) { B = 2; got = bulb(n, B); } if (!got || !got[2]) return null;
+  const U = got[0], s = 2 * B / n, o = (0.5 - n / 2) * s, v = new Float64Array(n * n), idx = []; let mean = 0, edge = 0;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const k = j * n + i; if (U[k]) { idx.push(k); continue; } const x = o + i * s, y = o + j * s; v[k] = -0.5 * Math.log(x * x + y * y);
+    if ((i > 0 && U[k - 1]) || (i < n - 1 && U[k + 1]) || (j > 0 && U[k - n]) || (j < n - 1 && U[k + n])) { mean += v[k]; edge++; }
+  }
+  if (idx.length < 50) return null; mean /= edge; for (const k of idx) v[k] = mean;
+  const om = 2 / (1 + Math.sin(Math.PI / (1.3 * Math.sqrt(idx.length))));
+  for (let it = 0; it < 8000; it++) { let ch = 0; for (let a = 0; a < idx.length; a++) { const k = idx[a], d = (v[k - 1] + v[k + 1] + v[k - n] + v[k + n]) / 4 - v[k]; v[k] += om * d; if (d > ch) ch = d; else if (-d > ch) ch = -d; } if (ch < 1e-9) break; }
+  const k0 = (n / 2) * n + n / 2, rho = Math.exp(-(v[k0] + v[k0 - 1] + v[k0 - n] + v[k0 - n - 1]) / 4), data = new Float32Array(2 * n * n);
+  for (const k of idx) {
+    const i = k % n, j = (k - i) / n, x = o + i * s, y = o + j * s, vx = (v[k + 1] - v[k - 1]) / (2 * s), vy = (v[k + n] - v[k - n]) / (2 * s), a = Math.exp(v[k]);
+    const R = (1 - (x * x + y * y) * a * a) / (a * Math.hypot(1 + x * vx + y * vy, y * vx - x * vy));
+    data[2 * k] = rho * Math.max(R, 0.5 * s); data[2 * k + 1] = 1;
+  }
+  return { n: n, box: [o, 1 / s], data: data, rho: rho };
+}
 function slopes(x, y) {                        // the slopes of the smooth line through the places (a cubic between each two; the third derivative is one across the second and the last but one place)
   const n = x.length, h = new Float64Array(n - 1), dl = new Float64Array(n - 1), s = new Float64Array(n);
   for (let i = 0; i < n - 1; i++) { h[i] = x[i + 1] - x[i]; dl[i] = (y[i + 1] - y[i]) / h[i]; }
@@ -447,6 +502,6 @@ function all(c) {                              // the numbers in between (formul
   o.open = F.opening(); o.openT = F.openTable(); o.piece = F.usesPiece(); const Pt = p > 1 ? F.partings() : null; o.part = Pt ? [flat(Pt[0][1]), flat(Pt[0][2]), flat(Pt[1][1]), flat(Pt[1][2])] : null; o.angle = F.angle();
   return o;
 }
-return { parse: parse, derive: derive, lines: lines, family: family, partner: partner, multiplier: multiplier, period: period, all: all, make: make };
+return { parse: parse, derive: derive, lines: lines, family: family, partner: partner, multiplier: multiplier, period: period, all: all, make: make, dome: dome };
 })();
 if (typeof module !== "undefined") module.exports = FC;
