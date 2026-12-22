@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mandelbulb ray tracer</title>
 <style>
-:root{--bg:#0d0f13;--panel:#151920;--line:#262c38;--text:#d9dee8;--dim:#8892a4;--acc:#6aa7ff;--warn:#ffb057}
+:root{--bg:#0d0f13;--panel:#151920;--line:#262c38;--text:#d9dee8;--dim:#8892a4;--acc:#6aa7ff;--warn:#ffb057;--card:#1a1f29}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 #app{display:flex;height:100%}
+#panel{order:0}#views{order:1}#nodes{order:2}
+body.swap #panel{order:2}body.swap #nodes{order:0}
 #views{flex:1;display:flex;min-width:0;gap:2px;background:#000}
 .view{position:relative;flex:1;min-width:0;overflow:hidden;background:#07080b;touch-action:none;cursor:grab}
-.view.drag{cursor:grabbing}.view.pick{cursor:crosshair}
+.view.drag{cursor:grabbing}
 .view[hidden]{display:none}
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .view canvas.ov{pointer-events:none}
@@ -20,103 +22,170 @@ body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-syst
 .tag small{font-weight:400;color:var(--dim);margin-left:6px}
 .stat{position:absolute;left:10px;bottom:8px;right:10px;color:var(--dim);font:11px/1.3 ui-monospace,Consolas,monospace;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--warn)}
-#panel{width:318px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:10px 12px 28px}
-#panel h1{font-size:14px;margin:2px 0 10px}
-details{border-top:1px solid var(--line);padding:7px 0 5px}
+.cdot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ffe23d;border:2px solid #101010;box-shadow:0 0 0 2px #fff,0 1px 6px #000;cursor:grab;touch-action:none;z-index:3}
+.cdot:hover{box-shadow:0 0 0 3px #fff,0 1px 8px #000}
+.cdot.held{cursor:grabbing;background:#fff06a}
+.cdot[hidden]{display:none}
+.tempreset{position:absolute;z-index:4;transform:translate(-50%,-100%);background:#27406b;border-color:var(--acc);box-shadow:0 2px 10px #000;white-space:nowrap}
+.side{width:318px;flex:none;background:var(--panel);border-left:1px solid var(--line);border-right:1px solid var(--line);overflow-y:auto;padding:0 12px 28px}
+#nodes{width:392px}
+#nodes.shut{width:34px;padding:0;overflow:hidden}
+#nodes.shut>*:not(.sticky){display:none}
+#nodes.shut .sticky{margin:0;padding:8px 3px;border:0}
+#nodes.shut .sticky>*:not(h1),#nodes.shut .sticky h1>*:not(#nodesToggle){display:none}
+.sticky{position:sticky;top:0;z-index:5;background:var(--panel);margin:0 -12px;padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+.sticky h1{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.sticky h1 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details{border-bottom:1px solid var(--line);padding:7px 0 5px}
 summary{cursor:pointer;font-weight:600;margin-bottom:5px;user-select:none}
-.row{display:grid;grid-template-columns:96px 1fr 62px;align-items:center;gap:6px;margin:4px 0}
+details:not([open]) summary{margin-bottom:0}
+.row{display:grid;grid-template-columns:96px 1fr 68px;align-items:center;gap:6px;margin:4px 0}
 .row.two{grid-template-columns:96px 1fr}
 .row>label{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 input[type=range]{width:100%;margin:0;accent-color:var(--acc)}
-input[type=number],select,textarea{width:100%;background:#0e1117;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:3px 5px;font:inherit}
-input[type=number]{font:12px ui-monospace,Consolas,monospace;padding:3px 4px}
+input[type=number],input[type=text],select,textarea{width:100%;background:#0e1117;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:3px 5px;font:inherit}
+input[type=number],input[type=text]{font:12px ui-monospace,Consolas,monospace;padding:3px 4px}
+select:disabled,input:disabled{opacity:.45}
 textarea{font:12px/1.4 ui-monospace,Consolas,monospace;min-height:170px;resize:vertical;white-space:pre;tab-size:2}
+#nodes textarea{min-height:52vh}
 .btns{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
 button{background:#1d2330;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px 9px;font:inherit;cursor:pointer}
 button:hover{border-color:#3a4458}
 button.on{background:#27406b;border-color:var(--acc)}
-.seg{display:flex;margin:4px 0 8px}.seg button{flex:1;border-radius:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0}.seg button+button{border-left:0}
+button.mini{padding:1px 6px;font-size:12px;line-height:1.5}
+.seg{display:flex;margin:4px 0 2px}.seg button{flex:1;border-radius:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0}.seg button+button{border-left:0}
 .checks{display:flex;flex-wrap:wrap;gap:4px 14px;margin:5px 0}
 .checks label{display:flex;align-items:center;gap:5px;color:var(--text);cursor:pointer}
 .hint{color:var(--dim);font-size:12px;margin:4px 0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 8px;margin:5px 0;font-size:12px;color:var(--dim)}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:3px;vertical-align:-1px}
 pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Consolas,monospace;margin:4px 0;max-height:140px;overflow:auto}
-kbd{font:11px ui-monospace,Consolas,monospace;background:#0e1117;border:1px solid var(--line);border-radius:3px;padding:0 4px}
-@media (max-width:760px){#app{flex-direction:column}#panel{width:auto;height:44%;border-left:0;border-top:1px solid var(--line)}#views{min-height:0}}
+/* the formula as nodes */
+.player{display:flex;align-items:center;gap:4px}
+.player input[type=range]{flex:1;min-width:40px}
+.player .count{font:12px ui-monospace,Consolas,monospace;color:var(--dim);min-width:58px;text-align:right}
+.player select{width:auto}
+.nsec{margin:10px 0 4px}
+.nsec h2{font-size:13px;margin:0}
+.nsec .hint{margin:0 0 6px}
+.node{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:5px;padding:5px 6px 6px;margin:5px 0}
+.node.off{opacity:.5;border-left-color:#4a5263}
+.node.num{border-left-color:#74e07c}
+.node.fixed{border-left-color:#b48cff}
+.node.bad{border-left-color:var(--warn)}
+.nhead{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.nhead select,.nhead input[type=text]{width:auto;min-width:0;flex:0 1 auto;font-weight:600}
+.nhead input[type=text]{width:96px}
+.nhead .note{flex:1;color:var(--dim);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.neq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:12px ui-monospace,Consolas,monospace}
+.neq select,.neq input{width:auto;font:12px ui-monospace,Consolas,monospace;padding:2px 3px}
+.neq select{max-width:118px}
+.neq input[type=number]{width:74px}
+.neq input[type=text]{width:92px}
+.neq .sym{color:var(--dim);padding:0 1px}
+.sock{display:inline-flex;align-items:center;gap:2px}
+.nrange{display:grid;grid-template-columns:1fr 78px 70px;gap:6px;align-items:center}
+.ntools{display:flex;gap:3px;margin-left:auto;flex:none}
+.nhead b{white-space:nowrap}
+.sock.isnum select{width:20px;padding-left:0;padding-right:0}
+.pl{color:var(--text)}
+.node.fixed .neq{color:var(--dim)}
+.nmore{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;color:var(--dim);font-size:12px}
+.nmore input{width:64px}.nmore select{width:auto}
+.nerr{color:var(--warn);font-size:12px;margin-top:4px}
+.addnode{margin:4px 0 2px}
 </style>
 </head>
 <body>
 <div id="app">
+  <aside id="panel" class="side"></aside>
   <main id="views">
     <section class="view" id="viewM"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="tag"></div><div class="stat"></div></section>
-    <section class="view" id="viewJ" hidden><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="tag"></div><div class="stat"></div></section>
+    <section class="view" id="viewJ"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="tag"></div><div class="stat"></div></section>
   </main>
-  <aside id="panel"><h1>Mandelbulb ray tracer</h1></aside>
+  <aside id="nodes" class="side"></aside>
 </div>
 <script>
 'use strict';
 // =====================================================================================================================
-// Formulas. One step of the iteration, as the body of
-//   void formula(inout vec4 z, inout float dr, in vec4 c, in float r)
-// z.xyz is the point (z.w a fourth coordinate, for rules that have one), c the constant, r = |z| before the step,
-// dr the running derivative the distance estimate is made from. uP[0..7] are the formula's own parameters.
-// To add a formula: add an entry here. Nothing else in the page has to change.
+// Formulas as nodes.
+//
+// A formula is three lists of nodes: those run once before the iterations, those run every iteration, and those run
+// once after the last iteration. A node is one operation: out = a (op) b. A place a node reads or writes is written
+// as text: a number, a variable (z, c, power, ...), or one part of a point (z.x, z.magnitude, z.theta, z.phi, ...).
+//
+// The points every formula has:  z  the point that is iterated     c  what is added each iteration
+//                                p  the place in space being asked k  the c picked for the Julia picture
+// The node "Start" sets z and c from them: Mandelbrot z = 0, c = p; Julia z = p, c = k.
+// A node that writes to a name nobody has used makes that variable; it keeps its value from one iteration to the next.
+// To add a formula: add an entry to FORMULAS. To add an operation: add an entry to OPS.
 // =====================================================================================================================
+const PARTS = ['x', 'y', 'z', 'w', 'magnitude', 'theta', 'phi', 'polar'];
+const BUILTIN = { z: 'P', c: 'P', p: 'P', k: 'P' };
+const fn1 = (name, f) => ({ name, n: 1, fn: f, f: a => f + '(' + a + ')' });
+const fn2 = (name, f) => ({ name, n: 2, fn: f, f: (a, b) => f + '(' + a + ',' + b + ')' });
+const bin = (name, sym, g) => ({ name, n: 2, sym, f: (a, b) => '(' + a + g + b + ')' });
+// n: how many places it reads. sym: written between them. in/out: 'S' numbers only, 'P' points only (none: either, part by part)
+const OPS = {
+  set: { name: 'Set', n: 1, f: a => a },
+  add: bin('Add', '+', '+'), sub: bin('Subtract', '−', '-'), mul: bin('Multiply', '×', '*'), div: bin('Divide', '÷', '/'),
+  pow: { name: 'Power', n: 2, sym: '^', f: (a, b, P) => (P ? 'pw4(' : 'pw(') + a + ',' + b + ')' },
+  neg: { name: 'Negate', n: 1, fn: '−', f: a => '(-' + a + ')' },
+  abs: fn1('Absolute value', 'abs'), sqrt: { name: 'Square root', n: 1, fn: 'sqrt', f: a => 'sqrt(max(' + a + ',0.0))' },
+  sin: fn1('Sine', 'sin'), cos: fn1('Cosine', 'cos'), tan: fn1('Tangent', 'tan'),
+  asin: { name: 'Arcsine', n: 1, fn: 'asin', f: a => 'asin(clamp(' + a + ',-1.0,1.0))' }, acos: { name: 'Arccosine', n: 1, fn: 'acos', f: a => 'acos(clamp(' + a + ',-1.0,1.0))' },
+  atan2: { name: 'Angle of (y, x)', n: 2, fn: 'atan2', f: (a, b) => 'atan(' + a + ',' + b + ')' },
+  exp: fn1('Exponential', 'exp'), log: fn1('Logarithm', 'log'), floor: fn1('Round down', 'floor'), sign: fn1('Sign', 'sign'),
+  min: fn2('Smaller of', 'min'), max: fn2('Larger of', 'max'), mod: fn2('Remainder', 'mod'),
+  dot: { name: 'Dot product', n: 2, fn: 'dot', in: 'P', out: 'S', f: (a, b) => 'dot(' + a + ',' + b + ')' },
+  cross: { name: 'Cross product', n: 2, fn: 'cross', in: 'P', out: 'P', f: (a, b) => 'vec4(cross(' + a + '.xyz,' + b + '.xyz),0.0)' },
+  unit: { name: 'Unit length', n: 1, fn: 'unit', in: 'P', out: 'P', f: a => 'unit(' + a + ')' },
+  pt: { name: 'Point from x, y, z', n: 3, fn: 'point', in: 'S', out: 'P', f: (a, b, c) => 'vec4(' + a + ',' + b + ',' + c + ',0.0)' },
+};
+const op = (o, out, a, b, e, note) => ({ type: 'op', op: o, out, a, b: b == null ? '2' : b, e: e == null ? '0' : e, on: true, note: note || '' });
+const off = n => { n.on = false; return n; };
+const num = (name, value, min, max, step, note) => ({ type: 'slider', name, value, min, max, step, on: true, note: note || '' });
+const start = () => ({ type: 'start', on: true });
+const bulbProg = angle => () => ({
+  pre: [num('power', 2, 1.5, 16, 0.01, 'the power the point is raised to'), start()],
+  iter: [
+    off(op('abs', 'z', 'z', null, null, 'switch on: burning ship')),
+    off(op('neg', 'z.y', 'z.y', null, null, 'switch on: tricorn')),
+    op('pow', 'z.magnitude', 'z.magnitude', 'power'),
+    op('mul', 'z.theta', 'z.theta', 'power'),
+    op('mul', 'z.' + angle, 'z.' + angle, 'power'),
+    op('add', 'z', 'z', 'c'),
+  ],
+  post: [],
+});
 const FORMULAS = {
-  bulb: {
-    name: 'Mandelbulb',
-    params: [
-      { label: 'Power', min: 1.5, max: 16, step: 0.01, value: 2 },
-      { label: 'Angles', options: ['height angle from the xy plane', 'polar angle from the z axis'], value: 0 },
-      { label: 'Variant', options: ['plain', 'burning ship (absolute values)', 'tricorn (y mirrored)'], value: 0 },
-      { label: 'Turn (deg)', min: -180, max: 180, step: 0.5, value: 0 },
-      { label: 'Tilt (deg)', min: -90, max: 90, step: 0.5, value: 0 },
-    ],
-    glsl: `
-  vec3 p=z.xyz;
-  int variant=int(uP[2]+0.5);
-  if(variant==1)p=abs(p);
-  if(variant==2)p.y=-p.y;
-  float n=uP[0];
-  if(r<1e-18){z.xyz=c.xyz;dr=1.0;return;}
-  float az=(abs(p.x)+abs(p.y)>0.0?atan(p.y,p.x):0.0)+radians(uP[3]);
-  dr=n*pow(r,n-1.0)*dr+1.0;
-  float rn=pow(r,n);
-  if(uP[1]<0.5){
-    float el=asin(clamp(p.z/r,-1.0,1.0))+radians(uP[4]);az*=n;el*=n;
-    z.xyz=rn*vec3(cos(el)*cos(az),cos(el)*sin(az),sin(el))+c.xyz;
-  }else{
-    float po=acos(clamp(p.z/r,-1.0,1.0))+radians(uP[4]);az*=n;po*=n;
-    z.xyz=rn*vec3(sin(po)*cos(az),sin(po)*sin(az),cos(po))+c.xyz;
-  }`,
-  },
+  bulb: { name: 'Mandelbulb', prog: bulbProg('phi') },
+  bulbz: { name: 'Mandelbulb, angle from the z axis', prog: bulbProg('polar') },
   quat: {
     name: 'Quaternion (z·z + c)',
-    params: [
-      { label: 'Slice w', min: -1.5, max: 1.5, step: 0.001, value: 0, role: 'w' },
-      { label: 'c, 4th part', min: -1.5, max: 1.5, step: 0.001, value: 0, role: 'cw' },
-    ],
-    glsl: `
-  dr=2.0*r*dr+1.0;
-  z=vec4(z.x*z.x-dot(z.yzw,z.yzw),2.0*z.x*z.yzw)+c;`,
+    prog: () => ({
+      pre: [num('slice', 0, -1.5, 1.5, 0.01, 'the fourth coordinate of the cut through 4D'), num('c4', 0, -1.5, 1.5, 0.01, "the fourth part of the Julia picture's c"),
+        op('set', 'p.w', 'slice'), op('set', 'k.w', 'c4'), start()],
+      iter: [
+        op('mul', 't', 'z.x', '2', null, 'twice the first part'),
+        op('dot', 's', 'z', 'z', null, 'x·x + y·y + z·z + w·w'),
+        op('mul', 'r', 'z.x', 'z.x'),
+        op('mul', 'r', 'r', '2'),
+        op('sub', 'r', 'r', 's', null, 'x·x − y·y − z·z − w·w'),
+        op('mul', 'z', 'z', 't'),
+        op('set', 'z.x', 'r'),
+        op('add', 'z', 'z', 'c'),
+      ],
+      post: [],
+    }),
   },
-  custom: {
-    name: 'Custom (write your own step)',
-    custom: true,
-    params: [
-      { label: 'A', min: -4, max: 4, step: 0.001, value: 1 },
-      { label: 'B', min: -4, max: 4, step: 0.001, value: 1 },
-      { label: 'C', min: -4, max: 4, step: 0.001, value: 0 },
-      { label: 'D', min: -4, max: 4, step: 0.001, value: 0 },
-    ],
-    glsl: '',
-  },
+  blank: { name: 'Blank (only z + c)', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
+  custom: { name: 'Custom (GLSL)', custom: true },
 };
 const CUSTOM_DEFAULT = `// One step of the iteration, in GLSL.
 //   z.xyz  the point (change it)      c.xyz  the constant
-//   r      |z| before the step        dr     running derivative (for the distance estimate)
-//   A B C D  the four sliders below
+//   r      |z| before the step        dr     running derivative (for the distance estimate "the formula's own")
+//   A B C D  the four sliders above
 // This start is the power 2 Mandelbulb written without angles.
 vec3 p = z.xyz;
 float ro2 = dot(p.xy, p.xy);
@@ -125,6 +194,107 @@ vec3 s = ro2 == 0.0
   : vec3((ro2 - p.z*p.z) / ro2 * vec2(p.x*p.x - p.y*p.y, 2.0*p.x*p.y), 2.0*sqrt(ro2)*p.z);
 dr = 2.0*r*dr + 1.0;
 z.xyz = A*s + B*c.xyz;`;
+
+const NAME = /^[A-Za-z_]\w*$/;
+const NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i;
+// a place as written -> { num } or { name, part } or null
+function parsePlace(text) {
+  const s = String(text).trim();
+  if (NUMBER.test(s)) return { num: parseFloat(s) };
+  const m = /^([A-Za-z_]\w*)(?:\.(\w+))?$/.exec(s);
+  return m ? { name: m[1], part: m[2] || null } : null;
+}
+
+// Nodes -> shader text. Every number (a slider's value, a number typed into a node) becomes one entry of uP, so
+// changing a number never compiles anything. Returns the pieces of the shader, the values for uP, the variables
+// (name -> 'S' number or 'P' point) and what is wrong with a node (node -> text; such a node is left out).
+function compile(prog) {
+  const all = [...prog.pre, ...prog.iter, ...prog.post], live = n => n.on !== false;
+  const vars = new Map(Object.entries(BUILTIN)), sliders = new Map(), errors = new Map(), uni = [];
+  for (const n of all) {
+    if (n.type !== 'slider' || !live(n)) continue;
+    if (!NAME.test(n.name)) errors.set(n, 'A name is letters, digits and _ and does not start with a digit.');
+    else if (n.name in BUILTIN || n.name === 'i' || sliders.has(n.name)) errors.set(n, '"' + n.name + '" is taken.');
+    else sliders.set(n.name, n);
+  }
+  const typeOf = text => {
+    const q = parsePlace(text); if (!q) return null;
+    if ('num' in q) return 'S';
+    if (sliders.has(q.name) || q.name === 'i') return q.part ? null : 'S';
+    const t = vars.get(q.name); if (!t) return null;
+    return q.part ? (t === 'P' && PARTS.includes(q.part) ? 'S' : null) : t;
+  };
+  const result = n => { const o = OPS[n.op], ts = [n.a, n.b, n.e].slice(0, o.n).map(typeOf); if (ts.includes(null)) return null; return o.out || (ts.includes('P') ? 'P' : 'S'); };
+  // what the nodes make: twice, so that a node may read what a later node writes (it holds 0 until then)
+  for (let round = 0; round < 2; round++) for (const n of all) {
+    if (n.type !== 'op' || !live(n) || !OPS[n.op]) continue;
+    const q = parsePlace(n.out), r = result(n);
+    if (!q || 'num' in q || !r || vars.has(q.name) || sliders.has(q.name) || q.name === 'i') continue;
+    vars.set(q.name, q.part ? 'P' : r);
+  }
+  const slot = get => { if (uni.length >= 64) throw new Error('This formula has more than 64 numbers.'); uni.push(get); return 'uP[' + (uni.length - 1) + ']'; };
+  const sliderSlot = new Map();
+  const read = (n, field) => {
+    const text = n[field], q = parsePlace(text);
+    if (!q) throw new Error('"' + text + '" is not a number or a name.');
+    if ('num' in q) return { code: slot(() => { const v = parseFloat(n[field]); return isFinite(v) ? v : 0; }), type: 'S' };
+    if (q.name === 'i') { if (q.part) throw new Error('i is a number.'); return { code: 'float(i)', type: 'S' }; }
+    if (sliders.has(q.name)) {
+      if (q.part) throw new Error(q.name + ' is a number.');
+      const sn = sliders.get(q.name); if (!sliderSlot.has(sn)) sliderSlot.set(sn, slot(() => sn.value));
+      return { code: sliderSlot.get(sn), type: 'S' };
+    }
+    const t = vars.get(q.name); if (!t) throw new Error('Nothing is called "' + q.name + '".');
+    const v = 's.' + (q.name in BUILTIN ? q.name : 'v_' + q.name);
+    if (!q.part) return { code: v, type: t };
+    if (t !== 'P') throw new Error(q.name + ' is a number: it has no .' + q.part + '.');
+    if (!PARTS.includes(q.part)) throw new Error('A point has no .' + q.part + '. It has ' + PARTS.join(', ') + '.');
+    const g = { magnitude: 'length(' + v + ')', theta: 'thetaOf(' + v + ')', phi: 'phiOf(' + v + ')', polar: 'polarOf(' + v + ')' }[q.part];
+    return { code: g || v + '.' + q.part, type: 'S' };
+  };
+  const emit = n => {
+    if (n.type === 'start') return 'if(uJulia==1){s.z=s.p;s.c=s.k;}else{s.z=vec4(0.0);s.c=s.p;}';
+    if (n.type === 'slider') return '';
+    const o = OPS[n.op]; if (!o) throw new Error('Unknown operation.');
+    const ins = ['a', 'b', 'e'].slice(0, o.n).map(f => read(n, f));
+    if (o.in && ins.some(v => v.type !== o.in)) throw new Error(o.name + ' takes ' + (o.in === 'P' ? 'points.' : 'numbers.'));
+    const P = !o.in && ins.some(v => v.type === 'P'), type = o.out || (P ? 'P' : 'S');
+    const code = o.f(...ins.map(v => (P && v.type === 'S' ? 'vec4(' + v.code + ')' : v.code)), P);
+    const q = parsePlace(n.out);
+    if (!q || 'num' in q) throw new Error('"' + n.out + '" is not a name to write to.');
+    if (q.name === 'i' || sliders.has(q.name)) throw new Error(q.name + ' cannot be written to' + (sliders.has(q.name) ? ': it is a slider.' : '.'));
+    const t = vars.get(q.name), v = 's.' + (q.name in BUILTIN ? q.name : 'v_' + q.name);
+    if (!t) throw new Error('Nothing is called "' + q.name + '".');
+    if (!q.part) {
+      if (t === 'S' && type === 'P') throw new Error(q.name + ' is a number and this gives a point.');
+      return v + '=' + (t === 'P' && type === 'S' ? 'vec4(' + code + ')' : code) + ';';
+    }
+    if (t !== 'P') throw new Error(q.name + ' is a number: it has no .' + q.part + '.');
+    if (!PARTS.includes(q.part)) throw new Error('A point has no .' + q.part + '.');
+    if (type !== 'S') throw new Error('.' + q.part + ' takes a number and this gives a point.');
+    const setter = { magnitude: 'setMag', theta: 'setTheta', phi: 'setPhi', polar: 'setPolar' }[q.part];
+    return setter ? v + '=' + setter + '(' + v + ',' + code + ');' : v + '.' + q.part + '=' + code + ';';
+  };
+  const section = list => list.map(n => { if (!live(n) || errors.has(n)) return ''; try { return '  ' + emit(n); } catch (e) { errors.set(n, e.message); return ''; } }).filter(Boolean).join('\n');
+  const pre = section(prog.pre), iter = section(prog.iter), post = section(prog.post);
+  const own = [...vars].filter(([k]) => !(k in BUILTIN)).map(([k, t]) => ({ g: 'v_' + k, t }));
+  return {
+    members: own.map(v => (v.t === 'P' ? 'vec4 ' : 'float ') + v.g + ';').join(''),
+    zero: own.map(v => 's.' + v.g + '=' + (v.t === 'P' ? 'vec4(0.0)' : '0.0') + ';').join(''),
+    pull: own.map(v => 'b.' + v.g + '=a.' + v.g + '+(b.' + v.g + '-a.' + v.g + ')*g;').join(''),
+    pre, iter, post, extra: '', uni, vars, sliders, errors,
+  };
+}
+// the custom formula: the same pieces, with the typed text as the step
+function compileCustom(body, values) {
+  return {
+    members: '', zero: '', pull: '',
+    pre: '  if(uJulia==1){s.z=s.p;s.c=s.k;}else{s.z=vec4(0.0);s.c=s.p;}',
+    iter: '  formula(s.z,s.dr,s.c,length(s.z));', post: '',
+    extra: 'void formula(inout vec4 z,inout float dr,in vec4 c,in float r){float A=uP[0],B=uP[1],C=uP[2],D=uP[3];\n#line 1\n' + body + '\n}\n',
+    uni: [0, 1, 2, 3].map(i => () => values[i]), vars: new Map(Object.entries(BUILTIN)), sliders: new Map(), errors: new Map(),
+  };
+}
 
 // =====================================================================================================================
 // The shader
@@ -139,44 +309,120 @@ out vec4 fragColor;
 uniform vec2 uRes;                    // the picture's size in pixels
 uniform vec3 uCam,uRight,uUp,uFwd;    // the eye
 uniform float uTan,uOrthoH;           // tan of half the opening angle; half the picture's height (0: perspective)
-uniform int uJulia;                   // 0: the point of space is c (Mandelbrot), 1: it is z, and c is uC (Julia)
-uniform vec4 uC;
-uniform float uW;                     // the fourth coordinate of the slice
+uniform int uJulia;                   // 0: the place in space is c (Mandelbrot), 1: it is z, and c is uC (Julia)
+uniform vec3 uC;
 uniform int uIter;
 uniform float uBail;
-uniform float uP[8];
+uniform float uP[64];                 // the formula's numbers
+uniform float uH;                     // DE 3: how far the three neighbours start from a place
 uniform float uDetail,uFudge,uBound;
 uniform int uSteps;
 uniform int uColour,uColIter;
 uniform float uHue,uProbe;
 uniform int uAA;
-uniform bool uShadow,uAO,uGrid,uAxes,uMark;
+uniform bool uShadow,uAO,uGrid,uAxes;
 uniform float uThrough;               // how much of the grid and the axes shows through the solid
 uniform vec4 uCut;                    // xyz: the cut plane's normal (0: no cut), w: its place. The side the normal points to is taken away
 uniform bool uPick;                   // write how far one ray goes, in place of the picture
 uniform vec2 uPickPx;
 uniform float uPickN;
+
+// what the nodes are made of
+float pw(float x,float y){
+  float a=abs(x),r=a>0.0?pow(a,y):(y>0.0?0.0:1.0);
+  if(x<0.0){float n=floor(y+0.5);r=abs(y-n)<1e-5?(mod(n,2.0)==0.0?r:-r):0.0;}     // a negative number: whole powers only
+  return r;
+}
+vec4 pw4(vec4 a,vec4 b){return vec4(pw(a.x,b.x),pw(a.y,b.y),pw(a.z,b.z),pw(a.w,b.w));}
+vec4 unit(vec4 v){float l=length(v);return l>0.0?v/l:v;}
+float thetaOf(vec4 v){return (abs(v.x)+abs(v.y)>0.0)?atan(v.y,v.x):0.0;}
+float phiOf(vec4 v){float r=length(v.xyz);return r>0.0?asin(clamp(v.z/r,-1.0,1.0)):0.0;}
+float polarOf(vec4 v){float r=length(v.xyz);return r>0.0?acos(clamp(v.z/r,-1.0,1.0)):0.0;}
+// a part of a point is written: the other parts stay as they are
+vec4 setMag(vec4 v,float m){float l=length(v);return l>0.0?v*(m/l):vec4(m,0.0,0.0,0.0);}
+vec4 setTheta(vec4 v,float t){float q=length(v.xy);return vec4(q*cos(t),q*sin(t),v.z,v.w);}
+vec4 setPhi(vec4 v,float f){float r=length(v.xyz),q=length(v.xy);vec2 d=q>0.0?v.xy/q:vec2(1.0,0.0);return vec4(d*(r*cos(f)),r*sin(f),v.w);}
+vec4 setPolar(vec4 v,float f){float r=length(v.xyz),q=length(v.xy);vec2 d=q>0.0?v.xy/q:vec2(1.0,0.0);return vec4(d*(r*sin(f)),r*cos(f),v.w);}
+`;
+
+// the formula's part of the shader: all that a path carries, and the three lists of nodes
+const fragFormula = F => F.extra + `
+struct St{vec4 z;vec4 c;vec4 p;vec4 k;float dr;` + F.members + `};
+// b is brought to g times as far from a as it is
+void pull(in St a,inout St b,float g){b.z=a.z+(b.z-a.z)*g;b.c=a.c+(b.c-a.c)*g;b.p=a.p+(b.p-a.p)*g;b.k=a.k+(b.k-a.k)*g;` + F.pull + `}
+void init(vec3 pos,out St s){int i=0;s.p=vec4(pos,0.0);s.k=vec4(uC,0.0);s.z=vec4(0.0);s.c=vec4(0.0);s.dr=1.0;` + F.zero + `
+` + F.pre + `
+}
+void iterate(inout St s,int i){
+` + F.iter + `
+}
+void finish(inout St s,int i){
+` + F.post + `
+}
+#line 1000
 `;
 
 const FRAG_BODY = `
 vec3 hue(float t){return 0.55+0.45*cos(6.2831853*(t+vec3(0.0,0.33,0.67)));}
 float pixAt(float t){return uOrthoH>0.0?2.0*uOrthoH/uRes.y:t*2.0*uTan/uRes.y;}       // the size of a pixel, t along a ray
 bool gone(vec3 q){return uCut.xyz!=vec3(0.0)&&dot(q,uCut.xyz)>uCut.w;}                // the place is cut away
+bool left(St s){return !(dot(s.z,s.z)<=uBail*uBail);}
 
-void start(vec3 pos,out vec4 z,out vec4 c){
-  if(uJulia==1){z=vec4(pos,uW);c=uC;}else{z=vec4(0.0);c=vec4(pos,uW);}
+// The distance to the solid, or less; 0 inside it: |z| log|z| / (2 |dz|), where |dz| says how fast the end of the
+// path moves when the place it started from moves. No formula has to bring |dz| itself: it is measured.
+//   DE 1  Every iteration is done twice: for the path, and for the path pushed a thousandth further out from 0.
+//         How far apart the two land is how much that iteration stretches lengths; |dz| is the product of the
+//         stretches (plus 1 a step, for c). This is the usual estimate of the Mandelbulb, made for any formula.
+//         It leaves out what an iteration does to directions, so it steps over the thin sheets where a formula tears.
+//   DE 3  Three neighbours of the place, one along each axis, are followed beside it; after every iteration each
+//         is brought back to a thousandth from the path and the stretch it had is kept (as a logarithm). Exact,
+//         twice the work, and it shows every tear.
+//   DE 0  the formula keeps dr itself (the custom formula).
+const float HH=1e-3;
+#if DE==3
+void near(in St a,inout St b,inout float lg){
+  float l=length(b.z-a.z),m=HH*max(1.0,length(a.z));
+  if(!(l<1e18)){b=a;lg=1e30;}
+  else if(l>0.0){float g=m/l;pull(a,b,g);lg-=log(g);}
 }
-void stepf(inout vec4 z,vec4 c){float dr=1.0;formula(z,dr,c,length(z));}
-
-// a lower bound on the distance to the solid; 0 inside it
+#endif
 float de(vec3 pos){
-  vec4 z,c;start(pos,z,c);
-  float dr=1.0,r=length(z);
+  St a;init(pos,a);int n=0;
+#if DE==1
+  float dz=1.0;
+#elif DE==3
+  St b,c,d;init(pos+vec3(uH,0.0,0.0),b);init(pos+vec3(0.0,uH,0.0),c);init(pos+vec3(0.0,0.0,uH),d);
+  float lb=0.0,lc=0.0,ld=0.0;
+#endif
   for(int i=0;i<uIter;i++){
-    formula(z,dr,c,r);r=length(z);
-    if(!(r<=uBail)){float d=0.5*log(r)*r/dr;return (d>=0.0&&d<1e9)?d:0.05;}
+#if DE==1
+    float r=length(a.z),h=HH*max(r,1.0);
+    St b=a;b.z+=h*(r>0.0?a.z/r:vec4(1.0,0.0,0.0,0.0));
+    iterate(b,i);iterate(a,i);
+    dz=dz*length(b.z-a.z)/h+1.0;
+#elif DE==3
+    iterate(a,i);iterate(b,i);iterate(c,i);iterate(d,i);
+    near(a,b,lb);near(a,c,lc);near(a,d,ld);
+#else
+    iterate(a,i);
+#endif
+    n=i+1;
+    if(left(a))break;
   }
-  return 0.0;
+  finish(a,n);
+  float r=length(a.z);
+  if(r<=uBail)return 0.0;
+#if DE==1
+  float e=0.5*r*log(r)/dz;
+#elif DE==3
+  finish(b,n);finish(c,n);finish(d,n);
+  vec3 l=vec3(lb,lc,ld)+log(max(vec3(length(b.z-a.z),length(c.z-a.z),length(d.z-a.z)),1e-30)/uH);
+  float m=max(l.x,max(l.y,l.z));
+  float e=0.5*r*log(r)*exp(-m)/length(exp(l-m));
+#else
+  float e=0.5*r*log(r)/a.dr;
+#endif
+  return (e>=0.0&&e<1e9)?e:0.05;
 }
 
 void ray(vec2 fc,out vec3 ro,out vec3 rd){
@@ -185,7 +431,7 @@ void ray(vec2 fc,out vec3 ro,out vec3 rd){
   else{ro=uCam;rd=normalize(uFwd+uTan*(uv.x*uRight+uv.y*uUp));}
 }
 
-// walk a ray -> 0: nothing, 1: the surface, 2: the cut face, 3: the ray starts inside the solid
+// walk a ray -> 0: nothing, 1: the surface, 2: the cut face, 3: the eye is inside the solid, 4: the solid reaches the bounds
 int trace(vec3 ro,vec3 rd,out float t){
   t=0.0;
   float b=dot(ro,rd),h=b*b-dot(ro,ro)+uBound*uBound;
@@ -202,7 +448,7 @@ int trace(vec3 ro,vec3 rd,out float t){
   for(int i=0;i<=uSteps;i++){
     d=de(ro+rd*t);e=pixAt(t)*uDetail;
     if(d<e){
-      if(i==0)return face?2:3;
+      if(i==0)return face?2:(t0>0.0?4:3);
       if(d==0.0){float lo=tp,hi=t;for(int k=0;k<7;k++){float m=0.5*(lo+hi);if(de(ro+rd*m)>0.0)lo=m;else hi=m;}t=lo;}
       return 1;
     }
@@ -246,21 +492,27 @@ float shadow(vec3 p,vec3 l,float e){
 
 // how many steps a place stays (uColIter: it stays for good, as far as is looked)
 int stays(vec3 pos){
-  vec4 z,c;start(pos,z,c);
-  for(int i=0;i<uColIter;i++){stepf(z,c);if(!(dot(z,z)<=uBail*uBail))return i;}
+  St s;init(pos,s);
+  for(int i=0;i<uColIter;i++){iterate(s,i);if(left(s))return i;}
   return uColIter;
 }
-// The length of the cycle a path has settled on, or runs beside for a while, read from where the path stands;
-// left: how many more steps it stays. 0: none. The path's place comes back to within 5% of itself after so many steps;
-// of the lengths that do as well as the best, the shortest.
-int cycleOf(vec4 z,vec4 c,int left){
-  vec4 a=z;float dd[64];float m=1e30;int K=min(64,left);
-  for(int k=0;k<K;k++){stepf(z,c);vec4 d=z-a;dd[k]=dot(d,d);m=min(m,dd[k]);}
-  float s=1.0+dot(a,a);
-  if(!(m<0.0025*s))return 0;
-  float thr=max(16.0*m,1e-8*s);
+// The length of the cycle a path has settled on, or runs beside for a while, read from where the path stands after
+// from steps; more: how many more steps it stays. 0: none. The path's place comes back to within 5% of itself after
+// so many steps; of the lengths that do as well as the best, the shortest.
+int cycleOf(St s,int from,int more){
+  vec4 a=s.z;float dd[64];float m=1e30;int K=min(64,more);
+  for(int k=0;k<K;k++){iterate(s,from+k);vec4 d=s.z-a;dd[k]=dot(d,d);m=min(m,dd[k]);}
+  float g=1.0+dot(a,a);
+  if(!(m<0.0025*g))return 0;
+  float thr=max(16.0*m,1e-8*g);
   for(int k=0;k<K;k++)if(dd[k]<=thr)return k+1;
   return 0;
+}
+// the step, of the first K, at which a path comes nearest 0 (0: it starts nearest)
+int nearest(vec3 q,int K){
+  St s;init(q,s);float best=dot(s.z,s.z);int bi=0;
+  for(int i=0;i<K;i++){iterate(s,i);float g=dot(s.z,s.z);if(g<0.98*best){best=g;bi=i+1;}}
+  return bi;
 }
 
 const vec3 GREY=vec3(0.62);
@@ -268,8 +520,10 @@ const vec3 GREY=vec3(0.62);
 // Mandelbrot: the colour is the length of the cycle that path settles on, so every bulb of one period has one colour.
 // Where the solid is a thin skin with nothing inside, the path leaves in the end; the cycle is then the one it ran
 // beside for longest, read halfway along the path.
-// Julia: the cycle is c's own (the one the path of 0 settles on); the colour is the point of that cycle a place is
-// drawn to (0: the body that holds the middle), so bodies that hang on each other differ.
+// Julia: the cycle is c's own (the one the path of 0 settles on, or runs beside before it leaves). The colour says
+// after how many steps of that cycle a place comes to the body that holds the middle, so bodies that hang on each
+// other differ. Where a path leaves before that can be read (the thin parts), and for a c with no cycle at all (a
+// fractal in pieces), it is read from the step at which the path comes nearest 0 instead: see nearest().
 vec3 byBulb(vec3 p,vec3 n,float px,bool face){
   vec3 q=p;int E=0;
   if(face)E=stays(p);
@@ -278,32 +532,36 @@ vec3 byBulb(vec3 p,vec3 n,float px,bool face){
     for(int j=0;j<6;j++){vec3 t=p-n*dep*(j==5?0.5:float(1<<j));int e=stays(t);if(e>E){E=e;q=t;}if(E>=uColIter)break;}
   }
   bool kept=E>=uColIter;
-  vec4 z,c;
+  St s;
   if(uJulia==0){
     int n0=kept?uColIter:E/2;
-    start(q,z,c);for(int i=0;i<n0;i++)stepf(z,c);
-    int per=cycleOf(z,c,kept?64:E-n0-1);
+    init(q,s);for(int i=0;i<n0;i++)iterate(s,i);
+    int per=cycleOf(s,n0,kept?64:E-n0-1);
     return per==0?GREY:hue(float(per)*0.381966+uHue);
   }
-  vec4 w,wc;start(vec3(0.0),w,wc);
-  for(int i=0;i<uColIter;i++){stepf(w,wc);if(!(dot(w,w)<=uBail*uBail))return GREY;}
-  int per=cycleOf(w,wc,64);
-  if(per==0)return GREY;
-  int m=per*((uColIter+per-1)/per);                    // the path of 0 after a whole number of rounds: the cycle's point in the middle body
-  for(int i=uColIter;i<m;i++)stepf(w,wc);
-  int n0=kept?m:per*((E/2+per-1)/per);
-  if(!kept&&n0+per>E)return GREY;
-  start(q,z,c);for(int i=0;i<n0;i++)stepf(z,c);
-  float best=1e30;int bk=0;
-  for(int k=0;k<per;k++){vec4 d=z-w;float g=dot(d,d);if(g<best){best=g;bk=k;}stepf(z,c);}
-  if(!(best<0.01*(1.0+dot(w,w))))return GREY;
+  St w;init(vec3(0.0),w);int Ec=uColIter;
+  for(int i=0;i<uColIter;i++){iterate(w,i);if(left(w)){Ec=i;break;}}
+  int nc=uColIter;
+  if(Ec<uColIter){nc=Ec/2;init(vec3(0.0),w);for(int i=0;i<nc;i++)iterate(w,i);}
+  int per=cycleOf(w,nc,Ec<uColIter?Ec-nc-1:64);
+  if(per==0)return hue(float(nearest(q,3))*0.381966+0.6+uHue);
+  int m=per*((nc+per-1)/per);                          // the path of 0 after a whole number of rounds: the cycle's point in the middle body
+  for(int i=nc;i<m;i++)iterate(w,i);
+  int n0=kept?m:per*((E/2+per-1)/per),bk=-1;
+  if(kept||n0+per<=E){
+    init(q,s);for(int i=0;i<n0;i++)iterate(s,i);
+    float best=1e30;
+    for(int k=0;k<per;k++){vec4 d=s.z-w.z;float g=dot(d,d);if(g<best){best=g;bk=k;}iterate(s,n0+k);}
+    if(!(best<0.01*(1.0+dot(w.z,w.z))))bk=-1;
+  }
+  if(bk<0)bk=nearest(q,min(max(2*per,8),64))%per;
   return hue(float((per-bk)%per)/float(per)+0.6+uHue);
 }
 
 // colour by how near the path comes to 0
 vec3 byPath(vec3 p){
-  vec4 z,c;start(p,z,c);float tr=16.0;
-  for(int i=0;i<uIter;i++){stepf(z,c);float q=dot(z,z);if(!(q<=uBail*uBail))break;tr=min(tr,q);}
+  St s;init(p,s);float tr=16.0;
+  for(int i=0;i<uIter;i++){iterate(s,i);if(left(s))break;tr=min(tr,dot(s.z,s.z));}
   return hue(0.62*sqrt(tr)+uHue);
 }
 
@@ -311,6 +569,7 @@ vec3 shade(vec3 ro,vec3 rd,float t,int kind){
   vec3 p=ro+rd*t;float px=pixAt(t),e=px*uDetail;
   vec3 n=-rd;
   if(kind==2)n=uCut.xyz;
+  else if(kind==4)n=normalize(p);
   else if(kind==1){vec3 g=nrm(p,e*1.5);if(dot(g,g)>0.0)n=normalize(g);}
   vec3 base;
   if(uColour==0)base=byBulb(p,n,px,kind!=1);
@@ -319,16 +578,26 @@ vec3 shade(vec3 ro,vec3 rd,float t,int kind){
   else if(uColour==3)base=0.5+0.5*n;
   else base=vec3(0.78);
   float fill=0.5+0.5*dot(n,-rd);
-  if(kind!=1)return base*(0.5+0.45*fill);
+  if(kind==2||kind==3){
+    // a cut face is flat and is drawn flat: one brightness all over it, and a dark line along its edge
+    float rim=0.0;
+    if(kind==2){
+      vec3 a=normalize(cross(n,abs(n.z)<0.9?vec3(0.0,0.0,1.0):vec3(1.0,0.0,0.0))),b=cross(n,a);float w=1.6*px;
+      for(int i=0;i<4;i++){vec3 o=(i<2?a:b)*((i&1)==0?w:-w);if(de(p+o)>0.0)rim+=0.5;}
+    }
+    return base*(0.92-0.66*min(rim,1.0));
+  }
   vec3 l=normalize(-0.45*uRight+0.65*uUp-0.62*uFwd);
   float dif=max(dot(n,l),0.0),occ=1.0,sh=1.0;
-  if(uAO)occ=ambient(p,n,e);
-  if(uShadow&&dif>0.0)sh=shadow(p+n*e*2.0,l,e);
+  if(kind==1){
+    if(uAO)occ=ambient(p,n,e);
+    if(uShadow&&dif>0.0)sh=shadow(p+n*e*2.0,l,e);
+  }
   float sp=pow(max(dot(n,normalize(l-rd)),0.0),40.0)*0.16*sh*occ;
   return base*(0.20*occ+0.22*fill*occ+0.72*dif*sh*(0.45+0.55*occ))+sp;
 }
 
-// the grid on the xy plane, the three axes and the mark at c, laid over the picture
+// the grid on the xy plane and the three axes, laid over the picture
 vec3 over(vec3 col,vec2 fc,vec3 ro,vec3 rd,float tHit){
   if(uGrid&&abs(rd.z)>1e-6){
     float tp=-ro.z/rd.z;
@@ -358,14 +627,6 @@ vec3 over(vec3 col,vec2 fc,vec3 ro,vec3 rd,float tHit){
       col=mix(col,ac,a*(tr<tHit?1.0:min(1.0,uThrough*2.0)));
     }
   }
-  if(uMark){
-    float tc=dot(uC.xyz-ro,rd);
-    if(tc>0.0){
-      float d=length(ro+rd*tc-uC.xyz)/pixAt(tc),vis=tc<tHit+10.0*pixAt(tc)?1.0:0.45;
-      col=mix(col,vec3(0.02),(1.0-smoothstep(5.5,7.0,d))*vis);
-      col=mix(col,vec3(1.0,0.93,0.25),(1.0-smoothstep(3.5,5.0,d))*vis);
-    }
-  }
   return col;
 }
 
@@ -393,39 +654,48 @@ void main(){
 }
 `;
 
-function fragSource(key, customBody) {
-  const f = FORMULAS[key];
-  const body = f.custom ? 'float A=uP[0],B=uP[1],C=uP[2],D=uP[3];\n#line 1\n' + customBody + '\n' : f.glsl;
-  return FRAG_HEAD + 'void formula(inout vec4 z,inout float dr,in vec4 c,in float r){' + body + '\n}\n#line 1000\n' + FRAG_BODY;
-}
-
 // =====================================================================================================================
 // State
 // =====================================================================================================================
 const TAN = Math.tan(17.5 * Math.PI / 180);          // half of a 35 degree opening
 const DEG = Math.PI / 180;
 const VIEWS = { top: [-90, 90], side: [-90, 0], end: [0, 0], angled: [-58, 28] };   // yaw, pitch in degrees
-const defaultCam = julia => ({ target: julia ? [0, 0, 0] : [-0.5, 0, 0], dist: julia ? 5.4 : 5.0, yaw: -90 * DEG, pitch: 90 * DEG });
-const defaultParams = () => Object.fromEntries(Object.entries(FORMULAS).map(([k, f]) => [k, f.params.map(p => p.value)]));
+// fit: the distance is still the one that shows the whole fractal, and follows the picture's shape
+const defaultCam = julia => ({ target: julia ? [0, 0, 0] : [-0.75, 0, 0], dist: 6, yaw: -90 * DEG, pitch: 90 * DEG, fit: true });
 const DEFAULTS = () => ({
-  mode: 'mandel',                 // 'mandel', 'julia' or 'both'
-  formula: 'bulb', P: defaultParams(), custom: CUSTOM_DEFAULT,
+  mode: 'both',                   // 'mandel', 'julia' or 'both'
+  formula: 'bulb', progs: {}, custom: CUSTOM_DEFAULT, customP: [1, 1, 0, 0], customInc: 0.01,
   iter: 24, bail: 8,
-  c: [-1, 0, 0],
+  c: [-1, 0, 0], cInc: 0.01, dot: true,
   colour: 0, hue: 0, colIter: 200, probe: 3,
   cut: 0, cutPos: 0, cutFlip: false,
-  detail: 1, steps: 300, fudge: 0.6, bound: 2.5, aa: 2, shadow: true, ao: true, res: 1,
-  ortho: false, grid: true, axes: true, labels: true, through: true,
+  detail: 1, steps: 300, fudge: 0.6, bound: 2.5, aa: 2, shadow: true, ao: true, res: 1, de: 1,
+  ortho: false, grid: true, axes: true, labels: true, through: false, link: true,
+  swap: false, nodesShut: false, speed: 600,
   cam: { M: defaultCam(false), J: defaultCam(true) },
 });
 let S = DEFAULTS();
-let pickC = false;                // a click on the Mandelbrot picture sets c
+let F = null;                     // the formula, compiled
+let playK = null;                 // the iteration the player stands at (null: all of them)
+
+const prog = () => S.progs[S.formula] || (S.progs[S.formula] = FORMULAS[S.formula].prog());
+const iterNow = () => (playK == null ? S.iter : Math.min(playK, S.iter));
+function recompile() { F = FORMULAS[S.formula].custom ? compileCustom(S.custom, S.customP) : compile(prog()); }
+const deMode = () => (FORMULAS[S.formula].custom ? S.de : (S.de === 3 ? 3 : 1));
+const fragSource = () => FRAG_HEAD.replace('precision highp float;', '#define DE ' + deMode() + '\nprecision highp float;') + fragFormula(F) + FRAG_BODY;
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const fmt = (v, n = 4) => { if (Math.abs(v) < 1e-9) return '0'; const s = Number(v).toPrecision(n); return s.includes('e') ? s : String(parseFloat(s)); };
+const $ = s => document.querySelector(s);
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); }
+  for (const kid of kids) e.append(kid);
+  return e;
+}
 
 // the eye of a camera: where it stands and its three directions. z is up; at the top view x points right and y up
 function eye(cam) {
@@ -454,7 +724,7 @@ class View {
     this.el = el; this.julia = julia; this.key = julia ? 'J' : 'M';
     this.canvas = el.querySelector('canvas.gl'); this.ov = el.querySelector('canvas.ov'); this.octx = this.ov.getContext('2d');
     this.tag = el.querySelector('.tag'); this.stat = el.querySelector('.stat');
-    this.small = 3; this.strip = 0; this.dirty = true; this.sharp = null; this.done = false; this.changed = 0; this.last = 0; this.anim = null;
+    this.small = 3; this.strip = 0; this.dirty = true; this.sharp = null; this.done = false; this.changed = 0; this.last = 0; this.anim = null; this.hold = null;
     this.gl = this.canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' });
     if (!this.gl) { this.fail('This page needs WebGL 2, which this browser does not offer.'); return; }
     this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
@@ -462,11 +732,19 @@ class View {
     this.setup();
     new ResizeObserver(() => this.resize()).observe(el);
     this.pointers();
+    if (!julia) this.makeDot();
   }
   get cam() { return S.cam[this.key]; }
+  get other() { return this.julia ? VM : VJ; }
   get shown() { return !this.el.hidden && !!this.prog && !this.lost; }
-  fail(text) { const d = document.createElement('div'); d.className = 'err'; d.textContent = text; this.el.appendChild(d); }
+  fail(text) { this.el.append(h('div', { class: 'err' }, text)); }
   touch() { this.dirty = true; }
+  local(e) { const r = this.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  // the distance from which the whole fractal shows, in a picture of this shape
+  fitDist() {
+    const a = (this.cw || 1) / (this.ch || 1), [hx, hy] = this.julia ? [1.95, 1.5] : [1.55, 1.35];
+    return 1.08 * Math.max(hy / TAN, hx / (TAN * a));
+  }
 
   setup() {
     const gl = this.gl;
@@ -476,54 +754,63 @@ class View {
     gl.bindTexture(gl.TEXTURE_2D, this.ptex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.pfbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ptex, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    this.prog = null;
+    this.prog = null; this.built = null;
   }
-  // compile the shader for the chosen formula -> '' or what the compiler says is wrong (the picture then keeps the old shader)
+  // compile the shader for the formula as it stands -> '' or what the compiler says is wrong (the picture then keeps the old shader)
   build() {
     const gl = this.gl; if (!gl) return 'no WebGL 2';
-    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, fragSource(S.formula, S.custom)), p = gl.createProgram();
+    const src = fragSource();
+    if (src === this.built && this.prog) { this.touch(); return ''; }
+    const sh = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
+    const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, src), p = gl.createProgram();
     gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
     const ok = gl.getProgramParameter(p, gl.LINK_STATUS);
     const log = ok ? '' : (gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(p) || 'the shader did not compile');
     gl.deleteShader(vs); gl.deleteShader(fs);
     if (!ok) { gl.deleteProgram(p); return log; }
     if (this.prog) gl.deleteProgram(this.prog);
-    this.prog = p; this.loc = {}; this.touch();
+    this.prog = p; this.built = src; this.loc = {}; this.touch();
     return '';
   }
   u(name) { return name in this.loc ? this.loc[name] : (this.loc[name] = this.gl.getUniformLocation(this.prog, name)); }
 
   resize() {
     const r = this.el.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, 2) * S.res;
-    const w = Math.max(2, Math.round(r.width * k)), h = Math.max(2, Math.round(r.height * k));
+    if (r.width < 2 || r.height < 2) return;
+    const w = Math.max(2, Math.round(r.width * k)), hh = Math.max(2, Math.round(r.height * k));
     this.cw = r.width; this.ch = r.height;
-    if (w !== this.canvas.width || h !== this.canvas.height) { this.canvas.width = w; this.canvas.height = h; }
+    if (w !== this.canvas.width || hh !== this.canvas.height) { this.canvas.width = w; this.canvas.height = hh; }
     const ok = Math.min(window.devicePixelRatio || 1, 2);
     this.ov.width = Math.round(r.width * ok); this.ov.height = Math.round(r.height * ok); this.ok = ok;
+    if (this.cam.fit) this.cam.dist = this.fitDist();
     this.touch();
   }
 
-  uniforms(w, h, o) {
-    const gl = this.gl, E = eye(this.cam), f = FORMULAS[S.formula], P = S.P[S.formula];
+  // the cut: the one that is set, or, while the dot is held, the flat cut at the dot's height, open towards the eye
+  cut() {
+    if (!this.hold) return cutPlane();
+    const E = eye(this.cam), z = S.c[2], above = S.ortho ? E.fwd[2] < 0 : E.pos[2] > z;
+    return above ? [0, 0, 1, z] : [0, 0, -1, -z];
+  }
+  uniforms(w, hh, o) {
+    const gl = this.gl, E = eye(this.cam);
     gl.useProgram(this.prog); gl.bindVertexArray(this.vao);
-    gl.uniform2f(this.u('uRes'), w, h);
+    gl.uniform2f(this.u('uRes'), w, hh);
     gl.uniform3fv(this.u('uCam'), E.pos); gl.uniform3fv(this.u('uRight'), E.right); gl.uniform3fv(this.u('uUp'), E.up); gl.uniform3fv(this.u('uFwd'), E.fwd);
     gl.uniform1f(this.u('uTan'), TAN); gl.uniform1f(this.u('uOrthoH'), E.orthoH);
     gl.uniform1i(this.u('uJulia'), this.julia ? 1 : 0);
-    let cw = 0, sw = 0; f.params.forEach((p, i) => { if (p.role === 'cw') cw = P[i]; if (p.role === 'w') sw = P[i]; });
-    gl.uniform4f(this.u('uC'), S.c[0], S.c[1], S.c[2], cw); gl.uniform1f(this.u('uW'), sw);
-    gl.uniform1i(this.u('uIter'), S.iter); gl.uniform1f(this.u('uBail'), S.bail);
-    const arr = new Float32Array(8); P.forEach((v, i) => { arr[i] = v; }); gl.uniform1fv(this.u('uP[0]'), arr);
+    gl.uniform3fv(this.u('uC'), S.c);
+    gl.uniform1i(this.u('uIter'), iterNow()); gl.uniform1f(this.u('uBail'), S.bail);
+    const arr = new Float32Array(64); F.uni.forEach((get, i) => { const v = +get(); arr[i] = isFinite(v) ? v : 0; }); gl.uniform1fv(this.u('uP[0]'), arr);
+    gl.uniform1f(this.u('uH'), clamp(this.cam.dist * TAN / hh, 1e-5, 1e-3));
     gl.uniform1f(this.u('uDetail'), S.detail); gl.uniform1f(this.u('uFudge'), S.fudge); gl.uniform1f(this.u('uBound'), S.bound);
     gl.uniform1i(this.u('uSteps'), o.steps);
     gl.uniform1i(this.u('uColour'), S.colour); gl.uniform1i(this.u('uColIter'), S.colIter);
     gl.uniform1f(this.u('uHue'), S.hue); gl.uniform1f(this.u('uProbe'), S.probe);
     gl.uniform1i(this.u('uAA'), o.aa); gl.uniform1i(this.u('uShadow'), o.shadow ? 1 : 0); gl.uniform1i(this.u('uAO'), S.ao ? 1 : 0);
     gl.uniform1i(this.u('uGrid'), S.grid ? 1 : 0); gl.uniform1i(this.u('uAxes'), S.axes ? 1 : 0);
-    gl.uniform1i(this.u('uMark'), !this.julia && (S.mode === 'both' || pickC) ? 1 : 0);
     gl.uniform1f(this.u('uThrough'), S.through ? 0.22 : 0);
-    gl.uniform4fv(this.u('uCut'), cutPlane());
+    gl.uniform4fv(this.u('uCut'), this.cut());
     gl.uniform1i(this.u('uPick'), o.pick ? 1 : 0);
     if (o.pick) { gl.uniform2f(this.u('uPickPx'), o.pick[0], o.pick[1]); gl.uniform1f(this.u('uPickN'), o.pickN); }
     return E;
@@ -532,33 +819,34 @@ class View {
   // the small picture, stretched over the whole canvas
   drawSmall() {
     const gl = this.gl, W = this.canvas.width, H = this.canvas.height;
-    const w = Math.max(1, Math.round(W / this.small)), h = Math.max(1, Math.round(H / this.small));
-    if (w !== this.fw || h !== this.fh) {
+    const w = Math.max(1, Math.round(W / this.small)), hh = Math.max(1, Math.round(H / this.small));
+    if (w !== this.fw || hh !== this.fh) {
       gl.deleteTexture(this.tex); this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, hh);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tex, 0);
-      this.fw = w; this.fh = h;
+      this.fw = w; this.fh = hh;
     }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h);
-    this.uniforms(w, h, { aa: 1, shadow: false, steps: Math.min(S.steps, 160) });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, hh);
+    this.uniforms(w, hh, { aa: 1, shadow: false, steps: Math.min(S.steps, 160) });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-    gl.blitFramebuffer(0, 0, w, h, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+    gl.blitFramebuffer(0, 0, w, hh, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.LINEAR);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   // one strip of the sharp picture, from the top down
   drawStrip() {
     const gl = this.gl, W = this.canvas.width, H = this.canvas.height, s = this.sharp;
-    const h = Math.min(this.strip, H - s.y), y0 = H - s.y - h;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, W, h);
+    const hh = Math.min(this.strip, H - s.y), y0 = H - s.y - hh;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, W, hh);
     this.uniforms(W, H, { aa: S.aa, shadow: S.shadow, steps: S.steps });
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
-    s.y += h;
+    s.y += hh;
   }
   frame(now) {
     if (!this.shown) return;
     const dt = now - this.last; this.last = now;
     if (this.anim) this.animate(now);
+    if (this.hold) this.holding(now);
     if (this.dirty) {
       if (this.busy && dt > 70 && this.small < 8) this.small++;          // the small picture is too slow: make it smaller
       else if (this.busy && dt < 24 && this.small > 2) this.small--;
@@ -573,6 +861,20 @@ class View {
       this.busy = false; this.sharp = { y: 0 }; this.t0 = now;
       if (!this.strip) this.strip = Math.max(8, this.canvas.height >> 4);
     }
+    if (this.hold) this.holdRing(now);
+  }
+
+  // every move of the camera goes through here: with "Move both views together" the other camera makes the same move
+  change(fn, link = true) {
+    const c = this.cam, b = { t: c.target, d: c.dist, y: c.yaw, p: c.pitch };
+    fn(c); c.fit = false; this.touch();
+    if (link && S.link) {
+      const o = this.other, oc = o.cam, k = oc.dist / b.d;
+      oc.yaw += c.yaw - b.y; oc.pitch = clamp(oc.pitch + c.pitch - b.p, -Math.PI / 2, Math.PI / 2);
+      oc.target = oc.target.map((v, i) => v + (c.target[i] - b.t[i]) * k);          // as far across the picture, not as far in space
+      oc.dist = clamp(oc.dist * c.dist / b.d, 1e-6, 60); oc.fit = false; o.touch();
+    }
+    stateChanged();
   }
 
   // how far the ray through a place of the picture goes before it meets the solid -> the place it meets, or null
@@ -589,10 +891,11 @@ class View {
     if (S.grid && Math.abs(R.rd[2]) > 1e-6) { const t = -R.ro[2] / R.rd[2]; if (t > 0 && t < 50) return { p: add(R.ro, R.rd, t), t, solid: false }; }
     return null;
   }
+  rayPx(x, y) { return rayAt(eye(this.cam), (x - this.cw / 2) / (this.ch / 2), (this.ch / 2 - y) / (this.ch / 2)); }
   // the place of the picture on the plane through the camera's target
   onTargetPlane(x, y) {
-    const E = eye(this.cam), h = this.cam.dist * TAN, u = (x - this.cw / 2) / (this.ch / 2), v = (this.ch / 2 - y) / (this.ch / 2);
-    return add(add(this.cam.target, E.right, u * h), E.up, v * h);
+    const E = eye(this.cam), s = this.cam.dist * TAN, u = (x - this.cw / 2) / (this.ch / 2), v = (this.ch / 2 - y) / (this.ch / 2);
+    return add(add(this.cam.target, E.right, u * s), E.up, v * s);
   }
   zoomAt(x, y, factor) {
     const hit = this.pick(x, y), c = this.cam;
@@ -601,83 +904,153 @@ class View {
     else { target = this.onTargetPlane(x, y); dist = c.dist * factor; }
     this.fly({ target, dist: clamp(dist, 1e-6, 60) });
   }
-  fly(to, ms = 320) {
+  // to: target, dist, yaw, pitch (any of them), or about + by: the view is made by times as large about the place about
+  fly(to, ms = 320, link = true) {
     const c = this.cam;
-    this.anim = { t0: performance.now(), ms, from: { target: c.target.slice(), dist: c.dist, yaw: c.yaw, pitch: c.pitch }, to };
+    this.anim = { t0: performance.now(), ms, link, from: { target: c.target.slice(), dist: c.dist, yaw: c.yaw, pitch: c.pitch }, to };
   }
   animate(now) {
-    const a = this.anim, c = this.cam; let k = clamp((now - a.t0) / a.ms, 0, 1); const done = k >= 1; k = k * k * (3 - 2 * k);
-    if (a.to.target) c.target = a.from.target.map((v, i) => v + (a.to.target[i] - v) * k);
-    if (a.to.dist != null) c.dist = Math.exp(Math.log(a.from.dist) + (Math.log(a.to.dist) - Math.log(a.from.dist)) * k);
-    if (a.to.yaw != null) { let d = (a.to.yaw - a.from.yaw) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; c.yaw = a.from.yaw + d * k; }
-    if (a.to.pitch != null) c.pitch = a.from.pitch + (a.to.pitch - a.from.pitch) * k;
+    const a = this.anim; let k = clamp((now - a.t0) / a.ms, 0, 1); const done = k >= 1; k = k * k * (3 - 2 * k);
+    this.change(c => {
+      if (a.to.about) { const s = Math.exp(Math.log(a.to.by) * k); c.target = a.to.about.map((v, i) => v + (a.from.target[i] - v) * s); c.dist = a.from.dist * s; }
+      if (a.to.target) c.target = a.from.target.map((v, i) => v + (a.to.target[i] - v) * k);
+      if (a.to.dist != null) c.dist = Math.exp(Math.log(a.from.dist) + (Math.log(a.to.dist) - Math.log(a.from.dist)) * k);
+      if (a.to.yaw != null) { let d = (a.to.yaw - a.from.yaw) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; c.yaw = a.from.yaw + d * k; }
+      if (a.to.pitch != null) c.pitch = a.from.pitch + (a.to.pitch - a.from.pitch) * k;
+    }, a.link);
+    if (a.to.fit && done) this.cam.fit = true;
     if (done) this.anim = null;
-    this.touch(); stateChanged();
   }
 
   pointers() {
-    const el = this.el, pts = new Map(); let moved = false, start = null, pinch = null;
-    const local = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    const picking = e => !this.julia && (pickC || e.altKey);
-    const setC = e => { const [x, y] = local(e), hit = this.pick(x, y); setJuliaC(hit ? hit.p : this.onTargetPlane(x, y)); };
+    const el = this.el, pts = new Map(); let moved = false, begin = null, pinch = null;
     el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('pointerdown', e => {
-      el.setPointerCapture(e.pointerId); pts.set(e.pointerId, local(e)); this.anim = null;
-      if (pts.size === 1) { moved = false; start = { xy: local(e), pan: e.button !== 0 || e.shiftKey || e.ctrlKey, pick: picking(e) }; if (start.pick) setC(e); }
+      if (e.target.closest('.cdot,.tempreset')) return;
+      el.setPointerCapture(e.pointerId); pts.set(e.pointerId, this.local(e)); this.anim = null;
+      if (pts.size === 1) { moved = false; begin = { xy: this.local(e), pan: e.button !== 0 || e.shiftKey || e.ctrlKey }; }
       else if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; moved = true; }
     });
     el.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return;
-      const prev = pts.get(e.pointerId), cur = local(e); pts.set(e.pointerId, cur);
-      const c = this.cam;
+      const prev = pts.get(e.pointerId), cur = this.local(e); pts.set(e.pointerId, cur);
       if (pts.size === 2 && pinch) {
-        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-        if (d > 0 && pinch.d > 0) c.dist = clamp(c.dist * pinch.d / d, 1e-6, 60);
-        this.pan(mid[0] - pinch.mid[0], mid[1] - pinch.mid[1]); pinch = { d, mid };
-        this.touch(); stateChanged(); return;
+        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], was = pinch;
+        this.change(c => { if (d > 0 && was.d > 0) c.dist = clamp(c.dist * was.d / d, 1e-6, 60); this.pan(c, mid[0] - was.mid[0], mid[1] - was.mid[1]); });
+        pinch = { d, mid }; return;
       }
-      if (!start) return;
-      if (!moved && Math.hypot(cur[0] - start.xy[0], cur[1] - start.xy[1]) < 4) return;
+      if (!begin) return;
+      if (!moved && Math.hypot(cur[0] - begin.xy[0], cur[1] - begin.xy[1]) < 4) return;
       moved = true; el.classList.add('drag');
       const dx = cur[0] - prev[0], dy = cur[1] - prev[1];
-      if (start.pick) { setC(e); return; }
-      if (start.pan) this.pan(dx, dy);
-      else { c.yaw -= dx * 0.008; c.pitch = clamp(c.pitch + dy * 0.008, -Math.PI / 2, Math.PI / 2); }
-      this.touch(); stateChanged();
+      this.change(c => {
+        if (begin.pan) this.pan(c, dx, dy);
+        else { c.yaw -= dx * 0.008; c.pitch = clamp(c.pitch + dy * 0.008, -Math.PI / 2, Math.PI / 2); }
+      });
     });
     const up = e => {
       if (!pts.has(e.pointerId)) return;
       pts.delete(e.pointerId); el.classList.remove('drag');
       if (pts.size < 2) pinch = null;
-      if (pts.size === 0 && start && !moved && !start.pick && e.type === 'pointerup') { const [x, y] = local(e); this.zoomAt(x, y, start.pan && e.button === 0 ? 2 : (e.button === 0 ? 0.5 : 2)); }
-      if (pts.size === 0) start = null;
+      if (pts.size === 0 && begin && !moved && e.type === 'pointerup') {
+        const [x, y] = this.local(e);
+        if (e.altKey && !this.julia) this.dragC(x, y);                    // Alt-click: the dot comes here
+        else this.zoomAt(x, y, e.button === 0 && !begin.pan ? 0.5 : 2);
+      }
+      if (pts.size === 0) begin = null;
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('wheel', e => {
-      e.preventDefault(); this.anim = null;
-      const c = this.cam, [x, y] = local(e), f = Math.exp(clamp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015), -1, 1));
-      const nd = clamp(c.dist * f, 1e-6, 60), k = 1 - nd / c.dist, at = this.onTargetPlane(x, y);
-      c.target = c.target.map((v, i) => v + (at[i] - v) * k); c.dist = nd;       // the place under the pointer stays where it is
-      this.touch(); stateChanged();
+      e.preventDefault();
+      if (this.hold) {                                                     // the dot is held: the wheel raises or lowers it
+        setJuliaC([S.c[0], S.c[1], S.c[2] + (e.deltaY < 0 ? 1 : -1) * S.cInc]); this.hold.still = performance.now(); return;
+      }
+      this.anim = null;
+      const [x, y] = this.local(e), f = Math.exp(clamp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015), -1, 1)), at = this.onTargetPlane(x, y);
+      this.change(c => { const nd = clamp(c.dist * f, 1e-6, 60), k = 1 - nd / c.dist; c.target = c.target.map((v, i) => v + (at[i] - v) * k); c.dist = nd; });   // the place under the pointer stays where it is
     }, { passive: false });
   }
-  pan(dx, dy) {
-    const c = this.cam, E = eye(c), w = 2 * c.dist * TAN / this.ch;
+  pan(c, dx, dy) {
+    const E = eye(c), w = 2 * c.dist * TAN / this.ch;
     c.target = add(add(c.target, E.right, -dx * w), E.up, dy * w);
   }
 
-  // the letters of the axes and the numbers along them, drawn over the picture
+  // ---- the dot at c, on the Mandelbrot picture. Dragged, it moves c in the flat plane at its own height, and the
+  // solid above that plane is taken away for as long as it is held. Held still, the view is made larger about it.
+  makeDot() {
+    const d = this.dot = h('div', { class: 'cdot', title: 'c of the Julia picture. Drag it. Hold it still and the view grows about it. With it held, the wheel raises or lowers it.' });
+    d.hidden = true; this.el.append(d);
+    d.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      e.stopPropagation(); e.preventDefault(); d.setPointerCapture(e.pointerId); this.anim = null;
+      if (this.resetBtn) this.resetBtn.remove();
+      const r = d.getBoundingClientRect(), c = this.cam;
+      this.hold = { id: e.pointerId, off: [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2], xy: this.local(e), still: performance.now(), steps: 0,
+        cam0: { target: c.target.slice(), dist: c.dist, yaw: c.yaw, pitch: c.pitch, fit: c.fit } };
+      d.classList.add('held'); this.touch();
+    });
+    d.addEventListener('pointermove', e => {
+      const hd = this.hold; if (!hd || e.pointerId !== hd.id) return;
+      const [x, y] = this.local(e);
+      if (Math.hypot(x - hd.xy[0], y - hd.xy[1]) < 1.5) return;          // a hand that only trembles is holding still
+      hd.xy = [x, y]; hd.still = performance.now();
+      this.dragC(x - hd.off[0], y - hd.off[1]);
+    });
+    const up = e => {
+      const hd = this.hold; if (!hd || e.pointerId !== hd.id) return;
+      this.hold = null; d.classList.remove('held'); this.anim = null; this.touch();
+      if (hd.steps) this.offerReset(hd.cam0, this.local(e));
+    };
+    d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+  }
+  // c goes to where the ray through a place of the picture meets the flat plane at c's own height
+  dragC(x, y) {
+    const R = this.rayPx(x, y), z = S.c[2];
+    if (Math.abs(R.rd[2]) < 0.02) return;                                // the plane is seen edge on
+    const t = (z - R.ro[2]) / R.rd[2]; if (!(t > 0)) return;
+    const p = add(R.ro, R.rd, t); setJuliaC([p[0], p[1], z]);
+  }
+  holding(now) {
+    const hd = this.hold, wait = hd.steps ? 2000 : 3000;
+    if (!this.anim && now - hd.still > wait && hd.steps < 6 && this.cam.dist > 3e-4) {
+      hd.steps++; hd.still = now + 350; this.fly({ about: S.c.slice(), by: 1 / 3 }, 350, false);
+    }
+  }
+  // a ring round the held dot that fills while the pointer rests: full, the view grows
+  holdRing(now) {
+    const hd = this.hold, g = this.octx, s = this.dotAt; if (!s || hd.steps >= 6) return;
+    const k = clamp((now - hd.still) / (hd.steps ? 2000 : 3000), 0, 1);
+    this.overlay();
+    if (k <= 0.08) return;
+    g.strokeStyle = '#ffe23d'; g.lineWidth = 3; g.beginPath(); g.arc(s[0], s[1], 17, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * k); g.stroke();
+  }
+  offerReset(cam0, at) {
+    const b = this.resetBtn = h('button', { class: 'tempreset' }, 'Reset view');
+    b.style.left = clamp(at[0], 50, this.cw - 50) + 'px'; b.style.top = Math.max(34, at[1] - 16) + 'px';
+    const gone = setTimeout(() => b.remove(), 3000);
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+    b.addEventListener('click', () => { clearTimeout(gone); b.remove(); this.fly({ target: cam0.target, dist: cam0.dist, yaw: cam0.yaw, pitch: cam0.pitch, fit: cam0.fit }, 320, false); });
+    this.el.append(b);
+  }
+
+  // the dot, the letters of the axes and the numbers along them, drawn over the picture
   overlay() {
     const g = this.octx, k = this.ok || 1, W = this.cw, H = this.ch;
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
-    this.tag.innerHTML = this.julia ? 'Julia<small>c = (' + S.c.map(v => fmt(v, 5)).join(', ') + ')</small>' : 'Mandelbrot';
-    if (!S.axes || !S.labels) return;
+    const play = playK == null ? '' : '<small>iteration ' + iterNow() + ' of ' + S.iter + '</small>';
+    this.tag.innerHTML = (this.julia ? 'Julia<small>c = (' + S.c.map(v => fmt(v, 5)).join(', ') + ')</small>' : 'Mandelbrot' + (this.hold ? '<small>flat cut at z = ' + fmt(S.c[2], 5) + '</small>' : '')) + play;
     const c = this.cam, E = eye(c);
     const project = p => {
       const r = add(p, E.pos, -1), z = dot(r, E.fwd), s = E.orthoH ? E.orthoH : z * TAN;
       if (!E.orthoH && z <= 1e-9) return null;
       return [W / 2 + dot(r, E.right) / s * H / 2, H / 2 - dot(r, E.up) / s * H / 2];
     };
+    if (this.dot) {
+      const s = S.dot ? project(S.c) : null, on = !!s && s[0] > -9 && s[0] < W + 9 && s[1] > -9 && s[1] < H + 9;
+      this.dotAt = on ? s : null; this.dot.hidden = !on && !this.hold;
+      if (on) { this.dot.style.left = s[0] + 'px'; this.dot.style.top = s[1] + 'px'; }
+    }
+    if (!S.axes || !S.labels) return;
     const unit = 10 ** Math.ceil(Math.log10(2 * c.dist * TAN / H * 70));          // numbers at least 70 pixels apart
     const cols = ['#ff7a74', '#74e07c', '#7ea6ff'], names = ['x', 'y', 'z'];
     g.font = '11px ui-monospace,Consolas,monospace'; g.textBaseline = 'middle';
@@ -699,113 +1072,155 @@ class View {
     g.globalAlpha = 1;
   }
   status() {
-    const c = this.cam, z = defaultCam(this.julia).dist / c.dist;
-    const prog = this.sharp ? 'sharpening ' + Math.round(100 * this.sharp.y / this.canvas.height) + '%' : (this.done ? 'sharp in ' + (this.ms / 1000).toFixed(2) + ' s' : 'moving');
-    this.stat.textContent = 'centre (' + c.target.map(v => fmt(v, 6)).join(', ') + ')   zoom ×' + fmt(z, 3) + '   ' + this.canvas.width + '×' + this.canvas.height + '   ' + prog;
+    const c = this.cam, z = this.fitDist() / c.dist;
+    const state = this.sharp ? 'sharpening ' + Math.round(100 * this.sharp.y / this.canvas.height) + '%' : (this.done ? 'sharp in ' + (this.ms / 1000).toFixed(2) + ' s' : 'moving');
+    this.stat.textContent = 'centre (' + c.target.map(v => fmt(v, 6)).join(', ') + ')   zoom ×' + fmt(z, 3) + '   ' + this.canvas.width + '×' + this.canvas.height + '   ' + state;
   }
 }
 
 // =====================================================================================================================
-// The page
+// The page: the settings panel
 // =====================================================================================================================
-const $ = s => document.querySelector(s);
-const panel = $('#panel');
+const panel = $('#panel'), nodesEl = $('#nodes');
 const VM = new View($('#viewM'), false), VJ = new View($('#viewJ'), true);
 const views = () => [VM, VJ].filter(v => !v.el.hidden);
 const touchAll = () => { VM.touch(); VJ.touch(); stateChanged(); };
-const refreshers = [];
-const syncUI = () => refreshers.forEach(f => f());
+const refreshers = [], nodeRefreshers = [];
+let refreshTo = refreshers;          // where a control that is being made puts what redraws it
+const syncUI = () => { refreshers.forEach(f => f()); nodeRefreshers.forEach(f => f()); };
 
 let hashTimer = 0;
-function stateChanged() {
-  clearTimeout(hashTimer);
-  hashTimer = setTimeout(() => { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) { /* a page that may not change its address */ } }, 400);
+const hashNow = () => { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) { /* a page that may not change its address */ } };
+function stateChanged() { clearTimeout(hashTimer); hashTimer = setTimeout(hashNow, 400); }
+// a node out of a saved address: only what a node can hold
+function cleanNode(n) {
+  if (!n || typeof n !== 'object') return null;
+  const v = x => (isFinite(+x) ? +x : 0), on = n.on !== false, note = String(n.note || '');
+  if (n.type === 'start') return { type: 'start', on };
+  if (n.type === 'slider') return { type: 'slider', name: String(n.name || 'n'), value: v(n.value), min: v(n.min), max: v(n.max), step: +n.step > 0 ? +n.step : 0.01, on, note };
+  if (n.type === 'op' && OPS[n.op]) return { type: 'op', op: n.op, out: String(n.out ?? ''), a: String(n.a ?? ''), b: String(n.b ?? '2'), e: String(n.e ?? '0'), on, note };
+  return null;
 }
 function loadHash() {
   if (location.hash.length < 3) return;
   try {
     const o = JSON.parse(decodeURIComponent(location.hash.slice(1))), d = DEFAULTS();
     for (const k of Object.keys(d)) if (k in o && typeof o[k] === typeof d[k]) d[k] = o[k];
-    for (const k of Object.keys(FORMULAS)) { const want = FORMULAS[k].params.length, got = d.P[k]; if (!Array.isArray(got) || got.length !== want) d.P[k] = defaultParams()[k]; }
     if (!FORMULAS[d.formula]) d.formula = 'bulb';
+    for (const k of Object.keys(d.progs)) {
+      const p = d.progs[k];
+      if (!FORMULAS[k] || FORMULAS[k].custom || !p || ![p.pre, p.iter, p.post].every(Array.isArray)) delete d.progs[k];
+      else for (const key of ['pre', 'iter', 'post']) p[key] = p[key].map(cleanNode).filter(Boolean);
+    }
+    if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
+    if (!Array.isArray(d.customP) || d.customP.length !== 4) d.customP = [1, 1, 0, 0];
     for (const k of ['M', 'J']) if (!d.cam[k] || !Array.isArray(d.cam[k].target)) d.cam[k] = defaultCam(k === 'J');
     S = d;
   } catch (e) { /* an address that is not a saved state: start fresh */ }
 }
 
-function h(tag, props = {}, ...kids) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); }
-  for (const kid of kids) e.append(kid);
-  return e;
-}
-function section(title, open = true) { const d = h('details', { open }, h('summary', {}, title)); panel.append(d); return d; }
+function section(title, open) { const d = h('details', { open: !!open }, h('summary', {}, title)); panel.append(d); return d; }
+const INCS = [0.1, 0.01, 0.001, 0.0001, 0.00001];
+// A slider with its number. o.inc(): the increment. A slider cannot be placed finer than about a 400th of its width,
+// so with a small increment it shows only the stretch around the value (200 increments each way) and moves with it.
 function range(parent, o) {
-  const s = h('input', { type: 'range', min: o.min, max: o.max, step: o.step }), n = h('input', { type: 'number', step: o.step });
-  const show = () => { const v = o.get(); s.value = v; n.value = o.int ? v : fmt(v, 6); };
-  const put = v => { if (!isFinite(v)) return; if (o.int) v = Math.round(v); if (o.lo != null) v = Math.max(o.lo, v); if (o.hi != null) v = Math.min(o.hi, v); o.set(v); show(); (o.after || touchAll)(); };
-  s.addEventListener('input', () => put(parseFloat(s.value)));
-  n.addEventListener('change', () => put(parseFloat(n.value)));
-  parent.append(h('div', { class: 'row' }, h('label', { title: o.title || o.label }, o.label), s, n));
-  refreshers.push(show); show();
+  const s = h('input', { type: 'range' }), n = h('input', { type: 'number' });
+  let dragging = false;
+  const win = () => {
+    const inc = o.inc ? o.inc() : o.step, v = o.get(), half = 200 * inc;
+    if (!o.inc || half >= (o.max - o.min) / 2) { s.min = o.min; s.max = o.max; }
+    else { const lo = Math.round((v - half) / inc) * inc; s.max = lo + 2 * half; s.min = lo; s.max = lo + 2 * half; }
+    s.step = inc; n.step = inc;
+  };
+  const show = () => { if (!dragging) win(); const v = o.get(); s.value = v; n.value = o.int ? v : fmt(v, 7); };
+  const put = (v, snap) => {
+    if (!isFinite(v)) return;
+    if (o.int) v = Math.round(v);
+    if (snap) { const inc = o.inc ? o.inc() : o.step; v = parseFloat((Math.round(v / inc) * inc).toFixed(10)); }
+    if (o.lo != null) v = Math.max(o.lo, v); if (o.hi != null) v = Math.min(o.hi, v);
+    o.set(v); show(); (o.after || touchAll)();
+  };
+  s.addEventListener('input', () => { dragging = true; put(parseFloat(s.value), true); });
+  s.addEventListener('change', () => { dragging = false; show(); });
+  n.addEventListener('change', () => put(parseFloat(n.value), false));
+  if (o.bare) parent.append(s, n); else parent.append(h('div', { class: 'row' }, h('label', { title: o.title || o.label }, o.label), s, n));
+  refreshTo.push(show); show();
+  return show;
 }
 function select(parent, o) {
   const s = h('select');
   o.options.forEach((t, i) => { const [v, text] = Array.isArray(t) ? t : [i, t]; s.append(h('option', { value: v }, text)); });
   const show = () => { s.value = o.get(); };
   s.addEventListener('change', () => { o.set(o.text ? s.value : parseFloat(s.value)); (o.after || touchAll)(); });
-  parent.append(h('div', { class: 'row two' }, h('label', {}, o.label), s));
-  refreshers.push(show); show();
+  if (o.bare) parent.append(s); else parent.append(h('div', { class: 'row two' }, h('label', { title: o.title || o.label }, o.label), s));
+  refreshTo.push(show); show();
   return s;
 }
-function check(parent, label, key, after) {
+function check(parent, label, key, after, title) {
   const c = h('input', { type: 'checkbox' });
   c.addEventListener('change', () => { S[key] = c.checked; (after || touchAll)(); });
-  parent.append(h('label', {}, c, label));
-  refreshers.push(() => { c.checked = !!S[key]; }); c.checked = !!S[key];
+  parent.append(h('label', { title: title || '' }, c, label));
+  refreshTo.push(() => { c.checked = !!S[key]; }); c.checked = !!S[key];
 }
-function button(parent, text, fn, title) { const b = h('button', { title: title || '' }, text); b.addEventListener('click', fn); parent.append(b); return b; }
+function button(parent, text, fn, title, cls) { const b = h('button', { title: title || '', class: cls || '' }, text); b.addEventListener('click', fn); parent.append(b); return b; }
 
 // ---------------------------------------------------------------------------------------------------------------------
-let logBox = null;
+let shaderLog = '';
 function rebuild() {
-  let log = '';
-  for (const v of [VM, VJ]) if (!v.el.hidden || v.prog) log = v.build() || log;
-  if (logBox) logBox.textContent = log;
-  touchAll();
-  return log;
+  recompile(); shaderLog = '';
+  for (const v of [VM, VJ]) if (v.gl && (!v.el.hidden || v.prog)) shaderLog = v.build() || shaderLog;
+  showLog(); touchAll();
 }
 function setMode(m) {
   S.mode = m;
   VM.el.hidden = m === 'julia'; VJ.el.hidden = m === 'mandel';
-  for (const v of [VM, VJ]) if (!v.el.hidden && !v.prog && v.gl) v.build();
-  setPick(pickC && m !== 'julia');
+  for (const v of [VM, VJ]) if (!v.el.hidden && v.gl) { if (!v.prog) shaderLog = v.build() || shaderLog; v.resize(); }
   syncUI(); touchAll();
 }
-function setPick(on) {
-  pickC = on; VM.el.classList.toggle('pick', on);
-  const b = $('#pickc'); if (b) b.classList.toggle('on', on);
-  VM.touch();
-}
-function setJuliaC(p) {
-  S.c = [0, 1, 2].map(i => Math.round(p[i] * 1e6) / 1e6);
-  if (S.mode === 'mandel') setMode('both'); else { syncUI(); touchAll(); }
-}
+function setJuliaC(p) { S.c = [0, 1, 2].map(i => Math.round(p[i] * 1e7) / 1e7); syncUI(); touchAll(); }
 function setView(name) {
-  for (const v of views()) {
-    if (name === 'reset') v.fly(defaultCam(v.julia));
-    else v.fly({ yaw: VIEWS[name][0] * DEG, pitch: VIEWS[name][1] * DEG });
+  for (const v of [VM, VJ]) {
+    if (name === 'reset') { const d = defaultCam(v.julia); v.fly({ target: d.target, dist: v.fitDist(), yaw: d.yaw, pitch: d.pitch, fit: true }, 320, false); }
+    else v.fly({ yaw: VIEWS[name][0] * DEG, pitch: VIEWS[name][1] * DEG }, 320, false);
   }
 }
 const hueCss = t => 'rgb(' + [0, 0.33, 0.67].map(o => Math.round(255 * Math.pow(clamp(0.55 + 0.45 * Math.cos(2 * Math.PI * (t + o)), 0, 1), 0.4545))).join(',') + ')';
 
-function buildUI() {
-  panel.append(h('div', { class: 'hint' }, 'Drag: turn. Shift-drag or right-drag: slide. Wheel: zoom. Click: zoom in on that place. Shift-click: zoom out.'));
-
-  // mode
-  const seg = h('div', { class: 'seg' }); panel.append(seg);
+function buildPanel() {
+  panel.textContent = ''; refreshers.length = 0;
+  const head = h('div', { class: 'sticky' }); panel.append(head);
+  const h1 = h('h1', {}, h('span', {}, 'Mandelbulb ray tracer')); head.append(h1);
+  button(h1, '⇄', () => { S.swap = !S.swap; document.body.classList.toggle('swap', S.swap); stateChanged(); }, 'Swap the two panels: this one to the other side, the formula to this side', 'mini');
+  const seg = h('div', { class: 'seg' }); head.append(seg);
   const modes = [['mandel', 'Mandelbrot'], ['julia', 'Julia'], ['both', 'Side by side']].map(([m, t]) => [m, button(seg, t, () => setMode(m))]);
-  refreshers.push(() => modes.forEach(([m, b]) => b.classList.toggle('on', S.mode === m)));
+  refreshTo.push(() => modes.forEach(([m, b]) => b.classList.toggle('on', S.mode === m)));
+  head.append(h('div', { class: 'hint' }, 'Drag: turn. Shift-drag or right-drag: slide. Wheel: zoom. Click: zoom in on that place. Shift-click: zoom out.'));
+
+  // fractal
+  const sf = section('Fractal', true);
+  select(sf, { label: 'Formula', text: true, options: Object.entries(FORMULAS).map(([k, f]) => [k, f.name]), get: () => S.formula, set: v => { S.formula = v; }, after: () => { rebuild(); buildNodes(); } });
+  range(sf, { label: 'Iterations', min: 1, max: 120, step: 1, int: true, lo: 1, hi: 2000, get: () => S.iter, set: v => { S.iter = v; }, after: () => { setPlay(null); touchAll(); } });
+  range(sf, { label: 'Bailout', min: 2, max: 32, step: 0.5, lo: 1.5, get: () => S.bail, set: v => { S.bail = v; }, title: 'A point farther from 0 than this has left' });
+  sf.append(h('div', { class: 'hint' }, "The formula's own numbers are in the formula panel."));
+
+  // Julia c
+  const sj = section('Julia: c', true);
+  const PRE = [['', 'pick a known c…'], ['-1,0,0', 'Basilica (-1)'], ['-0.122561,0.744862,0', 'Rabbit'], ['-0.75,0,0', 'San Marco (-0.75)'], ['-1.754878,0,0', 'Airplane'],
+    ['-0.156,1.032,0', 'Kokopelli'], ['0,1,0', 'Dendrite (i)'], ['0.25,0,0', 'Cauliflower (0.25)'], ['-0.390541,-0.586788,0', 'Siegel disc'], ['0.28,0.53,0', 'Period 4 bulb'],
+    ['0.3,0.5,0', 'Disconnected (0.3, 0.5)'], ['-0.5,0,0.6', 'c off the plane (-0.5, 0, 0.6)']];
+  const ps = select(sj, { label: 'Known c', text: true, options: PRE, get: () => '', set: v => { if (v) S.c = v.split(',').map(Number); }, after: () => { ps.value = ''; syncUI(); touchAll(); } });
+  select(sj, { label: 'Increment', options: INCS.map(v => [v, String(v)]), get: () => S.cInc, set: v => { S.cInc = v; }, after: () => { syncUI(); stateChanged(); }, title: 'The step of the three sliders below, and of the wheel while the dot is held' });
+  ['x', 'y', 'z'].forEach((nm, i) => range(sj, { label: 'c ' + nm, min: -2, max: 2, step: 0.01, inc: () => S.cInc, get: () => S.c[i], set: v => { S.c[i] = v; } }));
+  const jb = h('div', { class: 'btns' }); sj.append(jb);
+  const pb = button(jb, 'Pick c on the Mandelbrot', () => { S.dot = !S.dot; syncUI(); touchAll(); }, 'Shows or hides the yellow dot at c on the Mandelbrot picture');
+  refreshTo.push(() => pb.classList.toggle('on', S.dot));
+  sj.append(h('div', { class: 'hint' }, 'Drag the yellow dot. While it is held, the solid above its height is taken away and the flat picture at that height shows; the wheel raises or lowers it. Hold it still for 3 seconds and the view grows about it. Alt-click brings the dot to the pointer.'));
+
+  // cut
+  const sx = section('Cut', true);
+  select(sx, { label: 'Cut away', options: ['nothing', 'across x', 'across y', 'across z (shows the flat picture)'], get: () => S.cut, set: v => { S.cut = v; } });
+  range(sx, { label: 'At', min: -2.5, max: 2.5, step: 0.005, get: () => S.cutPos, set: v => { S.cutPos = v; } });
+  const xc = h('div', { class: 'checks' }); sx.append(xc); check(xc, 'Take the other side away', 'cutFlip');
 
   // view
   const sv = section('View');
@@ -816,47 +1231,8 @@ function buildUI() {
   button(vb, 'Angled', () => setView('angled'), 'A view from above and beside (A)');
   button(vb, 'Reset view', () => setView('reset'), 'Back to the picture the page opens with (R)');
   const vc = h('div', { class: 'checks' }); sv.append(vc);
+  check(vc, 'Move both views together', 'link', () => stateChanged(), 'A turn, a slide or a zoom in one picture is made in the other as well');
   check(vc, 'Grid', 'grid'); check(vc, 'Axes', 'axes'); check(vc, 'Numbers', 'labels'); check(vc, 'Show through solid', 'through'); check(vc, 'No perspective', 'ortho');
-
-  // fractal
-  const sf = section('Fractal');
-  select(sf, { label: 'Formula', text: true, options: Object.entries(FORMULAS).map(([k, f]) => [k, f.name]), get: () => S.formula, set: v => { S.formula = v; }, after: () => { formulaUI(); rebuild(); } });
-  range(sf, { label: 'Iterations', min: 1, max: 120, step: 1, int: true, lo: 1, hi: 2000, get: () => S.iter, set: v => { S.iter = v; } });
-  range(sf, { label: 'Bailout', min: 2, max: 32, step: 0.5, lo: 1.5, get: () => S.bail, set: v => { S.bail = v; }, title: 'A point farther from 0 than this has left' });
-  const fbox = h('div'); sf.append(fbox);
-  let frefresh = [];
-  refreshers.push(() => frefresh.forEach(f => f()));
-  function formulaUI() {
-    const keep = refreshers.length; fbox.textContent = ''; logBox = null;
-    const f = FORMULAS[S.formula], P = S.P[S.formula];
-    f.params.forEach((p, i) => {
-      if (p.options) select(fbox, { label: p.label, options: p.options, get: () => S.P[S.formula][i], set: v => { S.P[S.formula][i] = v; } });
-      else range(fbox, { label: p.label, min: p.min, max: p.max, step: p.step, get: () => S.P[S.formula][i], set: v => { S.P[S.formula][i] = v; } });
-    });
-    if (f.custom) {
-      const ta = h('textarea', { spellcheck: false, value: S.custom });
-      const apply = () => { S.custom = ta.value; rebuild(); };
-      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); apply(); } e.stopPropagation(); });
-      const bb = h('div', { class: 'btns' });
-      button(bb, 'Apply (Ctrl+Enter)', apply);
-      button(bb, 'Start again', () => { ta.value = CUSTOM_DEFAULT; apply(); });
-      logBox = h('pre', { class: 'log' });
-      fbox.append(ta, bb, logBox);
-    }
-    frefresh = refreshers.splice(keep);          // these controls are made again when the formula changes
-  }
-  formulaUI();
-
-  // Julia c
-  const sj = section('Julia: c');
-  const PRE = [['', 'pick a known c…'], ['-1,0,0', 'Basilica (-1)'], ['-0.122561,0.744862,0', 'Rabbit'], ['-0.75,0,0', 'San Marco (-0.75)'], ['-1.754878,0,0', 'Airplane'],
-    ['-0.156,1.032,0', 'Kokopelli'], ['0,1,0', 'Dendrite (i)'], ['0.25,0,0', 'Cauliflower (0.25)'], ['-0.390541,-0.586788,0', 'Siegel disc'], ['0.28,0.53,0', 'Period 4 bulb'], ['-0.5,0,0.6', 'c off the plane (-0.5, 0, 0.6)']];
-  const ps = select(sj, { label: 'Known c', text: true, options: PRE, get: () => '', set: v => { if (v) S.c = v.split(',').map(Number); }, after: () => { ps.value = ''; syncUI(); touchAll(); } });
-  ['x', 'y', 'z'].forEach((nm, i) => range(sj, { label: 'c ' + nm, min: -2, max: 2, step: 0.001, get: () => S.c[i], set: v => { S.c[i] = v; } }));
-  const jb = h('div', { class: 'btns' }); sj.append(jb);
-  const pb = button(jb, 'Pick c on the Mandelbrot', () => { if (S.mode === 'julia') setMode('both'); setPick(!pickC); }, 'Then click or drag on the Mandelbrot picture: the place under the pointer becomes c. Alt-click does the same without this button.');
-  pb.id = 'pickc';
-  sj.append(h('div', { class: 'hint' }, 'The yellow dot on the Mandelbrot picture is c.'));
 
   // colour
   const sc = section('Colour');
@@ -871,30 +1247,26 @@ function buildUI() {
     lg.append('Mandelbrot, cycle of ');
     for (let p = 1; p <= 8; p++) lg.append(h('span', {}, h('i', { style: 'background:' + hueCss(p * 0.381966 + S.hue) }), String(p)));
     lg.append(h('span', {}, h('i', { style: 'background:rgb(205,205,205)' }), 'none found'));
-    lg.append(h('span', { style: 'flex-basis:100%' }, 'Julia: one colour for each point of the cycle; ', h('i', { style: 'background:' + hueCss(0.6 + S.hue) }), 'the body that holds 0'));
+    lg.append(h('span', { style: 'flex-basis:100%' }, 'Julia: one colour for each point of the cycle of c; ', h('i', { style: 'background:' + hueCss(0.6 + S.hue) }), 'the body that holds 0. If c has no cycle (a disconnected fractal): the step at which a place comes nearest 0.'));
   }
-  refreshers.push(legend); legend();
-
-  // cut
-  const sx = section('Cut');
-  select(sx, { label: 'Cut away', options: ['nothing', 'across x', 'across y', 'across z (shows the flat picture)'], get: () => S.cut, set: v => { S.cut = v; } });
-  range(sx, { label: 'At', min: -2.5, max: 2.5, step: 0.005, get: () => S.cutPos, set: v => { S.cutPos = v; } });
-  const xc = h('div', { class: 'checks' }); sx.append(xc); check(xc, 'Take the other side away', 'cutFlip');
+  refreshTo.push(legend); legend();
 
   // quality
-  const sq = section('Quality', false);
+  const sq = section('Quality');
   range(sq, { label: 'Detail (pixels)', min: 0.25, max: 4, step: 0.05, lo: 0.05, get: () => S.detail, set: v => { S.detail = v; }, title: 'How near the surface a ray stops, in pixels. Smaller is finer and slower' });
   range(sq, { label: 'Ray steps', min: 50, max: 1500, step: 10, int: true, lo: 10, hi: 5000, get: () => S.steps, set: v => { S.steps = v; } });
   range(sq, { label: 'Step size', min: 0.1, max: 1, step: 0.01, lo: 0.02, get: () => S.fudge, set: v => { S.fudge = v; }, title: 'The share of the estimated distance a ray moves. Lower it if the surface has holes or noise' });
   range(sq, { label: 'Bounds radius', min: 1, max: 8, step: 0.1, lo: 0.5, get: () => S.bound, set: v => { S.bound = v; }, title: 'Rays are walked only inside a ball of this radius about 0' });
+  select(sq, { label: 'Distance', options: [[1, 'by the stretch along the radius (fast)'], [3, 'by three neighbours (exact, shows tears)'], [0, "the formula's own dr (Custom only)"]], get: () => S.de, set: v => { S.de = v; }, after: rebuild,
+    title: 'How the distance to the surface is estimated. Along the radius: the usual Mandelbulb estimate, measured for any formula; it steps over the thin sheets where a formula tears space. Three neighbours: exact and twice the work. The dr of the text: the custom formula only' });
   select(sq, { label: 'Smoothing', options: [[1, 'off'], [2, '2 × 2 rays a pixel'], [3, '3 × 3 rays a pixel']], get: () => S.aa, set: v => { S.aa = v; } });
   select(sq, { label: 'Resolution', options: [[0.5, 'half'], [0.75, 'three quarters'], [1, 'full']], get: () => S.res, set: v => { S.res = v; }, after: () => { VM.resize(); VJ.resize(); stateChanged(); } });
   const qc = h('div', { class: 'checks' }); sq.append(qc); check(qc, 'Shadows', 'shadow'); check(qc, 'Shaded hollows', 'ao');
 
   const end = h('div', { class: 'btns', style: 'margin-top:10px' }); panel.append(end);
   button(end, 'Save picture', savePicture);
-  button(end, 'Copy link', async e => { stateChanged(); clearTimeout(hashTimer); try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; } catch (x) { e.target.textContent = 'The link is in the address bar'; } setTimeout(() => { e.target.textContent = 'Copy link'; }, 1600); }, 'A link that opens this page with these settings and this view');
-  button(end, 'Reset everything', () => { S = DEFAULTS(); setPick(false); formulaUI(); setMode(S.mode); rebuild(); VM.resize(); VJ.resize(); });
+  button(end, 'Copy link', async e => { clearTimeout(hashTimer); hashNow(); try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; } catch (x) { e.target.textContent = 'The link is in the address bar'; } setTimeout(() => { e.target.textContent = 'Copy link'; }, 1600); }, 'A link that opens this page with these settings and this view');
+  button(end, 'Reset everything', () => { S = DEFAULTS(); setPlay(null); document.body.classList.remove('swap'); buildPanel(); rebuild(); buildNodes(); setMode(S.mode); });
 }
 
 function savePicture() {
@@ -909,14 +1281,256 @@ window.addEventListener('keydown', e => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || e.ctrlKey || e.metaKey || e.altKey) return;
   const name = { t: 'top', s: 'side', e: 'end', a: 'angled', r: 'reset' }[e.key.toLowerCase()];
   if (name) setView(name);
-  if (e.key === 'Escape') setPick(false);
 });
 
+// =====================================================================================================================
+// The page: the formula panel. The formula as three lists of nodes, and a player that walks through the iterations.
+// =====================================================================================================================
+const SECS = [
+  ['pre', 'Before the iterations', 'Run once for every place, before the first iteration.'],
+  ['iter', 'Every iteration', 'Run in this order, every iteration. i is the number of the iteration, from 0.'],
+  ['post', 'After the iterations', 'Run once, after the last iteration.'],
+];
+const advanced = new WeakSet();          // the nodes that show all their options
+let logEl = null, playUI = null, playing = false, playNext = 0;
+
+function showLog() { if (logEl) { logEl.textContent = shaderLog; logEl.hidden = !shaderLog; } }
+function nodesChanged() { rebuild(); buildNodes(); }
+
+// ---- the player: the picture after k iterations only
+function setPlay(k) {
+  playK = k == null || k >= S.iter ? null : Math.max(0, Math.round(k));
+  if (playUI) playUI();
+  VM.touch(); VJ.touch();
+}
+function playTick(now) {
+  if (!playing || now < playNext) return;
+  if (!views().every(v => v.done) && now < playNext + 3 * S.speed) return;          // a slow picture may finish first, but not for ever
+  const k = iterNow() + 1; setPlay(k); playNext = now + S.speed;
+  if (k >= S.iter) { playing = false; playUI(); }
+}
+function playToggle() {
+  playing = !playing;
+  if (playing) { if (playK == null) setPlay(0); playNext = performance.now() + S.speed; }
+  if (playUI) playUI();
+}
+function buildPlayer(parent) {
+  const row = h('div', { class: 'player' }), stop = fn => () => { playing = false; fn(); };
+  button(row, '⏮', stop(() => setPlay(0)), 'To the start: no iteration done yet', 'mini');
+  button(row, '◀', stop(() => setPlay(iterNow() - 1)), 'One iteration back', 'mini');
+  const pp = button(row, '▶', playToggle, 'Play through the iterations, from 0 to the last', 'mini');
+  button(row, '▶', stop(() => setPlay(iterNow() + 1)), 'One iteration on', 'mini').textContent = '▶❘';
+  const s = h('input', { type: 'range', min: 0, step: 1, title: 'The picture after this many iterations' });
+  s.addEventListener('input', stop(() => setPlay(parseInt(s.value))));
+  const count = h('span', { class: 'count' });
+  const sp = h('select', { title: 'How long each iteration is shown while playing' });
+  for (const [v, t] of [[250, '¼ s'], [600, '0.6 s'], [1000, '1 s'], [2000, '2 s']]) sp.append(h('option', { value: v }, t));
+  sp.value = S.speed; sp.addEventListener('change', () => { S.speed = parseInt(sp.value); stateChanged(); });
+  row.append(s, count, sp); parent.append(row);
+  playUI = () => { s.max = S.iter; s.value = iterNow(); count.textContent = iterNow() + ' / ' + S.iter; pp.textContent = playing ? '⏸' : '▶'; pp.classList.toggle('on', playing); };
+  playUI();
+}
+
+// ---- the places a node reads and writes
+const freshName = base => { const taken = new Set([...F.vars.keys(), ...F.sliders.keys(), 'i']); let k = 1; while (taken.has(base + k)) k++; return base + k; };
+function renameVar(old, nu) {
+  if (!NAME.test(old) || !NAME.test(nu)) return;
+  const P = prog(), re = new RegExp('^' + old + '(\\.|$)');
+  for (const n of [...P.pre, ...P.iter, ...P.post]) if (n.type === 'op') for (const f of ['out', 'a', 'b', 'e']) n[f] = String(n[f]).replace(re, nu + '$1');
+}
+// the list a place is chosen from: built once for every time the panel is drawn
+let placeLists = null;
+function makePlaceLists() {
+  const make = out => {
+    const sel = h('select'), o = (v, t) => h('option', { value: v }, t || v);
+    if (!out) sel.append(o('#', 'number'));
+    const nums = h('optgroup', { label: 'numbers' });
+    if (!out) { for (const k of F.sliders.keys()) nums.append(o(k)); nums.append(o('i', 'i')); }
+    for (const [k, t] of F.vars) if (t === 'S') nums.append(o(k));
+    if (nums.children.length) sel.append(nums);
+    for (const [k, t] of F.vars) if (t === 'P') { const g = h('optgroup', { label: 'the point ' + k }); g.append(o(k)); for (const p of PARTS) g.append(o(k + '.' + p)); sel.append(g); }
+    if (out) sel.append(o('+', 'new variable…'));
+    return sel;
+  };
+  placeLists = { in: make(false), out: make(true) };
+}
+// one place of a node, as something to change (all: with the list to choose from; else only a number can be changed)
+function place(n, field, out, all) {
+  const cur = String(n[field]), q = parsePlace(cur), isNum = !!q && 'num' in q && !out;
+  const wrap = h('span', { class: 'sock' + (isNum ? ' isnum' : '') });
+  if (all) {
+    const sel = placeLists[out ? 'out' : 'in'].cloneNode(true);
+    if (isNum) sel.value = '#';
+    else { sel.value = cur; if (sel.value !== cur) { sel.append(h('option', { value: cur }, cur + ' ?')); sel.value = cur; } }
+    sel.title = out ? 'Where the result goes' : 'What is read';
+    sel.addEventListener('change', () => {
+      if (sel.value === '+') {
+        const t = h('input', { type: 'text', placeholder: 'name', value: freshName('v') });
+        const done = () => { const v = t.value.trim(); if (NAME.test(v)) n[field] = v; nodesChanged(); };
+        t.addEventListener('change', done); t.addEventListener('blur', done);
+        wrap.textContent = ''; wrap.append(t); t.focus(); t.select(); return;
+      }
+      n[field] = sel.value === '#' ? '1' : sel.value; nodesChanged();
+    });
+    wrap.append(sel);
+  } else if (!isNum) wrap.append(h('span', { class: 'pl' }, cur));
+  if (isNum) {
+    const t = h('input', { type: 'number', step: 'any', value: cur, title: 'A number. It changes the picture as it is typed.' });
+    t.addEventListener('input', () => { if (t.value !== '' && isFinite(parseFloat(t.value))) { n[field] = t.value; touchAll(); } });
+    wrap.append(t);
+    if (all) button(wrap, '↗', () => {
+      const name = freshName('n'), v = parseFloat(n[field]) || 0;
+      prog().pre.unshift(num(name, v, Math.min(-2, v - 2), Math.max(2, v + 2), 0.01)); n[field] = name; nodesChanged();
+    }, 'Give this number a name and a slider', 'mini');
+  }
+  return wrap;
+}
+
+function moveNode(key, i, dir) {
+  const P = prog(), order = ['pre', 'iter', 'post'], list = P[key], [n] = list.splice(i, 1), j = i + dir, k = order.indexOf(key) + dir;
+  if (j >= 0 && j <= list.length) list.splice(j, 0, n);
+  else if (k < 0 || k > 2) list.splice(i, 0, n);
+  else if (dir < 0) P[order[k]].push(n); else P[order[k]].unshift(n);          // over the edge: into the list before or after
+  nodesChanged();
+}
+
+function nodeCard(n, key, i) {
+  const all = advanced.has(n), err = F.errors.get(n), list = prog()[key];
+  const card = h('div', { class: 'node' + (n.type === 'slider' ? ' num' : n.type === 'start' ? ' fixed' : '') + (n.on === false ? ' off' : '') + (err ? ' bad' : '') });
+  const head = h('div', { class: 'nhead' }); card.append(head);
+  const on = h('input', { type: 'checkbox', checked: n.on !== false, title: 'Switch this node on or off' });
+  on.addEventListener('change', () => { n.on = on.checked; nodesChanged(); });
+  head.append(on);
+  const note = h('span', { class: 'note', title: n.note || '' }, n.note || '');
+  if (n.type === 'start') head.append(h('b', {}, 'Start'), note);
+  else if (n.type === 'slider') {
+    if (all) {
+      const t = h('input', { type: 'text', value: n.name, title: 'The name the nodes use for this number' });
+      t.addEventListener('change', () => { const v = t.value.trim(); if (NAME.test(v) && v !== n.name && !F.vars.has(v) && !F.sliders.has(v) && v !== 'i') { renameVar(n.name, v); n.name = v; } nodesChanged(); });
+      head.append(t);
+    } else head.append(h('b', {}, n.name));
+    head.append(note);
+  } else {
+    if (all) {
+      const s = h('select', { title: 'What this node does' });
+      for (const [k, o] of Object.entries(OPS)) s.append(h('option', { value: k }, o.name));
+      s.value = n.op; s.addEventListener('change', () => { n.op = s.value; nodesChanged(); });
+      head.append(s);
+    } else head.append(h('b', {}, (OPS[n.op] || { name: n.op }).name));
+    head.append(note);
+  }
+  const tools = h('span', { class: 'ntools' }); head.append(tools);
+  if (all) {
+    button(tools, '↑', () => moveNode(key, i, -1), 'Earlier', 'mini');
+    button(tools, '↓', () => moveNode(key, i, 1), 'Later', 'mini');
+    button(tools, '✕', () => { list.splice(i, 1); nodesChanged(); }, 'Take this node away', 'mini');
+  }
+  button(tools, '⋯', () => { if (all) advanced.delete(n); else advanced.add(n); buildNodes(); }, all ? 'Show only what matters' : 'Show all of this node: what it does, what it reads and writes, its place in the list', 'mini' + (all ? ' on' : ''));
+
+  if (n.type === 'start') card.append(h('div', { class: 'neq' }, h('span', { class: 'sym' }, 'Mandelbrot:'), 'z = 0, c = p', h('span', { class: 'sym' }, '  Julia:'), 'z = p, c = k'));
+  else if (n.type === 'slider') {
+    const r = h('div', { class: 'nrange' }); card.append(r);
+    range(r, { bare: true, min: n.min, max: n.max, step: n.step, inc: () => n.step, get: () => n.value, set: v => { n.value = v; } });
+    select(r, { bare: true, options: INCS.concat(INCS.includes(n.step) ? [] : [n.step]).map(v => [v, String(v)]), get: () => n.step, set: v => { n.step = v; }, after: () => { syncUI(); stateChanged(); } }).title = 'The increment of this slider';
+    if (all) {
+      const m = h('div', { class: 'nmore' }); card.append(m);
+      const lim = (label, f) => { const t = h('input', { type: 'number', step: 'any', value: n[f] }); t.addEventListener('change', () => { const v = parseFloat(t.value); if (isFinite(v)) n[f] = v; if (n.min > n.max) [n.min, n.max] = [n.max, n.min]; buildNodes(); stateChanged(); }); m.append(label, t); };
+      lim('from', 'min'); lim('to', 'max');
+    }
+  } else {
+    const o = OPS[n.op], eq = h('div', { class: 'neq' }), sym = t => h('span', { class: 'sym' }, t); card.append(eq);
+    eq.append(place(n, 'out', true, all), sym('='));
+    if (!o) eq.append(sym('?'));
+    else if (o.sym) eq.append(place(n, 'a', false, all), sym(o.sym), place(n, 'b', false, all));
+    else {
+      if (o.fn) eq.append(sym(o.fn + '('));
+      ['a', 'b', 'e'].slice(0, o.n).forEach((f, j) => { if (j) eq.append(sym(',')); eq.append(place(n, f, false, all)); });
+      if (o.fn) eq.append(sym(')'));
+    }
+  }
+  if (all && n.type !== 'start') {
+    const m = h('div', { class: 'nmore' }), t = h('input', { type: 'text', value: n.note || '', placeholder: 'a note on what this is for', style: 'flex:1;width:auto' });
+    t.addEventListener('change', () => { n.note = t.value; buildNodes(); stateChanged(); });
+    m.append('note', t); card.append(m);
+  }
+  if (err) card.append(h('div', { class: 'nerr' }, err));
+  return card;
+}
+
+function addSelect(key) {
+  const list = prog()[key], s = h('select', { class: 'addnode' }), o = (v, t) => h('option', { value: v }, t);
+  const group = (label, keys) => { const g = h('optgroup', { label }); for (const k of keys) g.append(o(k, OPS[k].name + (OPS[k].sym ? '   ' + OPS[k].sym : ''))); s.append(g); };
+  s.append(o('', '+ add a node…'), o('slider', 'Slider: a number with a name'));
+  group('arithmetic', ['set', 'add', 'sub', 'mul', 'div', 'pow', 'neg', 'abs', 'sqrt']);
+  group('functions', ['sin', 'cos', 'tan', 'asin', 'acos', 'atan2', 'exp', 'log', 'floor', 'sign', 'min', 'max', 'mod']);
+  group('points', ['dot', 'cross', 'unit', 'pt']);
+  const P = prog(); if (![...P.pre, ...P.iter, ...P.post].some(n => n.type === 'start')) s.append(o('start', 'Start (sets z and c)'));
+  s.addEventListener('change', () => {
+    const k = s.value; let n;
+    if (k === 'slider') n = num(freshName('n'), 1, -2, 2, 0.01);
+    else if (k === 'start') n = start();
+    else if (k === 'dot') n = op(k, freshName('d'), 'z', 'z');
+    else if (k === 'atan2') n = op(k, freshName('a'), 'z.y', 'z.x');
+    else if (k === 'cross') n = op(k, 'z', 'z', 'c');
+    else if (k === 'pt') n = op(k, 'z', 'z.x', 'z.y', 'z.z');
+    else n = op(k, 'z', 'z', OPS[k].n > 1 ? '1' : null);
+    advanced.add(n); list.push(n); nodesChanged();
+  });
+  return s;
+}
+
+function buildCustom() {
+  const box = h('div', { class: 'nsec' }); nodesEl.append(box);
+  box.append(h('div', { class: 'hint' }, 'One step of the iteration, written in GLSL. A, B, C and D are four numbers of yours.'));
+  select(box, { label: 'Increment', options: INCS.map(v => [v, String(v)]), get: () => S.customInc, set: v => { S.customInc = v; }, after: () => { syncUI(); stateChanged(); }, title: 'The step of the four sliders below' });
+  ['A', 'B', 'C', 'D'].forEach((nm, i) => range(box, { label: nm, min: -4, max: 4, step: 0.01, inc: () => S.customInc, get: () => S.customP[i], set: v => { S.customP[i] = v; } }));
+  const ta = h('textarea', { spellcheck: false, value: S.custom });
+  const apply = () => { S.custom = ta.value; rebuild(); };
+  ta.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); apply(); }
+    if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); }
+  });
+  box.append(ta);
+  const bb = h('div', { class: 'btns' }); box.append(bb);
+  button(bb, 'Apply (Ctrl+Enter)', apply, 'Compile this text and draw with it');
+  box.append(h('div', { class: 'hint' }, 'Quality → Distance chooses between a measured distance and the dr this text keeps.'));
+}
+
+function buildNodes() {
+  const at = nodesEl.scrollTop, f = FORMULAS[S.formula];
+  nodesEl.textContent = ''; nodeRefreshers.length = 0; refreshTo = nodeRefreshers;
+  nodesEl.classList.toggle('shut', S.nodesShut);
+  const head = h('div', { class: 'sticky' }), h1 = h('h1'); nodesEl.append(head); head.append(h1);
+  button(h1, '☰', () => { S.nodesShut = !S.nodesShut; buildNodes(); stateChanged(); }, 'Hide or show the formula', 'mini').id = 'nodesToggle';
+  h1.append(h('span', {}, f.name));
+  button(h1, 'Start again', () => { if (f.custom) { S.custom = CUSTOM_DEFAULT; S.customP = [1, 1, 0, 0]; } else delete S.progs[S.formula]; nodesChanged(); }, 'Put this formula back as it was', 'mini');
+  buildPlayer(head);
+  logEl = h('pre', { class: 'log' }); head.append(logEl); showLog();
+  if (f.custom) buildCustom();
+  else {
+    makePlaceLists();
+    for (const [key, title, hint] of SECS) {
+      const box = h('div', { class: 'nsec' }); nodesEl.append(box);
+      box.append(h('h2', {}, title), h('div', { class: 'hint' }, hint));
+      prog()[key].forEach((n, i) => box.append(nodeCard(n, key, i)));
+      box.append(addSelect(key));
+    }
+    nodesEl.append(h('div', { class: 'hint', style: 'margin-top:14px' }, 'z, c, p and k are points: z is iterated, c is added, p is the place in space, k is the c of the Julia picture. Of a point: x, y, z, w, magnitude, theta (the angle round the z axis), phi (the angle up from the xy plane), polar (the angle down from the z axis). Writing to one of them leaves the others as they are. A node that writes to a new name makes that variable.'));
+  }
+  refreshTo = refreshers; nodesEl.scrollTop = at;
+}
+
+// =====================================================================================================================
+// Go
+// =====================================================================================================================
 loadHash();
-buildUI();
+document.body.classList.toggle('swap', S.swap);
+recompile();
+buildPanel(); buildNodes();
 setMode(S.mode);
-(function loop(now) { VM.frame(now); VJ.frame(now); requestAnimationFrame(loop); })(performance.now());
-window.MB = { get S() { return S; }, VM, VJ, setMode, setView, rebuild };      // for a look from the console
+showLog();
+(function loop(now) { for (const v of [VM, VJ]) v.frame(now); playTick(now); requestAnimationFrame(loop); })(performance.now());
+window.MB = { get S() { return S; }, get F() { return F; }, VM, VJ, setMode, setView, rebuild, buildNodes, setPlay, prog, nodesChanged };
 </script>
 </body>
 </html>
