@@ -126,7 +126,7 @@ pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;paddin
 /*ROW*/<div class="row" id="opts">
 <label class="lab" for="ver">Rule</label><select id="ver"><option value="1">version 1</option>/*RULES*/</select><label class="lab" for="ch" id="chlab">c height</label><input type="number" id="ch" step="0.05" value="0" style="width:5.5em" aria-label="The height of c, a point of space"><span class="sep"></span>
 <span class="lab" id="itlab">Iterations</span><span class="num" role="group" aria-labelledby="itlab"><button type="button" class="st" id="itm" aria-label="Fewer iterations">&minus;</button><input type="number" id="it" min="1" max="5000" step="any" value="80" aria-label="Iterations: how many steps a point is followed"><button type="button" class="st" id="itp" aria-label="More iterations">+</button></span>
-<span class="sep"></span><label class="lab" for="colour">Colour</label><select id="colour"><option value="0">plain</option><option value="1">by bulb</option><option value="2">by page</option><option value="3">by path</option></select>
+<span class="sep"></span><label class="lab" for="colour">Colour</label><select id="colour"><option value="0">plain</option><option value="1" selected>by bulb</option><option value="2">by page</option><option value="3">by path</option></select>
 <span class="sep"></span><button id="axes" aria-pressed="false">Axes and grid</button><span class="sep"></span>
 <button id="reset">Reset view</button><button id="top">From above</button><button id="sidev">From the side</button>
 <button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="mid">To the middle bulb</button>
@@ -167,7 +167,7 @@ function ruleShow(){const R=RULES[verSel];
   $("step").textContent=R?R.text+"\n\nA point p = (x, y, h) is kept if it never leaves the ball of radius 4 under  p <- square(p) + c,  c = (c's x, c's y, c height).\nThe Mandelbrot solid of this rule: the point is c, and 0 is followed.":RULE1;
   $("ch").hidden=$("chlab").hidden=!R;}
 let cur=DATA[Q.get("f")]&&Q.get("f")!=="typed"?Q.get("f"):ORDER[0], rtOK=null, wait=false;
-let steps=80, dustAdd=5, axes=false, colour=0, verSel=RULES[Q.get("v")]?parseInt(Q.get("v"),10):1, cH=parseFloat(Q.get("h"))||0, RULE1="";      // steps: the iterations of a fractal that has an inside; dustAdd: for dust, how many more than 0 takes to leave
+let steps=80, dustAdd=5, axes=false, colour=1, verSel=RULES[Q.get("v")]?parseInt(Q.get("v"),10):1, cH=parseFloat(Q.get("h"))||0, RULE1="";      // steps: the iterations of a fractal that has an inside; dustAdd: for dust, how many more than 0 takes to leave
 const rc=document.getElementById("rt"), $=id=>document.getElementById(id);
 function el(t,a,txt){const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;}
 function press(box,val){for(const b of box.children)if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",b.dataset.v===val?"true":"false");}
