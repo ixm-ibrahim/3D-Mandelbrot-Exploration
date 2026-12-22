@@ -12,13 +12,23 @@ body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-syst
 #app{display:flex;flex-direction:column;height:100%}
 #mid{flex:1;display:flex;min-height:0}
 .dock{display:flex;flex:none}
-.dock.h .side{flex:1;width:auto;min-width:0;height:38vh;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dock.h{flex-direction:column}
+.dockrow{display:flex;min-width:0}
+.dock.h .side{flex:1 1 0;width:auto;min-width:0;height:38vh;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .dock.v #nodes{width:392px}
+.grip,.vsplit{flex:none;background:var(--line);touch-action:none;position:relative;z-index:6;transition:background .12s}
+.grip.v{width:5px;cursor:col-resize}
+.grip.h{height:5px;cursor:row-resize}
+.grip[hidden],.vsplit[hidden]{display:none}
+.vsplit{width:6px;cursor:col-resize;background:#000}
+#views.stack{flex-direction:column}
+#views.stack .vsplit{width:auto;height:6px;cursor:row-resize}
+.grip:hover,.grip.on,.vsplit:hover,.vsplit.on{background:var(--acc)}
 .side.moving{opacity:.55}
 #dockHint{position:fixed;z-index:50;background:rgba(106,167,255,.22);border:2px solid var(--acc);border-radius:6px;pointer-events:none}
 #dockHint[hidden]{display:none}
-#views{flex:1;display:flex;min-width:0;gap:2px;background:#000}
-.view{position:relative;flex:1;min-width:0;overflow:hidden;background:#07080b;touch-action:none;cursor:grab}
+#views{flex:1;display:flex;min-width:0;min-height:0;background:#000}
+.view{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;background:#07080b;touch-action:none;cursor:grab}
 .view.drag{cursor:grabbing}
 .view[hidden]{display:none}
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -26,6 +36,14 @@ body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-syst
 .tag{position:absolute;left:10px;top:8px;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
 .tag small{font-weight:400;color:var(--dim);margin-left:6px}
 .stat{position:absolute;left:10px;bottom:8px;right:10px;color:var(--dim);font:11px/1.3 ui-monospace,Consolas,monospace;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbtn{position:absolute;right:8px;top:6px;z-index:3;font-size:11px;padding:2px 8px;background:rgba(20,24,33,.72);opacity:.8}
+.vbtn:hover{opacity:1}
+.bar{position:absolute;left:0;right:0;top:0;height:3px;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;overflow:hidden;background:rgba(106,167,255,.16)}
+.bar.on{opacity:1}
+.bar i{display:block;height:100%;width:0;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.bar.wait i{width:34%;animation:barrun 1.05s linear infinite}
+@keyframes barrun{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.stat b{color:var(--acc);font-weight:600}
 .err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--warn)}
 .cdot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ffe23d;border:2px solid #101010;box-shadow:0 0 0 2px #fff,0 1px 6px #000;cursor:grab;touch-action:none;z-index:3}
 .cdot:hover{box-shadow:0 0 0 3px #fff,0 1px 8px #000}
@@ -45,6 +63,8 @@ body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-syst
 .sticky h1 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sticky h1 span.lab{flex:none}
 .sticky h1 select{flex:1;min-width:0;width:auto;font-weight:400}
+.sticky .toprow{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12px;color:var(--dim)}
+.sticky .toprow select{flex:1;min-width:0;width:auto}
 #panel{display:flex;flex-direction:column;padding-bottom:0}
 #panel>*{flex:none}
 .btns.endbar{position:sticky;bottom:0;z-index:5;background:var(--panel);margin:auto -12px 0;padding:8px 12px 10px;border-top:1px solid var(--line)}
@@ -139,8 +159,9 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
   <div id="mid">
     <div class="dock v" id="dockLeft"><aside id="panel" class="side"></aside></div>
     <main id="views">
-      <section class="view" id="viewM"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="tag"></div><div class="stat"></div></section>
-      <section class="view" id="viewJ"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="tag"></div><div class="stat"></div></section>
+      <section class="view" id="viewM"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="bar"><i></i></div><div class="tag"></div><div class="stat"></div><button class="vbtn" title="This picture as the page opens with it. With the two pictures moving together, both">Reset view</button></section>
+      <div class="vsplit" id="vsplit" title="Drag: more room for one picture, less for the other. Double-click: equal"></div>
+      <section class="view" id="viewJ"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="bar"><i></i></div><div class="tag"></div><div class="stat"></div><button class="vbtn" title="This picture as the page opens with it. With the two pictures moving together, both">Reset view</button></section>
     </main>
     <div class="dock v" id="dockRight"><aside id="nodes" class="side"></aside></div>
   </div>
@@ -255,7 +276,7 @@ const bulbProg = angle => () => ({
       op('pow', 'z.magnitude', 'z.magnitude', 'power', null, 'the length'),
       op('mul', 'z.theta', 'z.theta', 'power', null, 'the angle round the z axis'),
       op('mul', 'z.' + angle, 'z.' + angle, 'power', null, angle === 'phi' ? 'the angle up from the xy plane' : 'the angle down from the z axis'),
-    ], true),
+    ]),
     op('add', 'z', 'z', 'c'),
   ],
   post: [],
@@ -999,6 +1020,7 @@ const DEFAULTS = () => ({
   docks: { left: ['panel'], right: ['nodes'], top: [], bottom: [] },          // which panels stand at which edge, in their order
   nodesShut: false, allAdv: false, speed: 600,
   filed: {}, secOpen: { pre: false, iter: false, post: false },
+  sizes: { panel: {}, nodes: {} }, split: 0.5, stack: false,
   cam: { M: defaultCam(false), J: defaultCam(true) },
 });
 let S = DEFAULTS();
@@ -1054,7 +1076,10 @@ class View {
     this.el = el; this.julia = julia; this.key = julia ? 'J' : 'M';
     this.canvas = el.querySelector('canvas.gl'); this.ov = el.querySelector('canvas.ov'); this.octx = this.ov.getContext('2d');
     this.tag = el.querySelector('.tag'); this.stat = el.querySelector('.stat');
+    this.bar = el.querySelector('.bar');
+    const rb = el.querySelector('.vbtn'); rb.addEventListener('pointerdown', e => e.stopPropagation()); rb.addEventListener('click', () => { if (S.link) setView('reset'); else this.reset(); });
     this.small = 3; this.strip = 0; this.dirty = true; this.sharp = null; this.done = false; this.changed = 0; this.last = 0; this.anim = null; this.hold = null;
+    this.pending = null; this.log = ''; this.F = null;
     this.gl = this.canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' });
     if (!this.gl) { this.fail('This page needs WebGL 2, which this browser does not offer.'); return; }
     this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
@@ -1084,24 +1109,43 @@ class View {
     gl.bindTexture(gl.TEXTURE_2D, this.ptex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.pfbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ptex, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    this.prog = null; this.built = null;
+    this.prog = null; this.built = null; this.pending = null;
+    this.par = gl.getExtension('KHR_parallel_shader_compile');          // the graphics card compiles while the page goes on
   }
-  // compile the shader for the formula as it stands -> '' or what the compiler says is wrong (the picture then keeps the old shader)
+  // Compile the shader for the formula as it stands. The page does not wait for it: the picture keeps the shader it
+  // has, a bar runs over it, and poll() (every frame) takes the new shader when it is ready, or what the compiler
+  // says is wrong with it (log; the picture then keeps the old shader).
   build() {
-    const gl = this.gl; if (!gl) return 'no WebGL 2';
+    const gl = this.gl; if (!gl) return;
     const src = fragSource(this.julia);
-    if (src === this.built && this.prog) { this.touch(); return ''; }
+    if (this.pending) { if (this.pending.src === src) return; this.drop(this.pending); this.pending = null; }
+    if (src === this.built && this.prog) { this.log = ''; this.F = F; this.touch(); return; }
     const sh = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
     const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, src), p = gl.createProgram();
     gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
-    const ok = gl.getProgramParameter(p, gl.LINK_STATUS);
-    const log = ok ? '' : (gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(p) || 'the shader did not compile');
-    gl.deleteShader(vs); gl.deleteShader(fs);
-    if (!ok) { gl.deleteProgram(p); return log; }
-    if (this.prog) gl.deleteProgram(this.prog);
-    this.prog = p; this.built = src; this.loc = {}; this.touch();
-    return '';
+    this.pending = { p, vs, fs, src, F, frames: 0 };
+    this.status();
   }
+  drop(q) { const gl = this.gl; gl.deleteShader(q.vs); gl.deleteShader(q.fs); gl.deleteProgram(q.p); }
+  poll() {
+    const q = this.pending, gl = this.gl; q.frames++;
+    if (this.par ? !gl.getProgramParameter(q.p, this.par.COMPLETION_STATUS_KHR) : q.frames < 3) return;          // (without the extension: two frames for the bar to show, then the wait)
+    this.pending = null;
+    const ok = gl.getProgramParameter(q.p, gl.LINK_STATUS);
+    this.log = ok ? '' : (gl.getShaderInfoLog(q.fs) || gl.getProgramInfoLog(q.p) || 'the shader did not compile');
+    gl.deleteShader(q.vs); gl.deleteShader(q.fs);
+    if (!ok) gl.deleteProgram(q.p);
+    else {
+      if (this.prog) gl.deleteProgram(this.prog);
+      this.prog = q.p; this.built = q.src; this.F = q.F; this.loc = {};
+      this.small = Math.max(this.small, 5);                              // how slow the new shader is is not known yet: a small picture first
+      if (!this.el.hidden) this.resize();
+      this.touch();
+    }
+    showLog(); this.status();
+  }
+  // this picture as the page opens with it
+  reset() { const d = defaultCam(this.julia); this.fly({ target: d.target, dist: this.fitDist(), yaw: d.yaw, pitch: d.pitch, fit: true }, 320, false); }
   u(name) { return name in this.loc ? this.loc[name] : (this.loc[name] = this.gl.getUniformLocation(this.prog, name)); }
 
   resize() {
@@ -1133,7 +1177,7 @@ class View {
     gl.uniform1i(this.u('uJulia'), this.julia ? 1 : 0);
     gl.uniform3fv(this.u('uC'), S.c);
     gl.uniform1i(this.u('uIter'), iterNow()); gl.uniform1f(this.u('uBail'), S.bail);
-    const arr = new Float32Array(64); F.uni.forEach((get, i) => { const v = +get(); arr[i] = isFinite(v) ? v : 0; }); gl.uniform1fv(this.u('uP[0]'), arr);
+    const arr = new Float32Array(64); (this.F || F).uni.forEach((get, i) => { const v = +get(); arr[i] = isFinite(v) ? v : 0; }); gl.uniform1fv(this.u('uP[0]'), arr);          // (the numbers of the formula this shader was made for)
     gl.uniform1f(this.u('uH'), clamp(this.cam.dist * TAN / hh, 1e-5, 1e-3));
     gl.uniform1f(this.u('uDetail'), S.detail); gl.uniform1f(this.u('uFudge'), S.fudge); gl.uniform1f(this.u('uBound'), S.bound);
     gl.uniform1i(this.u('uSteps'), o.steps);
@@ -1175,6 +1219,7 @@ class View {
     s.y += hh;
   }
   frame(now) {
+    if (this.pending && !this.lost) this.poll();
     if (!this.shown) return;
     const dt = now - this.last; this.last = now;
     if (this.anim) this.animate(now);
@@ -1258,7 +1303,7 @@ class View {
     const el = this.el, pts = new Map(); let moved = false, begin = null, pinch = null;
     el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('pointerdown', e => {
-      if (e.target.closest('.cdot,.tempreset')) return;
+      if (e.target.closest('.cdot,.tempreset,.vbtn')) return;
       el.setPointerCapture(e.pointerId); pts.set(e.pointerId, this.local(e)); this.anim = null;
       if (pts.size === 1) { moved = false; begin = { xy: this.local(e), pan: e.button !== 0 || e.shiftKey || e.ctrlKey }; }
       else if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; moved = true; }
@@ -1406,8 +1451,13 @@ class View {
   }
   status() {
     const c = this.cam, z = this.fitDist() / c.dist;
-    const state = this.sharp ? 'sharpening ' + Math.round(100 * this.sharp.y / this.canvas.height) + '%' : (this.done ? 'sharp in ' + (this.ms / 1000).toFixed(2) + ' s' : 'moving');
-    this.stat.textContent = 'centre (' + c.target.map(v => fmt(v, 6)).join(', ') + ')   zoom ×' + fmt(z, 3) + '   ' + this.canvas.width + '×' + this.canvas.height + '   ' + state;
+    const part = this.sharp ? this.sharp.y / this.canvas.height : 0;
+    const state = this.pending ? '<b>working out the formula…</b>' : (this.sharp ? '<b>drawing ' + Math.round(100 * part) + '%</b>' : (this.done ? 'sharp in ' + (this.ms / 1000).toFixed(2) + ' s' : '<b>moving</b>'));
+    this.stat.innerHTML = 'centre (' + c.target.map(v => fmt(v, 6)).join(', ') + ')   zoom ×' + fmt(z, 3) + '   ' + this.canvas.width + '×' + this.canvas.height + '   ' + state;
+    // the bar along the top of the picture: it runs while the formula is worked out or the picture is about to be drawn, it fills while the picture is drawn, it goes when the picture is done
+    const wait = !!this.pending || (!this.sharp && !this.done), on = wait || !!this.sharp;
+    this.bar.classList.toggle('on', on); this.bar.classList.toggle('wait', wait);
+    this.bar.firstElementChild.style.width = wait ? '' : (100 * part).toFixed(1) + '%';
   }
 }
 
@@ -1457,13 +1507,36 @@ function loadHash() {
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
     if (!Array.isArray(d.customP) || d.customP.length !== 4) d.customP = [1, 1, 0, 0];
     const filed = {}; for (const [k, v] of Object.entries(d.filed || {})) if (FORMULAS[k] && FORMULAS[k].kind !== 'known' && (v === 'now' || v === 'old')) filed[k] = v;
+    const sizes = { panel: {}, nodes: {} };
+    for (const id of ['panel', 'nodes']) for (const e of edges) { const v = d.sizes && d.sizes[id] && d.sizes[id][e]; if (typeof v === 'number' && v >= 60 && v <= 6000) sizes[id][e] = Math.round(v); }
+    d.sizes = sizes; d.split = typeof d.split === 'number' && d.split > 0.05 && d.split < 0.95 ? d.split : 0.5;
     d.filed = filed; d.secOpen = { pre: !!(d.secOpen && d.secOpen.pre === true), iter: !!(d.secOpen && d.secOpen.iter === true), post: !!(d.secOpen && d.secOpen.post === true) };
     for (const k of ['M', 'J']) if (!d.cam[k] || !Array.isArray(d.cam[k].target)) d.cam[k] = defaultCam(k === 'J');
     S = d;
   } catch (e) { /* an address that is not a saved state: start fresh */ }
 }
 
-function section(title, open) { const d = h('details', { open: !!open }, h('summary', {}, title)); panel.append(d); return d; }
+// A section opens and shuts gradually, so the eye can follow what moves.
+const QUIET = matchMedia('(prefers-reduced-motion: reduce)');
+function glide(el, from, to, then) {
+  if (el._glide) el._glide.cancel();
+  if (QUIET.matches || Math.abs(to - from) < 2) { if (then) then(); return; }
+  el.style.overflow = 'hidden';
+  const a = el._glide = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 200, easing: 'ease-in-out' });
+  const end = () => { if (el._glide === a) { el._glide = null; el.style.overflow = ''; } };
+  a.onfinish = () => { end(); if (then) then(); }; a.oncancel = end;
+}
+function smooth(d) {
+  d.querySelector('summary').addEventListener('click', e => {
+    e.preventDefault();
+    const from = d.getBoundingClientRect().height, cs = getComputedStyle(d);
+    if (!d.open) { d.open = true; glide(d, from, d.getBoundingClientRect().height); return; }
+    const shut = e.currentTarget.getBoundingClientRect().height + ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((a, k) => a + parseFloat(cs[k]), 0);
+    glide(d, from, shut, () => { d.open = false; });          // (it stays open until it has shrunk, so what is in it is seen going)
+  });
+  return d;
+}
+function section(title, open) { const d = smooth(h('details', { open: !!open }, h('summary', {}, title))); panel.append(d); return d; }
 const INCS = [0.1, 0.01, 0.001, 0.0001, 0.00001];
 // A slider with its number. o.inc(): the increment. A slider cannot be placed finer than about a 400th of its width,
 // so with a small increment it shows only the stretch around the value (200 increments each way) and moves with it.
@@ -1500,6 +1573,24 @@ function select(parent, o) {
   refreshTo.push(show); show();
   return s;
 }
+// The Julia sets that have a name. The list shows the one that c is, if it is one; it stands in the settings and on
+// top of the formula panel.
+const KNOWN_C = [['-1,0,0', 'Basilica (-1)'], ['-0.122561,0.744862,0', 'Rabbit'], ['-0.75,0,0', 'San Marco (-0.75)'], ['-1.754878,0,0', 'Airplane'],
+  ['-0.156,1.032,0', 'Kokopelli'], ['0,1,0', 'Dendrite (i)'], ['0.25,0,0', 'Cauliflower (0.25)'], ['-0.390541,-0.586788,0', 'Siegel disc'], ['0.28,0.53,0', 'Period 4 bulb'],
+  ['0.3,0.5,0', 'Disconnected (0.3, 0.5)'], ['-0.5,0,0.6', 'c off the plane (-0.5, 0, 0.6)']];
+function cPicker() {
+  const s = h('select', { class: 'cpick', title: "The Julia picture's c: Julia sets that have a name" }), none = h('option', { value: '' });
+  s.append(none); for (const [v, t] of KNOWN_C) s.append(h('option', { value: v }, t));
+  const show = () => {
+    const at = KNOWN_C.find(([v]) => v.split(',').every((t, i) => Math.abs(+t - S.c[i]) < 5e-7));
+    none.textContent = at ? 'pick a known c…' : 'c = (' + S.c.map(v => fmt(v, 4)).join(', ') + ')';
+    s.value = at ? at[0] : '';
+  };
+  s.addEventListener('change', () => { if (s.value) S.c = s.value.split(',').map(Number); syncUI(); touchAll(); });
+  refreshTo.push(show); show(); s._show = show;
+  return s;
+}
+const cShown = () => document.querySelectorAll('select.cpick').forEach(s => s._show());          // c was changed by a slider: the lists say which c it is now
 // which part of the list of formulas a formula stands in
 const kindOf = k => (FORMULAS[k].kind === 'known' ? 'known' : (S.filed[k] === 'now' || S.filed[k] === 'old' ? S.filed[k] : FORMULAS[k].kind));
 // The list of formulas in its three parts. The same list stands in the settings and on top of the formula panel.
@@ -1531,22 +1622,22 @@ function check(parent, label, key, after, title) {
 function button(parent, text, fn, title, cls) { const b = h('button', { title: title || '', class: cls || '' }, text); b.addEventListener('click', fn); parent.append(b); return b; }
 
 // ---------------------------------------------------------------------------------------------------------------------
-let shaderLog = '';
 function rebuild() {
-  recompile(); shaderLog = '';
-  for (const v of [VM, VJ]) if (v.gl && (!v.el.hidden || v.prog)) shaderLog = v.build() || shaderLog;
+  recompile();
+  for (const v of [VM, VJ]) if (v.gl && (!v.el.hidden || v.prog || v.pending)) v.build();
   showLog(); touchAll();
 }
 function setMode(m) {
   S.mode = m;
   VM.el.hidden = m === 'julia'; VJ.el.hidden = m === 'mandel';
-  for (const v of [VM, VJ]) if (!v.el.hidden && v.gl) { if (!v.prog) shaderLog = v.build() || shaderLog; v.resize(); }
+  $('#vsplit').hidden = m !== 'both';
+  for (const v of [VM, VJ]) if (!v.el.hidden && v.gl) { if (!v.prog && !v.pending) v.build(); v.resize(); }
   syncUI(); touchAll();
 }
 function setJuliaC(p) { S.c = [0, 1, 2].map(i => Math.round(p[i] * 1e7) / 1e7); syncUI(); touchAll(); }
 function setView(name) {
   for (const v of [VM, VJ]) {
-    if (name === 'reset') { const d = defaultCam(v.julia); v.fly({ target: d.target, dist: v.fitDist(), yaw: d.yaw, pitch: d.pitch, fit: true }, 320, false); }
+    if (name === 'reset') v.reset();
     else v.fly({ yaw: VIEWS[name][0] * DEG, pitch: VIEWS[name][1] * DEG }, 320, false);
   }
 }
@@ -1570,12 +1661,9 @@ function buildPanel() {
 
   // Julia c
   const sj = section('Julia: c', true);
-  const PRE = [['', 'pick a known c…'], ['-1,0,0', 'Basilica (-1)'], ['-0.122561,0.744862,0', 'Rabbit'], ['-0.75,0,0', 'San Marco (-0.75)'], ['-1.754878,0,0', 'Airplane'],
-    ['-0.156,1.032,0', 'Kokopelli'], ['0,1,0', 'Dendrite (i)'], ['0.25,0,0', 'Cauliflower (0.25)'], ['-0.390541,-0.586788,0', 'Siegel disc'], ['0.28,0.53,0', 'Period 4 bulb'],
-    ['0.3,0.5,0', 'Disconnected (0.3, 0.5)'], ['-0.5,0,0.6', 'c off the plane (-0.5, 0, 0.6)']];
-  const ps = select(sj, { label: 'Known c', text: true, options: PRE, get: () => '', set: v => { if (v) S.c = v.split(',').map(Number); }, after: () => { ps.value = ''; syncUI(); touchAll(); } });
+  sj.append(h('div', { class: 'row two' }, h('label', { title: 'Julia sets that have a name. The same list is on top of the formula panel' }, 'Known c'), cPicker()));
   select(sj, { label: 'Increment', options: INCS.map(v => [v, String(v)]), get: () => S.cInc, set: v => { S.cInc = v; }, after: () => { syncUI(); stateChanged(); }, title: 'The step of the three sliders below, and of the wheel while the dot is held' });
-  ['x', 'y', 'z'].forEach((nm, i) => range(sj, { label: 'c ' + nm, min: -2, max: 2, step: 0.01, inc: () => S.cInc, get: () => S.c[i], set: v => { S.c[i] = v; } }));
+  ['x', 'y', 'z'].forEach((nm, i) => range(sj, { label: 'c ' + nm, min: -2, max: 2, step: 0.01, inc: () => S.cInc, get: () => S.c[i], set: v => { S.c[i] = v; }, after: () => { cShown(); touchAll(); } }));
   const jb = h('div', { class: 'btns' }); sj.append(jb);
   const pb = button(jb, 'Pick c on the Mandelbrot', () => { S.dot = !S.dot; syncUI(); touchAll(); }, 'Shows or hides the yellow dot at c on the Mandelbrot picture');
   refreshTo.push(() => pb.classList.toggle('on', S.dot));
@@ -1597,6 +1685,7 @@ function buildPanel() {
   button(vb, 'Reset view', () => setView('reset'), 'Back to the picture the page opens with (R)');
   const vc = h('div', { class: 'checks' }); sv.append(vc);
   check(vc, 'Move both views together', 'link', () => stateChanged(), 'A turn, a slide or a zoom in one picture is made in the other as well');
+  check(vc, 'One above the other', 'stack', () => { layoutViews(); stateChanged(); }, 'Side by side: the Mandelbrot picture stands above the Julia picture, not to its left. The line between them is dragged either way');
   check(vc, 'Grid', 'grid'); check(vc, 'Axes', 'axes'); check(vc, 'Numbers', 'labels'); check(vc, 'Show through solid', 'through'); check(vc, 'No perspective', 'ortho');
 
   // colour
@@ -1631,7 +1720,7 @@ function buildPanel() {
   const end = h('div', { class: 'btns endbar' }); panel.append(end);
   button(end, 'Save picture', savePicture);
   button(end, 'Copy link', async e => { clearTimeout(hashTimer); hashNow(); try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; } catch (x) { e.target.textContent = 'The link is in the address bar'; } setTimeout(() => { e.target.textContent = 'Copy link'; }, 1600); }, 'A link that opens this page with these settings and this view');
-  button(end, 'Reset everything', () => { S = DEFAULTS(); selected.clear(); setPlay(null); applyDocks(); buildPanel(); rebuild(); buildNodes(); setMode(S.mode); });
+  button(end, 'Reset everything', () => { S = DEFAULTS(); selected.clear(); setPlay(null); applyDocks(); layoutViews(); buildPanel(); rebuild(); buildNodes(); setMode(S.mode); });
 }
 
 function savePicture() {
@@ -1662,7 +1751,7 @@ const advanced = new WeakSet();          // the nodes that show all their option
 const selected = new Set();              // the nodes that are chosen
 let lastChosen = null, logEl = null, playUI = null, playing = false, playNext = 0;
 
-function showLog() { if (logEl) { logEl.textContent = shaderLog; logEl.hidden = !shaderLog; } }
+function showLog() { const t = VM.log || VJ.log || ''; if (logEl) { logEl.textContent = t; logEl.hidden = !t; } }
 function nodesChanged() { rebuild(); buildNodes(); }
 
 // ---- the player: the picture after k iterations only
@@ -1736,7 +1825,7 @@ function moveNode(list, i, dir) {
 function mergeChosen() {
   const items = everyNode().filter(x => selected.has(x.n) && !x.up.some(g => selected.has(g)));
   if (!items.length) return;
-  const g = grp('New node', '', items.map(x => x.n), true);
+  const g = grp('New node', '', items.map(x => x.n));          // a combined node starts closed
   for (const x of items.slice(1)) x.list.splice(x.list.indexOf(x.n), 1);
   items[0].list.splice(items[0].list.indexOf(items[0].n), 1, g);
   selected.clear(); advanced.add(g); nodesChanged();
@@ -1846,9 +1935,17 @@ function place(n, field, out, all) {
 const errorOf = n => F.errors.get(n) || (n.type === 'group' && n.on !== false ? (flatten(n.nodes).map(k => F.errors.get(k)).find(Boolean) || '') && 'A node in here has something wrong.' : '');
 const KIND = { slider: ' num', start: ' fixed', group: ' grp', math: ' math' };
 // one node as a card. label: its number. inside: the group it is in. closed: it is shown through a closed group, where nothing is moved
+const cardOf = new WeakMap();           // a node -> its card as it is drawn now
+// the list is drawn again after a change to node n, and n's card grows or shrinks to its new height
+function redrawFrom(n, change) {
+  const a = cardOf.get(n), from = a && a.isConnected ? a.getBoundingClientRect().height : 0;
+  change();
+  const b = cardOf.get(n); if (b && from) glide(b, from, b.getBoundingClientRect().height);
+}
 function nodeCard(n, list, i, label, inside, closed) {
   const all = S.allAdv || advanced.has(n), err = errorOf(n);
   const card = h('div', { class: 'node' + (KIND[n.type] || '') + (n.on === false ? ' off' : '') + (err ? ' bad' : '') + (selected.has(n) ? ' sel' : '') });
+  if (!closed) cardOf.set(n, card);
   const head = h('div', { class: 'nhead' }); card.append(head);
   const badge = h('span', { class: 'nnum', title: closed ? 'The place of this node in the order' : 'The place of this node in the order. Drag it to move the node. Click it to choose the node: chosen nodes can be merged into one.' }, label);
   if (!closed) grip(badge, card, n, list);
@@ -1876,8 +1973,8 @@ function nodeCard(n, list, i, label, inside, closed) {
     button(tools, '↓', () => moveNode(list, i, 1), 'Later', 'mini');
     button(tools, '✕', () => { list.splice(i, 1); selected.delete(n); nodesChanged(); }, 'Take this node away', 'mini');
   }
-  if (n.type === 'group') button(tools, n.open ? '▾' : '▸', () => { n.open = !n.open; buildNodes(); stateChanged(); }, n.open ? 'Close: show only the name' : 'Open: show the ' + n.nodes.length + ' nodes this is made of', 'mini');
-  button(tools, '⋯', () => { if (advanced.has(n)) advanced.delete(n); else advanced.add(n); buildNodes(); }, all ? 'Show only what matters' : 'Show all of this node: what it does, what it reads and writes, its note, its place in the list', 'mini' + (advanced.has(n) ? ' on' : ''));
+  if (n.type === 'group') button(tools, n.open ? '▾' : '▸', () => redrawFrom(n, () => { n.open = !n.open; buildNodes(); stateChanged(); }), n.open ? 'Close: show only the name' : 'Open: show the ' + n.nodes.length + ' nodes this is made of', 'mini');
+  button(tools, '⋯', () => redrawFrom(n, () => { if (advanced.has(n)) advanced.delete(n); else advanced.add(n); buildNodes(); }), all ? 'Show only what matters' : 'Show all of this node: what it does, what it reads and writes, its note, its place in the list', 'mini' + (advanced.has(n) ? ' on' : ''));
 
   if (n.type === 'start') card.append(h('div', { class: 'neq' }, h('span', { class: 'sym' }, 'Mandelbrot:'), 'z = 0, c = p', h('span', { class: 'sym' }, '  Julia:'), 'z = p, c = k'));
   else if (n.type === 'slider') {
@@ -1978,11 +2075,12 @@ function buildCustom() {
 function buildNodes() {
   const at = nodesEl.scrollTop, f = FORMULAS[S.formula];
   nodesEl.textContent = ''; nodeRefreshers.length = 0; refreshTo = nodeRefreshers;
-  nodesEl.classList.toggle('shut', S.nodesShut);
+  nodesEl.classList.toggle('shut', S.nodesShut); layoutDocks();
   const head = h('div', { class: 'sticky' }), h1 = h('h1', { title: BAR_TITLE }); nodesEl.append(head); head.append(h1);
   button(h1, '☰', () => { S.nodesShut = !S.nodesShut; buildNodes(); stateChanged(); }, 'Fold this panel away, or bring it back', 'mini').id = 'nodesToggle';
   h1.append(h('span', { class: 'lab' }, 'Formula'), formulaPicker());
   button(h1, 'Start again', () => { if (f.custom) { S.custom = CUSTOM_DEFAULT; S.customP = [1, 1, 0, 0]; } else delete S.progs[S.formula]; selected.clear(); nodesChanged(); }, 'Put this formula back as it was', 'mini');
+  head.append(h('div', { class: 'toprow' }, h('span', { title: "The Julia picture's c" }, 'Julia'), cPicker()));
   buildPlayer(head);
   const bar = h('div', { class: 'nbar' }); head.append(bar);
   if (f.kind !== 'known') {                                               // an attempt: which part of the list it stands in
@@ -2014,7 +2112,7 @@ function buildNodes() {
       const what = !list.length ? 'no nodes' : (list.length === 1 ? 'node ' + first : 'nodes ' + first + ' to ' + count);
       const sum = h('summary', { title: hint }, h('b', {}, title), h('small', {}, what), bad ? h('small', { class: 'bad' }, 'something is wrong in here') : '');
       const sec = h('details', { class: 'nsec', open: !!S.secOpen[key] }, sum, h('div', { class: 'hint' }, hint), box, addSelect(list));
-      sec.dataset.key = key;
+      sec.dataset.key = key; smooth(sec);
       sec.addEventListener('toggle', () => { if (S.secOpen[key] !== sec.open) { S.secOpen[key] = sec.open; stateChanged(); } });
       nodesEl.append(sec);
     }
@@ -2030,7 +2128,67 @@ function buildNodes() {
 const BAR_TITLE = 'Drag this bar to put the panel at another edge of the window';
 const DOCKS = { left: $('#dockLeft'), right: $('#dockRight'), top: $('#dockTop'), bottom: $('#dockBottom') };
 const PANELS = { panel, nodes: nodesEl };
-function applyDocks() { for (const [edge, el] of Object.entries(DOCKS)) for (const id of S.docks[edge]) el.append(PANELS[id]); }
+// How wide a panel is at the left or right edge, how high at the top or bottom: what it was dragged to at that edge
+// (S.sizes[panel][edge]), else as it comes. The pictures keep at least ROOM of the window.
+const ROOM = [340, 220], LEAST = [190, 100];
+const upright = edge => edge === 'left' || edge === 'right';
+const sizeOf = (id, edge) => { const v = S.sizes[id][edge]; return typeof v === 'number' ? v : (upright(edge) ? (id === 'nodes' ? 392 : 318) : Math.round(innerHeight * 0.38)); };
+const folded = id => id === 'nodes' && S.nodesShut;
+function applyDocks() {
+  const at = { panel: panel.scrollTop, nodes: nodesEl.scrollTop };
+  for (const [edge, el] of Object.entries(DOCKS)) {
+    const ids = S.docks[edge], grip = id => { const g = h('div', { class: 'grip ' + (upright(edge) ? 'v' : 'h'), title: 'Drag to make the panel larger or smaller. Double-click: as it comes' }); g.dataset.edge = edge; g.dataset.id = id; wireGrip(g); return g; };
+    for (const id of ids) el.append(PANELS[id]);                        // (kept in the page while the rest of the edge is cleared)
+    for (const k of [...el.children]) if (!k.classList.contains('side')) { for (const q of [...k.children]) if (q.classList.contains('side')) el.append(q); k.remove(); }
+    if (!ids.length) continue;
+    if (upright(edge)) for (const id of ids) { if (edge === 'left') PANELS[id].after(grip(id)); else PANELS[id].before(grip(id)); }
+    else { const row = h('div', { class: 'dockrow' }); for (const id of ids) row.append(PANELS[id]); el.append(row); if (edge === 'top') el.append(grip(ids[0])); else el.prepend(grip(ids[0])); }
+  }
+  panel.scrollTop = at.panel; nodesEl.scrollTop = at.nodes;
+  layoutDocks();
+}
+// the sizes the panels have now: what they were given, made smaller where the pictures would be left less than ROOM
+function layoutDocks() {
+  const W = innerWidth, H = innerHeight, hs = {};
+  for (const edge of ['top', 'bottom']) { const ids = S.docks[edge].filter(id => !folded(id)); hs[edge] = ids.length ? Math.max(...ids.map(id => sizeOf(id, edge))) : 0; }
+  const roomH = Math.max(2 * LEAST[1], H - ROOM[1] - 12), kh = hs.top + hs.bottom > roomH ? roomH / (hs.top + hs.bottom) : 1;
+  for (const edge of ['top', 'bottom']) for (const id of S.docks[edge]) { PANELS[id].style.width = ''; PANELS[id].style.height = folded(id) ? '' : Math.max(LEAST[1], Math.round(hs[edge] * kh)) + 'px'; }
+  const ids = ['left', 'right'].flatMap(edge => S.docks[edge].map(id => [id, edge])).filter(([id]) => !folded(id));
+  const sum = ids.reduce((a, [id, edge]) => a + sizeOf(id, edge), 0), roomW = Math.max(ids.length * LEAST[0], W - ROOM[0] - 12 - (ids.length < 2 && S.nodesShut ? 34 : 0)), kw = sum > roomW ? roomW / sum : 1;
+  for (const edge of ['left', 'right']) for (const id of S.docks[edge]) { PANELS[id].style.height = ''; PANELS[id].style.width = folded(id) ? '' : Math.max(LEAST[0], Math.round(sizeOf(id, edge) * kw)) + 'px'; }
+  for (const g of document.querySelectorAll('.grip')) g.hidden = upright(g.dataset.edge) ? folded(g.dataset.id) : S.docks[g.dataset.edge].every(folded);
+}
+// the two pictures share their room as S.split says, side by side or one above the other
+function layoutViews() {
+  $('#views').classList.toggle('stack', !!S.stack);
+  VM.el.style.flexGrow = S.split; VJ.el.style.flexGrow = 1 - S.split;
+}
+// a drag that sets a size: start(e) -> what move needs; move(e, what it got); the element is lit while it is dragged
+function dragSize(el, start, move, reset) {
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on');
+    const from = start(e), mv = ev => move(ev, from);
+    const up = () => { el.classList.remove('on'); for (const t of ['pointermove', 'pointerup', 'pointercancel']) el.removeEventListener(t, t === 'pointermove' ? mv : up); stateChanged(); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+  el.addEventListener('dblclick', () => { reset(); stateChanged(); });
+}
+function wireGrip(g) {                                                   // the edge of a panel is dragged: the panel is resized across its edge
+  const edge = g.dataset.edge, id = g.dataset.id, v = upright(edge), sign = edge === 'left' || edge === 'top' ? 1 : -1;
+  dragSize(g, ev => { const r = PANELS[id].getBoundingClientRect(), vr = $('#views').getBoundingClientRect(); return { at: v ? ev.clientX : ev.clientY, size: v ? r.width : r.height, most: (v ? r.width + vr.width - ROOM[0] : r.height + vr.height - ROOM[1]) }; },
+    (ev, f) => {
+      const size = Math.round(clamp(f.size + sign * ((v ? ev.clientX : ev.clientY) - f.at), LEAST[v ? 0 : 1], Math.max(LEAST[v ? 0 : 1], f.most)));
+      for (const k of v ? [id] : S.docks[edge]) S.sizes[k][edge] = size;          // (the panels that share the top or the bottom edge are one strip: one height)
+      layoutDocks();
+    },
+    () => { for (const k of v ? [id] : S.docks[edge]) delete S.sizes[k][edge]; layoutDocks(); });
+}
+dragSize($('#vsplit'), () => null, ev => {
+  const r = $('#views').getBoundingClientRect(), len = S.stack ? r.height : r.width, least = Math.min(0.45, 110 / Math.max(len, 1));
+  S.split = Math.round(clamp(((S.stack ? ev.clientY - r.top : ev.clientX - r.left)) / len, least, 1 - least) * 1e4) / 1e4; layoutViews();
+}, () => { S.split = 0.5; layoutViews(); });
+addEventListener('resize', layoutDocks);
 // the edge nearest a place of the window, where among the panels already there, and the rectangle the panel would take
 function dockSlot(x, y, id) {
   const W = innerWidth, H = innerHeight, d = { left: x, right: W - x, top: y, bottom: H - y };
@@ -2039,10 +2197,10 @@ function dockSlot(x, y, id) {
   let i = 0, rect;
   if (edge === 'left' || edge === 'right') {
     while (i < others.length && x > (others[i].left + others[i].right) / 2) i++;
-    const w = Math.min(id === 'nodes' ? 392 : 318, W * 0.45), b = i < others.length ? others[i].left : (others.length ? others[others.length - 1].right : (edge === 'left' ? 0 : W));
+    const w = Math.min(sizeOf(id, edge), W * 0.45), b = i < others.length ? others[i].left : (others.length ? others[others.length - 1].right : (edge === 'left' ? 0 : W));
     rect = [edge === 'left' ? b : b - w, mid.top, w, mid.height];
   } else {
-    const n = others.length + 1, w = W / n, hh = Math.round(H * 0.38);
+    const n = others.length + 1, w = W / n, hh = Math.min(Math.max(sizeOf(id, edge), ...S.docks[edge].filter(k => k !== id).map(k => sizeOf(k, edge))), H - ROOM[1] - 12);
     i = clamp(Math.floor(x / w), 0, n - 1); rect = [i * w, edge === 'top' ? 0 : H - hh, w, hh];
   }
   return { edge, i, rect };
@@ -2070,7 +2228,7 @@ for (const [id, el] of Object.entries(PANELS)) el.addEventListener('pointerdown'
 // Go
 // =====================================================================================================================
 loadHash();
-applyDocks();
+applyDocks(); layoutViews();
 recompile();
 buildPanel(); buildNodes();
 setMode(S.mode);
