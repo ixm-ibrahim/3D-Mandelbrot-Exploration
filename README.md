@@ -56,23 +56,72 @@ come closest and what is known not to work. No rule passes yet.
 ## The Mandelbulb ray tracer
 
 `mandelbulb-raytracer.html` is a page of its own: one file, no build step and no libraries. Open it from disk. It
-ray-traces a 3D fractal on the graphics card (WebGL 2) from a distance estimate, and it does not share code with the
-lab.
+ray-traces a 3D fractal on the graphics card (WebGL 2), and it does not share code with the lab.
 
-- **Mandelbrot**, **Julia**, or both **side by side**, each with its own camera. "Pick c on the Mandelbrot" (or
-  Alt-click) makes the place under the pointer the Julia picture's c; a yellow dot marks it.
+**The pictures**
+
+- **Mandelbrot**, **Julia**, or both **side by side** (the page opens side by side). The cameras move together
+  ("Move both views together", on to begin with) or each on its own.
 - The **xy grid** and the **x, y, z axes** with numbers. z is up; the top view (the one the page opens with) looks
   down onto the xy plane with x to the right. Buttons: Top, Side, End, Angled, Reset view (keys T, S, E, A, R).
 - Drag turns, Shift-drag or right-drag slides, the wheel zooms, **a click zooms in on the place under it** and
   Shift-click zooms out.
-- Colour **by bulb** (the default): in the Mandelbrot picture the length of the cycle a place settles on, in the
-  Julia picture the point of c's cycle a place is drawn to. Grey: no cycle found. Also by path, by height, by the way
-  the surface faces, plain.
-- Formulas: the Mandelbulb (power, which angle is doubled, burning ship and tricorn variants, turn and tilt), the
-  quaternion z·z + c (slice), and **Custom**, a box that takes one step of the iteration in GLSL with four sliders.
-  A formula is one entry of `FORMULAS` at the top of the file's script.
-- A cut across x, y or z (across z at 0 shows the flat picture), iterations, bailout, and the ray walk's settings.
-- "Copy link" gives an address that opens the page with the same settings and view.
+- **c is a yellow dot on the Mandelbrot picture, and the dot is dragged.** "Pick c on the Mandelbrot" shows or hides
+  it. While it is held, the solid above its height is taken away, so the flat picture at that height shows and the dot
+  stays at its height (the wheel raises or lowers it by the chosen increment). Held still for 3 seconds the view
+  grows about it, again and again up to a limit; on letting go a "Reset view" button stands above the pointer for 3
+  seconds. Alt-click brings the dot to the pointer.
+- Colour **by bulb** (the default): in the Mandelbrot picture the length of the cycle a place settles on; in the
+  Julia picture the point of c's cycle a place is drawn to, and for a c that has no cycle (a c off the flat page, a
+  c outside the solid) the step at which the place's path comes nearest 0. Also by path, by height, by the way the
+  surface faces, plain.
+- A **cut** across x, y or z. A cut face is drawn flat: one brightness and a dark line along its edge, so it cannot
+  be mistaken for the lit surface.
+- Every slider of a place (c, the quaternion's slice, a formula's numbers) has an **increment** beside it.
+- The two **panels** (settings, formula) are dragged by their title to any edge of the window; a blue bar shows where
+  a panel will land, and several panels share an edge. "Copy link" gives an address that opens the page with the same
+  settings, formula, panels and view.
+
+**The formula is a list of nodes**
+
+The formula panel shows the chosen formula as numbered nodes in three lists: before the iterations, every iteration,
+and after the last iteration. The numbers are the order they run in.
+
+- A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
+  (less than, and, or, not, pick), and those of points (dot, cross, unit, a point from parts).
+- The variables: `z`, `c`, `p` (the place of the picture), `k` (the Julia picture's c), and any name written into a
+  node's "out" field, which makes a variable of its own. A part of a point is read or written: `z.x`, `z.y`, `z.z`,
+  `z.w`, `z.magnitude`, `z.rho`, `z.theta`, `z.phi`, `z.polar`. `i` is the iteration, `julia` is 1 in the Julia picture.
+- A **slider** node is a named number with its range and increment. Moving it does not compile anything.
+- A **group** node is a named step made of nodes ("Raise the point to the power"). Choose nodes by their number
+  badges (Shift: a run) and press "Merge into one node"; Split takes a group apart. A node flagged inside a group shows while the
+  group is closed.
+- **Complex arithmetic** (square, multiply, divide, power, conjugate, exponential) are groups of plain nodes.
+- A **custom math** node is a box of lines `name = expression`, any operation, any variable. The formulas the page
+  brings do not use it: they are plain nodes in groups.
+- A node is dragged by its number to any place of any list or group. A node shows its essential fields; "⋯" (or "All
+  options") shows the rest: the operation, every operand, the note, move, delete.
+- The **player** at the top of the panel runs the picture through the iterations, from 0 to the most.
+- The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
+  angle from the z axis, the quaternion z·z + c, **Version 1** (below), Blank (only z + c), and **Custom**, which is a
+  box of GLSL in place of nodes.
+
+**Version 1** is the rule of `learning-tool/site_formula/clean.html` (tag `formula-v1`) as nodes: the point lies down
+beside the nearest of three pages, it is squared and the height with it, and a point laid down beyond a line's end
+stands up again. Its Mandelbrot solid is the squaring alone. The lines of a c (the direction of the spine, where the
+spine and the arm end, the opening) are four sliders, set for c = −1; the notes of the sliders give c = −0.75. The
+earlier page works these numbers out from each c, and for a bent spine (the Rabbit) it uses tables: neither is here.
+For c = −1 and c = −0.75 the nodes keep the same places as the earlier page's own rule (some 0.01% of places differ,
+at the surface, by rounding).
+
+**How a ray finds the surface** (Quality, "Surface found")
+
+- By the stretch along the radius: the usual Mandelbulb distance estimate, measured for any formula (every iteration
+  is done for the place and for the place pushed a thousandth outward). Fast.
+- By three neighbours: the full estimate. Twice the work, and it shows the tears of a formula.
+- By walking to the solid itself: no estimate is trusted; a ray stops where a path first stays. Version 1's Julia
+  picture needs this, since its rule tears space and an estimate is wrong beside a tear. More steps a ray.
+- "As the formula needs" (the default) takes the walk for Version 1's Julia picture and the radius elsewhere.
 
 ## Building and checking
 

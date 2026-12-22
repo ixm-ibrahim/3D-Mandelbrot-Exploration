@@ -9,9 +9,14 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
-#app{display:flex;height:100%}
-#panel{order:0}#views{order:1}#nodes{order:2}
-body.swap #panel{order:2}body.swap #nodes{order:0}
+#app{display:flex;flex-direction:column;height:100%}
+#mid{flex:1;display:flex;min-height:0}
+.dock{display:flex;flex:none}
+.dock.h .side{flex:1;width:auto;min-width:0;height:38vh;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dock.v #nodes{width:392px}
+.side.moving{opacity:.55}
+#dockHint{position:fixed;z-index:50;background:rgba(106,167,255,.22);border:2px solid var(--acc);border-radius:6px;pointer-events:none}
+#dockHint[hidden]{display:none}
 #views{flex:1;display:flex;min-width:0;gap:2px;background:#000}
 .view{position:relative;flex:1;min-width:0;overflow:hidden;background:#07080b;touch-action:none;cursor:grab}
 .view.drag{cursor:grabbing}
@@ -28,13 +33,15 @@ body.swap #panel{order:2}body.swap #nodes{order:0}
 .cdot[hidden]{display:none}
 .tempreset{position:absolute;z-index:4;transform:translate(-50%,-100%);background:#27406b;border-color:var(--acc);box-shadow:0 2px 10px #000;white-space:nowrap}
 .side{width:318px;flex:none;background:var(--panel);border-left:1px solid var(--line);border-right:1px solid var(--line);overflow-y:auto;padding:0 12px 28px}
-#nodes{width:392px}
-#nodes.shut{width:34px;padding:0;overflow:hidden}
+.dock.v #nodes.shut{width:34px;padding:0;overflow:hidden}
+.dock.h #nodes.shut{height:34px;flex:none;width:44px;padding:0;overflow:hidden}
 #nodes.shut>*:not(.sticky){display:none}
 #nodes.shut .sticky{margin:0;padding:8px 3px;border:0}
 #nodes.shut .sticky>*:not(h1),#nodes.shut .sticky h1>*:not(#nodesToggle){display:none}
 .sticky{position:sticky;top:0;z-index:5;background:var(--panel);margin:0 -12px;padding:10px 12px 6px;border-bottom:1px solid var(--line)}
-.sticky h1{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.sticky h1{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px;cursor:grab;user-select:none;touch-action:none}
+.sticky h1::before{content:'⠿';color:var(--dim);font-weight:400}
+#nodes.shut .sticky h1::before{display:none}
 .sticky h1 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 details{border-bottom:1px solid var(--line);padding:7px 0 5px}
 summary{cursor:pointer;font-weight:600;margin-bottom:5px;user-select:none}
@@ -47,7 +54,8 @@ input[type=number],input[type=text],select,textarea{width:100%;background:#0e111
 input[type=number],input[type=text]{font:12px ui-monospace,Consolas,monospace;padding:3px 4px}
 select:disabled,input:disabled{opacity:.45}
 textarea{font:12px/1.4 ui-monospace,Consolas,monospace;min-height:170px;resize:vertical;white-space:pre;tab-size:2}
-#nodes textarea{min-height:52vh}
+textarea.big{min-height:52vh}
+.dock.h textarea.big{min-height:20vh}
 .btns{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
 button{background:#1d2330;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px 9px;font:inherit;cursor:pointer}
 button:hover{border-color:#3a4458}
@@ -76,6 +84,8 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
 .nhead{display:flex;align-items:center;gap:5px;margin-bottom:4px}
 .nhead select,.nhead input[type=text]{width:auto;min-width:0;flex:0 1 auto;font-weight:600}
 .nhead input[type=text]{width:96px}
+.node.grp>.nhead{flex-wrap:wrap}
+.node.grp>.nhead>input[type=text]{flex:1 1 150px;width:150px}
 .nhead .note{flex:1;color:var(--dim);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .neq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:12px ui-monospace,Consolas,monospace}
 .neq select,.neq input{width:auto;font:12px ui-monospace,Consolas,monospace;padding:2px 3px}
@@ -94,17 +104,40 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
 .nmore input{width:64px}.nmore select{width:auto}
 .nerr{color:var(--warn);font-size:12px;margin-top:4px}
 .addnode{margin:4px 0 2px}
+.nnum{flex:none;min-width:22px;text-align:center;font:11px ui-monospace,Consolas,monospace;background:#0e1117;border:1px solid var(--line);border-radius:10px;padding:0 5px;cursor:grab;user-select:none;touch-action:none;color:var(--dim)}
+.nnum:hover{border-color:var(--acc);color:var(--text)}
+.node.sel{outline:2px solid var(--acc);outline-offset:1px}
+.node.sel>.nhead>.nnum{background:var(--acc);color:#06101f;border-color:var(--acc)}
+.node.lifted{opacity:.3}
+.node.ghost{position:fixed;z-index:60;pointer-events:none;opacity:.9;box-shadow:0 6px 22px #000;margin:0}
+.dropline{position:fixed;display:none;height:3px;background:var(--acc);border-radius:2px;z-index:61;pointer-events:none;box-shadow:0 0 6px var(--acc)}
+.node.grp{border-left-color:#ffb057}
+.node.math{border-left-color:#5fd0d0}
+.node.math textarea{min-height:0;resize:vertical;white-space:pre;overflow-x:auto}
+.gnote{color:var(--dim);font-size:12px;margin:0 0 2px 2px}
+.nlist{min-height:14px}
+.node .nlist,.node .nkeys{margin:2px 0 0 4px}
+.node .node{margin:4px 0}
+.nkeys>.node{background:#161b24}
+.nbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--dim)}
+.nbar label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.nbar .chosen{margin-left:auto;color:var(--text)}
 </style>
 </head>
 <body>
 <div id="app">
-  <aside id="panel" class="side"></aside>
-  <main id="views">
-    <section class="view" id="viewM"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="tag"></div><div class="stat"></div></section>
-    <section class="view" id="viewJ"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="tag"></div><div class="stat"></div></section>
-  </main>
-  <aside id="nodes" class="side"></aside>
+  <div class="dock h" id="dockTop"></div>
+  <div id="mid">
+    <div class="dock v" id="dockLeft"><aside id="panel" class="side"></aside></div>
+    <main id="views">
+      <section class="view" id="viewM"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="tag"></div><div class="stat"></div></section>
+      <section class="view" id="viewJ"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="tag"></div><div class="stat"></div></section>
+    </main>
+    <div class="dock v" id="dockRight"><aside id="nodes" class="side"></aside></div>
+  </div>
+  <div class="dock h" id="dockBottom"></div>
 </div>
+<div id="dockHint" hidden></div>
 <script>
 'use strict';
 // =====================================================================================================================
@@ -113,6 +146,8 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
 // A formula is three lists of nodes: those run once before the iterations, those run every iteration, and those run
 // once after the last iteration. A node is one operation: out = a (op) b. A place a node reads or writes is written
 // as text: a number, a variable (z, c, power, ...), or one part of a point (z.x, z.magnitude, z.theta, z.phi, ...).
+// Several nodes can stand under one name as a group (a concept made of smaller steps), and a node can be lines of
+// typed math. The formulas that come with the page are made of the plain operations, in groups where that reads better.
 //
 // The points every formula has:  z  the point that is iterated     c  what is added each iteration
 //                                p  the place in space being asked k  the c picked for the Julia picture
@@ -120,8 +155,10 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
 // A node that writes to a name nobody has used makes that variable; it keeps its value from one iteration to the next.
 // To add a formula: add an entry to FORMULAS. To add an operation: add an entry to OPS.
 // =====================================================================================================================
-const PARTS = ['x', 'y', 'z', 'w', 'magnitude', 'theta', 'phi', 'polar'];
+const PARTS = ['x', 'y', 'z', 'w', 'magnitude', 'rho', 'theta', 'phi', 'polar'];
 const BUILTIN = { z: 'P', c: 'P', p: 'P', k: 'P' };
+// numbers every formula can read: the iteration's number, 1 in the Julia picture (0 in the Mandelbrot one), pi
+const RESERVED = { i: 'float(i)', julia: 'float(uJulia)', pi: '3.14159265' };
 const fn1 = (name, f) => ({ name, n: 1, fn: f, f: a => f + '(' + a + ')' });
 const fn2 = (name, f) => ({ name, n: 2, fn: f, f: (a, b) => f + '(' + a + ',' + b + ')' });
 const bin = (name, sym, g) => ({ name, n: 2, sym, f: (a, b) => '(' + a + g + b + ')' });
@@ -137,23 +174,148 @@ const OPS = {
   atan2: { name: 'Angle of (y, x)', n: 2, fn: 'atan2', f: (a, b) => 'atan(' + a + ',' + b + ')' },
   exp: fn1('Exponential', 'exp'), log: fn1('Logarithm', 'log'), floor: fn1('Round down', 'floor'), sign: fn1('Sign', 'sign'),
   min: fn2('Smaller of', 'min'), max: fn2('Larger of', 'max'), mod: fn2('Remainder', 'mod'),
+  // yes is 1 and no is 0
+  lt: { name: 'Less than', n: 2, sym: '<', in: 'S', out: 'S', f: (a, b) => 'float(' + a + '<' + b + ')' },
+  le: { name: 'Less or equal', n: 2, sym: '≤', in: 'S', out: 'S', f: (a, b) => 'float(' + a + '<=' + b + ')' },
+  and: { name: 'Both (and)', n: 2, fn: 'and', in: 'S', out: 'S', f: (a, b) => 'min(' + a + ',' + b + ')' },
+  or: { name: 'Either (or)', n: 2, fn: 'or', in: 'S', out: 'S', f: (a, b) => 'max(' + a + ',' + b + ')' },
+  not: { name: 'Not', n: 1, fn: 'not', in: 'S', out: 'S', f: a => '(1.0-' + a + ')' },
+  pick: { name: 'Pick: if, then, else', n: 3, fn: 'pick', f: (c, a, b, P) => '(' + c + (P ? '.x' : '') + '>0.5?' + a + ':' + b + ')' },
   dot: { name: 'Dot product', n: 2, fn: 'dot', in: 'P', out: 'S', f: (a, b) => 'dot(' + a + ',' + b + ')' },
   cross: { name: 'Cross product', n: 2, fn: 'cross', in: 'P', out: 'P', f: (a, b) => 'vec4(cross(' + a + '.xyz,' + b + '.xyz),0.0)' },
   unit: { name: 'Unit length', n: 1, fn: 'unit', in: 'P', out: 'P', f: a => 'unit(' + a + ')' },
   pt: { name: 'Point from x, y, z', n: 3, fn: 'point', in: 'S', out: 'P', f: (a, b, c) => 'vec4(' + a + ',' + b + ',' + c + ',0.0)' },
 };
+// the functions a custom math node can call, by the name they are written with
+const MATHFN = Object.fromEntries(Object.entries(OPS).filter(([, o]) => /^[a-z]\w*$/.test(o.fn || '')).map(([k, o]) => [o.fn, k]));
+
+// ---- the kinds of node
+// op: one operation, out = a (op) b.   slider: a number with a name.   start: sets z and c.
+// math: lines of "name = expression", typed.   group: several nodes under one name (a concept made of smaller steps).
 const op = (o, out, a, b, e, note) => ({ type: 'op', op: o, out, a, b: b == null ? '2' : b, e: e == null ? '0' : e, on: true, note: note || '' });
 const off = n => { n.on = false; return n; };
 const num = (name, value, min, max, step, note) => ({ type: 'slider', name, value, min, max, step, on: true, note: note || '' });
 const start = () => ({ type: 'start', on: true });
+const math = (code, note) => ({ type: 'math', code, on: true, note: note || '' });
+const grp = (name, note, nodes, open) => ({ type: 'group', name, note: note || '', nodes, open: !!open, on: true });
+const key = n => { n.key = true; return n; };          // a node of a group that still shows while the group is closed
+
+// Complex numbers: the flat part (x + iy) of a point. Each is a group of plain arithmetic nodes: the first nodes take
+// the points in (ca, cb), the last puts the result (cr) where it goes; the height of the first point is kept.
+const COMPLEX = {
+  csq: ['Complex square', () => grp('Complex square', '(x + iy)·(x + iy) = (x·x − y·y) + i·(2·x·y)', [
+    key(op('set', 'ca', 'z', null, null, 'the point that is squared')),
+    op('mul', 're', 'ca.x', 'ca.x'), op('mul', 'tmp', 'ca.y', 'ca.y'), op('sub', 're', 're', 'tmp', null, 'x·x − y·y'),
+    op('mul', 'im', 'ca.x', 'ca.y'), op('mul', 'im', 'im', '2', null, '2·x·y'),
+    op('pt', 'cr', 're', 'im', 'ca.z', 'the height stays'), key(op('set', 'z', 'cr', null, null, 'where the square goes')),
+  ])],
+  cmul: ['Complex multiply', () => grp('Complex multiply', '(a + ib)·(c + id) = (a·c − b·d) + i·(a·d + b·c)', [
+    key(op('set', 'ca', 'z', null, null, 'the first factor')), key(op('set', 'cb', 'c', null, null, 'the second factor')),
+    op('mul', 're', 'ca.x', 'cb.x'), op('mul', 'tmp', 'ca.y', 'cb.y'), op('sub', 're', 're', 'tmp', null, 'a·c − b·d'),
+    op('mul', 'im', 'ca.x', 'cb.y'), op('mul', 'tmp', 'ca.y', 'cb.x'), op('add', 'im', 'im', 'tmp', null, 'a·d + b·c'),
+    op('pt', 'cr', 're', 'im', 'ca.z', 'the height of the first stays'), key(op('set', 'z', 'cr', null, null, 'where the product goes')),
+  ])],
+  cdiv: ['Complex divide', () => grp('Complex divide', '(a + ib) ÷ (c + id) = ((a·c + b·d) + i·(b·c − a·d)) ÷ (c·c + d·d)', [
+    key(op('set', 'ca', 'z', null, null, 'what is divided')), key(op('set', 'cb', 'c', null, null, 'what it is divided by')),
+    op('mul', 'den', 'cb.x', 'cb.x'), op('mul', 'tmp', 'cb.y', 'cb.y'), op('add', 'den', 'den', 'tmp', null, 'c·c + d·d'),
+    op('mul', 're', 'ca.x', 'cb.x'), op('mul', 'tmp', 'ca.y', 'cb.y'), op('add', 're', 're', 'tmp'), op('div', 're', 're', 'den'),
+    op('mul', 'im', 'ca.y', 'cb.x'), op('mul', 'tmp', 'ca.x', 'cb.y'), op('sub', 'im', 'im', 'tmp'), op('div', 'im', 'im', 'den'),
+    op('pt', 'cr', 're', 'im', 'ca.z', 'the height of the first stays'), key(op('set', 'z', 'cr', null, null, 'where the quotient goes')),
+  ])],
+  cpow: ['Complex power', () => grp('Complex power', 'the distance from the z axis to the power n, the angle round it n times', [
+    key(op('set', 'ca', 'z', null, null, 'the point that is raised')), key(op('set', 'cn', '2', null, null, 'the power n')),
+    op('pow', 'ca.rho', 'ca.rho', 'cn'), op('mul', 'ca.theta', 'ca.theta', 'cn'),
+    key(op('set', 'z', 'ca', null, null, 'where the power goes')),
+  ])],
+  cconj: ['Complex conjugate', () => grp('Complex conjugate', 'x + iy becomes x − iy', [
+    key(op('set', 'ca', 'z', null, null, 'the point that is mirrored')), op('neg', 'ca.y', 'ca.y'), key(op('set', 'z', 'ca', null, null, 'where it goes')),
+  ])],
+  cexp: ['Complex exponential', () => grp('Complex exponential', 'e^(x + iy) = e^x · (cos y + i·sin y)', [
+    key(op('set', 'ca', 'z', null, null, 'the exponent')),
+    op('exp', 'tmp', 'ca.x'), op('cos', 're', 'ca.y'), op('mul', 're', 're', 'tmp'), op('sin', 'im', 'ca.y'), op('mul', 'im', 'im', 'tmp'),
+    op('pt', 'cr', 're', 'im', 'ca.z', 'the height stays'), key(op('set', 'z', 'cr', null, null, 'where it goes')),
+  ])],
+};
+
 const bulbProg = angle => () => ({
   pre: [num('power', 2, 1.5, 16, 0.01, 'the power the point is raised to'), start()],
   iter: [
     off(op('abs', 'z', 'z', null, null, 'switch on: burning ship')),
     off(op('neg', 'z.y', 'z.y', null, null, 'switch on: tricorn')),
-    op('pow', 'z.magnitude', 'z.magnitude', 'power'),
-    op('mul', 'z.theta', 'z.theta', 'power'),
-    op('mul', 'z.' + angle, 'z.' + angle, 'power'),
+    grp('Raise the point to the power', 'in the coordinates of a ball: its length to the power, both its angles times the power', [
+      op('pow', 'z.magnitude', 'z.magnitude', 'power', null, 'the length'),
+      op('mul', 'z.theta', 'z.theta', 'power', null, 'the angle round the z axis'),
+      op('mul', 'z.' + angle, 'z.' + angle, 'power', null, angle === 'phi' ? 'the angle up from the xy plane' : 'the angle down from the z axis'),
+    ], true),
+    op('add', 'z', 'z', 'c'),
+  ],
+  post: [],
+});
+// Version 1 of the formula of the page "A formula for space" (learning-tool/site_formula/clean.html), for a c whose
+// middle bulb has a straight spine and bulbs that meet two at a time (the real line: the Basilica, San Marco), and for
+// a c without lines. One step: the point lies down beside the nearest of three pages, it is squared, the height with
+// it, and a point laid down beyond a line's end stands up again. The lines are four numbers that the earlier page
+// works out from each c; here they are sliders, set for c = -1. A bent spine (the Rabbit) needs that page's tables.
+// The Mandelbrot solid of that page follows 0 by the squaring alone, so steps 1 and 3 are done in the Julia picture only.
+const v1Prog = () => ({
+  pre: [
+    num('spine', 180, 0, 360, 0.01, "the direction of the middle bulb's spine, in degrees. c = −1 and c = −0.75: 180. A c without lines: 0"),
+    num('L', 0.618034, 0, 10, 0.001, "where the spine ends, from 0. c = −1: 0.618034. c = −0.75: 0.5. No end: 10"),
+    num('A', 0.521555, 0, 10, 0.001, "where the arm ends. c = −1: 0.521555. c = −0.75: 0.606658. No end: 10"),
+    num('D', 3.547087, 0, 30, 0.001, 'by how many degrees the quarter beside the page across is opened. c = −1: 3.547087. c = −0.75: 14.11761. A c without lines: 0'),
+    start()],
+  iter: [
+    grp("Into the spine's frame", 'x along the spine, y to its left: the flat part is turned back by the direction of the spine', [
+      op('mul', 'sr', 'spine', '0.01745329', null, 'degrees to radians'),
+      op('sub', 'z.theta', 'z.theta', 'sr'),
+    ]),
+    grp('1. Lie down beside the nearest page', 'the smallest of |x|, |y|, |h| says which page; a quarter turn lays the point down', [
+      op('abs', 'ax', 'z.x'), op('abs', 'ay', 'z.y'), op('abs', 'ah', 'z.z', null, null, 'h, the height, is z.z'),
+      grp('Which page', 'flat: |h| smallest. up: |y| smallest. acr: the page across; arm: there, |y| ≥ |h|', [
+        op('le', 'f1', 'ah', 'ax'), op('le', 'f2', 'ah', 'ay'), op('and', 'flat', 'f1', 'f2', null, 'the flat page: the point stays'),
+        op('le', 'up', 'ay', 'ax'), op('not', 'f1', 'flat'), op('and', 'up', 'up', 'f1', null, 'the upright page'),
+        op('or', 'acr', 'flat', 'up'), op('not', 'acr', 'acr', null, null, 'the page across'),
+        op('le', 'arm', 'ah', 'ay'), op('and', 'arm', 'arm', 'acr', null, 'beside the page across, nearer the arm than the upright'),
+      ]),
+      grp("Beyond a line's end", 'laid down about the spine beyond its end, or about the arm beyond its end: such a point stands up again in step 3', [
+        op('le', 'e1', 'L', 'ax'), op('and', 'e1', 'e1', 'up'), op('le', 'e2', 'A', 'ay'), op('and', 'e2', 'e2', 'arm'),
+        op('or', 'on', 'e1', 'e2'), op('and', 'on', 'on', 'julia'),
+      ]),
+      grp('The three quarter turns', 'about the spine (x, −h, y); about the arm (h, y, −x); about the upright, then the spine (y, −h, −x)', [
+        op('neg', 'nh', 'z.z'), op('neg', 'nx', 'z.x'),
+        op('pt', 'pu', 'z.x', 'nh', 'z.y', 'a quarter about the spine'),
+        op('pt', 'pa', 'z.z', 'z.y', 'nx', 'a quarter about the arm'),
+        op('pt', 'pv', 'z.y', 'nh', 'nx', 'about the upright, then the spine'),
+      ]),
+      op('pick', 'lay', 'arm', 'pa', 'pv', 'the page across: by the arm, or by the upright'),
+      op('pick', 'lay', 'up', 'pu', 'lay', 'the upright page'),
+      op('pick', 'lay', 'flat', 'z', 'lay', 'the flat page: it stays'),
+      grp('The quarter is opened', 'beside the page across the new place is turned towards the arm by D · t·t·(3 − 2t) · (1 − |h|/|x|), t its angle from the arm over 45 degrees', [
+        op('abs', 'oa', 'lay.x'), op('abs', 'ob', 'lay.y'),
+        op('atan2', 'ot', 'oa', 'ob', null, 'the angle from the arm'), op('div', 'ot', 'ot', '0.78539816', null, 't: that angle over 45 degrees'),
+        op('mul', 'ow', 'ot', '2'), op('sub', 'ow', '3', 'ow'), op('mul', 'ow', 'ow', 'ot'), op('mul', 'ow', 'ow', 'ot', null, 't·t·(3 − 2t)'),
+        op('abs', 'of', 'lay.z'), op('max', 'tmp', 'oa', '1e-30'), op('div', 'of', 'of', 'tmp'), op('sub', 'of', '1', 'of'), op('max', 'of', 'of', '0', null, '1 − |h|/|x|, not under 0'),
+        op('mul', 'od', 'D', '0.01745329'), op('mul', 'od', 'od', 'of'), op('mul', 'od', 'od', 'ow', null, 'the turn, in radians'),
+        op('cos', 'oc', 'od'), op('sin', 'os', 'od'),
+        op('mul', 'ox', 'oa', 'oc'), op('mul', 'tmp', 'ob', 'os'), op('sub', 'ox', 'ox', 'tmp'), op('sign', 'tmp', 'lay.x'), op('mul', 'ox', 'ox', 'tmp', null, 'the new x'),
+        op('mul', 'oy', 'ob', 'oc'), op('mul', 'tmp', 'oa', 'os'), op('add', 'oy', 'oy', 'tmp'), op('sign', 'tmp', 'lay.y'), op('mul', 'oy', 'oy', 'tmp', null, 'the new y'),
+        op('pt', 'po', 'ox', 'oy', 'lay.z'),
+        op('pick', 'lay', 'acr', 'po', 'lay', 'only beside the page across'),
+      ]),
+      key(op('pick', 'z', 'julia', 'lay', 'z', 'in the Julia picture only: the Mandelbrot solid follows 0 by step 2 alone')),
+    ]),
+    grp('2. Square, and the height with it', 'z ← z·z for the flat part, h ← h·(2·|z| + |h|), |z| as it was before', [
+      op('set', 'r', 'z.rho', null, null, '|z| of the flat part, before the step'),
+      COMPLEX.csq[1](),
+      op('abs', 'tmp', 'z.z'), op('mul', 'r', 'r', '2'), op('add', 'tmp', 'tmp', 'r', null, '2·|z| + |h|'),
+      op('mul', 'z.z', 'z.z', 'tmp', null, 'the height'),
+    ]),
+    grp('3. Stand up again', "only a point that was laid down beyond a line's end: a quarter about the line step 2 has laid the spine onto", [
+      op('neg', 'tmp', 'z.y'), op('pt', 'st', 'z.x', 'z.z', 'tmp', '(x, h, −y)'), op('pick', 'z', 'on', 'st', 'z'),
+    ]),
+    grp("Out of the spine's frame", 'the squaring has doubled the direction of the spine', [
+      op('add', 'z.theta', 'z.theta', 'sr'), op('add', 'z.theta', 'z.theta', 'sr'),
+    ]),
     op('add', 'z', 'z', 'c'),
   ],
   post: [],
@@ -161,19 +323,22 @@ const bulbProg = angle => () => ({
 const FORMULAS = {
   bulb: { name: 'Mandelbulb', prog: bulbProg('phi') },
   bulbz: { name: 'Mandelbulb, angle from the z axis', prog: bulbProg('polar') },
+  v1: { name: 'Version 1 (lie down, square, stand up)', prog: v1Prog, de: 2 },
   quat: {
     name: 'Quaternion (z·z + c)',
     prog: () => ({
       pre: [num('slice', 0, -1.5, 1.5, 0.01, 'the fourth coordinate of the cut through 4D'), num('c4', 0, -1.5, 1.5, 0.01, "the fourth part of the Julia picture's c"),
         op('set', 'p.w', 'slice'), op('set', 'k.w', 'c4'), start()],
       iter: [
-        op('mul', 't', 'z.x', '2', null, 'twice the first part'),
-        op('dot', 's', 'z', 'z', null, 'x·x + y·y + z·z + w·w'),
-        op('mul', 'r', 'z.x', 'z.x'),
-        op('mul', 'r', 'r', '2'),
-        op('sub', 'r', 'r', 's', null, 'x·x − y·y − z·z − w·w'),
-        op('mul', 'z', 'z', 't'),
-        op('set', 'z.x', 'r'),
+        grp('Square the quaternion', '(x, y, z, w) becomes (x·x − y·y − z·z − w·w, 2·x·y, 2·x·z, 2·x·w)', [
+          op('mul', 't', 'z.x', '2', null, 'twice the first part'),
+          op('dot', 's', 'z', 'z', null, 'x·x + y·y + z·z + w·w'),
+          op('mul', 'r', 'z.x', 'z.x'),
+          op('mul', 'r', 'r', '2'),
+          op('sub', 'r', 'r', 's', null, 'x·x − y·y − z·z − w·w'),
+          op('mul', 'z', 'z', 't', null, 'every part times twice the first'),
+          op('set', 'z.x', 'r', null, null, 'the first part'),
+        ]),
         op('add', 'z', 'z', 'c'),
       ],
       post: [],
@@ -205,40 +370,86 @@ function parsePlace(text) {
   return m ? { name: m[1], part: m[2] || null } : null;
 }
 
+// ---- the text of a custom math node -> its lines, each { out, expr }. A line is  name = expression  with
+// + − × ÷ ^, brackets, < ≤ > ≥ (1 for yes, 0 for no) and the functions of MATHFN. // and # start a remark.
+const MATHOPS = { '+': 'add', '-': 'sub', '*': 'mul', '/': 'div', '^': 'pow' };
+function parseMathLine(text) {
+  const toks = [], re = /\s*(?:(\d+\.?\d*(?:e[-+]?\d+)?|\.\d+(?:e[-+]?\d+)?)|([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?)|(<=|>=|[-+*\/^(),=<>×÷·−≤≥]))/iy;
+  for (let at = 0; at < text.length;) {
+    re.lastIndex = at; const m = re.exec(text);
+    if (!m) throw new Error('"' + text.slice(at).trim().slice(0, 8) + '" is not understood.');
+    if (m[1] != null) toks.push({ num: parseFloat(m[1]) });
+    else if (m[2] != null) toks.push({ name: m[2] });
+    else toks.push({ sym: { '×': '*', '·': '*', '÷': '/', '−': '-', '≤': '<=', '≥': '>=' }[m[3]] || m[3] });
+    at = re.lastIndex;
+  }
+  let k = 0;
+  const peek = s => k < toks.length && toks[k].sym === s, eat = s => (peek(s) ? (k++, true) : false);
+  const need = s => { if (!eat(s)) throw new Error('"' + s + '" is missing.'); };
+  const atom = () => {
+    const t = toks[k++];
+    if (!t) throw new Error('The line stops short.');
+    if ('num' in t) return { num: t.num };
+    if (t.name) {
+      if (!peek('(')) return { place: t.name };
+      if (t.name.includes('.')) throw new Error(t.name + ' is not a function.');
+      k++; const args = [];
+      if (!eat(')')) { do args.push(cmp()); while (eat(',')); need(')'); }
+      return { call: t.name, args };
+    }
+    if (t.sym === '(') { const e = cmp(); need(')'); return e; }
+    throw new Error('"' + t.sym + '" stands where a value should.');
+  };
+  const pw = () => { const a = atom(); return eat('^') ? { bin: 'pow', a, b: un() } : a; };
+  const un = () => (eat('-') ? { neg: un() } : eat('+') ? un() : pw());
+  const chain = (next, syms) => () => { let a = next(); for (;;) { const s = syms.find(peek); if (!s) return a; k++; a = { bin: MATHOPS[s], a, b: next() }; } };
+  const prod = chain(un, ['*', '/']), sum = chain(prod, ['+', '-']);
+  const cmp = () => {
+    const a = sum(), s = ['<=', '>=', '<', '>'].find(peek); if (!s) return a;
+    k++; const b = sum();
+    return s[0] === '<' ? { bin: s === '<' ? 'lt' : 'le', a, b } : { bin: s === '>' ? 'lt' : 'le', a: b, b: a };
+  };
+  if (!toks.length || !toks[0].name || !toks[1] || toks[1].sym !== '=') throw new Error('A line is  name = expression.');
+  k = 2; const expr = cmp();
+  if (k < toks.length) throw new Error('"' + (toks[k].sym || toks[k].name || toks[k].num) + '" is one thing too many.');
+  return { out: toks[0].name, expr };
+}
+function parseMath(code) {
+  const lines = [], errs = [];
+  String(code).split('\n').forEach((raw, i) => {
+    const text = raw.replace(/\/\/.*$|#.*$/, '').trim(); if (!text) return;
+    try { lines.push(parseMathLine(text)); } catch (e) { errs.push('Line ' + (i + 1) + ': ' + e.message); }
+  });
+  return { lines, errs };
+}
+
+// the nodes of a list with every group taken apart (a group that is switched off gives none)
+const flatten = list => list.flatMap(n => (n.type === 'group' ? (n.on === false ? [] : flatten(n.nodes)) : [n]));
+
 // Nodes -> shader text. Every number (a slider's value, a number typed into a node) becomes one entry of uP, so
 // changing a number never compiles anything. Returns the pieces of the shader, the values for uP, the variables
 // (name -> 'S' number or 'P' point) and what is wrong with a node (node -> text; such a node is left out).
 function compile(prog) {
-  const all = [...prog.pre, ...prog.iter, ...prog.post], live = n => n.on !== false;
+  const secs = [prog.pre, prog.iter, prog.post].map(flatten), all = secs.flat(), live = n => n.on !== false;
   const vars = new Map(Object.entries(BUILTIN)), sliders = new Map(), errors = new Map(), uni = [];
   for (const n of all) {
     if (n.type !== 'slider' || !live(n)) continue;
     if (!NAME.test(n.name)) errors.set(n, 'A name is letters, digits and _ and does not start with a digit.');
-    else if (n.name in BUILTIN || n.name === 'i' || sliders.has(n.name)) errors.set(n, '"' + n.name + '" is taken.');
+    else if (n.name in BUILTIN || n.name in RESERVED || sliders.has(n.name)) errors.set(n, '"' + n.name + '" is taken.');
     else sliders.set(n.name, n);
   }
-  const typeOf = text => {
-    const q = parsePlace(text); if (!q) return null;
-    if ('num' in q) return 'S';
-    if (sliders.has(q.name) || q.name === 'i') return q.part ? null : 'S';
-    const t = vars.get(q.name); if (!t) return null;
-    return q.part ? (t === 'P' && PARTS.includes(q.part) ? 'S' : null) : t;
-  };
-  const result = n => { const o = OPS[n.op], ts = [n.a, n.b, n.e].slice(0, o.n).map(typeOf); if (ts.includes(null)) return null; return o.out || (ts.includes('P') ? 'P' : 'S'); };
-  // what the nodes make: twice, so that a node may read what a later node writes (it holds 0 until then)
-  for (let round = 0; round < 2; round++) for (const n of all) {
-    if (n.type !== 'op' || !live(n) || !OPS[n.op]) continue;
-    const q = parsePlace(n.out), r = result(n);
-    if (!q || 'num' in q || !r || vars.has(q.name) || sliders.has(q.name) || q.name === 'i') continue;
-    vars.set(q.name, q.part ? 'P' : r);
-  }
+  const maths = new Map();
+  for (const n of all) if (n.type === 'math' && live(n)) { const m = parseMath(n.code); maths.set(n, m); if (m.errs.length) errors.set(n, m.errs.join(' ')); }
   const slot = get => { if (uni.length >= 64) throw new Error('This formula has more than 64 numbers.'); uni.push(get); return 'uP[' + (uni.length - 1) + ']'; };
   const sliderSlot = new Map();
-  const read = (n, field) => {
-    const text = n[field], q = parsePlace(text);
+  const lit = v => { const s = String(v); return /[.e]/.test(s) ? s : s + '.0'; };
+  const taken = name => vars.has(name) || sliders.has(name) || name in RESERVED;
+  // what a place holds when it is read; get: the number as it stands now, for a number typed into a node
+  const read = (text, get) => {
+    const q = parsePlace(text);
     if (!q) throw new Error('"' + text + '" is not a number or a name.');
-    if ('num' in q) return { code: slot(() => { const v = parseFloat(n[field]); return isFinite(v) ? v : 0; }), type: 'S' };
-    if (q.name === 'i') { if (q.part) throw new Error('i is a number.'); return { code: 'float(i)', type: 'S' }; }
+    if ('num' in q) return { code: get ? slot(get) : lit(q.num), type: 'S' };
+    if (q.name in RESERVED) { if (q.part) throw new Error(q.name + ' is a number.'); return { code: RESERVED[q.name], type: 'S' }; }
     if (sliders.has(q.name)) {
       if (q.part) throw new Error(q.name + ' is a number.');
       const sn = sliders.get(q.name); if (!sliderSlot.has(sn)) sliderSlot.set(sn, slot(() => sn.value));
@@ -249,34 +460,63 @@ function compile(prog) {
     if (!q.part) return { code: v, type: t };
     if (t !== 'P') throw new Error(q.name + ' is a number: it has no .' + q.part + '.');
     if (!PARTS.includes(q.part)) throw new Error('A point has no .' + q.part + '. It has ' + PARTS.join(', ') + '.');
-    const g = { magnitude: 'length(' + v + ')', theta: 'thetaOf(' + v + ')', phi: 'phiOf(' + v + ')', polar: 'polarOf(' + v + ')' }[q.part];
+    const g = { magnitude: 'length(' + v + ')', rho: 'length(' + v + '.xy)', theta: 'thetaOf(' + v + ')', phi: 'phiOf(' + v + ')', polar: 'polarOf(' + v + ')' }[q.part];
     return { code: g || v + '.' + q.part, type: 'S' };
   };
-  const emit = n => {
-    if (n.type === 'start') return 'if(uJulia==1){s.z=s.p;s.c=s.k;}else{s.z=vec4(0.0);s.c=s.p;}';
-    if (n.type === 'slider') return '';
-    const o = OPS[n.op]; if (!o) throw new Error('Unknown operation.');
-    const ins = ['a', 'b', 'e'].slice(0, o.n).map(f => read(n, f));
+  // one operation on what was read
+  const apply = (k, ins) => {
+    const o = OPS[k];
     if (o.in && ins.some(v => v.type !== o.in)) throw new Error(o.name + ' takes ' + (o.in === 'P' ? 'points.' : 'numbers.'));
-    const P = !o.in && ins.some(v => v.type === 'P'), type = o.out || (P ? 'P' : 'S');
-    const code = o.f(...ins.map(v => (P && v.type === 'S' ? 'vec4(' + v.code + ')' : v.code)), P);
-    const q = parsePlace(n.out);
-    if (!q || 'num' in q) throw new Error('"' + n.out + '" is not a name to write to.');
-    if (q.name === 'i' || sliders.has(q.name)) throw new Error(q.name + ' cannot be written to' + (sliders.has(q.name) ? ': it is a slider.' : '.'));
+    const P = !o.in && ins.some(v => v.type === 'P');
+    return { code: o.f(...ins.map(v => (P && v.type === 'S' ? 'vec4(' + v.code + ')' : v.code)), P), type: o.out || (P ? 'P' : 'S') };
+  };
+  const gen = e => {
+    if ('num' in e) return { code: lit(e.num), type: 'S' };
+    if (e.place) return read(e.place);
+    if (e.neg) return apply('neg', [gen(e.neg)]);
+    if (e.bin) return apply(e.bin, [gen(e.a), gen(e.b)]);
+    const args = e.args.map(gen);
+    if (e.call === 'length') { if (args.length !== 1 || args[0].type !== 'P') throw new Error('length takes one point.'); return { code: 'length(' + args[0].code + ')', type: 'S' }; }
+    const k = MATHFN[e.call]; if (!k) throw new Error('There is no function "' + e.call + '". There are: ' + Object.keys(MATHFN).join(', ') + ', length.');
+    if (args.length !== OPS[k].n) throw new Error(e.call + ' takes ' + OPS[k].n + (OPS[k].n === 1 ? ' value.' : ' values.'));
+    return apply(k, args);
+  };
+  const write = (text, val) => {
+    const q = parsePlace(text);
+    if (!q || 'num' in q) throw new Error('"' + text + '" is not a name to write to.');
+    if (q.name in RESERVED || sliders.has(q.name)) throw new Error(q.name + ' cannot be written to' + (sliders.has(q.name) ? ': it is a slider.' : '.'));
     const t = vars.get(q.name), v = 's.' + (q.name in BUILTIN ? q.name : 'v_' + q.name);
     if (!t) throw new Error('Nothing is called "' + q.name + '".');
     if (!q.part) {
-      if (t === 'S' && type === 'P') throw new Error(q.name + ' is a number and this gives a point.');
-      return v + '=' + (t === 'P' && type === 'S' ? 'vec4(' + code + ')' : code) + ';';
+      if (t === 'S' && val.type === 'P') throw new Error(q.name + ' is a number and this gives a point.');
+      return v + '=' + (t === 'P' && val.type === 'S' ? 'vec4(' + val.code + ')' : val.code) + ';';
     }
     if (t !== 'P') throw new Error(q.name + ' is a number: it has no .' + q.part + '.');
     if (!PARTS.includes(q.part)) throw new Error('A point has no .' + q.part + '.');
-    if (type !== 'S') throw new Error('.' + q.part + ' takes a number and this gives a point.');
-    const setter = { magnitude: 'setMag', theta: 'setTheta', phi: 'setPhi', polar: 'setPolar' }[q.part];
-    return setter ? v + '=' + setter + '(' + v + ',' + code + ');' : v + '.' + q.part + '=' + code + ';';
+    if (val.type !== 'S') throw new Error('.' + q.part + ' takes a number and this gives a point.');
+    const setter = { magnitude: 'setMag', rho: 'setRho', theta: 'setTheta', phi: 'setPhi', polar: 'setPolar' }[q.part];
+    return setter ? v + '=' + setter + '(' + v + ',' + val.code + ');' : v + '.' + q.part + '=' + val.code + ';';
+  };
+  // what the nodes make: twice, so that a node may read what a later node writes (it holds 0 until then)
+  const typeOf = text => { try { return read(text).type; } catch (e) { return null; } };
+  const make = (text, type) => { const q = parsePlace(text); if (q && !('num' in q) && type && !taken(q.name)) vars.set(q.name, q.part ? 'P' : type); };
+  for (let round = 0; round < 2; round++) for (const n of all) {
+    if (!live(n)) continue;
+    if (n.type === 'op' && OPS[n.op]) {
+      const o = OPS[n.op], ts = [n.a, n.b, n.e].slice(0, o.n).map(typeOf);
+      if (!ts.includes(null)) make(n.out, o.out || (ts.includes('P') ? 'P' : 'S'));
+    } else if (n.type === 'math') for (const ln of maths.get(n).lines) { let t = null; try { t = gen(ln.expr).type; } catch (e) { /* said when the node is written out */ } make(ln.out, t); }
+  }
+  uni.length = 0; sliderSlot.clear();
+  const emit = n => {
+    if (n.type === 'start') return 'if(uJulia==1){s.z=s.p;s.c=s.k;}else{s.z=vec4(0.0);s.c=s.p;}';
+    if (n.type === 'slider') return '';
+    if (n.type === 'math') return maths.get(n).lines.map((ln, j) => { try { return write(ln.out, gen(ln.expr)); } catch (e) { throw new Error('In "' + ln.out + ' = …": ' + e.message); } }).join(' ');
+    const o = OPS[n.op]; if (!o) throw new Error('Unknown operation.');
+    return write(n.out, apply(n.op, ['a', 'b', 'e'].slice(0, o.n).map(f => read(n[f], () => { const v = parseFloat(n[f]); return isFinite(v) ? v : 0; }))));
   };
   const section = list => list.map(n => { if (!live(n) || errors.has(n)) return ''; try { return '  ' + emit(n); } catch (e) { errors.set(n, e.message); return ''; } }).filter(Boolean).join('\n');
-  const pre = section(prog.pre), iter = section(prog.iter), post = section(prog.post);
+  const [pre, iter, post] = secs.map(section);
   const own = [...vars].filter(([k]) => !(k in BUILTIN)).map(([k, t]) => ({ g: 'v_' + k, t }));
   return {
     members: own.map(v => (v.t === 'P' ? 'vec4 ' : 'float ') + v.g + ';').join(''),
@@ -340,6 +580,7 @@ float phiOf(vec4 v){float r=length(v.xyz);return r>0.0?asin(clamp(v.z/r,-1.0,1.0
 float polarOf(vec4 v){float r=length(v.xyz);return r>0.0?acos(clamp(v.z/r,-1.0,1.0)):0.0;}
 // a part of a point is written: the other parts stay as they are
 vec4 setMag(vec4 v,float m){float l=length(v);return l>0.0?v*(m/l):vec4(m,0.0,0.0,0.0);}
+vec4 setRho(vec4 v,float m){float q=length(v.xy);return q>0.0?vec4(v.xy*(m/q),v.z,v.w):vec4(m,0.0,v.z,v.w);}
 vec4 setTheta(vec4 v,float t){float q=length(v.xy);return vec4(q*cos(t),q*sin(t),v.z,v.w);}
 vec4 setPhi(vec4 v,float f){float r=length(v.xyz),q=length(v.xy);vec2 d=q>0.0?v.xy/q:vec2(1.0,0.0);return vec4(d*(r*cos(f)),r*sin(f),v.w);}
 vec4 setPolar(vec4 v,float f){float r=length(v.xyz),q=length(v.xy);vec2 d=q>0.0?v.xy/q:vec2(1.0,0.0);return vec4(d*(r*sin(f)),r*cos(f),v.w);}
@@ -378,6 +619,10 @@ bool left(St s){return !(dot(s.z,s.z)<=uBail*uBail);}
 //         is brought back to a thousandth from the path and the stretch it had is kept (as a logarithm). Exact,
 //         twice the work, and it shows every tear.
 //   DE 0  the formula keeps dr itself (the custom formula).
+//   WALK   no estimate is trusted. A rule that lays points down tears space along whole sheets; beside a tear every
+//         estimate is near 0 far from the solid, and the picture grows warts and dust. So the estimate of DE 1 only
+//         says how long a step may be (never less than a pixel), and the surface is where a path first stays:
+//         the solid itself, as the formula says it. The lie of the surface is read off the rays of the pixels next door.
 const float HH=1e-3;
 #if DE==3
 void near(in St a,inout St b,inout float lg){
@@ -425,6 +670,14 @@ float de(vec3 pos){
   return (e>=0.0&&e<1e9)?e:0.05;
 }
 
+// the place stays for all the iterations
+bool inside(vec3 pos){
+  St a;init(pos,a);int n=0;
+  for(int i=0;i<uIter;i++){iterate(a,i);n=i+1;if(left(a))break;}
+  finish(a,n);
+  return length(a.z)<=uBail;
+}
+
 void ray(vec2 fc,out vec3 ro,out vec3 rd){
   vec2 uv=(fc-0.5*uRes)/(0.5*uRes.y);
   if(uOrthoH>0.0){ro=uCam+uOrthoH*(uv.x*uRight+uv.y*uUp);rd=uFwd;}
@@ -447,6 +700,17 @@ int trace(vec3 ro,vec3 rd,out float t){
   t=t0;float tp=t0,d=1.0,e=0.0;
   for(int i=0;i<=uSteps;i++){
     d=de(ro+rd*t);e=pixAt(t)*uDetail;
+#if WALK
+    if(d==0.0){
+      if(i==0)return face?2:(t0>0.0?4:3);
+      float lo=tp,hi=t;for(int k=0;k<8;k++){float m=0.5*(lo+hi);if(inside(ro+rd*m))hi=m;else lo=m;}t=lo;
+      return 1;
+    }
+    tp=t;t+=clamp(d*uFudge,e,0.05*uBound);
+    if(t>=t1)return 0;
+  }
+  return 0;
+#else
     if(d<e){
       if(i==0)return face?2:(t0>0.0?4:3);
       if(d==0.0){float lo=tp,hi=t;for(int k=0;k<7;k++){float m=0.5*(lo+hi);if(de(ro+rd*m)>0.0)lo=m;else hi=m;}t=lo;}
@@ -456,7 +720,36 @@ int trace(vec3 ro,vec3 rd,out float t){
     if(t>=t1)return 0;
   }
   return d<6.0*e?1:0;
+#endif
 }
+
+#if WALK
+// Where the ray of a pixel next door meets the solid, looked for only near t (the depth this pixel's ray met it at):
+// from 5 steps before to 5 steps after. false: not there (an edge of the solid, or a face seen from its side).
+bool meet(vec2 fc,float t,float e,out vec3 q){
+  vec3 ro,rd;ray(fc,ro,rd);
+  float a=t-5.0*e;
+  if(inside(ro+rd*a))return false;
+  for(int i=0;i<10;i++){
+    float b=a+e;
+    if(inside(ro+rd*b)){for(int k=0;k<5;k++){float m=0.5*(a+b);if(inside(ro+rd*m))b=m;else a=m;}q=ro+rd*a;return true;}
+    a=b;
+  }
+  return false;
+}
+// the lie of the surface at p: across the places the rays of the four pixels next door meet it
+vec3 nrmWalk(vec2 fc,vec3 p,vec3 rd,float t,float e){
+  vec3 qx,qy,dx,dy;
+  bool hx=meet(fc+vec2(1.0,0.0),t,e,qx);if(hx)dx=qx-p;else{hx=meet(fc-vec2(1.0,0.0),t,e,qx);if(hx)dx=p-qx;}
+  bool hy=meet(fc+vec2(0.0,1.0),t,e,qy);if(hy)dy=qy-p;else{hy=meet(fc-vec2(0.0,1.0),t,e,qy);if(hy)dy=p-qy;}
+  if(!hx)dx=uRight*e;
+  if(!hy)dy=uUp*e;
+  vec3 n=cross(dx,dy);
+  if(!(dot(n,n)>0.0))return -rd;
+  n=normalize(n);
+  return dot(n,rd)>0.0?-n:n;
+}
+#endif
 
 vec3 nrm(vec3 p,float h){
   vec3 n=vec3(0.0);
@@ -471,7 +764,11 @@ float ambient(vec3 p,vec3 n,float e){
   float a=0.0,w=0.0,d=e*2.0;
   for(int i=0;i<5;i++){
     float f=1.0/float(i+1);vec3 q=p+n*d;
+#if WALK
+    a+=f*((gone(q)||!inside(q))?1.0:0.0);w+=f;d*=2.3;
+#else
     a+=f*(gone(q)?1.0:clamp(de(q)/d,0.0,1.0));w+=f;d*=2.3;
+#endif
   }
   return clamp(1.5*a/w,0.0,1.0);
 }
@@ -482,9 +779,14 @@ float shadow(vec3 p,vec3 l,float e){
     vec3 q=p+l*t;
     if(gone(q))break;
     float d=de(q);
+#if WALK
+    if(d==0.0)return 0.0;
+    t+=clamp(d*uFudge,2.0*e,0.05*uBound);
+#else
     if(d<e*0.3)return 0.0;
     res=min(res,10.0*d/t);
     t+=d*uFudge;
+#endif
     if(t>2.0*uBound||res<0.01)break;
   }
   return clamp(res,0.0,1.0);
@@ -565,12 +867,16 @@ vec3 byPath(vec3 p){
   return hue(0.62*sqrt(tr)+uHue);
 }
 
-vec3 shade(vec3 ro,vec3 rd,float t,int kind){
+vec3 shade(vec2 fc,vec3 ro,vec3 rd,float t,int kind){
   vec3 p=ro+rd*t;float px=pixAt(t),e=px*uDetail;
   vec3 n=-rd;
   if(kind==2)n=uCut.xyz;
   else if(kind==4)n=normalize(p);
+#if WALK
+  else if(kind==1)n=nrmWalk(fc,p,rd,t,px);
+#else
   else if(kind==1){vec3 g=nrm(p,e*1.5);if(dot(g,g)>0.0)n=normalize(g);}
+#endif
   vec3 base;
   if(uColour==0)base=byBulb(p,n,px,kind!=1);
   else if(uColour==1)base=byPath(p);
@@ -583,7 +889,13 @@ vec3 shade(vec3 ro,vec3 rd,float t,int kind){
     float rim=0.0;
     if(kind==2){
       vec3 a=normalize(cross(n,abs(n.z)<0.9?vec3(0.0,0.0,1.0):vec3(1.0,0.0,0.0))),b=cross(n,a);float w=1.6*px;
-      for(int i=0;i<4;i++){vec3 o=(i<2?a:b)*((i&1)==0?w:-w);if(de(p+o)>0.0)rim+=0.5;}
+      for(int i=0;i<4;i++){vec3 o=(i<2?a:b)*((i&1)==0?w:-w);
+#if WALK
+        if(!inside(p+o))rim+=0.5;
+#else
+        if(de(p+o)>0.0)rim+=0.5;
+#endif
+      }
     }
     return base*(0.92-0.66*min(rim,1.0));
   }
@@ -635,7 +947,7 @@ vec3 render(vec2 fc){
   float t;int kind=trace(ro,rd,t);
   vec3 col=mix(vec3(0.045,0.05,0.065),vec3(0.10,0.115,0.15),fc.y/uRes.y);
   float tHit=1e20;
-  if(kind>0){tHit=t;col=shade(ro,rd,t,kind);}
+  if(kind>0){tHit=t;col=shade(fc,ro,rd,t,kind);}
   return over(col,fc,ro,rd,tHit);
 }
 
@@ -669,9 +981,10 @@ const DEFAULTS = () => ({
   c: [-1, 0, 0], cInc: 0.01, dot: true,
   colour: 0, hue: 0, colIter: 200, probe: 3,
   cut: 0, cutPos: 0, cutFlip: false,
-  detail: 1, steps: 300, fudge: 0.6, bound: 2.5, aa: 2, shadow: true, ao: true, res: 1, de: 1,
+  detail: 1, steps: 300, fudge: 0.6, bound: 2.5, aa: 2, shadow: true, ao: true, res: 1, de: -1,
   ortho: false, grid: true, axes: true, labels: true, through: false, link: true,
-  swap: false, nodesShut: false, speed: 600,
+  docks: { left: ['panel'], right: ['nodes'], top: [], bottom: [] },          // which panels stand at which edge, in their order
+  nodesShut: false, allAdv: false, speed: 600,
   cam: { M: defaultCam(false), J: defaultCam(true) },
 });
 let S = DEFAULTS();
@@ -681,8 +994,11 @@ let playK = null;                 // the iteration the player stands at (null: a
 const prog = () => S.progs[S.formula] || (S.progs[S.formula] = FORMULAS[S.formula].prog());
 const iterNow = () => (playK == null ? S.iter : Math.min(playK, S.iter));
 function recompile() { F = FORMULAS[S.formula].custom ? compileCustom(S.custom, S.customP) : compile(prog()); }
-const deMode = () => (FORMULAS[S.formula].custom ? S.de : (S.de === 3 ? 3 : 1));
-const fragSource = () => FRAG_HEAD.replace('precision highp float;', '#define DE ' + deMode() + '\nprecision highp float;') + fragFormula(F) + FRAG_BODY;
+// how the surface is found: 1 the stretch along the radius, 3 three neighbours, 0 the formula's own dr (the custom formula only),
+// 2 no estimate is trusted: the walk to the solid itself. S.de -1: what the formula's picture is best seen with (its
+// Julia picture: de; its Mandelbrot picture: deM. Version 1 tears space in its Julia picture only)
+const deMode = julia => { const f = FORMULAS[S.formula]; let d = S.de === -1 ? ((julia ? f.de : f.deM) || 1) : S.de; if (d === 0 && !f.custom) d = 1; return [0, 1, 2, 3].includes(d) ? d : 1; };
+const fragSource = julia => { const m = deMode(julia); return FRAG_HEAD.replace('precision highp float;', '#define DE ' + (m === 2 ? 1 : m) + '\n#define WALK ' + (m === 2 ? 1 : 0) + '\nprecision highp float;') + fragFormula(F) + FRAG_BODY; };
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -759,7 +1075,7 @@ class View {
   // compile the shader for the formula as it stands -> '' or what the compiler says is wrong (the picture then keeps the old shader)
   build() {
     const gl = this.gl; if (!gl) return 'no WebGL 2';
-    const src = fragSource();
+    const src = fragSource(this.julia);
     if (src === this.built && this.prog) { this.touch(); return ''; }
     const sh = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
     const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, src), p = gl.createProgram();
@@ -1090,15 +1406,22 @@ let refreshTo = refreshers;          // where a control that is being made puts 
 const syncUI = () => { refreshers.forEach(f => f()); nodeRefreshers.forEach(f => f()); };
 
 let hashTimer = 0;
-const hashNow = () => { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) { /* a page that may not change its address */ } };
+// the address holds the state; of the formulas only those whose nodes are not as they come
+const hashNow = () => {
+  const keep = {}; for (const [k, p] of Object.entries(S.progs)) if (JSON.stringify(p) !== JSON.stringify(FORMULAS[k].prog())) keep[k] = p;
+  try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(Object.assign({}, S, { progs: keep })))); } catch (e) { /* a page that may not change its address */ }
+};
 function stateChanged() { clearTimeout(hashTimer); hashTimer = setTimeout(hashNow, 400); }
 // a node out of a saved address: only what a node can hold
 function cleanNode(n) {
   if (!n || typeof n !== 'object') return null;
-  const v = x => (isFinite(+x) ? +x : 0), on = n.on !== false, note = String(n.note || '');
-  if (n.type === 'start') return { type: 'start', on };
-  if (n.type === 'slider') return { type: 'slider', name: String(n.name || 'n'), value: v(n.value), min: v(n.min), max: v(n.max), step: +n.step > 0 ? +n.step : 0.01, on, note };
-  if (n.type === 'op' && OPS[n.op]) return { type: 'op', op: n.op, out: String(n.out ?? ''), a: String(n.a ?? ''), b: String(n.b ?? '2'), e: String(n.e ?? '0'), on, note };
+  const v = x => (isFinite(+x) ? +x : 0), base = { on: n.on !== false, note: String(n.note || '') };
+  if (n.key) base.key = true;
+  if (n.type === 'start') return { type: 'start', on: base.on };
+  if (n.type === 'slider') return Object.assign({ type: 'slider', name: String(n.name || 'n'), value: v(n.value), min: v(n.min), max: v(n.max), step: +n.step > 0 ? +n.step : 0.01 }, base);
+  if (n.type === 'op' && OPS[n.op]) return Object.assign({ type: 'op', op: n.op, out: String(n.out ?? ''), a: String(n.a ?? ''), b: String(n.b ?? '2'), e: String(n.e ?? '0') }, base);
+  if (n.type === 'math') return Object.assign({ type: 'math', code: String(n.code || '') }, base);
+  if (n.type === 'group' && Array.isArray(n.nodes)) return Object.assign({ type: 'group', name: String(n.name || 'Group'), nodes: n.nodes.map(cleanNode).filter(Boolean), open: !!n.open }, base);
   return null;
 }
 function loadHash() {
@@ -1113,6 +1436,8 @@ function loadHash() {
       else for (const key of ['pre', 'iter', 'post']) p[key] = p[key].map(cleanNode).filter(Boolean);
     }
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
+    const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
+    if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
     if (!Array.isArray(d.customP) || d.customP.length !== 4) d.customP = [1, 1, 0, 0];
     for (const k of ['M', 'J']) if (!d.cam[k] || !Array.isArray(d.cam[k].target)) d.cam[k] = defaultCam(k === 'J');
     S = d;
@@ -1189,8 +1514,7 @@ const hueCss = t => 'rgb(' + [0, 0.33, 0.67].map(o => Math.round(255 * Math.pow(
 function buildPanel() {
   panel.textContent = ''; refreshers.length = 0;
   const head = h('div', { class: 'sticky' }); panel.append(head);
-  const h1 = h('h1', {}, h('span', {}, 'Mandelbulb ray tracer')); head.append(h1);
-  button(h1, '⇄', () => { S.swap = !S.swap; document.body.classList.toggle('swap', S.swap); stateChanged(); }, 'Swap the two panels: this one to the other side, the formula to this side', 'mini');
+  head.append(h('h1', { title: BAR_TITLE }, h('span', {}, 'Mandelbulb ray tracer')));
   const seg = h('div', { class: 'seg' }); head.append(seg);
   const modes = [['mandel', 'Mandelbrot'], ['julia', 'Julia'], ['both', 'Side by side']].map(([m, t]) => [m, button(seg, t, () => setMode(m))]);
   refreshTo.push(() => modes.forEach(([m, b]) => b.classList.toggle('on', S.mode === m)));
@@ -1257,8 +1581,8 @@ function buildPanel() {
   range(sq, { label: 'Ray steps', min: 50, max: 1500, step: 10, int: true, lo: 10, hi: 5000, get: () => S.steps, set: v => { S.steps = v; } });
   range(sq, { label: 'Step size', min: 0.1, max: 1, step: 0.01, lo: 0.02, get: () => S.fudge, set: v => { S.fudge = v; }, title: 'The share of the estimated distance a ray moves. Lower it if the surface has holes or noise' });
   range(sq, { label: 'Bounds radius', min: 1, max: 8, step: 0.1, lo: 0.5, get: () => S.bound, set: v => { S.bound = v; }, title: 'Rays are walked only inside a ball of this radius about 0' });
-  select(sq, { label: 'Distance', options: [[1, 'by the stretch along the radius (fast)'], [3, 'by three neighbours (exact, shows tears)'], [0, "the formula's own dr (Custom only)"]], get: () => S.de, set: v => { S.de = v; }, after: rebuild,
-    title: 'How the distance to the surface is estimated. Along the radius: the usual Mandelbulb estimate, measured for any formula; it steps over the thin sheets where a formula tears space. Three neighbours: exact and twice the work. The dr of the text: the custom formula only' });
+  select(sq, { label: 'Surface found', options: [[-1, "as the formula needs"], [1, 'by the stretch along the radius (fast)'], [3, 'by three neighbours (shows tears)'], [2, 'by walking to the solid itself (exact)'], [0, "by the formula's own dr (Custom only)"]], get: () => S.de, set: v => { S.de = v; }, after: rebuild,
+    title: 'How a ray finds the surface. Along the radius: the usual Mandelbulb estimate of the distance, measured for any formula; it steps over the thin sheets where a formula tears space. Three neighbours: the full estimate, twice the work. Walking: no estimate is trusted; the ray stops where a path first stays, so the picture is the solid as the formula says it, at more steps a ray (raise Ray steps if holes show). As the formula needs: walking for Version 1, whose rule tears space, the radius for the others' });
   select(sq, { label: 'Smoothing', options: [[1, 'off'], [2, '2 × 2 rays a pixel'], [3, '3 × 3 rays a pixel']], get: () => S.aa, set: v => { S.aa = v; } });
   select(sq, { label: 'Resolution', options: [[0.5, 'half'], [0.75, 'three quarters'], [1, 'full']], get: () => S.res, set: v => { S.res = v; }, after: () => { VM.resize(); VJ.resize(); stateChanged(); } });
   const qc = h('div', { class: 'checks' }); sq.append(qc); check(qc, 'Shadows', 'shadow'); check(qc, 'Shaded hollows', 'ao');
@@ -1266,7 +1590,7 @@ function buildPanel() {
   const end = h('div', { class: 'btns', style: 'margin-top:10px' }); panel.append(end);
   button(end, 'Save picture', savePicture);
   button(end, 'Copy link', async e => { clearTimeout(hashTimer); hashNow(); try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; } catch (x) { e.target.textContent = 'The link is in the address bar'; } setTimeout(() => { e.target.textContent = 'Copy link'; }, 1600); }, 'A link that opens this page with these settings and this view');
-  button(end, 'Reset everything', () => { S = DEFAULTS(); setPlay(null); document.body.classList.remove('swap'); buildPanel(); rebuild(); buildNodes(); setMode(S.mode); });
+  button(end, 'Reset everything', () => { S = DEFAULTS(); selected.clear(); setPlay(null); applyDocks(); buildPanel(); rebuild(); buildNodes(); setMode(S.mode); });
 }
 
 function savePicture() {
@@ -1284,15 +1608,18 @@ window.addEventListener('keydown', e => {
 });
 
 // =====================================================================================================================
-// The page: the formula panel. The formula as three lists of nodes, and a player that walks through the iterations.
+// The page: the formula panel. The formula as three lists of numbered nodes, and a player that walks through the
+// iterations. A node is dragged by its number; several nodes that are chosen (a click on the number) merge into a group.
 // =====================================================================================================================
 const SECS = [
   ['pre', 'Before the iterations', 'Run once for every place, before the first iteration.'],
   ['iter', 'Every iteration', 'Run in this order, every iteration. i is the number of the iteration, from 0.'],
   ['post', 'After the iterations', 'Run once, after the last iteration.'],
 ];
+const SECKEYS = SECS.map(s => s[0]);
 const advanced = new WeakSet();          // the nodes that show all their options
-let logEl = null, playUI = null, playing = false, playNext = 0;
+const selected = new Set();              // the nodes that are chosen
+let lastChosen = null, logEl = null, playUI = null, playing = false, playNext = 0;
 
 function showLog() { if (logEl) { logEl.textContent = shaderLog; logEl.hidden = !shaderLog; } }
 function nodesChanged() { rebuild(); buildNodes(); }
@@ -1319,7 +1646,7 @@ function buildPlayer(parent) {
   button(row, '⏮', stop(() => setPlay(0)), 'To the start: no iteration done yet', 'mini');
   button(row, '◀', stop(() => setPlay(iterNow() - 1)), 'One iteration back', 'mini');
   const pp = button(row, '▶', playToggle, 'Play through the iterations, from 0 to the last', 'mini');
-  button(row, '▶', stop(() => setPlay(iterNow() + 1)), 'One iteration on', 'mini').textContent = '▶❘';
+  button(row, '▶❘', stop(() => setPlay(iterNow() + 1)), 'One iteration on', 'mini');
   const s = h('input', { type: 'range', min: 0, step: 1, title: 'The picture after this many iterations' });
   s.addEventListener('input', stop(() => setPlay(parseInt(s.value))));
   const count = h('span', { class: 'count' });
@@ -1331,13 +1658,97 @@ function buildPlayer(parent) {
   playUI();
 }
 
-// ---- the places a node reads and writes
-const freshName = base => { const taken = new Set([...F.vars.keys(), ...F.sliders.keys(), 'i']); let k = 1; while (taken.has(base + k)) k++; return base + k; };
+// ---- the nodes as a tree: the three lists of the formula, and the list of every group
+// every node, in order: { n, list, i, up: the groups it is in }
+function everyNode() {
+  const out = [], look = (list, up) => list.forEach((n, i) => { out.push({ n, list, i, up }); if (n.type === 'group') look(n.nodes, up.concat(n)); });
+  const P = prog(); SECKEYS.forEach(k => look(P[k], []));
+  return out;
+}
+// where a list hangs: a list of the formula ({ sec }), or a group ({ group, list: the list the group is in, i })
+function ownerOf(list) {
+  const P = prog(), k = SECKEYS.find(k => P[k] === list);
+  if (k) return { sec: k };
+  const g = everyNode().find(x => x.n.type === 'group' && x.n.nodes === list);
+  return g ? { group: g.n, list: g.list, i: g.i } : null;
+}
+const freshName = base => { const taken = new Set([...F.vars.keys(), ...F.sliders.keys(), ...Object.keys(RESERVED)]); let k = 1; while (taken.has(base + k)) k++; return base + k; };
 function renameVar(old, nu) {
   if (!NAME.test(old) || !NAME.test(nu)) return;
-  const P = prog(), re = new RegExp('^' + old + '(\\.|$)');
-  for (const n of [...P.pre, ...P.iter, ...P.post]) if (n.type === 'op') for (const f of ['out', 'a', 'b', 'e']) n[f] = String(n[f]).replace(re, nu + '$1');
+  const re = new RegExp('^' + old + '(\\.|$)'), inText = new RegExp('(^|[^\\w.])' + old + '(?![\\w(])', 'g');
+  for (const { n } of everyNode()) {
+    if (n.type === 'op') for (const f of ['out', 'a', 'b', 'e']) n[f] = String(n[f]).replace(re, nu + '$1');
+    if (n.type === 'math') n.code = n.code.replace(inText, '$1' + nu);
+  }
 }
+function moveNode(list, i, dir) {
+  const [n] = list.splice(i, 1), j = i + dir;
+  if (j >= 0 && j <= list.length) list.splice(j, 0, n);
+  else {                                                                   // over the edge: out of the group, or into the list before or after
+    const o = ownerOf(list), P = prog();
+    if (o && o.group) o.list.splice(o.i + (dir > 0 ? 1 : 0), 0, n);
+    else { const k = SECKEYS.indexOf(o.sec) + dir; if (k < 0 || k > 2) list.splice(i, 0, n); else if (dir < 0) P[SECKEYS[k]].push(n); else P[SECKEYS[k]].unshift(n); }
+  }
+  nodesChanged();
+}
+// the chosen nodes become one group, where the first of them stood
+function mergeChosen() {
+  const items = everyNode().filter(x => selected.has(x.n) && !x.up.some(g => selected.has(g)));
+  if (!items.length) return;
+  const g = grp('New node', '', items.map(x => x.n), true);
+  for (const x of items.slice(1)) x.list.splice(x.list.indexOf(x.n), 1);
+  items[0].list.splice(items[0].list.indexOf(items[0].n), 1, g);
+  selected.clear(); advanced.add(g); nodesChanged();
+}
+function choose(n, list, range) {
+  if (range && lastChosen && list.includes(lastChosen) && lastChosen !== n) {
+    const a = list.indexOf(lastChosen), b = list.indexOf(n);
+    for (let k = Math.min(a, b); k <= Math.max(a, b); k++) selected.add(list[k]);
+  } else if (selected.has(n)) selected.delete(n); else selected.add(n);
+  lastChosen = n; buildNodes();
+}
+// a node is dragged by its number; a line shows where it would go. A press without a move chooses the node.
+function grip(badge, card, n, list) {
+  badge.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); badge.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, y0 = e.clientY; let ghost = null, line = null, target = null;
+    const move = ev => {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
+        const r = card.getBoundingClientRect();
+        ghost = card.cloneNode(true); ghost.classList.add('ghost'); Object.assign(ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
+        line = h('div', { class: 'dropline' }); document.body.append(ghost, line); card.classList.add('lifted');
+      }
+      ghost.style.transform = 'translate(' + (ev.clientX - x0) + 'px,' + (ev.clientY - y0) + 'px)';
+      const pr = nodesEl.getBoundingClientRect();
+      if (ev.clientY < pr.top + 70) nodesEl.scrollTop -= 14; else if (ev.clientY > pr.bottom - 40) nodesEl.scrollTop += 14;
+      target = null; let best = 1e9;
+      for (const el of nodesEl.querySelectorAll('.nlist')) {              // every gap of every list that is open: the nearest
+        if (card.contains(el)) continue;
+        const kids = [...el.children].filter(k => k.classList.contains('node')), lr = el.getBoundingClientRect();
+        for (let j = 0; j <= kids.length; j++) {
+          const y = j < kids.length ? kids[j].getBoundingClientRect().top - 3 : (kids.length ? kids[kids.length - 1].getBoundingClientRect().bottom + 3 : lr.top + lr.height / 2);
+          const d = Math.abs(ev.clientY - y);
+          if (d < best) { best = d; target = { to: el._list, j, y, lr }; }
+        }
+      }
+      if (target) Object.assign(line.style, { display: 'block', left: target.lr.left + 'px', width: target.lr.width + 'px', top: target.y - 1 + 'px' });
+    };
+    const up = ev => {
+      for (const t of ['pointermove', 'pointerup', 'pointercancel']) badge.removeEventListener(t, t === 'pointermove' ? move : up);
+      if (!ghost) { if (ev.type === 'pointerup') choose(n, list, ev.shiftKey); return; }
+      ghost.remove(); line.remove(); card.classList.remove('lifted');
+      if (ev.type !== 'pointerup' || !target) return;
+      const a = list.indexOf(n); let j = target.j;
+      if (target.to === list) { if (j === a || j === a + 1) return; if (a < j) j--; }
+      list.splice(a, 1); target.to.splice(j, 0, n); nodesChanged();
+    };
+    badge.addEventListener('pointermove', move); badge.addEventListener('pointerup', up); badge.addEventListener('pointercancel', up);
+  });
+}
+
+// ---- the places a node reads and writes
 // the list a place is chosen from: built once for every time the panel is drawn
 let placeLists = null;
 function makePlaceLists() {
@@ -1345,7 +1756,7 @@ function makePlaceLists() {
     const sel = h('select'), o = (v, t) => h('option', { value: v }, t || v);
     if (!out) sel.append(o('#', 'number'));
     const nums = h('optgroup', { label: 'numbers' });
-    if (!out) { for (const k of F.sliders.keys()) nums.append(o(k)); nums.append(o('i', 'i')); }
+    if (!out) { for (const k of F.sliders.keys()) nums.append(o(k)); nums.append(o('i', 'i (the iteration)'), o('julia', 'julia (1 in the Julia picture)'), o('pi')); }
     for (const [k, t] of F.vars) if (t === 'S') nums.append(o(k));
     if (nums.children.length) sel.append(nums);
     for (const [k, t] of F.vars) if (t === 'P') { const g = h('optgroup', { label: 'the point ' + k }); g.append(o(k)); for (const p of PARTS) g.append(o(k + '.' + p)); sel.append(g); }
@@ -1386,46 +1797,41 @@ function place(n, field, out, all) {
   return wrap;
 }
 
-function moveNode(key, i, dir) {
-  const P = prog(), order = ['pre', 'iter', 'post'], list = P[key], [n] = list.splice(i, 1), j = i + dir, k = order.indexOf(key) + dir;
-  if (j >= 0 && j <= list.length) list.splice(j, 0, n);
-  else if (k < 0 || k > 2) list.splice(i, 0, n);
-  else if (dir < 0) P[order[k]].push(n); else P[order[k]].unshift(n);          // over the edge: into the list before or after
-  nodesChanged();
-}
-
-function nodeCard(n, key, i) {
-  const all = advanced.has(n), err = F.errors.get(n), list = prog()[key];
-  const card = h('div', { class: 'node' + (n.type === 'slider' ? ' num' : n.type === 'start' ? ' fixed' : '') + (n.on === false ? ' off' : '') + (err ? ' bad' : '') });
+const errorOf = n => F.errors.get(n) || (n.type === 'group' && n.on !== false ? (flatten(n.nodes).map(k => F.errors.get(k)).find(Boolean) || '') && 'A node in here has something wrong.' : '');
+const KIND = { slider: ' num', start: ' fixed', group: ' grp', math: ' math' };
+// one node as a card. label: its number. inside: the group it is in. closed: it is shown through a closed group, where nothing is moved
+function nodeCard(n, list, i, label, inside, closed) {
+  const all = S.allAdv || advanced.has(n), err = errorOf(n);
+  const card = h('div', { class: 'node' + (KIND[n.type] || '') + (n.on === false ? ' off' : '') + (err ? ' bad' : '') + (selected.has(n) ? ' sel' : '') });
   const head = h('div', { class: 'nhead' }); card.append(head);
+  const badge = h('span', { class: 'nnum', title: closed ? 'The place of this node in the order' : 'The place of this node in the order. Drag it to move the node. Click it to choose the node: chosen nodes can be merged into one.' }, label);
+  if (!closed) grip(badge, card, n, list);
   const on = h('input', { type: 'checkbox', checked: n.on !== false, title: 'Switch this node on or off' });
   on.addEventListener('change', () => { n.on = on.checked; nodesChanged(); });
-  head.append(on);
+  head.append(badge, on);
   const note = h('span', { class: 'note', title: n.note || '' }, n.note || '');
-  if (n.type === 'start') head.append(h('b', {}, 'Start'), note);
-  else if (n.type === 'slider') {
-    if (all) {
-      const t = h('input', { type: 'text', value: n.name, title: 'The name the nodes use for this number' });
-      t.addEventListener('change', () => { const v = t.value.trim(); if (NAME.test(v) && v !== n.name && !F.vars.has(v) && !F.sliders.has(v) && v !== 'i') { renameVar(n.name, v); n.name = v; } nodesChanged(); });
-      head.append(t);
-    } else head.append(h('b', {}, n.name));
-    head.append(note);
-  } else {
-    if (all) {
-      const s = h('select', { title: 'What this node does' });
-      for (const [k, o] of Object.entries(OPS)) s.append(h('option', { value: k }, o.name));
-      s.value = n.op; s.addEventListener('change', () => { n.op = s.value; nodesChanged(); });
-      head.append(s);
-    } else head.append(h('b', {}, (OPS[n.op] || { name: n.op }).name));
-    head.append(note);
-  }
+  const named = (value, title, done) => { const t = h('input', { type: 'text', value, title }); t.addEventListener('change', () => done(t.value.trim())); return t; };
+  if (n.type === 'start') head.append(h('b', {}, 'Start'));
+  else if (n.type === 'math') head.append(h('b', {}, 'Custom math'));
+  else if (n.type === 'slider') head.append(all ? named(n.name, 'The name the nodes use for this number', v => { if (NAME.test(v) && v !== n.name && !F.vars.has(v) && !F.sliders.has(v) && !(v in RESERVED)) { renameVar(n.name, v); n.name = v; } nodesChanged(); }) : h('b', {}, n.name));
+  else if (n.type === 'group') head.append(all ? named(n.name, 'What this group of nodes is called', v => { if (v) n.name = v; buildNodes(); stateChanged(); }) : h('b', {}, n.name));
+  else if (all) {
+    const s = h('select', { title: 'What this node does' });
+    for (const [k, o] of Object.entries(OPS)) s.append(h('option', { value: k }, o.name));
+    s.value = n.op; s.addEventListener('change', () => { n.op = s.value; nodesChanged(); });
+    head.append(s);
+  } else head.append(h('b', {}, (OPS[n.op] || { name: n.op }).name));
+  head.append(n.type === 'group' ? h('span', { class: 'note' }) : note);          // (a group says what it is on a line of its own)
   const tools = h('span', { class: 'ntools' }); head.append(tools);
-  if (all) {
-    button(tools, '↑', () => moveNode(key, i, -1), 'Earlier', 'mini');
-    button(tools, '↓', () => moveNode(key, i, 1), 'Later', 'mini');
-    button(tools, '✕', () => { list.splice(i, 1); nodesChanged(); }, 'Take this node away', 'mini');
+  if (all && !closed) {
+    if (inside) button(tools, '⚑', () => { n.key = !n.key; buildNodes(); stateChanged(); }, 'Show this node while its group is closed: it holds something that is changed often', 'mini' + (n.key ? ' on' : ''));
+    if (n.type === 'group') button(tools, 'Split', () => { list.splice(i, 1, ...n.nodes); selected.delete(n); nodesChanged(); }, 'Take this group apart: its nodes stand here in its place', 'mini');
+    button(tools, '↑', () => moveNode(list, i, -1), 'Earlier', 'mini');
+    button(tools, '↓', () => moveNode(list, i, 1), 'Later', 'mini');
+    button(tools, '✕', () => { list.splice(i, 1); selected.delete(n); nodesChanged(); }, 'Take this node away', 'mini');
   }
-  button(tools, '⋯', () => { if (all) advanced.delete(n); else advanced.add(n); buildNodes(); }, all ? 'Show only what matters' : 'Show all of this node: what it does, what it reads and writes, its place in the list', 'mini' + (all ? ' on' : ''));
+  if (n.type === 'group') button(tools, n.open ? '▾' : '▸', () => { n.open = !n.open; buildNodes(); stateChanged(); }, n.open ? 'Close: show only the name' : 'Open: show the ' + n.nodes.length + ' nodes this is made of', 'mini');
+  button(tools, '⋯', () => { if (advanced.has(n)) advanced.delete(n); else advanced.add(n); buildNodes(); }, all ? 'Show only what matters' : 'Show all of this node: what it does, what it reads and writes, its note, its place in the list', 'mini' + (advanced.has(n) ? ' on' : ''));
 
   if (n.type === 'start') card.append(h('div', { class: 'neq' }, h('span', { class: 'sym' }, 'Mandelbrot:'), 'z = 0, c = p', h('span', { class: 'sym' }, '  Julia:'), 'z = p, c = k'));
   else if (n.type === 'slider') {
@@ -1436,6 +1842,23 @@ function nodeCard(n, key, i) {
       const m = h('div', { class: 'nmore' }); card.append(m);
       const lim = (label, f) => { const t = h('input', { type: 'number', step: 'any', value: n[f] }); t.addEventListener('change', () => { const v = parseFloat(t.value); if (isFinite(v)) n[f] = v; if (n.min > n.max) [n.min, n.max] = [n.max, n.min]; buildNodes(); stateChanged(); }); m.append(label, t); };
       lim('from', 'min'); lim('to', 'max');
+    }
+  } else if (n.type === 'math') {
+    const t = h('textarea', { spellcheck: false, value: n.code, rows: Math.max(2, n.code.split('\n').length), title: 'One line each: name = expression. Ctrl+Enter, or a click elsewhere, puts it to work.' });
+    const apply = () => { if (t.value !== n.code) { n.code = t.value; nodesChanged(); } };
+    t.addEventListener('change', apply);
+    t.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); apply(); } });
+    t.addEventListener('input', () => { t.rows = Math.max(2, t.value.split('\n').length); });
+    card.append(t);
+    if (all) card.append(h('div', { class: 'hint' }, 'One line each: name = expression, with any variable or part of a point (z.x, z.magnitude, …), a new name for a new variable, + − × ÷ ^, brackets, < ≤ > ≥ (1 for yes, 0 for no), the functions ' + Object.keys(MATHFN).join(', ') + ', length, and the numbers pi, i, julia. // starts a remark.'));
+  } else if (n.type === 'group') {
+    if (n.note) card.append(h('div', { class: 'gnote' }, n.note));
+    if (n.open) {
+      const box = h('div', { class: 'nlist' }); box._list = n.nodes; card.append(box);
+      n.nodes.forEach((k, j) => box.append(nodeCard(k, n.nodes, j, label + '.' + (j + 1), n, closed)));
+    } else {
+      const shown = n.nodes.map((k, j) => [k, j]).filter(([k]) => k.key);
+      if (shown.length) { const box = h('div', { class: 'nkeys' }); card.append(box); for (const [k, j] of shown) box.append(nodeCard(k, n.nodes, j, label + '.' + (j + 1), n, true)); }
     }
   } else {
     const o = OPS[n.op], eq = h('div', { class: 'neq' }), sym = t => h('span', { class: 'sym' }, t); card.append(eq);
@@ -1457,24 +1880,34 @@ function nodeCard(n, key, i) {
   return card;
 }
 
-function addSelect(key) {
-  const list = prog()[key], s = h('select', { class: 'addnode' }), o = (v, t) => h('option', { value: v }, t);
-  const group = (label, keys) => { const g = h('optgroup', { label }); for (const k of keys) g.append(o(k, OPS[k].name + (OPS[k].sym ? '   ' + OPS[k].sym : ''))); s.append(g); };
+function addSelect(list) {
+  const s = h('select', { class: 'addnode' }), o = (v, t) => h('option', { value: v }, t);
+  const group = (label, items) => { const g = h('optgroup', { label }); for (const [v, t] of items) g.append(o(v, t)); s.append(g); };
+  const ops = keys => keys.map(k => [k, OPS[k].name + (OPS[k].sym ? '   ' + OPS[k].sym : '')]);
   s.append(o('', '+ add a node…'), o('slider', 'Slider: a number with a name'));
-  group('arithmetic', ['set', 'add', 'sub', 'mul', 'div', 'pow', 'neg', 'abs', 'sqrt']);
-  group('functions', ['sin', 'cos', 'tan', 'asin', 'acos', 'atan2', 'exp', 'log', 'floor', 'sign', 'min', 'max', 'mod']);
-  group('points', ['dot', 'cross', 'unit', 'pt']);
-  const P = prog(); if (![...P.pre, ...P.iter, ...P.post].some(n => n.type === 'start')) s.append(o('start', 'Start (sets z and c)'));
+  group('arithmetic', ops(['set', 'add', 'sub', 'mul', 'div', 'pow', 'neg', 'abs', 'sqrt']));
+  group('functions', ops(['sin', 'cos', 'tan', 'asin', 'acos', 'atan2', 'exp', 'log', 'floor', 'sign', 'min', 'max', 'mod']));
+  group('yes or no', ops(['lt', 'le', 'and', 'or', 'not', 'pick']));
+  group('points', ops(['dot', 'cross', 'unit', 'pt']));
+  group('complex numbers (each a group of plain nodes)', Object.entries(COMPLEX).map(([k, v]) => [k, v[0]]));
+  group('more', [['math', 'Custom math: lines of your own'], ['group', 'An empty group']].concat(everyNode().some(x => x.n.type === 'start') ? [] : [['start', 'Start (sets z and c)']]));
   s.addEventListener('change', () => {
     const k = s.value; let n;
     if (k === 'slider') n = num(freshName('n'), 1, -2, 2, 0.01);
     else if (k === 'start') n = start();
+    else if (k === 'math') n = math('// one line each: name = expression\nz = z', '');
+    else if (k === 'group') n = grp('New node', '', [], true);
+    else if (COMPLEX[k]) n = COMPLEX[k][1]();
     else if (k === 'dot') n = op(k, freshName('d'), 'z', 'z');
     else if (k === 'atan2') n = op(k, freshName('a'), 'z.y', 'z.x');
+    else if (k === 'lt' || k === 'le') n = op(k, freshName('q'), 'z.x', '0');
+    else if (k === 'and' || k === 'or' || k === 'not') n = op(k, freshName('q'), '1', '1');
+    else if (k === 'pick') n = op(k, 'z', 'julia', 'z', 'z');
     else if (k === 'cross') n = op(k, 'z', 'z', 'c');
     else if (k === 'pt') n = op(k, 'z', 'z.x', 'z.y', 'z.z');
     else n = op(k, 'z', 'z', OPS[k].n > 1 ? '1' : null);
-    advanced.add(n); list.push(n); nodesChanged();
+    if (!COMPLEX[k]) advanced.add(n);
+    list.push(n); nodesChanged();
   });
   return s;
 }
@@ -1484,7 +1917,7 @@ function buildCustom() {
   box.append(h('div', { class: 'hint' }, 'One step of the iteration, written in GLSL. A, B, C and D are four numbers of yours.'));
   select(box, { label: 'Increment', options: INCS.map(v => [v, String(v)]), get: () => S.customInc, set: v => { S.customInc = v; }, after: () => { syncUI(); stateChanged(); }, title: 'The step of the four sliders below' });
   ['A', 'B', 'C', 'D'].forEach((nm, i) => range(box, { label: nm, min: -4, max: 4, step: 0.01, inc: () => S.customInc, get: () => S.customP[i], set: v => { S.customP[i] = v; } }));
-  const ta = h('textarea', { spellcheck: false, value: S.custom });
+  const ta = h('textarea', { class: 'big', spellcheck: false, value: S.custom });
   const apply = () => { S.custom = ta.value; rebuild(); };
   ta.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); apply(); }
@@ -1500,31 +1933,86 @@ function buildNodes() {
   const at = nodesEl.scrollTop, f = FORMULAS[S.formula];
   nodesEl.textContent = ''; nodeRefreshers.length = 0; refreshTo = nodeRefreshers;
   nodesEl.classList.toggle('shut', S.nodesShut);
-  const head = h('div', { class: 'sticky' }), h1 = h('h1'); nodesEl.append(head); head.append(h1);
-  button(h1, '☰', () => { S.nodesShut = !S.nodesShut; buildNodes(); stateChanged(); }, 'Hide or show the formula', 'mini').id = 'nodesToggle';
+  const head = h('div', { class: 'sticky' }), h1 = h('h1', { title: BAR_TITLE }); nodesEl.append(head); head.append(h1);
+  button(h1, '☰', () => { S.nodesShut = !S.nodesShut; buildNodes(); stateChanged(); }, 'Fold this panel away, or bring it back', 'mini').id = 'nodesToggle';
   h1.append(h('span', {}, f.name));
-  button(h1, 'Start again', () => { if (f.custom) { S.custom = CUSTOM_DEFAULT; S.customP = [1, 1, 0, 0]; } else delete S.progs[S.formula]; nodesChanged(); }, 'Put this formula back as it was', 'mini');
+  button(h1, 'Start again', () => { if (f.custom) { S.custom = CUSTOM_DEFAULT; S.customP = [1, 1, 0, 0]; } else delete S.progs[S.formula]; selected.clear(); nodesChanged(); }, 'Put this formula back as it was', 'mini');
   buildPlayer(head);
+  if (!f.custom) {
+    const live = new Set(everyNode().map(x => x.n)); for (const n of selected) if (!live.has(n)) selected.delete(n);
+    const bar = h('div', { class: 'nbar' }); head.append(bar);
+    const ch = h('input', { type: 'checkbox', checked: !!S.allAdv }); ch.addEventListener('change', () => { S.allAdv = ch.checked; buildNodes(); stateChanged(); });
+    bar.append(h('label', { title: 'Every node shows all it has: what it does, what it reads and writes, its note. Off: a node shows only what is changed often' }, ch, 'All options'));
+    if (selected.size) {
+      bar.append(h('span', { class: 'chosen' }, selected.size + ' chosen'));
+      button(bar, selected.size > 1 ? 'Merge into one node' : 'Make it a group', mergeChosen, 'The chosen nodes become one node with a name of its own, which opens to show them', 'mini');
+      button(bar, 'Clear', () => { selected.clear(); buildNodes(); }, 'Choose none', 'mini');
+    }
+  }
   logEl = h('pre', { class: 'log' }); head.append(logEl); showLog();
   if (f.custom) buildCustom();
   else {
     makePlaceLists();
+    let count = 0;
     for (const [key, title, hint] of SECS) {
-      const box = h('div', { class: 'nsec' }); nodesEl.append(box);
-      box.append(h('h2', {}, title), h('div', { class: 'hint' }, hint));
-      prog()[key].forEach((n, i) => box.append(nodeCard(n, key, i)));
-      box.append(addSelect(key));
+      const sec = h('div', { class: 'nsec' }), list = prog()[key], box = h('div', { class: 'nlist' }); box._list = list; nodesEl.append(sec);
+      sec.append(h('h2', {}, title), h('div', { class: 'hint' }, hint), box);
+      list.forEach((n, i) => box.append(nodeCard(n, list, i, String(++count), null, false)));
+      sec.append(addSelect(list));
     }
-    nodesEl.append(h('div', { class: 'hint', style: 'margin-top:14px' }, 'z, c, p and k are points: z is iterated, c is added, p is the place in space, k is the c of the Julia picture. Of a point: x, y, z, w, magnitude, theta (the angle round the z axis), phi (the angle up from the xy plane), polar (the angle down from the z axis). Writing to one of them leaves the others as they are. A node that writes to a new name makes that variable.'));
+    nodesEl.append(h('div', { class: 'hint', style: 'margin-top:14px' }, 'The nodes run in the order of their numbers. z, c, p and k are points: z is iterated, c is added, p is the place in space, k is the c of the Julia picture. Of a point: x, y, z, w, magnitude, rho (how far from the z axis), theta (the angle round the z axis), phi (the angle up from the xy plane), polar (the angle down from the z axis). Writing to one of them leaves the others as they are. A node that writes to a new name makes that variable.'));
   }
   refreshTo = refreshers; nodesEl.scrollTop = at;
 }
 
 // =====================================================================================================================
+// The panels stand at an edge of the window: left, right, top or bottom, any number of them at one edge. A panel is
+// dragged by its title bar; while it is dragged, the place it would take is shown.
+// =====================================================================================================================
+const BAR_TITLE = 'Drag this bar to put the panel at another edge of the window';
+const DOCKS = { left: $('#dockLeft'), right: $('#dockRight'), top: $('#dockTop'), bottom: $('#dockBottom') };
+const PANELS = { panel, nodes: nodesEl };
+function applyDocks() { for (const [edge, el] of Object.entries(DOCKS)) for (const id of S.docks[edge]) el.append(PANELS[id]); }
+// the edge nearest a place of the window, where among the panels already there, and the rectangle the panel would take
+function dockSlot(x, y, id) {
+  const W = innerWidth, H = innerHeight, d = { left: x, right: W - x, top: y, bottom: H - y };
+  const edge = Object.keys(d).reduce((a, b) => (d[b] < d[a] ? b : a));
+  const others = S.docks[edge].filter(k => k !== id).map(k => PANELS[k].getBoundingClientRect()), mid = $('#mid').getBoundingClientRect();
+  let i = 0, rect;
+  if (edge === 'left' || edge === 'right') {
+    while (i < others.length && x > (others[i].left + others[i].right) / 2) i++;
+    const w = Math.min(id === 'nodes' ? 392 : 318, W * 0.45), b = i < others.length ? others[i].left : (others.length ? others[others.length - 1].right : (edge === 'left' ? 0 : W));
+    rect = [edge === 'left' ? b : b - w, mid.top, w, mid.height];
+  } else {
+    const n = others.length + 1, w = W / n, hh = Math.round(H * 0.38);
+    i = clamp(Math.floor(x / w), 0, n - 1); rect = [i * w, edge === 'top' ? 0 : H - hh, w, hh];
+  }
+  return { edge, i, rect };
+}
+for (const [id, el] of Object.entries(PANELS)) el.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !e.target.closest('.sticky h1') || e.target.closest('button,input,select,textarea')) return;
+  e.preventDefault(); el.setPointerCapture(e.pointerId);
+  const x0 = e.clientX, y0 = e.clientY, hint = $('#dockHint'); let slot = null;
+  const move = ev => {
+    if (!slot && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+    slot = dockSlot(ev.clientX, ev.clientY, id); el.classList.add('moving'); hint.hidden = false;
+    Object.assign(hint.style, { left: slot.rect[0] + 'px', top: slot.rect[1] + 'px', width: slot.rect[2] + 'px', height: slot.rect[3] + 'px' });
+  };
+  const up = ev => {
+    for (const t of ['pointermove', 'pointerup', 'pointercancel']) el.removeEventListener(t, t === 'pointermove' ? move : up);
+    el.classList.remove('moving'); hint.hidden = true;
+    if (!slot || ev.type !== 'pointerup') return;
+    for (const k of Object.keys(S.docks)) S.docks[k] = S.docks[k].filter(p => p !== id);
+    S.docks[slot.edge].splice(slot.i, 0, id); applyDocks(); stateChanged();
+  };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+});
+
+// =====================================================================================================================
 // Go
 // =====================================================================================================================
 loadHash();
-document.body.classList.toggle('swap', S.swap);
+applyDocks();
 recompile();
 buildPanel(); buildNodes();
 setMode(S.mode);
