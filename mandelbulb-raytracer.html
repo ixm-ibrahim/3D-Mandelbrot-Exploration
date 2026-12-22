@@ -142,6 +142,8 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
 .node.math{border-left-color:#5fd0d0}
 .node.math textarea{min-height:0;resize:vertical;white-space:pre;overflow-x:auto}
 .gnote{color:var(--dim);font-size:12px;margin:0 0 2px 2px}
+.lninfo{font:11.5px ui-monospace,Consolas,monospace;line-height:1.5;margin:2px 0 0 2px;white-space:pre-wrap}
+.lninfo .dim{color:var(--dim);font-family:system-ui,sans-serif;font-size:12px;margin-top:3px}
 .nlist{min-height:14px}
 .node .nlist,.node .nkeys{margin:2px 0 0 4px}
 .node .node{margin:4px 0}
@@ -215,17 +217,39 @@ const OPS = {
   cross: { name: 'Cross product', n: 2, fn: 'cross', in: 'P', out: 'P', f: (a, b) => 'vec4(cross(' + a + '.xyz,' + b + '.xyz),0.0)' },
   unit: { name: 'Unit length', n: 1, fn: 'unit', in: 'P', out: 'P', f: a => 'unit(' + a + ')' },
   pt: { name: 'Point from x, y, z', n: 3, fn: 'point', in: 'S', out: 'P', f: (a, b, c) => 'vec4(' + a + ',' + b + ',' + c + ',0.0)' },
+  // What no arithmetic gives: read from the tables that are drawn for a c (lines: true; see "The lines of a c" below)
+  tospine: { name: "Beside the spine: (along, left, height)", n: 1, fn: 'tospine', in: 'P', out: 'P', lines: true, f: a => 'toSpine(' + a + ')' },
+  fromspine: { name: 'Back to the plane from beside the spine', n: 1, fn: 'fromspine', in: 'P', out: 'P', lines: true, f: a => 'fromSpine(' + a + ')' },
+  parts: { name: 'Beyond a parting (x: of the spine, y: of any line)', n: 1, fn: 'parts', in: 'P', out: 'P', lines: true, f: a => 'partsAt(' + a + ')' },
+  opening: { name: 'The opening of the quarter, in degrees', n: 1, fn: 'opening', in: 'P', out: 'S', lines: true, f: a => 'openingAt(' + a + ')' },
+};
+// The numbers the node "The lines of c" gives a formula (read only), and where the shader keeps them
+const LINE_NAMES = {
+  ex: ['gE.x', "the direction of the spine at 0: its x"],
+  ey: ['gE.y', "the direction of the spine at 0: its y"],
+  L: ['gN.x', "how far from 0 the spine ends (at the root, where the bulbs meet)"],
+  A: ['gN.y', "how far from 0 the arm ends (the line across the spine)"],
+  qcos: ['gN.z', 'cos of 180/q degrees, q the number of bulbs that meet at the root'],
+  qsin: ['gN.w', 'sin of 180/q degrees'],
+  line: ['gF.x', "1: a quarter is made beyond a line's end too (a straight spine, q even)"],
+  ends: ['gF.y', '1: a point lies down only between the ends of the spine'],
+  parted: ['gF.z', '1: a quarter ends at the partings (else at the cones)'],
+  reach: ['gF.w', 'how far from 0 a point may be to lie down'],
+  lim: ['uLLim', 'how far the map of the partings reaches from 0'],
+  same: ['uLSame', 'how near a place must measure back to count as the same place'],
 };
 // the functions a custom math node can call, by the name they are written with
 const MATHFN = Object.fromEntries(Object.entries(OPS).filter(([, o]) => /^[a-z]\w*$/.test(o.fn || '')).map(([k, o]) => [o.fn, k]));
 
 // ---- the kinds of node
 // op: one operation, out = a (op) b.   slider: a number with a name.   start: sets z and c.
+// lines: the lines of c (the numbers of LINE_NAMES, and the tables the operations tospine, fromspine, parts, opening read).
 // math: lines of "name = expression", typed.   group: several nodes under one name (a concept made of smaller steps).
 const op = (o, out, a, b, e, note) => ({ type: 'op', op: o, out, a, b: b == null ? '2' : b, e: e == null ? '0' : e, on: true, note: note || '' });
 const off = n => { n.on = false; return n; };
 const num = (name, value, min, max, step, note) => ({ type: 'slider', name, value, min, max, step, on: true, note: note || '' });
 const start = () => ({ type: 'start', on: true });
+const linesNode = () => ({ type: 'lines', on: true });
 const math = (code, note) => ({ type: 'math', code, on: true, note: note || '' });
 const grp = (name, note, nodes, open) => ({ type: 'group', name, note: note || '', nodes, open: !!open, on: true });
 const key = n => { n.key = true; return n; };          // a node of a group that still shows while the group is closed
@@ -281,70 +305,110 @@ const bulbProg = angle => () => ({
   ],
   post: [],
 });
-// Version 1 of the formula of the page "A formula for space" (learning-tool/site_formula/clean.html), for a c whose
-// middle bulb has a straight spine and bulbs that meet two at a time (the real line: the Basilica, San Marco), and for
-// a c without lines. One step: the point lies down beside the nearest of three pages, it is squared, the height with
-// it, and a point laid down beyond a line's end stands up again. The lines are four numbers that the earlier page
-// works out from each c; here they are sliders, set for c = -1. A bent spine (the Rabbit) needs that page's tables.
-// The Mandelbrot solid of that page follows 0 by the squaring alone, so steps 1 and 3 are done in the Julia picture only.
+// Version 1 of the formula of the page "A formula for space" (learning-tool/site_formula/clean.html). One step: the
+// point lies down beside the nearest of three pages (the flat page, the upright page through the spine of the middle
+// bulb, the page across through its arm), it is squared, the height with it, and a point laid down beyond a line's
+// end stands up again. Where the pages lie and where a quarter ends depends on c: the node "The lines of c" gives
+// the numbers, and four operations read the tables that are drawn for a c (the bent spine, the partings, the opening).
+// All else is plain arithmetic. Julia picture: the lines of its c, as the earlier page draws them. Mandelbrot picture:
+// c is flat in this rule, so a place is tested in the Julia solid of the c straight under it (on the flat page: the
+// Mandelbrot set), with the lines of that c, straightened (see "The lines of a c"). With that group off, 0 is followed
+// with the place as c.
 const v1Prog = () => ({
-  pre: [
-    num('spine', 180, 0, 360, 0.01, "the direction of the middle bulb's spine, in degrees. c = −1 and c = −0.75: 180. A c without lines: 0"),
-    num('L', 0.618034, 0, 10, 0.001, "where the spine ends, from 0. c = −1: 0.618034. c = −0.75: 0.5. No end: 10"),
-    num('A', 0.521555, 0, 10, 0.001, "where the arm ends. c = −1: 0.521555. c = −0.75: 0.606658. No end: 10"),
-    num('D', 3.547087, 0, 30, 0.001, 'by how many degrees the quarter beside the page across is opened. c = −1: 3.547087. c = −0.75: 14.11761. A c without lines: 0'),
-    start()],
+  pre: [linesNode(), start(),
+    grp('The Mandelbrot picture: every place in the Julia solid of its own c', 'c is flat in this rule, so a place of space cannot be a c. Its c is the place straight under it, and the place itself is where the path starts: it belongs to the solid if it lies in the Julia solid of that c. On the flat page this is the Mandelbrot set (c lies in its own Julia set exactly when 0 does)', [
+      key(op('pick', 'z', 'julia', 'z', 'p', 'Mandelbrot picture: the path starts at the place itself')),
+      key(op('mul', 'c.z', 'c.z', 'julia', null, 'and its c is the place under it, on the flat page')),
+    ])],
   iter: [
-    grp("Into the spine's frame", 'x along the spine, y to its left: the flat part is turned back by the direction of the spine', [
-      op('mul', 'sr', 'spine', '0.01745329', null, 'degrees to radians'),
-      op('sub', 'z.theta', 'z.theta', 'sr'),
-    ]),
-    grp('1. Lie down beside the nearest page', 'the smallest of |x|, |y|, |h| says which page; a quarter turn lays the point down', [
-      op('abs', 'ax', 'z.x'), op('abs', 'ay', 'z.y'), op('abs', 'ah', 'z.z', null, null, 'h, the height, is z.z'),
-      grp('Which page', 'flat: |h| smallest. up: |y| smallest. acr: the page across; arm: there, |y| ≥ |h|', [
+    op('tospine', 'w', 'z', null, null, 'the point as the spine sees it: x along the spine from 0, y to its left, the height. w.w: 1 between the ends of the spine'),
+    grp('1. Lie down beside the nearest page', 'the smallest of |x|, |y|, |h| says which page; a quarter turn lays the point down, if the quarter reaches that far', [
+      op('abs', 'ax', 'w.x'), op('abs', 'ay', 'w.y'), op('abs', 'ah', 'w.z', null, null, 'h, the height, is w.z'),
+      grp('Which page', 'flat: |h| smallest. up: |y| smallest, the upright page through the spine. acr: the page across, through the arm; there arm: nearer the arm, upr: nearer the upright', [
         op('le', 'f1', 'ah', 'ax'), op('le', 'f2', 'ah', 'ay'), op('and', 'flat', 'f1', 'f2', null, 'the flat page: the point stays'),
         op('le', 'up', 'ay', 'ax'), op('not', 'f1', 'flat'), op('and', 'up', 'up', 'f1', null, 'the upright page'),
         op('or', 'acr', 'flat', 'up'), op('not', 'acr', 'acr', null, null, 'the page across'),
-        op('le', 'arm', 'ah', 'ay'), op('and', 'arm', 'arm', 'acr', null, 'beside the page across, nearer the arm than the upright'),
+        op('le', 'arm', 'ah', 'ay'), op('and', 'arm', 'arm', 'acr', null, 'beside the page across, nearer the arm'),
+        op('not', 'f1', 'arm'), op('and', 'upr', 'acr', 'f1', null, 'beside the page across, nearer the upright'),
       ]),
-      grp("Beyond a line's end", 'laid down about the spine beyond its end, or about the arm beyond its end: such a point stands up again in step 3', [
-        op('le', 'e1', 'L', 'ax'), op('and', 'e1', 'e1', 'up'), op('le', 'e2', 'A', 'ay'), op('and', 'e2', 'e2', 'arm'),
-        op('or', 'on', 'e1', 'e2'), op('and', 'on', 'on', 'julia'),
+      grp('Where a quarter ends: the cones', "a quarter reaches from its line as far as the cone of 180/q degrees at the line's end (q bulbs meet at the root). Beyond the end a quarter is made only where line = 1: such a point stands up again in step 3", [
+        op('mul', 'xx', 'w.x', 'w.x'), op('mul', 'yy', 'w.y', 'w.y'), op('mul', 'hh', 'w.z', 'w.z'),
+        op('add', 'rr', 'yy', 'hh'), op('sqrt', 'rr', 'rr'), op('mul', 'rr', 'rr', 'qcos', null, 'how far from the spine, times cos 180/q'),
+        op('sub', 't1', 'L', 'ax'), op('mul', 't1', 't1', 'qsin'), op('le', 'n1', 'rr', 't1'), op('lt', 'n2', 'ax', 'L'), op('and', 'n1', 'n1', 'n2', null, 'in the cone, short of the end of the spine'),
+        op('sub', 't1', 'ax', 'L'), op('mul', 't1', 't1', 'qsin'), op('le', 'g1', 'rr', 't1'), op('le', 'g2', 'L', 'ax'), op('and', 'g1', 'g1', 'g2'), op('and', 'g1', 'g1', 'line', null, 'in the cone beyond the end'),
+        op('and', 'e1', 'up', 'g1'), op('or', 'n1', 'n1', 'g1'), op('and', 'upc', 'up', 'n1', null, 'the quarter about the spine reaches the point'),
+        op('add', 'rr', 'xx', 'hh'), op('sqrt', 'rr', 'rr'), op('mul', 'rr', 'rr', 'qcos', null, 'how far from the arm, times cos 180/q'),
+        op('sub', 't1', 'A', 'ay'), op('mul', 't1', 't1', 'qsin'), op('le', 'n1', 'rr', 't1'), op('lt', 'n2', 'ay', 'A'), op('and', 'n1', 'n1', 'n2', null, 'in the cone, short of the end of the arm'),
+        op('sub', 't1', 'ay', 'A'), op('mul', 't1', 't1', 'qsin'), op('le', 'g1', 'rr', 't1'), op('le', 'g2', 'A', 'ay'), op('and', 'g1', 'g1', 'g2'), op('and', 'g1', 'g1', 'line', null, 'in the cone beyond the end'),
+        op('and', 'e2', 'arm', 'g1'), op('or', 'n1', 'n1', 'g1'), op('and', 'armc', 'arm', 'n1', null, 'the quarter about the arm reaches the point'),
+        op('add', 'rr', 'xx', 'yy'), op('sqrt', 'rr', 'rr'), op('mul', 'rr', 'rr', 'qcos', null, 'how far from the upright, times cos 180/q'),
+        op('sub', 't1', 'A', 'ah'), op('mul', 't1', 't1', 'qsin'), op('le', 'n1', 'rr', 't1'), op('lt', 'n2', 'ah', 'A'), op('and', 'n1', 'n1', 'n2'),
+        op('sub', 't1', 'ah', 'A'), op('mul', 't1', 't1', 'qsin'), op('le', 'g1', 'rr', 't1'), op('le', 'g2', 'A', 'ah'), op('and', 'g1', 'g1', 'g2'), op('and', 'g1', 'g1', 'line'),
+        op('or', 'n1', 'n1', 'g1'), op('and', 'uprc', 'upr', 'n1', null, 'the quarter about the upright reaches the point'),
+        op('or', 'cone', 'upc', 'armc'), op('or', 'cone', 'cone', 'uprc', null, 'one of the three quarters reaches the point'),
+        op('or', 'on', 'e1', 'e2', null, "it is laid down beyond a line's end"),
       ]),
       grp('The three quarter turns', 'about the spine (x, −h, y); about the arm (h, y, −x); about the upright, then the spine (y, −h, −x)', [
-        op('neg', 'nh', 'z.z'), op('neg', 'nx', 'z.x'),
-        op('pt', 'pu', 'z.x', 'nh', 'z.y', 'a quarter about the spine'),
-        op('pt', 'pa', 'z.z', 'z.y', 'nx', 'a quarter about the arm'),
-        op('pt', 'pv', 'z.y', 'nh', 'nx', 'about the upright, then the spine'),
+        op('neg', 'nh', 'w.z'), op('neg', 'nx', 'w.x'),
+        op('pt', 'pu', 'w.x', 'nh', 'w.y', 'a quarter about the spine'),
+        op('pt', 'pa', 'w.z', 'w.y', 'nx', 'a quarter about the arm'),
+        op('pt', 'pv', 'w.y', 'nh', 'nx', 'about the upright, then the spine'),
       ]),
       op('pick', 'lay', 'arm', 'pa', 'pv', 'the page across: by the arm, or by the upright'),
       op('pick', 'lay', 'up', 'pu', 'lay', 'the upright page'),
-      op('pick', 'lay', 'flat', 'z', 'lay', 'the flat page: it stays'),
-      grp('The quarter is opened', 'beside the page across the new place is turned towards the arm by D · t·t·(3 − 2t) · (1 − |h|/|x|), t its angle from the arm over 45 degrees', [
+      grp('The quarter is opened', "beside the page across the new place is turned towards the arm by D · t·t·(3 − 2t) · (1 − |h|/|x|), t its angle from the arm over 45 degrees. D is read from c's lines", [
+        op('opening', 'D', 'lay', null, null, 'the opening at this distance from 0, on this side of the arm, in degrees'),
         op('abs', 'oa', 'lay.x'), op('abs', 'ob', 'lay.y'),
         op('atan2', 'ot', 'oa', 'ob', null, 'the angle from the arm'), op('div', 'ot', 'ot', '0.78539816', null, 't: that angle over 45 degrees'),
         op('mul', 'ow', 'ot', '2'), op('sub', 'ow', '3', 'ow'), op('mul', 'ow', 'ow', 'ot'), op('mul', 'ow', 'ow', 'ot', null, 't·t·(3 − 2t)'),
-        op('abs', 'of', 'lay.z'), op('max', 'tmp', 'oa', '1e-30'), op('div', 'of', 'of', 'tmp'), op('sub', 'of', '1', 'of'), op('max', 'of', 'of', '0', null, '1 − |h|/|x|, not under 0'),
+        op('abs', 'of', 'lay.z'), op('max', 't1', 'oa', '1e-30'), op('div', 'of', 'of', 't1'), op('sub', 'of', '1', 'of'), op('max', 'of', 'of', '0', null, '1 − |h|/|x|, not under 0'),
         op('mul', 'od', 'D', '0.01745329'), op('mul', 'od', 'od', 'of'), op('mul', 'od', 'od', 'ow', null, 'the turn, in radians'),
         op('cos', 'oc', 'od'), op('sin', 'os', 'od'),
-        op('mul', 'ox', 'oa', 'oc'), op('mul', 'tmp', 'ob', 'os'), op('sub', 'ox', 'ox', 'tmp'), op('sign', 'tmp', 'lay.x'), op('mul', 'ox', 'ox', 'tmp', null, 'the new x'),
-        op('mul', 'oy', 'ob', 'oc'), op('mul', 'tmp', 'oa', 'os'), op('add', 'oy', 'oy', 'tmp'), op('sign', 'tmp', 'lay.y'), op('mul', 'oy', 'oy', 'tmp', null, 'the new y'),
+        op('mul', 'ox', 'oa', 'oc'), op('mul', 't1', 'ob', 'os'), op('sub', 'ox', 'ox', 't1'), op('sign', 't1', 'lay.x'), op('mul', 'ox', 'ox', 't1', null, 'the new x'),
+        op('mul', 'oy', 'ob', 'oc'), op('mul', 't1', 'oa', 'os'), op('add', 'oy', 'oy', 't1'), op('sign', 't1', 'lay.y'), op('mul', 'oy', 'oy', 't1', null, 'the new y'),
         op('pt', 'po', 'ox', 'oy', 'lay.z'),
         op('pick', 'lay', 'acr', 'po', 'lay', 'only beside the page across'),
       ]),
-      key(op('pick', 'z', 'julia', 'lay', 'z', 'in the Julia picture only: the Mandelbrot solid follows 0 by step 2 alone')),
+      grp('Where a quarter ends: the partings', "the lines that leave the root and the arm's ends cut the plane into pieces. A point lies down only if neither it nor the way to its new place lies beyond an end. The pieces are read from a map that is drawn for c (the Julia picture, parted = 1)", [
+        op('fromspine', 'to', 'lay', null, null, 'the new place, back in the plane'),
+        op('pt', 'o1', '0', 'lay.y', '0'), op('pt', 'o2', 'lay.x', '0', '0'), op('pick', 'o1', 'acr', 'o1', 'o2'),
+        op('fromspine', 'fr', 'o1', null, null, 'where the way starts: on the arm, or on the spine'),
+        op('sub', 'dv', 'to', 'fr'), op('div', 'st', 'dv', '3'), op('add', 'p1', 'fr', 'st'), op('mul', 'st', 'dv', '0.66666667'), op('add', 'p2', 'fr', 'st', null, 'two places on the way'),
+        op('parts', 'm0', 'z'), op('parts', 'm1', 'p1'), op('parts', 'm2', 'p2'), op('parts', 'm3', 'to'),
+        op('max', 'm0', 'm0', 'm1'), op('max', 'm0', 'm0', 'm2'), op('max', 'm0', 'm0', 'm3', null, 'x: one of the four lies beyond an end of the spine. y: beyond any end'),
+        op('pick', 'far', 'acr', 'm0.y', 'm0.x', "the page across minds the arm's ends too"),
+        op('tospine', 'bk', 'to', null, null, 'the new place, measured back'),
+        op('sub', 't1', 'bk.x', 'lay.x'), op('abs', 't1', 't1'), op('lt', 's1', 't1', 'same'),
+        op('sub', 't1', 'bk.y', 'lay.y'), op('abs', 't1', 't1'), op('lt', 's2', 't1', 'same'), op('and', 's1', 's1', 's2', null, 'it measures back to where it was laid'),
+        op('lt', 'i1', 'to.rho', 'lim'), op('lt', 'i2', 'z.rho', 'lim'), op('and', 'i1', 'i1', 'i2', null, 'both on the map'),
+        op('lt', 'tall', '0', 'ah', null, 'not on the flat page itself'),
+        op('not', 'far', 'far'), op('and', 'part', 's1', 'i1'), op('and', 'part', 'part', 'far'), op('and', 'part', 'part', 'tall'),
+        op('not', 't1', 'flat'), op('and', 'part', 'part', 't1', null, 'the partings let the point lie down'),
+      ]),
+      grp('Does it lie down', 'by the partings where c has them (parted = 1), else by the cones; and only between the ends of the spine', [
+        op('pick', 'good', 'parted', 'part', 'cone'),
+        op('and', 'good', 'good', 'w.w', null, 'the place lies between the ends of the spine'),
+        op('abs', 't1', 'lay.x'), op('lt', 't1', 't1', 'L'), op('not', 't2', 'ends'), op('or', 't1', 't1', 't2'), op('and', 'good', 'good', 't1', null, 'and so does the new place'),
+        op('lt', 't1', 'z.rho', 'reach'), op('and', 'good', 'good', 't1', null, 'and the place is near enough'),
+        op('not', 't1', 'parted'), op('and', 'on', 'on', 't1'), op('and', 'on', 'on', 'good', null, "laid down beyond a line's end: it stands up again in step 3"),
+      ]),
+      key(op('pick', 'z', 'good', 'to', 'z', 'the point lies down: its new place, back in the plane')),
     ]),
     grp('2. Square, and the height with it', 'z ← z·z for the flat part, h ← h·(2·|z| + |h|), |z| as it was before', [
       op('set', 'r', 'z.rho', null, null, '|z| of the flat part, before the step'),
       COMPLEX.csq[1](),
-      op('abs', 'tmp', 'z.z'), op('mul', 'r', 'r', '2'), op('add', 'tmp', 'tmp', 'r', null, '2·|z| + |h|'),
-      op('mul', 'z.z', 'z.z', 'tmp', null, 'the height'),
+      op('abs', 't1', 'z.z'), op('mul', 'r', 'r', '2'), op('add', 't1', 't1', 'r', null, '2·|z| + |h|'),
+      op('mul', 'z.z', 'z.z', 't1', null, 'the height'),
     ]),
-    grp('3. Stand up again', "only a point that was laid down beyond a line's end: a quarter about the line step 2 has laid the spine onto", [
-      op('neg', 'tmp', 'z.y'), op('pt', 'st', 'z.x', 'z.z', 'tmp', '(x, h, −y)'), op('pick', 'z', 'on', 'st', 'z'),
-    ]),
-    grp("Out of the spine's frame", 'the squaring has doubled the direction of the spine', [
-      op('add', 'z.theta', 'z.theta', 'sr'), op('add', 'z.theta', 'z.theta', 'sr'),
+    grp('3. Stand up again', "only a point that was laid down beyond a line's end (on = 1): a quarter about the line step 2 has laid the spine onto", [
+      op('mul', 'dx', 'ex', 'ex'), op('mul', 't1', 'ey', 'ey'), op('sub', 'dx', 'dx', 't1'), op('mul', 'dy', 'ex', 'ey'), op('mul', 'dy', 'dy', '2', null, 'the squaring has doubled the direction of the spine: (dx, dy)'),
+      op('mul', 'ux', 'z.x', 'dx'), op('mul', 't1', 'z.y', 'dy'), op('add', 'ux', 'ux', 't1', null, 'how far along that line'),
+      op('mul', 'uy', 'z.y', 'dx'), op('mul', 't1', 'z.x', 'dy'), op('sub', 'uy', 'uy', 't1', null, 'how far to its left'),
+      op('neg', 'uy', 'uy', null, null, 'the quarter turn: (x, h, −y)'),
+      op('mul', 'sx', 'ux', 'dx'), op('mul', 't1', 'z.z', 'dy'), op('sub', 'sx', 'sx', 't1'),
+      op('mul', 'sy', 'ux', 'dy'), op('mul', 't1', 'z.z', 'dx'), op('add', 'sy', 'sy', 't1'),
+      op('pt', 'su', 'sx', 'sy', 'uy', 'back in the plane'),
+      op('pick', 'z', 'on', 'su', 'z'),
     ]),
     op('add', 'z', 'z', 'c'),
   ],
@@ -357,7 +421,7 @@ const KINDS = [['known', 'Existing formulas'], ['now', 'Attempts we are working 
 const FORMULAS = {
   bulb: { name: 'Mandelbulb', kind: 'known', prog: bulbProg('phi') },
   bulbz: { name: 'Mandelbulb, angle from the z axis', kind: 'known', prog: bulbProg('polar') },
-  v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'now', prog: v1Prog, de: 2 },
+  v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'now', prog: v1Prog, de: 2, deM: 2 },
   quat: {
     name: 'Quaternion (z·z + c)', kind: 'known',
     prog: () => ({
@@ -466,10 +530,13 @@ const flatten = list => list.flatMap(n => (n.type === 'group' ? (n.on === false 
 function compile(prog) {
   const secs = [prog.pre, prog.iter, prog.post].map(flatten), all = secs.flat(), live = n => n.on !== false;
   const vars = new Map(Object.entries(BUILTIN)), sliders = new Map(), errors = new Map(), uni = [];
+  const lined = all.filter(n => n.type === 'lines' && live(n)), LN = lined.length ? LINE_NAMES : {};
+  lined.slice(1).forEach(n => errors.set(n, 'The lines of c are given once.'));
+  const lines = lined.length > 0 || all.some(n => n.type === 'op' && live(n) && OPS[n.op] && OPS[n.op].lines);
   for (const n of all) {
     if (n.type !== 'slider' || !live(n)) continue;
     if (!NAME.test(n.name)) errors.set(n, 'A name is letters, digits and _ and does not start with a digit.');
-    else if (n.name in BUILTIN || n.name in RESERVED || sliders.has(n.name)) errors.set(n, '"' + n.name + '" is taken.');
+    else if (n.name in BUILTIN || n.name in RESERVED || n.name in LN || sliders.has(n.name)) errors.set(n, '"' + n.name + '" is taken.');
     else sliders.set(n.name, n);
   }
   const maths = new Map();
@@ -477,13 +544,14 @@ function compile(prog) {
   const slot = get => { if (uni.length >= 64) throw new Error('This formula has more than 64 numbers.'); uni.push(get); return 'uP[' + (uni.length - 1) + ']'; };
   const sliderSlot = new Map();
   const lit = v => { const s = String(v); return /[.e]/.test(s) ? s : s + '.0'; };
-  const taken = name => vars.has(name) || sliders.has(name) || name in RESERVED;
+  const taken = name => vars.has(name) || sliders.has(name) || name in RESERVED || name in LN;
   // what a place holds when it is read; get: the number as it stands now, for a number typed into a node
   const read = (text, get) => {
     const q = parsePlace(text);
     if (!q) throw new Error('"' + text + '" is not a number or a name.');
     if ('num' in q) return { code: get ? slot(get) : lit(q.num), type: 'S' };
     if (q.name in RESERVED) { if (q.part) throw new Error(q.name + ' is a number.'); return { code: RESERVED[q.name], type: 'S' }; }
+    if (q.name in LN) { if (q.part) throw new Error(q.name + ' is a number.'); return { code: LN[q.name][0], type: 'S' }; }
     if (sliders.has(q.name)) {
       if (q.part) throw new Error(q.name + ' is a number.');
       const sn = sliders.get(q.name); if (!sliderSlot.has(sn)) sliderSlot.set(sn, slot(() => sn.value));
@@ -518,7 +586,7 @@ function compile(prog) {
   const write = (text, val) => {
     const q = parsePlace(text);
     if (!q || 'num' in q) throw new Error('"' + text + '" is not a name to write to.');
-    if (q.name in RESERVED || sliders.has(q.name)) throw new Error(q.name + ' cannot be written to' + (sliders.has(q.name) ? ': it is a slider.' : '.'));
+    if (q.name in RESERVED || q.name in LN || sliders.has(q.name)) throw new Error(q.name + ' cannot be written to' + (sliders.has(q.name) ? ': it is a slider.' : q.name in LN ? ": it is one of c's lines." : '.'));
     const t = vars.get(q.name), v = 's.' + (q.name in BUILTIN ? q.name : 'v_' + q.name);
     if (!t) throw new Error('Nothing is called "' + q.name + '".');
     if (!q.part) {
@@ -544,7 +612,7 @@ function compile(prog) {
   uni.length = 0; sliderSlot.clear();
   const emit = n => {
     if (n.type === 'start') return 'if(uJulia==1){s.z=s.p;s.c=s.k;}else{s.z=vec4(0.0);s.c=s.p;}';
-    if (n.type === 'slider') return '';
+    if (n.type === 'slider' || n.type === 'lines') return '';
     if (n.type === 'math') return maths.get(n).lines.map((ln, j) => { try { return write(ln.out, gen(ln.expr)); } catch (e) { throw new Error('In "' + ln.out + ' = …": ' + e.message); } }).join(' ');
     const o = OPS[n.op]; if (!o) throw new Error('Unknown operation.');
     return write(n.out, apply(n.op, ['a', 'b', 'e'].slice(0, o.n).map(f => read(n[f], () => { const v = parseFloat(n[f]); return isFinite(v) ? v : 0; }))));
@@ -556,7 +624,7 @@ function compile(prog) {
     members: own.map(v => (v.t === 'P' ? 'vec4 ' : 'float ') + v.g + ';').join(''),
     zero: own.map(v => 's.' + v.g + '=' + (v.t === 'P' ? 'vec4(0.0)' : '0.0') + ';').join(''),
     pull: own.map(v => 'b.' + v.g + '=a.' + v.g + '+(b.' + v.g + '-a.' + v.g + ')*g;').join(''),
-    pre, iter, post, extra: '', uni, vars, sliders, errors,
+    pre: (lines ? '  linesOf(pos.xy);\n' : '') + pre, iter, post, extra: lines ? FRAG_LINES : '', lines, lineNames: LN, uni, vars, sliders, errors,
   };
 }
 // the custom formula: the same pieces, with the typed text as the step
@@ -566,9 +634,506 @@ function compileCustom(body, values) {
     pre: '  if(uJulia==1){s.z=s.p;s.c=s.k;}else{s.z=vec4(0.0);s.c=s.p;}',
     iter: '  formula(s.z,s.dr,s.c,length(s.z));', post: '',
     extra: 'void formula(inout vec4 z,inout float dr,in vec4 c,in float r){float A=uP[0],B=uP[1],C=uP[2],D=uP[3];\n#line 1\n' + body + '\n}\n',
-    uni: [0, 1, 2, 3].map(i => () => values[i]), vars: new Map(Object.entries(BUILTIN)), sliders: new Map(), errors: new Map(),
+    uni: [0, 1, 2, 3].map(i => () => values[i]), vars: new Map(Object.entries(BUILTIN)), sliders: new Map(), errors: new Map(), lines: false, lineNames: {},
   };
 }
+
+// =====================================================================================================================
+// The lines of a c
+//
+// Version 1 lays a point down beside pages that stand on the lines of c's middle bulb: the spine (from 0 to the root,
+// where the bulbs meet; bent for most c), the arm across it, and the partings (the lines that leave the root and the
+// arm's ends and cut the plane into pieces). LINEWORK works them out from c alone. It is the file formula_c.js of the
+// earlier page (learning-tool/site_formula/clean.html), function for function, without what this page does not use,
+// and with three functions added at its end: quick (the lines straightened, half a millisecond), row (a row of the
+// table over the plane) and pieceMap (the plane as the partings cut it, drawn on a canvas).
+// The lines of one c take up to half a second, so they are worked out off the page, in a worker (WORKER below).
+// =====================================================================================================================
+function LINEWORK() {
+"use strict";
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
+  div = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; },
+  conj = a => [a[0], -a[1]], abs = a => Math.hypot(a[0], a[1]), sc = (a, k) => [a[0] * k, a[1] * k], neg = a => [-a[0], -a[1]], fin = a => isFinite(a[0]) && isFinite(a[1]) && isFinite(abs(a)),
+  arg = a => Math.atan2(a[1], a[0]), cis = t => [Math.cos(t), Math.sin(t)], re = (a, b) => a[0] * b[0] + a[1] * b[1],          // re: the real part of a conj(b)
+  im = (a, b) => a[1] * b[0] - a[0] * b[1], zero = a => a[0] === 0 && a[1] === 0, ONE = [1, 0];                               // im: its imaginary part
+function csqrt(a) { const r = abs(a), x = Math.sqrt(Math.max(0, (r + a[0]) / 2)), y = Math.sqrt(Math.max(0, (r - a[0]) / 2)); return [x, a[1] < 0 ? -y : y]; }
+function linspace(a, b, n) { const o = new Array(n); for (let i = 0; i < n; i++) o[i] = a + (b - a) * i / (n - 1); return o; }
+function nearest0(found) { let best = null; for (const w of found) if (best === null || abs(w) < abs(best)) best = w; return best; }
+const PIECE_LIM = 2.2, SAME = 0.01;
+const OPEN_N = 64, OPEN_R = 1.6, OPEN_MOST = 20;      // formula.py's: the opening for every distance from 0 (the table's parts, how far it reaches, the most degrees)
+
+function draws(c, zr, zi, p) {                 // formula._draws: the cycle of p points through z draws what lies beside it (a dendrite's c, such as i, lands 0 on a cycle that does not: no bulb, no lines)
+  let mr = 1, mi = 0, t;
+  for (let k = 0; k < p; k++) { t = 2 * (mr * zr - mi * zi); mi = 2 * (mr * zi + mi * zr); mr = t; t = zr * zr - zi * zi + c[0]; zi = 2 * zr * zi + c[1]; zr = t; }
+  return Math.hypot(mr, mi) <= 1.001;
+}
+function period(c) {
+  let zr = 0, zi = 0, t;
+  for (let i = 0; i < 4000; i++) { t = zr * zr - zi * zi + c[0]; zi = 2 * zr * zi + c[1]; zr = t; if (Math.hypot(zr, zi) > 4) return 0; }
+  let wr = zr, wi = zi;
+  for (let p = 1; p <= 64; p++) { t = wr * wr - wi * wi + c[0]; wi = 2 * wr * wi + c[1]; wr = t; if (Math.hypot(wr - zr, wi - zi) < 1e-6) return draws(c, zr, zi, p) ? p : 0; }
+  for (let i = 0; i < 200000; i++) { t = zr * zr - zi * zi + c[0]; zi = 2 * zr * zi + c[1]; zr = t; }
+  wr = zr; wi = zi; let least = Infinity;
+  for (let p = 1; p <= 64; p++) { t = wr * wr - wi * wi + c[0]; wi = 2 * wr * wi + c[1]; wr = t; const d = Math.hypot(wr - zr, wi - zi); if (d < 1e-4 && d < 1e-2 * least) return draws(c, zr, zi, p) ? p : 0; least = Math.min(least, d); }
+  return 0;
+}
+function round(c, p, w) {                      // one round of the cycle from w -> [f^p(w), its derivative]
+  let vr = w[0], vi = w[1], dr = 1, di = 0, t;
+  for (let k = 0; k < p; k++) { t = 2 * (dr * vr - di * vi); di = 2 * (dr * vi + di * vr); dr = t; t = vr * vr - vi * vi + c[0]; vi = 2 * vr * vi + c[1]; vr = t; }
+  return [[vr, vi], [dr, di]];
+}
+function round2(c, p, w) {                     // ... and its second derivative
+  let v = w, d = ONE, dd = [0, 0];
+  for (let k = 0; k < p; k++) { dd = add(sc(mul(d, d), 2), sc(mul(v, dd), 2)); d = sc(mul(d, v), 2); v = add(mul(v, v), c); }
+  return [v, d, dd];
+}
+function newton(c, p, w) {                     // f^p(w) = w from w
+  for (let i = 0; i < 80; i++) {
+    const [v, d] = round(c, p, w); if ((d[0] === 1 && d[1] === 0) || !fin(v)) break;
+    const was = w; w = sub(w, div(sub(v, w), sub(d, ONE))); if (abs(sub(w, was)) < 1e-14) break;
+  }
+  const v = round(c, p, w)[0]; return fin(v) && abs(sub(v, w)) < 1e-6 ? w : null;
+}
+function solve(c, p, w, target, most, tol) {   // f^p(w) = target from w (Newton's method; the answer is not checked here)
+  for (let i = 0; i < most; i++) {
+    const [v, d] = round(c, p, w); if (zero(d) || !fin(v)) break;
+    const was = w; w = sub(w, div(sub(v, target), d)); if (abs(sub(w, was)) < tol) break;
+  }
+  return w;
+}
+function fold0(c, p) {                         // D = 2 z_1 * ... * 2 z_(p-1), and z_p
+  let z = c, D = ONE; for (let k = 1; k < p; k++) { D = sc(mul(D, z), 2); z = add(mul(z, z), c); } return [D, z];
+}
+function make(c) {                             // everything of one c, each worked out once
+  const K = {};
+  const P = () => ("p" in K ? K.p : (K.p = period(c)));
+  function root() {
+    if ("root" in K) return K.root; const p = P();
+    if (p <= 1) return (K.root = sub([0.5, 0], csqrt(sub([0.25, 0], c))));
+    const D = fold0(c, p)[0], e = sc(conj(D), 1 / abs(D)), found = [];
+    for (const t of [1 / abs(D)].concat(linspace(0.05, 1.5, 30))) {
+      let w = newton(c, p, sc(e, t)); if (w === null) continue;
+      for (let m = 1; m < p; m++) { if (p % m || abs(sub(round(c, m, w)[0], w)) > 1e-2) continue; w = newton(c, m, w) || w; break; }
+      if (abs(round(c, p, w)[1]) < 1 - 1e-6) continue;
+      if (re(w, e) < abs(w) * Math.cos(Math.PI / 4)) continue;
+      found.push(w);
+    }
+    return (K.root = found.length ? nearest0(found) : sc(e, 1 / abs(D)));
+  }
+  function meet() {
+    if ("meet" in K) return K.meet; const p = P(), w = root(); let v = w;
+    for (let m = 1; m <= p; m++) { v = add(mul(v, v), c); if (abs(sub(v, w)) < 1e-9) return (K.meet = Math.floor(p / m)); }
+    return (K.meet = 1);
+  }
+  function armPlace() {
+    if ("arm" in K) return K.arm; const p = P(), r = root(), D = fold0(c, p)[0], e = sc(conj(D), 1 / abs(D)), ie = [-e[1], e[0]], found = [];
+    for (const t of [Math.sqrt(abs(r) / abs(D))].concat(linspace(0.03, 1.5, 40))) {
+      const w = solve(c, p, sc(ie, t), neg(r), 80, 1e-14), v = round(c, p, w)[0];
+      if (!fin(v) || abs(add(v, r)) > 1e-9) continue;
+      if (Math.abs(re(w, ie)) < abs(w) * Math.cos(Math.PI / 4)) continue;
+      found.push(w);
+    }
+    return (K.arm = nearest0(found));
+  }
+  function drawn() {
+    const p = P(); let z = [0, 0], best = null;
+    for (let i = 0, n = 4000 * Math.max(p, 1); i < n; i++) z = add(mul(z, z), c);
+    for (let i = 0; i < Math.max(p, 1); i++) {
+      let w = p ? newton(c, p, z) : null; if (w === null || abs(sub(w, z)) > 1e-2) w = z;
+      if (best === null || abs(w) < abs(best)) best = w; z = add(mul(z, z), c);
+    }
+    return [best, p ? round(c, p, best)[1] : [0, 0]];
+  }
+  function layout(p, D, r, z0, mu) {           // formula._layout: the spine from 0 to the root, and its direction at 0
+    const drho = 0.1, eps = 0.02, mob = (M, u) => div(add(mul(M[0], u), M[1]), add(mul(M[2], u), M[3]));
+    const to0 = (a, one) => { const M = [ONE, neg(a), neg(conj(a)), ONE], k = div(ONE, mob(M, one)); return [k, neg(mul(k, a)), neg(conj(a)), ONE]; };
+    let M, w0;
+    if (abs(mu) < 1e-12) { M = [ONE, [0, 0], [0, 0], ONE]; w0 = [0, 0]; }
+    else {
+      const uc = sc(mu, -1 / (1 + Math.sqrt(1 - abs(mu) ** 2))), ur = div(sub(ONE, mu), sub(ONE, conj(mu))), vb = div(mul(uc, add(uc, mu)), add(ONE, mul(conj(mu), uc)));
+      const T0 = to0(uc, ur), T1 = to0(vb, ur), dt = sub(mul(T1[0], T1[3]), mul(T1[1], T1[2])), I = [div(T1[3], dt), div(neg(T1[1]), dt), div(neg(T1[2]), dt), div(T1[0], dt)];
+      M = [add(mul(T0[0], I[0]), mul(T0[1], I[2])), add(mul(T0[0], I[1]), mul(T0[1], I[3])), add(mul(T0[2], I[0]), mul(T0[3], I[2])), add(mul(T0[2], I[1]), mul(T0[3], I[3]))]; w0 = mob(T0, [0, 0]);
+    }
+    const [al, be, ga, de] = M, det = sub(mul(al, de), mul(be, ga)), den = w => add(mul(ga, mul(w, w)), de);
+    const b = w => div(add(mul(al, mul(w, w)), be), den(w)), db = w => mul(div(det, mul(den(w), den(w))), sc(w, 2));
+    const ddb = w => add(div(sc(mul(mul(ga, det), mul(w, w)), -8), mul(den(w), mul(den(w), den(w)))), div(sc(det, 2), mul(den(w), den(w))));
+    let G1, G2, F0;
+    if (abs(w0) < 1e-3) { w0 = [0, 0]; z0 = [0, 0]; G1 = F0 = div(div(det, mul(de, de)), D); G2 = [0, 0]; }
+    else {
+      const V = [[0, 0]], A = [[0, 0]], off = a => abs(div(sub(a, w0), sub(ONE, mul(conj(w0), a))));
+      while (off(A[A.length - 1]) > 1e-3 && A.length < 200000) { V.push(round(c, p, V[V.length - 1])[0]); A.push(b(A[A.length - 1])); }
+      const Vl = V[V.length - 1], Al = A[A.length - 1], rho = div(sub(Vl, z0), sub(Al, w0)), v2 = round(c, p, Vl)[0], a2 = b(Al);
+      const F1 = abs(sub(a2, w0)) > 1e-10 ? div(sub(div(sub(v2, z0), sub(a2, w0)), mul(mu, rho)), sub(ONE, mu)) : rho;
+      const F2 = div(sub(mul(round2(c, p, z0)[2], mul(F1, F1)), mul(F1, ddb(w0))), sub(mul(mu, mu), mu));
+      let Fa = add(F1, mul(F2, sub(Al, w0)));
+      for (let j = A.length - 2; j > 0; j--) Fa = div(mul(Fa, db(A[j])), round(c, p, V[j])[1]);
+      const g = 1 - abs(w0) ** 2; G1 = sc(F1, g); G2 = sc(sub(sc(F2, g), sc(mul(conj(w0), F1), 2)), g);
+      F0 = csqrt(div(div(mul(Fa, det), mul(de, de)), D)); if (re(F0, r) < 0) F0 = neg(F0);
+    }
+    const near = w => div(sub(w, w0), sub(ONE, mul(conj(w0), w)));
+    function where(sig0) {                     // the disc's place 1 - sig, n rounds on -> [n, the place of the plane F has for it there]
+      let n = 0, sig = [sig0, 0], w = sub(ONE, sig);
+      while (abs(near(w)) > eps && n < 100000) { const u = sub(ONE, sig); sig = div(mul(mul(sub(al, ga), sig), sub([2, 0], sig)), add(mul(ga, mul(u, u)), de)); w = sub(ONE, sig); n++; }
+      const s = near(w); return [n, add(z0, add(mul(G1, s), sc(mul(G2, mul(s, s)), 0.5)))];
+    }
+    let pts = [[0, 0]], rho = 0;
+    while (pts.length < 3000) {
+      rho += drho; const sig = 2 / (Math.exp(rho) + 1), [n, tg] = where(sig); let z = pts.length === 1 ? sc(F0, 1 - sig) : sub(sc(pts[pts.length - 1], 2), pts[pts.length - 2]);
+      for (let i = 0; i < 60; i++) {
+        const [v, d] = round(c, n * p, z); if (zero(d) || !fin(v) || !fin(d)) break;
+        const was = z; z = sub(z, div(sub(v, tg), d)); if (abs(sub(z, was)) < 1e-13) break;
+      }
+      pts.push(z); if (abs(sub(z, r)) < 2e-3 || abs(add(z, r)) < 2e-3) break;
+    }
+    const last = pts[pts.length - 1]; if (abs(add(last, r)) < abs(sub(last, r))) { pts = pts.map(neg); F0 = neg(F0); }
+    return [pts, F0];
+  }
+  function spine() {                           // -> [places from 0 to the root, direction at 0], or null: the straight line
+    if ("spine" in K) return K.spine; const p = P(); K.spine = null;
+    if (p > 1 && Math.abs(c[1]) > 1e-12) {
+      const [D, v] = fold0(c, p), r = root(), [z0, mu] = drawn(); let out;
+      if (abs(mu) < 0.995) out = layout(p, D, r, z0, mu);
+      else {
+        const pts = [[0, 0], v];
+        for (let i = 0; i < 600; i++) { const w = round(c, p, pts[pts.length - 1])[0], dw = abs(sub(w, r)); if (dw >= abs(sub(pts[pts.length - 1], r)) || dw < 2e-3) break; pts.push(w); }
+        const st = Math.max(1, Math.floor(pts.length / 60)), thin = [pts[0]]; for (let i = 1; i < pts.length; i += st) thin.push(pts[i]); thin.push(r); out = [thin, v];
+      }
+      K.spine = [out[0], sc(out[1], 1 / abs(out[1]))];
+    }
+    return K.spine;
+  }
+  function spineDir() { const p = P(); if (p <= 1) return ONE; const S = spine(); if (S) return S[1]; const D = fold0(c, p)[0]; return sc(conj(D), 1 / abs(D)); }
+  function Chart(pts) {                        // formula.Chart: the places beside a spine, how far along it and how far to its left
+    const r = root(), step = 0.002, Pp = pts.filter(z => abs(sub(z, r)) > 2e-3); Pp.push(r);
+    const Q = []; for (let i = Pp.length - 1; i > 0; i--) Q.push(neg(Pp[i])); for (const z of Pp) Q.push(z);
+    const n = Q.length, t = new Float64Array(n); for (let i = 1; i < n; i++) t[i] = t[i - 1] + abs(sub(Q[i], Q[i - 1]));
+    const sx = slopes(t, Q.map(z => z[0])), sy = slopes(t, Q.map(z => z[1])), m = Math.floor(t[n - 1] / (step / 4)) + 1, zx = new Float64Array(m), zy = new Float64Array(m), s = new Float64Array(m);
+    for (let j = 0, i = 0; j < m; j++) {
+      const u0 = t[n - 1] * j / (m - 1); while (i < n - 2 && u0 > t[i + 1]) i++;
+      const h = t[i + 1] - t[i], u = (u0 - t[i]) / h, a = 2 * u * u * u - 3 * u * u + 1, b2 = u * u * u - 2 * u * u + u, c2 = -2 * u * u * u + 3 * u * u, d2 = u * u * u - u * u;
+      zx[j] = a * Q[i][0] + b2 * h * sx[i] + c2 * Q[i + 1][0] + d2 * h * sx[i + 1]; zy[j] = a * Q[i][1] + b2 * h * sy[i] + c2 * Q[i + 1][1] + d2 * h * sy[i + 1];
+      if (j) s[j] = s[j - 1] + Math.hypot(zx[j] - zx[j - 1], zy[j] - zy[j - 1]);
+    }
+    const long = s[m - 1], N = Math.floor(long / step) + 1, ds = long / (N - 1), X = new Float64Array(N), Y = new Float64Array(N);
+    for (let k = 0, j = 0; k < N; k++) { const v = Math.min(long, k * ds); while (j < m - 2 && v > s[j + 1]) j++; const f = s[j + 1] > s[j] ? Math.min(1, Math.max(0, (v - s[j]) / (s[j + 1] - s[j]))) : 0; X[k] = zx[j] + f * (zx[j + 1] - zx[j]); Y[k] = zy[j] + f * (zy[j + 1] - zy[j]); }
+    const f = v => { const g = Math.min(long, Math.max(0, v)) / ds, i = Math.min(N - 2, Math.floor(g)), u = g - i; return [X[i] + u * (X[i + 1] - X[i]), Y[i] + u * (Y[i + 1] - Y[i])]; };
+    return {
+      n: N, half: long / 2, long: long, ds: ds, X: X, Y: Y,
+      of: function (z) {                       // -> [x: along the spine from 0, towards the root +; y: to its left; ok: not beyond an end]
+        let bi = 0, bd = Infinity; for (let i = 0; i < N; i++) { const d = (X[i] - z[0]) ** 2 + (Y[i] - z[1]) ** 2; if (d < bd) { bd = d; bi = i; } }
+        let best = Infinity, bs = 0, by = 0;
+        for (const a of [Math.max(bi - 1, 0), Math.min(bi, N - 2)]) {
+          const ex = X[a + 1] - X[a], ey = Y[a + 1] - Y[a], px = z[0] - X[a], py = z[1] - Y[a], u = Math.min(1, Math.max(0, (px * ex + py * ey) / (ex * ex + ey * ey))), ox = px - u * ex, oy = py - u * ey, d = Math.hypot(ox, oy);
+          if (d < best) { best = d; bs = (a + u) * ds; by = ex * oy - ey * ox >= 0 ? d : -d; }
+        }
+        return [bs - long / 2, by, bs > 1e-9 && bs < long - 1e-9];
+      },
+      at: function (x) {                       // the spine's place x along it, and the direction to its left there
+        const v = Math.min(long, Math.max(0, x + long / 2)), g = 3 * ds, d = sub(f(Math.min(long, v + g)), f(Math.max(0, v - g))), l = Math.max(abs(d), 1e-30); return [f(v), [-d[1] / l, d[0] / l]];
+      }
+    };
+  }
+  function chart() { if ("chart" in K) return K.chart; const S = spine(); return (K.chart = S ? Chart(S[0]) : null); }
+  function lineChart() { if ("line" in K) return K.line; return (K.line = chart() || Chart([[0, 0], sc(root(), 0.5)])); }
+  function measures() {
+    if (P() <= 1) return [Infinity, Infinity, 1]; const Ch = chart(), w = armPlace();
+    if (!Ch) return [abs(root()), w ? abs(w) : Infinity, meet()];
+    return [Ch.half, w ? Math.abs(Ch.of(w)[1]) : Infinity, meet()];
+  }
+  function hang(target, about, most) {         // the place of the middle bulb's edge that one round takes to `target`
+    const p = P(), found = [];
+    for (const t of linspace(0.03, 1.5, 60)) {
+      const w = solve(c, p, sc(about, t), target, 80, 1e-14), v = round(c, p, w)[0];
+      if (!fin(v) || abs(sub(v, target)) > 1e-9) continue;
+      if (re(w, about) < abs(w) * Math.cos((most || 40) * Math.PI / 180)) continue;
+      found.push(w);
+    }
+    return nearest0(found);
+  }
+  // the 45 degree bulb's own spine, and on (formula.seam): the places the round takes onto the line from 0 through w
+  // beyond w, from `start` (the place it takes to w) outwards, each found from the one before
+  function seam(w, start) {
+    const p = P(), out = [], far = OPEN_R * 1.05; let z = start, t0 = 1;
+    const go = (z, target) => { const zz = solve(c, p, z, target, 60, 1e-13), v = round(c, p, zz)[0]; return fin(v) && fin(zz) && abs(sub(v, target)) < 1e-9 * Math.max(1, abs(target)) ? zz : null; };
+    for (let i = 1; i <= 400; i++) {
+      const todo = [Math.pow(1.04, i)];
+      while (todo.length) {
+        const t = todo[todo.length - 1], zz = go(z, sc(w, t));
+        if (!zz || abs(sub(zz, z)) > 0.2 * Math.max(abs(z), 0.05)) { if (todo.length > 12) return out; todo.push((t0 + t) / 2); continue; }
+        z = zz; t0 = todo.pop();
+      }
+      out.push(z); if (abs(z) > far) break;
+    }
+    return out;
+  }
+  function along(w, start, co, side, d0, k) {  // the opening for every distance from 0 (formula._along): d0 up to the bulb's place, beyond it by seam()
+    const out = new Array(OPEN_N + 1).fill(d0), c0 = co(start), rr = [Math.hypot(c0[0], c0[1])], dd = [d0], deg = 180 / Math.PI, most = Math.max(OPEN_MOST, Math.abs(d0));
+    for (const z of seam(w, start)) {
+      const q = co(z), rho = Math.hypot(q[0], q[1]); if (!(rho > rr[rr.length - 1]) || !isFinite(rho)) continue;
+      const ang = Math.atan2(side * q[0], q[1]) * deg;
+      rr.push(rho); dd.push(Math.min(most, Math.max(-most, (45 - ang) * k)));
+    }
+    for (let i = 0, j = 0; i <= OPEN_N; i++) {
+      const r = i * (OPEN_R / OPEN_N); if (!(r > rr[0])) continue;
+      while (j + 1 < rr.length && rr[j + 1] < r) j++;
+      out[i] = j + 1 < rr.length ? dd[j] + (dd[j + 1] - dd[j]) * (r - rr[j]) / (rr[j + 1] - rr[j]) : dd[rr.length - 1];
+    }
+    return out;
+  }
+  function openTable() { const o = openOf(); return [o.openA, o.openB]; }      // the opening for every distance from 0: OPEN_N + 1 values, OPEN_R / OPEN_N apart
+  function opening() { return openOf().open; }                        // by how many degrees the page across is opened -> [on the root's side of the arm, on the far side] (none from 15 degrees off square)
+  function openOf() {
+    const key = "open", kA = key + "A", kB = key + "B", done = () => ({ open: K[key], openA: K[kA], openB: K[kB] });
+    if (key in K) return done(); K[key] = [0, 0]; K[kA] = new Array(OPEN_N + 1).fill(0); K[kB] = new Array(OPEN_N + 1).fill(0); if (P() <= 1) return done();
+    let w = armPlace(); const Ch = chart(), e = spineDir(), deg = 180 / Math.PI; if (!w) return done();
+    const co = z => (Ch ? Ch.of(z) : [re(z, e), im(z, e)]);
+    if (co(w)[1] < 0) w = neg(w);
+    const cw = co(w), skew = Math.abs(Math.atan2(cw[0], cw[1]) * deg), a = hang(w, mul(e, cis(Math.PI / 4))), b = hang(neg(w), mul(e, cis(3 * Math.PI / 4)));
+    if (!a || !b || skew >= 15) return done();
+    const ca = co(a), cb = co(b), pa = Math.atan2(ca[0], ca[1]) * deg, pb = Math.atan2(-cb[0], cb[1]) * deg;
+    if (pa > 20 && pa < 70 && pb > 20 && pb < 70) {
+      const k = 1 - skew / 15, dA = (45 - pa) * k, dB = (45 - pb) * k, line = measures()[2] % 2 === 0; K[key] = [dA, dB];     // (a bulb stands in line: the opening follows it)
+      K[kA] = line ? along(w, a, co, 1, dA, k) : new Array(OPEN_N + 1).fill(dA); K[kB] = line ? along(neg(w), b, co, -1, dB, k) : new Array(OPEN_N + 1).fill(dB);
+    }
+    return done();
+  }
+  // ---- the middle bulb's own piece of the plane
+  function height(z) {                         // outside the fractal: the direction uphill (null: z does not leave)
+    let wr = z[0], wi = z[1], dr = 1, di = 0, n = 0, t;
+    for (; ;) {
+      if (n >= 20000) return null; if (Math.hypot(wr, wi) > 1e12) break;
+      t = 2 * (wr * dr - wi * di); di = 2 * (wr * di + wi * dr); dr = t; t = wr * wr - wi * wi + c[0]; wi = 2 * wr * wi + c[1]; wr = t; n++;
+      if (Math.hypot(dr, di) > 1e150) { dr *= 1e-100; di *= 1e-100; }
+    }
+    const g = conj(div([dr, di], [wr, wi])); return sc(g, 1 / abs(g));
+  }
+  function off(z) {                            // about how far z is from the fractal (0: it does not leave)
+    let wr = z[0], wi = z[1], dr = 1, di = 0, t, i = 0;
+    for (; i < 20000; i++) { if (Math.hypot(wr, wi) > 1e6) break; t = 2 * (wr * dr - wi * di); di = 2 * (wr * di + wi * dr); dr = t; t = wr * wr - wi * wi + c[0]; wi = 2 * wr * wi + c[1]; wr = t; }
+    if (i === 20000) return 0; const a = Math.hypot(wr, wi), d = Math.hypot(dr, di); return d > 0 && d < 1e300 ? a * Math.log(a) / d : 0;
+  }
+  function climb(z) {                          // the line of steepest climb from z out to |z| = 3
+    const pts = [z];
+    for (let i = 0; i < 6000; i++) {
+      z = pts[pts.length - 1]; if (abs(z) >= 3) break; const d = height(z); if (!d) break;
+      const s = Math.min(0.3 * off(z), 0.03) || 1e-6, d2 = height(add(z, sc(d, 0.5 * s))); pts.push(add(z, sc(d2 || d, s)));
+    }
+    return pts;
+  }
+  function gaps(E, k) {                        // the k widest ways out between the bulbs that meet at E -> one place in each, in order round E
+    const LN2 = Math.log(2);
+    for (const delta of [0.02, 0.05, 0.1, 0.2, 0.35]) {
+      const rad = delta * Math.max(abs(E), 0.05);
+      for (const n of [4096, 32768]) {
+        const G = new Float64Array(n).fill(-Infinity); let some = false, all = true, first = -1;
+        for (let j = 0; j < n; j++) {
+          const th = j * 2 * Math.PI / n; let wr = E[0] + rad * Math.cos(th), wi = E[1] + rad * Math.sin(th), t;
+          for (let i = 0; i < 4000; i++) { const a = Math.hypot(wr, wi); if (a > 1e6) { G[j] = Math.log(Math.log(a)) - i * LN2; break; } t = wr * wr - wi * wi + c[0]; wi = 2 * wr * wi + c[1]; wr = t; }
+          if (isFinite(G[j])) some = true; else { all = false; if (first < 0) first = j; }
+        }
+        if (!some || all) continue;
+        const runs = []; let start = -1;
+        for (let j = 0; j < n; j++) {
+          const f = isFinite(G[(j + first) % n]); if (f && start < 0) start = j;
+          if (start >= 0 && (!f || j === n - 1)) { let bj = -1; for (let q = start, end = f ? j + 1 : j; q < end; q++) { const id = (q + first) % n; if (bj < 0 || G[id] > G[bj]) bj = id; } runs.push(bj); start = -1; }
+        }
+        if (runs.length >= k) { runs.sort((a, b) => G[b] - G[a]); return runs.slice(0, k).sort((a, b) => a - b).map(j => add(E, sc(cis(j * 2 * Math.PI / n), rad))); }
+      }
+    }
+    return null;
+  }
+  function sector(a, b, R) { const ta = arg(a[a.length - 1]), out = a.slice(); let tb = arg(b[b.length - 1]); if (tb <= ta) tb += 2 * Math.PI; for (const t of linspace(ta, tb, 64)) out.push(sc(cis(t), R)); for (let i = b.length - 1; i >= 0; i--) out.push(b[i]); return out; }
+  function turns(poly) { let s = 0; const m = 2 * Math.PI; for (let i = 0; i < poly.length; i++) { const d = arg(poly[(i + 1) % poly.length]) - arg(poly[i]) + Math.PI; s += ((d % m) + m) % m - Math.PI; } return s / m; }
+  function home(rays) { const R = rays.slice().sort((x, y) => arg(x[x.length - 1]) - arg(y[y.length - 1])), k = R.length; for (let j = 0; j < k; j++) { const a = R[j], b = R[(j + 1) % k]; if (Math.abs(turns(sector(a, b, 3.2))) > 0.5) return [a, b]; } return null; }
+  function partings() {                        // -> [[root, line, line], [arm's end, line, line]] or null
+    if ("part" in K) return K.part; K.part = null; const p = P(); if (p <= 1) return null;
+    const r = root(), g = gaps(r, Math.max(meet(), 2)); if (!g) return null;
+    const lam = round(c, p, r)[1], rays = [];
+    for (let z of g) {
+      if (abs(lam) > 1.02) for (let i = 0; i < 200; i++) {
+        if (abs(sub(z, r)) < 1e-4 * abs(r)) break;
+        let u = add(r, div(sub(z, r), lam));
+        for (let j = 0; j < 40; j++) { const [v, d] = round(c, p, u), was = u; u = sub(u, div(sub(v, z), d)); if (abs(sub(u, was)) < 1e-15) break; }
+        if (!(abs(sub(u, r)) < abs(sub(z, r)))) break;
+        z = u;
+      }
+      rays.push([r].concat(climb(z)));
+    }
+    const hm = home(rays); let w = armPlace(); if (!hm || !w) return null;
+    if (re(w, [-r[1], r[0]]) < 0) w = neg(w);                  // (the arm's end to the left of the spine)
+    const back = [];
+    for (const ray of hm) {
+      const pts = [w];
+      for (let i = 1; i < ray.length; i++) {
+        const t = neg(ray[i]), lastp = pts[pts.length - 1]; let u = lastp;
+        for (let j = 0; j < 40; j++) { const [v, d] = round(c, p, u); if (zero(d)) break; const was = u; u = sub(u, div(sub(v, t), d)); if (abs(sub(u, was)) < 1e-15) break; }
+        if (!fin(u) || abs(sub(u, lastp)) > 0.2) break;
+        pts.push(u);
+      }
+      back.push(pts.length > 2 ? pts.slice(0, -1).concat(climb(pts[pts.length - 1])) : null);
+    }
+    if (!back[0] || !back[1]) return null;
+    const hw = home(back); if (!hw) return null;
+    const thin = z => { const st = Math.max(1, Math.floor((z.length - 2) / 400)), o = [z[0]]; for (let i = 1; i < z.length - 1; i += st) o.push(z[i]); o.push(z[z.length - 1]); return o; };
+    return (K.part = [[r, thin(hm[0]), thin(hm[1])], [w, thin(hw[0]), thin(hw[1])]]);
+  }
+  function usesPiece() { return P() > 1 && !(spine() === null && meet() % 2 === 0) && partings() !== null; }
+  return { period: P, root: root, meet: meet, armPlace: armPlace, spine: spine, spineDir: spineDir, chart: chart, lineChart: lineChart, measures: measures, opening: opening, openTable: openTable, partings: partings, usesPiece: usesPiece, hang: hang };
+}
+function slopes(x, y) {                        // the slopes of the smooth line through the places (a cubic between each two; the third derivative is one across the second and the last but one place)
+  const n = x.length, h = new Float64Array(n - 1), dl = new Float64Array(n - 1), s = new Float64Array(n);
+  for (let i = 0; i < n - 1; i++) { h[i] = x[i + 1] - x[i]; dl[i] = (y[i + 1] - y[i]) / h[i]; }
+  if (n === 2) { s[0] = s[1] = dl[0]; return s; }
+  if (n === 3) { const a = (dl[1] - dl[0]) / (x[2] - x[0]); s[0] = dl[0] - a * h[0]; s[1] = dl[0] + a * h[0]; s[2] = dl[1] + a * h[1]; return s; }      // (a parabola through the three)
+  const lo = new Float64Array(n), di = new Float64Array(n), up = new Float64Array(n), b = new Float64Array(n);
+  for (let i = 1; i < n - 1; i++) { lo[i] = h[i]; di[i] = 2 * (h[i - 1] + h[i]); up[i] = h[i - 1]; b[i] = 3 * (h[i] * dl[i - 1] + h[i - 1] * dl[i]); }
+  let d = x[2] - x[0]; di[0] = h[1]; up[0] = d; b[0] = ((h[0] + 2 * d) * h[1] * dl[0] + h[0] * h[0] * dl[1]) / d;
+  d = x[n - 1] - x[n - 3]; di[n - 1] = h[n - 3]; lo[n - 1] = d; b[n - 1] = (h[n - 2] * h[n - 2] * dl[n - 3] + (2 * d + h[n - 2]) * h[n - 3] * dl[n - 2]) / d;
+  for (let i = 1; i < n; i++) { const m = lo[i] / di[i - 1]; di[i] -= m * up[i - 1]; b[i] -= m * b[i - 1]; }
+  s[n - 1] = b[n - 1] / di[n - 1]; for (let i = n - 2; i >= 0; i--) s[i] = (b[i] - up[i] * s[i + 1]) / di[i];
+  return s;
+}
+function flat(z) { const o = new Array(2 * z.length); for (let i = 0; i < z.length; i++) { o[2 * i] = z[i][0]; o[2 * i + 1] = z[i][1]; } return o; }
+function lines(c) {
+  const F = make(c), p = F.period(), g = v => String(parseFloat(v.toPrecision(8))), name = g(c[0]) + (c[1] >= 0 ? " + " : " - ") + g(Math.abs(c[1])) + "i";
+  if (p <= 1)                                  // one bulb alone, or no cycle (the path of 0 leaves, or settles on none of at most 64 points): no lines, no quarter (formula.LONE)
+    return { ok: true, rt: { c: c, e: [1, 0], q: 1, hasL: false, hasA: false, L: 0, A: 0, bent: false, piece: false, open: [0, 0], turn: 0, side: -1, lone: true },
+      facts: { c: name, e: "0.00", L: "inf", A: "inf", q: 1, period: p, bent: "is straight" } };
+  const e = F.spineDir(), [L, A, q] = F.measures(), piece = F.usesPiece(), Ch = piece ? F.lineChart() : F.chart(), op = piece || !Ch ? F.opening() : [0, 0], r = F.root(), S = F.spine();
+  const d = { c: c, e: e, q: q, hasL: isFinite(L), hasA: isFinite(A), L: isFinite(L) ? L : 0, A: isFinite(A) ? A : 0, bent: !!Ch, piece: piece, open: op, turn: 0 };      // (the row's own picture has the real line across: so has the solid)
+  if (piece || !Ch) { const T = F.openTable(); d.openA = T[0]; d.openB = T[1]; d.openK = OPEN_N / OPEN_R; }
+  d.side = -1;
+  if (Ch) { const sp = new Float32Array(2 * Ch.n); for (let i = 0; i < Ch.n; i++) { sp[2 * i] = Ch.X[i]; sp[2 * i + 1] = Ch.Y[i]; } d.n = Ch.n; d.half = Ch.half; d.long = Ch.long; d.reach = piece ? PIECE_LIM : L + (isFinite(A) ? A : L); d.spine = sp; }
+  if (piece) { const Pt = F.partings(), a0 = Ch.at(0); d.lim = PIECE_LIM; d.same = SAME; d.part = [flat(Pt[0][1]), flat(Pt[0][2]), flat(Pt[1][1]), flat(Pt[1][2])]; d.arm0 = [a0[0][0], a0[0][1], a0[1][0], a0[1][1]]; }
+  let bent = "is straight";
+  if (S) { let far = 0; for (const z of S[0]) far = Math.max(far, Math.abs(im(z, e))); bent = "is bent: it lies up to " + far.toFixed(3) + " off that direction, and the root is " + abs(r).toFixed(4) + " from 0"; }
+  return { ok: true, rt: d, facts: { c: name, e: (Math.atan2(e[1], e[0]) * 180 / Math.PI).toFixed(2), L: isFinite(L) ? L.toFixed(4) : "inf", A: isFinite(A) ? A.toFixed(4) : "inf", q: q, period: p, bent: bent } };
+}
+// ---------------------------------------------------------------------------------------------------- added for the ray tracer
+// The lines of a c, straightened, in about 2 ms: the spine is the straight line from 0 to the root, the arm is
+// measured square to it, the opening is one number a side, and no partings are drawn (a quarter then ends at the
+// cones at the ends of its lines). For a c on the real line these are its lines themselves. null: c has no lines.
+function quick(c) {
+  const F = make(c), p = F.period(); if (p <= 1) return null;
+  const r = F.root(), L = abs(r), q = F.meet(), deg = 180 / Math.PI; if (!(L > 0) || !isFinite(L)) return null;
+  const e = sc(r, 1 / L), co = z => [re(z, e), im(z, e)]; let w = F.armPlace(), open = [0, 0], A = Infinity;
+  if (w) {
+    if (co(w)[1] < 0) w = neg(w);
+    const cw = co(w), skew = Math.abs(Math.atan2(cw[0], cw[1]) * deg); A = Math.abs(cw[1]);
+    if (skew < 15) {
+      const a = F.hang(w, mul(e, cis(Math.PI / 4))), b = F.hang(neg(w), mul(e, cis(3 * Math.PI / 4)));
+      if (a && b) {
+        const ca = co(a), cb = co(b), pa = Math.atan2(ca[0], ca[1]) * deg, pb = Math.atan2(-cb[0], cb[1]) * deg;
+        if (pa > 20 && pa < 70 && pb > 20 && pb < 70) { const k = 1 - skew / 15; open = [(45 - pa) * k, (45 - pb) * k]; }
+      }
+    }
+  }
+  return { c: c, p: p, e: e, q: q, L: L, A: A, open: open };
+}
+// Has c lines at all? Quickly no: outside the circle of radius 2, or in the heart (one bulb alone).
+function plain(c) {
+  const x = c[0], y = c[1]; if (x * x + y * y > 4) return true;
+  const u = x - 0.25, g = u * u + y * y; return g * (g + u) <= 0.25 * y * y;
+}
+// One row of the table of straightened lines over the plane: n places from x0, dx apart, at the height y. Eight
+// numbers a place: the spine's direction (2), L, A, cos and sin of 180/q degrees, the opening on either side. L = 0: no lines.
+function row(x0, dx, n, y) {
+  const out = new Float32Array(8 * n);
+  for (let i = 0; i < n; i++) {
+    const c = [x0 + dx * i, y], d = plain(c) ? null : quick(c), k = 8 * i; out[k] = 1;
+    if (!d) continue;
+    const h = Math.PI / d.q;
+    out[k] = d.e[0]; out[k + 1] = d.e[1]; out[k + 2] = d.L; out[k + 3] = isFinite(d.A) ? d.A : 1e30; out[k + 4] = Math.cos(h); out[k + 5] = Math.sin(h); out[k + 6] = d.open[0]; out[k + 7] = d.open[1];
+  }
+  return out;
+}
+// The plane as the partings cut it (formula.Piece), drawn on a canvas of PN by PN places over -lim .. lim, the first
+// row the highest. Two bytes a place: 255 beyond an end of the spine, 255 beyond an end of the arm.
+const PN = 2048;
+function sector2(a, b, R) {                    // formula.sector: the piece of the plane between two lines that leave one place
+  const n = a.length, m = b.length, ta = Math.atan2(a[n - 1], a[n - 2]), out = Array.from(a); let tb = Math.atan2(b[m - 1], b[m - 2]); if (tb <= ta) tb += 2 * Math.PI;
+  for (let i = 0; i < 64; i++) { const t = ta + (tb - ta) * i / 63; out.push(R * Math.cos(t), R * Math.sin(t)); }
+  for (let i = m - 2; i >= 0; i -= 2) out.push(b[i], b[i + 1]); return out;
+}
+function pieceMap(d, cvs) {
+  const out = new Uint8Array(PN * PN * 2); cvs.width = cvs.height = PN; const g = cvs.getContext("2d", { willReadFrequently: true }), k = PN / (2 * d.lim);
+  for (let e = 0; e < 2; e++) {
+    const S = sector2(d.part[2 * e], d.part[2 * e + 1], 3.2); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, PN, PN); g.fillStyle = "#fff";
+    for (const sg of [1, -1]) {                // (the same at the far end: the lines through 0)
+      g.beginPath(); for (let i = 0; i < S.length; i += 2) { const x = (sg * S[i] + d.lim) * k, y = (d.lim - sg * S[i + 1]) * k; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+      g.closePath(); g.fill(); g.globalCompositeOperation = "destination-in";
+    }
+    const px = g.getImageData(0, 0, PN, PN).data; for (let i = 0, n = PN * PN; i < n; i++) out[2 * i + e] = 255 - px[4 * i + 3];
+  }
+  return out;
+}
+return { lines: lines, quick: quick, row: row, pieceMap: pieceMap, PN: PN, period: period };
+}
+
+// What the shader reads of the lines (FRAG_LINES). In the Julia picture the lines of the one c: numbers, and three
+// tables (the places of a bent spine; for every place of the plane the number of the spine's nearest place; the plane
+// as the partings cut it). In the Mandelbrot picture every place is its own c: its lines come from a table over the
+// plane (uPlA, uPlB), straightened, and no other table is read.
+const FRAG_LINES = `
+precision highp sampler2D;
+uniform vec2 uLE;                     // the direction of the spine at 0
+uniform vec4 uLN,uLF;                 // L, A, cos and sin of 180/q degrees | line, ends, parted, reach
+uniform bool uLBent;                  // the spine is read from its table
+uniform int uLCount;                  // how many places the table of the spine has
+uniform float uLHalf,uLLong,uLDs,uLM,uLBox;      // the spine's half and whole length, how far its places lie apart; the side of the table of nearest places and how far it reaches
+uniform sampler2D uLSpine,uLIdx,uLPiece;
+uniform float uLLim,uLSame,uLOpenK,uLOpenA[65],uLOpenB[65];      // the map of the partings; the opening for every distance from 0, on either side of the arm
+uniform sampler2D uPlA,uPlB;          // the table over the plane
+uniform vec4 uPlBox;                  // its first corner, and how many of its places a distance of 1 is
+uniform int uPlN;                     // its side (0: not there yet)
+vec2 gE,gO;vec4 gN,gF;                // the lines of the c of the path that is being followed
+void linesOf(vec2 c){
+  if(uJulia==1){gE=uLE;gN=uLN;gF=uLF;gO=vec2(0.0);return;}
+  gE=vec2(1.0,0.0);gN=vec4(1e30,1e30,-1.0,1.2246468e-16);gF=vec4(0.0,1.0,0.0,1e30);gO=vec2(0.0);       // no lines: one bulb alone, or no bulb
+  vec2 g=(c-uPlBox.xy)*uPlBox.zw;
+  if(uPlN>0&&g.x>=0.0&&g.y>=0.0&&g.x<float(uPlN)&&g.y<float(uPlN)){
+    vec4 a=texelFetch(uPlA,ivec2(g),0),b=texelFetch(uPlB,ivec2(g),0);
+    if(a.z>0.0){gE=a.xy;gN=vec4(a.z,a.w,b.x,b.y);gO=b.zw;gF.w=a.z+(a.w<1e29?a.w:a.z);}
+  }
+}
+vec2 lnAt(float s){float f=clamp(s,0.0,uLLong)/uLDs;int i=min(int(floor(f)),uLCount-2);
+  return mix(texelFetch(uLSpine,ivec2(i,0),0).xy,texelFetch(uLSpine,ivec2(i+1,0),0).xy,f-float(i));}
+// how far along the spine from 0 (towards the root +), how far to its left, and whether not beyond an end
+void lnChartOf(vec2 p,out float x,out float y,out bool ok){
+  ivec2 ij=clamp(ivec2(floor((p+uLBox)/(2.0*uLBox)*uLM)),ivec2(0),ivec2(int(uLM)-1));vec4 q=texelFetch(uLIdx,ij,0);
+  int i0=int(q.r*255.0+0.5)+256*int(q.g*255.0+0.5);int a0=clamp(i0-3,0,uLCount-7);
+  vec2 v0=texelFetch(uLSpine,ivec2(a0,0),0).xy;float best=1e30,bt=0.0,bd=0.0;int bk=a0;
+  for(int k=0;k<6;k++){vec2 v1=texelFetch(uLSpine,ivec2(a0+k+1,0),0).xy;vec2 e=v1-v0;float t=clamp(dot(p-v0,e)/dot(e,e),0.0,1.0);
+    vec2 off=p-v0-t*e;float d=length(off);if(d<best){best=d;bk=a0+k;bt=t;bd=(e.x*off.y-e.y*off.x>=0.0)?d:-d;}v0=v1;}
+  x=(float(bk)+bt)*uLDs-uLHalf;y=bd;ok=!(bk==0&&bt<=0.0)&&!(bk==uLCount-2&&bt>=1.0);}
+// the spine's place x along it, and the direction to its left there
+void lnChartAt(float x,out vec2 at,out vec2 left){float s=clamp(x+uLHalf,0.0,uLLong),g=3.0*uLDs;at=lnAt(s);
+  vec2 d=lnAt(min(s+g,uLLong))-lnAt(max(s-g,0.0));left=vec2(-d.y,d.x)/max(length(d),1e-30);}
+// tospine: (x along the spine, y to its left, the height); .w: 1 where the place does not lie beyond an end of the spine
+vec4 toSpine(vec4 v){
+  if(uJulia==1&&uLBent){float x,y;bool ok;lnChartOf(v.xy,x,y,ok);return vec4(x,y,v.z,ok?1.0:0.0);}
+  vec2 w=vec2(v.x*gE.x+v.y*gE.y,v.y*gE.x-v.x*gE.y);
+  return vec4(w,v.z,(gF.y<0.5||abs(w.x)<gN.x)?1.0:0.0);
+}
+// fromspine: the place of the plane that lies x along the spine and y to its left; the height stays
+vec4 fromSpine(vec4 w){
+  if(uJulia==1&&uLBent){vec2 at,left;lnChartAt(w.x,at,left);return vec4(at+w.y*left,w.z,0.0);}
+  return vec4(w.x*gE.x-w.y*gE.y,w.x*gE.y+w.y*gE.x,w.z,0.0);
+}
+// parts: x: 1 where the place lies beyond an end of the spine; y: 1 where it lies beyond an end of the spine or of the arm
+vec4 partsAt(vec4 v){
+  if(uJulia!=1||gF.z<0.5)return vec4(0.0);
+  vec4 t=textureLod(uLPiece,vec2(v.x+uLLim,uLLim-v.y)/(2.0*uLLim),0.0);
+  return vec4(t.r>0.5?1.0:0.0,(t.r>0.5||t.g>0.5)?1.0:0.0,0.0,0.0);
+}
+// opening: by how many degrees the quarter beside the page across is opened, where a point is laid to
+float openingAt(vec4 p){
+  bool a=p.x*p.y>0.0;
+  if(uJulia!=1)return a?gO.x:gO.y;
+  float w=clamp(length(p.xy)*uLOpenK,0.0,64.0);int i=int(min(w,63.0));w-=float(i);
+  return a?mix(uLOpenA[i],uLOpenA[i+1],w):mix(uLOpenB[i],uLOpenB[i+1],w);
+}
+`;
 
 // =====================================================================================================================
 // The shader
@@ -591,7 +1156,7 @@ uniform float uP[64];                 // the formula's numbers
 uniform float uH;                     // DE 3: how far the three neighbours start from a place
 uniform float uDetail,uFudge,uBound;
 uniform int uSteps;
-uniform int uColour,uColIter;
+uniform int uColIter;
 uniform float uHue,uProbe;
 uniform int uAA;
 uniform bool uShadow,uAO,uGrid,uAxes;
@@ -637,12 +1202,45 @@ void finish(inout St s,int i){
 #line 1000
 `;
 
+// what the picture's shader and the shader that reads c's cycle both use
+const FRAG_SHARED = `
+bool left(St s){return !(dot(s.z,s.z)<=uBail*uBail);}
+// The length of the cycle a path has settled on, or runs beside for a while. dd: how far the path stood from the place a
+// after each of K more steps; mn: the least of them. The path comes back to within 5% of itself after so many steps;
+// of the lengths that do as well as the best, the shortest. 0: none.
+int cycLen(float dd[64],int K,float mn,vec4 a){
+  float g=1.0+dot(a,a);
+  if(!(mn<0.0025*g))return 0;
+  float thr=max(16.0*mn,1e-8*g);
+  for(int k=0;k<K;k++)if(dd[k]<=thr)return k+1;
+  return 0;
+}
+`;
+// The cycle of c, for the colours of the Julia picture (see byBulb): the path of 0 is followed until it leaves, or for
+// uColIter steps; the length of the cycle it has settled on (or ran beside, read halfway along a path that leaves) is
+// read; and the path is taken on to a whole number of rounds. Two pixels: (the cycle's length, that step), and where
+// the path stands then. One loop does all of it, so the formula stands in this shader once.
+// ph 0: does the path leave?  1: it left at step Ec: again from 0, to step Ec/2.  2: K more steps, how far from where it stood.  3: on to a whole number of rounds.
+const FRAG_CYCLE = `
+void main(){
+  St w;init(vec3(0.0),w);St w0=w;
+  int ph=0,idx=0,Ec=uColIter,nc=uColIter,K=64,per=0,m=0;vec4 a=vec4(0.0);float dd[64];float mn=1e30;
+  for(int it=0;it<2*uColIter+200;it++){
+    if((ph==0&&idx>=uColIter)||(ph==1&&idx>=nc)){a=w.z;w0=w;K=min(64,Ec<uColIter?Ec-nc-1:64);ph=2;}
+    if(ph==2&&idx>=nc+K){per=cycLen(dd,K,mn,a);if(per==0)break;m=per*((nc+per-1)/per);w=w0;idx=nc;ph=3;}
+    if(ph==3&&idx>=m)break;
+    iterate(w,idx);idx++;
+    if(ph==0&&left(w)){Ec=idx-1;nc=Ec/2;init(vec3(0.0),w);idx=0;ph=1;}
+    else if(ph==2){vec4 d=w.z-a;dd[idx-nc-1]=dot(d,d);mn=min(mn,dd[idx-nc-1]);}
+  }
+  fragColor=gl_FragCoord.x<1.0?vec4(float(per),float(m),0.0,1.0):(per>0?w.z:vec4(0.0));
+}
+`;
+
 const FRAG_BODY = `
 vec3 hue(float t){return 0.55+0.45*cos(6.2831853*(t+vec3(0.0,0.33,0.67)));}
 float pixAt(float t){return uOrthoH>0.0?2.0*uOrthoH/uRes.y:t*2.0*uTan/uRes.y;}       // the size of a pixel, t along a ray
 bool gone(vec3 q){return uCut.xyz!=vec3(0.0)&&dot(q,uCut.xyz)>uCut.w;}                // the place is cut away
-bool left(St s){return !(dot(s.z,s.z)<=uBail*uBail);}
-
 // The distance to the solid, or less; 0 inside it: |z| log|z| / (2 |dz|), where |dz| says how fast the end of the
 // path moves when the place it started from moves. No formula has to bring |dz| itself: it is measured.
 //   DE 1  Every iteration is done twice: for the path, and for the path pushed a thousandth further out from 0.
@@ -719,6 +1317,9 @@ void ray(vec2 fc,out vec3 ro,out vec3 rd){
 }
 
 // walk a ray -> 0: nothing, 1: the surface, 2: the cut face, 3: the eye is inside the solid, 4: the solid reaches the bounds
+// A formula can be long, and a shader holds it once for every place that asks it. So every job below asks at one
+// place only. Here: one loop walks the ray and then (k >= 0) halves the last step, between the last place outside
+// the solid and the first inside.
 int trace(vec3 ro,vec3 rd,out float t){
   t=0.0;
   float b=dot(ro,rd),h=b*b-dot(ro,ro)+uBound*uBound;
@@ -731,60 +1332,68 @@ int trace(vec3 ro,vec3 rd,out float t){
     else{float tp=-pn/dn;if(dn<0.0){if(tp>t0){t0=tp;face=true;}}else t1=min(t1,tp);}
   }
   if(t0>=t1)return 0;
-  t=t0;float tp=t0,d=1.0,e=0.0;
-  for(int i=0;i<=uSteps;i++){
-    d=de(ro+rd*t);e=pixAt(t)*uDetail;
+  t=t0;float tp=t0,d=1.0,e=0.0,lo=0.0,hi=0.0;int k=-1;
+  for(int i=0;i<=uSteps+8;i++){
+    if(k<0&&i>uSteps)break;
+    d=de(ro+rd*t);
+    if(k>=0){
+      if(d==0.0)hi=t;else lo=t;
+      if(++k>=8){t=lo;return 1;}
+      t=0.5*(lo+hi);continue;
+    }
+    e=pixAt(t)*uDetail;
 #if WALK
     if(d==0.0){
       if(i==0)return face?2:(t0>0.0?4:3);
-      float lo=tp,hi=t;for(int k=0;k<8;k++){float m=0.5*(lo+hi);if(inside(ro+rd*m))hi=m;else lo=m;}t=lo;
-      return 1;
+      lo=tp;hi=t;k=0;t=0.5*(lo+hi);continue;
     }
     tp=t;t+=clamp(d*uFudge,e,0.05*uBound);
-    if(t>=t1)return 0;
-  }
-  return 0;
 #else
     if(d<e){
       if(i==0)return face?2:(t0>0.0?4:3);
-      if(d==0.0){float lo=tp,hi=t;for(int k=0;k<7;k++){float m=0.5*(lo+hi);if(de(ro+rd*m)>0.0)lo=m;else hi=m;}t=lo;}
+      if(d==0.0){lo=tp;hi=t;k=1;t=0.5*(lo+hi);continue;}
       return 1;
     }
     tp=t;t+=d*uFudge;
+#endif
     if(t>=t1)return 0;
   }
+#if WALK
+  return 0;
+#else
   return d<6.0*e?1:0;
 #endif
 }
 
 #if WALK
-// Where the ray of a pixel next door meets the solid, looked for only near t (the depth this pixel's ray met it at):
-// from 5 steps before to 5 steps after. false: not there (an edge of the solid, or a face seen from its side).
-bool meet(vec2 fc,float t,float e,out vec3 q){
-  vec3 ro,rd;ray(fc,ro,rd);
-  float a=t-5.0*e;
-  if(inside(ro+rd*a))return false;
-  for(int i=0;i<10;i++){
-    float b=a+e;
-    if(inside(ro+rd*b)){for(int k=0;k<5;k++){float m=0.5*(a+b);if(inside(ro+rd*m))b=m;else a=m;}q=ro+rd*a;return true;}
-    a=b;
-  }
-  return false;
-}
-// the lie of the surface at p: across the places the rays of the four pixels next door meet it
+// The lie of the surface at p, read off the rays of the pixels next door: where each meets the solid, looked for
+// only near t (the depth this pixel's ray met it at), from 5 steps before to 5 steps after. Not there (an edge of
+// the solid, or a face seen from its side): the pixel on the other side is asked. ph 0: the start must lie outside,
+// 1: steps of e until one lies inside, 2: five halvings.
 vec3 nrmWalk(vec2 fc,vec3 p,vec3 rd,float t,float e){
-  vec3 qx,qy,dx,dy;
-  bool hx=meet(fc+vec2(1.0,0.0),t,e,qx);if(hx)dx=qx-p;else{hx=meet(fc-vec2(1.0,0.0),t,e,qx);if(hx)dx=p-qx;}
-  bool hy=meet(fc+vec2(0.0,1.0),t,e,qy);if(hy)dy=qy-p;else{hy=meet(fc-vec2(0.0,1.0),t,e,qy);if(hy)dy=p-qy;}
-  if(!hx)dx=uRight*e;
-  if(!hy)dy=uUp*e;
+  vec3 dx=uRight*e,dy=uUp*e;bool hx=false,hy=false;
+  for(int j=0;j<4;j++){                                  // the pixel to the right, to the left, above, below
+    bool isX=j<2;
+    if(isX?hx:hy)continue;
+    vec3 r0,r1;ray(fc+(isX?vec2(j==0?1.0:-1.0,0.0):vec2(0.0,j==2?1.0:-1.0)),r0,r1);
+    float a=t-5.0*e,b=a;int ph=0,n=0;bool found=false;
+    for(int i=0;i<16;i++){
+      float m=ph==0?a:(ph==1?a+e:0.5*(a+b));
+      bool ins=inside(r0+r1*m);
+      if(ph==0){if(ins)break;ph=1;}
+      else if(ph==1){if(ins){b=m;ph=2;n=0;}else{a=m;if(++n>=10)break;}}
+      else{if(ins)b=m;else a=m;if(++n>=5){found=true;break;}}
+    }
+    if(!found)continue;
+    vec3 q=r0+r1*a,dv=(j&1)==0?q-p:p-q;
+    if(isX){dx=dv;hx=true;}else{dy=dv;hy=true;}
+  }
   vec3 n=cross(dx,dy);
   if(!(dot(n,n)>0.0))return -rd;
   n=normalize(n);
   return dot(n,rd)>0.0?-n:n;
 }
-#endif
-
+#else
 vec3 nrm(vec3 p,float h){
   vec3 n=vec3(0.0);
   for(int i=0;i<4;i++){
@@ -793,20 +1402,30 @@ vec3 nrm(vec3 p,float h){
   }
   return n;
 }
-
-float ambient(vec3 p,vec3 n,float e){
-  float a=0.0,w=0.0,d=e*2.0;
-  for(int i=0;i<5;i++){
-    float f=1.0/float(i+1);vec3 q=p+n*d;
-#if WALK
-    a+=f*((gone(q)||!inside(q))?1.0:0.0);w+=f;d*=2.3;
-#else
-    a+=f*(gone(q)?1.0:clamp(de(q)/d,0.0,1.0));w+=f;d*=2.3;
 #endif
+
+// Places near p are asked whether they are in the solid.
+// kind 2 (a cut face): the four places beside p in the face -> how many lie outside, by halves (the dark line along its edge).
+// else: five places along n, each farther off -> how open the surface is (the light in its hollows).
+float nearby(vec3 p,vec3 n,float e,float px,int kind){
+  float a=0.0,w=0.0,d=e*2.0;
+  vec3 ta=normalize(cross(n,abs(n.z)<0.9?vec3(0.0,0.0,1.0):vec3(1.0,0.0,0.0))),tb=cross(n,ta);
+  for(int i=0;i<5;i++){
+    vec3 q;float f=1.0/float(i+1),dd=d;
+    if(kind==2){if(i==4)break;q=p+(i<2?ta:tb)*((i&1)==0?1.6*px:-1.6*px);}
+    else{q=p+n*d;d*=2.3;}
+#if WALK
+    float o=(kind!=2&&gone(q))?1.0:(inside(q)?0.0:1.0);
+#else
+    float o=(kind!=2&&gone(q))?1.0:de(q);
+    o=kind==2?(o>0.0?1.0:0.0):clamp(o/dd,0.0,1.0);
+#endif
+    if(kind==2)a+=0.5*o;else{a+=f*o;w+=f;}
   }
-  return clamp(1.5*a/w,0.0,1.0);
+  return kind==2?a:clamp(1.5*a/w,0.0,1.0);
 }
 
+#if SHADOW
 float shadow(vec3 p,vec3 l,float e){
   float t=e*2.0,res=1.0;
   for(int i=0;i<40;i++){
@@ -825,81 +1444,71 @@ float shadow(vec3 p,vec3 l,float e){
   }
   return clamp(res,0.0,1.0);
 }
+#endif
 
+const vec3 GREY=vec3(0.62);
+#if COLOUR==0
 // how many steps a place stays (uColIter: it stays for good, as far as is looked)
 int stays(vec3 pos){
   St s;init(pos,s);
   for(int i=0;i<uColIter;i++){iterate(s,i);if(left(s))return i;}
   return uColIter;
 }
-// The length of the cycle a path has settled on, or runs beside for a while, read from where the path stands after
-// from steps; more: how many more steps it stays. 0: none. The path's place comes back to within 5% of itself after
-// so many steps; of the lengths that do as well as the best, the shortest.
-int cycleOf(St s,int from,int more){
-  vec4 a=s.z;float dd[64];float m=1e30;int K=min(64,more);
-  for(int k=0;k<K;k++){iterate(s,from+k);vec4 d=s.z-a;dd[k]=dot(d,d);m=min(m,dd[k]);}
-  float g=1.0+dot(a,a);
-  if(!(m<0.0025*g))return 0;
-  float thr=max(16.0*m,1e-8*g);
-  for(int k=0;k<K;k++)if(dd[k]<=thr)return k+1;
-  return 0;
-}
+// Colour by bulb. The place is taken a little under the surface: of a few depths, the one whose path stays longest.
+// Mandelbrot: the colour is the length of the cycle that path settles on, so every bulb of one period has one colour.
+// Where the solid is a thin skin with nothing inside, the path leaves in the end; the cycle is then the one it ran
+// beside for longest, read halfway along the path.
+// Julia: the cycle is c's own (the one the path of 0 settles on, or runs beside before it leaves). It is the same for
+// every pixel, so a shader of its own reads it once (FRAG_CYCLE) and this one is told: uCyc.x its length, uCyc.y the
+// step at which the path of 0 stands at uCycZ, the cycle's point in the middle body. The colour says after how many
+// steps of that cycle a place comes to the body that holds the middle, so bodies that hang on each other differ.
+// Where a path leaves before that can be read (the thin parts), and for a c with no cycle at all (a fractal in
+// pieces), it is read from the step at which the path comes nearest 0 instead.
+#if JULIA
+uniform ivec2 uCyc;uniform vec4 uCycZ;
 // the step, of the first K, at which a path comes nearest 0 (0: it starts nearest)
 int nearest(vec3 q,int K){
   St s;init(q,s);float best=dot(s.z,s.z);int bi=0;
   for(int i=0;i<K;i++){iterate(s,i);float g=dot(s.z,s.z);if(g<0.98*best){best=g;bi=i+1;}}
   return bi;
 }
-
-const vec3 GREY=vec3(0.62);
-// Colour by bulb. The place is taken a little under the surface: of a few depths, the one whose path stays longest.
-// Mandelbrot: the colour is the length of the cycle that path settles on, so every bulb of one period has one colour.
-// Where the solid is a thin skin with nothing inside, the path leaves in the end; the cycle is then the one it ran
-// beside for longest, read halfway along the path.
-// Julia: the cycle is c's own (the one the path of 0 settles on, or runs beside before it leaves). The colour says
-// after how many steps of that cycle a place comes to the body that holds the middle, so bodies that hang on each
-// other differ. Where a path leaves before that can be read (the thin parts), and for a c with no cycle at all (a
-// fractal in pieces), it is read from the step at which the path comes nearest 0 instead: see nearest().
+#endif
 vec3 byBulb(vec3 p,vec3 n,float px,bool face){
-  vec3 q=p;int E=0;
-  if(face)E=stays(p);
-  else{
-    float dep=uProbe*px;
-    for(int j=0;j<6;j++){vec3 t=p-n*dep*(j==5?0.5:float(1<<j));int e=stays(t);if(e>E){E=e;q=t;}if(E>=uColIter)break;}
-  }
+  vec3 q=p;int E=0,J=face?1:6;float dep=uProbe*px;
+  for(int j=0;j<J;j++){vec3 t=face?p:p-n*dep*(j==5?0.5:float(1<<j));int e=stays(t);if(e>E||face){E=e;q=t;}if(E>=uColIter)break;}
   bool kept=E>=uColIter;
-  St s;
-  if(uJulia==0){
-    int n0=kept?uColIter:E/2;
-    init(q,s);for(int i=0;i<n0;i++)iterate(s,i);
-    int per=cycleOf(s,n0,kept?64:E-n0-1);
-    return per==0?GREY:hue(float(per)*0.381966+uHue);
+  St s;init(q,s);
+#if JULIA
+  int per=uCyc.x,bk=-1,K=3;
+  if(per>0){
+    int n0=kept?uCyc.y:per*((E/2+per-1)/per);
+    if(kept||n0+per<=E){
+      float best=1e30;
+      for(int i=0;i<n0+per;i++){if(i>=n0){vec4 d=s.z-uCycZ;float g=dot(d,d);if(g<best){best=g;bk=i-n0;}}iterate(s,i);}
+      if(!(best<0.01*(1.0+dot(uCycZ,uCycZ))))bk=-1;
+    }
+    if(bk>=0)return hue(float((per-bk)%per)/float(per)+0.6+uHue);
+    K=min(max(2*per,8),64);
   }
-  St w;init(vec3(0.0),w);int Ec=uColIter;
-  for(int i=0;i<uColIter;i++){iterate(w,i);if(left(w)){Ec=i;break;}}
-  int nc=uColIter;
-  if(Ec<uColIter){nc=Ec/2;init(vec3(0.0),w);for(int i=0;i<nc;i++)iterate(w,i);}
-  int per=cycleOf(w,nc,Ec<uColIter?Ec-nc-1:64);
-  if(per==0)return hue(float(nearest(q,3))*0.381966+0.6+uHue);
-  int m=per*((nc+per-1)/per);                          // the path of 0 after a whole number of rounds: the cycle's point in the middle body
-  for(int i=nc;i<m;i++)iterate(w,i);
-  int n0=kept?m:per*((E/2+per-1)/per),bk=-1;
-  if(kept||n0+per<=E){
-    init(q,s);for(int i=0;i<n0;i++)iterate(s,i);
-    float best=1e30;
-    for(int k=0;k<per;k++){vec4 d=s.z-w.z;float g=dot(d,d);if(g<best){best=g;bk=k;}iterate(s,n0+k);}
-    if(!(best<0.01*(1.0+dot(w.z,w.z))))bk=-1;
-  }
-  if(bk<0)bk=nearest(q,min(max(2*per,8),64))%per;
-  return hue(float((per-bk)%per)/float(per)+0.6+uHue);
+  int nr=nearest(q,K);
+  if(per==0)return hue(float(nr)*0.381966+0.6+uHue);
+  return hue(float((per-nr%per)%per)/float(per)+0.6+uHue);
+#else
+  int n0=kept?uColIter:E/2,K=min(64,kept?64:E-n0-1);
+  vec4 a=s.z;float dd[64];float mn=1e30;
+  for(int i=0;i<n0+K;i++){if(i==n0)a=s.z;iterate(s,i);if(i>=n0){vec4 d=s.z-a;dd[i-n0]=dot(d,d);mn=min(mn,dd[i-n0]);}}
+  int per=cycLen(dd,K,mn,a);
+  return per==0?GREY:hue(float(per)*0.381966+uHue);
+#endif
 }
-
+#elif COLOUR==1
 // colour by how near the path comes to 0
 vec3 byPath(vec3 p){
   St s;init(p,s);float tr=16.0;
   for(int i=0;i<uIter;i++){iterate(s,i);if(left(s))break;tr=min(tr,dot(s.z,s.z));}
   return hue(0.62*sqrt(tr)+uHue);
 }
+#endif
 
 vec3 shade(vec2 fc,vec3 ro,vec3 rd,float t,int kind){
   vec3 p=ro+rd*t;float px=pixAt(t),e=px*uDetail;
@@ -911,34 +1520,27 @@ vec3 shade(vec2 fc,vec3 ro,vec3 rd,float t,int kind){
 #else
   else if(kind==1){vec3 g=nrm(p,e*1.5);if(dot(g,g)>0.0)n=normalize(g);}
 #endif
-  vec3 base;
-  if(uColour==0)base=byBulb(p,n,px,kind!=1);
-  else if(uColour==1)base=byPath(p);
-  else if(uColour==2)base=hue(0.35*p.z+0.6+uHue);
-  else if(uColour==3)base=0.5+0.5*n;
-  else base=vec3(0.78);
-  float fill=0.5+0.5*dot(n,-rd);
-  if(kind==2||kind==3){
-    // a cut face is flat and is drawn flat: one brightness all over it, and a dark line along its edge
-    float rim=0.0;
-    if(kind==2){
-      vec3 a=normalize(cross(n,abs(n.z)<0.9?vec3(0.0,0.0,1.0):vec3(1.0,0.0,0.0))),b=cross(n,a);float w=1.6*px;
-      for(int i=0;i<4;i++){vec3 o=(i<2?a:b)*((i&1)==0?w:-w);
-#if WALK
-        if(!inside(p+o))rim+=0.5;
+#if COLOUR==0
+  vec3 base=byBulb(p,n,px,kind!=1);
+#elif COLOUR==1
+  vec3 base=byPath(p);
+#elif COLOUR==2
+  vec3 base=hue(0.35*p.z+0.6+uHue);
+#elif COLOUR==3
+  vec3 base=0.5+0.5*n;
 #else
-        if(de(p+o)>0.0)rim+=0.5;
+  vec3 base=vec3(0.78);
 #endif
-      }
-    }
-    return base*(0.92-0.66*min(rim,1.0));
-  }
+  float fill=0.5+0.5*dot(n,-rd),nb=1.0;
+  if(kind==2||(kind==1&&uAO))nb=nearby(p,n,e,px,kind);
+  // a cut face is flat and is drawn flat: one brightness all over it, and a dark line along its edge
+  if(kind==2)return base*(0.92-0.66*min(nb,1.0));
+  if(kind==3)return base*0.92;
   vec3 l=normalize(-0.45*uRight+0.65*uUp-0.62*uFwd);
-  float dif=max(dot(n,l),0.0),occ=1.0,sh=1.0;
-  if(kind==1){
-    if(uAO)occ=ambient(p,n,e);
-    if(uShadow&&dif>0.0)sh=shadow(p+n*e*2.0,l,e);
-  }
+  float dif=max(dot(n,l),0.0),occ=kind==1?nb:1.0,sh=1.0;
+#if SHADOW
+  if(kind==1&&uShadow&&dif>0.0)sh=shadow(p+n*e*2.0,l,e);
+#endif
   float sp=pow(max(dot(n,normalize(l-rd)),0.0),40.0)*0.16*sh*occ;
   return base*(0.20*occ+0.22*fill*occ+0.72*dif*sh*(0.45+0.55*occ))+sp;
 }
@@ -976,9 +1578,11 @@ vec3 over(vec3 col,vec2 fc,vec3 ro,vec3 rd,float tHit){
   return col;
 }
 
-vec3 render(vec2 fc){
+// the colour of a place of the picture; for a click (uPick) only how far its ray goes: t, and kind 0 if it meets nothing
+vec3 render(vec2 fc,out float t,out int kind){
   vec3 ro,rd;ray(fc,ro,rd);
-  float t;int kind=trace(ro,rd,t);
+  kind=trace(ro,rd,t);
+  if(uPick)return vec3(0.0);
   vec3 col=mix(vec3(0.045,0.05,0.065),vec3(0.10,0.115,0.15),fc.y/uRes.y);
   float tHit=1e20;
   if(kind>0){tHit=t;col=shade(fc,ro,rd,t,kind);}
@@ -986,16 +1590,15 @@ vec3 render(vec2 fc){
 }
 
 void main(){
+  vec3 col=vec3(0.0);float t=0.0;int kind=0,A=uPick?1:uAA;
+  for(int j=0;j<A;j++)for(int i=0;i<A;i++)col+=render(uPick?uPickPx:gl_FragCoord.xy+(vec2(float(i),float(j))+0.5)/float(A)-0.5,t,kind);
   if(uPick){
-    vec3 ro,rd;ray(uPickPx,ro,rd);float t;int kind=trace(ro,rd,t);
     if(kind==0){fragColor=vec4(0.0);return;}
     float v=clamp(t/uPickN,0.0,0.999999);
     vec3 e=fract(v*vec3(1.0,255.0,65025.0));e-=e.yzz*vec3(1.0/255.0,1.0/255.0,0.0);
     fragColor=vec4(e,1.0);return;
   }
-  vec3 col=vec3(0.0);
-  for(int j=0;j<uAA;j++)for(int i=0;i<uAA;i++)col+=render(gl_FragCoord.xy+(vec2(float(i),float(j))+0.5)/float(uAA)-0.5);
-  col/=float(uAA*uAA);
+  col/=float(A*A);
   fragColor=vec4(pow(clamp(col,0.0,1.0),vec3(0.4545)),1.0);
 }
 `;
@@ -1034,7 +1637,13 @@ function recompile() { F = FORMULAS[S.formula].custom ? compileCustom(S.custom, 
 // 2 no estimate is trusted: the walk to the solid itself. S.de -1: what the formula's picture is best seen with (its
 // Julia picture: de; its Mandelbrot picture: deM. Version 1 tears space in its Julia picture only)
 const deMode = julia => { const f = FORMULAS[S.formula]; let d = S.de === -1 ? ((julia ? f.de : f.deM) || 1) : S.de; if (d === 0 && !f.custom) d = 1; return [0, 1, 2, 3].includes(d) ? d : 1; };
-const fragSource = julia => { const m = deMode(julia); return FRAG_HEAD.replace('precision highp float;', '#define DE ' + (m === 2 ? 1 : m) + '\n#define WALK ' + (m === 2 ? 1 : 0) + '\nprecision highp float;') + fragFormula(F) + FRAG_BODY; };
+// A shader is made for one picture and for the settings that decide what it holds (so it holds the formula as few times
+// as can be): how the surface is found, Julia or Mandelbrot, what the colours say, whether shadows are cast.
+const fragHead = (julia, more) => { const m = deMode(julia); return FRAG_HEAD.replace('precision highp float;', '#define DE ' + (m === 2 ? 1 : m) + '\n#define WALK ' + (m === 2 ? 1 : 0) + '\n#define JULIA ' + (julia ? 1 : 0) + more + '\nprecision highp float;') + fragFormula(F) + FRAG_SHARED; };
+const fragSource = julia => fragHead(julia, '\n#define COLOUR ' + S.colour + '\n#define SHADOW ' + (S.shadow ? 1 : 0)) + FRAG_BODY;
+const cycleSource = () => fragHead(true, '') + FRAG_CYCLE;
+// the settings a shader is made for have changed
+const reshade = () => { for (const v of [VM, VJ]) if (v.gl && (v.prog || v.pending)) v.build(); touchAll(); };
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -1066,6 +1675,185 @@ function cutPlane() {
   if (!S.cut) return [0, 0, 0, 0];
   const s = S.cutFlip ? -1 : 1, n = [0, 0, 0]; n[S.cut - 1] = s;
   return [n[0], n[1], n[2], S.cutPos * s];
+}
+
+// =====================================================================================================================
+// The lines of c, kept up to date (only a formula that has the node "The lines of c", or reads a table, asks for them)
+//
+// Julia picture: when c moves, its lines straightened (LW.quick, at once) stand in until a worker has drawn c's own
+// (LW.lines: the bent spine, the partings, the opening for every distance). The picture is drawn anew when they come.
+// Mandelbrot picture: a worker fills a table of straightened lines over the plane, coarse first, then fine.
+// =====================================================================================================================
+const LW = LINEWORK();
+const PLANE = { x0: -2.1, y0: -1.4, size: 2.8, passes: [256, 1024] };          // the square of the plane the table covers, and the side of each pass
+const WORKER_SRC = '"use strict";const LW=(' + LINEWORK.toString() + ')();' + `
+onmessage=function(e){const m=e.data;
+  if(m.job==="lines"){let d=null,map=null;
+    try{d=LW.lines(m.c).rt;if(d.piece){if(typeof OffscreenCanvas!=="undefined"){map=LW.pieceMap(d,new OffscreenCanvas(4,4));delete d.part;}}}catch(err){d=null;}
+    postMessage({job:"lines",key:m.key,d:d,map:map},map?[map.buffer]:[]);}
+  if(m.job==="plane"){const P=m.plane;
+    for(let k=0;k<P.passes.length;k++){const n=P.passes[k],dx=P.size/n;
+      for(let j=n/2;j<n;j+=8){const rows=[];for(let i=j;i<Math.min(n,j+8);i++)rows.push(LW.row(P.x0+dx/2,dx,n,P.y0+dx*(i+0.5)));
+        postMessage({job:"plane",pass:k,n:n,j:j,rows:rows},rows.map(r=>r.buffer));}
+      postMessage({job:"plane",pass:k,n:n,done:true});}}
+};`;
+function makeWorker(onmessage, onfail) {
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
+    w.onmessage = onmessage; w.onerror = e => { e.preventDefault(); if (!w.dead) { w.dead = true; onfail(); } };
+    return w;
+  } catch (e) { return null; }
+}
+const NO_LINES = { lone: true, exact: true, e: [1, 0], L: 1e30, A: 1e30, q: 1, line: 0, ends: 0, parted: 0, reach: 1e30, bent: false, open: [0, 0], openA: null, openB: null, openK: 40, p: 0 };
+// the lines as the shader is told them: from LW.quick (straightened) ...
+function fromQuick(c, q) {
+  if (!q) return Object.assign({}, NO_LINES, { p: LW.period(c) });
+  const real = Math.abs(c[1]) <= 1e-12, A = isFinite(q.A) ? q.A : 1e30;          // (on the real line the spine is straight: these are c's lines themselves, but for the opening far out)
+  return { exact: false, e: q.e, L: q.L, A, q: q.q, p: q.p, line: real && q.q % 2 === 0 ? 1 : 0, ends: real ? 0 : 1, parted: 0, reach: real ? 1e30 : q.L + (A < 1e29 ? A : q.L), bent: false, open: q.open, openA: null, openB: null, openK: 40 };
+}
+// ... and from LW.lines (c's own)
+function fromFull(c, d, map) {
+  if (!d) return null;
+  if (d.lone) return Object.assign({}, NO_LINES, { p: LW.period(c) });
+  const o = { exact: true, e: d.e, L: d.hasL ? d.L : 1e30, A: d.hasA ? d.A : 1e30, q: d.q, p: LW.period(c), line: !d.bent && d.q % 2 === 0 ? 1 : 0, ends: d.bent ? 1 : 0, parted: d.piece ? 1 : 0,
+    reach: d.bent ? d.reach : 1e30, bent: !!d.bent, open: d.open || [0, 0], openA: d.openA || null, openB: d.openB || null, openK: d.openK || 40 };
+  if (d.bent) Object.assign(o, { spine: d.spine, n: d.n, half: d.half, long: d.long, box: d.reach, M: d.piece ? 2048 : 1024 });
+  if (d.piece) { o.lim = d.lim; o.same = d.same; o.map = map || LW.pieceMap(d, document.createElement('canvas')); }
+  return o;
+}
+const Lines = {
+  key: '', d: NO_LINES, worker: undefined, busy: false, next: null, kept: new Map(),
+  // every frame: has the Julia picture's c moved?
+  follow() {
+    if (!F || !F.lines) return;
+    if (!VM.el.hidden) Plane.start();
+    const c = [S.c[0], S.c[1]], key = c.join(',');
+    if (key === this.key) return;
+    this.key = key;
+    const had = this.kept.get(key);
+    if (had) { this.kept.delete(key); this.kept.set(key, had); this.set(had); return; }
+    const q = LW.quick(c); this.set(fromQuick(c, q));
+    if (q) this.ask(c, key); else this.keep(key, this.d);
+  },
+  set(d) { this.d = d; VJ.touch(); VJ.status(); linesShown(); },
+  keep(key, d) { this.kept.set(key, d); while (this.kept.size > 4) this.kept.delete(this.kept.keys().next().value); },
+  ask(c, key) {
+    if (this.worker === undefined) this.worker = makeWorker(e => this.got(e.data), () => { if (this.busy) { this.busy = false; this.next = null; const k = this.key; this.ask(k.split(',').map(Number), k); } });
+    if (this.busy) { this.next = [c, key]; return; }
+    this.busy = true;
+    if (this.worker && !this.worker.dead) this.worker.postMessage({ job: 'lines', c, key });
+    else setTimeout(() => { let d = null; try { d = LW.lines(c).rt; } catch (e) { d = null; } this.got({ job: 'lines', key, d, map: null }); }, 30);          // (no worker: the page waits)
+  },
+  got(m) {
+    if (m.job !== 'lines') return;
+    this.busy = false;
+    const c = m.key.split(',').map(Number); let d = null;
+    try { d = fromFull(c, m.d, m.map); } catch (e) { d = null; }
+    if (!d && m.key === this.key) d = Object.assign({}, this.d, { exact: true, failed: true });          // (the lines could not be drawn: the straightened ones stay)
+    if (d) { this.keep(m.key, d); if (m.key === this.key) this.set(d); }
+    if (this.next) { const [nc, nk] = this.next; this.next = null; if (nk === this.key && !this.kept.has(nk)) this.ask(nc, nk); }
+  },
+};
+// the table of straightened lines over the plane (the Mandelbrot picture): two tables of four numbers a place
+const Plane = {
+  n: 0, a: null, b: null, version: 0, pass: -1, part: 0, started: false, done: false, work: null,
+  start() {
+    if (this.started) return; this.started = true;
+    const w = makeWorker(e => this.got(e.data), () => this.onPage());
+    if (w) w.postMessage({ job: 'plane', plane: PLANE }); else this.onPage();
+  },
+  onPage() {          // no worker: a few rows a turn, on the page
+    this.work = null;
+    let k = 0, j = PLANE.passes[0] / 2;
+    const turn = () => {
+      const n = PLANE.passes[k], dx = PLANE.size / n, t0 = performance.now(), rows = [], j0 = j;
+      while (j < n && performance.now() - t0 < 12) { rows.push(LW.row(PLANE.x0 + dx / 2, dx, n, PLANE.y0 + dx * (j + 0.5))); j++; }
+      this.got({ job: 'plane', pass: k, n, j: j0, rows });
+      if (j >= n) { this.got({ job: 'plane', pass: k, n, done: true }); k++; if (k >= PLANE.passes.length) return; j = PLANE.passes[k] / 2; }
+      setTimeout(turn, 0);
+    };
+    setTimeout(turn, 0);
+  },
+  got(m) {
+    if (m.job !== 'plane') return;
+    const n = m.n;
+    if (!this.work || this.work.n !== n) this.work = { n, a: new Float32Array(4 * n * n), b: new Float32Array(4 * n * n) };
+    const W = this.work;
+    if (m.done) { this.n = n; this.a = W.a; this.b = W.b; this.work = null; this.version++; this.pass = m.pass; this.part = 0; this.done = m.pass === PLANE.passes.length - 1; VM.touch(); VM.status(); linesShown(); return; }
+    m.rows.forEach((r, k) => {
+      const j = m.j + k, up = 4 * n * j, dn = 4 * n * (n - 1 - j);          // the row, and its mirror image below the real line (the lines of the conjugate c)
+      for (let i = 0; i < n; i++) {
+        const s = 8 * i, t = 4 * i;
+        W.a[up + t] = W.a[dn + t] = r[s]; W.a[up + t + 1] = r[s + 1]; W.a[dn + t + 1] = -r[s + 1]; W.a[up + t + 2] = W.a[dn + t + 2] = r[s + 2]; W.a[up + t + 3] = W.a[dn + t + 3] = r[s + 3];
+        W.b[up + t] = W.b[dn + t] = r[s + 4]; W.b[up + t + 1] = W.b[dn + t + 1] = r[s + 5]; W.b[up + t + 2] = W.b[dn + t + 3] = r[s + 6]; W.b[up + t + 3] = W.b[dn + t + 2] = r[s + 7];
+      }
+    });
+    this.part = (m.j + m.rows.length - n / 2) / (n / 2); VM.status();
+  },
+};
+// What a picture's graphics card holds of the lines, and how its shader is told
+class Kit {
+  constructor(gl) {
+    this.gl = gl; this.d = null; this.planeAt = 0; this.plN = 0;
+    this.dummy = this.tex(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4), gl.NEAREST);
+    this.spine = this.idx = this.piece = this.plA = this.plB = this.dummy;
+  }
+  tex(w, hh, inner, format, type, data, filter) {
+    const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, hh, 0, format, type, data); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return t;
+  }
+  free(...names) { for (const k of names) { if (this[k] !== this.dummy) this.gl.deleteTexture(this[k]); this[k] = this.dummy; } }
+  // the tables of one c
+  lines(d) {
+    if (d === this.d) return; this.d = d;
+    const gl = this.gl; this.free('spine', 'idx', 'piece');
+    if (d.bent) {
+      this.spine = this.tex(d.n, 1, gl.RG32F, gl.RG, gl.FLOAT, d.spine, gl.NEAREST);
+      // for every place of the square the spine is looked up in, the number of the spine's nearest place: made by a shader
+      if (!this.ip) {
+        const sh = (type, text) => { const q = gl.createShader(type); gl.shaderSource(q, text); gl.compileShader(q); return q; };
+        const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+uniform sampler2D uSpine;uniform int uN;uniform float uReach,uM;out vec4 o;
+void main(){vec2 p=(gl_FragCoord.xy/uM*2.0-1.0)*uReach;float best=1e30;int bi=0;
+  for(int i=0;i<uN;i++){vec2 v=texelFetch(uSpine,ivec2(i,0),0).xy-p;float d=dot(v,v);if(d<best){best=d;bi=i;}}
+  o=vec4(float(bi%256)/255.0,float(bi/256)/255.0,0.0,1.0);}`));
+        gl.linkProgram(pr); this.ip = pr; this.ivao = gl.createVertexArray();
+      }
+      this.idx = this.tex(d.M, d.M, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.NEAREST);
+      const fb = gl.createFramebuffer(), pr = this.ip; gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.idx, 0);
+      gl.useProgram(pr); gl.bindVertexArray(this.ivao); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, d.M, d.M);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.spine);
+      gl.uniform1i(gl.getUniformLocation(pr, 'uSpine'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'uN'), d.n); gl.uniform1f(gl.getUniformLocation(pr, 'uReach'), d.box); gl.uniform1f(gl.getUniformLocation(pr, 'uM'), d.M);
+      gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb);
+    }
+    if (d.parted) this.piece = this.tex(LW.PN, LW.PN, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, d.map, gl.LINEAR);
+  }
+  // the table over the plane
+  plane() {
+    if (Plane.version === this.planeAt) return; this.planeAt = Plane.version;
+    const gl = this.gl; this.free('plA', 'plB'); this.plN = Plane.n;
+    this.plA = this.tex(Plane.n, Plane.n, gl.RGBA32F, gl.RGBA, gl.FLOAT, Plane.a, gl.NEAREST);
+    this.plB = this.tex(Plane.n, Plane.n, gl.RGBA32F, gl.RGBA, gl.FLOAT, Plane.b, gl.NEAREST);
+  }
+  // the numbers and the tables, for the shader that is in use (u: name -> where the shader keeps it)
+  bind(u) {
+    const gl = this.gl, d = this.d || NO_LINES, h = Math.PI / d.q;
+    [['uLSpine', this.spine], ['uLIdx', this.idx], ['uLPiece', this.piece], ['uPlA', this.plA], ['uPlB', this.plB]].forEach(([name, t], i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u(name), 1 + i); });
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform2f(u('uLE'), d.e[0], d.e[1]); gl.uniform4f(u('uLN'), d.L, d.A, Math.cos(h), Math.sin(h)); gl.uniform4f(u('uLF'), d.line, d.ends, d.parted, d.reach);
+    gl.uniform1i(u('uLBent'), d.bent ? 1 : 0); gl.uniform1i(u('uLCount'), d.bent ? d.n : 8);
+    gl.uniform1f(u('uLHalf'), d.bent ? d.half : 0); gl.uniform1f(u('uLLong'), d.bent ? d.long : 1); gl.uniform1f(u('uLDs'), d.bent ? d.long / (d.n - 1) : 1);
+    gl.uniform1f(u('uLM'), d.bent ? d.M : 1); gl.uniform1f(u('uLBox'), d.bent ? d.box : 1);
+    gl.uniform1f(u('uLLim'), d.lim || 1); gl.uniform1f(u('uLSame'), d.same || 1e30); gl.uniform1f(u('uLOpenK'), d.openK);
+    const oa = new Float32Array(65), ob = new Float32Array(65);
+    for (let i = 0; i < 65; i++) { oa[i] = d.openA ? d.openA[i] : d.open[0]; ob[i] = d.openB ? d.openB[i] : d.open[1]; }
+    gl.uniform1fv(u('uLOpenA[0]'), oa); gl.uniform1fv(u('uLOpenB[0]'), ob);
+    gl.uniform4f(u('uPlBox'), PLANE.x0, PLANE.y0, this.plN / PLANE.size, this.plN / PLANE.size); gl.uniform1i(u('uPlN'), this.plN);
+  }
 }
 
 // =====================================================================================================================
@@ -1110,6 +1898,15 @@ class View {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.pfbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ptex, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.prog = null; this.built = null; this.pending = null;
+    this.cprog = null; this.cloc = {}; this.cycKey = ''; this.cyc = new Float32Array(8);
+    this.cfbo = null;
+    if (gl.getExtension('EXT_color_buffer_float')) {          // two pixels of four numbers each: what the shader that reads c's cycle writes
+      this.cfbo = gl.createFramebuffer(); this.ctex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.ctex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, 2, 1);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.cfbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ctex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    this.kit = new Kit(gl);
     this.par = gl.getExtension('KHR_parallel_shader_compile');          // the graphics card compiles while the page goes on
   }
   // Compile the shader for the formula as it stands. The page does not wait for it: the picture keeps the shader it
@@ -1117,26 +1914,29 @@ class View {
   // says is wrong with it (log; the picture then keeps the old shader).
   build() {
     const gl = this.gl; if (!gl) return;
-    const src = fragSource(this.julia);
+    // (the Julia picture, coloured by bulb, has a second, small shader: it reads the cycle of c)
+    const src = fragSource(this.julia) + (this.julia && S.colour === 0 && this.cfbo ? '\u0000' + cycleSource() : '');
     if (this.pending) { if (this.pending.src === src) return; this.drop(this.pending); this.pending = null; }
     if (src === this.built && this.prog) { this.log = ''; this.F = F; this.touch(); return; }
     const sh = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
-    const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, src), p = gl.createProgram();
-    gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
-    this.pending = { p, vs, fs, src, F, frames: 0 };
+    const link = text => { const fs = sh(gl.FRAGMENT_SHADER, text), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); return [p, fs]; };
+    const vs = sh(gl.VERTEX_SHADER, VERT), [main, cyc] = src.split('\u0000'), [p, fs] = link(main), [cp, cfs] = cyc ? link(cyc) : [null, null];
+    this.pending = { p, vs, fs, cp, cfs, src, F, frames: 0 };
     this.status();
   }
-  drop(q) { const gl = this.gl; gl.deleteShader(q.vs); gl.deleteShader(q.fs); gl.deleteProgram(q.p); }
+  drop(q) { const gl = this.gl; gl.deleteShader(q.vs); gl.deleteShader(q.fs); gl.deleteProgram(q.p); if (q.cp) { gl.deleteShader(q.cfs); gl.deleteProgram(q.cp); } }
   poll() {
     const q = this.pending, gl = this.gl; q.frames++;
-    if (this.par ? !gl.getProgramParameter(q.p, this.par.COMPLETION_STATUS_KHR) : q.frames < 3) return;          // (without the extension: two frames for the bar to show, then the wait)
+    if (this.par ? !(gl.getProgramParameter(q.p, this.par.COMPLETION_STATUS_KHR) && (!q.cp || gl.getProgramParameter(q.cp, this.par.COMPLETION_STATUS_KHR))) : q.frames < 3) return;          // (without the extension: two frames for the bar to show, then the wait)
     this.pending = null;
-    const ok = gl.getProgramParameter(q.p, gl.LINK_STATUS);
-    this.log = ok ? '' : (gl.getShaderInfoLog(q.fs) || gl.getProgramInfoLog(q.p) || 'the shader did not compile');
-    gl.deleteShader(q.vs); gl.deleteShader(q.fs);
-    if (!ok) gl.deleteProgram(q.p);
+    const ok = gl.getProgramParameter(q.p, gl.LINK_STATUS) && (!q.cp || gl.getProgramParameter(q.cp, gl.LINK_STATUS));
+    this.log = ok ? '' : (gl.getShaderInfoLog(q.fs) || gl.getProgramInfoLog(q.p) || (q.cp && (gl.getShaderInfoLog(q.cfs) || gl.getProgramInfoLog(q.cp))) || 'the shader did not compile');
+    gl.deleteShader(q.vs); gl.deleteShader(q.fs); if (q.cp) gl.deleteShader(q.cfs);
+    if (!ok) { gl.deleteProgram(q.p); if (q.cp) gl.deleteProgram(q.cp); }
     else {
       if (this.prog) gl.deleteProgram(this.prog);
+      if (this.cprog) gl.deleteProgram(this.cprog);
+      this.cprog = q.cp; this.cloc = {}; this.cycKey = '';
       this.prog = q.p; this.built = q.src; this.F = q.F; this.loc = {};
       this.small = Math.max(this.small, 5);                              // how slow the new shader is is not known yet: a small picture first
       if (!this.el.hidden) this.resize();
@@ -1178,10 +1978,12 @@ class View {
     gl.uniform3fv(this.u('uC'), S.c);
     gl.uniform1i(this.u('uIter'), iterNow()); gl.uniform1f(this.u('uBail'), S.bail);
     const arr = new Float32Array(64); (this.F || F).uni.forEach((get, i) => { const v = +get(); arr[i] = isFinite(v) ? v : 0; }); gl.uniform1fv(this.u('uP[0]'), arr);          // (the numbers of the formula this shader was made for)
+    if ((this.F || F).lines) this.kit.bind(name => this.u(name));
+    if (this.julia) { gl.uniform2i(this.u('uCyc'), Math.round(this.cyc[0]), Math.round(this.cyc[1])); gl.uniform4fv(this.u('uCycZ'), this.cyc.subarray(4, 8)); }
     gl.uniform1f(this.u('uH'), clamp(this.cam.dist * TAN / hh, 1e-5, 1e-3));
     gl.uniform1f(this.u('uDetail'), S.detail); gl.uniform1f(this.u('uFudge'), S.fudge); gl.uniform1f(this.u('uBound'), S.bound);
     gl.uniform1i(this.u('uSteps'), o.steps);
-    gl.uniform1i(this.u('uColour'), S.colour); gl.uniform1i(this.u('uColIter'), S.colIter);
+    gl.uniform1i(this.u('uColIter'), S.colIter);
     gl.uniform1f(this.u('uHue'), S.hue); gl.uniform1f(this.u('uProbe'), S.probe);
     gl.uniform1i(this.u('uAA'), o.aa); gl.uniform1i(this.u('uShadow'), o.shadow ? 1 : 0); gl.uniform1i(this.u('uAO'), S.ao ? 1 : 0);
     gl.uniform1i(this.u('uGrid'), S.grid ? 1 : 0); gl.uniform1i(this.u('uAxes'), S.axes ? 1 : 0);
@@ -1218,9 +2020,33 @@ class View {
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
     s.y += hh;
   }
+  // the tables of c's lines, before anything is drawn with them (the Julia picture: of its c; the Mandelbrot picture: over the plane)
+  tables() { if ((this.F || F).lines) { if (this.julia) this.kit.lines(Lines.d); else this.kit.plane(); } this.cycle(); }
+  // The cycle of c (the Julia picture's colours by bulb): read anew when anything it hangs on has changed. this.cyc:
+  // its length, the step the path of 0 is taken to, and (from the fifth number) where the path stands then.
+  cycle() {
+    if (!this.cprog) { this.cyc.fill(0); return; }
+    const gl = this.gl, G = this.F || F, arr = new Float32Array(64); G.uni.forEach((get, i) => { const v = +get(); arr[i] = isFinite(v) ? v : 0; });
+    const key = [S.c.join(','), arr.join(','), S.colIter, S.bail, Lines.key, this.kit.d && this.kit.d.exact].join('|');
+    if (key === this.cycKey) return; this.cycKey = key;
+    const u = name => (name in this.cloc ? this.cloc[name] : (this.cloc[name] = gl.getUniformLocation(this.cprog, name)));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.cfbo); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, 2, 1);
+    gl.useProgram(this.cprog); gl.bindVertexArray(this.vao);
+    gl.uniform1i(u('uJulia'), 1); gl.uniform3fv(u('uC'), S.c); gl.uniform1i(u('uIter'), S.iter); gl.uniform1i(u('uColIter'), S.colIter); gl.uniform1f(u('uBail'), S.bail); gl.uniform1fv(u('uP[0]'), arr);
+    if (G.lines) this.kit.bind(u);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 2, 1, gl.RGBA, gl.FLOAT, this.cyc);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  // is this picture still waiting for lines? -> what for, or ''
+  waits() {
+    if (!F || !F.lines) return '';
+    if (this.julia) return Lines.d.exact ? '' : "drawing c's lines…";
+    return Plane.done ? '' : 'the lines of every c: ' + (Plane.pass < 0 ? 'coarse' : 'fine') + ' ' + Math.round(100 * Plane.part) + '%';
+  }
   frame(now) {
     if (this.pending && !this.lost) this.poll();
     if (!this.shown) return;
+    this.tables();
     const dt = now - this.last; this.last = now;
     if (this.anim) this.animate(now);
     if (this.hold) this.holding(now);
@@ -1257,6 +2083,7 @@ class View {
   // how far the ray through a place of the picture goes before it meets the solid -> the place it meets, or null
   pick(x, y) {
     const gl = this.gl, W = this.canvas.width, H = this.canvas.height, E0 = eye(this.cam);
+    this.tables();
     const N = (Math.hypot(...E0.pos) + S.bound) * 1.01, px = x / this.cw * W, py = H - y / this.ch * H;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.pfbo); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, 1, 1);
     const E = this.uniforms(W, H, { aa: 1, shadow: false, steps: S.steps, pick: [px, py], pickN: N });
@@ -1452,10 +2279,11 @@ class View {
   status() {
     const c = this.cam, z = this.fitDist() / c.dist;
     const part = this.sharp ? this.sharp.y / this.canvas.height : 0;
+    const lines = this.waits();
     const state = this.pending ? '<b>working out the formula…</b>' : (this.sharp ? '<b>drawing ' + Math.round(100 * part) + '%</b>' : (this.done ? 'sharp in ' + (this.ms / 1000).toFixed(2) + ' s' : '<b>moving</b>'));
-    this.stat.innerHTML = 'centre (' + c.target.map(v => fmt(v, 6)).join(', ') + ')   zoom ×' + fmt(z, 3) + '   ' + this.canvas.width + '×' + this.canvas.height + '   ' + state;
-    // the bar along the top of the picture: it runs while the formula is worked out or the picture is about to be drawn, it fills while the picture is drawn, it goes when the picture is done
-    const wait = !!this.pending || (!this.sharp && !this.done), on = wait || !!this.sharp;
+    this.stat.innerHTML = 'centre (' + c.target.map(v => fmt(v, 6)).join(', ') + ')   zoom ×' + fmt(z, 3) + '   ' + this.canvas.width + '×' + this.canvas.height + '   ' + state + (lines ? '   <b>' + lines + '</b>' : '');
+    // the bar along the top of the picture: it runs while the formula or c's lines are worked out or the picture is about to be drawn, it fills while the picture is drawn, it goes when the picture is done
+    const wait = !!this.pending || (!this.sharp && !this.done) || (!!lines && !this.sharp), on = wait || !!this.sharp;
     this.bar.classList.toggle('on', on); this.bar.classList.toggle('wait', wait);
     this.bar.firstElementChild.style.width = wait ? '' : (100 * part).toFixed(1) + '%';
   }
@@ -1485,6 +2313,7 @@ function cleanNode(n) {
   const v = x => (isFinite(+x) ? +x : 0), base = { on: n.on !== false, note: String(n.note || '') };
   if (n.key) base.key = true;
   if (n.type === 'start') return { type: 'start', on: base.on };
+  if (n.type === 'lines') return { type: 'lines', on: base.on };
   if (n.type === 'slider') return Object.assign({ type: 'slider', name: String(n.name || 'n'), value: v(n.value), min: v(n.min), max: v(n.max), step: +n.step > 0 ? +n.step : 0.01 }, base);
   if (n.type === 'op' && OPS[n.op]) return Object.assign({ type: 'op', op: n.op, out: String(n.out ?? ''), a: String(n.a ?? ''), b: String(n.b ?? '2'), e: String(n.e ?? '0') }, base);
   if (n.type === 'math') return Object.assign({ type: 'math', code: String(n.code || '') }, base);
@@ -1502,6 +2331,7 @@ function loadHash() {
       if (!FORMULAS[k] || FORMULAS[k].custom || !p || ![p.pre, p.iter, p.post].every(Array.isArray)) delete d.progs[k];
       else for (const key of ['pre', 'iter', 'post']) p[key] = p[key].map(cleanNode).filter(Boolean);
     }
+    if (d.progs.v1 && !d.progs.v1.pre.some(n => n.type === 'lines')) delete d.progs.v1;          // (Version 1 as it was before it had the lines of c: four sliders for a straight spine)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
@@ -1690,7 +2520,7 @@ function buildPanel() {
 
   // colour
   const sc = section('Colour');
-  select(sc, { label: 'Colour', options: ['by bulb', 'by path (how near it comes to 0)', 'by height', 'by the way the surface faces', 'plain'], get: () => S.colour, set: v => { S.colour = v; }, after: () => { legend(); touchAll(); } });
+  select(sc, { label: 'Colour', options: ['by bulb', 'by path (how near it comes to 0)', 'by height', 'by the way the surface faces', 'plain'], get: () => S.colour, set: v => { S.colour = v; }, after: () => { legend(); reshade(); } });
   range(sc, { label: 'Shift colours', min: 0, max: 1, step: 0.005, get: () => S.hue, set: v => { S.hue = v; }, after: () => { legend(); touchAll(); } });
   range(sc, { label: 'Bulb: settle', min: 50, max: 1000, step: 10, int: true, lo: 10, hi: 4000, get: () => S.colIter, set: v => { S.colIter = v; }, title: 'By bulb: how many steps a place is followed before its cycle is read' });
   range(sc, { label: 'Bulb: depth', min: 0.5, max: 12, step: 0.5, lo: 0, get: () => S.probe, set: v => { S.probe = v; }, title: 'By bulb: how many pixels under the surface the place is taken' });
@@ -1715,7 +2545,7 @@ function buildPanel() {
     title: 'How a ray finds the surface. Along the radius: the usual Mandelbulb estimate of the distance, measured for any formula; it steps over the thin sheets where a formula tears space. Three neighbours: the full estimate, twice the work. Walking: no estimate is trusted; the ray stops where a path first stays, so the picture is the solid as the formula says it, at more steps a ray (raise Ray steps if holes show). As the formula needs: walking for Version 1, whose rule tears space, the radius for the others' });
   select(sq, { label: 'Smoothing', options: [[1, 'off'], [2, '2 × 2 rays a pixel'], [3, '3 × 3 rays a pixel']], get: () => S.aa, set: v => { S.aa = v; } });
   select(sq, { label: 'Resolution', options: [[0.5, 'half'], [0.75, 'three quarters'], [1, 'full']], get: () => S.res, set: v => { S.res = v; }, after: () => { VM.resize(); VJ.resize(); stateChanged(); } });
-  const qc = h('div', { class: 'checks' }); sq.append(qc); check(qc, 'Shadows', 'shadow'); check(qc, 'Shaded hollows', 'ao');
+  const qc = h('div', { class: 'checks' }); sq.append(qc); check(qc, 'Shadows', 'shadow', reshade); check(qc, 'Shaded hollows', 'ao');
 
   const end = h('div', { class: 'btns endbar' }); panel.append(end);
   button(end, 'Save picture', savePicture);
@@ -1933,7 +2763,28 @@ function place(n, field, out, all) {
 }
 
 const errorOf = n => F.errors.get(n) || (n.type === 'group' && n.on !== false ? (flatten(n.nodes).map(k => F.errors.get(k)).find(Boolean) || '') && 'A node in here has something wrong.' : '');
-const KIND = { slider: ' num', start: ' fixed', group: ' grp', math: ' math' };
+const KIND = { slider: ' num', start: ' fixed', lines: ' fixed', group: ' grp', math: ' math' };
+// what the node "The lines of c" says of the lines that are in use
+function linesText() {
+  const d = Lines.d, c = 'c = ' + fmt(S.c[0], 6) + (S.c[1] < 0 ? ' − ' : ' + ') + fmt(Math.abs(S.c[1]), 6) + 'i';
+  const out = [];
+  if (d.lone) out.push(c + ': ' + (d.p === 1 ? 'one bulb alone (period 1)' : 'no bulb (the path of 0 settles on no cycle)') + '. No lines: the pages stand on the axes and no quarter ends.');
+  else {
+    const deg = v => fmt(v * 180 / Math.PI, 5) + '°', far = v => (v < 1e29 ? fmt(v, 6) : 'no end');
+    out.push(c + ': period ' + d.p + ', ' + d.q + (d.q === 1 ? ' bulb at the root' : ' bulbs meet at the root') + ' (q = ' + d.q + ').');
+    out.push('spine ' + deg(Math.atan2(d.e[1], d.e[0])) + (d.bent ? ', read from its table (' + d.n + ' places)' : ', straight') + '   L = ' + far(d.L) + '   A = ' + far(d.A));
+    out.push('opening ' + fmt(d.open[0], 4) + '° and ' + fmt(d.open[1], 4) + '°' + (d.openA ? ', a table by distance' : '') + '   ' + (d.parted ? 'quarters end at the partings' : 'quarters end at the cones' + (d.line ? ', and are made beyond the ends too' : '')));
+    out.push(d.failed ? "c's own lines could not be drawn: these are straightened." : d.exact ? "These are c's own lines." : "Straightened for now: c's own lines are being drawn…");
+  }
+  return out;
+}
+let linesBox = null;
+function linesShown() {
+  if (!linesBox || !linesBox.isConnected) return;
+  linesBox.textContent = '';
+  for (const t of linesText()) linesBox.append(h('div', {}, t));
+  linesBox.append(h('div', { class: 'dim' }, 'Mandelbrot picture: every place has the lines of its own c, straightened, from a table of ' + (Plane.n ? Plane.n + ' × ' + Plane.n + ' places' + (Plane.done ? '' : ' (a finer one is being made)') : 'places that is being made') + '.'));
+}
 // one node as a card. label: its number. inside: the group it is in. closed: it is shown through a closed group, where nothing is moved
 const cardOf = new WeakMap();           // a node -> its card as it is drawn now
 // the list is drawn again after a change to node n, and n's card grows or shrinks to its new height
@@ -1955,6 +2806,7 @@ function nodeCard(n, list, i, label, inside, closed) {
   const note = h('span', { class: 'note', title: n.note || '' }, n.note || '');
   const named = (value, title, done) => { const t = h('input', { type: 'text', value, title }); t.addEventListener('change', () => done(t.value.trim())); return t; };
   if (n.type === 'start') head.append(h('b', {}, 'Start'));
+  else if (n.type === 'lines') head.append(h('b', {}, 'The lines of c'));
   else if (n.type === 'math') head.append(h('b', {}, 'Custom math'));
   else if (n.type === 'slider') head.append(all ? named(n.name, 'The name the nodes use for this number', v => { if (NAME.test(v) && v !== n.name && !F.vars.has(v) && !F.sliders.has(v) && !(v in RESERVED)) { renameVar(n.name, v); n.name = v; } nodesChanged(); }) : h('b', {}, n.name));
   else if (n.type === 'group') head.append(all ? named(n.name, 'What this group of nodes is called', v => { if (v) n.name = v; buildNodes(); stateChanged(); }) : h('b', {}, n.name));
@@ -1977,7 +2829,11 @@ function nodeCard(n, list, i, label, inside, closed) {
   button(tools, '⋯', () => redrawFrom(n, () => { if (advanced.has(n)) advanced.delete(n); else advanced.add(n); buildNodes(); }), all ? 'Show only what matters' : 'Show all of this node: what it does, what it reads and writes, its note, its place in the list', 'mini' + (advanced.has(n) ? ' on' : ''));
 
   if (n.type === 'start') card.append(h('div', { class: 'neq' }, h('span', { class: 'sym' }, 'Mandelbrot:'), 'z = 0, c = p', h('span', { class: 'sym' }, '  Julia:'), 'z = p, c = k'));
-  else if (n.type === 'slider') {
+  else if (n.type === 'lines') {
+    card.append(h('div', { class: 'gnote' }, "Worked out from c alone: the spine of the middle bulb, the arm across it, and where a quarter ends. They are read only."));
+    if (!closed) { linesBox = h('div', { class: 'lninfo' }); card.append(linesBox); linesShown(); }
+    if (all) { const t = h('div', { class: 'hint' }); for (const [k, v] of Object.entries(LINE_NAMES)) t.append(h('div', {}, h('b', {}, k), '  ' + v[1])); t.append(h('div', {}, 'The operations tospine, fromspine, parts and opening read the tables that are drawn for c.')); card.append(t); }
+  } else if (n.type === 'slider') {
     const r = h('div', { class: 'nrange' }); card.append(r);
     range(r, { bare: true, min: n.min, max: n.max, step: n.step, inc: () => n.step, get: () => n.value, set: v => { n.value = v; } });
     select(r, { bare: true, options: INCS.concat(INCS.includes(n.step) ? [] : [n.step]).map(v => [v, String(v)]), get: () => n.step, set: v => { n.step = v; }, after: () => { syncUI(); stateChanged(); } }).title = 'The increment of this slider';
@@ -2014,7 +2870,7 @@ function nodeCard(n, list, i, label, inside, closed) {
       if (o.fn) eq.append(sym(')'));
     }
   }
-  if (all && n.type !== 'start') {
+  if (all && n.type !== 'start' && n.type !== 'lines') {
     const m = h('div', { class: 'nmore' }), t = h('input', { type: 'text', value: n.note || '', placeholder: 'a note on what this is for', style: 'flex:1;width:auto' });
     t.addEventListener('change', () => { n.note = t.value; buildNodes(); stateChanged(); });
     m.append('note', t); card.append(m);
@@ -2032,12 +2888,14 @@ function addSelect(list) {
   group('functions', ops(['sin', 'cos', 'tan', 'asin', 'acos', 'atan2', 'exp', 'log', 'floor', 'sign', 'min', 'max', 'mod']));
   group('yes or no', ops(['lt', 'le', 'and', 'or', 'not', 'pick']));
   group('points', ops(['dot', 'cross', 'unit', 'pt']));
+  group("read from the tables of c's lines", ops(['tospine', 'fromspine', 'parts', 'opening']));
   group('complex numbers (each a group of plain nodes)', Object.entries(COMPLEX).map(([k, v]) => [k, v[0]]));
-  group('more', [['math', 'Custom math: lines of your own'], ['group', 'An empty group']].concat(everyNode().some(x => x.n.type === 'start') ? [] : [['start', 'Start (sets z and c)']]));
+  group('more', [['math', 'Custom math: lines of your own'], ['group', 'An empty group']].concat(everyNode().some(x => x.n.type === 'start') ? [] : [['start', 'Start (sets z and c)']], everyNode().some(x => x.n.type === 'lines') ? [] : [['lines', 'The lines of c (spine, L, A, …)']]));
   s.addEventListener('change', () => {
     const k = s.value; let n;
     if (k === 'slider') n = num(freshName('n'), 1, -2, 2, 0.01);
     else if (k === 'start') n = start();
+    else if (k === 'lines') n = linesNode();
     else if (k === 'math') n = math('// one line each: name = expression\nz = z', '');
     else if (k === 'group') n = grp('New node', '', [], true);
     else if (COMPLEX[k]) n = COMPLEX[k][1]();
@@ -2161,7 +3019,7 @@ function layoutDocks() {
 // the two pictures share their room as S.split says, side by side or one above the other
 function layoutViews() {
   $('#views').classList.toggle('stack', !!S.stack);
-  VM.el.style.flexGrow = S.split; VJ.el.style.flexGrow = 1 - S.split;
+  VM.el.style.flexGrow = 100 * S.split; VJ.el.style.flexGrow = 100 * (1 - S.split);          // (times 100: a picture that is shown alone takes all the room)
 }
 // a drag that sets a size: start(e) -> what move needs; move(e, what it got); the element is lit while it is dragged
 function dragSize(el, start, move, reset) {
@@ -2233,8 +3091,8 @@ recompile();
 buildPanel(); buildNodes();
 setMode(S.mode);
 showLog();
-(function loop(now) { for (const v of [VM, VJ]) v.frame(now); playTick(now); requestAnimationFrame(loop); })(performance.now());
-window.MB = { get S() { return S; }, get F() { return F; }, VM, VJ, setMode, setView, rebuild, buildNodes, setPlay, prog, nodesChanged };
+(function loop(now) { Lines.follow(); for (const v of [VM, VJ]) v.frame(now); playTick(now); requestAnimationFrame(loop); })(performance.now());
+window.MB = { get S() { return S; }, get F() { return F; }, VM, VJ, setMode, setView, rebuild, buildNodes, setPlay, prog, nodesChanged, Lines, Plane, Kit, LW };
 </script>
 </body>
 </html>

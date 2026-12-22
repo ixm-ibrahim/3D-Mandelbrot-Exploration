@@ -78,14 +78,25 @@ ray-traces a 3D fractal on the graphics card (WebGL 2), and it does not share co
 - A **cut** across x, y or z. A cut face is drawn flat: one brightness and a dark line along its edge, so it cannot
   be mistaken for the lit surface.
 - Every slider of a place (c, the quaternion's slice, a formula's numbers) has an **increment** beside it.
+- While the dot is held the **Julia picture is cut flat as well**, at the height of the cut across z if one is set,
+  else at 0, so both flat pictures are seen while c moves.
 - The two **panels** (settings, formula) are dragged by their title to any edge of the window; a blue bar shows where
-  a panel will land, and several panels share an edge. "Copy link" gives an address that opens the page with the same
-  settings, formula, panels and view.
+  a panel will land, and several panels share an edge. A panel is **made wider or narrower by its inner edge**; it
+  keeps one size for each edge it has stood at, and the pictures keep a least size. The line between the two
+  pictures is dragged as well, and "One above the other" (View) stacks them. Double-click an edge for its first size.
+- Each picture has a **Reset view** button of its own (both pictures follow while the cameras are linked).
+- A section opens and shuts **gradually**, and a thin **bar** on a picture runs while its shader is compiled, while
+  the lines of a c are drawn and while the picture is drawn; the page does not stand still for any of the three.
+- The row "Save picture, Copy link, Reset everything" stays at the foot of the settings. "Copy link" gives an
+  address that opens the page with the same settings, formula, panels, sizes and view.
 
 **The formula is a list of nodes**
 
 The formula panel shows the chosen formula as numbered nodes in three lists: before the iterations, every iteration,
-and after the last iteration. The numbers are the order they run in.
+and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
+numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
+sets**, the same two as in the settings. The formula list has three parts: existing formulas, attempts we are working
+on, attempts we have discarded; "Filed under" moves an attempt from one part to another.
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
   (less than, and, or, not, pick), and those of points (dot, cross, unit, a point from parts).
@@ -108,20 +119,36 @@ and after the last iteration. The numbers are the order they run in.
 
 **Version 1** is the rule of `learning-tool/site_formula/clean.html` (tag `formula-v1`) as nodes: the point lies down
 beside the nearest of three pages, it is squared and the height with it, and a point laid down beyond a line's end
-stands up again. Its Mandelbrot solid is the squaring alone. The lines of a c (the direction of the spine, where the
-spine and the arm end, the opening) are four sliders, set for c = −1; the notes of the sliders give c = −0.75. The
-earlier page works these numbers out from each c, and for a bent spine (the Rabbit) it uses tables: neither is here.
-For c = −1 and c = −0.75 the nodes keep the same places as the earlier page's own rule (some 0.01% of places differ,
-at the surface, by rounding).
+stands up again.
+
+- **The lines of c are worked out for every c**, by the earlier page's own code (carried into this page, run in a
+  worker): the spine, straight or bent, where the spine and the arm end, the opening, and for a c off the real line
+  the map of the partings. The node "The lines of c" gives them as read-only numbers (`ex`, `ey`, `L`, `A`, `qcos`,
+  `qsin`, `line`, `ends`, `parted`, `reach`, `lim`, `same`), and four nodes read c's tables: to the spine's own
+  coordinates and back, beyond which parting a place lies, the opening at a place. Everything else is plain nodes.
+- A c that is moved has **straightened lines at once** (half a millisecond) and its own lines some 0.2 to 0.5 s later;
+  the picture says "drawing c's lines…" in between. The last four c are kept.
+- Checked: for the Basilica, San Marco and the Rabbit the page keeps the same places as the earlier page's own shader
+  (3 cuts of 160 × 160, 0 places differ), and for eight c (straight spine, bent spine with partings, no lines) the
+  same places as a port of the earlier rule (9 slices each, at most 1 place of 90,000 or more differs).
+- **Its Mandelbrot picture.** c is flat in this rule, so a place of space cannot be a c. A place belongs to the solid
+  if it lies in the Julia solid of the c straight under it: on the flat page that is the Mandelbrot set. Each place
+  needs the lines of its own c, and a shader cannot hold the tables of a million c, so the picture reads
+  **straightened lines** from a table of 1024 × 1024 places of the plane (a chord for the spine, cones in place of
+  the partings, one opening a side). Over the cardioid (no lines) the picture is the rule itself; over the bulbs it is
+  near it: along 19 columns over bulbs a fifth of the kept places differ from the Julia solid's, least in the middle
+  of a bulb and most at its edge. Switch the group "The Mandelbrot picture" off for the other reading: 0 followed
+  with the place as c, its height added every round.
+- A link saved with the earlier Version 1 (four sliders for the lines) opens with this one.
 
 **How a ray finds the surface** (Quality, "Surface found")
 
 - By the stretch along the radius: the usual Mandelbulb distance estimate, measured for any formula (every iteration
   is done for the place and for the place pushed a thousandth outward). Fast.
 - By three neighbours: the full estimate. Twice the work, and it shows the tears of a formula.
-- By walking to the solid itself: no estimate is trusted; a ray stops where a path first stays. Version 1's Julia
-  picture needs this, since its rule tears space and an estimate is wrong beside a tear. More steps a ray.
-- "As the formula needs" (the default) takes the walk for Version 1's Julia picture and the radius elsewhere.
+- By walking to the solid itself: no estimate is trusted; a ray stops where a path first stays. Version 1 needs
+  this, since its rule tears space and an estimate is wrong beside a tear. More steps a ray.
+- "As the formula needs" (the default) takes the walk for Version 1 and the radius elsewhere.
 
 ## Building and checking
 
