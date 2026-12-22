@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""clean_page.py : VERSION 1 OF THE FORMULA FOR SPACE, AND SQUARES OF SPACE BESIDE IT, ON A PAGE OF THEIR OWN (site_formula/clean.html).
+"""clean_page.py : VERSION 1 OF THE FORMULA FOR SPACE, AND A CANDIDATE FOR VERSION 2, ON A PAGE OF THEIR OWN (site_formula/clean.html).
 
 The start of the work on the formula anew. The page holds one rule, version 1 (formula.version(1): the rule as it
 stood at the tag formula-v1; 0 of 40,000 points differ for each of eight c), and nothing of the versions after it:
@@ -7,9 +7,14 @@ no box Rule, no notes on them, no test of the tool beside it. What it keeps of f
 picture (formula_rt.js, its rule 1) and the controls: the four fractals, the Mandelbrot solid, a c of the reader's
 own with sliders that are followed as they move, the iterations, the colours, the axes, the view.
 
-Beside version 1 the box Rule holds squares of space (SQUARES; formula_rt.js rules 21 to 25; ?v=1 opens version 1): one
-formula p <- square(p) + c for every c, with c a point of space (the box c height). Each squares |p| (c = 0 is a ball) and is
-z z on the flat page. They are in the page alone: formula.py has no such rule, and --check is of version 1.
+The box Rule holds, beside version 1 (?v=1):
+  the version 2 candidate (formula_rt.js rule 2, the page's first rule): version 1, and the point's twin below the flat page, (x, y, -h), is
+    followed too; a point is kept only if both are. Step 1 lays the point onto one side of the spine and the twin onto the other, so a
+    fractal that is its own mirror image in the spine comes out as version 1's (Basilica: 0 of 160,000 places differ in each of three cuts),
+    and one with a twist is alike above and below (Twisted, the upright cut along the spine: version 1 differs from its own mirror image
+    at 1,428 places of 160,000, the candidate at none).
+  the Mandelbulb (SQUARES, formula_rt.js rule 23), to compare: one formula p <- square(p) + c for every c, c a point of space (the box c height).
+Both are in the page alone: formula.py has no such rule, and --check is of version 1.
 
 A fractal's lines are c's own (formula.py's spine, arm and ends of the middle bulb; for a c of the reader's own
 formula_c.js works them out, FC.lines). A c without lines (one bulb alone, or dust) is folded about the real line.
@@ -38,26 +43,13 @@ MAND = {'name': 'Mandelbrot', 'mand': 1, 'cuts': None,
         'about': 'The Mandelbrot solid: every point of space is taken as c = (x + y i, h) itself, and the path of 0 under step 2 is followed. A point is kept if 0 never leaves. '
                  'Step 1 is not in it: its lines belong to one c\'s middle bulb, and here every point has its own c. The flat page is the Mandelbrot set.',
         'rt': dict(FP.MAND['rt'])}
-# the squares of space the page shows beside version 1 (formula_rt.js rules 21 to 24): key -> name, the rule in words
+# the squares of space the page shows beside version 1 (of formula_rt.js rules 21 to 25, the Mandelbulb alone): key -> name, the rule in words
 SQUARES = {
-    25: ('four pages on the spine', "THE SQUARE OF FOUR PAGES, its pages standing on the middle bulb's spine. One number is taken from c: the direction e in which the spine leaves 0.\n"
-                                    "     p is turned by 1/e (the spine comes to lie on the real line),  squared as below,  and turned by e·e.     On the flat page that is z·z.\n\n"
-                                    "The square. A direction is the number zeta = tan(half the angle from the real line) · e^(i · the place round the real line).\n"
-                                    "     zeta <- 2 zeta / (1 - zeta^4),      |p| <- |p|·|p|\n"
-                                    "before that the length s of zeta is set so that the flat and the upright page come out as z·z:  2 s / (1 - s^4) = tan(the angle from the real line),\n"
-                                    "and beside a page the place round the real line is drawn towards the page or away from it, so that the square stretches as much across a page as along it.\n"
-                                    "Four pages go through the real line: the flat one, the upright one, and the two between them at 45 degrees. On the flat and the upright\n"
-                                    "page the square is z·z. Nothing is torn anywhere: the pages between are folded."),
-    22: ('four pages on the real line', "THE SQUARE OF FOUR PAGES, its pages standing on the real line, for every c alike (nothing is taken from c).\n\n"
-                                        "A direction is the number zeta = tan(half the angle from the real line) · e^(i · the place round the real line).\n"
-                                        "     zeta <- 2 zeta / (1 - zeta^4),      |p| <- |p|·|p|\n"
-                                        "before that the length s of zeta is set so that the flat and the upright page come out as z·z:  2 s / (1 - s^4) = tan(the angle from the real line),\n"
-                                        "and beside a page the place round the real line is drawn towards the page or away from it, so that the square stretches as much across a page as along it."),
-    21: ('quaternion', "THE QUATERNION'S SQUARE, kept to the three directions 1, i, j:\n     (x, y, h) <- (x·x - y·y - h·h,  2 x y,  2 x h)\n"
-                       "The angle from the real line is doubled, the place round the real line stays. Every page through the real line is z·z,\nand the whole page across the real line is squeezed onto the real line."),
-    23: ('both angles doubled', "BOTH ANGLES OF THE BALL DOUBLED: round the line straight up, and up from the flat page:\n     z <- z·z · (|z|·|z| - h·h) / (|z|·|z|),      h <- 2 |z| h"),
-    24: ('two flat squares', "TWO FLAT SQUARES (the bicomplex number's square). The point is two flat numbers, a = x + (y - h) i and b = x + (y + h) i, and so is c.\n"
-                             "     a <- a·a + c's a,      b <- b·b + c's b\nThe point is kept if both stay: it lies in the flat fractal moved up by h and in the one moved down by h."),
+    23: ('the Mandelbulb, to compare', "THE MANDELBULB, for comparison. A point of space is two flat points side by side, z·(1 + i h/|z|) and z·(1 - i h/|z|). Both are squared,\n"
+                                       "and the two results are read as one point again: their middle is the new z, half their distance the new h.\n"
+                                       "     z <- z·z · (|z|·|z| - h·h) / (|z|·|z|),      h <- 2 |z| h\n"
+                                       "Version 1's step 2 squares two flat points as well, one behind the other: z and z·(1 + |h|/|z|). It keeps z itself as the new point\n"
+                                       "(z <- z·z, so a point stays over the flat fractal) where the Mandelbulb takes the middle (the term - h·h, which pulls it off)."),
 }
 WORDS = dict(FP.CUSTOM_WORDS, cannot='This browser cannot make the picture: it needs WebGL 2 with pictures of decimal numbers.')
 
@@ -83,7 +75,7 @@ def page():
     js, fc = (open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('formula_rt.js', 'formula_c.js'))
     if '</script' in js.lower() + fc.lower(): raise SystemExit('a script of the page holds the end of a script')
     cu = FP.custom(); cu['words'] = WORDS
-    html = PAGE.replace('/*RULES*/', ''.join('<option value="%d">square: %s</option>' % (k, v[0]) for k, v in SQUARES.items())).replace(
+    html = PAGE.replace('/*RULES*/', ''.join('<option value="%d">%s</option>' % (k, v[0]) for k, v in SQUARES.items())).replace(
         '/*RULESJS*/', json.dumps({str(k): {'name': v[0], 'text': v[1]} for k, v in SQUARES.items()})).replace('/*RT*/', js).replace('/*FC*/', fc).replace('/*ROW*/', FP.custom_row()).replace('/*CUSTOM*/', json.dumps(cu))
     html = html.replace('/*ORDER*/', json.dumps(order)).replace('/*DATA*/', json.dumps(D, separators=(',', ':')))
     os.makedirs(os.path.dirname(OUT), exist_ok=True); open(OUT, 'w', encoding='utf-8').write(html)
@@ -132,12 +124,12 @@ pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;paddin
 #cuts{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
 .cap{color:var(--grey);font-size:14px;margin:6px 0 0}
 </style></head><body><main>
-<h1>A formula for space: version 1, and squares of space</h1>
+<h1>A formula for space: version 1, and a candidate for version 2</h1>
 <p class="status" id="status"></p>
 <div id="bar">
 <div class="row"><span id="fr" class="row" style="margin:0"></span></div>
 /*ROW*/<div class="row" id="opts">
-<label class="lab" for="ver">Rule</label><select id="ver"><option value="1">version 1</option>/*RULES*/</select><label class="lab" for="ch" id="chlab">c height</label><input type="number" id="ch" step="0.05" value="0" style="width:5.5em" aria-label="The height of c, a point of space"><span class="sep"></span>
+<label class="lab" for="ver">Rule</label><select id="ver"><option value="2">version 2 candidate</option><option value="1">version 1</option>/*RULES*/</select><label class="lab" for="ch" id="chlab">c height</label><input type="number" id="ch" step="0.05" value="0" style="width:5.5em" aria-label="The height of c, a point of space"><span class="sep"></span>
 <span class="lab" id="itlab">Iterations</span><span class="num" role="group" aria-labelledby="itlab"><button type="button" class="st" id="itm" aria-label="Fewer iterations">&minus;</button><input type="number" id="it" min="1" max="5000" step="any" value="80" aria-label="Iterations: how many steps a point is followed"><button type="button" class="st" id="itp" aria-label="More iterations">+</button></span>
 <span class="sep"></span><label class="lab" for="colour">Colour</label><select id="colour"><option value="0">plain</option><option value="1">by bulb</option><option value="2">by page</option><option value="3">by path</option></select>
 <span class="sep"></span><button id="axes" aria-pressed="false">Axes and grid</button><span class="sep"></span>
@@ -174,13 +166,19 @@ const TINTS=["","Colour: each bulb of the flat fractal has its own; a point that
 const Q=new URLSearchParams(location.search);
 // the squares of space: one formula for every c, and c a point of space. Each squares |p|, and is z z on the flat page.
 const RULES=/*RULESJS*/;
+const RULE2="\n\nVERSION 2 CANDIDATE. One thing is added to version 1. The point's twin, (x, y, -h), is followed by the same two steps, and the point is kept only if both are kept.\n"
+  +"Step 1 lays a point above the flat page onto one side of the spine, and its twin below the page onto the other side: the two flat points x - h i and x + h i\n"
+  +"(the pair the Mandelbulb squares together). Where the fractal is its own mirror image in the spine the two are kept or lost together, and the solid is version 1's.\n"
+  +"Where it is not (a c with a twist) version 1 shows one side of the fractal above the page and the other side below; the candidate keeps what both sides keep.\n"
+  +"The Mandelbrot solid has no step 1, and is version 1's.";
 function ruleShow(){const R=RULES[verSel];
   $("status").textContent=R?"A square of space ("+R.name+"): p <- square(p) + c, the same for every c, and c a point of space. No lines are taken from the fractal."
+    :verSel===2?"Version 2 candidate. Version 1, and the point's twin below the flat page is followed too: a point is kept only if both are."
     :"Version 1. One step, repeated on the point itself: the point is laid down beside one of three pages, then squared.";
-  $("step").textContent=R?R.text+"\n\nA point p = (x, y, h) is kept if it never leaves the ball of radius 4 under  p <- square(p) + c,  c = (c's x, c's y, c height).\nThe Mandelbrot solid of this rule: the point is c, and 0 is followed.":RULE1;
+  $("step").textContent=R?R.text+"\n\nA point p = (x, y, h) is kept if it never leaves the ball of radius 4 under  p <- square(p) + c,  c = (c's x, c's y, c height).\nThe Mandelbrot solid of this rule: the point is c, and 0 is followed.":verSel===2?RULE1+RULE2:RULE1;
   $("ch").hidden=$("chlab").hidden=!R;}
 let cur=DATA[Q.get("f")]&&Q.get("f")!=="typed"?Q.get("f"):ORDER[0], rtOK=null, wait=false;
-let steps=80, dustAdd=5, axes=false, colour=0, verSel=RULES[Q.get("v")]?parseInt(Q.get("v"),10):Q.get("v")==="1"?1:25, cH=parseFloat(Q.get("h"))||0, RULE1="";      // steps: the iterations of a fractal that has an inside; dustAdd: for dust, how many more than 0 takes to leave
+let steps=80, dustAdd=5, axes=false, colour=0, verSel=RULES[Q.get("v")]?parseInt(Q.get("v"),10):Q.get("v")==="1"?1:2, cH=parseFloat(Q.get("h"))||0, RULE1="";      // steps: the iterations of a fractal that has an inside; dustAdd: for dust, how many more than 0 takes to leave
 const rc=document.getElementById("rt"), $=id=>document.getElementById(id);
 function el(t,a,txt){const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;}
 function press(box,val){for(const b of box.children)if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",b.dataset.v===val?"true":"false");}
