@@ -25,7 +25,7 @@
 //     RT.forget(key)           what was made for a fractal is given back
 //     RT.start(), RT.stop()    the picture is kept up to date / left alone
 //     RT.turn(on)              step 1 lays a point down by a quarter turn (the rule), or by a mirror (formula.FOLD)
-//     RT.version(v)            2: version 1 with the point's twin below the flat page followed too, a point kept only if both are (the version 2 candidate); 21 to 24: one square of space for every c, c a point of space (RT.height: its height): the quaternion's, four pages, both angles doubled, two flat squares; 8: the unswirl warp (unswirl.kept; a fractal with no twist: version 6; a twist and no table: version 7); 7: the rule; 6: formula.version(6); 5: step 2 part B's at the length of a square, no quarter for one bulb alone; 4: step 2 as part B has it; 1: as version 1 had it
+//     RT.version(v)            23: the Mandelbulb at power 2, to compare (one square of space for every c, c a point of space; RT.height: its height); 8: the unswirl warp (unswirl.kept; a fractal with no twist: version 6; a twist and no table: version 7); 7: the rule; 6: formula.version(6); 5: step 2 part B's at the length of a square, no quarter for one bulb alone; 4: step 2 as part B has it; 1: as version 1 had it
 //     RT.colour(n)             what a point is coloured by: 0 nothing, 1 its bulb, 2 the page it is laid down beside, 3 how near its path comes to 0
 //     RT.axes(on)              the three lines through 0 and the grid of the flat page are drawn
 //     RT.cut(plane, lim, n, frame)   -> n*n bytes, a cut through 0 as formula.cut makes it (formula_page.py --check)
@@ -105,7 +105,7 @@ vec2 unswirl(vec2 z0){vec2 zs[49];zs[0]=z0;vec2 z=z0;float lg=0.0,best=wIn(z0)?0
   vec2 w=left?wFar(zs[at]):wRead(zs[at]);
   for(int k=at-1;k>=0;k--){vec2 r=root(w-uC);w=dot(r,wBeside(zs[k]))>=0.0?r:-r;}
   return w;}
-uniform int uSq3;uniform bool uSym;uniform float uCh;  // one square of space for every c, and c a point of space (uC and its height uCh): 1 quaternion, 2 four pages, 3 both angles doubled, 4 two flat squares
+uniform bool uBulb;uniform float uCh;  // the Mandelbulb at power 2, to compare: one square of space for every c, and c a point of space (uC and its height uCh)
 uniform bool uMand;                 // the point of space is c itself, and 0 is followed (the Mandelbrot solid: step 2 alone, the height with its sign)
 uniform int uTint;                  // what a point is coloured by (tint): 0 nothing, 1 its bulb, 2 the page it is laid down beside, 3 how near its path comes to 0
 uint gHash;int gFirst;float gTrap;int gPer;
@@ -148,34 +148,12 @@ float weigh(float r){r=clamp(r,-1.0,1.0);return r*(3.0-r*r)*0.5;}
 // the c that step 2 adds for a point of weight w (formula.family)
 vec2 cOf(float w){if(!uFam)return uC;float f=clamp((w+1.0)*16.0,0.0,32.0);int i=int(min(f,31.0));return mix(uCw[i],uCw[i+1],f-float(i));}
 // a point of space (the fractal's own plane, height) -> kept after so many steps
-// ---- squares of space: |p| is squared by each, and on the flat page each is z z
-vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
-// the quaternion's square, kept to (1, i, j): the angle from the real line is doubled, the place round the real line stays
-vec3 sqQ(vec3 p){return vec3(p.x*p.x-p.y*p.y-p.z*p.z,2.0*p.x*p.y,2.0*p.x*p.z);}
-// both angles of the ball doubled: round the line straight up, and up from the flat page
+// the Mandelbulb's square at power 2: both angles of the ball doubled: round the line straight up, and up from the flat page
 vec3 sqB(vec3 p){float ro2=dot(p.xy,p.xy);if(ro2==0.0)return vec3(-p.z*p.z,0.0,0.0);float k=(ro2-p.z*p.z)/ro2;
   return vec3(k*(p.x*p.x-p.y*p.y),k*2.0*p.x*p.y,2.0*sqrt(ro2)*p.z);}
-// four pages through the real line (flat, upright and the two between): on the flat and the upright page z z, between them without a tear.
-// A direction is the number zeta = tan(half the angle from the real line) e^(i place round it); it goes to 2 zeta / (1 - zeta^4), once its
-// length s is set so that the pages come out as z z:  2 s / (1 - s^4) = tan(the angle).
-vec3 sqF(vec3 p){float r2=dot(p,p),ro=length(p.yz);if(r2==0.0)return vec3(0.0);float r=sqrt(r2);if(ro<1e-7*r)return vec3(r2,0.0,0.0);
-  vec2 e=p.yz/ro,e2=cm(e,e),e4=cm(e2,e2),N,D;float t=ro/(r+abs(p.x)),k=1.0-t*t,s,ka;
-  if(p.x>=0.0){s=t;for(int i=0;i<6;i++){float s3=s*s*s;s-=(s*k-t*(1.0-s3*s))/(k+4.0*t*s3);}
-    float s4=s*s*s*s;ka=t*((1.0-s4)*(1.0-s4)+4.0*s*s)/((1.0+3.0*s4)*s*(1.0+t*t));}
-  else{s=pow(t,1.0/3.0);for(int i=0;i<6;i++){float s2=s*s;s-=(s2*s*k-t*(1.0-s2*s2))/(3.0*s2*k+4.0*t*s2*s);}
-    float s4=s*s*s*s;ka=t*((1.0-s4)*(1.0-s4)+4.0*s4*s*s)/(s*s*s*(s4+3.0)*(1.0+t*t));}
-  // beside a page the place round the real line is drawn towards the page or away from it (ka), so that the square stretches as much across the page as along it
-  float dl=(ka-1.0)*e4.y*0.25;e=cm(e,vec2(cos(dl),sin(dl)));e2=cm(e,e);e4=cm(e2,e2);
-  if(p.x>=0.0){N=2.0*s*e;D=vec2(1.0,0.0)-s*s*s*s*e4;}
-  else{vec2 e3=cm(e2,e);N=2.0*s*s*s*vec2(e3.x,-e3.y);D=s*s*s*s*vec2(e4.x,-e4.y)-vec2(1.0,0.0);}
-  float a=dot(N,N),b=dot(D,D);return r2*vec3(b-a,2.0*cm(N,vec2(D.x,-D.y)))/(a+b);}
-vec3 sq3(vec3 p){if(uSq3==5){vec3 s=sqF(vec3(p.x*uE.x+p.y*uE.y,p.y*uE.x-p.x*uE.y,p.z));vec2 e2=cm(uE,uE);return vec3(cm(s.xy,e2),s.z);}          // (5: the four pages stand on the spine, not on the real line)
-  return uSq3==1?sqQ(p):(uSq3==3?sqB(p):sqF(p));}
-bool kept1(vec3 q,int rounds){
-  if(uSq3==4){vec3 c=uMand?q:vec3(uC,uCh);vec2 a=uMand?vec2(0.0):vec2(q.x,q.y-q.z),b=uMand?vec2(0.0):vec2(q.x,q.y+q.z),ca=vec2(c.x,c.y-c.z),cb=vec2(c.x,c.y+c.z);
-    for(int i=0;i<rounds;i++){a=cm(a,a)+ca;b=cm(b,b)+cb;float d=max(dot(a,a),dot(b,b));if(uTint>0)gTrap=min(gTrap,d);if(!(d<16.0))return false;}return true;}
-  if(uSq3>0){vec3 p=uMand?vec3(0.0):q,c=uMand?q:vec3(uC,uCh);
-    for(int i=0;i<rounds;i++){p=sq3(p)+c;float d=dot(p,p);if(uTint>0)gTrap=min(gTrap,d);if(!(d<16.0))return false;}return true;}
+bool kept(vec3 q,int rounds){
+  if(uBulb){vec3 p=uMand?vec3(0.0):q,c=uMand?q:vec3(uC,uCh);
+    for(int i=0;i<rounds;i++){p=sqB(p)+c;float d=dot(p,p);if(uTint>0)gTrap=min(gTrap,d);if(!(d<16.0))return false;}return true;}
   vec2 z=q.xy;float h=q.z;float u=1.0;vec2 e2=vec2(uE.x*uE.x-uE.y*uE.y,2.0*uE.x*uE.y);
   if(uMand){z=vec2(0.0);h=0.0;
     for(int i=0;i<rounds;i++){vec3 s=sq(z,h,false);z=s.xy+q.xy;h=s.z+q.z;if(uTint>0)gTrap=min(gTrap,dot(z,z)+h*h);if(!(dot(z,z)+h*h<16.0))return false;}
@@ -199,11 +177,6 @@ bool kept1(vec3 q,int rounds){
       vec3 s=sq(w.xy,w.z,uAbsH);if(m==2)s=uTurn?vec3(s.x,s.z,-s.y):vec3(s.x,sg(s.y)*abs(s.z),sg(s.z)*abs(s.y));
       z=vec2(s.x*e2.x-s.y*e2.y,s.x*e2.y+s.y*e2.x)+cOf(u);h=s.z;}
     if(!(dot(z,z)+h*h<16.0))return false;}
-  return true;}
-// uSym (the version 2 candidate): the point's twin below the flat page, (x, y, -h), is followed by the same rule, and the point is kept only if both
-// are. Step 1 lays a point above the page onto one side of the spine and its twin onto the other: the two flat points the Mandelbulb squares together.
-bool kept(vec3 q,int rounds){int n=(uSym&&!uMand&&q.z!=0.0)?2:1;          // (one call of kept1, in a loop: a second call would be a second copy of the whole rule in every program)
-  for(int k=0;k<n;k++){vec3 p=q;if(k+1<n)p.z=-p.z;gHash=2166136261u;gFirst=0;gTrap=1e30;gPer=0;if(!kept1(p,rounds))return false;}          // the twin first: what the point itself is coloured by stays
   return true;}
 // what a kept point is coloured by -> its colour before the light
 vec3 hue(float t){return 0.55+0.45*cos(6.2831853*(t+vec3(0.0,0.33,0.67)));}
@@ -314,7 +287,7 @@ void main(){vec2 ab=-uLim+2.0*uLim*(gl_FragCoord.xy-0.5)/(uSize-1.0);vec3 p=uPla
   vec2 z=vec2(p.x*uFrame.x-p.y*uFrame.y,p.x*uFrame.y+p.y*uFrame.x);o=vec4(kept(vec3(z,p.z),uRounds)?1.0:0.0,0.0,0.0,1.0);}`
 };
 const FOVY = 30 * Math.PI / 180, LEAST = 2e-3, LO = 4, GRIDS = [[64, 40, 128, 16], [128, 80, 256, 16]], MAXSTEPS = 9000, PN = 2048;
-let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 7, ch = 0, twin = false, colour = 0, shown = null, axes = false, gone = null, onState = null;
+let gl = null, cv = null, P = {}, F = null, made = {}, cam = { T: [0, 0, 0], az: 0, el: 0.66, dist: 5 }, rounds = 80, turn = true, ver = 7, ch = 0, colour = 0, shown = null, axes = false, gone = null, onState = null;
 let hi = null, lo = null, tintHi = null, tintLo = null, grid = [null, null], gtmp = [null, null], cnt = null, dummy = null, W = 0, H = 0, scale = 1;
 let on = false, raf = 0, dirty = true, phase = 0, nlo = 0, nhi = 0, steps = 0, K = 48, last = 0, initLo = true, initHi = true, busyUntil = 0, held = 0, leftNow = -1;
 let seen = null, seenHi = false, own = true, slow = 0;                // the eye the picture on the screen was made for, and whether it is the fine one
@@ -406,7 +379,7 @@ function make(key, d) {
 // the box is measured anew and only grows.
 function fits(f) {
   const r = Math.min(20, rounds); if (f.rr && f.rr <= r && f.ver === ver) return false;
-  const g = reach(f, r), b = f.d.box; f.d.box = b ? [0, 1, 2].map(i => Math.max(b[i], g.box[i])) : g.box; if (!f.d.far) f.d.far = g.far; if (ver > 20) f.far = Math.max(f.far || 0, g.far);          // (a square of space reaches farther than version 1: the first view stands off as far as it needs)
+  const g = reach(f, r), b = f.d.box; f.d.box = b ? [0, 1, 2].map(i => Math.max(b[i], g.box[i])) : g.box; if (!f.d.far) f.d.far = g.far; if (ver > 20) f.far = Math.max(f.far || 0, g.far);          // (the Mandelbulb reaches farther than version 1: the first view stands off as far as it needs)
   f.rr = f.rr ? Math.min(f.rr, r) : r; f.ver = ver; return true;
 }
 function reach(f, r) {                        // formula_page.reach on the graphics card: how far the solid reaches along x, y and up, and how far off the first view's eye stands
@@ -435,7 +408,7 @@ function formula(p, f) {                      // the fractal's numbers and table
   gl.uniform1f(u.uReach, d.bent ? d.reach : 1); gl.uniform1f(u.uHalf, d.bent ? d.half : 0); gl.uniform1f(u.uLong, d.bent ? d.long : 1);
   gl.uniform1f(u.uDs, d.bent ? d.long / (d.n - 1) : 1); gl.uniform1f(u.uM, f.M); gl.uniform1i(u.uN, d.bent ? d.n : 8);
   bind(2, f.spine); gl.uniform1i(u.uSpine, 2); bind(3, f.idx); gl.uniform1i(u.uIdx, 3); bind(4, f.piece); gl.uniform1i(u.uPiece, 4);
-  gl.uniform1i(u.uSq3, ver > 20 ? ver - 20 : 0); gl.uniform1f(u.uCh, ch); gl.uniform1i(u.uSym, twin ? 1 : 0);
+  gl.uniform1i(u.uBulb, ver === 23 ? 1 : 0); gl.uniform1f(u.uCh, ch);
   const one = ver === 1, op = d.open || [0, 0], a0 = d.arm0 || [0, 0, 0, 1];                       // (version 1: the other side, and the height keeps its sign; the opening is the same)
   gl.uniform1i(u.uRound, ver === 5 ? 1 : 0); gl.uniform1i(u.uSphere, ver >= 6 ? 1 : 0); gl.uniform1i(u.uTop, ver >= 6 ? 1 : 0);
   const wp = warped(f), wb = d.warp; bind(7, f.warp); gl.uniform1i(u.uWarp, 7); gl.uniform1i(u.uWarpOn, wp ? 1 : 0);
@@ -615,8 +588,8 @@ return {
   dump: dump, init: init, show: show, forget: unmake, reset: reset, look: look, middle: middle, zoom: zoom, cut: cut, state: state,
   start: function () { on = true; touch(); }, stop: function () { on = false; },
   rounds: function (n) { rounds = Math.max(1, Math.min(5000, Math.round(n))); if (F) fits(F); touch(); }, turn: function (on) { turn = !!on; touch(); },
-  height: function (v) { ch = v; for (const k in made) made[k].rr = 0; if (F) fits(F); touch(); },          // c's height, for the squares of space (rules 21 to 24)
-  version: function (v) { twin = v === 2; if (twin) v = 1; ver = v > 20 && v < 26 ? v : v === 1 ? 1 : v === 4 ? 4 : v === 5 ? 5 : v === 6 ? 6 : v === 8 ? 8 : 7; if (gl && shown && F) { const [k, dd] = linesOf(shown[0], shown[1]); if (!made[k]) made[k] = make(k, dd); F = made[k]; } if (F) fits(F); touch(); },
+  height: function (v) { ch = v; for (const k in made) made[k].rr = 0; if (F) fits(F); touch(); },          // c's height, for the Mandelbulb (rule 23)
+  version: function (v) { ver = v === 23 ? 23 : v === 1 ? 1 : v === 4 ? 4 : v === 5 ? 5 : v === 6 ? 6 : v === 8 ? 8 : 7; if (gl && shown && F) { const [k, dd] = linesOf(shown[0], shown[1]); if (!made[k]) made[k] = make(k, dd); F = made[k]; } if (F) fits(F); touch(); },
   colour: function (n) { colour = n | 0; touch(); }, axes: function (on) { axes = !!on; touch(); }, scale: function (s) { scale = s; own = false; touch(); },
   view: function (v) { if (v) { cam = v; touch(); } return cam; }, able: function () { return !!gl; }
 };
