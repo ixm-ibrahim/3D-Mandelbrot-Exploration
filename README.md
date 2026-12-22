@@ -53,6 +53,27 @@ come closest and what is known not to work. No rule passes yet.
   the goal, but its placement and spacing of bodies is the look the 3D basilica should have;
 - a **Learn** tab that plays one step of a rule move by move, for one point or for a whole shape.
 
+## The Mandelbulb ray tracer
+
+`mandelbulb-raytracer.html` is a page of its own: one file, no build step and no libraries. Open it from disk. It
+ray-traces a 3D fractal on the graphics card (WebGL 2) from a distance estimate, and it does not share code with the
+lab.
+
+- **Mandelbrot**, **Julia**, or both **side by side**, each with its own camera. "Pick c on the Mandelbrot" (or
+  Alt-click) makes the place under the pointer the Julia picture's c; a yellow dot marks it.
+- The **xy grid** and the **x, y, z axes** with numbers. z is up; the top view (the one the page opens with) looks
+  down onto the xy plane with x to the right. Buttons: Top, Side, End, Angled, Reset view (keys T, S, E, A, R).
+- Drag turns, Shift-drag or right-drag slides, the wheel zooms, **a click zooms in on the place under it** and
+  Shift-click zooms out.
+- Colour **by bulb** (the default): in the Mandelbrot picture the length of the cycle a place settles on, in the
+  Julia picture the point of c's cycle a place is drawn to. Grey: no cycle found. Also by path, by height, by the way
+  the surface faces, plain.
+- Formulas: the Mandelbulb (power, which angle is doubled, burning ship and tricorn variants, turn and tilt), the
+  quaternion z·z + c (slice), and **Custom**, a box that takes one step of the iteration in GLSL with four sliders.
+  A formula is one entry of `FORMULAS` at the top of the file's script.
+- A cut across x, y or z (across z at 0 shows the flat picture), iterations, bailout, and the ray walk's settings.
+- "Copy link" gives an address that opens the page with the same settings and view.
+
 ## Building and checking
 
     python build.py          # joins src/ into squaring-lab.html and dist/preview.html
@@ -76,6 +97,7 @@ picture, and saves screenshots. The tools need Chrome or Edge and nothing else.
 | `squaring-lab.html` | The built page |
 | `docs/` | `vision.md`: the goal, the tests, and the state of the search. `img/`: its pictures |
 | `tools/` | `smoke.py`, `compare.py` and `shot.py` |
+| `mandelbulb-raytracer.html` | The Mandelbulb ray tracer: a page of its own, written by hand, not built from `src/` |
 | `learning-tool/` | The scripts that build the learning tool, a page that tells step by step how a flat fractal is grown into a 3D shape. Its own `README.md` says what is there and how to build it |
 
 All JavaScript files are joined into one function scope in file-name order, so the number at the front of a file
