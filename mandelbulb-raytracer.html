@@ -43,6 +43,11 @@ body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-syst
 .sticky h1::before{content:'⠿';color:var(--dim);font-weight:400}
 #nodes.shut .sticky h1::before{display:none}
 .sticky h1 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sticky h1 span.lab{flex:none}
+.sticky h1 select{flex:1;min-width:0;width:auto;font-weight:400}
+#panel{display:flex;flex-direction:column;padding-bottom:0}
+#panel>*{flex:none}
+.btns.endbar{position:sticky;bottom:0;z-index:5;background:var(--panel);margin:auto -12px 0;padding:8px 12px 10px;border-top:1px solid var(--line)}
 details{border-bottom:1px solid var(--line);padding:7px 0 5px}
 summary{cursor:pointer;font-weight:600;margin-bottom:5px;user-select:none}
 details:not([open]) summary{margin-bottom:0}
@@ -73,8 +78,10 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
 .player input[type=range]{flex:1;min-width:40px}
 .player .count{font:12px ui-monospace,Consolas,monospace;color:var(--dim);min-width:58px;text-align:right}
 .player select{width:auto}
-.nsec{margin:10px 0 4px}
-.nsec h2{font-size:13px;margin:0}
+.nsec{margin:0}
+.nsec summary{font-size:13px}
+.nsec summary small{font-weight:400;color:var(--dim);margin-left:8px;font-size:12px}
+.nsec summary small.bad{color:#ff8f86}
 .nsec .hint{margin:0 0 6px}
 .node{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:5px;padding:5px 6px 6px;margin:5px 0}
 .node.off{opacity:.5;border-left-color:#4a5263}
@@ -122,6 +129,8 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
 .nbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--dim)}
 .nbar label{display:flex;align-items:center;gap:4px;cursor:pointer}
 .nbar .chosen{margin-left:auto;color:var(--text)}
+.nbar select{width:auto;padding-top:1px;padding-bottom:1px}
+.nbar .filed{margin-left:auto}
 </style>
 </head>
 <body>
@@ -320,12 +329,16 @@ const v1Prog = () => ({
   ],
   post: [],
 });
+// The list of formulas has three parts. kind says where a formula stands: 'known' (a formula that was there before
+// this search), 'now' (an attempt that is being worked on), 'old' (an attempt that was given up). An attempt can be
+// filed under the other of its two parts on the page (S.filed).
+const KINDS = [['known', 'Existing formulas'], ['now', 'Attempts we are working on'], ['old', 'Attempts we have discarded']];
 const FORMULAS = {
-  bulb: { name: 'Mandelbulb', prog: bulbProg('phi') },
-  bulbz: { name: 'Mandelbulb, angle from the z axis', prog: bulbProg('polar') },
-  v1: { name: 'Version 1 (lie down, square, stand up)', prog: v1Prog, de: 2 },
+  bulb: { name: 'Mandelbulb', kind: 'known', prog: bulbProg('phi') },
+  bulbz: { name: 'Mandelbulb, angle from the z axis', kind: 'known', prog: bulbProg('polar') },
+  v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'now', prog: v1Prog, de: 2 },
   quat: {
-    name: 'Quaternion (z·z + c)',
+    name: 'Quaternion (z·z + c)', kind: 'known',
     prog: () => ({
       pre: [num('slice', 0, -1.5, 1.5, 0.01, 'the fourth coordinate of the cut through 4D'), num('c4', 0, -1.5, 1.5, 0.01, "the fourth part of the Julia picture's c"),
         op('set', 'p.w', 'slice'), op('set', 'k.w', 'c4'), start()],
@@ -344,8 +357,8 @@ const FORMULAS = {
       post: [],
     }),
   },
-  blank: { name: 'Blank (only z + c)', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
-  custom: { name: 'Custom (GLSL)', custom: true },
+  blank: { name: 'Blank (only z + c)', kind: 'now', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
+  custom: { name: 'Custom (GLSL)', kind: 'now', custom: true },
 };
 const CUSTOM_DEFAULT = `// One step of the iteration, in GLSL.
 //   z.xyz  the point (change it)      c.xyz  the constant
@@ -985,6 +998,7 @@ const DEFAULTS = () => ({
   ortho: false, grid: true, axes: true, labels: true, through: false, link: true,
   docks: { left: ['panel'], right: ['nodes'], top: [], bottom: [] },          // which panels stand at which edge, in their order
   nodesShut: false, allAdv: false, speed: 600,
+  filed: {}, secOpen: { pre: false, iter: false, post: false },
   cam: { M: defaultCam(false), J: defaultCam(true) },
 });
 let S = DEFAULTS();
@@ -1103,11 +1117,13 @@ class View {
   }
 
   // the cut: the one that is set, or, while the dot is held, the flat cut at the dot's height, open towards the eye
+  // The Julia picture is cut flat for as long as well: at the height of the cut across z if one is set, else at 0.
   cut() {
-    if (!this.hold) return cutPlane();
-    const E = eye(this.cam), z = S.c[2], above = S.ortho ? E.fwd[2] < 0 : E.pos[2] > z;
+    if (!VM.hold) return cutPlane();
+    const E = eye(this.cam), z = this.heldCutZ(), above = S.ortho ? E.fwd[2] < 0 : E.pos[2] > z;
     return above ? [0, 0, 1, z] : [0, 0, -1, -z];
   }
+  heldCutZ() { return this.julia ? (S.cut === 3 ? S.cutPos : 0) : S.c[2]; }
   uniforms(w, hh, o) {
     const gl = this.gl, E = eye(this.cam);
     gl.useProgram(this.prog); gl.bindVertexArray(this.vao);
@@ -1292,7 +1308,7 @@ class View {
   }
 
   // ---- the dot at c, on the Mandelbrot picture. Dragged, it moves c in the flat plane at its own height, and the
-  // solid above that plane is taken away for as long as it is held. Held still, the view is made larger about it.
+  // solid above that plane is taken away for as long as it is held (in both pictures: see cut). Held still, the view is made larger about it.
   makeDot() {
     const d = this.dot = h('div', { class: 'cdot', title: 'c of the Julia picture. Drag it. Hold it still and the view grows about it. With it held, the wheel raises or lowers it.' });
     d.hidden = true; this.el.append(d);
@@ -1303,7 +1319,7 @@ class View {
       const r = d.getBoundingClientRect(), c = this.cam;
       this.hold = { id: e.pointerId, off: [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2], xy: this.local(e), still: performance.now(), steps: 0,
         cam0: { target: c.target.slice(), dist: c.dist, yaw: c.yaw, pitch: c.pitch, fit: c.fit } };
-      d.classList.add('held'); this.touch();
+      d.classList.add('held'); touchAll();
     });
     d.addEventListener('pointermove', e => {
       const hd = this.hold; if (!hd || e.pointerId !== hd.id) return;
@@ -1314,7 +1330,7 @@ class View {
     });
     const up = e => {
       const hd = this.hold; if (!hd || e.pointerId !== hd.id) return;
-      this.hold = null; d.classList.remove('held'); this.anim = null; this.touch();
+      this.hold = null; d.classList.remove('held'); this.anim = null; touchAll();
       if (hd.steps) this.offerReset(hd.cam0, this.local(e));
     };
     d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
@@ -1354,7 +1370,8 @@ class View {
     const g = this.octx, k = this.ok || 1, W = this.cw, H = this.ch;
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
     const play = playK == null ? '' : '<small>iteration ' + iterNow() + ' of ' + S.iter + '</small>';
-    this.tag.innerHTML = (this.julia ? 'Julia<small>c = (' + S.c.map(v => fmt(v, 5)).join(', ') + ')</small>' : 'Mandelbrot' + (this.hold ? '<small>flat cut at z = ' + fmt(S.c[2], 5) + '</small>' : '')) + play;
+    const held = VM.hold ? '<small>flat cut at z = ' + fmt(this.heldCutZ(), 5) + '</small>' : '';
+    this.tag.innerHTML = (this.julia ? 'Julia<small>c = (' + S.c.map(v => fmt(v, 5)).join(', ') + ')</small>' : 'Mandelbrot') + held + play;
     const c = this.cam, E = eye(c);
     const project = p => {
       const r = add(p, E.pos, -1), z = dot(r, E.fwd), s = E.orthoH ? E.orthoH : z * TAN;
@@ -1439,6 +1456,8 @@ function loadHash() {
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
     if (!Array.isArray(d.customP) || d.customP.length !== 4) d.customP = [1, 1, 0, 0];
+    const filed = {}; for (const [k, v] of Object.entries(d.filed || {})) if (FORMULAS[k] && FORMULAS[k].kind !== 'known' && (v === 'now' || v === 'old')) filed[k] = v;
+    d.filed = filed; d.secOpen = { pre: !!(d.secOpen && d.secOpen.pre === true), iter: !!(d.secOpen && d.secOpen.iter === true), post: !!(d.secOpen && d.secOpen.post === true) };
     for (const k of ['M', 'J']) if (!d.cam[k] || !Array.isArray(d.cam[k].target)) d.cam[k] = defaultCam(k === 'J');
     S = d;
   } catch (e) { /* an address that is not a saved state: start fresh */ }
@@ -1478,6 +1497,28 @@ function select(parent, o) {
   const show = () => { s.value = o.get(); };
   s.addEventListener('change', () => { o.set(o.text ? s.value : parseFloat(s.value)); (o.after || touchAll)(); });
   if (o.bare) parent.append(s); else parent.append(h('div', { class: 'row two' }, h('label', { title: o.title || o.label }, o.label), s));
+  refreshTo.push(show); show();
+  return s;
+}
+// which part of the list of formulas a formula stands in
+const kindOf = k => (FORMULAS[k].kind === 'known' ? 'known' : (S.filed[k] === 'now' || S.filed[k] === 'old' ? S.filed[k] : FORMULAS[k].kind));
+// The list of formulas in its three parts. The same list stands in the settings and on top of the formula panel.
+function formulaPicker() {
+  const s = h('select', { class: 'fpick', title: 'The formula the pictures are drawn with' }); let sig = null;
+  const show = () => {
+    const now = Object.keys(FORMULAS).map(kindOf).join();
+    if (now !== sig) {
+      sig = now; s.textContent = '';
+      for (const [kind, label] of KINDS) {
+        const g = h('optgroup', { label }), ks = Object.keys(FORMULAS).filter(k => kindOf(k) === kind);
+        for (const k of ks) g.append(h('option', { value: k }, FORMULAS[k].name));
+        if (!ks.length) g.append(h('option', { value: '', disabled: true }, 'none'));
+        s.append(g);
+      }
+    }
+    s.value = S.formula;
+  };
+  s.addEventListener('change', () => { if (!FORMULAS[s.value]) return; S.formula = s.value; rebuild(); buildNodes(); syncUI(); });
   refreshTo.push(show); show();
   return s;
 }
@@ -1522,7 +1563,7 @@ function buildPanel() {
 
   // fractal
   const sf = section('Fractal', true);
-  select(sf, { label: 'Formula', text: true, options: Object.entries(FORMULAS).map(([k, f]) => [k, f.name]), get: () => S.formula, set: v => { S.formula = v; }, after: () => { rebuild(); buildNodes(); } });
+  sf.append(h('div', { class: 'row two' }, h('label', { title: 'The formula the pictures are drawn with. The same list is on top of the formula panel' }, 'Formula'), formulaPicker()));
   range(sf, { label: 'Iterations', min: 1, max: 120, step: 1, int: true, lo: 1, hi: 2000, get: () => S.iter, set: v => { S.iter = v; }, after: () => { setPlay(null); touchAll(); } });
   range(sf, { label: 'Bailout', min: 2, max: 32, step: 0.5, lo: 1.5, get: () => S.bail, set: v => { S.bail = v; }, title: 'A point farther from 0 than this has left' });
   sf.append(h('div', { class: 'hint' }, "The formula's own numbers are in the formula panel."));
@@ -1587,7 +1628,7 @@ function buildPanel() {
   select(sq, { label: 'Resolution', options: [[0.5, 'half'], [0.75, 'three quarters'], [1, 'full']], get: () => S.res, set: v => { S.res = v; }, after: () => { VM.resize(); VJ.resize(); stateChanged(); } });
   const qc = h('div', { class: 'checks' }); sq.append(qc); check(qc, 'Shadows', 'shadow'); check(qc, 'Shaded hollows', 'ao');
 
-  const end = h('div', { class: 'btns', style: 'margin-top:10px' }); panel.append(end);
+  const end = h('div', { class: 'btns endbar' }); panel.append(end);
   button(end, 'Save picture', savePicture);
   button(end, 'Copy link', async e => { clearTimeout(hashTimer); hashNow(); try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; } catch (x) { e.target.textContent = 'The link is in the address bar'; } setTimeout(() => { e.target.textContent = 'Copy link'; }, 1600); }, 'A link that opens this page with these settings and this view');
   button(end, 'Reset everything', () => { S = DEFAULTS(); selected.clear(); setPlay(null); applyDocks(); buildPanel(); rebuild(); buildNodes(); setMode(S.mode); });
@@ -1723,9 +1764,14 @@ function grip(badge, card, n, list) {
       ghost.style.transform = 'translate(' + (ev.clientX - x0) + 'px,' + (ev.clientY - y0) + 'px)';
       const pr = nodesEl.getBoundingClientRect();
       if (ev.clientY < pr.top + 70) nodesEl.scrollTop -= 14; else if (ev.clientY > pr.bottom - 40) nodesEl.scrollTop += 14;
+      for (const d of nodesEl.querySelectorAll('details.nsec:not([open])')) {          // held over the name of a shut section: it opens
+        const r = d.firstElementChild.getBoundingClientRect();
+        if (ev.clientY >= r.top && ev.clientY <= r.bottom && ev.clientX >= r.left && ev.clientX <= r.right) d.open = true;
+      }
       target = null; let best = 1e9;
       for (const el of nodesEl.querySelectorAll('.nlist')) {              // every gap of every list that is open: the nearest
-        if (card.contains(el)) continue;
+        const sec = el.closest('details.nsec');
+        if (card.contains(el) || (sec && !sec.open)) continue;
         const kids = [...el.children].filter(k => k.classList.contains('node')), lr = el.getBoundingClientRect();
         for (let j = 0; j <= kids.length; j++) {
           const y = j < kids.length ? kids[j].getBoundingClientRect().top - 3 : (kids.length ? kids[kids.length - 1].getBoundingClientRect().bottom + 3 : lr.top + lr.height / 2);
@@ -1926,7 +1972,7 @@ function buildCustom() {
   box.append(ta);
   const bb = h('div', { class: 'btns' }); box.append(bb);
   button(bb, 'Apply (Ctrl+Enter)', apply, 'Compile this text and draw with it');
-  box.append(h('div', { class: 'hint' }, 'Quality → Distance chooses between a measured distance and the dr this text keeps.'));
+  box.append(h('div', { class: 'hint' }, 'Quality → Surface found chooses between a measured distance and the dr this text keeps.'));
 }
 
 function buildNodes() {
@@ -1935,14 +1981,20 @@ function buildNodes() {
   nodesEl.classList.toggle('shut', S.nodesShut);
   const head = h('div', { class: 'sticky' }), h1 = h('h1', { title: BAR_TITLE }); nodesEl.append(head); head.append(h1);
   button(h1, '☰', () => { S.nodesShut = !S.nodesShut; buildNodes(); stateChanged(); }, 'Fold this panel away, or bring it back', 'mini').id = 'nodesToggle';
-  h1.append(h('span', {}, f.name));
+  h1.append(h('span', { class: 'lab' }, 'Formula'), formulaPicker());
   button(h1, 'Start again', () => { if (f.custom) { S.custom = CUSTOM_DEFAULT; S.customP = [1, 1, 0, 0]; } else delete S.progs[S.formula]; selected.clear(); nodesChanged(); }, 'Put this formula back as it was', 'mini');
   buildPlayer(head);
+  const bar = h('div', { class: 'nbar' }); head.append(bar);
+  if (f.kind !== 'known') {                                               // an attempt: which part of the list it stands in
+    const fs = h('select', { title: 'The part of the list of formulas this attempt stands in' });
+    fs.append(h('option', { value: 'now' }, 'working on'), h('option', { value: 'old' }, 'discarded')); fs.value = kindOf(S.formula);
+    fs.addEventListener('change', () => { if (fs.value === f.kind) delete S.filed[S.formula]; else S.filed[S.formula] = fs.value; syncUI(); stateChanged(); });
+    bar.append(h('label', { class: 'filed' }, 'Filed under', fs));
+  }
   if (!f.custom) {
     const live = new Set(everyNode().map(x => x.n)); for (const n of selected) if (!live.has(n)) selected.delete(n);
-    const bar = h('div', { class: 'nbar' }); head.append(bar);
     const ch = h('input', { type: 'checkbox', checked: !!S.allAdv }); ch.addEventListener('change', () => { S.allAdv = ch.checked; buildNodes(); stateChanged(); });
-    bar.append(h('label', { title: 'Every node shows all it has: what it does, what it reads and writes, its note. Off: a node shows only what is changed often' }, ch, 'All options'));
+    bar.prepend(h('label', { title: 'Every node shows all it has: what it does, what it reads and writes, its note. Off: a node shows only what is changed often' }, ch, 'All options'));
     if (selected.size) {
       bar.append(h('span', { class: 'chosen' }, selected.size + ' chosen'));
       button(bar, selected.size > 1 ? 'Merge into one node' : 'Make it a group', mergeChosen, 'The chosen nodes become one node with a name of its own, which opens to show them', 'mini');
@@ -1955,10 +2007,16 @@ function buildNodes() {
     makePlaceLists();
     let count = 0;
     for (const [key, title, hint] of SECS) {
-      const sec = h('div', { class: 'nsec' }), list = prog()[key], box = h('div', { class: 'nlist' }); box._list = list; nodesEl.append(sec);
-      sec.append(h('h2', {}, title), h('div', { class: 'hint' }, hint), box);
+      // a section shuts to its name and the numbers of its nodes; it is shut when the page opens
+      const list = prog()[key], box = h('div', { class: 'nlist' }), first = count + 1; box._list = list;
       list.forEach((n, i) => box.append(nodeCard(n, list, i, String(++count), null, false)));
-      sec.append(addSelect(list));
+      const bad = flatten(list).some(n => F.errors.has(n)) || list.some(n => F.errors.has(n));
+      const what = !list.length ? 'no nodes' : (list.length === 1 ? 'node ' + first : 'nodes ' + first + ' to ' + count);
+      const sum = h('summary', { title: hint }, h('b', {}, title), h('small', {}, what), bad ? h('small', { class: 'bad' }, 'something is wrong in here') : '');
+      const sec = h('details', { class: 'nsec', open: !!S.secOpen[key] }, sum, h('div', { class: 'hint' }, hint), box, addSelect(list));
+      sec.dataset.key = key;
+      sec.addEventListener('toggle', () => { if (S.secOpen[key] !== sec.open) { S.secOpen[key] = sec.open; stateChanged(); } });
+      nodesEl.append(sec);
     }
     nodesEl.append(h('div', { class: 'hint', style: 'margin-top:14px' }, 'The nodes run in the order of their numbers. z, c, p and k are points: z is iterated, c is added, p is the place in space, k is the c of the Julia picture. Of a point: x, y, z, w, magnitude, rho (how far from the z axis), theta (the angle round the z axis), phi (the angle up from the xy plane), polar (the angle down from the z axis). Writing to one of them leaves the others as they are. A node that writes to a new name makes that variable.'));
   }
