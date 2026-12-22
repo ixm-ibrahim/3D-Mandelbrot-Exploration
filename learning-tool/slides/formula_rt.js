@@ -202,8 +202,9 @@ bool kept1(vec3 q,int rounds){
   return true;}
 // uSym (the version 2 candidate): the point's twin below the flat page, (x, y, -h), is followed by the same rule, and the point is kept only if both
 // are. Step 1 lays a point above the page onto one side of the spine and its twin onto the other: the two flat points the Mandelbulb squares together.
-bool kept(vec3 q,int rounds){if(!uSym||uMand||q.z==0.0)return kept1(q,rounds);
-  bool a=kept1(vec3(q.xy,-q.z),rounds);gHash=2166136261u;gFirst=0;gTrap=1e30;gPer=0;return kept1(q,rounds)&&a;}
+bool kept(vec3 q,int rounds){int n=(uSym&&!uMand&&q.z!=0.0)?2:1;          // (one call of kept1, in a loop: a second call would be a second copy of the whole rule in every program)
+  for(int k=0;k<n;k++){vec3 p=q;if(k+1<n)p.z=-p.z;gHash=2166136261u;gFirst=0;gTrap=1e30;gPer=0;if(!kept1(p,rounds))return false;}          // the twin first: what the point itself is coloured by stays
+  return true;}
 // what a kept point is coloured by -> its colour before the light
 vec3 hue(float t){return 0.55+0.45*cos(6.2831853*(t+vec3(0.0,0.33,0.67)));}
 vec3 tint(vec3 q,int rounds){gHash=2166136261u;gFirst=0;gTrap=1e30;gPer=0;kept(q,rounds);
