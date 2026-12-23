@@ -96,8 +96,8 @@ The formula panel shows the chosen formula as numbered nodes in three lists: bef
 and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
 sets**, the same two as in the settings. The formula list has three parts: existing formulas (Custom stands with
-them), attempts we are working on (Inflated), attempts we have discarded (Blank, Version 1, Version 2); "Filed under"
-moves an attempt from one of its two parts to the other.
+them), attempts we are working on (Inflated), attempts we have discarded (Blank, Version 1, Version 2, Balloons
+from c's bulb); "Filed under" moves an attempt from one of its two parts to the other.
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
   (less than, and, or, not, pick), and those of points (dot, cross, unit, a point from parts).
@@ -117,7 +117,7 @@ moves an attempt from one of its two parts to the other.
 - The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c,
   **Custom**, which is a box of GLSL in place of nodes, **Inflated** (below), and the discarded Blank (only z + c),
-  **Version 1** and **Version 2** (below).
+  **Version 1**, **Version 2** and **Balloons from c's bulb** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
 of Version 1, so that the two are read side by side: the point is turned about the z axis onto the upright half page
@@ -127,10 +127,53 @@ x + i·y ← (x + i·y)², h ← 2·rho·h + h·|h|: the same to the first order
 with angles on 8 planes of 240 × 240 places (Julia −1, Rabbit, and the Mandelbrot picture): 46, 71 and 123 places
 differ of 27,829, 14,544 and 15,824 kept, all at the rim.
 
-**Inflated** is one formula for both pictures, with only the start different (Mandelbrot: z = 0, c = the place;
-Julia: z = the place, c = the picked c): one operation before the iterations and 11 plain nodes an iteration, with no
-test in them and no lines of c. It blows the Mandelbrot set up into a balloon on every bulb, and it does not blow a
-Julia set up.
+**Inflated** is z·z + c with a height: one formula for both pictures, with only the start different (Mandelbrot:
+z = 0, c = the place, its height too; Julia: z = the place, c = the picked c). 17 nodes an iteration, of ×, + and one
+√: no test, no fold, no table, nothing looked up, and no node asks which picture it is in. It puts a dome on every
+bulb of the flat fractal, in both pictures.
+
+- **The formula.** x + i·y ← (x + i·y)² + c, h ← h·√((2·|x + i·y|)² + h²) + (the height of c). The flat part goes
+  as the flat formula says, whatever the height. 2·|x + i·y| is how much the step stretches the flat page at the
+  point: a small height is stretched as much as the page under it, and a large height is squared.
+- **What that settles.** The shadow of the solid and its cut at height 0 are the flat fractal (the Mandelbulb has
+  material round its cut). A higher place leaves sooner, since the height after a round grows with the height
+  before it: one top over every place, no overhang. And the smallest height over an edge leaves, because at an edge
+  the page is stretched without end and the height with it: every dome comes down to 0 all along its edge, and
+  where two bulbs meet the solid is pinched to nothing.
+- **For c = 0 the dome is h = 1 − |x + i·y|²** over the disc of radius 1, exactly: with t = 2 + h²/|x + i·y|² a
+  step is t ← t·t − 2. As high as the ball of radius 1 and on the same disc, with a rim that slopes 2 to 1 where
+  the ball's is upright.
+- **Its Julia pictures: the bulb's own measure, as a height.** Every bulb of a flat Julia set has a measure of its
+  own of how far inside a place lies (its conformal radius: the bulb is laid on the round disc, and 1 − |w|² there
+  is brought back to the picture's scale). A round that takes a bulb onto another one to one stretches that measure
+  2·|z| times, and the round out of a round bulb that holds 0 by this rule's factor exactly, so the rule follows
+  it. Basilica, 300 rounds: 0.496 over 0 (the measure: 0.500), 0.246 over −1 (0.250), 0 where the two bulbs meet;
+  at 3,419 random places of the bulb round 0 the height is 0.985 of the measure in the mean, between 0.93 and
+  1.12. The Rabbit is 0.38 high over 0, c = (0.28, 0.53) 0.32.
+- **Its Mandelbrot picture: a dome on every bulb too**, 0 along every edge and where bulbs meet. Over c = 0 the
+  height goes h ← h·h + (the height of the place), the flat formula on the real line: the solid is exactly a
+  quarter high there, as the flat Mandelbrot set ends at a quarter. 0.13 over 0.2, 0.067 over −0.5, 0 over −0.75,
+  0.042 over −1, 0.018 over the Rabbit's c. A small bulb is lower for its size than the heart (the disc at −1 has
+  radius a quarter and is a sixth of that high): the height of the place is added every round and piles up along
+  the cycle. At the middle of a bulb the top is near 1/(4·S·P), P the product of 2·|z| along the cycle from c on,
+  S the sum of 1, the last of those factors, the product of the last two, and so on up to P (1/4, 1/24 and 0.0178
+  for cycles 1, 2, 3). With 24 rounds the solid is a little fatter (0.27 over 0, 0.035 over −0.75): a place near
+  the top leaves late.
+- **Why a dome and not a ball.** A ball's rim is upright, and that takes a small height at an edge to grow
+  √2·|z| times in the round out of the bulb 0 lies in, and 2·|z| times in every other round. One step of an
+  iteration sees its point and not the bulb the point lies in, so it has one factor for all rounds. With √2·|z|
+  in all (h ← h·√(2·|x + i·y|² + h²): a step squares the distance from 0 in space) the solid for c = 0 is the ball
+  of radius 1, and every other solid stands with upright walls: where the two bulbs of the Basilica meet, |z| is
+  0.618 and stays, a small height grows 0.87 times a round and never leaves, and the solid is 0.49 high where it
+  ought to be pinched. The 4 that makes the difference is one node, and can be typed over. With
+  h ← h·(2·|x + i·y| + |h|), the rule this formula had first, every edge comes down to 0 too, and the dome is a
+  cone.
+- **Drawn by walking to the solid** in both pictures: no estimate knows the height of a dome.
+
+**Balloons from c's bulb (looked up, not iterated)**, discarded, is what Inflated was before: a balloon on every bulb
+of the Mandelbrot set, exact, but not by z·z + c started at 0. The height is not iterated: it is set once against a
+ball that a search finds (one operation before the iterations), and a round only squares the result (h ← h·|h|).
+With the same nodes started the Julia way the flat Julia set stands as a slab.
 
 - **A bulb is tested whole.** A place cannot be tested by the disc under it exactly: a circle squared and moved is no
   circle, and to carry its true shape takes twice the numbers every round (16 million after 24). But every bulb of the
@@ -138,9 +181,6 @@ Julia set up.
   of c's cycle shrinks what lies beside it (the product of 2·z over the cycle). mu is 0 at the bulb's middle and 1
   long all along its edge. A round disc blown up is a ball, so the height h over c lies in the ball of c's bulb when
   |mu|² + (h·|dmu/dc|)² ≤ 1, |dmu/dc| being how many times larger the bulb's measure is than the picture's at c.
-- **The formula.** The height of the place (it came in with c or with z) is set against the ball of c's bulb: how far
-  from the ball's middle that is takes the place of the height, and a round squares it (under 1 it sinks, over 1 it
-  leaves), while the flat part goes as the flat formula says: x + i·y ← (x + i·y)² + c, h ← h·|h|.
 - **The operation "bulb"** finds mu without waiting for the cycle (a path closes in on it slowly near an edge): the
   lengths at which the path of 0 comes nearer 0 than ever before are tried in turn, Newton's method finds the point
   of a cycle of that length, and the first cycle that shrinks is c's. It also gives how far the ball's surface is at
@@ -161,15 +201,6 @@ Julia set up.
   Basilica 0.25; the Rabbit 0.094; a c in no bulb: nothing). So the Mandelbrot picture is the map of the Julia
   pictures, of how thick each is. What a balloon on a bulb of a Julia set needs is where in that bulb a place lies,
   and the formula never asks it: mu says where c lies in its bulb of the Mandelbrot set.
-- **No rule with one start for both is known that blows up both.** Where in its own bulb a place of a Julia set lies
-  has a measure too, but no formula gives it from the place's path (one does where c is the middle of a bulb of the
-  Mandelbrot set, and even then it takes knowing which bulb the place lies in). Two rules of one step were measured
-  in its place. Squaring the disc under a place with its middle (h ← h·(2·|x + i·y| + |h|), the rule this formula had
-  before) gives a cone on every bulb in both pictures, never too high: against the height the disc rule asks, 85% of
-  the volume for the Basilica, 75% for the Rabbit, 17% of the Mandelbrot set's. Squaring the point's distance from 0
-  in space (h ← h·√(2·|x + i·y|² + h²)) gives the ball for c = 0 and for every other c a cushion with upright walls:
-  the Basilica 0.67 high over 0, 0.49 where its bulbs meet and still 0.28 at its edge; its Mandelbrot picture is a
-  low dome, 0.25 over 0 and 0.076 where the heart and the disc meet.
 - **Drawn by walking to the solid** in both pictures: the slab's walls are upright, and no estimate knows the
   height of a balloon.
 
@@ -246,9 +277,10 @@ stands up again.
 - By three neighbours: the full estimate. Twice the work, and it shows the tears of a formula.
 - By walking to the solid itself: no estimate is trusted; a ray stops where a path first stays. Versions 1 and 2
   need this, since the rule tears space and an estimate is wrong beside a tear, and so does Inflated, whose height
-  is no distance an estimate knows (in its Mandelbrot picture the formula says itself how long a step may be, in
-  the number `gap`). More steps a ray.
-- "As the formula needs" (the default) takes the walk for Inflated, Version 1 and Version 2 and the radius elsewhere.
+  is no distance an estimate knows (the discarded Balloons from c's bulb says itself how long a step may be, in the
+  number `gap`). More steps a ray.
+- "As the formula needs" (the default) takes the walk for Inflated, Version 1, Version 2 and Balloons from c's bulb,
+  and the radius elsewhere.
 
 ## Building and checking
 

@@ -508,8 +508,41 @@ const v2Prog = () => ({
   ],
   post: [],
 });
-// Inflated: one formula for both pictures; only the start differs (Mandelbrot: z = 0, c = the place. Julia: z = the
-// place, c = the picked c).
+// Inflated: z·z + c with a height. One formula for both pictures; only the start differs (Mandelbrot: z = 0, c = the
+// place, its height too. Julia: z = the place, c = the picked c).
+//   x + i·y  <-  (x + i·y)² + c        the flat part: the flat formula, whatever the height
+//   h        <-  h·sqrt((2·|x + i·y|)² + h²) + (the height of c)
+// 2·|x + i·y| is how much the step stretches the flat page at the point. So a small height is stretched as much as
+// the page under it (near the page a step stretches space alike in every direction), and a large one is squared.
+// The shadow of the solid and its cut at height 0 are the flat fractal, and every bulb carries a dome that comes
+// down to 0 all along its edge. For c = 0 the dome is h = 1 − |x + i·y|² (with t = 2 + h²/|x + i·y|² a step is
+// t <- t·t − 2). Over a bulb of a Julia set it is, within a tenth, the bulb's own measure of how far inside a
+// place lies (its conformal radius): that measure is stretched 2·|z| times by a round that takes a bulb onto
+// another one to one, and by this rule's factor in the round out of a round bulb that holds 0.
+// No test, no fold, no table: the same nodes run in both pictures.
+// With 2·|x + i·y|² in place of (2·|x + i·y|)² a step squares the distance from 0 in space: the solid for c = 0 is
+// then the ball of radius 1, and every other solid stands with upright walls (a small height at an edge grows
+// too slowly to leave).
+const inflProg = () => ({
+  pre: [start()],
+  iter: [
+    grp('Square: the flat part as the flat formula says, and the height by how much the page is stretched', 'the flat part: (x + i·y)², whatever the height. The height is multiplied by √((2·|x + i·y|)² + h²). 2·|x + i·y| is how much the step stretches the flat page there, so a small height is stretched as much as the page under it, and a large height is squared (h·|h|)', [
+      grp('How much the height grows: √((2·|x + i·y|)² + h²)', 'from the point as it is before the square', [
+        op('mul', 'xx', 'z.x', 'z.x'), op('mul', 'yy', 'z.y', 'z.y'), op('add', 't', 'xx', 'yy', null, '|x + i·y|²'),
+        key(op('mul', 't', 't', '4', null, '(2·|x + i·y|)²: how much the step stretches the page, squared. With 2 here the solid for c = 0 is the ball of radius 1, and every other solid gets upright walls')),
+        op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
+        op('add', 't', 't', 'hh', null, '(2·|x + i·y|)² + h²'),
+        op('sqrt', 't', 't'),
+      ]),
+      COMPLEX.csq[1](),
+      key(op('mul', 'z.z', 'z.z', 't', null, 'h ← h·√((2·|x + i·y|)² + h²)')),
+    ]),
+    op('add', 'z', 'z', 'c', null, 'c is added: its height too (the Mandelbrot picture: the height of the place)'),
+  ],
+  post: [],
+});
+// Balloons from c's bulb: looked up, not iterated (discarded: its Mandelbrot picture is not z·z + c started at 0, and
+// its Julia picture is a slab). One node program for both pictures; only the start differs.
 // c's bulb is tested whole, not place by place: in its own measure (mu, see bulbAt in the shader) every bulb of the
 // flat Mandelbrot set is exactly the round disc of radius 1, and a round disc blown up is a ball. The height (it
 // came in with c or with z) is set against that ball: R = sqrt(|mu|² + (h·|dmu/dc|)²) is how far (c, h) is from the
@@ -520,7 +553,7 @@ const v2Prog = () => ({
 // at the same spot: the flat Julia set stands as a slab, as thick as the Mandelbrot picture's balloon is high over
 // that c. So the Mandelbrot picture is the map of the Julia pictures (how thick each is), and no Julia picture is
 // blown up: the formula asks nothing about where in its own bulb a place of a Julia set lies.
-const inflProg = () => ({
+const lookProg = () => ({
   pre: [
     start(),
     grp("The height against the ball of c's bulb", "every bulb of the flat Mandelbrot set is a round disc of radius 1 in a measure of its own, and blown up that disc is a ball. The height of the place is set against the ball of the bulb c lies in: how far from the ball's middle that is takes the place of the height. Mandelbrot picture: c is the place, so the ball is another for every place. Julia picture: c is the same for every place, so the ball and the spot in it are too, and only the height tells places apart", [
@@ -575,10 +608,11 @@ const FORMULAS = {
     }),
   },
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
-  infl: { name: 'Inflated (a ball on the flat fractal)', kind: 'now', prog: inflProg, de: 2, deM: 2, gap: true },
+  infl: { name: 'Inflated (a dome on every bulb)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
+  look: { name: "Balloons from c's bulb (looked up, not iterated)", kind: 'old', prog: lookProg, de: 2, deM: 2, gap: true },
 };
 const CUSTOM_DEFAULT = `// One step of the iteration, in GLSL.
 //   z.xyz  the point (change it)      c.xyz  the constant
@@ -1439,8 +1473,8 @@ bool gone(vec3 q){return uCut.xyz!=vec3(0.0)&&dot(q,uCut.xyz)>uCut.w;}          
 //         twice the work, and it shows every tear.
 //   DE 0  the formula keeps dr itself (the custom formula).
 //   A formula whose entry in FORMULAS has gap: true says itself how far the solid is, at least, in a number its nodes
-//   call gap: where gap is more than 0 it is taken in place of the estimate (GAP; the bulbs of Inflated's Mandelbrot
-//   picture are known whole). Only such a formula: Versions 1 and 2 had a number called far when this was called far.
+//   call gap: where gap is more than 0 it is taken in place of the estimate (GAP; the discarded attempt that looks up c's
+//   bulb knows its balls whole). Only such a formula: Versions 1 and 2 had a number called far when this was called far.
 //   WALK   no estimate is trusted. A rule that lays points down tears space along whole sheets; beside a tear every
 //         estimate is near 0 far from the solid, and the picture grows warts and dust. So the estimate of DE 1 only
 //         says how long a step may be (never less than a pixel), and the surface is where a path first stays:
