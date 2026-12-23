@@ -506,16 +506,50 @@ const v2Prog = () => ({
   ],
   post: [],
 });
+// Inflated: the flat fractal, blown up. A place of space is the tip of a ball whose middle lies on the flat page
+// straight under it. The ball is as wide as the place is high, and it meets the page in a disc. The place belongs to
+// the solid if no point of that disc leaves. A step squares the disc with its middle: the middle goes as the flat
+// formula says, and the square of the disc of radius h about z lies in the disc of radius h·(2·|z| + h) about z·z
+// (the smallest about that middle that holds it). That disc is the new ball's, and the ball's tip is the new point:
+//   x + i·y  <-  (x + i·y)² + c,    h  <-  h·(2·|x + i·y| + |h|).
+// The new disc holds a little more than the squared one, so the solid is never more than the true inflation (as high
+// as the edge of the flat fractal is far) and it can be less.
+// Julia picture: the disc is of the places a path starts from. Mandelbrot picture: the disc is of c, every c starts
+// at 0, and c's own step widens the disc too. Adding the whole radius every round is safe and makes thin bulbs, for
+// the middle's turn and c's step often pull against each other. So d keeps how the middle moves when c moves
+// (d <- 2·z·d + 1, as numbers x + i·y), and a round adds only as much of the radius as c's step lengthens d:
+//   h  <-  h·(2·|z| + |h|) + radius·(|2·z·d + 1| − |2·z·d|).
+const inflProg = () => ({
+  pre: [start()],
+  iter: [
+    grp("The Mandelbrot picture: the disc is of c", "how much of c's own step widens the disc. The disc is of c here, and c is added every round: that moves a point of the disc by its own c, as far as the radius at most. d keeps how the middle moves when c moves (d ← 2·z·d + 1), and only as much of the radius is added as c's step lengthens d: against the turn of the middle it even takes away. With this group off the whole radius is added every round: never too much solid, and thin bulbs. The Julia picture's c is flat: nothing is added", [
+      op('mul', 're', 'z.x', 'd.x'), op('mul', 'tmp', 'z.y', 'd.y'), op('sub', 're', 're', 'tmp'),
+      op('mul', 'im', 'z.x', 'd.y'), op('mul', 'tmp', 'z.y', 'd.x'), op('add', 'im', 'im', 'tmp'),
+      op('mul', 're', 're', '2'), op('mul', 'im', 'im', '2'), op('pt', 'd', 're', 'im', '0', '2·z·d: the turn of the middle'),
+      op('set', 'l0', 'd.rho', null, null, 'how long it is'),
+      op('add', 'd.x', 'd.x', '1', null, "d ← 2·z·d + 1: c's own step with it"),
+      op('sub', 'more', 'd.rho', 'l0', null, "how much longer c's step makes it: from −1 to 1"),
+      op('sub', 't', '1', 'julia'), op('mul', 'more', 'more', 't', null, 'the Mandelbrot picture only'),
+      key(op('mul', 'c.z', 'p.z', 'more', null, 'that much of the radius (the height of the place) is added this round')),
+    ]),
+    grp('Square the disc with its middle', 'the disc is where the ball meets the flat page: its middle is the flat part of the point, its radius the height. Every point of it is squared: the middle goes to z·z, and the squares lie within h·(2·|z| + |h|) of it. The new point is the tip of the ball on that disc', [
+      op('set', 'r', 'z.rho', null, null, '|z| of the middle, before the step'),
+      COMPLEX.csq[1](),
+      op('abs', 't', 'z.z'), op('mul', 'r', 'r', '2'), op('add', 't', 't', 'r', null, '2·|z| + |h|'),
+      key(op('mul', 'z.z', 'z.z', 't', null, 'h ← h·(2·|z| + |h|): the radius of the new disc')),
+    ]),
+    op('add', 'z', 'z', 'c', null, 'the middle moves by c'),
+  ],
+  post: [],
+});
 // The list of formulas has three parts. kind says where a formula stands: 'known' (a formula that was there before
-// this search), 'now' (an attempt that is being worked on), 'old' (an attempt that was given up). An attempt can be
-// filed under the other of its two parts on the page (S.filed).
+// this search, and the one that is typed), 'now' (an attempt that is being worked on), 'old' (an attempt that was
+// given up). An attempt can be filed under the other of its two parts on the page (S.filed).
 const KINDS = [['known', 'Existing formulas'], ['now', 'Attempts we are working on'], ['old', 'Attempts we have discarded']];
 const FORMULAS = {
   bulb: { name: 'Mandelbulb', kind: 'known', prog: bulbProg('phi') },
   bulbz: { name: 'Mandelbulb, angle from the z axis', kind: 'known', prog: bulbProg('polar') },
   bulb2: { name: 'Mandelbulb, power 2, in plain arithmetic', kind: 'known', prog: bulb2Prog },
-  v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'now', prog: v1Prog, de: 2, deM: 2 },
-  v2: { name: 'Version 2 (two folds, then square)', kind: 'now', prog: v2Prog, de: 2, deM: 2 },
   quat: {
     name: 'Quaternion (z·z + c)', kind: 'known',
     prog: () => ({
@@ -536,8 +570,11 @@ const FORMULAS = {
       post: [],
     }),
   },
-  blank: { name: 'Blank (only z + c)', kind: 'now', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
-  custom: { name: 'Custom (GLSL)', kind: 'now', custom: true },
+  custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
+  infl: { name: 'Inflated (a ball on the flat fractal)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
+  blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
+  v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
+  v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
 };
 const CUSTOM_DEFAULT = `// One step of the iteration, in GLSL.
 //   z.xyz  the point (change it)      c.xyz  the constant

@@ -95,8 +95,9 @@ ray-traces a 3D fractal on the graphics card (WebGL 2), and it does not share co
 The formula panel shows the chosen formula as numbered nodes in three lists: before the iterations, every iteration,
 and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
-sets**, the same two as in the settings. The formula list has three parts: existing formulas, attempts we are working
-on, attempts we have discarded; "Filed under" moves an attempt from one part to another.
+sets**, the same two as in the settings. The formula list has three parts: existing formulas (Custom stands with
+them), attempts we are working on (Inflated), attempts we have discarded (Blank, Version 1, Version 2); "Filed under"
+moves an attempt from one of its two parts to the other.
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
   (less than, and, or, not, pick), and those of points (dot, cross, unit, a point from parts).
@@ -115,7 +116,8 @@ on, attempts we have discarded; "Filed under" moves an attempt from one part to 
 - The **player** at the top of the panel runs the picture through the iterations, from 0 to the most.
 - The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c,
-  **Version 1** and **Version 2** (below), Blank (only z + c), and **Custom**, which is a box of GLSL in place of nodes.
+  **Custom**, which is a box of GLSL in place of nodes, **Inflated** (below), and the discarded Blank (only z + c),
+  **Version 1** and **Version 2** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
 of Version 1, so that the two are read side by side: the point is turned about the z axis onto the upright half page
@@ -124,6 +126,34 @@ squared). In one line: x + i·y ← (x + i·y)² · (1 − h²/rho²), h ← 2·
 x + i·y ← (x + i·y)², h ← 2·rho·h + h·|h|: the same to the first order of the height. Checked against the Mandelbulb
 with angles on 8 planes of 240 × 240 places (Julia −1, Rabbit, and the Mandelbrot picture): 46, 71 and 123 places
 differ of 27,829, 14,544 and 15,824 kept, all at the rim.
+
+**Inflated** is the flat fractal blown up, 29 plain nodes an iteration with no test in them and no lines of c.
+
+- **The rule.** A place of space is the tip of a ball whose middle lies on the flat page straight under it: the ball
+  is as wide as the place is high, and it meets the page in a disc. The place belongs to the solid if no point of
+  that disc leaves. So the flat fractal is the solid's cut at height 0 and its outline from above, and the solid is as
+  high over a place as the edge of the flat fractal is far from it.
+- **The step** squares the disc with its middle. The square of the disc of radius h about z lies in the disc of radius
+  h·(2·|z| + h) about z·z, the smallest about that middle that holds it, and the tip of the ball on that disc is the
+  new point: x + i·y ← (x + i·y)² + c, h ← h·(2·|x + i·y| + |h|). It is step 4 of Version 2 with nothing before it.
+- The new disc holds a little more than the squared one, so the solid is **never more than the true inflation and can
+  be less**. Measured against the true one (200 rounds): all of it for c = 0 (the unit disc becomes the double cone
+  |h| ≤ 1 − |z|), 85% of its volume for the Basilica, 75% for the Rabbit, 67% for (0.28, 0.53), 61% for
+  (−0.504, 0.563), and 17% for −0.75 + 0.05i: near the edge of its bulb a c pulls its cycle in so weakly that only a
+  small disc is seen to stay.
+- **Its Mandelbrot picture** is the Mandelbrot set blown up by the same rule: the disc is of c, every c starts at 0,
+  and c's own step widens the disc as well. Adding the whole radius every round is safe and gives thin bulbs (17% of
+  the true volume), for the turn of the middle and c's step often pull against each other. So the group "The
+  Mandelbrot picture" keeps how the middle moves when c moves (d ← 2·z·d + 1) and adds only as much of the radius as
+  c's step lengthens d: h ← h·(2·|z| + |h|) + radius·(|2·z·d + 1| − |2·z·d|). That gives 48% of the true volume, and
+  near the same share in the cardioid, the disc at −1 and the smaller bulbs (the middle half of the places: 0.38 to
+  0.47 of the true height), so the shape is the Mandelbrot set's, half as high. Over 0 it is a quarter high, as the
+  true one. With the group off the whole radius is added.
+- **Drawn by walking to the solid**: at 900 to 1,900 places seen from above (Rabbit, Basilica, Mandelbrot) the picture
+  is within 0.0002 of the height the rule gives, and the places a ray misses are thinner than half a pixel. The
+  estimate by the stretch draws a skin about it (464 places with no solid under them for the Rabbit).
+- A round bulb becomes a double cone and not a ball: a ball whose tip is the place is as wide as the place is high,
+  so the surface climbs one for one from the edge.
 
 **Version 1** is the rule of `learning-tool/site_formula/clean.html` (tag `formula-v1`) as nodes: the point lies down
 beside the nearest of three pages, it is squared and the height with it, and a point laid down beyond a line's end
@@ -197,8 +227,9 @@ stands up again.
   is done for the place and for the place pushed a thousandth outward). Fast.
 - By three neighbours: the full estimate. Twice the work, and it shows the tears of a formula.
 - By walking to the solid itself: no estimate is trusted; a ray stops where a path first stays. Versions 1 and 2
-  need this, since the rule tears space and an estimate is wrong beside a tear. More steps a ray.
-- "As the formula needs" (the default) takes the walk for Version 1 and Version 2 and the radius elsewhere.
+  need this, since the rule tears space and an estimate is wrong beside a tear, and so does Inflated, whose height
+  is no distance an estimate knows. More steps a ray.
+- "As the formula needs" (the default) takes the walk for Inflated, Version 1 and Version 2 and the radius elsewhere.
 
 ## Building and checking
 
