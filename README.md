@@ -186,6 +186,10 @@ stands up again.
   smaller at once, by as much as it was too slow (down to a sixteenth of the side), and it grows again when it is in
   time. Zoomed far in, every ray meets the solid and every point is more work; the small picture then gets smaller
   and the view still moves.
+- Measured on one view zoomed far in, both pictures, in a window of 1920 × 1080, drawn on the processor (so the
+  seconds are the work): before, 1.68 million points and 336 s to the one sharp picture. Now 0.6 million points, the
+  whole picture after 29 s and smoothed after 138 s, and the same on a screen with twice the points a side (where it
+  was 6.7 million points before).
 
 **How a ray finds the surface** (Quality, "Surface found")
 
