@@ -305,6 +305,33 @@ const bulbProg = angle => () => ({
   ],
   post: [],
 });
+// The Mandelbulb at power 2 with no angle in it: the same three steps as Version 1, in plain arithmetic, so that the two
+// are read side by side. The point is turned about the z axis onto the half of the xz plane with x >= 0 (its place
+// there: rho, h), it is squared there as the number rho + i·h, and it is turned back by twice its angle. Twice the
+// angle is the direction (x, y)/rho squared, so no angle is worked out. In one line:
+//   x + i·y  <-  (x + i·y)² · (1 − h·h/(rho·rho)),    h  <-  2·rho·h.
+const bulb2Prog = () => ({
+  pre: [start()],
+  iter: [
+    grp('1. Lie down: a turn about the z axis onto the upright page', 'the page is the half of the xz plane with x ≥ 0. The point lands at (rho, h): rho is how far it is from the z axis, h its height. Its direction (x, y)/rho is kept for step 3', [
+      op('mul', 'xx', 'z.x', 'z.x'), op('mul', 'yy', 'z.y', 'z.y'), op('add', 'rr', 'xx', 'yy', null, 'rho·rho'),
+      op('sqrt', 'rho', 'rr', null, null, 'rho: how far from the z axis'),
+      op('set', 'h', 'z.z', null, null, 'the height'),
+    ]),
+    grp('2. Square, on that page', '(rho + i·h)² = (rho·rho − h·h) + i·(2·rho·h): the height is the second part of the number that is squared', [
+      op('mul', 'hh', 'h', 'h'), op('sub', 'a', 'rr', 'hh', null, 'along the page: rho·rho − h·h'),
+      op('mul', 'b', 'rho', 'h'), op('mul', 'b', 'b', '2', null, 'the height: 2·rho·h'),
+    ]),
+    grp('3. Stand up: the turn back, by twice the angle', 'every point, every round. Twice the angle is the direction squared: (x·x − y·y, 2·x·y)/(rho·rho)', [
+      op('sub', 'dx', 'xx', 'yy'), op('mul', 'dy', 'z.x', 'z.y'), op('mul', 'dy', 'dy', '2', null, '(x + i·y)²'),
+      op('max', 't1', 'rr', '1e-30'), op('div', 'k2', 'a', 't1', null, '1 − h·h/(rho·rho): what the height takes from the flat part'),
+      op('mul', 'dx', 'dx', 'k2'), op('mul', 'dy', 'dy', 'k2'),
+      key(op('pt', 'z', 'dx', 'dy', 'b', 'x + i·y ← (x + i·y)² · (1 − h·h/(rho·rho)),  h ← 2·rho·h')),
+    ]),
+    op('add', 'z', 'z', 'c'),
+  ],
+  post: [],
+});
 // Version 1 of the formula of the page "A formula for space" (learning-tool/site_formula/clean.html). One step: the
 // point lies down beside the nearest of three pages (the flat page, the upright page through the spine of the middle
 // bulb, the page across through its arm), it is squared, the height with it, and a point laid down beyond a line's
@@ -421,6 +448,7 @@ const KINDS = [['known', 'Existing formulas'], ['now', 'Attempts we are working 
 const FORMULAS = {
   bulb: { name: 'Mandelbulb', kind: 'known', prog: bulbProg('phi') },
   bulbz: { name: 'Mandelbulb, angle from the z axis', kind: 'known', prog: bulbProg('polar') },
+  bulb2: { name: 'Mandelbulb, power 2, in plain arithmetic', kind: 'known', prog: bulb2Prog },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'now', prog: v1Prog, de: 2, deM: 2 },
   quat: {
     name: 'Quaternion (z·z + c)', kind: 'known',

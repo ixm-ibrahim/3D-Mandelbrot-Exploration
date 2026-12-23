@@ -114,8 +114,16 @@ on, attempts we have discarded; "Filed under" moves an attempt from one part to 
   options") shows the rest: the operation, every operand, the note, move, delete.
 - The **player** at the top of the panel runs the picture through the iterations, from 0 to the most.
 - The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
-  angle from the z axis, the quaternion z·z + c, **Version 1** (below), Blank (only z + c), and **Custom**, which is a
-  box of GLSL in place of nodes.
+  angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c,
+  **Version 1** (below), Blank (only z + c), and **Custom**, which is a box of GLSL in place of nodes.
+
+**The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
+of Version 1, so that the two are read side by side: the point is turned about the z axis onto the upright half page
+(rho, h), it is squared there as rho + i·h, and it is turned back by twice its angle (the direction (x, y)/rho,
+squared). In one line: x + i·y ← (x + i·y)² · (1 − h²/rho²), h ← 2·rho·h. Version 1 beside the flat page is
+x + i·y ← (x + i·y)², h ← 2·rho·h + h·|h|: the same to the first order of the height. Checked against the Mandelbulb
+with angles on 8 planes of 240 × 240 places (Julia −1, Rabbit, and the Mandelbrot picture): 46, 71 and 123 places
+differ of 27,829, 14,544 and 15,824 kept, all at the rim.
 
 **Version 1** is the rule of `learning-tool/site_formula/clean.html` (tag `formula-v1`) as nodes: the point lies down
 beside the nearest of three pages, it is squared and the height with it, and a point laid down beyond a line's end
