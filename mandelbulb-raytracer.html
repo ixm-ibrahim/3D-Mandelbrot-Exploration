@@ -222,6 +222,8 @@ const OPS = {
   fromspine: { name: 'Back to the plane from beside the spine', n: 1, fn: 'fromspine', in: 'P', out: 'P', lines: true, f: a => 'fromSpine(' + a + ')' },
   parts: { name: 'Beyond a parting (x: of the spine, y: of any line)', n: 1, fn: 'parts', in: 'P', out: 'P', lines: true, f: a => 'partsAt(' + a + ')' },
   opening: { name: 'The opening of the quarter, in degrees', n: 1, fn: 'opening', in: 'P', out: 'S', lines: true, f: a => 'openingAt(' + a + ')' },
+  // What takes a search and not one line: the bulb of the flat Mandelbrot set a place lies over (bulbAt in the shader)
+  bulb: { name: 'The bulb under a place, as a ball of radius 1', n: 1, fn: 'bulb', in: 'P', out: 'P', f: a => 'bulbAt(' + a + ')' },
 };
 // The numbers the node "The lines of c" gives a formula (read only), and where the shader keeps them
 const LINE_NAMES = {
@@ -506,37 +508,38 @@ const v2Prog = () => ({
   ],
   post: [],
 });
-// Inflated: the flat fractal, blown up. A place of space is the tip of a ball whose middle lies on the flat page
-// straight under it. The ball is as wide as the place is high, and it meets the page in a disc. The place belongs to
-// the solid if no point of that disc leaves. A step squares the disc with its middle: the middle goes as the flat
-// formula says, and the square of the disc of radius h about z lies in the disc of radius h·(2·|z| + h) about z·z
-// (the smallest about that middle that holds it). That disc is the new ball's, and the ball's tip is the new point:
-//   x + i·y  <-  (x + i·y)² + c,    h  <-  h·(2·|x + i·y| + |h|).
-// The new disc holds a little more than the squared one, so the solid is never more than the true inflation (as high
-// as the edge of the flat fractal is far) and it can be less.
-// Julia picture: the disc is of the places a path starts from. Mandelbrot picture: the disc is of c, every c starts
-// at 0, and c's own step widens the disc too. Adding the whole radius every round is safe and makes thin bulbs, for
-// the middle's turn and c's step often pull against each other. So d keeps how the middle moves when c moves
-// (d <- 2·z·d + 1, as numbers x + i·y), and a round adds only as much of the radius as c's step lengthens d:
-//   h  <-  h·(2·|z| + |h|) + radius·(|2·z·d + 1| − |2·z·d|).
+// Inflated: the flat fractal, blown up: a balloon on every bulb.
+// Mandelbrot picture. A bulb is tested whole, not place by place: in its own measure (mu, see bulbAt in the shader)
+// every bulb is exactly the round disc of radius 1, and a round disc blown up is a ball. The place (c, h) is put into
+// that ball: R, how far it is from the ball's middle, is sqrt(|mu|² + (h·|dmu/dc|)²). R takes the place of the height,
+// and a round squares it: in the ball it sinks to 0, outside it leaves. The flat part starts on c's cycle and goes as
+// the flat formula says (x + i·y <- (x + i·y)² + c): it is on the cycle from the first round, so the colours tell the
+// bulbs apart right up to their edges, where a path from 0 closes in on the cycle too slowly to be read.
+// Julia picture. No such measure is known for the bulbs of a Julia set (it is, where c is the middle of a bulb of the
+// Mandelbrot set, and even then it takes knowing which bulb a place lies in). So a place is the tip of a ball whose
+// middle lies on the flat page straight under it, as wide as the place is high, and the place belongs if no point of
+// the disc where that ball meets the page leaves. A round squares the disc with its middle: the square of the disc
+// of radius h about z lies in the disc of radius h·(2·|z| + h) about z·z (the smallest about that middle that holds
+// it). The new disc holds a little more than the squared one, so the solid is never too large, and it is a cone on
+// every bulb and not a balloon.
+//   x + i·y  <-  (x + i·y)² + c,    h  <-  h·(2·|x + i·y|·julia + |h|)      (julia: 1 in the Julia picture, else 0)
 const inflProg = () => ({
-  pre: [start()],
-  iter: [
-    grp("The Mandelbrot picture: the disc is of c", "how much of c's own step widens the disc. The disc is of c here, and c is added every round: that moves a point of the disc by its own c, as far as the radius at most. d keeps how the middle moves when c moves (d ← 2·z·d + 1), and only as much of the radius is added as c's step lengthens d: against the turn of the middle it even takes away. With this group off the whole radius is added every round: never too much solid, and thin bulbs. The Julia picture's c is flat: nothing is added", [
-      op('mul', 're', 'z.x', 'd.x'), op('mul', 'tmp', 'z.y', 'd.y'), op('sub', 're', 're', 'tmp'),
-      op('mul', 'im', 'z.x', 'd.y'), op('mul', 'tmp', 'z.y', 'd.x'), op('add', 'im', 'im', 'tmp'),
-      op('mul', 're', 're', '2'), op('mul', 'im', 'im', '2'), op('pt', 'd', 're', 'im', '0', '2·z·d: the turn of the middle'),
-      op('set', 'l0', 'd.rho', null, null, 'how long it is'),
-      op('add', 'd.x', 'd.x', '1', null, "d ← 2·z·d + 1: c's own step with it"),
-      op('sub', 'more', 'd.rho', 'l0', null, "how much longer c's step makes it: from −1 to 1"),
-      op('sub', 't', '1', 'julia'), op('mul', 'more', 'more', 't', null, 'the Mandelbrot picture only'),
-      key(op('mul', 'c.z', 'p.z', 'more', null, 'that much of the radius (the height of the place) is added this round')),
+  pre: [
+    start(),
+    grp('The Mandelbrot picture: the place in the ball of its bulb', "every bulb of the flat Mandelbrot set is a round disc of radius 1 in a measure of its own, and blown up that disc is a ball. The place is put into the ball of the bulb it lies over: how far it is from the ball's middle takes the place of the height. In the Julia picture this group changes nothing: the height stays the height", [
+      key(op('bulb', 'b', 'p', null, null, "the bulb the place lies over, as a ball of radius 1. (b.x, b.y): the point of c's cycle that lies nearest 0. b.z: how far the place is from the middle of the ball (2 over no bulb). b.w: how far the solid is from the place, at least. All 0 in the Julia picture")),
+      op('set', 'c.z', '0', null, null, 'c is flat: no height is added in a round'),
+      op('pt', 'q', 'b.x', 'b.y', 'b.z', "on c's cycle, as high as the place is far from the middle of the ball"),
+      key(op('add', 'z', 'z', 'q', null, 'where the iterations start (z is 0 before this in the Mandelbrot picture; in the Julia picture q is 0 and z stays the place)')),
+      op('set', 'gap', 'b.w', null, null, 'a number called gap tells the walk along a ray how long a step may be: the solid is at least this far'),
     ]),
-    grp('Square the disc with its middle', 'the disc is where the ball meets the flat page: its middle is the flat part of the point, its radius the height. Every point of it is squared: the middle goes to z·z, and the squares lie within h·(2·|z| + |h|) of it. The new point is the tip of the ball on that disc', [
+  ],
+  iter: [
+    grp('Square the disc with its middle', "the middle is the flat part of the point: it is squared as the flat formula says. The height is squared with it. In the Mandelbrot picture it is the distance from the middle of the bulb's ball, and squaring it is all: under 1 it sinks, over 1 it leaves. In the Julia picture it is the radius of the disc where the place's ball meets the flat page: every point of that disc is squared, and the squares lie within h·(2·|z| + |h|) of z·z", [
       op('set', 'r', 'z.rho', null, null, '|z| of the middle, before the step'),
       COMPLEX.csq[1](),
-      op('abs', 't', 'z.z'), op('mul', 'r', 'r', '2'), op('add', 't', 't', 'r', null, '2·|z| + |h|'),
-      key(op('mul', 'z.z', 'z.z', 't', null, 'h ← h·(2·|z| + |h|): the radius of the new disc')),
+      op('abs', 't', 'z.z'), op('mul', 'r', 'r', '2'), op('mul', 'r', 'r', 'julia', null, "the Julia picture only: a disc that is not round about 0 reaches 2·|z| further when it is squared"), op('add', 't', 't', 'r', null, '2·|z|·julia + |h|'),
+      key(op('mul', 'z.z', 'z.z', 't', null, 'h ← h·(2·|z|·julia + |h|)')),
     ]),
     op('add', 'z', 'z', 'c', null, 'the middle moves by c'),
   ],
@@ -571,7 +574,7 @@ const FORMULAS = {
     }),
   },
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
-  infl: { name: 'Inflated (a ball on the flat fractal)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
+  infl: { name: 'Inflated (a ball on the flat fractal)', kind: 'now', prog: inflProg, de: 2, deM: 2, gap: true },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
@@ -1314,6 +1317,59 @@ vec4 setRho(vec4 v,float m){float q=length(v.xy);return q>0.0?vec4(v.xy*(m/q),v.
 vec4 setTheta(vec4 v,float t){float q=length(v.xy);return vec4(q*cos(t),q*sin(t),v.z,v.w);}
 vec4 setPhi(vec4 v,float f){float r=length(v.xyz),q=length(v.xy);vec2 d=q>0.0?v.xy/q:vec2(1.0,0.0);return vec4(d*(r*cos(f)),r*sin(f),v.w);}
 vec4 setPolar(vec4 v,float f){float r=length(v.xyz),q=length(v.xy);vec2 d=q>0.0?v.xy/q:vec2(1.0,0.0);return vec4(d*(r*sin(f)),r*cos(f),v.w);}
+// The bulb of the flat Mandelbrot set that the place p lies over, as a ball (the operation "bulb").
+// Every bulb is the set of c whose path of 0 is pulled onto one cycle of one length, and it has a measure of its own
+// in which it is exactly a round disc of radius 1: mu(c), how much one turn of that cycle shrinks what lies beside it
+// (the product of 2 z over the cycle). mu is 0 at the bulb's middle and 1 long all along its edge. Blown up, the
+// round disc is a ball: the place (c, h) lies in it when |mu|^2 + (h |dmu/dc|)^2 <= 1, |dmu/dc| being how many times
+// larger the bulb's measure is than the picture's at c.
+// The cycle is not waited for (a path closes in on it slowly near an edge): the lengths at which the path of 0 comes
+// nearer 0 than ever before are tried in turn, Newton's method finds the point w of a cycle of that length
+// (w <- w - (f^n(w) - w) / ((f^n)'(w) - 1)), and the first cycle that shrinks is c's. Cycles as long as the
+// iterations (128 at most).
+// Gives x, y: the point of c's cycle that lies nearest 0 (a path that starts there is on the cycle from the first
+// round; 0 over no bulb), z: how far the place is from the middle of the ball (2 over no bulb), w: how far the solid
+// is from the place, at least (0 in the ball). In the Julia picture: nothing (all 0).
+vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+vec2 cdiv(vec2 a,vec2 b){return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/dot(b,b);}
+vec4 bulbAt(vec4 p){
+  if(uJulia==1)return vec4(0.0);
+  vec2 c=p.xy,z=vec2(0.0),dz=vec2(0.0);float mn=1e30;
+  int rn[16];vec2 rz[16];int nr=0,P=min(uIter,128);
+  for(int n=1;n<=4*P+100;n++){
+    dz=2.0*cmul(z,dz)+vec2(1.0,0.0);z=cmul(z,z)+c;
+    float r=dot(z,z);
+    // the path of 0 leaves: no bulb, and the flat set is at least this far (the usual estimate, on its safe side)
+    if(r>1e6)return vec4(0.0,0.0,2.0,max(0.375*sqrt(r)*log(r)/length(dz),1e-7));
+    if(n<=P&&r<mn){mn=r;if(nr<16){rn[nr]=n;rz[nr]=z;nr++;}}
+    if(n!=P)continue;
+    for(int i=0;i<nr;i++){
+      int m=rn[i];vec2 w=rz[i];
+      for(int k=0;k<20;k++){
+        vec2 u=w,e=vec2(1.0,0.0);
+        for(int j=0;j<m;j++){e=2.0*cmul(u,e);u=cmul(u,u)+c;}
+        if(!(dot(u,u)<1e6))break;
+        vec2 g=e-vec2(1.0,0.0);if(dot(g,g)==0.0)break;
+        vec2 s=cdiv(u-w,g);w-=s;
+        if(dot(s,s)<1e-13*(1.0+dot(w,w)))break;
+      }
+      // once round the cycle from w: its own length (m may be a multiple of it), mu (dw: how the end moves when w
+      // moves), and what dmu/dc is made of (dc: when c moves; ww, cw: how dw changes when w, when c moves)
+      vec2 u=w,dw=vec2(1.0,0.0),dc=vec2(0.0),ww=vec2(0.0),cw=vec2(0.0);int per=0;
+      for(int j=1;j<=m;j++){
+        vec2 a=2.0*(cmul(u,cw)+cmul(dw,dc)),b=2.0*(cmul(dw,dw)+cmul(u,ww));
+        dc=2.0*cmul(u,dc)+vec2(1.0,0.0);dw=2.0*cmul(u,dw);cw=a;ww=b;
+        u=cmul(u,u)+c;
+        vec2 d=u-w;if(dot(d,d)<1e-9*(1.0+dot(w,w))){per=j;break;}
+      }
+      if(per==0||!(dot(dw,dw)<1.0))continue;
+      float s=length(cw+cmul(ww,cdiv(dc,vec2(1.0,0.0)-dw)));       // |dmu/dc|: the cycle's point moves with c too
+      float R=sqrt(dot(dw,dw)+p.z*p.z*s*s);
+      return vec4(w,R,R>1.0?max((R-1.0)/s,1e-7):0.0);
+    }
+  }
+  return vec4(0.0,0.0,2.0,1e-7);
+}
 `;
 
 // the formula's part of the shader: all that a path carries, and the three lists of nodes
@@ -1382,6 +1438,9 @@ bool gone(vec3 q){return uCut.xyz!=vec3(0.0)&&dot(q,uCut.xyz)>uCut.w;}          
 //         is brought back to a thousandth from the path and the stretch it had is kept (as a logarithm). Exact,
 //         twice the work, and it shows every tear.
 //   DE 0  the formula keeps dr itself (the custom formula).
+//   A formula whose entry in FORMULAS has gap: true says itself how far the solid is, at least, in a number its nodes
+//   call gap: where gap is more than 0 it is taken in place of the estimate (GAP; the bulbs of Inflated's Mandelbrot
+//   picture are known whole). Only such a formula: Versions 1 and 2 had a number called far when this was called far.
 //   WALK   no estimate is trusted. A rule that lays points down tears space along whole sheets; beside a tear every
 //         estimate is near 0 far from the solid, and the picture grows warts and dust. So the estimate of DE 1 only
 //         says how long a step may be (never less than a pixel), and the surface is where a path first stays:
@@ -1429,6 +1488,9 @@ float de(vec3 pos){
   float e=0.5*r*log(r)*exp(-m)/length(exp(l-m));
 #else
   float e=0.5*r*log(r)/a.dr;
+#endif
+#ifdef GAP
+  if(a.v_gap>0.0)e=a.v_gap;                 // the formula says itself how far the solid is, at least
 #endif
   return (e>=0.0&&e<1e9)?e:0.05;
 }
@@ -1770,7 +1832,7 @@ function recompile() { F = FORMULAS[S.formula].custom ? compileCustom(S.custom, 
 const deMode = julia => { const f = FORMULAS[S.formula]; let d = S.de === -1 ? ((julia ? f.de : f.deM) || 1) : S.de; if (d === 0 && !f.custom) d = 1; return [0, 1, 2, 3].includes(d) ? d : 1; };
 // A shader is made for one picture and for the settings that decide what it holds (so it holds the formula as few times
 // as can be): how the surface is found, Julia or Mandelbrot, what the colours say, whether shadows are cast.
-const fragHead = (julia, more) => { const m = deMode(julia); return FRAG_HEAD.replace('precision highp float;', '#define DE ' + (m === 2 ? 1 : m) + '\n#define WALK ' + (m === 2 ? 1 : 0) + '\n#define JULIA ' + (julia ? 1 : 0) + more + '\nprecision highp float;') + fragFormula(F) + FRAG_SHARED; };
+const fragHead = (julia, more) => { const m = deMode(julia), gap = !!FORMULAS[S.formula].gap && F.vars.get('gap') === 'S'; return FRAG_HEAD.replace('precision highp float;', '#define DE ' + (m === 2 ? 1 : m) + '\n#define WALK ' + (m === 2 ? 1 : 0) + '\n#define JULIA ' + (julia ? 1 : 0) + (gap ? '\n#define GAP' : '') + more + '\nprecision highp float;') + fragFormula(F) + FRAG_SHARED; };
 const fragSource = julia => fragHead(julia, '\n#define COLOUR ' + S.colour + '\n#define SHADOW ' + (S.shadow ? 1 : 0)) + FRAG_BODY;
 const cycleSource = () => fragHead(true, '') + FRAG_CYCLE;
 // the settings a shader is made for have changed
@@ -3033,6 +3095,7 @@ function addSelect(list) {
   group('yes or no', ops(['lt', 'le', 'and', 'or', 'not', 'pick']));
   group('points', ops(['dot', 'cross', 'unit', 'pt']));
   group("read from the tables of c's lines", ops(['tospine', 'fromspine', 'parts', 'opening']));
+  group('read from the flat Mandelbrot set', ops(['bulb']));
   group('complex numbers (each a group of plain nodes)', Object.entries(COMPLEX).map(([k, v]) => [k, v[0]]));
   group('more', [['math', 'Custom math: lines of your own'], ['group', 'An empty group']].concat(everyNode().some(x => x.n.type === 'start') ? [] : [['start', 'Start (sets z and c)']], everyNode().some(x => x.n.type === 'lines') ? [] : [['lines', 'The lines of c (spine, L, A, …)']]));
   s.addEventListener('change', () => {
@@ -3050,6 +3113,7 @@ function addSelect(list) {
     else if (k === 'pick') n = op(k, 'z', 'julia', 'z', 'z');
     else if (k === 'cross') n = op(k, 'z', 'z', 'c');
     else if (k === 'pt') n = op(k, 'z', 'z.x', 'z.y', 'z.z');
+    else if (k === 'bulb') n = op(k, freshName('b'), 'p');
     else n = op(k, 'z', 'z', OPS[k].n > 1 ? '1' : null);
     if (!COMPLEX[k]) advanced.add(n);
     list.push(n); nodesChanged();
