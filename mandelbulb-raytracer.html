@@ -113,7 +113,13 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
 .nhead input[type=text]{width:96px}
 .node.grp>.nhead{flex-wrap:wrap}
 .node.grp>.nhead>input[type=text]{flex:1 1 150px;width:150px}
-.nhead .note{flex:1;color:var(--dim);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nnote{color:var(--dim);font-size:11.5px;line-height:1.35;margin:3px 0 0 1px}
+.pl.from{border-bottom:1px dotted var(--dim);cursor:pointer}
+.pl.from:hover{color:var(--acc);border-bottom-color:var(--acc)}
+button.gmore{display:block;width:100%;text-align:left;margin-top:4px;padding:2px 6px;font-size:11.5px;color:var(--dim);background:none;border:1px dashed var(--line)}
+button.gmore:hover{color:var(--text);border-color:var(--acc)}
+.node.flash{animation:nflash 1.6s}
+@keyframes nflash{0%,55%{outline:2px solid var(--acc);outline-offset:1px}100%{outline:2px solid transparent;outline-offset:1px}}
 .neq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:12px ui-monospace,Consolas,monospace}
 .neq select,.neq input{width:auto;font:12px ui-monospace,Consolas,monospace;padding:2px 3px}
 .neq select{max-width:118px}
@@ -328,7 +334,7 @@ const bulb2Prog = () => ({
       op('sub', 'dx', 'xx', 'yy'), op('mul', 'dy', 'z.x', 'z.y'), op('mul', 'dy', 'dy', '2', null, '(x + i·y)²'),
       op('max', 't1', 'rr', '1e-30'), op('div', 'k2', 'a', 't1', null, '1 − h·h/(rho·rho): what the height takes from the flat part'),
       op('mul', 'dx', 'dx', 'k2'), op('mul', 'dy', 'dy', 'k2'),
-      key(op('pt', 'z', 'dx', 'dy', 'b', 'x + i·y ← (x + i·y)² · (1 − h·h/(rho·rho)),  h ← 2·rho·h')),
+      key(op('pt', 'z', 'dx', 'dy', 'b', 'the new point: (dx, dy) on the flat page, b its height')),
     ]),
     op('add', 'z', 'z', 'c'),
   ],
@@ -511,33 +517,30 @@ const v2Prog = () => ({
 // Inflated: z·z + c with a height. One formula for both pictures; only the start differs (Mandelbrot: z = 0, c = the
 // place, its height too. Julia: z = the place, c = the picked c).
 //   x + i·y  <-  (x + i·y)² + c        the flat part: the flat formula, whatever the height
-//   h        <-  h·sqrt((2·|x + i·y|)² + h²) + (the height of c)
-// 2·|x + i·y| is how much the step stretches the flat page at the point. So a small height is stretched as much as
-// the page under it (near the page a step stretches space alike in every direction), and a large one is squared.
-// The shadow of the solid and its cut at height 0 are the flat fractal, and every bulb carries a dome that comes
-// down to 0 all along its edge. For c = 0 the dome is h = 1 − |x + i·y|² (with t = 2 + h²/|x + i·y|² a step is
-// t <- t·t − 2). Over a bulb of a Julia set it is, within a tenth, the bulb's own measure of how far inside a
-// place lies (its conformal radius): that measure is stretched 2·|z| times by a round that takes a bulb onto
-// another one to one, and by this rule's factor in the round out of a round bulb that holds 0.
-// No test, no fold, no table: the same nodes run in both pictures.
-// With 2·|x + i·y|² in place of (2·|x + i·y|)² a step squares the distance from 0 in space: the solid for c = 0 is
-// then the ball of radius 1, and every other solid stands with upright walls (a small height at an edge grows
-// too slowly to leave).
+//   h        <-  h·sqrt(2·|x + i·y|² + h²) + (the height of c)
+// A step squares the distance of the point from 0 in space (|x + i·y|⁴ + h²·(2·|x + i·y|² + h²) is
+// (|x + i·y|² + h²)²), and squares its shadow on the flat page as a complex number. So the shadow of the solid and
+// its cut at height 0 are the flat fractal, and for c = 0 the solid is the ball of radius 1.
+// No test, no fold, no table: the same nodes run in both pictures. Four steps: t is worked out, the flat part is
+// squared, the height is multiplied by t, c is added.
+// The 2 is a number in the node that uses it. For every other c the solid stands with upright walls: a small height
+// at an edge grows √2·|z| times a round, the page 2·|z| times, and where √2·|z| stays under 1 the height never
+// leaves. With 4 in place of the 2 a small height is stretched as much as the page under it ((2·|x + i·y|)² is
+// 4·|x + i·y|²): every bulb then carries a dome that comes down to 0 all along its edge, in both pictures, and the
+// solid for c = 0 is the dome h = 1 − |x + i·y|² and no ball (with u = 2 + h²/|x + i·y|² a step is u <- u·u − 2).
 const inflProg = () => ({
   pre: [start()],
   iter: [
-    grp('Square: the flat part as the flat formula says, and the height by how much the page is stretched', 'the flat part: (x + i·y)², whatever the height. The height is multiplied by √((2·|x + i·y|)² + h²). 2·|x + i·y| is how much the step stretches the flat page there, so a small height is stretched as much as the page under it, and a large height is squared (h·|h|)', [
-      grp('How much the height grows: √((2·|x + i·y|)² + h²)', 'from the point as it is before the square', [
-        op('mul', 'xx', 'z.x', 'z.x'), op('mul', 'yy', 'z.y', 'z.y'), op('add', 't', 'xx', 'yy', null, '|x + i·y|²'),
-        key(op('mul', 't', 't', '4', null, '(2·|x + i·y|)²: how much the step stretches the page, squared. With 2 here the solid for c = 0 is the ball of radius 1, and every other solid gets upright walls')),
-        op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
-        op('add', 't', 't', 'hh', null, '(2·|x + i·y|)² + h²'),
-        op('sqrt', 't', 't'),
-      ]),
-      COMPLEX.csq[1](),
-      key(op('mul', 'z.z', 'z.z', 't', null, 'h ← h·√((2·|x + i·y|)² + h²)')),
+    grp('t = √(2·|x + i·y|² + h²)', 'what the height is multiplied by, worked out from the point as it is before the square. With it a step squares the distance of the point from 0 in space', [
+      op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'), op('add', 't', 'xx', 'yy', null, '|x + i·y|²'),
+      key(op('mul', 't', 't', '2', null, '2·|x + i·y|². With 2 the solid for c = 0 is the ball of radius 1 and every other solid has upright walls. With 4 every bulb carries a dome that comes down to 0 at its edge, and c = 0 is a dome too, no ball')),
+      op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
+      op('add', 't', 't', 'hh', null, '2·|x + i·y|² + h²'),
+      op('sqrt', 't', 't', null, null, 't: the square root of that'),
     ]),
-    op('add', 'z', 'z', 'c', null, 'c is added: its height too (the Mandelbrot picture: the height of the place)'),
+    COMPLEX.csq[1](),
+    op('mul', 'z.z', 'z.z', 't', null, 'the height, times t'),
+    op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place)'),
   ],
   post: [],
 });
@@ -573,7 +576,7 @@ const lookProg = () => ({
     grp('Square', 'the flat part is squared as the flat formula says, and the height (how far from the middle of the ball) is squared with it: under 1 it sinks, over 1 it leaves', [
       COMPLEX.csq[1](),
       op('abs', 't', 'z.z'),
-      key(op('mul', 'z.z', 'z.z', 't', null, 'h ← h·|h|')),
+      key(op('mul', 'z.z', 'z.z', 't', null, 'the height, times t (t is |h|)')),
     ]),
     op('add', 'z', 'z', 'c', null, 'the flat part moves by c'),
   ],
@@ -608,7 +611,7 @@ const FORMULAS = {
     }),
   },
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
-  infl: { name: 'Inflated (a dome on every bulb)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
+  infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
@@ -1837,7 +1840,7 @@ const TAN = Math.tan(17.5 * Math.PI / 180);          // half of a 35 degree open
 const DEG = Math.PI / 180;
 const VIEWS = { top: [-90, 90], side: [-90, 0], end: [0, 0], angled: [-58, 28] };   // yaw, pitch in degrees
 // fit: the distance is still the one that shows the whole fractal, and follows the picture's shape
-const defaultCam = julia => ({ target: julia ? [0, 0, 0] : [-0.75, 0, 0], dist: 6, yaw: -90 * DEG, pitch: 90 * DEG, fit: true });
+const defaultCam = julia => ({ target: julia ? [0, 0, 0] : [-0.5, 0, 0], dist: 6, yaw: -90 * DEG, pitch: 90 * DEG, fit: true });
 const DEFAULTS = () => ({
   mode: 'both',                   // 'mandel', 'julia' or 'both'
   formula: 'bulb', progs: {}, custom: CUSTOM_DEFAULT, customP: [1, 1, 0, 0], customInc: 0.01,
@@ -2643,7 +2646,7 @@ function select(parent, o) {
 }
 // The Julia sets that have a name. The list shows the one that c is, if it is one; it stands in the settings and on
 // top of the formula panel.
-const KNOWN_C = [['-1,0,0', 'Basilica (-1)'], ['-0.122561,0.744862,0', 'Rabbit'], ['-0.75,0,0', 'San Marco (-0.75)'], ['-1.754878,0,0', 'Airplane'],
+const KNOWN_C = [['0,0,0', 'Disc (0)'], ['-1,0,0', 'Basilica (-1)'], ['-0.122561,0.744862,0', 'Rabbit'], ['-0.75,0,0', 'San Marco (-0.75)'], ['-1.754878,0,0', 'Airplane'],
   ['-0.156,1.032,0', 'Kokopelli'], ['0,1,0', 'Dendrite (i)'], ['0.25,0,0', 'Cauliflower (0.25)'], ['-0.390541,-0.586788,0', 'Siegel disc'], ['0.28,0.53,0', 'Period 4 bulb'],
   ['0.3,0.5,0', 'Disconnected (0.3, 0.5)'], ['-0.5,0,0.6', 'c off the plane (-0.5, 0, 0.6)']];
 function cPicker() {
@@ -2970,6 +2973,38 @@ function makePlaceLists() {
   };
   placeLists = { in: make(false), out: make(true) };
 }
+// Where a name that a node reads was made. The nodes in the order they run, with their numbers; a node that is
+// switched off (or stands in a group that is) makes nothing.
+let nodeOrder = [], nodeAt = new Map();
+function indexNodes() {
+  const P = prog(), order = []; let count = 0;
+  const walk = (list, sec, lab, up, live) => list.forEach((n, j) => {
+    const label = lab == null ? String(++count) : lab + '.' + (j + 1), on = live && n.on !== false;
+    order.push({ n, label, sec, up, on });
+    if (n.type === 'group') walk(n.nodes, sec, label, up.concat(n), on);
+  });
+  SECKEYS.forEach(k => walk(P[k], k, null, [], true));
+  nodeOrder = order; nodeAt = new Map(order.map((x, i) => [x.n, i]));
+}
+const writes = n => (n.type === 'op' ? [String(n.out).split('.')[0]] : n.type === 'slider' ? [n.name] : n.type === 'start' ? ['z', 'c'] : n.type === 'lines' ? Object.keys(LINE_NAMES)
+  : n.type === 'math' ? n.code.split('\n').map(l => (/^\s*([A-Za-z_]\w*)(?:\.\w+)?\s*=(?!=)/.exec(l) || [])[1]).filter(Boolean) : []);
+// the node that made what node n reads under this name: the last one before n; in an iteration, else the last one
+// of the round before; else one of a section before. { n, label, before: it is of the round before }
+function madeBy(n, name) {
+  const base = String(name).split('.')[0], at = nodeAt.get(n); if (at === undefined) return null;
+  const sec = nodeOrder[at].sec, hit = (j, s) => { const x = nodeOrder[j]; return x.on && x.n !== n && (s == null || x.sec === s) && writes(x.n).includes(base); };
+  for (let j = at - 1; j >= 0 && nodeOrder[j].sec === sec; j--) if (hit(j)) return { n: nodeOrder[j].n, label: nodeOrder[j].label, before: false };
+  if (sec === 'iter') for (let j = nodeOrder.length - 1; j > at; j--) if (hit(j, 'iter')) return { n: nodeOrder[j].n, label: nodeOrder[j].label, before: true };
+  for (let j = at - 1; j >= 0; j--) if (nodeOrder[j].sec !== sec && hit(j)) return { n: nodeOrder[j].n, label: nodeOrder[j].label, before: false };
+  return null;
+}
+// the list opens as far as node t, and t comes into sight
+function goToNode(t) {
+  const x = nodeOrder[nodeAt.get(t)]; if (!x) return;
+  x.up.forEach(g => { g.open = true; }); S.secOpen[x.sec] = true; buildNodes(); stateChanged();
+  const card = cardOf.get(t); if (!card) return;
+  card.scrollIntoView({ block: 'center' }); card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 1700);
+}
 // one place of a node, as something to change (all: with the list to choose from; else only a number can be changed)
 function place(n, field, out, all) {
   const cur = String(n[field]), q = parsePlace(cur), isNum = !!q && 'num' in q && !out;
@@ -2989,7 +3024,13 @@ function place(n, field, out, all) {
       n[field] = sel.value === '#' ? '1' : sel.value; nodesChanged();
     });
     wrap.append(sel);
-  } else if (!isNum) wrap.append(h('span', { class: 'pl' }, cur));
+  } else if (!isNum) {
+    const sp = h('span', { class: 'pl' }, cur), m = out ? null : madeBy(n, cur); wrap.append(sp);
+    if (m) {                                                                // a name another node made: a click goes to that node
+      sp.classList.add('from'); sp.title = cur.split('.')[0] + ' is made by node ' + m.label + (m.before ? ', in the round before' : '') + '. Click to go there.';
+      sp.addEventListener('click', () => goToNode(m.n));
+    }
+  }
   if (isNum) {
     const t = h('input', { type: 'number', step: 'any', value: cur, title: 'A number. It changes the picture as it is typed.' });
     t.addEventListener('input', () => { if (t.value !== '' && isFinite(parseFloat(t.value))) { n[field] = t.value; touchAll(); } });
@@ -3043,7 +3084,6 @@ function nodeCard(n, list, i, label, inside, closed) {
   const on = h('input', { type: 'checkbox', checked: n.on !== false, title: 'Switch this node on or off' });
   on.addEventListener('change', () => { n.on = on.checked; nodesChanged(); });
   head.append(badge, on);
-  const note = h('span', { class: 'note', title: n.note || '' }, n.note || '');
   const named = (value, title, done) => { const t = h('input', { type: 'text', value, title }); t.addEventListener('change', () => done(t.value.trim())); return t; };
   if (n.type === 'start') head.append(h('b', {}, 'Start'));
   else if (n.type === 'lines') head.append(h('b', {}, 'The lines of c'));
@@ -3056,7 +3096,6 @@ function nodeCard(n, list, i, label, inside, closed) {
     s.value = n.op; s.addEventListener('change', () => { n.op = s.value; nodesChanged(); });
     head.append(s);
   } else head.append(h('b', {}, (OPS[n.op] || { name: n.op }).name));
-  head.append(n.type === 'group' ? h('span', { class: 'note' }) : note);          // (a group says what it is on a line of its own)
   const tools = h('span', { class: 'ntools' }); head.append(tools);
   if (all && !closed) {
     if (inside) button(tools, '⚑', () => { n.key = !n.key; buildNodes(); stateChanged(); }, 'Show this node while its group is closed: it holds something that is changed often', 'mini' + (n.key ? ' on' : ''));
@@ -3098,6 +3137,10 @@ function nodeCard(n, list, i, label, inside, closed) {
     } else {
       const shown = n.nodes.map((k, j) => [k, j]).filter(([k]) => k.key);
       if (shown.length) { const box = h('div', { class: 'nkeys' }); card.append(box); for (const [k, j] of shown) box.append(nodeCard(k, n.nodes, j, label + '.' + (j + 1), n, true)); }
+      // the rest of its math is inside: say so, and how much
+      const inside = l => l.reduce((a, k) => a + (k.type === 'group' ? inside(k.nodes) : 1), 0), total = inside(n.nodes);
+      if (!closed && total) button(card, shown.length ? (shown.length === 1 ? 'this is 1' : 'these are ' + shown.length) + ' of the ' + total + ' nodes in this group: show all' : 'show the ' + total + (total === 1 ? ' node' : ' nodes') + ' in this group',
+        () => redrawFrom(n, () => { n.open = true; buildNodes(); stateChanged(); }), 'Open this group: every node it is made of, in the order they run', 'gmore');
     }
   } else {
     const o = OPS[n.op], eq = h('div', { class: 'neq' }), sym = t => h('span', { class: 'sym' }, t); card.append(eq);
@@ -3110,6 +3153,7 @@ function nodeCard(n, list, i, label, inside, closed) {
       if (o.fn) eq.append(sym(')'));
     }
   }
+  if (!all && n.note && n.type !== 'group' && n.type !== 'start' && n.type !== 'lines') card.append(h('div', { class: 'nnote' }, n.note));          // what this node makes, in words
   if (all && n.type !== 'start' && n.type !== 'lines') {
     const m = h('div', { class: 'nmore' }), t = h('input', { type: 'text', value: n.note || '', placeholder: 'a note on what this is for', style: 'flex:1;width:auto' });
     t.addEventListener('change', () => { n.note = t.value; buildNodes(); stateChanged(); });
@@ -3202,7 +3246,7 @@ function buildNodes() {
   logEl = h('pre', { class: 'log' }); head.append(logEl); showLog();
   if (f.custom) buildCustom();
   else {
-    makePlaceLists();
+    makePlaceLists(); indexNodes();
     let count = 0;
     for (const [key, title, hint] of SECS) {
       // a section shuts to its name and the numbers of its nodes; it is shut when the page opens
