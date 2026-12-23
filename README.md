@@ -132,46 +132,51 @@ with angles on 8 planes of 240 × 240 places (Julia −1, Rabbit, and the Mandel
 differ of 27,829, 14,544 and 15,824 kept, all at the rim.
 
 **Inflated** is z·z + c with a height: one formula for both pictures, with only the start different (Mandelbrot:
-z = 0, c = the place, its height too; Julia: z = the place, c = the picked c). 17 nodes an iteration, of ×, + and one
-√, in four steps: t is worked out, the flat part is squared, the height is multiplied by t, c is added. No test, no
-fold, no table, nothing looked up, and no node asks which picture it is in. Its one number is the 2, typed in the
-node that uses it (`t = t × 2`, which shows while its group is closed).
+z = 0, c = the place, its height too; Julia: z = the place, c = the picked c). 22 nodes an iteration, of ×, +, − and
+√, in four steps: t is worked out (a group of 12 nodes), the flat part is squared, the height is multiplied by t, c
+is added. No test, no fold, no table, nothing looked up, no number to set, and no node asks which picture it is in.
 
-- **The formula.** x + i·y ← (x + i·y)² + c, h ← h·√(2·|x + i·y|² + h²) + (the height of c). The flat part goes as
-  the flat formula says, whatever the height. The height's factor makes the distance of the point from 0 in space
-  the square of what it was: |x + i·y|⁴ + h²·(2·|x + i·y|² + h²) is (|x + i·y|² + h²)². So a step squares the
-  distance from 0 in space, and squares the shadow on the flat page as a complex number.
+- **The formula.** x + i·y ← (x + i·y)² + c, h ← h·t + (the height of c), with t = √(2·a + (r − a)²). a = |x + i·y|
+  is how far the shadow of the point is from 0, r = √(a² + h²) how far the point is from 0 in space. The flat part
+  goes as the flat formula says, whatever the height.
+- **For c = 0 the solid is exactly the ball of radius 1** (c = 0 is "Disc (0)" in the list of Julia sets). On that
+  ball r is 1, so t² is 2·a + (1 − a)² = 1 + a², and a point of the ball lands on the ball: h²·(1 + a²) + a⁴ is 1
+  when h² is 1 − a².
+- **Every edge comes down to 0, so the bulbs stand apart.** At a small height t is √(2·a), the square root of how
+  much the step stretches the page there (2·a). A small height at an edge is carried away as the page is, only
+  slower, and leaves. Basilica, by the rule in plain numbers, 300 rounds: 0.705 high over 0, 0.497 over −1, 0.006
+  where those two bulbs meet. The Rabbit is 0.61 high, c = (0.28, 0.53) 0.56.
 - **What that settles.** The shadow of the solid and its cut at height 0 are the flat fractal, in both pictures
   (the Mandelbulb has material round its cut). A higher place leaves sooner, since the height after a round grows
-  with the height before it: one top over every place, no overhang. **For c = 0 the solid is exactly the ball of
-  radius 1** (c = 0 is "Disc (0)" in the list of Julia sets).
-- **Its other Julia pictures: cushions with upright walls.** By the rule in plain numbers, 300 rounds: the Basilica
-  is 0.67 high over 0, 0.45 over −1, and 0.49 where those two bulbs meet: the solid is not pinched there, and it ends
-  in walls. The Rabbit is 0.66 high, c = (0.28, 0.53) 0.69. The reason: at an edge a step stretches the page 2·|z|
-  times and a small height √2·|z| times. Where the two bulbs of the Basilica meet, the point stays put and |z| is
-  0.618: the page grows 1.24 times a round, a small height 0.87 times, and it never leaves.
-- **Its Mandelbrot picture: a low dome with walls.** Over c = 0 the height goes h ← h·h + (the height of the
-  place), the flat formula on the real line: the solid is exactly a quarter high there, as the flat Mandelbrot set
-  ends at a quarter. 0.18 over 0.2, 0.14 over −0.5, 0.076 where the heart and the disc meet (no waist), 0.072 over
-  −1. With 24 rounds the solid is a little fatter (0.27 over 0): a place near the top leaves late.
-- **With 4 typed over the 2: a dome on every bulb, and no ball.** (2·|x + i·y|)² is 4·|x + i·y|²: a small height is
-  then stretched as much as the page under it, so the smallest height over an edge leaves, every dome comes down to
-  0 all along its edge, and where two bulbs meet the solid is pinched to nothing, in both pictures. For c = 0 the
-  solid is the dome h = 1 − |x + i·y|² (with u = 2 + h²/|x + i·y|² a step is u ← u·u − 2): as high as the ball and
-  on the same disc, with a rim that slopes 2 to 1 where the ball's is upright. Over a bulb of a Julia set the dome
-  is the bulb's own measure of how far inside a place lies (its conformal radius): Basilica 0.496 over 0 (the
-  measure: 0.500), 0.246 over −1 (0.250), 0 where the two bulbs meet; at 3,419 random places of the bulb round 0
-  the height is 0.985 of the measure in the mean, between 0.93 and 1.12. The Rabbit is 0.38 high, c = (0.28, 0.53)
-  0.32. Mandelbrot picture: 0.25 over 0, 0.13 over 0.2, 0.067 over −0.5, 0 over −0.75, 0.042 over −1, 0.018 over the
-  Rabbit's c (at the middle of a bulb near 1/(4·S·P), P the product of 2·|z| along the cycle from c on, S the sum
-  of 1, the last of those factors, the product of the last two, and so on up to P).
-- **Why not both.** A ball's rim is upright, and that takes a small height at an edge to grow √2·|z| times in the
-  round out of the bulb 0 lies in, and 2·|z| times in every other round. One step of an iteration sees its point
-  and not the bulb the point lies in, so it has one factor for all rounds: √2·|z| (the 2) keeps the ball for c = 0,
-  where every round is of the first kind, and 2·|z| (the 4) brings every edge down to 0. With
-  h ← h·(2·|x + i·y| + |h|), the rule this formula had first, every edge comes down to 0 too, and the dome is a
-  cone.
-- **Drawn by walking to the solid** in both pictures: the walls are upright, and no estimate knows them.
+  with the height before it: one top over every place, no overhang.
+- **Its Mandelbrot picture.** Over c = 0 the height goes h ← h·|h| + (the height of the place), the flat formula on
+  the real line: the solid is exactly a quarter high there, as the flat Mandelbrot set ends at a quarter. 0.10 over
+  0.2, 0.054 over −0.5, 0.002 where the heart and the disc meet, 0.073 over −1, 0.039 over the Rabbit's c.
+- **Its flaw: a small bulb is taller than it is wide.** The height over the middle of a bulb is the square root of
+  the bulb's size (its conformal radius, which for a round bulb is its radius). Bulbs of the Basilica, size and
+  height: 0.496 and 0.705 (the bulb round 0), 0.246 and 0.497 (round −1), 0.087 and 0.295 (round 1.414), 0.068 and
+  0.260 (round 0.644·i), 0.028 and 0.167 (round 1.554): the square roots are 0.704, 0.496, 0.295, 0.261, 0.167. The
+  square root of a small number is more than the number. Away from the middles the square of the height is 0.90 of
+  the size in the mean on the Basilica (0.87 on the Rabbit, 0.84 for c = (0.28, 0.53)), never under 0.81.
+  The cause: a ball over a disc of radius S is √(2·S·e) high at a place e inside the rim. The rule reads its point
+  and not the bulb the point is in, so it has no S. The ball for c = 0 fixes S at 1 for every bulb: each bulb is
+  topped as the rim of the ball of radius 1 is.
+- **No rule of this kind mends that and keeps the ball.** Take a place 1 from 0 with a very small height. For c = 0
+  that is the rim of the ball: a step moves the shadow twice as far in from the rim, and √(2·e) is then √2 times
+  what it was, so the height has to grow √2 times. For c = −1 the place −1, as far from 0, is the middle of a bulb
+  that the step lays onto the bulb round 0 and enlarges 2 times round that middle: in proportion the height has to
+  grow 2 times. The same distance from 0 and the same height, and two factors asked for. A rule that reads the
+  point alone has one.
+- **Its two neighbours**, each one node away. t = √(2·a² + h²) squares the distance of the point from 0 in space:
+  the ball for c = 0, and every other solid stands with upright walls and is not pinched where bulbs meet (Basilica
+  0.67 over 0, 0.45 over −1, 0.49 where they meet). t = √(4·a² + h²) stretches a small height as much as the page:
+  a dome on every bulb, as high over the middle as the bulb is large (Basilica 0.496 and 0.246, 0 where the bulbs
+  meet; at 3,419 random places of the bulb round 0 the height is 0.985 of the conformal radius in the mean), all
+  bulbs in proportion, and for c = 0 the dome is h = 1 − a², with a rim that slopes 2 to 1 where the ball's is
+  upright. The height of Inflated is close to the square root of that dome's.
+- **A point on top** over the middle of a bulb the orbit passes 0 in, as over 0 in the Mandelbrot picture: √(2·a)
+  has a corner at a = 0. For c = 0 the corner is not there (r is 1 on the ball).
+- **Drawn by walking to the solid** in both pictures: no estimate knows its height.
 
 **Balloons from c's bulb (looked up, not iterated)**, discarded, is what Inflated was before: a balloon on every bulb
 of the Mandelbrot set, exact, but not by z·z + c started at 0. The height is not iterated: it is set once against a
