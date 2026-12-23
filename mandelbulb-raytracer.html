@@ -441,42 +441,66 @@ const v1Prog = () => ({
   ],
   post: [],
 });
-// Version 2: Version 1 written short. For a c on the real line Version 1 without its "opening" keeps the very places
-// of this rule (checked place by place), and it has no test, no table and no line of c in it:
-//   of y and the height, the larger is the second part of a number, the smaller goes on        (a fold)
-//   of x and what went on, the larger is the first part, the smaller is the thickness           (a fold)
+// Version 2: Version 1 written short, for every c. A point lies down by two folds, and a fold is a quarter turn that
+// is made or not:
+//   of y and the height, the larger is the second part of a number, the smaller goes on        (a fold about the spine)
+//   of x and what went on, the larger is the first part, the smaller is the thickness           (a fold about what stands across)
 //   the number is squared, and the thickness is stretched: s <- s·(2·|a + i·b| + |s|)
-// A fold is a quarter turn that is made or not: which of the two is larger is the sign of a difference of squares
-// (f = 1 or 0), and the turn keeps the signs, so on the flat page (height 0) the rule is z·z + c for every c. On the
-// real line the signs do not matter, and the two folds are five mirrors: |x|, |y|, |h|, and the planes |y| = |h| and
-// |x| = |what went on|. Off the real line it is not Version 1: its pages stand on the real line whatever c is, and
-// nothing stops a fold where another bulb begins (Version 1's cones and partings).
+// x and y are measured from c's own lines, as Version 1 measures them (tospine): along the spine of the middle bulb and
+// to its left. For a c on the real line the spine is the real line, nothing ends a fold, and the folds are five
+// mirrors (|x|, |y|, |h|, and the planes |y| = |h| and |x| = |what went on|). For any other c the spine is bent and
+// the middle bulb ends where its neighbours begin, so a fold is kept only where c's lines let it: by the partings
+// where c has them, else by the cone at the end of the line the fold turns about. Version 1's opening of the quarter
+// and its standing up again are left out, and of its checks on the partings two stay (the point and its new place are
+// looked up; the new place measures back). Place by place this keeps what Version 1 without its opening keeps.
 const v2Prog = () => ({
-  pre: [start(),
+  pre: [linesNode(), start(),
     grp('The Mandelbrot picture: every place in the Julia solid of its own c', 'as in Version 1: the c of a place is the place straight under it, and the place itself is where the path starts, so the place belongs to the solid if it lies in the Julia solid of that c. On the flat page this is the Mandelbrot set. With this group off, 0 is followed with the place as c, its height added every round', [
       key(op('pick', 'z', 'julia', 'z', 'p', 'Mandelbrot picture: the path starts at the place itself')),
       key(op('mul', 'c.z', 'c.z', 'julia', null, 'and its c is the place under it, on the flat page')),
     ])],
   iter: [
-    grp('1. Fold: of y and the height, the larger is the second part of the number', 'f is 1 where |y| is the larger and 0 where the height is. The larger becomes b: y, or −h (a quarter turn about the x axis lays the point down). The smaller, m, goes on to the next fold', [
-      op('mul', 'yy', 'z.y', 'z.y'), op('mul', 'hh', 'z.z', 'z.z'), op('sub', 'f', 'yy', 'hh'), op('add', 'f', 'f', '1e-30', null, 'so that a tie counts for y'), op('sign', 'f', 'f'),
-      op('add', 'f', 'f', '1'), op('mul', 'f', 'f', '0.5', null, 'f: 1 where |y| is the larger, 0 where |h| is'), op('sub', 'g', '1', 'f', null, 'g: the other way round'),
-      op('mul', 'b', 'f', 'z.y'), op('mul', 't1', 'g', 'z.z'), op('sub', 'b', 'b', 't1', null, 'b: y, or −h'),
-      op('mul', 'm', 'f', 'z.z'), op('mul', 't1', 'g', 'z.y'), op('add', 'm', 'm', 't1', null, 'm: h, or y'),
+    op('tospine', 'w', 'z', null, null, "the point as the spine of c sees it: x along the spine from 0, y to its left, the height. w.w: 1 between the ends of the spine"),
+    grp('1. Fold about the spine: of y and the height, the larger is the second part of the number', 'f is 1 where the height is the larger and the fold reaches the point. Then b is −h (a quarter turn about the spine lays the point down) and y goes on as m. Else b is y, and the height goes on', [
+      op('abs', 'ax', 'w.x'), op('abs', 'ay', 'w.y'), op('abs', 'ah', 'w.z', null, null, 'h, the height, is w.z'),
+      op('lt', 'f', 'ay', 'ah', null, 'the height is the larger'),
+      grp('How far the fold reaches: the cone at the end of the spine', "a fold reaches from its line as far as the cone of 180/q degrees at the line's end (q bulbs meet at the root). On the real line (line = 1) the cone goes on beyond the end, and nothing is left out. Where c has partings (parted = 1) they say how far, in step 3", [
+        op('mul', 'yy', 'w.y', 'w.y'), op('mul', 'hh', 'w.z', 'w.z'), op('add', 'rr', 'yy', 'hh'), op('sqrt', 'rr', 'rr'), op('mul', 'rr', 'rr', 'qcos', null, 'how far from the spine, times cos 180/q'),
+        op('sub', 't1', 'L', 'ax'), op('abs', 't2', 't1'), op('pick', 't1', 'line', 't2', 't1'), op('mul', 't1', 't1', 'qsin', null, 'how far short of the end of the spine, times sin 180/q'),
+        op('le', 'n1', 'rr', 't1'), op('or', 'n1', 'n1', 'parted'), op('and', 'f', 'f', 'n1', null, 'the fold reaches the point'),
+      ]),
+      op('neg', 'nh', 'w.z'), op('pick', 'b', 'f', 'nh', 'w.y', 'b: −h, or y'), op('pick', 'm', 'f', 'w.y', 'w.z', 'm: y, or h'),
     ]),
-    grp('2. Fold: of x and what went on, the larger is the first part, the smaller the thickness', 'f is 1 where |x| is the larger and 0 where |m| is. The larger becomes a: x, or m. The smaller is the thickness s: m, or −x (a quarter turn again)', [
-      op('mul', 'xx', 'z.x', 'z.x'), op('mul', 'mm', 'm', 'm'), op('sub', 'f', 'xx', 'mm'), op('add', 'f', 'f', '1e-30', null, 'so that a tie counts for x'), op('sign', 'f', 'f'),
-      op('add', 'f', 'f', '1'), op('mul', 'f', 'f', '0.5', null, 'f: 1 where |x| is the larger, 0 where |m| is'), op('sub', 'g', '1', 'f'),
-      op('mul', 'a', 'f', 'z.x'), op('mul', 't1', 'g', 'm'), op('add', 'a', 'a', 't1', null, 'a: x, or m'),
-      op('mul', 's', 'f', 'm'), op('mul', 't1', 'g', 'z.x'), op('sub', 's', 's', 't1', null, 's: m, or −x'),
+    grp('2. Fold about what stands across: of x and what went on, the larger is the first part, the smaller the thickness', 'g is 1 where what went on is the larger and the fold reaches the point. Then a is m and the thickness s is −x (a quarter turn about the line b lies along: the arm, or the upright). Else a is x and s is m', [
+      op('abs', 'am', 'm'), op('lt', 'g', 'ax', 'am', null, 'what went on is the larger'),
+      grp('How far the fold reaches: the cone at the end of the arm', 'the same cone, at the end of the line b lies along (the arm is A long)', [
+        op('mul', 'xx', 'w.x', 'w.x'), op('mul', 'mm', 'm', 'm'), op('add', 'rr', 'xx', 'mm'), op('sqrt', 'rr', 'rr'), op('mul', 'rr', 'rr', 'qcos', null, 'how far from that line, times cos 180/q'),
+        op('abs', 'ab', 'b'), op('sub', 't1', 'A', 'ab'), op('abs', 't2', 't1'), op('pick', 't1', 'line', 't2', 't1'), op('mul', 't1', 't1', 'qsin', null, 'how far short of its end, times sin 180/q'),
+        op('le', 'n2', 'rr', 't1'), op('or', 'n2', 'n2', 'parted'), op('and', 'g', 'g', 'n2', null, 'the fold reaches the point'),
+      ]),
+      op('neg', 'nx', 'w.x'), op('pick', 'a', 'g', 'm', 'w.x', 'a: m, or x'), op('pick', 's', 'g', 'nx', 'm', 's: −x, or m'),
     ]),
-    grp('3. Square, and the thickness with it', '(a + i·b)² = (a·a − b·b) + i·(2·a·b), and s ← s·(2·|a + i·b| + |s|): the length of the number plus the thickness is squared', [
-      op('mul', 'aa', 'a', 'a'), op('mul', 'bb', 'b', 'b'), op('sub', 're', 'aa', 'bb', null, 'a·a − b·b'),
-      op('mul', 'im', 'a', 'b'), op('mul', 'im', 'im', '2', null, '2·a·b'),
-      op('add', 'r', 'aa', 'bb'), op('sqrt', 'r', 'r', null, null, '|a + i·b|'),
-      op('mul', 'r', 'r', '2'), op('abs', 't1', 's'), op('add', 'r', 'r', 't1', null, '2·|a + i·b| + |s|'),
-      op('mul', 's', 's', 'r', null, 'the thickness'),
-      key(op('pt', 'z', 're', 'im', 's', 'x + i·y ← (a + i·b)²,  h ← s·(2·|a + i·b| + |s|)')),
+    grp("3. The folded point is kept where c's lines let it lie", 'a point lies down only if the partings let it, and only between the ends of the spine. Else it stays where it is, and step 4 squares it as it stands', [
+      op('pt', 'lay', 'a', 'b', 's'), op('fromspine', 'to', 'lay', null, null, 'the new place, back in the plane'),
+      grp('Where a fold ends: the partings', "the lines that leave the root and the arm's ends cut the plane into pieces: neither the point nor its new place may lie beyond an end, and the new place must measure back to where it was laid (far from a bent spine a place lies nearer another part of it). The pieces are read from a map that is drawn for c (the Julia picture, parted = 1)", [
+        op('parts', 'm0', 'z'), op('parts', 'm1', 'to'), op('max', 'm0', 'm0', 'm1', null, 'x: one of the two lies beyond an end of the spine. y: beyond any end'),
+        op('pick', 'far', 'g', 'm0.y', 'm0.x', "the second fold minds the arm's ends too"),
+        op('tospine', 'bk', 'to', null, null, 'the new place, measured again'),
+        op('sub', 't1', 'bk.x', 'a'), op('abs', 't1', 't1'), op('lt', 's1', 't1', 'same'),
+        op('sub', 't1', 'bk.y', 'b'), op('abs', 't1', 't1'), op('lt', 's2', 't1', 'same'), op('and', 's1', 's1', 's2', null, 'it measures back to where it was laid'),
+        op('not', 'part', 'far'), op('and', 'part', 'part', 's1'),
+        op('not', 't1', 'parted'), op('or', 'part', 'part', 't1', null, 'where c has no partings the cones have said it'),
+      ]),
+      op('or', 'good', 'f', 'g'), op('and', 'good', 'good', 'part', null, 'a fold was made, and the partings let it'),
+      op('and', 'good', 'good', 'w.w', null, 'and the point lies between the ends of the spine'),
+      op('abs', 't1', 'a'), op('lt', 't1', 't1', 'L'), op('not', 't2', 'ends'), op('or', 't1', 't1', 't2'), op('and', 'good', 'good', 't1', null, 'and so does its new place'),
+      key(op('pick', 'z', 'good', 'to', 'z', 'the point lies down: its new place, back in the plane')),
+    ]),
+    grp('4. Square, and the thickness with it', 'z ← z·z for the flat part, h ← h·(2·|z| + |h|), |z| as it was before: the length of the number plus the thickness is squared', [
+      op('set', 'r', 'z.rho', null, null, '|z| of the flat part, before the step'),
+      COMPLEX.csq[1](),
+      op('abs', 't1', 'z.z'), op('mul', 'r', 'r', '2'), op('add', 't1', 't1', 'r', null, '2·|z| + |h|'),
+      op('mul', 'z.z', 'z.z', 't1', null, 'the thickness'),
     ]),
     op('add', 'z', 'z', 'c'),
   ],
@@ -1688,7 +1712,7 @@ const DEFAULTS = () => ({
   c: [-1, 0, 0], cInc: 0.01, dot: true,
   colour: 0, hue: 0, colIter: 200, probe: 3,
   cut: 0, cutPos: 0, cutFlip: false,
-  detail: 1, steps: 300, fudge: 0.6, bound: 2.5, aa: 2, shadow: true, ao: true, res: 1, de: -1,
+  detail: 1, steps: 300, fudge: 0.6, bound: 2.5, aa: 2, shadow: true, ao: true, res: 1, px: 6e5, de: -1,          // px: how many points the pictures that show have together (0: as many as the screen)
   ortho: false, grid: true, axes: true, labels: true, through: false, link: true,
   docks: { left: ['panel'], right: ['nodes'], top: [], bottom: [] },          // which panels stand at which edge, in their order
   nodesShut: false, allAdv: false, speed: 600,
@@ -1927,7 +1951,8 @@ void main(){vec2 p=(gl_FragCoord.xy/uM*2.0-1.0)*uReach;float best=1e30;int bi=0;
 }
 
 // =====================================================================================================================
-// A view: one picture with its own camera. The picture is drawn small while something changes, then sharp in strips.
+// A view: one picture with its own camera. The picture is drawn small while something changes, then sharp in strips
+// (with one ray a point, then with the rays of the smoothing).
 // =====================================================================================================================
 class View {
   constructor(el, julia) {
@@ -2019,8 +2044,11 @@ class View {
   u(name) { return name in this.loc ? this.loc[name] : (this.loc[name] = this.gl.getUniformLocation(this.prog, name)); }
 
   resize() {
-    const r = this.el.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, 2) * S.res;
+    const r = this.el.getBoundingClientRect(); let k = Math.min(window.devicePixelRatio || 1, 2) * S.res;
     if (r.width < 2 || r.height < 2) return;
+    // The pictures that show have S.px points together, however large the window is: the work of a picture goes
+    // with its points, so it does not grow with the window. (Never more points than the screen has.)
+    if (S.px > 0) { const o = this.other.el, q = o.hidden ? null : o.getBoundingClientRect(); k = Math.min(k, Math.sqrt(S.px / (r.width * r.height + (q ? q.width * q.height : 0)))); }
     const w = Math.max(2, Math.round(r.width * k)), hh = Math.max(2, Math.round(r.height * k));
     this.cw = r.width; this.ch = r.height;
     if (w !== this.canvas.width || hh !== this.canvas.height) { this.canvas.width = w; this.canvas.height = hh; }
@@ -2081,12 +2109,13 @@ class View {
     gl.blitFramebuffer(0, 0, w, hh, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.LINEAR);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
-  // one strip of the sharp picture, from the top down
+  // One strip of the sharp picture, from the top down. The picture is drawn twice: first with one ray a point (pass 0:
+  // all of it is there in a quarter of the time), then with the rays of "Smoothing" (pass 1), if that asks for more.
   drawStrip() {
     const gl = this.gl, W = this.canvas.width, H = this.canvas.height, s = this.sharp;
     const hh = Math.min(this.strip, H - s.y), y0 = H - s.y - hh;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, W, hh);
-    this.uniforms(W, H, { aa: S.aa, shadow: S.shadow, steps: S.steps });
+    this.uniforms(W, H, { aa: s.pass ? S.aa : 1, shadow: S.shadow, steps: S.steps });
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
     s.y += hh;
   }
@@ -2121,17 +2150,22 @@ class View {
     if (this.anim) this.animate(now);
     if (this.hold) this.holding(now);
     if (this.dirty) {
-      if (this.busy && dt > 70 && this.small < 8) this.small++;          // the small picture is too slow: make it smaller
-      else if (this.busy && dt < 24 && this.small > 2) this.small--;
+      // The small picture is fitted to the time it takes: too slow, and it is made smaller at once, by as much as
+      // it was too slow (its work goes with its points); in time, and it grows again, a little a frame.
+      if (this.busy && dt > 60) this.small = Math.min(16, this.small * clamp(Math.sqrt(dt / 40), 1.15, 2.5));
+      else if (this.busy && dt < 24) this.small = Math.max(2, this.small / 1.15);
       this.dirty = false; this.done = false; this.sharp = null; this.changed = now; this.busy = true;
       this.drawSmall(); this.overlay(); this.status();
     } else if (this.sharp) {
       if (this.sharp.y > 0) { if (dt < 30) this.strip = Math.min(this.canvas.height, this.strip * 2); else if (dt > 90) this.strip = Math.max(8, this.strip >> 1); }
       this.drawStrip();
-      if (this.sharp.y >= this.canvas.height) { this.sharp = null; this.done = true; this.ms = now - this.t0; }
+      if (this.sharp.y >= this.canvas.height) {
+        if (!this.sharp.pass && S.aa > 1) { this.sharp = { y: 0, pass: 1 }; this.strip = Math.max(8, Math.round(this.strip / (S.aa * S.aa))); }          // (a strip of the smoothing is that many times the work)
+        else { this.sharp = null; this.done = true; this.ms = now - this.t0; }
+      }
       this.status();
     } else if (!this.done && now - this.changed > 140) {
-      this.busy = false; this.sharp = { y: 0 }; this.t0 = now;
+      this.busy = false; this.sharp = { y: 0, pass: 0 }; this.t0 = now;
       if (!this.strip) this.strip = Math.max(8, this.canvas.height >> 4);
     }
     if (this.hold) this.holdRing(now);
@@ -2348,9 +2382,10 @@ class View {
   }
   status() {
     const c = this.cam, z = this.fitDist() / c.dist;
-    const part = this.sharp ? this.sharp.y / this.canvas.height : 0;
+    const two = S.aa > 1 ? S.aa * S.aa : 0, row = this.sharp ? this.sharp.y / this.canvas.height : 0;
+    const part = this.sharp ? (this.sharp.pass ? 1 + two * row : row) / (1 + two) : 0;          // the share of the work: the smoothing is aa·aa times the first pass
     const lines = this.waits();
-    const state = this.pending ? '<b>working out the formula…</b>' : (this.sharp ? '<b>drawing ' + Math.round(100 * part) + '%</b>' : (this.done ? 'sharp in ' + (this.ms / 1000).toFixed(2) + ' s' : '<b>moving</b>'));
+    const state = this.pending ? '<b>working out the formula…</b>' : (this.sharp ? '<b>' + (this.sharp.pass ? 'smoothing ' : 'drawing ') + Math.round(100 * row) + '%</b>' : (this.done ? 'sharp in ' + (this.ms / 1000).toFixed(2) + ' s' : '<b>moving</b>'));
     this.stat.innerHTML = 'centre (' + c.target.map(v => fmt(v, 6)).join(', ') + ')   zoom ×' + fmt(z, 3) + '   ' + this.canvas.width + '×' + this.canvas.height + '   ' + state + (lines ? '   <b>' + lines + '</b>' : '');
     // the bar along the top of the picture: it runs while the formula or c's lines are worked out or the picture is about to be drawn, it fills while the picture is drawn, it goes when the picture is done
     const wait = !!this.pending || (!this.sharp && !this.done) || (!!lines && !this.sharp), on = wait || !!this.sharp;
@@ -2401,7 +2436,7 @@ function loadHash() {
       if (!FORMULAS[k] || FORMULAS[k].custom || !p || ![p.pre, p.iter, p.post].every(Array.isArray)) delete d.progs[k];
       else for (const key of ['pre', 'iter', 'post']) p[key] = p[key].map(cleanNode).filter(Boolean);
     }
-    if (d.progs.v1 && !d.progs.v1.pre.some(n => n.type === 'lines')) delete d.progs.v1;          // (Version 1 as it was before it had the lines of c: four sliders for a straight spine)
+    for (const k of ['v1', 'v2']) if (d.progs[k] && !d.progs[k].pre.some(n => n.type === 'lines')) delete d.progs[k];          // (Versions 1 and 2 as they were before they had the lines of c)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
@@ -2614,7 +2649,9 @@ function buildPanel() {
   select(sq, { label: 'Surface found', options: [[-1, "as the formula needs"], [1, 'by the stretch along the radius (fast)'], [3, 'by three neighbours (shows tears)'], [2, 'by walking to the solid itself (exact)'], [0, "by the formula's own dr (Custom only)"]], get: () => S.de, set: v => { S.de = v; }, after: rebuild,
     title: 'How a ray finds the surface. Along the radius: the usual Mandelbulb estimate of the distance, measured for any formula; it steps over the thin sheets where a formula tears space. Three neighbours: the full estimate, twice the work. Walking: no estimate is trusted; the ray stops where a path first stays, so the picture is the solid as the formula says it, at more steps a ray (raise Ray steps if holes show). As the formula needs: walking for Version 1, whose rule tears space, the radius for the others' });
   select(sq, { label: 'Smoothing', options: [[1, 'off'], [2, '2 × 2 rays a pixel'], [3, '3 × 3 rays a pixel']], get: () => S.aa, set: v => { S.aa = v; } });
-  select(sq, { label: 'Resolution', options: [[0.5, 'half'], [0.75, 'three quarters'], [1, 'full']], get: () => S.res, set: v => { S.res = v; }, after: () => { VM.resize(); VJ.resize(); stateChanged(); } });
+  select(sq, { label: 'Points', options: [[3e5, '0.3 million'], [6e5, '0.6 million'], [1.2e6, '1.2 million'], [2.4e6, '2.4 million'], [0, 'as many as the screen has']], get: () => S.px, set: v => { S.px = v; }, after: () => { VM.resize(); VJ.resize(); stateChanged(); },
+    title: 'How many points the pictures that show have together. The number stays as it is however large the window is, so a large window is not slower than a small one; the picture is stretched to fit. Never more points than the screen has' });
+  select(sq, { label: 'Resolution', options: [[0.5, 'half'], [0.75, 'three quarters'], [1, 'full']], get: () => S.res, set: v => { S.res = v; }, after: () => { VM.resize(); VJ.resize(); stateChanged(); }, title: "A share of the screen's own points, where that is fewer than Points" });
   const qc = h('div', { class: 'checks' }); sq.append(qc); check(qc, 'Shadows', 'shadow', reshade); check(qc, 'Shaded hollows', 'ao');
 
   const end = h('div', { class: 'btns endbar' }); panel.append(end);
@@ -2849,8 +2886,8 @@ function linesText() {
   return out;
 }
 let linesBox = null;
-function linesShown() {
-  if (!linesBox || !linesBox.isConnected) return;
+function linesShown(made) {          // made: the card is being made, and is not on the page yet
+  if (!linesBox || !(made || linesBox.isConnected)) return;
   linesBox.textContent = '';
   for (const t of linesText()) linesBox.append(h('div', {}, t));
   linesBox.append(h('div', { class: 'dim' }, 'Mandelbrot picture: every place has the lines of its own c, straightened, from a table of ' + (Plane.n ? Plane.n + ' × ' + Plane.n + ' places' + (Plane.done ? '' : ' (a finer one is being made)') : 'places that is being made') + '.'));
@@ -2901,7 +2938,7 @@ function nodeCard(n, list, i, label, inside, closed) {
   if (n.type === 'start') card.append(h('div', { class: 'neq' }, h('span', { class: 'sym' }, 'Mandelbrot:'), 'z = 0, c = p', h('span', { class: 'sym' }, '  Julia:'), 'z = p, c = k'));
   else if (n.type === 'lines') {
     card.append(h('div', { class: 'gnote' }, "Worked out from c alone: the spine of the middle bulb, the arm across it, and where a quarter ends. They are read only."));
-    if (!closed) { linesBox = h('div', { class: 'lninfo' }); card.append(linesBox); linesShown(); }
+    if (!closed) { linesBox = h('div', { class: 'lninfo' }); card.append(linesBox); linesShown(true); }
     if (all) { const t = h('div', { class: 'hint' }); for (const [k, v] of Object.entries(LINE_NAMES)) t.append(h('div', {}, h('b', {}, k), '  ' + v[1])); t.append(h('div', {}, 'The operations tospine, fromspine, parts and opening read the tables that are drawn for c.')); card.append(t); }
   } else if (n.type === 'slider') {
     const r = h('div', { class: 'nrange' }); card.append(r);

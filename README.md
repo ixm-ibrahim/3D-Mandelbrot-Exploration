@@ -149,21 +149,43 @@ stands up again.
   with the place as c, its height added every round.
 - A link saved with the earlier Version 1 (four sliders for the lines) opens with this one.
 
-**Version 2** is Version 1 written short: 41 plain nodes an iteration, no test, no table and no line of c.
+**Version 2** is Version 1 written short, for every c: 79 plain nodes an iteration where Version 1 has 193.
 
-- Of y and the height, the larger is the second part of a number and the smaller goes on. Of x and what went on, the
-  larger is the first part and the smaller is the thickness s. The number is squared, and s ← s·(2·|a + i·b| + |s|).
-- Each of the two **folds** is a quarter turn that is made or not; which of the two is larger is the sign of a
-  difference of squares. The turns keep the signs, so the flat page is z·z + c for every c (checked for four c: 0
-  places of 200 × 200 differ), and the page through the real line is the Julia set stood up.
-- **On the real line it is Version 1 without its "opening"**: for c = −1, −0.75, −1.31, −1.754878, 0, 0.2 and 0.25 it
-  keeps the very places (0 differ, on 40 levels of 200 × 200). Against the whole of Version 1 it differs by the
-  opening alone: 2.5%, 8.2% and 5.2% of the solid for the first three, nothing for the rest. On the real line the
-  signs do not matter and the two folds are five mirrors: |x|, |y|, |h|, and the planes |y| = |h| and |x| = |m|.
-- **Off the real line it is not Version 1**: its pages stand on the real line whatever c is, and nothing stops a fold
-  where another bulb begins (Version 1's cones and partings). It keeps 1.2 to 6 times as many places (Rabbit: 3).
-- Its Mandelbrot picture is read as Version 1's: a place is tested in the Julia solid of the c straight under it.
-  With that group off, 0 is followed with the place as c.
+- A point lies down by two **folds**, and a fold is a quarter turn that is made or not. Of y and the height, the larger
+  is the second part of a number and the smaller goes on (a fold about the spine). Of x and what went on, the larger
+  is the first part and the smaller is the thickness s (a fold about what stands across). The number is squared, and
+  s ← s·(2·|a + i·b| + |s|).
+- **x and y are measured from c's own lines**, as Version 1 measures them: along the spine of the middle bulb and to
+  its left. The rule needs two things of c that no arithmetic on a point gives: where the spine lies (it is bent for
+  most c), and where the middle bulb ends and its neighbours begin. So a fold is kept only where c's lines let it:
+  by the partings where c has them (the point and its new place are looked up, and the new place must measure back to
+  where it was laid), else by the cone at the end of the line the fold turns about.
+- Left out of Version 1: the opening of the quarter, the standing up again, and of its checks on the partings the two
+  places on the way, the reach and the limit of the map.
+- **Checked against Version 1 place by place** (32 levels of 160 × 160, 40 rounds) for fourteen c: the Rabbit,
+  (0.28, 0.53), (−0.504, 0.563), (−1.1, 0.1), (−0.9, 0.2), (−0.2, 0.75), (−0.05, 0.8), (−0.1565, 1.0323), (0, 0.7),
+  −1, −0.75, −1.31, −1.754878 and 0.2. Against Version 1 without its opening 0.0% of the solid differs for thirteen of
+  them and 0.3% for (−0.504, 0.563). Against the whole of Version 1 it differs by the opening alone: nothing to 8.2%.
+- **On the real line** the spine is the real line, nothing ends a fold, and the two folds are five mirrors: |x|, |y|,
+  |h|, and the planes |y| = |h| and |x| = |what went on|. Then mirror, mirror, square is the whole rule.
+- The first Version 2 had no lines of c: its pages stood on the real line whatever c was, and for the Rabbit it kept
+  three times the places of Version 1, a lump. Straight lines in c's direction with cones are right in the middle of
+  a bulb (Rabbit: 3.8% from Version 1) and wrong towards its edge ((−0.9, 0.2): 106%), where the spine bends.
+- Its Mandelbrot picture is read as Version 1's, with the same table of straightened lines: a place is tested in the
+  Julia solid of the c straight under it. With that group off, 0 is followed with the place as c.
+- A link saved with the first Version 2 opens with this one.
+
+**How much work a picture is** (Quality)
+
+- **Points**: the pictures that show have a set number of points together (0.6 million to begin with), however large
+  the window is, and each is stretched to fit. The work of a picture goes with its points, so a large window or a
+  sharp screen is no slower than a small one. "As many as the screen has" follows the window as before.
+- **The sharp picture is drawn twice**: first with one ray a point, so all of it is there in a fifth of the time,
+  then with the rays of "Smoothing". The line under the picture says "drawing" and then "smoothing".
+- **The picture that shows while the view moves** is fitted to the time it takes: one that was too slow is made
+  smaller at once, by as much as it was too slow (down to a sixteenth of the side), and it grows again when it is in
+  time. Zoomed far in, every ray meets the solid and every point is more work; the small picture then gets smaller
+  and the view still moves.
 
 **How a ray finds the surface** (Quality, "Surface found")
 
