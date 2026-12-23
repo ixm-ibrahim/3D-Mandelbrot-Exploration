@@ -441,6 +441,47 @@ const v1Prog = () => ({
   ],
   post: [],
 });
+// Version 2: Version 1 written short. For a c on the real line Version 1 without its "opening" keeps the very places
+// of this rule (checked place by place), and it has no test, no table and no line of c in it:
+//   of y and the height, the larger is the second part of a number, the smaller goes on        (a fold)
+//   of x and what went on, the larger is the first part, the smaller is the thickness           (a fold)
+//   the number is squared, and the thickness is stretched: s <- s·(2·|a + i·b| + |s|)
+// A fold is a quarter turn that is made or not: which of the two is larger is the sign of a difference of squares
+// (f = 1 or 0), and the turn keeps the signs, so on the flat page (height 0) the rule is z·z + c for every c. On the
+// real line the signs do not matter, and the two folds are five mirrors: |x|, |y|, |h|, and the planes |y| = |h| and
+// |x| = |what went on|. Off the real line it is not Version 1: its pages stand on the real line whatever c is, and
+// nothing stops a fold where another bulb begins (Version 1's cones and partings).
+const v2Prog = () => ({
+  pre: [start(),
+    grp('The Mandelbrot picture: every place in the Julia solid of its own c', 'as in Version 1: the c of a place is the place straight under it, and the place itself is where the path starts, so the place belongs to the solid if it lies in the Julia solid of that c. On the flat page this is the Mandelbrot set. With this group off, 0 is followed with the place as c, its height added every round', [
+      key(op('pick', 'z', 'julia', 'z', 'p', 'Mandelbrot picture: the path starts at the place itself')),
+      key(op('mul', 'c.z', 'c.z', 'julia', null, 'and its c is the place under it, on the flat page')),
+    ])],
+  iter: [
+    grp('1. Fold: of y and the height, the larger is the second part of the number', 'f is 1 where |y| is the larger and 0 where the height is. The larger becomes b: y, or −h (a quarter turn about the x axis lays the point down). The smaller, m, goes on to the next fold', [
+      op('mul', 'yy', 'z.y', 'z.y'), op('mul', 'hh', 'z.z', 'z.z'), op('sub', 'f', 'yy', 'hh'), op('add', 'f', 'f', '1e-30', null, 'so that a tie counts for y'), op('sign', 'f', 'f'),
+      op('add', 'f', 'f', '1'), op('mul', 'f', 'f', '0.5', null, 'f: 1 where |y| is the larger, 0 where |h| is'), op('sub', 'g', '1', 'f', null, 'g: the other way round'),
+      op('mul', 'b', 'f', 'z.y'), op('mul', 't1', 'g', 'z.z'), op('sub', 'b', 'b', 't1', null, 'b: y, or −h'),
+      op('mul', 'm', 'f', 'z.z'), op('mul', 't1', 'g', 'z.y'), op('add', 'm', 'm', 't1', null, 'm: h, or y'),
+    ]),
+    grp('2. Fold: of x and what went on, the larger is the first part, the smaller the thickness', 'f is 1 where |x| is the larger and 0 where |m| is. The larger becomes a: x, or m. The smaller is the thickness s: m, or −x (a quarter turn again)', [
+      op('mul', 'xx', 'z.x', 'z.x'), op('mul', 'mm', 'm', 'm'), op('sub', 'f', 'xx', 'mm'), op('add', 'f', 'f', '1e-30', null, 'so that a tie counts for x'), op('sign', 'f', 'f'),
+      op('add', 'f', 'f', '1'), op('mul', 'f', 'f', '0.5', null, 'f: 1 where |x| is the larger, 0 where |m| is'), op('sub', 'g', '1', 'f'),
+      op('mul', 'a', 'f', 'z.x'), op('mul', 't1', 'g', 'm'), op('add', 'a', 'a', 't1', null, 'a: x, or m'),
+      op('mul', 's', 'f', 'm'), op('mul', 't1', 'g', 'z.x'), op('sub', 's', 's', 't1', null, 's: m, or −x'),
+    ]),
+    grp('3. Square, and the thickness with it', '(a + i·b)² = (a·a − b·b) + i·(2·a·b), and s ← s·(2·|a + i·b| + |s|): the length of the number plus the thickness is squared', [
+      op('mul', 'aa', 'a', 'a'), op('mul', 'bb', 'b', 'b'), op('sub', 're', 'aa', 'bb', null, 'a·a − b·b'),
+      op('mul', 'im', 'a', 'b'), op('mul', 'im', 'im', '2', null, '2·a·b'),
+      op('add', 'r', 'aa', 'bb'), op('sqrt', 'r', 'r', null, null, '|a + i·b|'),
+      op('mul', 'r', 'r', '2'), op('abs', 't1', 's'), op('add', 'r', 'r', 't1', null, '2·|a + i·b| + |s|'),
+      op('mul', 's', 's', 'r', null, 'the thickness'),
+      key(op('pt', 'z', 're', 'im', 's', 'x + i·y ← (a + i·b)²,  h ← s·(2·|a + i·b| + |s|)')),
+    ]),
+    op('add', 'z', 'z', 'c'),
+  ],
+  post: [],
+});
 // The list of formulas has three parts. kind says where a formula stands: 'known' (a formula that was there before
 // this search), 'now' (an attempt that is being worked on), 'old' (an attempt that was given up). An attempt can be
 // filed under the other of its two parts on the page (S.filed).
@@ -450,6 +491,7 @@ const FORMULAS = {
   bulbz: { name: 'Mandelbulb, angle from the z axis', kind: 'known', prog: bulbProg('polar') },
   bulb2: { name: 'Mandelbulb, power 2, in plain arithmetic', kind: 'known', prog: bulb2Prog },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'now', prog: v1Prog, de: 2, deM: 2 },
+  v2: { name: 'Version 2 (two folds, then square)', kind: 'now', prog: v2Prog, de: 2, deM: 2 },
   quat: {
     name: 'Quaternion (z·z + c)', kind: 'known',
     prog: () => ({

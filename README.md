@@ -115,7 +115,7 @@ on, attempts we have discarded; "Filed under" moves an attempt from one part to 
 - The **player** at the top of the panel runs the picture through the iterations, from 0 to the most.
 - The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c,
-  **Version 1** (below), Blank (only z + c), and **Custom**, which is a box of GLSL in place of nodes.
+  **Version 1** and **Version 2** (below), Blank (only z + c), and **Custom**, which is a box of GLSL in place of nodes.
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
 of Version 1, so that the two are read side by side: the point is turned about the z axis onto the upright half page
@@ -149,14 +149,30 @@ stands up again.
   with the place as c, its height added every round.
 - A link saved with the earlier Version 1 (four sliders for the lines) opens with this one.
 
+**Version 2** is Version 1 written short: 41 plain nodes an iteration, no test, no table and no line of c.
+
+- Of y and the height, the larger is the second part of a number and the smaller goes on. Of x and what went on, the
+  larger is the first part and the smaller is the thickness s. The number is squared, and s ← s·(2·|a + i·b| + |s|).
+- Each of the two **folds** is a quarter turn that is made or not; which of the two is larger is the sign of a
+  difference of squares. The turns keep the signs, so the flat page is z·z + c for every c (checked for four c: 0
+  places of 200 × 200 differ), and the page through the real line is the Julia set stood up.
+- **On the real line it is Version 1 without its "opening"**: for c = −1, −0.75, −1.31, −1.754878, 0, 0.2 and 0.25 it
+  keeps the very places (0 differ, on 40 levels of 200 × 200). Against the whole of Version 1 it differs by the
+  opening alone: 2.5%, 8.2% and 5.2% of the solid for the first three, nothing for the rest. On the real line the
+  signs do not matter and the two folds are five mirrors: |x|, |y|, |h|, and the planes |y| = |h| and |x| = |m|.
+- **Off the real line it is not Version 1**: its pages stand on the real line whatever c is, and nothing stops a fold
+  where another bulb begins (Version 1's cones and partings). It keeps 1.2 to 6 times as many places (Rabbit: 3).
+- Its Mandelbrot picture is read as Version 1's: a place is tested in the Julia solid of the c straight under it.
+  With that group off, 0 is followed with the place as c.
+
 **How a ray finds the surface** (Quality, "Surface found")
 
 - By the stretch along the radius: the usual Mandelbulb distance estimate, measured for any formula (every iteration
   is done for the place and for the place pushed a thousandth outward). Fast.
 - By three neighbours: the full estimate. Twice the work, and it shows the tears of a formula.
-- By walking to the solid itself: no estimate is trusted; a ray stops where a path first stays. Version 1 needs
-  this, since its rule tears space and an estimate is wrong beside a tear. More steps a ray.
-- "As the formula needs" (the default) takes the walk for Version 1 and the radius elsewhere.
+- By walking to the solid itself: no estimate is trusted; a ray stops where a path first stays. Versions 1 and 2
+  need this, since the rule tears space and an estimate is wrong beside a tear. More steps a ray.
+- "As the formula needs" (the default) takes the walk for Version 1 and Version 2 and the radius elsewhere.
 
 ## Building and checking
 
