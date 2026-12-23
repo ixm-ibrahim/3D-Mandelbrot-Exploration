@@ -223,7 +223,7 @@ const OPS = {
   parts: { name: 'Beyond a parting (x: of the spine, y: of any line)', n: 1, fn: 'parts', in: 'P', out: 'P', lines: true, f: a => 'partsAt(' + a + ')' },
   opening: { name: 'The opening of the quarter, in degrees', n: 1, fn: 'opening', in: 'P', out: 'S', lines: true, f: a => 'openingAt(' + a + ')' },
   // What takes a search and not one line: the bulb of the flat Mandelbrot set a place lies over (bulbAt in the shader)
-  bulb: { name: 'The bulb under a place, as a ball of radius 1', n: 1, fn: 'bulb', in: 'P', out: 'P', f: a => 'bulbAt(' + a + ')' },
+  bulb: { name: "The bulb of a c, as a ball of radius 1, and a height against it", n: 1, fn: 'bulb', in: 'P', out: 'P', f: a => 'bulbAt(' + a + ')' },
 };
 // The numbers the node "The lines of c" gives a formula (read only), and where the shader keeps them
 const LINE_NAMES = {
@@ -508,40 +508,41 @@ const v2Prog = () => ({
   ],
   post: [],
 });
-// Inflated: the flat fractal, blown up: a balloon on every bulb.
-// Mandelbrot picture. A bulb is tested whole, not place by place: in its own measure (mu, see bulbAt in the shader)
-// every bulb is exactly the round disc of radius 1, and a round disc blown up is a ball. The place (c, h) is put into
-// that ball: R, how far it is from the ball's middle, is sqrt(|mu|² + (h·|dmu/dc|)²). R takes the place of the height,
-// and a round squares it: in the ball it sinks to 0, outside it leaves. The flat part starts on c's cycle and goes as
-// the flat formula says (x + i·y <- (x + i·y)² + c): it is on the cycle from the first round, so the colours tell the
-// bulbs apart right up to their edges, where a path from 0 closes in on the cycle too slowly to be read.
-// Julia picture. No such measure is known for the bulbs of a Julia set (it is, where c is the middle of a bulb of the
-// Mandelbrot set, and even then it takes knowing which bulb a place lies in). So a place is the tip of a ball whose
-// middle lies on the flat page straight under it, as wide as the place is high, and the place belongs if no point of
-// the disc where that ball meets the page leaves. A round squares the disc with its middle: the square of the disc
-// of radius h about z lies in the disc of radius h·(2·|z| + h) about z·z (the smallest about that middle that holds
-// it). The new disc holds a little more than the squared one, so the solid is never too large, and it is a cone on
-// every bulb and not a balloon.
-//   x + i·y  <-  (x + i·y)² + c,    h  <-  h·(2·|x + i·y|·julia + |h|)      (julia: 1 in the Julia picture, else 0)
+// Inflated: one formula for both pictures; only the start differs (Mandelbrot: z = 0, c = the place. Julia: z = the
+// place, c = the picked c).
+// c's bulb is tested whole, not place by place: in its own measure (mu, see bulbAt in the shader) every bulb of the
+// flat Mandelbrot set is exactly the round disc of radius 1, and a round disc blown up is a ball. The height (it
+// came in with c or with z) is set against that ball: R = sqrt(|mu|² + (h·|dmu/dc|)²) is how far (c, h) is from the
+// ball's middle. R takes the place of the height, and a round squares it: in the ball it sinks to 0, outside it
+// leaves. The flat part goes as the flat formula says:   x + i·y  <-  (x + i·y)² + c,    h  <-  h·|h|.
+// Mandelbrot picture: every place is a c of its own, so the ball changes from place to place: a balloon on every bulb.
+// Julia picture: c is one c for the whole picture, so every place of the flat Julia set is set against the same ball
+// at the same spot: the flat Julia set stands as a slab, as thick as the Mandelbrot picture's balloon is high over
+// that c. So the Mandelbrot picture is the map of the Julia pictures (how thick each is), and no Julia picture is
+// blown up: the formula asks nothing about where in its own bulb a place of a Julia set lies.
 const inflProg = () => ({
   pre: [
     start(),
-    grp('The Mandelbrot picture: the place in the ball of its bulb', "every bulb of the flat Mandelbrot set is a round disc of radius 1 in a measure of its own, and blown up that disc is a ball. The place is put into the ball of the bulb it lies over: how far it is from the ball's middle takes the place of the height. In the Julia picture this group changes nothing: the height stays the height", [
-      key(op('bulb', 'b', 'p', null, null, "the bulb the place lies over, as a ball of radius 1. (b.x, b.y): the point of c's cycle that lies nearest 0. b.z: how far the place is from the middle of the ball (2 over no bulb). b.w: how far the solid is from the place, at least. All 0 in the Julia picture")),
-      op('set', 'c.z', '0', null, null, 'c is flat: no height is added in a round'),
-      op('pt', 'q', 'b.x', 'b.y', 'b.z', "on c's cycle, as high as the place is far from the middle of the ball"),
-      key(op('add', 'z', 'z', 'q', null, 'where the iterations start (z is 0 before this in the Mandelbrot picture; in the Julia picture q is 0 and z stays the place)')),
+    grp("The height against the ball of c's bulb", "every bulb of the flat Mandelbrot set is a round disc of radius 1 in a measure of its own, and blown up that disc is a ball. The height of the place is set against the ball of the bulb c lies in: how far from the ball's middle that is takes the place of the height. Mandelbrot picture: c is the place, so the ball is another for every place. Julia picture: c is the same for every place, so the ball and the spot in it are too, and only the height tells places apart", [
+      op('add', 'hh', 'c.z', 'z.z', null, 'the height of the place: it came in with c (Mandelbrot) or with z (Julia)'),
+      op('pt', 'at', 'c.x', 'c.y', 'hh', 'c, as high as the place'),
+      key(op('bulb', 'b', 'at', null, null, "the bulb c lies in, as a ball of radius 1. (b.x, b.y): the point of c's cycle that lies nearest 0. b.z: how far c at that height is from the middle of the ball (2 in no bulb). b.w: how far the ball's surface is, at least")),
+      op('set', 'c.z', '0', null, null, 'c is flat from here: no height is added in a round'),
+      key(op('set', 'z.z', 'b.z', null, null, 'the height that is iterated: how far from the middle of the ball')),
       op('set', 'gap', 'b.w', null, null, 'a number called gap tells the walk along a ray how long a step may be: the solid is at least this far'),
+    ]),
+    grp("The Mandelbrot picture: the flat part starts on c's cycle", "for the colours only: the same solid with this group off. The path of 0 ends on c's cycle, and near the edge of a bulb it closes in on it too slowly for the colour to read the cycle's length. So in the Mandelbrot picture, where the flat part starts at 0, it is put on the cycle at once. In the Julia picture the flat part is the place and stays it", [
+      op('sub', 't', '1', 'julia'), op('pt', 'q', 'b.x', 'b.y', '0', "the point of c's cycle nearest 0"), op('mul', 'q', 'q', 't', null, 'the Mandelbrot picture only'),
+      op('add', 'z', 'z', 'q'),
     ]),
   ],
   iter: [
-    grp('Square the disc with its middle', "the middle is the flat part of the point: it is squared as the flat formula says. The height is squared with it. In the Mandelbrot picture it is the distance from the middle of the bulb's ball, and squaring it is all: under 1 it sinks, over 1 it leaves. In the Julia picture it is the radius of the disc where the place's ball meets the flat page: every point of that disc is squared, and the squares lie within h·(2·|z| + |h|) of z·z", [
-      op('set', 'r', 'z.rho', null, null, '|z| of the middle, before the step'),
+    grp('Square', 'the flat part is squared as the flat formula says, and the height (how far from the middle of the ball) is squared with it: under 1 it sinks, over 1 it leaves', [
       COMPLEX.csq[1](),
-      op('abs', 't', 'z.z'), op('mul', 'r', 'r', '2'), op('mul', 'r', 'r', 'julia', null, "the Julia picture only: a disc that is not round about 0 reaches 2·|z| further when it is squared"), op('add', 't', 't', 'r', null, '2·|z|·julia + |h|'),
-      key(op('mul', 'z.z', 'z.z', 't', null, 'h ← h·(2·|z|·julia + |h|)')),
+      op('abs', 't', 'z.z'),
+      key(op('mul', 'z.z', 'z.z', 't', null, 'h ← h·|h|')),
     ]),
-    op('add', 'z', 'z', 'c', null, 'the middle moves by c'),
+    op('add', 'z', 'z', 'c', null, 'the flat part moves by c'),
   ],
   post: [],
 });
@@ -1317,23 +1318,22 @@ vec4 setRho(vec4 v,float m){float q=length(v.xy);return q>0.0?vec4(v.xy*(m/q),v.
 vec4 setTheta(vec4 v,float t){float q=length(v.xy);return vec4(q*cos(t),q*sin(t),v.z,v.w);}
 vec4 setPhi(vec4 v,float f){float r=length(v.xyz),q=length(v.xy);vec2 d=q>0.0?v.xy/q:vec2(1.0,0.0);return vec4(d*(r*cos(f)),r*sin(f),v.w);}
 vec4 setPolar(vec4 v,float f){float r=length(v.xyz),q=length(v.xy);vec2 d=q>0.0?v.xy/q:vec2(1.0,0.0);return vec4(d*(r*sin(f)),r*cos(f),v.w);}
-// The bulb of the flat Mandelbrot set that the place p lies over, as a ball (the operation "bulb").
+// The bulb of the flat Mandelbrot set that c = p.xy lies in, as a ball, and the height p.z against it (the operation "bulb").
 // Every bulb is the set of c whose path of 0 is pulled onto one cycle of one length, and it has a measure of its own
 // in which it is exactly a round disc of radius 1: mu(c), how much one turn of that cycle shrinks what lies beside it
 // (the product of 2 z over the cycle). mu is 0 at the bulb's middle and 1 long all along its edge. Blown up, the
-// round disc is a ball: the place (c, h) lies in it when |mu|^2 + (h |dmu/dc|)^2 <= 1, |dmu/dc| being how many times
-// larger the bulb's measure is than the picture's at c.
+// round disc is a ball: the height h over c lies in it when |mu|^2 + (h |dmu/dc|)^2 <= 1, |dmu/dc| being how many
+// times larger the bulb's measure is than the picture's at c.
 // The cycle is not waited for (a path closes in on it slowly near an edge): the lengths at which the path of 0 comes
 // nearer 0 than ever before are tried in turn, Newton's method finds the point w of a cycle of that length
 // (w <- w - (f^n(w) - w) / ((f^n)'(w) - 1)), and the first cycle that shrinks is c's. Cycles as long as the
 // iterations (128 at most).
 // Gives x, y: the point of c's cycle that lies nearest 0 (a path that starts there is on the cycle from the first
-// round; 0 over no bulb), z: how far the place is from the middle of the ball (2 over no bulb), w: how far the solid
-// is from the place, at least (0 in the ball). In the Julia picture: nothing (all 0).
+// round; 0 in no bulb), z: how far (c, h) is from the middle of the ball (2 in no bulb), w: how far the ball's
+// surface is from (c, h), at least (0 in the ball).
 vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
 vec2 cdiv(vec2 a,vec2 b){return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/dot(b,b);}
 vec4 bulbAt(vec4 p){
-  if(uJulia==1)return vec4(0.0);
   vec2 c=p.xy,z=vec2(0.0),dz=vec2(0.0);float mn=1e30;
   int rn[16];vec2 rz[16];int nr=0,P=min(uIter,128);
   for(int n=1;n<=4*P+100;n++){

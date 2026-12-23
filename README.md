@@ -127,46 +127,51 @@ x + i·y ← (x + i·y)², h ← 2·rho·h + h·|h|: the same to the first order
 with angles on 8 planes of 240 × 240 places (Julia −1, Rabbit, and the Mandelbrot picture): 46, 71 and 123 places
 differ of 27,829, 14,544 and 15,824 kept, all at the rim.
 
-**Inflated** is the flat fractal blown up: one operation before the iterations and 15 plain nodes an iteration, with
-no test in them and no lines of c.
+**Inflated** is one formula for both pictures, with only the start different (Mandelbrot: z = 0, c = the place;
+Julia: z = the place, c = the picked c): one operation before the iterations and 11 plain nodes an iteration, with no
+test in them and no lines of c. It blows the Mandelbrot set up into a balloon on every bulb, and it does not blow a
+Julia set up.
 
-- **Its Mandelbrot picture: a balloon on every bulb, and the bulb is tested whole.** A place cannot be tested by the
-  disc under it exactly: a circle squared and moved is no circle, and to carry its true shape takes twice the numbers
-  every round (16 million after 24). But every bulb of the Mandelbrot set has a measure of its own in which it is
-  exactly a round disc of radius 1: mu(c), how much one turn of c's cycle shrinks what lies beside it (the product of
-  2·z over the cycle). mu is 0 at the bulb's middle and 1 long all along its edge. A round disc blown up is a ball,
-  so the place (c, h) belongs to the solid when |mu|² + (h·|dmu/dc|)² ≤ 1, |dmu/dc| being how many times larger the
-  bulb's measure is than the picture's at c.
-- The disc at −1 has mu = 4·(c + 1): its balloon is exactly the ball of radius a quarter. The heart has
-  mu = 1 − √(1 − 4c): half high over 0 and 0.65 at its highest, at c = −0.31. The bulbs of cycle 3 are 0.094 high,
-  of cycle 4 0.059, of cycle 5 0.039. Every edge comes down to 0 as a ball's does.
+- **A bulb is tested whole.** A place cannot be tested by the disc under it exactly: a circle squared and moved is no
+  circle, and to carry its true shape takes twice the numbers every round (16 million after 24). But every bulb of the
+  Mandelbrot set has a measure of its own in which it is exactly a round disc of radius 1: mu(c), how much one turn
+  of c's cycle shrinks what lies beside it (the product of 2·z over the cycle). mu is 0 at the bulb's middle and 1
+  long all along its edge. A round disc blown up is a ball, so the height h over c lies in the ball of c's bulb when
+  |mu|² + (h·|dmu/dc|)² ≤ 1, |dmu/dc| being how many times larger the bulb's measure is than the picture's at c.
+- **The formula.** The height of the place (it came in with c or with z) is set against the ball of c's bulb: how far
+  from the ball's middle that is takes the place of the height, and a round squares it (under 1 it sinks, over 1 it
+  leaves), while the flat part goes as the flat formula says: x + i·y ← (x + i·y)² + c, h ← h·|h|.
 - **The operation "bulb"** finds mu without waiting for the cycle (a path closes in on it slowly near an edge): the
   lengths at which the path of 0 comes nearer 0 than ever before are tried in turn, Newton's method finds the point
-  of a cycle of that length, and the first cycle that shrinks is c's. It gives how far the place is from the middle of
-  its bulb's ball; that takes the place of the height, and a round squares it (under 1 it sinks, over 1 it leaves).
-  The flat part starts on c's cycle (the operation gives its point nearest 0) and goes as the flat formula says, so it
-  is on the cycle from the first round and the colours tell the bulbs apart right up to their edges. It also gives
-  how far the solid is at least, which the formula hands to the walk along a ray as the number `gap`. Cycles as long as the
-  iterations are found: with 24, of 36,356 places of a grid that stay for 20,000 rounds 36,234 lie in a bulb it
-  finds, and none it finds leaves. In single precision the heights differ by 0.000004 at most.
-- Against the rule in plain numbers, from above: all 1,702 places over a bulb are met, 99 in 100 within 0.001 of the
-  rule's height (a quarter of a pixel), the worst 0.0023; zoomed in five times on the bulbs of the top, 2,711 of
-  2,712, 99 in 100 within 0.0004.
-- **Its Julia picture is not a balloon yet: a cone stands on every bulb.** No measure of its own is known for the
-  bulbs of a Julia set that a place's path gives. One is, where c is the middle of a bulb of the Mandelbrot set, and
-  even then it takes knowing which bulb a place lies in, which no formula says. So the rule is the disc's: a place
-  is the tip of a ball whose middle lies on the flat page straight under it, as wide as the place is high, and the
-  place belongs if no point of the disc where that ball meets the page leaves. A round squares the disc with its
-  middle: the square of the disc of radius h about z lies in the disc of radius h·(2·|z| + h) about z·z, the smallest
-  about that middle that holds it. The whole step, for both pictures:
-  x + i·y ← (x + i·y)² + c, h ← h·(2·|x + i·y|·julia + |h|), julia being 1 in the Julia picture and 0 in the other.
-- The new disc holds a little more than the squared one, so the Julia solid is never more than the disc rule asks (as
-  high over a place as the edge of the flat fractal is far) and can be less. Measured against it (200 rounds): all
-  of it for c = 0 (the unit disc becomes the double cone |h| ≤ 1 − |z|), 85% of its volume for the Basilica, 75% for
-  the Rabbit, 67% for (0.28, 0.53), 61% for (−0.504, 0.563), and 17% for −0.75 + 0.05i: near the edge of its bulb a c
-  pulls its cycle in so weakly that only a small disc is seen to stay.
-- **Drawn by walking to the solid.** The Julia picture is within 0.0002 of the height its rule gives at 900 to 1,000
-  places seen from above (Rabbit, Basilica), and the places a ray misses are thinner than half a pixel.
+  of a cycle of that length, and the first cycle that shrinks is c's. It also gives how far the ball's surface is at
+  least, which the formula hands to the walk along a ray as the number `gap`, and the point of c's cycle nearest 0:
+  in the Mandelbrot picture the flat part starts there and not at 0 (a group of its own, for the colours only), so
+  the colours tell the bulbs apart right up to their edges. Cycles as long as the iterations are found: with 24, of
+  36,356 places of a grid that stay for 20,000 rounds 36,234 lie in a bulb it finds, and none it finds leaves. In
+  single precision the heights differ by 0.000004 at most.
+- **Its Mandelbrot picture: a balloon on every bulb.** Every place is a c of its own, so the ball changes from place
+  to place. The disc at −1 has mu = 4·(c + 1): its balloon is exactly the ball of radius a quarter. The heart has
+  mu = 1 − √(1 − 4c): half high over 0 and 0.65 at its highest, at c = −0.31. The bulbs of cycle 3 are 0.094 high,
+  of cycle 4 0.059, of cycle 5 0.039. Every edge comes down to 0 as a ball's does. Against the rule in plain numbers,
+  from above: all 1,702 places over a bulb are met, 99 in 100 within 0.001 of the rule's height (a quarter of a
+  pixel), the worst 0.0023; zoomed in five times on the bulbs of the top, 2,711 of 2,712, 99 in 100 within 0.0004.
+- **Its Julia picture: a slab.** c is one c for the whole picture, so every place of the flat Julia set is set against
+  the same ball at the same spot, and only the height tells places apart: the flat Julia set stands with upright
+  walls, as thick as the Mandelbrot picture's balloon is high over that c (c = 0: 0.5, a drum and not a ball; the
+  Basilica 0.25; the Rabbit 0.094; a c in no bulb: nothing). So the Mandelbrot picture is the map of the Julia
+  pictures, of how thick each is. What a balloon on a bulb of a Julia set needs is where in that bulb a place lies,
+  and the formula never asks it: mu says where c lies in its bulb of the Mandelbrot set.
+- **No rule with one start for both is known that blows up both.** Where in its own bulb a place of a Julia set lies
+  has a measure too, but no formula gives it from the place's path (one does where c is the middle of a bulb of the
+  Mandelbrot set, and even then it takes knowing which bulb the place lies in). Two rules of one step were measured
+  in its place. Squaring the disc under a place with its middle (h ← h·(2·|x + i·y| + |h|), the rule this formula had
+  before) gives a cone on every bulb in both pictures, never too high: against the height the disc rule asks, 85% of
+  the volume for the Basilica, 75% for the Rabbit, 17% of the Mandelbrot set's. Squaring the point's distance from 0
+  in space (h ← h·√(2·|x + i·y|² + h²)) gives the ball for c = 0 and for every other c a cushion with upright walls:
+  the Basilica 0.67 high over 0, 0.49 where its bulbs meet and still 0.28 at its edge; its Mandelbrot picture is a
+  low dome, 0.25 over 0 and 0.076 where the heart and the disc meet.
+- **Drawn by walking to the solid** in both pictures: the slab's walls are upright, and no estimate knows the
+  height of a balloon.
 
 **Version 1** is the rule of `learning-tool/site_formula/clean.html` (tag `formula-v1`) as nodes: the point lies down
 beside the nearest of three pages, it is squared and the height with it, and a point laid down beyond a line's end
