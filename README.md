@@ -161,8 +161,11 @@ height by 2·r·m, c is added. No test, no fold, no table, nothing looked up, an
   height goes h ← h·|h| + (the height of the place), the flat formula on the line to the right of 0, where the
   flat Mandelbrot set ends at a quarter too. 0.20 over 0.2 and over −0.25, 0.10 over −0.5, 0.026 where the heart and
   the disc meet, 0.042 over −1 (the disc has radius 0.25), 0.018 over the Rabbit's c. Any square that sends the top
-  to the top and squares the distance from 0 gives that quarter, and those are the two things the Julia balloons
-  need.
+  to the top and squares the distance from 0 gives that quarter. The Julia balloons do not need the top to go to
+  the top. Tried off the page: with the sign of the height turned at every step (h ← −2·r·h·m) the solid of a c on
+  the page is the same (0 of 5,360 cells of the Basilica's differ, 0 of 3,236 of the Rabbit's), and the Mandelbrot
+  picture is 1.10 high over 0, 0.130 over −1 and 0.247 over the bulb on top of the heart, whose radius is 0.094:
+  too tall where this one is flat.
 - **The rules it replaces left the flat part alone** and only made a height, h ← h·t. t = √(2·a + (r − a)²): the ball
   for c = 0 and every bulb pinched apart, but the height over a bulb is the square root of its size (Basilica 0.704,
   0.496, 0.295, 0.260, 0.167 over the five bulbs above: 1.5 to 6.4 radii), so a small bulb is taller than it is
@@ -204,10 +207,12 @@ in.
   and back, and the upright page's at 0.644 on the h axis, top and bottom (over 0 the solid is 0.786 high, as far as
   the flat Basilica reaches along its upright axis). Seen from above, 15 of 7,234 places outside the flat Basilica
   have solid above them.
-- **One direction on each page does not inflate, and no such square can avoid that.** A square that is the flat
-  square on both pages sends a small ball at +x to +x as it is, and a small ball at −x to +x turned inside out: each
-  page asks for a half turn within itself there, and the one way to do both is to send every direction to its
-  opposite. Somewhere between the two it must squash. Here: how much a step off the page grows, over how much the
+- **One direction on each page does not inflate. A square that is smooth along the x axis cannot avoid that; a
+  square that is not smooth there can (see "What else was tried").** A square that is the flat square on both pages
+  sends a small ball at +x to +x as it is. If it is smooth at −x it sends a small ball there to +x turned inside
+  out: each page asks for a half turn within itself there, and the one smooth way to do both is to send every
+  direction to its opposite. Somewhere between the two it must squash: this square turns 39,800 of 79,600
+  directions inside out and the rest not. Here: how much a step off the page grows, over how much the
   page grows there, by the direction on the page from +x. Flat page: 1 at 0°, 1.25 at 60°, 1 at 90°, 0.25 at 120°,
   0 at 128°, −1 at 180°. Upright page: 1 at 0°, 0 at 52°, −1 at 90°, −1.25 at 120°, −1 at 180°. A bulb in the
   direction of the 0 is not a ball.
@@ -235,6 +240,19 @@ in.
   Basilica has 1.41). The quaternion with its growth off the page sharpened: a ring round every balloon. A turn
   that is also 0 half way between the pages, t = y·h·(y² − h²) ÷ ((y² + h²)·r): those two planes become pages too,
   and the bulb round 0 carries eight bulbs.
+- **Tried: a square with no direction that does not inflate.** It is not smooth along the negative half of the x
+  axis: it winds a small ring round that half three times round it, as Inflated winds a ring round its upright
+  axis twice. It is the flat square on both pages, it turns none of 79,600 directions inside out, and a step off a
+  page grows as much as the page does (1.000 at 30°, 60°, 90°, 120°, 150° and 170° on both pages). The Basilica's
+  bulb at 0.644 reaches 0.067 along its page and 0.065 off it. Its Mandelbrot picture is two thin plates that
+  cross: at x = −0.12 it reaches 0.882 on a page and 0.238 half way between (this square: 0.660), and the disc
+  round −1 0.287 and 0.042 (this square: 0.283). Its twin, with the line on the positive half of the x axis, turns
+  every direction inside out alike, and a step off a page lands on the other side of the page: the same bulbs in
+  the Basilica, and a Mandelbrot picture that is too thick in places and thin in others (0.882 and 1.069 at
+  x = −0.12; 0.287 and 0.130 for the disc round −1; 0.765 over the bulb on top of the heart, whose radius is
+  0.094). In the squares tried, the heights that c adds pile up round a cycle when a step off the page keeps its
+  side all the way round, and cancel when it changes side an odd number of times. This square does some of each,
+  and the direction that does not inflate is where it changes from one to the other.
 - **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
 
 **Balloons from c's bulb (looked up, not iterated)**, discarded, is what Inflated was before: a balloon on every bulb

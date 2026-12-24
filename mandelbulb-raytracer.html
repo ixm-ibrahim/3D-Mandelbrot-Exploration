@@ -576,11 +576,13 @@ const inflProg = () => ({
 //     the same growth as the page has there, so a bulb there lands as a ball (Basilica, the bulb at 0.644 on the y
 //     axis reaches 0.067 from its middle along the page and 0.068 off the page; the quaternion's reaches 0.451 off
 //     the page).
-// What no such square can do: one that is the flat square on both pages sends a small ball at −x to +x turned inside
-// out (each page asks for a half turn within itself there, and the one way to do both is to send every direction to
-// its opposite), and a small ball at +x as it is. In between it must squash. Here the squash sits in one direction on
-// each page, 128° from +x on the flat page and 52° on the upright page: there a step off the page does not grow, and
-// a bulb is not a ball.
+// What a square that is smooth along the x axis cannot do: one that is the flat square on both pages sends a small
+// ball at +x as it is, and, if it is smooth at −x, a small ball there to +x turned inside out (each page asks for a
+// half turn within itself there, and the one smooth way to do both is to send every direction to its opposite). In
+// between it must squash. Here the squash sits in one direction on each page, 128° from +x on the flat page and 52°
+// on the upright page: there a step off the page does not grow, and a bulb is not a ball.
+// A square that is not smooth along the negative x axis (it winds a small ring round it three times) has no such
+// direction. Tried off the page: its Julia bulbs are balls, its Mandelbrot picture two thin plates (see the README).
 // Off the pages the square is not the same for a point and for the point opposite it, so the Basilica's solid is not
 // quite the same left and right (3 cells in 100 of a grid differ).
 const infl2Prog = () => ({
