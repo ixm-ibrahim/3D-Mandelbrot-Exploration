@@ -96,8 +96,8 @@ The formula panel shows the chosen formula as numbered nodes in three lists: bef
 and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
 sets**, the same two as in the settings. The formula list has three parts: existing formulas (Custom stands with
-them), attempts we are working on (Inflated, Inflated on two pages), attempts we have discarded (Blank, Version 1,
-Version 2, Balloons from c's bulb); "Filed under" moves an attempt from one of its two parts to the other.
+them), attempts we are working on (Inflated, Inflated on two pages, Two pages, two hidden numbers), attempts we have
+discarded (Blank, Version 1, Version 2, Balloons from c's bulb); "Filed under" moves an attempt from one of its two parts to the other.
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
   (less than, and, or, not, pick), and those of points (dot, cross, unit, a point from parts). A node shows its own
@@ -120,8 +120,9 @@ Version 2, Balloons from c's bulb); "Filed under" moves an attempt from one of i
 - The **player** at the top of the panel runs the picture through the iterations, from 0 to the most.
 - The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c,
-  **Custom**, which is a box of GLSL in place of nodes, **Inflated** (below), and the discarded Blank (only z + c),
-  **Version 1**, **Version 2** and **Balloons from c's bulb** (below).
+  **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages** and **Two pages, two
+  hidden numbers** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2** and **Balloons from
+  c's bulb** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
 of Version 1, so that the two are read side by side: the point is turned about the z axis onto the upright half page
@@ -255,6 +256,58 @@ in.
   and the direction that does not inflate is where it changes from one to the other.
 - **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
 
+**Two pages, two hidden numbers** is z·z + c with the flat fractal on the flat page (h = 0) and on the upright page
+(y = 0), and between the pages a skin that settles. One formula for both pictures, with only the start different. A
+point carries five numbers: x, y, h, and two hidden numbers u and b, which start at 0 and to which c adds nothing.
+3 nodes before the iterations (the start, u = 0, b = 0) and 61 nodes an iteration, of ×, +, −, ÷ and √: the shares
+and w (a group of 13 nodes), the square (24), f (12), all five times f (11), c is added. No test, no fold, no table,
+and no node asks which picture it is in.
+
+- **The square of the five numbers.** sy = y² ÷ (y² + h²) and sh = h² ÷ (y² + h²) are the shares of y and of h in
+  the sideways part of the point, and w = y²·h² ÷ (y² + h²). Then x ← x² − y² − h² + w, y ← 2·(x·y − sh·h·u),
+  h ← 2·(x·h − sy·y·u), u ← 2·(x·u + y·h), b ← 2·√(x² + y² + h² − w)·b + w + u² + b², all five times
+  f = r² ÷ (how far the new five are from 0), r how far the old five are from 0, and c is added to x, y and h. The
+  fourth part of the point holds √(u² + b²), so the test "has the point left" counts all five.
+- **On each page it is the flat square.** On the flat page h, u and b are 0 and stay 0, w is 0 and f is 1:
+  (x² − y², 2·x·y). On the upright page y, u and b are 0 and stay 0: (x² − h², 2·x·h). Measured with the rule in
+  plain numbers: the two cuts of the Mandelbrot picture differ from the flat Mandelbrot set at 0 of 160,000 places
+  each, and so do the two cuts of the Basilica's solid and of San Marco's (c = −0.75) from the flat sets. The
+  Rabbit's cut along the flat page is the flat Rabbit (0 of 160,000); its cut along the upright page is not (8,804
+  differ), since adding its c lifts a point off the upright page every round.
+- **For c = 0 the solid is the ball of radius 1.** f sets the distance of the new five numbers from 0 to r². The
+  solid reaches 1.000 from 0 in each of six directions tried.
+- **Beside a page a step off the page grows as much as the page does.** Beside the flat page (h small) the shares
+  are 1 and 0 and w is h², up to the next power of h: x + i·y is squared, the pair h + i·u is multiplied by twice
+  x + i·y, and b takes h² + u² + b², which is what the step off the page would add to the length of the square. It
+  does not go back to x. Beside the upright page it is the same with y and h changed round, and u is one number for
+  both. Basilica: the bulb at 0.644 on the y axis reaches 0.066 from its middle along the page and 0.069 off it, and
+  the bulb at 0.644 on the h axis the same: balls. The bulb round −1 reaches 0.244 along y and along h and 0.237
+  half way between.
+- **w is what keeps the skin still.** w is the part of y² + h² that goes to b and not back to x. With w = 0
+  everywhere all of it goes back, and a band of the skin half way between the pages settles on no cycle. With twice
+  w the solid is nearly the same as with w (the disc round −1 is more pinched between the pages). How much w is
+  taken is the one choice in the rule.
+- **The same for a point and the point opposite it.** The hidden numbers start at 0, so the first square of −z is
+  the first square of z. 0 of 1,240 cells of a grid of the Basilica's solid differ from the cell opposite.
+- **Its Mandelbrot picture has the flat Mandelbrot set on both pages, and a smooth skin between them.** The bulb on
+  top of the heart is there four times and not as a ring: at x = −0.12 the solid reaches 0.881 from the x axis
+  along y and along h, and 0.666 half way between. The heart is as far out between the pages as on them: 0.636 on a
+  page and 0.644 half way between at x = 0; 0.624 and 0.641 at x = −0.3; 0.518 and 0.524 at x = −0.5; 0.545 and
+  0.516 at x = 0.2. The disc round −1 is flatter between the pages: 0.250 on a page, 0.233 half way between. On a
+  cut across the x axis at x = 0.2, 8 of 8,836 places of the solid have settled on no cycle of up to 40 points after
+  600 rounds (Inflated on two pages: 18 of 100); at x = −0.12, 24 of 14,204. Seen from above, 40 of 15,820 places
+  outside the flat Mandelbrot set have solid above them: the dent of the heart, which the upright page's heart
+  covers. Seen along the x axis the dent shows as four shallow grooves between the two pages.
+- **Bulbs stand on the two pages only.** A bulb of the flat page that lies off the x axis (the bulb on the side of
+  the heart) is a balloon with the flat page's bulbs round its rim and none on top. A bulb on the x axis (the heart,
+  the disc round −1) carries the bulbs of both pages.
+- **What is wrong: just outside the flat Mandelbrot set a Julia solid is a hollow shell and not dust.** The second
+  hidden number makes orbits the flat rule does not have: a point off the pages can settle with b not 0 (for
+  c = 0.32: at x = 0.522, b = 0.304). For c on the x axis the solid is whole at 0.25 and is hollowed out from the
+  pages as c grows: of a cube of side 2.4 round 0, after 400 rounds 31 of 100 places stay at c = 0.25, 8.9 at 0.27, 4.2 at 0.32 and
+  none at 0.36. On the pages themselves the hidden numbers stay 0 and the cut is the flat dust.
+- **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
+
 **Balloons from c's bulb (looked up, not iterated)**, discarded, is what Inflated was before: a balloon on every bulb
 of the Mandelbrot set, exact, but not by z·z + c started at 0. The height is not iterated: it is set once against a
 ball that a search finds (one operation before the iterations), and a round only squares the result (h ← h·|h|).
@@ -364,8 +417,8 @@ stands up again.
   need this, since the rule tears space and an estimate is wrong beside a tear, and so does Inflated, whose height
   is no distance an estimate knows (the discarded Balloons from c's bulb says itself how long a step may be, in the
   number `gap`). More steps a ray.
-- "As the formula needs" (the default) takes the walk for Inflated, Version 1, Version 2 and Balloons from c's bulb,
-  and the radius elsewhere.
+- "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Two pages, two hidden
+  numbers, Version 1, Version 2 and Balloons from c's bulb, and the radius elsewhere.
 
 ## Building and checking
 

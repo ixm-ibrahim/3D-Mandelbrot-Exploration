@@ -619,6 +619,86 @@ const infl2Prog = () => ({
   post: [],
 });
 
+// Two pages, two hidden numbers: z·z + c where the flat fractal lies on the flat page (h = 0) and stands on the
+// upright page (y = 0), and the skin between the pages is smooth. One formula for both pictures; only the start
+// differs. A point carries five numbers: x, y, h, and two hidden numbers u and b that are 0 at the start and to
+// which c adds nothing. sy = y² / (y² + h²) and sh = h² / (y² + h²) are the shares of y and of h in the sideways
+// part of the point, and w = y²·h² / (y² + h²), which is 0 on both pages. The square:
+//   x  <-  x² − y² − h² + w
+//   y  <-  2·(x·y − sh·h·u)
+//   h  <-  2·(x·h − sy·y·u)
+//   u  <-  2·(x·u + y·h)
+//   b  <-  2·sqrt(x² + y² + h² − w)·b + w + u² + b²
+// then all five times f = r² / (how far the new five are from 0), r how far the old five are from 0, then c is added
+// to x, y and h.
+// What the square does:
+//   on the flat page h, u and b are 0 and stay 0: (x² − y², 2·x·y), the flat square, and f is 1. On the upright page
+//     y, u and b are 0 and stay 0: (x² − h², 2·x·h), the flat square standing up. So the cut along each page is the
+//     flat fractal, and what the flat fractal carries on its rim (the bulb on top of the heart) stands on both pages.
+//   it squares the distance of the five numbers from 0 (that is what f is for), so the solid for c = 0 is the ball.
+//   beside the flat page (h small) it is, up to h², the square of a number x + i·y, twice that number times a second
+//     number h + i·u, and a fifth number that takes up what is left of the length: a step off the page grows as much
+//     as the page does, so a bulb carries a balloon. Beside the upright page it is the same with y and h changed
+//     round. The two shares say which of the two it is, and u is one number for both.
+//   w is the part of y² + h² that does not go back to x: it goes to b. With w = 0 everywhere all of it goes back, and
+//     the skin between the pages does not settle. Twice w gives nearly the same solid as w.
+//   b only ever grows by what it is given and by itself, and nothing reads it but the length: it is where the length
+//     goes that the other four do not keep.
+// The second hidden number makes orbits that the flat rule does not have: for a c on the flat page just outside the
+// flat Mandelbrot set (0.25 < c < 0.34 on the x axis) points off the pages settle with b not 0, and the Julia solid
+// is a hollow shell and not dust.
+// z.w holds how big the two hidden numbers are, so that the test "has the point left" counts all five.
+const two5Prog = () => ({
+  pre: [start(),
+    op('set', 'u', '0', null, null, 'the first hidden number: it starts at 0 in both pictures'),
+    op('set', 'b', '0', null, null, 'the second hidden number: it starts at 0 in both pictures')],
+  iter: [
+    grp('The shares of y and of h, and w', 'worked out from the five numbers as they are before the square: x, y, h (the point) and the two hidden numbers u and b', [
+      op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'), op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
+      op('mul', 'uu', 'u', 'u', null, 'u·u, u the first hidden number'), op('mul', 'bb', 'b', 'b', null, 'b·b, b the second hidden number'),
+      op('add', 's', 'yy', 'hh', null, 'y² + h²: how far the point is from the x axis, squared'),
+      op('add', 'rr', 'xx', 's', null, 'x² + y² + h²'), op('add', 'rr', 'rr', 'uu', null, 'and u²'),
+      op('add', 'rr', 'rr', 'bb', null, 'r² = x² + y² + h² + u² + b²: how far the five numbers are from 0, squared'),
+      op('add', 'den', 's', '1e-30', null, 'y² + h², and a number too small to change anything else: on the x axis the shares are then 0 ÷ a little, not 0 ÷ 0'),
+      key(op('div', 'sy', 'yy', 'den', null, 'the share of y: y² ÷ (y² + h²). 1 on the flat page, 0 on the upright page')),
+      key(op('div', 'sh', 'hh', 'den', null, 'the share of h: h² ÷ (y² + h²). 0 on the flat page, 1 on the upright page')),
+      key(op('mul', 'w', 'yy', 'sh', null, 'w = y²·h² ÷ (y² + h²): 0 on both pages')),
+    ]),
+    grp('The square of the five numbers', 'on the flat page it is the flat square (x² − y², 2·x·y), on the upright page the flat square standing up (x² − h², 2·x·h), and the hidden numbers stay 0 on both', [
+      op('sub', 'nx', 'xx', 's', null, 'x² − y² − h²'), key(op('add', 'nx', 'nx', 'w', null, 'along the x axis: x² − y² − h² + w')),
+      op('mul', 'ny', 'z.x', 'z.y', null, 'x·y'), op('mul', 't', 'sh', 'z.z', null, 'sh·h'), op('mul', 't', 't', 'u', null, 'sh·h·u'), op('sub', 'ny', 'ny', 't', null, 'x·y − sh·h·u'),
+      key(op('mul', 'ny', 'ny', '2', null, 'along the y axis: 2·(x·y − sh·h·u)')),
+      op('mul', 'nh', 'z.x', 'z.z', null, 'x·h'), op('mul', 't', 'sy', 'z.y', null, 'sy·y'), op('mul', 't', 't', 'u', null, 'sy·y·u'), op('sub', 'nh', 'nh', 't', null, 'x·h − sy·y·u'),
+      key(op('mul', 'nh', 'nh', '2', null, 'the height: 2·(x·h − sy·y·u)')),
+      op('mul', 'nu', 'z.x', 'u', null, 'x·u'), op('mul', 't', 'z.y', 'z.z', null, 'y·h'), op('add', 'nu', 'nu', 't', null, 'x·u + y·h'),
+      key(op('mul', 'nu', 'nu', '2', null, 'the first hidden number: 2·(x·u + y·h)')),
+      op('add', 't', 'xx', 's', null, 'x² + y² + h²'), op('sub', 't', 't', 'w', null, 'x² + y² + h² − w'), op('sqrt', 't', 't', null, null, '√(x² + y² + h² − w)'),
+      op('mul', 't', 't', 'b', null, '√(x² + y² + h² − w)·b'), op('mul', 'nb', 't', '2', null, '2·√(x² + y² + h² − w)·b'),
+      op('add', 'nb', 'nb', 'w', null, 'and w'), op('add', 'nb', 'nb', 'uu', null, 'and u²'),
+      key(op('add', 'nb', 'nb', 'bb', null, 'the second hidden number: 2·√(x² + y² + h² − w)·b + w + u² + b²')),
+    ]),
+    grp('f = r² ÷ how far the new five numbers are from 0', 'times f the new five numbers are r² from 0: the distance from 0 is squared, as the flat square does. f is 1 on both pages', [
+      op('mul', 'n', 'nx', 'nx', null, 'the new x, squared'), op('mul', 't', 'ny', 'ny', null, 'the new y, squared'), op('add', 'n', 'n', 't'),
+      op('mul', 't', 'nh', 'nh', null, 'the new height, squared'), op('add', 'n', 'n', 't'),
+      op('mul', 't', 'nu', 'nu', null, 'the new u, squared'), op('add', 'n', 'n', 't'),
+      op('mul', 't', 'nb', 'nb', null, 'the new b, squared'), op('add', 'n', 'n', 't', null, 'how far the new five numbers are from 0, squared'),
+      op('sqrt', 'n', 'n', null, null, 'how far the new five numbers are from 0'),
+      op('add', 'n', 'n', '1e-30', null, 'and a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
+      key(op('div', 'f', 'rr', 'n', null, 'f: 1 on both pages, less than 1 off them')),
+    ]),
+    grp('All five times f', 'x, y and h go into the point, u and b are kept for the next round, and the fourth part of the point holds how big u and b are together', [
+      op('mul', 'nx', 'nx', 'f', null, 'the new x, times f'), op('mul', 'ny', 'ny', 'f', null, 'the new y, times f'), op('mul', 'nh', 'nh', 'f', null, 'the new height, times f'),
+      key(op('mul', 'u', 'nu', 'f', null, 'the first hidden number, kept for the next round')),
+      key(op('mul', 'b', 'nb', 'f', null, 'the second hidden number, kept for the next round')),
+      key(op('pt', 'z', 'nx', 'ny', 'nh', 'the new point')),
+      op('mul', 't', 'u', 'u', null, 'u·u'), op('mul', 'n', 'b', 'b', null, 'b·b'), op('add', 't', 't', 'n', null, 'u² + b²'), op('sqrt', 't', 't', null, null, 'how big the two hidden numbers are together'),
+      op('set', 'z.w', 't', null, null, 'the fourth part of the point: the test "has the point left" then counts all five numbers'),
+    ]),
+    op('add', 'z', 'z', 'c', null, 'c is added to x, y and the height (in the Mandelbrot picture that is the height of the place). The hidden numbers get nothing'),
+  ],
+  post: [],
+});
+
 // Balloons from c's bulb: looked up, not iterated (discarded: its Mandelbrot picture is not z·z + c started at 0, and
 // its Julia picture is a slab). One node program for both pictures; only the start differs.
 // c's bulb is tested whole, not place by place: in its own measure (mu, see bulbAt in the shader) every bulb of the
@@ -688,6 +768,7 @@ const FORMULAS = {
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
   infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
+  two5: { name: 'Two pages, two hidden numbers (bulbs on both pages)', kind: 'now', prog: two5Prog, de: 2, deM: 2 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
