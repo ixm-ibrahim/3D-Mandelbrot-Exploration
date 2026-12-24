@@ -516,41 +516,44 @@ const v2Prog = () => ({
 });
 // Inflated: z·z + c with a height. One formula for both pictures; only the start differs (Mandelbrot: z = 0, c = the
 // place, its height too. Julia: z = the place, c = the picked c).
-//   x + i·y  <-  (x + i·y)² + c        the flat part: the flat formula, whatever the height
-//   h        <-  h·t + (the height of c),   t = sqrt(2·a + (r − a)²)
-// a = |x + i·y| is how far the shadow of the point is from 0, r = sqrt(a² + h²) how far the point is from 0 in space.
-// No test, no fold, no table, no number to set: the same nodes run in both pictures. Four steps: t is worked out, the
-// flat part is squared, the height is multiplied by t, c is added.
-// What t does:
-//   on the ball of radius 1 round 0 (r = 1): t² = 2·a + (1 − a)² = 1 + a², and h²·(1 + a²) + a⁴ = 1 when h² = 1 − a².
-//     A step sends that ball to itself, so the solid for c = 0 is the ball of radius 1.
-//   at a small height: t = sqrt(2·a), the square root of how much the step stretches the page (2·a). A height at an
-//     edge is carried away as the page is, only slower, so every solid comes down to 0 at every edge of the flat
-//     fractal and at every pinch: the bulbs stand apart, each under its own balloon.
-// The shadow of the solid and its cut at height 0 are the flat fractal (the flat part never reads the height).
-// What it does not do: a small bulb is taller than it is wide. Its width shrinks by the whole stretch of the page
-// along the rounds that carry it onto the big bulb, its height by the square root of that only. The height over a
-// bulb's middle is the square root of the bulb's size (its conformal radius): 0.70 over a bulb of size 0.50, 0.50
-// over 0.25, 0.17 over 0.03. For the bulbs to be in proportion a small height has to be stretched as much as the
-// page (2·a), and the ball needs sqrt(2) at its rim, where 2·a is 2: one rule that reads the point alone cannot do
-// both. Its neighbours: t = sqrt(2·a² + h²) squares the distance from 0 in space (the ball, every other solid with
-// upright walls); t = sqrt(4·a² + h²) puts a dome on every bulb as high as the bulb is big, in proportion, and for
-// c = 0 that dome is h = 1 − a², no ball.
+// The square of a point (x, y, h). a = |x + i·y| is how far its shadow on the flat page is from 0, r = sqrt(a² + h²)
+// how far the point is from 0 in space, and m = (a² + h²) / (a² + 2·h²): 1 on the page, ½ straight above 0.
+//   x + i·y  <-  (x + i·y)²·m       the flat square, pulled in the more the higher the point is
+//   h        <-  2·r·h·m
+// then c is added. No test, no fold, no table: the same nodes run in both pictures.
+// What the square does:
+//   it squares the distance of the point from 0 in space: (a²·m)² + (2·r·h·m)² = m²·(a² + 2·h²)² = r⁴. The ball of
+//     radius 1 round 0 lands on itself, so the solid for c = 0 is that ball.
+//   near the page m is 1 and r is a: the height grows 2·a times, as much as the square stretches the page there. A
+//     small ball that stands on the page lands as a ball, so a bulb carries a balloon in proportion to its width.
+//   straight above 0 it sends (0, 0, h) to (0, 0, h·|h|): the top goes to the top. (The Mandelbulb's square folds the
+//     top over to the far side; its tears and the material round its cut come from there.)
+//   on the page (h = 0) it is the flat square, so the cut at height 0 is the flat fractal.
+// The flat part reads the height, so the shadow of the solid is the flat fractal by measure and not by build: in
+// plain numbers the solid stands out past the flat outline by at most 0.002 (Rabbit).
+// The rules this one replaces left the flat part alone and only made a height: h <- h·t with t = sqrt(2·a + (r − a)²)
+// (the ball, and small bulbs taller than wide), sqrt(2·a² + h²) (the ball, and upright walls), sqrt(4·a² + h²) (a
+// dome on every bulb in proportion, and no ball). With the flat part left alone the ball and the proportion shut
+// each other out: at its rim the ball asks a small height to grow √2 times where the page grows 2 times.
 const inflProg = () => ({
   pre: [start()],
   iter: [
-    grp('t = √(2·|x + i·y| + (r − |x + i·y|)²)', 'what the height is multiplied by, worked out from the point as it is before the square. r is how far the point is from 0 in space', [
-      op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'), op('add', 's', 'xx', 'yy', null, '|x + i·y|²'),
-      op('sqrt', 'a', 's', null, null, 'a = |x + i·y|: how far the shadow of the point is from 0'),
-      op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'), op('add', 'r', 's', 'hh', null, '|x + i·y|² + h²'),
-      op('sqrt', 'r', 'r', null, null, 'r: how far the point is from 0 in space'),
-      op('sub', 'd', 'r', 'a', null, 'r − a: 0 on the flat page, more the higher the point'), op('mul', 'd', 'd', 'd', null, '(r − a)²'),
-      op('mul', 't', 'a', '2', null, '2·a: how much the square stretches the page at this place'),
-      op('add', 't', 't', 'd', null, '2·a + (r − a)²'),
-      op('sqrt', 't', 't', null, null, 't: the square root of that'),
+    grp('m = (a² + h²) ÷ (a² + 2·h²), and r', 'worked out from the point as it is before the square. a is how far the shadow of the point is from 0, r how far the point is from 0 in space', [
+      op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'),
+      op('add', 's', 'xx', 'yy', null, 'a²: how far the shadow of the point is from 0, squared'),
+      op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
+      op('add', 'rr', 's', 'hh', null, 'r² = a² + h²: how far the point is from 0 in space, squared'),
+      op('add', 'den', 'rr', 'hh', null, 'a² + 2·h²'),
+      op('add', 'den', 'den', '1e-30', null, 'a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
+      key(op('div', 'm', 'rr', 'den', null, 'm: 1 on the flat page, ½ straight above 0')),
+      key(op('sqrt', 'r', 'rr', null, null, 'r: how far the point is from 0 in space')),
     ]),
     COMPLEX.csq[1](),
-    op('mul', 'z.z', 'z.z', 't', null, 'the height, times t'),
+    op('mul', 'z.x', 'z.x', 'm', null, 'the flat part, times m'),
+    op('mul', 'z.y', 'z.y', 'm', null, 'the flat part, times m: the higher the point was, the more its shadow is pulled in'),
+    op('mul', 't', 'r', '2', null, '2·r'),
+    op('mul', 't', 't', 'm', null, '2·r·m'),
+    op('mul', 'z.z', 'z.z', 't', null, 'the height, times 2·r·m'),
     op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place)'),
   ],
   post: [],
