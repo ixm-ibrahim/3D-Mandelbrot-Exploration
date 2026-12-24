@@ -96,8 +96,8 @@ The formula panel shows the chosen formula as numbered nodes in three lists: bef
 and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
 sets**, the same two as in the settings. The formula list has three parts: existing formulas (Custom stands with
-them), attempts we are working on (Inflated), attempts we have discarded (Blank, Version 1, Version 2, Balloons
-from c's bulb); "Filed under" moves an attempt from one of its two parts to the other.
+them), attempts we are working on (Inflated, Inflated on two pages), attempts we have discarded (Blank, Version 1,
+Version 2, Balloons from c's bulb); "Filed under" moves an attempt from one of its two parts to the other.
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
   (less than, and, or, not, pick), and those of points (dot, cross, unit, a point from parts). A node shows its own
@@ -172,6 +172,70 @@ height by 2·r·m, c is added. No test, no fold, no table, nothing looked up, an
   ball is 0.24 high, and a step has to multiply that height by 1.39; a bulb of the Basilica has a place as far from
   0 and as high on its balloon, and there the step has to multiply it by about 1.9.
 - **Drawn by walking to the solid** in both pictures: no estimate knows its height.
+
+**Inflated on two pages** is z·z + c with the flat fractal on two pages at once: the flat page (h = 0) and the
+upright page (y = 0), which is the flat page turned a quarter about the x axis. One formula for both pictures, with
+only the start different. 29 nodes an iteration, of ×, +, −, ÷ and √: r and the turn t (a group of 9 nodes), the
+square (10), k (8), every part times k, c is added. No test, no fold, no table, and no node asks which picture it is
+in.
+
+- **The square of a point (x, y, h).** r = √(x² + y² + h²) is how far the point is from 0, and the turn is
+  t = y·h ÷ r. Then x ← x² − y² − h², y ← 2·(x·y − t·h), h ← 2·(x·h + t·y), every part times
+  k = r² ÷ √(r⁴ + 4·t²·(y² + h²)), and c is added.
+- **On each page it is the flat square.** On the flat page h = 0, so t = 0 and k = 1: (x² − y², 2·x·y, 0). On the
+  upright page y = 0, so t = 0 and k = 1: (x² − h², 0, 2·x·h). Measured with the rule in plain numbers: the cut of
+  the Basilica's solid along the flat page and the cut along the upright page differ from the flat Basilica at 0 of
+  160,000 places each; the two cuts of the Mandelbrot picture differ from the flat Mandelbrot set at 0 of 160,000
+  each. The Rabbit's cut along the flat page is the flat Rabbit (0 of 160,000); its cut along the upright page is
+  not (15,420 differ): the Rabbit's c has a y part, and adding it lifts a point off the upright page every round.
+- **For c = 0 the solid is the ball of radius 1.** k sets the distance of the new point from 0 to r², the square of
+  what it was.
+- **Without the turn it is the quaternion square, and a bulb is a ring.** With t = 0 everywhere the rule is the
+  quaternion's: the one square made of ×, + and − alone that is the flat square on both pages and squares the
+  distance from 0. It grows a step off a page 2·x times, where the page itself grows 2·|x + i·y| times: nothing at
+  all where x = 0. The Basilica's bulb at 0.644 on the y axis reaches 0.067 from its middle along the page; in the
+  quaternion's solid it reaches 0.451 off the page, round the x axis as a ring. The turn swings the part (y, h)
+  about the x axis, and at x = 0 it gives a step off either page the growth the page has there. The same bulb then
+  reaches 0.068 off the page: a ball.
+- **Every balloon is round, and bulbs stand on it.** Basilica, how far the solid reaches from the middle of a bulb
+  along y, along h, and half way between the two: 0.245, 0.245, 0.234 (the bulb round −1); 0.087, 0.087, 0.084
+  (round 1.414); 0.472 half way between for the bulb round 0, where the widest disc that fits in the flat bulb has
+  radius 0.469. The bulb round 0 carries four bulbs round its middle: the flat page's at 0.644 on the y axis, front
+  and back, and the upright page's at 0.644 on the h axis, top and bottom (over 0 the solid is 0.786 high, as far as
+  the flat Basilica reaches along its upright axis). Seen from above, 15 of 7,234 places outside the flat Basilica
+  have solid above them.
+- **One direction on each page does not inflate, and no such square can avoid that.** A square that is the flat
+  square on both pages sends a small ball at +x to +x as it is, and a small ball at −x to +x turned inside out: each
+  page asks for a half turn within itself there, and the one way to do both is to send every direction to its
+  opposite. Somewhere between the two it must squash. Here: how much a step off the page grows, over how much the
+  page grows there, by the direction on the page from +x. Flat page: 1 at 0°, 1.25 at 60°, 1 at 90°, 0.25 at 120°,
+  0 at 128°, −1 at 180°. Upright page: 1 at 0°, 0 at 52°, −1 at 90°, −1.25 at 120°, −1 at 180°. A bulb in the
+  direction of the 0 is not a ball.
+- **Not the same for a point and the point opposite it.** On the pages the square of −z is the square of z; off
+  them the turn makes them differ. The Basilica's solid is therefore not quite the same left and right: 298 of 9,927
+  cells of a grid differ from their mirror.
+- **Its Mandelbrot picture has the flat Mandelbrot set on both pages, and a rough heart between them.** The bulb on
+  top of the heart is there four times and not as a ring: at x = −0.12 the solid reaches 0.882 from the x axis
+  along y and along h, and 0.660 half way between (the quaternion: 0.882 all round). The disc round −1 is a ball:
+  0.288, 0.288, 0.284. The heart is not: at x = 0.2 it reaches 0.546 on the pages and 0.684 between them, and
+  between the pages its skin is wisps. On a cut across the x axis at x = 0.2, 18 of 100 places of the solid have
+  settled on no cycle of up to 40 points after 600 rounds (5 of 100 on a page), and seen from above 375 of 7,864
+  places outside the flat Mandelbrot set have solid above them. Away from the pages the square is not the flat
+  square of anything, so the orbit of 0 there has no reason to settle the way it does on a page.
+- **A third page, as the Mandelbulb has it, needs a tear.** The Mandelbulb at power 2 shows the flat Basilica on all
+  three planes through two axes (its three cuts differ from the flat Basilica at 0 of 90,000 places each, the cut
+  across turned a quarter). Adding c pushes points off the page across, so that page holds no fractal of its own:
+  it shows one because a single square lays it onto the upright page. That cannot be done whole. The flat page asks
+  that (0, 1, 0) goes to (−1, 0, 0), the upright page that (0, 0, 1) goes to (−1, 0, 0) too, and a square on the
+  page across doubles the quarter turn between those two points into a half turn, which ends at (+1, 0, 0). The
+  Mandelbulb sends the points beside its upright axis to both: (0.001, 0, 0.7) to x = −0.49 and (0, 0.001, 0.7)
+  to x = +0.49.
+- **What else was tried, in plain numbers only.** A mix of two Inflated squares, one for each page, weighted by
+  which page is nearer: fins half way between the pages (that cut of the Basilica has area 4.25 where the flat
+  Basilica has 1.41). The quaternion with its growth off the page sharpened: a ring round every balloon. A turn
+  that is also 0 half way between the pages, t = y·h·(y² − h²) ÷ ((y² + h²)·r): those two planes become pages too,
+  and the bulb round 0 carries eight bulbs.
+- **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
 
 **Balloons from c's bulb (looked up, not iterated)**, discarded, is what Inflated was before: a balloon on every bulb
 of the Mandelbrot set, exact, but not by z·z + c started at 0. The height is not iterated: it is set once against a

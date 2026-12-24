@@ -558,6 +558,65 @@ const inflProg = () => ({
   ],
   post: [],
 });
+// Inflated on two pages: z·z + c where the flat fractal lies on the flat page (h = 0) and stands on the upright page
+// (y = 0), the flat page turned a quarter about the x axis. One formula for both pictures; only the start differs.
+// The square of a point (x, y, h), with r how far it is from 0 and the turn t = y·h / r:
+//   x  <-  x² − y² − h²
+//   y  <-  2·(x·y − t·h)
+//   h  <-  2·(x·h + t·y)
+// then every part times k = r² / sqrt(r⁴ + 4·t²·(y² + h²)), then c is added.
+// What the square does:
+//   on the flat page t is 0 and h is 0: (x² − y², 2·x·y, 0), the flat square. On the upright page t is 0 and y is 0:
+//     (x² − h², 0, 2·x·h), the flat square standing up. k is 1 on both. So the cut along each page is the flat fractal.
+//   it squares the distance of the point from 0 (that is what k is for), so the solid for c = 0 is the ball.
+//   with t = 0 everywhere it is the quaternion square, the one square made of ×, + and − alone that is the flat
+//     square on both pages and squares the distance from 0. That one grows a step off a page 2·x times where the
+//     page grows 2·|x + i·y| times: nothing at all where x = 0, and a bulb there is drawn out into a ring round the
+//     x axis. The turn swings the sideways part (y, h) about the x axis; at x = 0 it gives a step off either page
+//     the same growth as the page has there, so a bulb there lands as a ball (Basilica, the bulb at 0.644 on the y
+//     axis reaches 0.067 from its middle along the page and 0.068 off the page; the quaternion's reaches 0.451 off
+//     the page).
+// What no such square can do: one that is the flat square on both pages sends a small ball at −x to +x turned inside
+// out (each page asks for a half turn within itself there, and the one way to do both is to send every direction to
+// its opposite), and a small ball at +x as it is. In between it must squash. Here the squash sits in one direction on
+// each page, 128° from +x on the flat page and 52° on the upright page: there a step off the page does not grow, and
+// a bulb is not a ball.
+// Off the pages the square is not the same for a point and for the point opposite it, so the Basilica's solid is not
+// quite the same left and right (3 cells in 100 of a grid differ).
+const infl2Prog = () => ({
+  pre: [start()],
+  iter: [
+    grp('r, and the turn t = y·h ÷ r', 'worked out from the point as it is before the square. r is how far the point is from 0. t is 0 on the flat page (h = 0) and on the upright page (y = 0)', [
+      op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'), op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
+      op('add', 's', 'yy', 'hh', null, 'y² + h²: how far the point is from the x axis, squared'),
+      op('add', 'rr', 'xx', 's', null, 'r² = x² + y² + h²: how far the point is from 0, squared'),
+      key(op('sqrt', 'r', 'rr', null, null, 'r: how far the point is from 0')),
+      op('add', 'den', 'r', '1e-30', null, 'r, and a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
+      op('mul', 't', 'z.y', 'z.z', null, 'y·h'),
+      key(op('div', 't', 't', 'den', null, 't = y·h ÷ r: 0 on both pages')),
+    ]),
+    grp('The square: (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y))', 'with t = 0 it is the flat square on the flat page, (x² − y², 2·x·y), and the flat square on the upright page, (x² − h², 2·x·h). Off the pages t swings the part (y, h) about the x axis', [
+      op('sub', 'a', 'xx', 's', null, 'along the x axis: x² − y² − h²'),
+      op('mul', 'b', 'z.x', 'z.y', null, 'x·y'), op('mul', 'tmp', 't', 'z.z', null, 't·h'), op('sub', 'b', 'b', 'tmp', null, 'x·y − t·h'),
+      op('mul', 'b', 'b', '2', null, 'along the y axis: 2·(x·y − t·h)'),
+      op('mul', 'd', 'z.x', 'z.z', null, 'x·h'), op('mul', 'tmp', 't', 'z.y', null, 't·y'), op('add', 'd', 'd', 'tmp', null, 'x·h + t·y'),
+      op('mul', 'd', 'd', '2', null, 'the height: 2·(x·h + t·y)'),
+      key(op('pt', 'z', 'a', 'b', 'd', 'the new point: a along x, b along y, d its height')),
+    ]),
+    grp('k = r² ÷ how far the new point is from 0', 'the new point is r⁴ + 4·t²·(y² + h²) from 0, squared. Times k it is r² from 0: the distance from 0 is squared, as the flat square does. k is 1 on both pages', [
+      op('mul', 'n', 'rr', 'rr', null, 'r⁴'), op('mul', 'tmp', 't', 't', null, 't²'), op('mul', 'tmp', 'tmp', 's', null, 't²·(y² + h²)'),
+      op('mul', 'tmp', 'tmp', '4', null, '4·t²·(y² + h²)'),
+      op('add', 'n', 'n', 'tmp', null, 'how far the new point is from 0, squared: r⁴ + 4·t²·(y² + h²)'),
+      op('sqrt', 'n', 'n', null, null, 'how far the new point is from 0'),
+      op('add', 'n', 'n', '1e-30', null, 'and a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
+      key(op('div', 'k', 'rr', 'n', null, 'k: 1 on both pages, less than 1 off them')),
+    ]),
+    op('mul', 'z', 'z', 'k', null, 'every part of the new point, times k'),
+    op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place)'),
+  ],
+  post: [],
+});
+
 // Balloons from c's bulb: looked up, not iterated (discarded: its Mandelbrot picture is not z·z + c started at 0, and
 // its Julia picture is a slab). One node program for both pictures; only the start differs.
 // c's bulb is tested whole, not place by place: in its own measure (mu, see bulbAt in the shader) every bulb of the
@@ -626,6 +685,7 @@ const FORMULAS = {
   },
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
   infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
+  infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
