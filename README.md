@@ -312,7 +312,14 @@ and no node asks which picture it is in.
   0.020 high on average over the places of the flat set (Inflated: 0.045), and 0.05 from it 0.009 (Inflated: 0.022).
   In the picture the bodies stop short of the points where they meet. At the middle of the same bulb
   (c = 0.282 + 0.530i) it stands 0.033 high at 0.1, and for the Rabbit 0.061.
-- **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
+- **What is wrong: the bulbs above a Julia solid are right only when c lies on the x axis.** The upright page stands
+  on the x axis. For c on it (Basilica, San Marco) the upright cut of the solid is the flat Julia set again, so the
+  bodies above the middle body are the ones beside it. For c off it (Rabbit, Twisted) a point of the upright page
+  leaves that page at the first step, and the upright cut is not the flat set: straight above 0 the solid is the
+  heights h for which c − h² lies in the flat set, a row of separate balls over the middle body.
+- **Drawn by walking to the solid, the length of a step measured by three neighbours**, in both pictures. The rule
+  stretches across the radius far more than along it, so the stretch along the radius says the solid is much
+  farther than it is: with it the walk stepped over the thin arms and the small balls.
 
 **Balloons from c's bulb (looked up, not iterated)**, discarded, is what Inflated was before: a balloon on every bulb
 of the Mandelbrot set, exact, but not by z·z + c started at 0. The height is not iterated: it is set once against a
@@ -423,8 +430,11 @@ stands up again.
   need this, since the rule tears space and an estimate is wrong beside a tear, and so does Inflated, whose height
   is no distance an estimate knows (the discarded Balloons from c's bulb says itself how long a step may be, in the
   number `gap`). More steps a ray.
-- "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Inflated with vertical
-  bulbs, Version 1, Version 2 and Balloons from c's bulb, and the radius elsewhere.
+- By walking, steps measured by three neighbours: the same walk, and the three neighbours say how long a step may
+  be (the walk above takes that from the stretch along the radius). Twice the work; thin arms and small balls are
+  not stepped over.
+- "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Version 1, Version 2 and
+  Balloons from c's bulb, the walk with three neighbours for Inflated with vertical bulbs, and the radius elsewhere.
 
 ## Building and checking
 

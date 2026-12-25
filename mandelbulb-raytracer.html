@@ -768,7 +768,7 @@ const FORMULAS = {
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
   infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
-  inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 2, deM: 2 },
+  inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
@@ -1639,6 +1639,9 @@ bool gone(vec3 q){return uCut.xyz!=vec3(0.0)&&dot(q,uCut.xyz)>uCut.w;}          
 //         estimate is near 0 far from the solid, and the picture grows warts and dust. So the estimate of DE 1 only
 //         says how long a step may be (never less than a pixel), and the surface is where a path first stays:
 //         the solid itself, as the formula says it. The lie of the surface is read off the rays of the pixels next door.
+//         Where a formula stretches across the radius far more than along it, DE 1 says the solid is much farther than
+//         it is and the walk steps over thin arms and small balls: WALK with DE 3 takes the length of a step from the
+//         three neighbours.
 const float HH=1e-3;
 #if DE==3
 void near(in St a,inout St b,inout float lg){
@@ -2021,12 +2024,13 @@ const prog = () => S.progs[S.formula] || (S.progs[S.formula] = FORMULAS[S.formul
 const iterNow = () => (playK == null ? S.iter : Math.min(playK, S.iter));
 function recompile() { F = FORMULAS[S.formula].custom ? compileCustom(S.custom, S.customP) : compile(prog()); }
 // how the surface is found: 1 the stretch along the radius, 3 three neighbours, 0 the formula's own dr (the custom formula only),
-// 2 no estimate is trusted: the walk to the solid itself. S.de -1: what the formula's picture is best seen with (its
+// 2 no estimate is trusted: the walk to the solid itself, 4 the same walk with the length of a step taken from three
+// neighbours (a formula whose stretch along the radius says too little: its thin parts are stepped over). S.de -1: what the formula's picture is best seen with (its
 // Julia picture: de; its Mandelbrot picture: deM. Version 1 tears space in its Julia picture only)
-const deMode = julia => { const f = FORMULAS[S.formula]; let d = S.de === -1 ? ((julia ? f.de : f.deM) || 1) : S.de; if (d === 0 && !f.custom) d = 1; return [0, 1, 2, 3].includes(d) ? d : 1; };
+const deMode = julia => { const f = FORMULAS[S.formula]; let d = S.de === -1 ? ((julia ? f.de : f.deM) || 1) : S.de; if (d === 0 && !f.custom) d = 1; return [0, 1, 2, 3, 4].includes(d) ? d : 1; };
 // A shader is made for one picture and for the settings that decide what it holds (so it holds the formula as few times
 // as can be): how the surface is found, Julia or Mandelbrot, what the colours say, whether shadows are cast.
-const fragHead = (julia, more) => { const m = deMode(julia), gap = !!FORMULAS[S.formula].gap && F.vars.get('gap') === 'S'; return FRAG_HEAD.replace('precision highp float;', '#define DE ' + (m === 2 ? 1 : m) + '\n#define WALK ' + (m === 2 ? 1 : 0) + '\n#define JULIA ' + (julia ? 1 : 0) + (gap ? '\n#define GAP' : '') + more + '\nprecision highp float;') + fragFormula(F) + FRAG_SHARED; };
+const fragHead = (julia, more) => { const m = deMode(julia), gap = !!FORMULAS[S.formula].gap && F.vars.get('gap') === 'S'; return FRAG_HEAD.replace('precision highp float;', '#define DE ' + (m === 2 ? 1 : m === 4 ? 3 : m) + '\n#define WALK ' + (m === 2 || m === 4 ? 1 : 0) + '\n#define JULIA ' + (julia ? 1 : 0) + (gap ? '\n#define GAP' : '') + more + '\nprecision highp float;') + fragFormula(F) + FRAG_SHARED; };
 const fragSource = julia => fragHead(julia, '\n#define COLOUR ' + S.colour + '\n#define SHADOW ' + (S.shadow ? 1 : 0)) + FRAG_BODY;
 const cycleSource = () => fragHead(true, '') + FRAG_CYCLE;
 // the settings a shader is made for have changed
@@ -2939,8 +2943,8 @@ function buildPanel() {
   range(sq, { label: 'Ray steps', min: 50, max: 1500, step: 10, int: true, lo: 10, hi: 5000, get: () => S.steps, set: v => { S.steps = v; } });
   range(sq, { label: 'Step size', min: 0.1, max: 1, step: 0.01, lo: 0.02, get: () => S.fudge, set: v => { S.fudge = v; }, title: 'The share of the estimated distance a ray moves. Lower it if the surface has holes or noise' });
   range(sq, { label: 'Bounds radius', min: 1, max: 8, step: 0.1, lo: 0.5, get: () => S.bound, set: v => { S.bound = v; }, title: 'Rays are walked only inside a ball of this radius about 0' });
-  select(sq, { label: 'Surface found', options: [[-1, "as the formula needs"], [1, 'by the stretch along the radius (fast)'], [3, 'by three neighbours (shows tears)'], [2, 'by walking to the solid itself (exact)'], [0, "by the formula's own dr (Custom only)"]], get: () => S.de, set: v => { S.de = v; }, after: rebuild,
-    title: 'How a ray finds the surface. Along the radius: the usual Mandelbulb estimate of the distance, measured for any formula; it steps over the thin sheets where a formula tears space. Three neighbours: the full estimate, twice the work. Walking: no estimate is trusted; the ray stops where a path first stays, so the picture is the solid as the formula says it, at more steps a ray (raise Ray steps if holes show). As the formula needs: walking for Version 1, whose rule tears space, the radius for the others' });
+  select(sq, { label: 'Surface found', options: [[-1, "as the formula needs"], [1, 'by the stretch along the radius (fast)'], [3, 'by three neighbours (shows tears)'], [2, 'by walking to the solid itself (exact)'], [4, 'by walking, steps measured by three neighbours (exact, keeps thin parts)'], [0, "by the formula's own dr (Custom only)"]], get: () => S.de, set: v => { S.de = v; }, after: rebuild,
+    title: 'How a ray finds the surface. Along the radius: the usual Mandelbulb estimate of the distance, measured for any formula; it steps over the thin sheets where a formula tears space. Three neighbours: the full estimate, twice the work. Walking: no estimate is trusted; the ray stops where a path first stays, so the picture is the solid as the formula says it, at more steps a ray (raise Ray steps if holes show). Walking with three neighbours: the same, and the three neighbours say how long a step may be, so thin arms and small balls are not stepped over; twice the work. As the formula needs: walking for Version 1, whose rule tears space, the radius for the others' });
   select(sq, { label: 'Smoothing', options: [[1, 'off'], [2, '2 × 2 rays a pixel'], [3, '3 × 3 rays a pixel']], get: () => S.aa, set: v => { S.aa = v; } });
   select(sq, { label: 'Points', options: [[3e5, '0.3 million'], [6e5, '0.6 million'], [1.2e6, '1.2 million'], [2.4e6, '2.4 million'], [0, 'as many as the screen has']], get: () => S.px, set: v => { S.px = v; }, after: () => { VM.resize(); VJ.resize(); stateChanged(); },
     title: 'How many points the pictures that show have together. The number stays as it is however large the window is, so a large window is not slower than a small one; the picture is stretched to fit. Never more points than the screen has' });
