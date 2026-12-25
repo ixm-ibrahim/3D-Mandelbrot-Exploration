@@ -96,7 +96,8 @@ The formula panel shows the chosen formula as numbered nodes in three lists: bef
 and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
 sets**, the same two as in the settings. The formula list has three parts: existing formulas (Custom stands with
-them), attempts we are working on (Inflated, Inflated on two pages, Inflated with vertical bulbs), attempts we have
+them), attempts we are working on (Inflated, Inflated on two pages, Inflated with vertical bulbs, Inflated with a
+quarter-turned copy), attempts we have
 discarded (Blank, Version 1, Version 2, Balloons from c's bulb); "Filed under" moves an attempt from one of its two parts to the other.
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
@@ -106,7 +107,8 @@ discarded (Blank, Version 1, Version 2, Balloons from c's bulb); "Filed under" m
   last one before, or in an iteration the last one of the round before).
 - The variables: `z`, `c`, `p` (the place of the picture), `k` (the Julia picture's c), and any name written into a
   node's "out" field, which makes a variable of its own. A part of a point is read or written: `z.x`, `z.y`, `z.z`,
-  `z.w`, `z.magnitude`, `z.rho`, `z.theta`, `z.phi`, `z.polar`. `i` is the iteration, `julia` is 1 in the Julia picture.
+  `z.w`, `z.magnitude`, `z.rho`, `z.theta`, `z.phi`, `z.polar`. `i` is the iteration, `julia` is 1 in the Julia picture,
+  `run` is 1 in the second run of a formula that is run twice.
 - A **slider** node is a named number with its range and increment. Moving it does not compile anything.
 - A **group** node is a named step made of nodes ("Raise the point to the power"). Choose nodes by their number
   badges (Shift: a run) and press "Merge into one node"; Split takes a group apart. A node flagged inside a group
@@ -115,13 +117,17 @@ discarded (Blank, Version 1, Version 2, Balloons from c's bulb); "Filed under" m
 - **Complex arithmetic** (square, multiply, divide, power, conjugate, exponential) are groups of plain nodes.
 - A **custom math** node is a box of lines `name = expression`, any operation, any variable. The formulas the page
   brings do not use it: they are plain nodes in groups.
+- A **Run twice** node (under "more" in the list of nodes to add) has every place asked twice, from the start to
+  the last iteration: the number `run` is 0 the first time and 1 the second, and plain nodes that read it make the two
+  runs differ. The node says how the runs are put together: the place is in the solid where either run stays, or
+  where both do. Where both runs start alike the second is not done.
 - A node is dragged by its number to any place of any list or group. A node shows its essential fields; "⋯" (or "All
   options") shows the rest: the operation, every operand, the note, move, delete.
 - The **player** at the top of the panel runs the picture through the iterations, from 0 to the most.
 - The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c,
-  **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages** and **Inflated with
-  vertical bulbs** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2** and **Balloons from
+  **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages**, **Inflated with
+  vertical bulbs** and **Inflated with a quarter-turned copy** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2** and **Balloons from
   c's bulb** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
@@ -321,6 +327,36 @@ and no node asks which picture it is in.
   stretches across the radius far more than along it, so the stretch along the radius says the solid is much
   farther than it is: with it the walk stepped over the thin arms and the small balls.
 
+**Inflated with a quarter-turned copy** is Inflated with vertical bulbs run twice for every place of the Julia
+picture: its nodes as they are, and before the iterations a node "Run twice" and two groups (28 and 15 nodes of ×,
++, −, ÷, √, less than and pick). It is two solids put together, not one solid from one run.
+
+- **The two runs.** First run: z starts at the place. Second run: z starts at the place turned a quarter turn about
+  a line in the flat page, the line through 0 and the point where the bodies of the flat Julia set of c meet. That
+  point is the one z·z + c sends to itself, (1 − √(1 − 4·c)) ÷ 2. c is the same in both runs. The place is in the
+  solid where either run stays: the solid of the first run, and the same solid turned a quarter turn about the line.
+- **Rabbit: the two bodies at each end of the middle body stand above and below it as well as beside it.** The
+  flat Rabbit and an upright Rabbit share the middle body; each has its own smaller bodies.
+- **For a c on the x axis below 0.25 the pictures are those of Inflated with vertical bulbs.** The line is the x
+  axis, and the square is the same for a point and for the point turned a quarter turn about the x axis, so the
+  second run stays where the first does. Basilica, San Marco and the ball for c = 0 look as they did.
+- **The Mandelbrot picture is the one of Inflated with vertical bulbs.** z starts at 0, and 0 turned is 0: both runs
+  are the same and the second is not done. A ball of the Mandelbrot picture off the x axis has no bulbs above it.
+- **Why two runs.** A place on the line belongs to the flat picture and to the upright one. For a c off the x axis
+  the flat picture moves it sideways in the page at the next step, by the sideways part of c, and the upright
+  picture moves it up by as much. One run gives a place one next place. (For c on the x axis c has no sideways
+  part, and one run does both: that is Inflated with vertical bulbs.) Tried with one run, in pictures: the
+  sideways part of c shared between y and h by the shares of the point (two sheets with no thickness), and the
+  upright bodies carried by the hidden numbers (they leave after a few dozen steps).
+- **"Both runs stay"**, the other setting of the node "Run twice", leaves what the two solids share: of the Rabbit
+  the middle body and a few thin slivers.
+- **What is wrong.** The two solids do not fit where they cross: the middle body shows a seam. The row of separate
+  balls above the middle body of a c off the x axis (see Inflated with vertical bulbs) is there twice, above it and
+  beside it. Only the first bodies stand upright: the bodies of a body do not stand upright about that body's own
+  line (the turn was also tried at the second and third step: nothing to see). The turn could as well be the other
+  way round. Twisted is two crossing solids with little order.
+- **Drawn as Inflated with vertical bulbs is**; the Julia picture takes twice as long.
+
 **Balloons from c's bulb (looked up, not iterated)**, discarded, is what Inflated was before: a balloon on every bulb
 of the Mandelbrot set, exact, but not by z·z + c started at 0. The height is not iterated: it is set once against a
 ball that a search finds (one operation before the iterations), and a round only squares the result (h ← h·|h|).
@@ -434,7 +470,8 @@ stands up again.
   be (the walk above takes that from the stretch along the radius). Twice the work; thin arms and small balls are
   not stepped over.
 - "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Version 1, Version 2 and
-  Balloons from c's bulb, the walk with three neighbours for Inflated with vertical bulbs, and the radius elsewhere.
+  Balloons from c's bulb, the walk with three neighbours for Inflated with vertical bulbs and Inflated with a
+  quarter-turned copy, and the radius elsewhere.
 
 ## Building and checking
 

@@ -195,8 +195,9 @@ button.gmore:hover{color:var(--text);border-color:var(--acc)}
 // =====================================================================================================================
 const PARTS = ['x', 'y', 'z', 'w', 'magnitude', 'rho', 'theta', 'phi', 'polar'];
 const BUILTIN = { z: 'P', c: 'P', p: 'P', k: 'P' };
-// numbers every formula can read: the iteration's number, 1 in the Julia picture (0 in the Mandelbrot one), pi
-const RESERVED = { i: 'float(i)', julia: 'float(uJulia)', pi: '3.14159265' };
+// numbers every formula can read: the iteration's number, 1 in the Julia picture (0 in the Mandelbrot one), pi, and
+// which run this is (0; in the second run of a formula that is run twice, 1: see the node "Run twice")
+const RESERVED = { i: 'float(i)', julia: 'float(uJulia)', pi: '3.14159265', run: 'float(gRun)' };
 const fn1 = (name, f) => ({ name, n: 1, fn: f, f: a => f + '(' + a + ')' });
 const fn2 = (name, f) => ({ name, n: 2, fn: f, f: (a, b) => f + '(' + a + ',' + b + ')' });
 const bin = (name, sym, g) => ({ name, n: 2, sym, f: (a, b) => '(' + a + g + b + ')' });
@@ -253,11 +254,14 @@ const MATHFN = Object.fromEntries(Object.entries(OPS).filter(([, o]) => /^[a-z]\
 // op: one operation, out = a (op) b.   slider: a number with a name.   start: sets z and c.
 // lines: the lines of c (the numbers of LINE_NAMES, and the tables the operations tospine, fromspine, parts, opening read).
 // math: lines of "name = expression", typed.   group: several nodes under one name (a concept made of smaller steps).
+// runs: the formula is run twice for every place, the number run 0 and then 1; both: the place is in the solid where
+//       both runs stay (else: where either does).
 const op = (o, out, a, b, e, note) => ({ type: 'op', op: o, out, a, b: b == null ? '2' : b, e: e == null ? '0' : e, on: true, note: note || '' });
 const off = n => { n.on = false; return n; };
 const num = (name, value, min, max, step, note) => ({ type: 'slider', name, value, min, max, step, on: true, note: note || '' });
 const start = () => ({ type: 'start', on: true });
 const linesNode = () => ({ type: 'lines', on: true });
+const runsNode = both => ({ type: 'runs', both: !!both, on: true });
 const math = (code, note) => ({ type: 'math', code, on: true, note: note || '' });
 const grp = (name, note, nodes, open) => ({ type: 'group', name, note: note || '', nodes, open: !!open, on: true });
 const key = n => { n.key = true; return n; };          // a node of a group that still shows while the group is closed
@@ -699,6 +703,52 @@ const inflvProg = () => ({
   post: [],
 });
 
+// ---- two groups for a formula that is run twice
+// The line through 0 and the point where the bodies of the flat Julia set of c meet: the point z·z + c sends to
+// itself, (1 − √(1 − 4·c)) ÷ 2 (for c = 0 it is 0 itself, and the x axis is taken). (ex, ey): its direction.
+const meetLine = () => grp('The line through 0 and the point where the bodies meet', 'the point is the one that z·z + c sends to itself, (1 − √(1 − 4·c)) ÷ 2, worked out from the flat part of c. (ex, ey) is the direction from 0 to it, of length 1. For a c on the x axis below 0.25 the line is the x axis', [
+  op('mul', 'a1', 'c.x', '4', null, '4 times the first part of c'), op('sub', 'a1', '1', 'a1', null, 'the first part of 1 − 4·c'),
+  op('mul', 'b1', 'c.y', '-4', null, 'the second part of 1 − 4·c'),
+  op('mul', 'm', 'a1', 'a1'), op('mul', 't', 'b1', 'b1'), op('add', 'm', 'm', 't'), op('sqrt', 'm', 'm', null, null, 'how far 1 − 4·c is from 0'),
+  op('add', 'sr', 'm', 'a1'), op('div', 'sr', 'sr', '2'), op('sqrt', 'sr', 'sr', null, null, 'the first part of √(1 − 4·c)'),
+  op('sub', 'si', 'm', 'a1'), op('div', 'si', 'si', '2'), op('sqrt', 'si', 'si', null, null, 'the second part of √(1 − 4·c), without its sign'),
+  op('lt', 'below', 'b1', '0', null, '1 where the second part of 1 − 4·c is below 0'),
+  op('pick', 'sg', 'below', '-1', '1', 'the sign of the second part of √(1 − 4·c)'), op('mul', 'si', 'si', 'sg', null, 'the second part of √(1 − 4·c)'),
+  op('sub', 'ax', '1', 'sr'), op('div', 'ax', 'ax', '2', null, 'the meeting point: its x'),
+  op('div', 'ay', 'si', '-2', null, 'the meeting point: its y'),
+  op('mul', 'al', 'ax', 'ax'), op('mul', 't', 'ay', 'ay'), op('add', 'al', 'al', 't'), op('sqrt', 'al', 'al', null, null, 'how far the meeting point is from 0'),
+  op('le', 'none', 'al', '0', null, '1 where the meeting point is 0 itself (c = 0)'),
+  op('max', 'den', 'al', '1e-30', null, 'that distance, or a number too small to change anything else: no 0 ÷ 0'),
+  op('div', 'ex', 'ax', 'den'), key(op('pick', 'ex', 'none', '1', 'ex', 'the direction of the line: its x (1 where the meeting point is 0: the x axis)')),
+  key(op('div', 'ey', 'ay', 'den', null, 'the direction of the line: its y')),
+]);
+// z, in the second run only (run = 1), is turned a quarter turn about that line: what lay beside the line in the flat
+// page lies below it, what lay above lies beside it. c is not turned. 0 turned is 0.
+const quarterTurn = () => grp('Second run: z starts turned a quarter turn about that line', 'only z is turned, c is not. In the first run z stays as it is. In the Mandelbrot picture z starts at 0, and 0 turned is 0: both runs are the same there', [
+  op('mul', 'sa', 'z.x', 'ex'), op('mul', 't', 'z.y', 'ey'), op('add', 'sa', 'sa', 't', null, 'how far along the line z lies'),
+  op('mul', 'ta', 'z.y', 'ex'), op('mul', 't', 'z.x', 'ey'), op('sub', 'ta', 'ta', 't', null, 'how far beside the line z lies, in the flat page'),
+  op('mul', 'qx', 'sa', 'ex'), op('mul', 't', 'z.z', 'ey'), op('sub', 'qx', 'qx', 't', null, 'z turned, its x: the height of z now lies beside the line'),
+  op('mul', 'qy', 'sa', 'ey'), op('mul', 't', 'z.z', 'ex'), op('add', 'qy', 'qy', 't', null, 'z turned, its y'),
+  op('neg', 'qh', 'ta', null, null, 'z turned, its height: what lay beside the line now lies below it'),
+  op('pt', 'q', 'qx', 'qy', 'qh', 'z turned a quarter turn about the line'),
+  key(op('pick', 'z', 'run', 'q', 'z', 'second run (run = 1): z turned. First run: z as it is')),
+]);
+// Inflated with a quarter-turned copy: the square of "Inflated with vertical bulbs", run twice for every place of the
+// Julia picture. First run: z starts at the place. Second run: z starts at the place turned a quarter turn about the
+// line through 0 and the point where the bodies of the flat Julia set meet. The place is in the solid where either
+// run stays: the solid of the first run, and the same solid turned a quarter turn about that line.
+//   For a c on the x axis below 0.25 the line is the x axis, and the square is the same for a point and for the point
+//     turned a quarter turn about the x axis: the second run stays where the first does, and the solid is the one of
+//     "Inflated with vertical bulbs".
+//   For any other c the first run has no upright copies of the bodies beside the line (see the README: a place on the
+//     line belongs to the flat picture and to the upright one, the flat one moves it sideways by the sideways part
+//     of c, the upright one up by as much, and one run gives one next place). The second run brings them.
+//   The Mandelbrot picture starts at z = 0, and 0 turned is 0: it is the one of "Inflated with vertical bulbs".
+// What it is not: one solid from one run. The two solids do not fit each other where they cross (a seam), the turned
+// copy carries only the turned bulbs of the first run (the bulbs of a bulb do not stand upright about that bulb's
+// own line), and the turn could as well be the other way round.
+const infltProg = () => { const P = inflvProg(); P.pre = [runsNode(false)].concat(P.pre, [meetLine(), quarterTurn()]); return P; };
+
 // Balloons from c's bulb: looked up, not iterated (discarded: its Mandelbrot picture is not z·z + c started at 0, and
 // its Julia picture is a slab). One node program for both pictures; only the start differs.
 // c's bulb is tested whole, not place by place: in its own measure (mu, see bulbAt in the shader) every bulb of the
@@ -769,6 +819,7 @@ const FORMULAS = {
   infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
+  inflt: { name: 'Inflated with a quarter-turned copy (z·z + c run twice)', kind: 'now', prog: infltProg, de: 4, deM: 4 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
@@ -861,6 +912,8 @@ function compile(prog) {
   const vars = new Map(Object.entries(BUILTIN)), sliders = new Map(), errors = new Map(), uni = [];
   const lined = all.filter(n => n.type === 'lines' && live(n)), LN = lined.length ? LINE_NAMES : {};
   lined.slice(1).forEach(n => errors.set(n, 'The lines of c are given once.'));
+  const twice = all.filter(n => n.type === 'runs' && live(n));
+  twice.slice(1).forEach(n => errors.set(n, 'A formula is run twice by one such node.'));
   const lines = lined.length > 0 || all.some(n => n.type === 'op' && live(n) && OPS[n.op] && OPS[n.op].lines);
   for (const n of all) {
     if (n.type !== 'slider' || !live(n)) continue;
@@ -941,7 +994,7 @@ function compile(prog) {
   uni.length = 0; sliderSlot.clear();
   const emit = n => {
     if (n.type === 'start') return 'if(uJulia==1){s.z=s.p;s.c=s.k;}else{s.z=vec4(0.0);s.c=s.p;}';
-    if (n.type === 'slider' || n.type === 'lines') return '';
+    if (n.type === 'slider' || n.type === 'lines' || n.type === 'runs') return '';
     if (n.type === 'math') return maths.get(n).lines.map((ln, j) => { try { return write(ln.out, gen(ln.expr)); } catch (e) { throw new Error('In "' + ln.out + ' = …": ' + e.message); } }).join(' ');
     const o = OPS[n.op]; if (!o) throw new Error('Unknown operation.');
     return write(n.out, apply(n.op, ['a', 'b', 'e'].slice(0, o.n).map(f => read(n[f], () => { const v = parseFloat(n[f]); return isFinite(v) ? v : 0; }))));
@@ -954,6 +1007,8 @@ function compile(prog) {
     zero: own.map(v => 's.' + v.g + '=' + (v.t === 'P' ? 'vec4(0.0)' : '0.0') + ';').join(''),
     pull: own.map(v => 'b.' + v.g + '=a.' + v.g + '+(b.' + v.g + '-a.' + v.g + ')*g;').join(''),
     pre: (lines ? '  linesOf(pos.xy);\n' : '') + pre, iter, post, extra: lines ? FRAG_LINES : '', lines, lineNames: LN, uni, vars, sliders, errors,
+    // run twice: how many runs, whether both must stay, and (for the shader) "two starts are the same" over the formula's own variables
+    runs: twice.length ? 2 : 1, both: !!(twice[0] && twice[0].both), same: own.map(v => '&&a.' + v.g + '==b.' + v.g).join(''),
   };
 }
 // the custom formula: the same pieces, with the typed text as the step
@@ -964,6 +1019,7 @@ function compileCustom(body, values) {
     iter: '  formula(s.z,s.dr,s.c,length(s.z));', post: '',
     extra: 'void formula(inout vec4 z,inout float dr,in vec4 c,in float r){float A=uP[0],B=uP[1],C=uP[2],D=uP[3];\n#line 1\n' + body + '\n}\n',
     uni: [0, 1, 2, 3].map(i => () => values[i]), vars: new Map(Object.entries(BUILTIN)), sliders: new Map(), errors: new Map(), lines: false, lineNames: {},
+    runs: 1, both: false, same: '',
   };
 }
 
@@ -1567,7 +1623,9 @@ vec4 bulbAt(vec4 p){
 `;
 
 // the formula's part of the shader: all that a path carries, and the three lists of nodes
-const fragFormula = F => F.extra + `
+const fragFormula = F => `
+int gRun=0;                           // which run of the formula this is: 0, or 1 (the node "Run twice"; the number run)
+` + F.extra + `
 struct St{vec4 z;vec4 c;vec4 p;vec4 k;float dr;` + F.members + `};
 // b is brought to g times as far from a as it is
 void pull(in St a,inout St b,float g){b.z=a.z+(b.z-a.z)*g;b.c=a.c+(b.c-a.c)*g;b.p=a.p+(b.p-a.p)*g;b.k=a.k+(b.k-a.k)*g;` + F.pull + `}
@@ -1580,7 +1638,9 @@ void iterate(inout St s,int i){
 void finish(inout St s,int i){
 ` + F.post + `
 }
-#line 1000
+` + (F.runs === 2 ? `// does the second run start otherwise than the first? (if not it is the first run again, and is not done)
+bool again(vec3 pos){St a,b;gRun=0;init(pos,a);gRun=1;init(pos,b);gRun=0;return !(a.z==b.z&&a.c==b.c` + F.same + `);}
+` : '') + `#line 1000
 `;
 
 // what the picture's shader and the shader that reads c's cycle both use
@@ -1650,7 +1710,7 @@ void near(in St a,inout St b,inout float lg){
   else if(l>0.0){float g=m/l;pull(a,b,g);lg-=log(g);}
 }
 #endif
-float de(vec3 pos){
+float de1(vec3 pos){
   St a;init(pos,a);int n=0;
 #if DE==1
   float dz=1.0;
@@ -1693,12 +1753,47 @@ float de(vec3 pos){
 }
 
 // the place stays for all the iterations
-bool inside(vec3 pos){
+bool inside1(vec3 pos){
   St a;init(pos,a);int n=0;
   for(int i=0;i<uIter;i++){iterate(a,i);n=i+1;if(left(a))break;}
   finish(a,n);
   return length(a.z)<=uBail;
 }
+// A formula that is run twice (the node "Run twice", RUNS 2): the place is asked once for each run, and it is in the
+// solid where either run stays (BOTH 0) or where both do (BOTH 1). The second run is asked in the same loop as the
+// first, so the shader holds the formula no more often; and not at all where it starts as the first does.
+#if RUNS==2
+float de(vec3 pos){
+  float e=0.0;
+  for(int g=0;g<2;g++){
+    if(g==1&&!again(pos))break;
+    gRun=g;float d=de1(pos);
+#if BOTH
+    e=max(e,d);
+#else
+    e=g==0?d:min(e,d);
+    if(e==0.0)break;
+#endif
+  }
+  gRun=0;return e;
+}
+bool inside(vec3 pos){
+  bool r=false;
+  for(int g=0;g<2;g++){
+    if(g==1&&!again(pos))break;
+    gRun=g;bool a=inside1(pos);
+#if BOTH
+    r=a;if(!r)break;
+#else
+    r=a;if(r)break;
+#endif
+  }
+  gRun=0;return r;
+}
+#else
+float de(vec3 pos){return de1(pos);}
+bool inside(vec3 pos){return inside1(pos);}
+#endif
 
 void ray(vec2 fc,out vec3 ro,out vec3 rd){
   vec2 uv=(fc-0.5*uRes)/(0.5*uRes.y);
@@ -1838,11 +1933,21 @@ float shadow(vec3 p,vec3 l,float e){
 
 const vec3 GREY=vec3(0.62);
 #if COLOUR==0
-// how many steps a place stays (uColIter: it stays for good, as far as is looked)
+// how many steps a place stays (uColIter: it stays for good, as far as is looked). Of a formula that is run twice:
+// in the run in which it stays longer, and gBest is left saying which run that is.
+int gBest=0;
 int stays(vec3 pos){
-  St s;init(pos,s);
-  for(int i=0;i<uColIter;i++){iterate(s,i);if(left(s))return i;}
-  return uColIter;
+  int best=-1;gBest=0;
+  for(int g=0;g<RUNS;g++){
+#if RUNS==2
+    if(g==1&&!again(pos))break;
+#endif
+    gRun=g;St s;init(pos,s);int e=uColIter;
+    for(int i=0;i<uColIter;i++){iterate(s,i);if(left(s)){e=i;break;}}
+    if(e>best){best=e;gBest=g;}
+    if(best>=uColIter)break;
+  }
+  gRun=0;return best;
 }
 // Colour by bulb. The place is taken a little under the surface: of a few depths, the one whose path stays longest.
 // Mandelbrot: the colour is the length of the cycle that path settles on, so every bulb of one period has one colour.
@@ -1863,10 +1968,11 @@ int nearest(vec3 q,int K){
   return bi;
 }
 #endif
-vec3 byBulb(vec3 p,vec3 n,float px,bool face){
-  vec3 q=p;int E=0,J=face?1:6;float dep=uProbe*px;
-  for(int j=0;j<J;j++){vec3 t=face?p:p-n*dep*(j==5?0.5:float(1<<j));int e=stays(t);if(e>E||face){E=e;q=t;}if(E>=uColIter)break;}
+vec3 byBulb1(vec3 p,vec3 n,float px,bool face){
+  vec3 q=p;int E=0,J=face?1:6,G=0;float dep=uProbe*px;
+  for(int j=0;j<J;j++){vec3 t=face?p:p-n*dep*(j==5?0.5:float(1<<j));int e=stays(t);if(e>E||face){E=e;q=t;G=gBest;}if(E>=uColIter)break;}
   bool kept=E>=uColIter;
+  gRun=G;                                   // the colour is read off the run in which the place stays
   St s;init(q,s);
 #if JULIA
   int per=uCyc.x,bk=-1,K=3;
@@ -1891,11 +1997,17 @@ vec3 byBulb(vec3 p,vec3 n,float px,bool face){
   return per==0?GREY:hue(float(per)*0.381966+uHue);
 #endif
 }
+vec3 byBulb(vec3 p,vec3 n,float px,bool face){vec3 col=byBulb1(p,n,px,face);gRun=0;return col;}
 #elif COLOUR==1
-// colour by how near the path comes to 0
+// colour by how near the path comes to 0 (of a formula that is run twice: the path of the run that stays longer)
 vec3 byPath(vec3 p){
-  St s;init(p,s);float tr=16.0;
-  for(int i=0;i<uIter;i++){iterate(s,i);if(left(s))break;tr=min(tr,dot(s.z,s.z));}
+  float tr=16.0;int best=-1;
+  for(int g=0;g<RUNS;g++){
+    gRun=g;St s;init(p,s);float t=16.0;int e=uIter;
+    for(int i=0;i<uIter;i++){iterate(s,i);if(left(s)){e=i;break;}t=min(t,dot(s.z,s.z));}
+    if(e>best){best=e;tr=t;}
+  }
+  gRun=0;
   return hue(0.62*sqrt(tr)+uHue);
 }
 #endif
@@ -2030,7 +2142,7 @@ function recompile() { F = FORMULAS[S.formula].custom ? compileCustom(S.custom, 
 const deMode = julia => { const f = FORMULAS[S.formula]; let d = S.de === -1 ? ((julia ? f.de : f.deM) || 1) : S.de; if (d === 0 && !f.custom) d = 1; return [0, 1, 2, 3, 4].includes(d) ? d : 1; };
 // A shader is made for one picture and for the settings that decide what it holds (so it holds the formula as few times
 // as can be): how the surface is found, Julia or Mandelbrot, what the colours say, whether shadows are cast.
-const fragHead = (julia, more) => { const m = deMode(julia), gap = !!FORMULAS[S.formula].gap && F.vars.get('gap') === 'S'; return FRAG_HEAD.replace('precision highp float;', '#define DE ' + (m === 2 ? 1 : m === 4 ? 3 : m) + '\n#define WALK ' + (m === 2 || m === 4 ? 1 : 0) + '\n#define JULIA ' + (julia ? 1 : 0) + (gap ? '\n#define GAP' : '') + more + '\nprecision highp float;') + fragFormula(F) + FRAG_SHARED; };
+const fragHead = (julia, more) => { const m = deMode(julia), gap = !!FORMULAS[S.formula].gap && F.vars.get('gap') === 'S'; return FRAG_HEAD.replace('precision highp float;', '#define DE ' + (m === 2 ? 1 : m === 4 ? 3 : m) + '\n#define WALK ' + (m === 2 || m === 4 ? 1 : 0) + '\n#define JULIA ' + (julia ? 1 : 0) + (gap ? '\n#define GAP' : '') + '\n#define RUNS ' + (F.runs === 2 ? 2 : 1) + '\n#define BOTH ' + (F.both ? 1 : 0) + more + '\nprecision highp float;') + fragFormula(F) + FRAG_SHARED; };
 const fragSource = julia => fragHead(julia, '\n#define COLOUR ' + S.colour + '\n#define SHADOW ' + (S.shadow ? 1 : 0)) + FRAG_BODY;
 const cycleSource = () => fragHead(true, '') + FRAG_CYCLE;
 // the settings a shader is made for have changed
@@ -2716,6 +2828,7 @@ function cleanNode(n) {
   if (n.key) base.key = true;
   if (n.type === 'start') return { type: 'start', on: base.on };
   if (n.type === 'lines') return { type: 'lines', on: base.on };
+  if (n.type === 'runs') return { type: 'runs', both: !!n.both, on: base.on };
   if (n.type === 'slider') return Object.assign({ type: 'slider', name: String(n.name || 'n'), value: v(n.value), min: v(n.min), max: v(n.max), step: +n.step > 0 ? +n.step : 0.01 }, base);
   if (n.type === 'op' && OPS[n.op]) return Object.assign({ type: 'op', op: n.op, out: String(n.out ?? ''), a: String(n.a ?? ''), b: String(n.b ?? '2'), e: String(n.e ?? '0') }, base);
   if (n.type === 'math') return Object.assign({ type: 'math', code: String(n.code || '') }, base);
@@ -3125,7 +3238,7 @@ function makePlaceLists() {
     const sel = h('select'), o = (v, t) => h('option', { value: v }, t || v);
     if (!out) sel.append(o('#', 'number'));
     const nums = h('optgroup', { label: 'numbers' });
-    if (!out) { for (const k of F.sliders.keys()) nums.append(o(k)); nums.append(o('i', 'i (the iteration)'), o('julia', 'julia (1 in the Julia picture)'), o('pi')); }
+    if (!out) { for (const k of F.sliders.keys()) nums.append(o(k)); nums.append(o('i', 'i (the iteration)'), o('julia', 'julia (1 in the Julia picture)'), o('pi'), o('run', 'run (1 in the second run)')); }
     for (const [k, t] of F.vars) if (t === 'S') nums.append(o(k));
     if (nums.children.length) sel.append(nums);
     for (const [k, t] of F.vars) if (t === 'P') { const g = h('optgroup', { label: 'the point ' + k }); g.append(o(k)); for (const p of PARTS) g.append(o(k + '.' + p)); sel.append(g); }
@@ -3147,7 +3260,7 @@ function indexNodes() {
   SECKEYS.forEach(k => walk(P[k], k, null, [], true));
   nodeOrder = order; nodeAt = new Map(order.map((x, i) => [x.n, i]));
 }
-const writes = n => (n.type === 'op' ? [String(n.out).split('.')[0]] : n.type === 'slider' ? [n.name] : n.type === 'start' ? ['z', 'c'] : n.type === 'lines' ? Object.keys(LINE_NAMES)
+const writes = n => (n.type === 'op' ? [String(n.out).split('.')[0]] : n.type === 'slider' ? [n.name] : n.type === 'start' ? ['z', 'c'] : n.type === 'runs' ? ['run'] : n.type === 'lines' ? Object.keys(LINE_NAMES)
   : n.type === 'math' ? n.code.split('\n').map(l => (/^\s*([A-Za-z_]\w*)(?:\.\w+)?\s*=(?!=)/.exec(l) || [])[1]).filter(Boolean) : []);
 // the node that made what node n reads under this name: the last one before n; in an iteration, else the last one
 // of the round before; else one of a section before. { n, label, before: it is of the round before }
@@ -3205,7 +3318,7 @@ function place(n, field, out, all) {
 }
 
 const errorOf = n => F.errors.get(n) || (n.type === 'group' && n.on !== false ? (flatten(n.nodes).map(k => F.errors.get(k)).find(Boolean) || '') && 'A node in here has something wrong.' : '');
-const KIND = { slider: ' num', start: ' fixed', lines: ' fixed', group: ' grp', math: ' math' };
+const KIND = { slider: ' num', start: ' fixed', lines: ' fixed', runs: ' fixed', group: ' grp', math: ' math' };
 // what the node "The lines of c" says of the lines that are in use
 function linesText() {
   const d = Lines.d, c = 'c = ' + fmt(S.c[0], 6) + (S.c[1] < 0 ? ' − ' : ' + ') + fmt(Math.abs(S.c[1]), 6) + 'i';
@@ -3248,6 +3361,7 @@ function nodeCard(n, list, i, label, inside, closed) {
   const named = (value, title, done) => { const t = h('input', { type: 'text', value, title }); t.addEventListener('change', () => done(t.value.trim())); return t; };
   if (n.type === 'start') head.append(h('b', {}, 'Start'));
   else if (n.type === 'lines') head.append(h('b', {}, 'The lines of c'));
+  else if (n.type === 'runs') head.append(h('b', {}, 'Run twice'));
   else if (n.type === 'math') head.append(h('b', {}, 'Custom math'));
   else if (n.type === 'slider') head.append(all ? named(n.name, 'The name the nodes use for this number', v => { if (NAME.test(v) && v !== n.name && !F.vars.has(v) && !F.sliders.has(v) && !(v in RESERVED)) { renameVar(n.name, v); n.name = v; } nodesChanged(); }) : h('b', {}, n.name));
   else if (n.type === 'group') head.append(all ? named(n.name, 'What this group of nodes is called', v => { if (v) n.name = v; buildNodes(); stateChanged(); }) : h('b', {}, n.name));
@@ -3269,7 +3383,11 @@ function nodeCard(n, list, i, label, inside, closed) {
   button(tools, '⋯', () => redrawFrom(n, () => { if (advanced.has(n)) advanced.delete(n); else advanced.add(n); buildNodes(); }), all ? 'Show only what matters' : 'Show all of this node: what it does, what it reads and writes, its note, its place in the list', 'mini' + (advanced.has(n) ? ' on' : ''));
 
   if (n.type === 'start') card.append(h('div', { class: 'neq' }, h('span', { class: 'sym' }, 'Mandelbrot:'), 'z = 0, c = p', h('span', { class: 'sym' }, '  Julia:'), 'z = p, c = k'));
-  else if (n.type === 'lines') {
+  else if (n.type === 'runs') {
+    card.append(h('div', { class: 'gnote' }, 'Every place is asked twice, from the start to the last iteration: the number run is 0 the first time and 1 the second. Where both runs start alike, the second is not done.'));
+    const r = h('div', { class: 'nrange', style: 'grid-template-columns:auto 1fr' }); card.append(r); r.append(h('span', { class: 'sym' }, 'the place is in the solid where'));
+    select(r, { bare: true, options: [[0, 'either run stays'], [1, 'both runs stay']], get: () => (n.both ? 1 : 0), set: v => { n.both = v === 1; }, after: nodesChanged }).title = 'How the two runs are put together';
+  } else if (n.type === 'lines') {
     card.append(h('div', { class: 'gnote' }, "Worked out from c alone: the spine of the middle bulb, the arm across it, and where a quarter ends. They are read only."));
     if (!closed) { linesBox = h('div', { class: 'lninfo' }); card.append(linesBox); linesShown(true); }
     if (all) { const t = h('div', { class: 'hint' }); for (const [k, v] of Object.entries(LINE_NAMES)) t.append(h('div', {}, h('b', {}, k), '  ' + v[1])); t.append(h('div', {}, 'The operations tospine, fromspine, parts and opening read the tables that are drawn for c.')); card.append(t); }
@@ -3314,8 +3432,8 @@ function nodeCard(n, list, i, label, inside, closed) {
       if (o.fn) eq.append(sym(')'));
     }
   }
-  if (!all && n.note && n.type !== 'group' && n.type !== 'start' && n.type !== 'lines') card.append(h('div', { class: 'nnote' }, n.note));          // what this node makes, in words
-  if (all && n.type !== 'start' && n.type !== 'lines') {
+  if (!all && n.note && n.type !== 'group' && n.type !== 'start' && n.type !== 'lines' && n.type !== 'runs') card.append(h('div', { class: 'nnote' }, n.note));          // what this node makes, in words
+  if (all && n.type !== 'start' && n.type !== 'lines' && n.type !== 'runs') {
     const m = h('div', { class: 'nmore' }), t = h('input', { type: 'text', value: n.note || '', placeholder: 'a note on what this is for', style: 'flex:1;width:auto' });
     t.addEventListener('change', () => { n.note = t.value; buildNodes(); stateChanged(); });
     m.append('note', t); card.append(m);
@@ -3336,12 +3454,13 @@ function addSelect(list) {
   group("read from the tables of c's lines", ops(['tospine', 'fromspine', 'parts', 'opening']));
   group('read from the flat Mandelbrot set', ops(['bulb']));
   group('complex numbers (each a group of plain nodes)', Object.entries(COMPLEX).map(([k, v]) => [k, v[0]]));
-  group('more', [['math', 'Custom math: lines of your own'], ['group', 'An empty group']].concat(everyNode().some(x => x.n.type === 'start') ? [] : [['start', 'Start (sets z and c)']], everyNode().some(x => x.n.type === 'lines') ? [] : [['lines', 'The lines of c (spine, L, A, …)']]));
+  group('more', [['math', 'Custom math: lines of your own'], ['group', 'An empty group']].concat(everyNode().some(x => x.n.type === 'start') ? [] : [['start', 'Start (sets z and c)']], everyNode().some(x => x.n.type === 'lines') ? [] : [['lines', 'The lines of c (spine, L, A, …)']], everyNode().some(x => x.n.type === 'runs') ? [] : [['runs', 'Run twice (the number run: 0, then 1)']]));
   s.addEventListener('change', () => {
     const k = s.value; let n;
     if (k === 'slider') n = num(freshName('n'), 1, -2, 2, 0.01);
     else if (k === 'start') n = start();
     else if (k === 'lines') n = linesNode();
+    else if (k === 'runs') n = runsNode(false);
     else if (k === 'math') n = math('// one line each: name = expression\nz = z', '');
     else if (k === 'group') n = grp('New node', '', [], true);
     else if (COMPLEX[k]) n = COMPLEX[k][1]();
