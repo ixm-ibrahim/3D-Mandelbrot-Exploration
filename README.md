@@ -96,7 +96,7 @@ The formula panel shows the chosen formula as numbered nodes in three lists: bef
 and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
 sets**, the same two as in the settings. The formula list has three parts: existing formulas (Custom stands with
-them), attempts we are working on (Inflated, Inflated on two pages, Two pages, two hidden numbers), attempts we have
+them), attempts we are working on (Inflated, Inflated on two pages, Inflated with vertical bulbs), attempts we have
 discarded (Blank, Version 1, Version 2, Balloons from c's bulb); "Filed under" moves an attempt from one of its two parts to the other.
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
@@ -120,8 +120,8 @@ discarded (Blank, Version 1, Version 2, Balloons from c's bulb); "Filed under" m
 - The **player** at the top of the panel runs the picture through the iterations, from 0 to the most.
 - The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c,
-  **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages** and **Two pages, two
-  hidden numbers** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2** and **Balloons from
+  **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages** and **Inflated with
+  vertical bulbs** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2** and **Balloons from
   c's bulb** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
@@ -256,8 +256,9 @@ in.
   and the direction that does not inflate is where it changes from one to the other.
 - **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
 
-**Two pages, two hidden numbers** is z·z + c with the flat fractal on the flat page (h = 0) and on the upright page
-(y = 0), and between the pages a skin that settles. One formula for both pictures, with only the start different. A
+**Inflated with vertical bulbs** is z·z + c with the flat fractal on the flat page (h = 0) and on the upright page
+(y = 0), and between the pages a skin that settles: every bulb is a balloon, and the bulbs the flat fractal has along
+its rim stand up from the x axis as well as lie to its sides. One formula for both pictures, with only the start different. A
 point carries five numbers: x, y, h, and two hidden numbers u and b, which start at 0 and to which c adds nothing.
 3 nodes before the iterations (the start, u = 0, b = 0) and 61 nodes an iteration, of ×, +, −, ÷ and √: the shares
 and w (a group of 13 nodes), the square (24), f (12), all five times f (11), c is added. No test, no fold, no table,
@@ -306,6 +307,11 @@ and no node asks which picture it is in.
   c = 0.32: at x = 0.522, b = 0.304). For c on the x axis the solid is whole at 0.25 and is hollowed out from the
   pages as c grows: of a cube of side 2.4 round 0, after 400 rounds 31 of 100 places stay at c = 0.25, 8.9 at 0.27, 4.2 at 0.32 and
   none at 0.36. On the pages themselves the hidden numbers stay 0 and the cut is the flat dust.
+- **What is wrong: off the x axis a body is thin where it meets the next.** Twisted (c = 0.255 + 0.555i, in the
+  list of known Julia sets), where four bodies meet at each spiralled point: 0.1 from such a point the solid stands
+  0.020 high on average over the places of the flat set (Inflated: 0.045), and 0.05 from it 0.009 (Inflated: 0.022).
+  In the picture the bodies stop short of the points where they meet. At the middle of the same bulb
+  (c = 0.282 + 0.530i) it stands 0.033 high at 0.1, and for the Rabbit 0.061.
 - **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
 
 **Balloons from c's bulb (looked up, not iterated)**, discarded, is what Inflated was before: a balloon on every bulb
@@ -417,8 +423,8 @@ stands up again.
   need this, since the rule tears space and an estimate is wrong beside a tear, and so does Inflated, whose height
   is no distance an estimate knows (the discarded Balloons from c's bulb says itself how long a step may be, in the
   number `gap`). More steps a ray.
-- "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Two pages, two hidden
-  numbers, Version 1, Version 2 and Balloons from c's bulb, and the radius elsewhere.
+- "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Inflated with vertical
+  bulbs, Version 1, Version 2 and Balloons from c's bulb, and the radius elsewhere.
 
 ## Building and checking
 

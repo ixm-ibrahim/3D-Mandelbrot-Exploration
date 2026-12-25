@@ -619,7 +619,7 @@ const infl2Prog = () => ({
   post: [],
 });
 
-// Two pages, two hidden numbers: z·z + c where the flat fractal lies on the flat page (h = 0) and stands on the
+// Inflated with vertical bulbs: z·z + c where the flat fractal lies on the flat page (h = 0) and stands on the
 // upright page (y = 0), and the skin between the pages is smooth. One formula for both pictures; only the start
 // differs. A point carries five numbers: x, y, h, and two hidden numbers u and b that are 0 at the start and to
 // which c adds nothing. sy = y² / (y² + h²) and sh = h² / (y² + h²) are the shares of y and of h in the sideways
@@ -648,7 +648,7 @@ const infl2Prog = () => ({
 // flat Mandelbrot set (0.25 < c < 0.34 on the x axis) points off the pages settle with b not 0, and the Julia solid
 // is a hollow shell and not dust.
 // z.w holds how big the two hidden numbers are, so that the test "has the point left" counts all five.
-const two5Prog = () => ({
+const inflvProg = () => ({
   pre: [start(),
     op('set', 'u', '0', null, null, 'the first hidden number: it starts at 0 in both pictures'),
     op('set', 'b', '0', null, null, 'the second hidden number: it starts at 0 in both pictures')],
@@ -768,7 +768,7 @@ const FORMULAS = {
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
   infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
-  two5: { name: 'Two pages, two hidden numbers (bulbs on both pages)', kind: 'now', prog: two5Prog, de: 2, deM: 2 },
+  inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 2, deM: 2 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
@@ -2804,7 +2804,7 @@ function select(parent, o) {
 // The Julia sets that have a name. The list shows the one that c is, if it is one; it stands in the settings and on
 // top of the formula panel.
 const KNOWN_C = [['0,0,0', 'Disc (0)'], ['-1,0,0', 'Basilica (-1)'], ['-0.122561,0.744862,0', 'Rabbit'], ['-0.75,0,0', 'San Marco (-0.75)'], ['-1.754878,0,0', 'Airplane'],
-  ['-0.156,1.032,0', 'Kokopelli'], ['0,1,0', 'Dendrite (i)'], ['0.25,0,0', 'Cauliflower (0.25)'], ['-0.390541,-0.586788,0', 'Siegel disc'], ['0.28,0.53,0', 'Period 4 bulb'],
+  ['-0.156,1.032,0', 'Kokopelli'], ['0,1,0', 'Dendrite (i)'], ['0.25,0,0', 'Cauliflower (0.25)'], ['-0.390541,-0.586788,0', 'Siegel disc'], ['0.28,0.53,0', 'Period 4 bulb'], ['0.255,0.555,0', 'Twisted (0.255, 0.555)'],
   ['0.3,0.5,0', 'Disconnected (0.3, 0.5)'], ['-0.5,0,0.6', 'c off the plane (-0.5, 0, 0.6)']];
 function cPicker() {
   const s = h('select', { class: 'cpick', title: "The Julia picture's c: Julia sets that have a name" }), none = h('option', { value: '' });
