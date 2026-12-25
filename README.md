@@ -98,7 +98,7 @@ numbers are the order they run in. On top of the panel stand the **formula list*
 sets**, the same two as in the settings. The formula list has three parts: existing formulas (Custom stands with
 them), attempts we are working on (Inflated, Inflated on two pages, Inflated with vertical bulbs, Inflated with a
 quarter-turned copy), attempts we have
-discarded (Blank, Version 1, Version 2, Balloons from c's bulb); "Filed under" moves an attempt from one of its two parts to the other.
+discarded (Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round); "Filed under" moves an attempt from one of its two parts to the other.
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
   (less than, and, or, not, pick), and those of points (dot, cross, unit, a point from parts). A node shows its own
@@ -127,8 +127,8 @@ discarded (Blank, Version 1, Version 2, Balloons from c's bulb); "Filed under" m
 - The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c,
   **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages**, **Inflated with
-  vertical bulbs** and **Inflated with a quarter-turned copy** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2** and **Balloons from
-  c's bulb** (below).
+  vertical bulbs** and **Inflated with a quarter-turned copy** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons from
+  c's bulb** and **Inflated with heights turned round** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
 of Version 1, so that the two are read side by side: the point is turned about the z axis onto the upright half page
@@ -357,6 +357,21 @@ picture: its nodes as they are, and before the iterations a node "Run twice" and
   way round. Twisted is two crossing solids with little order.
 - **Drawn as Inflated with vertical bulbs is**; the Julia picture takes twice as long.
 
+**Inflated with heights turned round (mirrored, one fold)**, discarded, is Inflated with two changes. One formula
+for both pictures; only the start differs.
+
+- **The height lands on the other side of the flat page** (the mirror). For a c on the flat page that changes no
+  Julia solid. In the Mandelbrot picture it does: straight above 0 the rule is h ← c's height − h·|h|, and a
+  period 2 cap stands on top of the solid and under it.
+- **A direction further than 24.5° off the flat page is turned round.** Inflated sends every direction off the page
+  on towards straight up, so only the flat page comes back, and a body has bulbs round its waist only. Here a
+  direction 45° up lands on the page itself, so a body has bodies 45° above and below it, and those have their own:
+  bulbs on bulbs in every direction.
+- **Why it is discarded.** The solids are not the fractals we are after (gourds with beaded lines from top to
+  bottom); the rule has a fold at 24.5°, and nothing fixes that number (it is the one that puts the bulbs at 45°);
+  its Mandelbrot solid is a drum.
+- **Drawn by walking.**
+
 **Balloons from c's bulb (looked up, not iterated)**, discarded, is what Inflated was before: a balloon on every bulb
 of the Mandelbrot set, exact, but not by z·z + c started at 0. The height is not iterated: it is set once against a
 ball that a search finds (one operation before the iterations), and a round only squares the result (h ← h·|h|).
@@ -469,8 +484,8 @@ stands up again.
 - By walking, steps measured by three neighbours: the same walk, and the three neighbours say how long a step may
   be (the walk above takes that from the stretch along the radius). Twice the work; thin arms and small balls are
   not stepped over.
-- "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Version 1, Version 2 and
-  Balloons from c's bulb, the walk with three neighbours for Inflated with vertical bulbs and Inflated with a
+- "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Version 1, Version 2,
+  Balloons from c's bulb and Inflated with heights turned round, the walk with three neighbours for Inflated with vertical bulbs and Inflated with a
   quarter-turned copy, and the radius elsewhere.
 
 ## Building and checking

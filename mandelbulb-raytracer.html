@@ -749,6 +749,68 @@ const quarterTurn = () => grp('Second run: z starts turned a quarter turn about 
 // own line), and the turn could as well be the other way round.
 const infltProg = () => { const P = inflvProg(); P.pre = [runsNode()].concat(P.pre, [meetLine(), quarterTurn()]); return P; };
 
+// Inflated with heights turned round (discarded: the Julia solids carry bulbs on bulbs in every direction, but they
+// are not the fractals we are after, the rule has a fold and a number nothing fixes, and its Mandelbrot solid is a
+// drum). One formula for both pictures; only the start differs.
+// It is Inflated with two changes. a = |x + i·y|, r how far the point is from 0, g = a² / (r + |h|)²: 1 on the flat
+// page, 0 straight above and straight below 0. The share of the height in the new point is
+//   near the page (g above √2 − 1, less than 24.5° off the page):  −(1 − g²) / (1 + g²), on the other side of the page
+//   further off:                                                    (1 − w) / (1 + w) with w = (3 + 2·√2)²·g², on the
+//                                                                    side the point is on where w is below 1
+// the flat part is the flat square times what is left of the length, the distance from 0 is squared, c is added.
+// What the square does:
+//   near the page it is Inflated with the height on the other side (the mirror). For a c on the flat page that
+//     changes no Julia solid; in the Mandelbrot picture a period 2 cap stands on top of the solid and under it.
+//   Inflated sends every direction off the page on towards straight up, so nothing but the flat page comes back, and
+//     a body has bulbs round its waist only. Here a direction that has gone further than 24.5° is turned round: it
+//     lands back near the page (a direction 45° up lands on the page itself). That is where the bulbs off the page
+//     come from: a body has bodies at 45° above and below it, and those have their own.
+//   at 24.5° the rule has a fold (the two cases meet, their slopes do not). 24.5° is not fixed by anything: it is the
+//     one that puts the bulbs at 45°.
+//   along the sphere round 0 it stretches the same in every direction, on both sides of the fold.
+const turnProg = () => ({
+  pre: [start()],
+  iter: [
+    grp('g = a² ÷ (r + |h|)², and r', 'worked out from the point as it is before the square. a is how far the shadow of the point is from 0, r how far the point is from 0 in space', [
+      op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'),
+      op('add', 's', 'xx', 'yy', null, 'a²: how far the shadow of the point is from 0, squared'),
+      op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
+      key(op('add', 'rr', 's', 'hh', null, 'r² = a² + h²: how far the point is from 0 in space, squared')),
+      op('sqrt', 'r', 'rr', null, null, 'r: how far the point is from 0 in space'),
+      op('abs', 'ah', 'z.z', null, null, '|h|: the height without its side'),
+      op('add', 'd', 'r', 'ah', null, 'r + |h|'),
+      op('mul', 'dd', 'd', 'd', null, '(r + |h|)²'),
+      op('add', 'dd', 'dd', '1e-30', null, 'a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
+      key(op('div', 'g', 's', 'dd', null, 'g: 1 on the flat page, 0 straight above and straight below 0')),
+      key(op('sign', 'up', 'z.z', null, null, 'the side of the flat page the point is on: 1 above, −1 below, 0 on it')),
+    ]),
+    grp('Near the page or further off', 'near the page the height goes to the other side; further off it is turned round', [
+      key(op('lt', 'near', '0.41421356', 'g', null, '1 where g is above √2 − 1: the point is less than 24.5° off the flat page')),
+      op('pick', 'm', 'near', '1', '5.82842712', '1 near the page, 3 + 2·√2 further off'),
+      op('mul', 'q', 'm', 'g', null, 'm·g'),
+      key(op('mul', 'w', 'q', 'q', null, 'w = (m·g)²: 1 for a point that lands on the flat page, 0 for one that lands straight above or below 0')),
+      op('pick', 'side', 'near', '-1', '1', '−1 near the page (the mirror), 1 further off'),
+      key(op('mul', 'side', 'side', 'up', null, 'the side the new height is on where w is below 1')),
+    ]),
+    grp('The new height, and what is left for the flat part', 'together they make the new point r² from 0: the distance from 0 is squared, as the flat square does', [
+      op('add', 'den', 'w', '1', null, '1 + w'),
+      op('sub', 'nh', '1', 'w', null, '1 − w'),
+      op('div', 'nh', 'nh', 'den', null, '(1 − w) ÷ (1 + w): the share of the height in the new point'),
+      op('mul', 'nh', 'nh', 'side', null, 'on its side of the page'),
+      key(op('mul', 'nh', 'nh', 'rr', null, 'the new height: its share of r²')),
+      op('mul', 'f', 'm', '2', null, '2·m'), op('mul', 'f', 'f', 'rr', null, '2·m·r²'),
+      op('div', 'f', 'f', 'dd', null, '2·m·r² ÷ (r + |h|)²'),
+      key(op('div', 'f', 'f', 'den', null, 'f = 2·m·r² ÷ ((r + |h|)²·(1 + w)): 1 on the flat page')),
+    ]),
+    COMPLEX.csq[1](),
+    op('mul', 'z.x', 'z.x', 'f', null, 'the flat part, times f'),
+    op('mul', 'z.y', 'z.y', 'f', null, 'the flat part, times f'),
+    op('set', 'z.z', 'nh', null, null, 'the new height'),
+    op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place)'),
+  ],
+  post: [],
+});
+
 // Balloons from c's bulb: looked up, not iterated (discarded: its Mandelbrot picture is not z·z + c started at 0, and
 // its Julia picture is a slab). One node program for both pictures; only the start differs.
 // c's bulb is tested whole, not place by place: in its own measure (mu, see bulbAt in the shader) every bulb of the
@@ -824,6 +886,7 @@ const FORMULAS = {
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
   look: { name: "Balloons from c's bulb (looked up, not iterated)", kind: 'old', prog: lookProg, de: 2, deM: 2, gap: true },
+  turn: { name: 'Inflated with heights turned round (mirrored, one fold)', kind: 'old', prog: turnProg, de: 2, deM: 2 },
 };
 const CUSTOM_DEFAULT = `// One step of the iteration, in GLSL.
 //   z.xyz  the point (change it)      c.xyz  the constant
