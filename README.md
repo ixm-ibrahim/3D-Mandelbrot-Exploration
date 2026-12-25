@@ -119,8 +119,8 @@ discarded (Blank, Version 1, Version 2, Balloons from c's bulb); "Filed under" m
   brings do not use it: they are plain nodes in groups.
 - A **Run twice** node (under "more" in the list of nodes to add) has every place asked twice, from the start to
   the last iteration: the number `run` is 0 the first time and 1 the second, and plain nodes that read it make the two
-  runs differ. The node says how the runs are put together: the place is in the solid where either run stays, or
-  where both do. Where both runs start alike the second is not done.
+  runs differ. The place is in the solid where either run stays. Where the two runs start alike the second is not
+  done.
 - A node is dragged by its number to any place of any list or group. A node shows its essential fields; "⋯" (or "All
   options") shows the rest: the operation, every operand, the note, move, delete.
 - The **player** at the top of the panel runs the picture through the iterations, from 0 to the most.
@@ -348,8 +348,8 @@ picture: its nodes as they are, and before the iterations a node "Run twice" and
   part, and one run does both: that is Inflated with vertical bulbs.) Tried with one run, in pictures: the
   sideways part of c shared between y and h by the shares of the point (two sheets with no thickness), and the
   upright bodies carried by the hidden numbers (they leave after a few dozen steps).
-- **"Both runs stay"**, the other setting of the node "Run twice", leaves what the two solids share: of the Rabbit
-  the middle body and a few thin slivers.
+- **Tried and taken out: a place kept only where both runs stay.** That leaves what the two solids share: of the
+  Rabbit the middle body and a few thin slivers.
 - **What is wrong.** The two solids do not fit where they cross: the middle body shows a seam. The row of separate
   balls above the middle body of a c off the x axis (see Inflated with vertical bulbs) is there twice, above it and
   beside it. Only the first bodies stand upright: the bodies of a body do not stand upright about that body's own
