@@ -884,6 +884,91 @@ const ownDirProg = () => ({
   post: [],
 });
 
+// Round height with a direction: the square of two complex numbers (flat pair x + i·y, height pair h + i·w) with
+// the new flat pair's length changed so that the four numbers end exactly r² from 0, as the flat square does.
+// The height pair is as there: twice the flat pair times the height pair. The new flat pair is
+// (|flat|² − |height|²) long and points along flat² + height². One formula for both pictures.
+const roundSquares = () => [
+  op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'),
+  op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'), op('mul', 'ww', 'z.w', 'z.w', null, 'w·w, w the hidden number'),
+];
+// one reading of the four numbers: (p, q) the page pair, (g, w) the height pair. Out: the new page pair (o1, o2)
+// and the new first number of the height pair (o3). pp, qq, gg are p², q², g².
+const roundReading = (p, q, g, pp, qq, gg, o1, o2, o3, words) => [
+  op('sub', 'ax', pp, qq, null, words[0] + ', squared: its first part'), op('mul', 'ay', p, q, null, 'and half its second part'),
+  grp('The height pair joins in the direction', 'the square of the height pair is added. Switched off, the new page pair points along the square of the page pair alone', [
+    op('sub', 't', gg, 'ww', null, words[1] + ', squared: its first part'), op('add', 'ax', 'ax', 't'),
+    op('mul', 't', g, 'z.w', null, 'and half its second part'), op('add', 'ay', 'ay', 't'),
+  ]),
+  op('mul', 'ay', 'ay', '2', null, 'the direction of the new page pair, not yet 1 long'),
+  op('mul', 'an', 'ax', 'ax', null, ''), op('mul', 't', 'ay', 'ay', null, ''), op('add', 'an', 'an', 't', null, ''), op('sqrt', 'an', 'an', null, null, 'how long that direction is'),
+  op('add', 'an', 'an', '1e-30', null, 'and a number too small to change anything else: 0 ÷ a little, not 0 ÷ 0'),
+  op('add', 'da', pp, qq, null, 'the page pair, how long squared'), op('sub', 'da', 'da', gg, null, ''),
+  op('sub', 'da', 'da', 'ww', null, 'the length of the new page pair: page² − height². Below 0 where the height pair is the longer one'),
+  op('div', 'da', 'da', 'an', null, ''),
+  op('mul', o1, 'da', 'ax', null, 'the new page pair, first part'), op('mul', o2, 'da', 'ay', null, 'the new page pair, second part'),
+  op('mul', o3, p, g, null, ''), op('mul', 't', q, 'z.w', null, ''), op('sub', o3, o3, 't', null, ''),
+  op('mul', o3, o3, '2', null, 'the new height pair, first part: twice the page pair times the height pair'),
+];
+const roundHidden = () => [
+  op('mul', 'nw', 'z.x', 'z.w', null, 'x·w'), op('mul', 't', 'z.y', 'z.z', null, 'y·h'), op('add', 'nw', 'nw', 't', null, 'x·w + y·h'),
+  op('mul', 'nw', 'nw', '2', null, 'the hidden number: 2·(x·w + y·h), the same in both readings'),
+];
+const roundProg = () => ({
+  pre: [start()],
+  iter: [
+    grp('The round square of the four numbers', 'x + i·y is the flat pair. The height h and the hidden number w are the height pair, h + i·w: a height with a direction. The height pair becomes twice the flat pair times itself. The flat pair becomes (flat² − height²) long, along the square of the flat pair plus the square of the height pair. The four numbers end exactly r² from 0. With h = w = 0 it is the flat square, with y = w = 0 the flat square standing up', [
+      ...roundSquares(),
+      ...roundReading('z.x', 'z.y', 'z.z', 'xx', 'yy', 'hh', 'nx', 'ny', 'nh', ['x + i·y', 'h + i·w']),
+      ...roundHidden(),
+      op('pt', 'z', 'nx', 'ny', 'nh', 'the new point'),
+      op('set', 'z.w', 'nw', null, null, 'and the hidden number, its fourth part: the test "has the point left" counts all four'),
+    ]),
+    op('add', 'z', 'z', 'c', null, 'c is added to x, y and the height (in the Mandelbrot picture that is the height of the place). The hidden number gets nothing'),
+  ],
+  post: [],
+});
+
+// Round on both pages: the round square above read two ways and mixed. Flat reading: x + i·y the page pair,
+// h + i·w the height pair. Upright reading: x + i·h the page pair, y + i·w the height pair. The two are mixed by the
+// shares of y and of h, and the length is set to r². Swapping y and h leaves the rule as it is.
+const round2Prog = () => ({
+  pre: [start()],
+  iter: [
+    grp('Squares and the shares of y and of h', 'worked out from the four numbers as they are before the square', [
+      ...roundSquares(),
+      op('add', 's', 'yy', 'hh', null, 'y² + h²: how far the point is from the x axis, squared'),
+      op('add', 'rr', 'xx', 's', null, 'x² + y² + h²'), op('add', 'rr', 'rr', 'ww', null, 'r² = x² + y² + h² + w²: how far the four numbers are from 0, squared'),
+      op('add', 'den', 's', '1e-30', null, 'y² + h², and a number too small to change anything else'),
+      op('div', 'sy', 'yy', 'den', null, 'the share of y: y² ÷ (y² + h²). 1 on the flat page, 0 on the upright page'),
+      op('sub', 'sh', '1', 'sy', null, 'the share of h: what is left. 0 on the flat page, 1 on the upright page'),
+    ]),
+    grp('The flat reading', 'x + i·y is the page pair, h + i·w the height pair: the round square of "Round height with a direction"', [
+      ...roundReading('z.x', 'z.y', 'z.z', 'xx', 'yy', 'hh', 'fx', 'fy', 'fh', ['x + i·y', 'h + i·w']),
+    ]),
+    grp('The upright reading', 'the same with y and h changing places: x + i·h is the page pair, y + i·w the height pair', [
+      ...roundReading('z.x', 'z.z', 'z.y', 'xx', 'hh', 'yy', 'ux', 'uh', 'uy', ['x + i·h', 'y + i·w']),
+    ]),
+    grp('The two readings mixed by the shares', 'on the flat page only the flat reading counts, on the upright page only the upright one', [
+      op('mul', 'nx', 'sy', 'fx', null, ''), op('mul', 't', 'sh', 'ux', null, ''), op('add', 'nx', 'nx', 't', null, 'along the x axis'),
+      op('mul', 'ny', 'sy', 'fy', null, ''), op('mul', 't', 'sh', 'uy', null, ''), op('add', 'ny', 'ny', 't', null, 'along the y axis'),
+      op('mul', 'nh', 'sy', 'fh', null, ''), op('mul', 't', 'sh', 'uh', null, ''), op('add', 'nh', 'nh', 't', null, 'the height'),
+      ...roundHidden(),
+    ]),
+    grp('f = r² ÷ how far the new four numbers are from 0', 'each reading alone ends r² from 0, a mix of the two ends nearer. Times f the distance from 0 is squared again, as the flat square does. f is 1 on both pages', [
+      op('mul', 'n', 'nx', 'nx', null, ''), op('mul', 't', 'ny', 'ny', null, ''), op('add', 'n', 'n', 't'),
+      op('mul', 't', 'nh', 'nh', null, ''), op('add', 'n', 'n', 't'), op('mul', 't', 'nw', 'nw', null, ''), op('add', 'n', 'n', 't', null, 'how far the new four numbers are from 0, squared'),
+      op('sqrt', 'n', 'n', null, null, ''), op('add', 'n', 'n', '1e-30', null, 'and a number too small to change anything else'),
+      op('div', 'f', 'rr', 'n', null, 'f: 1 on both pages'),
+      op('mul', 'nx', 'nx', 'f'), op('mul', 'ny', 'ny', 'f'), op('mul', 'nh', 'nh', 'f'), op('mul', 'nw', 'nw', 'f'),
+      op('pt', 'z', 'nx', 'ny', 'nh', 'the new point'),
+      op('set', 'z.w', 'nw', null, null, 'and the hidden number, its fourth part: the test "has the point left" counts all four'),
+    ]),
+    op('add', 'z', 'z', 'c', null, 'c is added to x, y and the height (in the Mandelbrot picture that is the height of the place). The hidden number gets nothing'),
+  ],
+  post: [],
+});
+
 // Inflated with heights turned round (discarded: the Julia solids carry bulbs on bulbs in every direction, but they
 // are not the fractals we are after, the rule has a fold and a number nothing fixes, and its Mandelbrot solid is a
 // drum). One formula for both pictures; only the start differs.
@@ -1023,6 +1108,8 @@ const FORMULAS = {
   inflt: { name: 'Inflated with a quarter-turned copy (z·z + c run twice)', kind: 'now', prog: infltProg, de: 4, deM: 4 },
   push: { name: 'Height pushes back along x (z·z + c on three numbers)', kind: 'now', prog: pushProg, de: 4, deM: 4 },
   owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'now', prog: ownDirProg, de: 4, deM: 4 },
+  round: { name: 'Round height with a direction (z·z + c on four numbers)', kind: 'now', prog: roundProg, de: 4, deM: 4 },
+  round2: { name: 'Round on both pages (z·z + c on four numbers)', kind: 'now', prog: round2Prog, de: 4, deM: 4 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },

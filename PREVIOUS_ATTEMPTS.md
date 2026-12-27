@@ -16,7 +16,14 @@ these attempts is the answer. Think from scratch.
   Twisted, off-axis Mandelbrot bulbs) it gives plain balls and stray beads.
 - The tool is `mandelbulb-raytracer.html`. Since 25 December it has a tidier
   interface, five formulas from elsewhere and two more attempts (in the table
-  below). `README.md` documents every entry in it, kept and discarded.
+  below). A second session on 27 December added two more: **Round height
+  with a direction** and **Round on both pages**. Both give standing bulbs
+  off the x axis in the Julia picture; neither has a clean Mandelbrot picture.
+- A second test was used on 27 December: going up from the page inside a
+  bulb of the Mandelbrot picture, does the number that says whether c's cycle
+  holds turn, or only grow? Only growing went with plain balls, turning with
+  standing bulbs, on the rules it was tried on. The README has the numbers
+  under "Round height with a direction". `README.md` documents every entry in it, kept and discarded.
 - One test has held on eight pictures: compare how much a height beside the
   flat page grows with how much the page grows there, round c's cycle. It
   tells a lump from separate bodies before a rule is drawn. It is in the
@@ -37,6 +44,9 @@ these attempts is the answer. Think from scratch.
 | Inflated with a quarter-turned copy (two runs) | Rabbit gets large standing bodies, but odd rotated bulbs where bodies meet, and those bodies carry no vertical bulbs of their own |
 | Height pushes back along x | Basilica and Rabbit are separate bodies, but spindles, not balls. Off the x axis the standing bulbs are small beads. Twisted is a blob. The Mandelbrot picture is a thin lens |
 | Height with a direction of its own | The only rule so far that keeps Twisted's bodies apart. Bodies are flat-faced diamonds with dust. The Mandelbrot picture is rings seen along the x axis |
+| Round height with a direction (the one above made round) | Rabbit and Twisted are separate round bodies with small standing bulbs. The upright Rabbit is a lump. The Mandelbrot picture is noisy, with barrels in place of balls |
+| The same with its switch off (the height left out of one direction) | Rabbit gets large bodies standing above and below the middle body; Twisted is a lump. Mandelbrot: a barrel with a creased fin |
+| Round on both pages (the round rule read flat and upright, mixed by shares) | Unchanged by swapping y and h: the upright Rabbit is the flat Rabbit turned. Basilica has bulbs all over, bulbs on bulbs. Surfaces are hairy, Twisted is a lump, the Mandelbrot picture is noisy off the two pages |
 | Discarded: Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round | See README for why each was dropped |
 
 ## Attempts outside the tool
@@ -61,6 +71,11 @@ these attempts is the answer. Think from scratch.
 | The push along x with a hidden number added, in two ways (one is "Squarry", now with the existing formulas) | One of the two keeps the upright Rabbit as separate bodies; both draw curtains on the Mandelbrot picture |
 | Setting the length to exactly its square after the step (on both new attempts) | A rounder Basilica; Rabbit and Twisted run together |
 | Other variants: a hidden number fed back one step late (twice), the two-complex square with its length set, a direction carried along by hand, a frame that leans with the height | None was adopted |
+| The round rule with the height started along a line worked out from c | No clear gain over the plain start |
+| The round rule with a third choice for the one direction (between the two in the tool) | Cleanest Basilica and Twisted, Rabbit turns to dust: no one choice wins on Rabbit, Twisted and Mandelbrot together |
+| The round rule with the height growing faster off the page | The upright cut stops being exact; bulbs still not balls |
+| Directions laid on a doughnut instead of a ball (so that doubling them is wild everywhere) | Inflated plus thin feathers, not bulbs |
+| Round on both pages without the length set | Nearly the same pictures |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions

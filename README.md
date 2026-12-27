@@ -135,8 +135,8 @@ c = (0.3, 0.6), which lies outside the flat Mandelbrot set (0 leaves at step 16)
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c, the
   **Hopfbrot**, **Roundy**, **David Makin's 4D variation**, **Squarry** and the **Bristorbrot** (below),
   **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages**, **Inflated with
-  vertical bulbs**, **Inflated with a quarter-turned copy**, **Height pushes back along x** and **Height with a
-  direction of its own** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons
+  vertical bulbs**, **Inflated with a quarter-turned copy**, **Height pushes back along x**, **Height with a
+  direction of its own**, **Round height with a direction** and **Round on both pages** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons
   from c's bulb** and **Inflated with heights turned round** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
@@ -430,6 +430,56 @@ start different. 22 nodes an iteration, of ×, + and −. No test, no fold, no t
   picture has the flat outline from above; seen along the x axis it is a diamond of rings.
 - **Drawn by walking, three neighbours**, in both pictures.
 
+**Round height with a direction** is z·z + c on four numbers: one formula for both pictures, with only the start
+different. 33 nodes an iteration, of ×, +, −, ÷ and √. No test, no fold, no table.
+
+- **The square.** A = x + i·y is the flat pair, B = h + i·w the height pair (w is a hidden number, 0 at the start
+  in both pictures). B ← 2·A·B, as in the square of two complex numbers. A ← a point |A|² − |B|² long that points
+  along A² + B². c is added to x, y and h.
+- **It is the square of two complex numbers made round.** That square makes A² − B², which is longer than
+  |A|² − |B|² unless A and B point the same way: the extra length is the diamonds. Here the four numbers end
+  exactly r² from 0 for every point, because (|A|² − |B|²)² + 4·|A|²·|B|² = (|A|² + |B|²)². Where A and B point
+  the same way the two rules agree, and straight above 0 both send B to −B². Both pages carry the flat square and
+  N is 1 for every c of the flat page.
+- **What the pictures show.** Rabbit: separate round bodies laid out as the flat Rabbit, small bulbs standing on
+  them. Twisted: separate bodies, a bulb standing on the middle one. Basilica: round bodies with standing bulbs
+  at top and bottom and a dotted surface.
+- **The group "The height pair joins in the direction" can be switched off**: the new A then points along A²
+  alone. The Rabbit then has large bodies standing above and below its middle body and the Basilica tall standing
+  bulbs; Twisted is a lump with rings. Measured at eight places in each of the period 2 and period 3 bulbs of the
+  Mandelbrot picture: going up from the page, the number that says whether c's cycle holds turns 0.56 to 1.01
+  times as much as it turns going along the page, for a c on the x axis and off it alike. With the group on it is
+  0 to 1.07, by where c lies. For Inflated with vertical bulbs it is 0.99 for a c on the x axis and no turn at all
+  for a c off it, which is its picture: standing bulbs over the x axis, plain balls elsewhere.
+- **What is wrong.** The upright Rabbit is a lump: the rule changes when y and h change places. The Mandelbrot
+  picture is noisy. Its upright cut is exact; the cut across the period 2 bulb is a six-sided barrel, the cut
+  across the period 3 bulb a bell. With the group off it is a barrel with a creased fin along the upright page.
+- **Drawn by walking, three neighbours**, in both pictures.
+
+**Round on both pages** is the round square above read two ways and mixed: one formula for both pictures, with
+only the start different. 84 nodes an iteration, of ×, +, −, ÷ and √. No test, no fold, no table.
+
+- **The square.** The flat reading takes x + i·y as the page pair and h + i·w as the height pair. The upright
+  reading takes x + i·h as the page pair and y + i·w as the height pair. Each is the round square. The new point
+  is the share of y times the flat reading plus the share of h times the upright reading (the shares of Inflated
+  with vertical bulbs: y² ÷ (y² + h²) and what is left), set to r² long. The hidden number is 2·(x·w + y·h) in
+  both readings.
+- **Swapping y and h leaves the rule as it is.** Under Inflated on two pages a height beside the flat page grows
+  cos θ + sin² θ times as fast as the page and beside the upright page cos θ − sin² θ times: with three numbers
+  one page gets the plus and the other the minus, and that is the lopsided detail. Here it is 1 beside both pages
+  (N = 1 on both). The picture for the upright Rabbit is the picture for the flat Rabbit turned a quarter turn:
+  six flat cuts of the two agree.
+- **Next to the x axis it is Inflated with vertical bulbs without the second hidden number**: y ← 2·(x·y −
+  sh·h·w), h ← 2·(x·h − sy·y·w), w ← 2·(x·w + y·h). There the second hidden number takes up the length that is
+  missing. Here no length is missing.
+- **What the pictures show.** Basilica: the same seen from the side and from above, bulbs all over every body and
+  bulbs on those. Rabbit: separate bodies, one body standing above the middle body and one below, bulbs on each.
+- **What is wrong.** The surfaces are hairy, most on the diagonals between the two pages, where the two readings
+  count the same. Twisted is a lump with a column through it. The Mandelbrot picture is exact on both pages and a
+  rounded square seen along the x axis; its edge is ragged on the diagonals and in 3D it is noisy. Leaving out
+  "set to r² long" changes the pictures little.
+- **Drawn by walking, three neighbours**, in both pictures.
+
 **What decides between a lump and separate bodies.** Measured on eight pictures, and worth checking for a new rule
 before it is drawn.
 
@@ -651,4 +701,4 @@ the entry that folds between them. From those the entry that lays its line squar
 points finds that line (`twSideAt` in `10-approaches.js`), and so does the custom approach's `side( )`. The entry that lays its line along the long way of the set finds it by measuring (`twLongAt`), and the custom approach's `longway( )` gives the same line. The entry that folds the bulb on top alone traces, for the Julia set on show, the two outside rays that end on the next body's far pinch point (`twWakeAt`), and the custom approach's `beyond( )` and `curves( )` read the same rays. For the same set it measures how far the two skins miss each other behind the change of sign (`twSeamAt`), which the custom approach's `seam( )` gives too. With a c that has a height, an orbit of that entry in a Julia picture takes a share of the height that falls step by step (`twBudHigh`, and the shader text `GL_TWINSBUD_HIGH`); the custom approach keeps the same share as a number of its rule, and its `julia( )` says whether a c is the one c of a Julia picture. The entry that is the formula alone finds and measures nothing: its line stands at half the angle of c plus 90°, worked out from c in its shader text (`GL_TWINSALONE`) and in `twAloneAngle`. The entry that lays the top on the far tip works its direction out from c as well, by following the middle point 0 until it comes back to the middle body (`twTipAngle`, and `GL_TRIP` in the shader), and the custom approach's `roundtrip( )` gives the same direction. Three more entries square as that one does, each about a direction of its own: towards the nearer fixed point of the flat rule (`twNearAngle`, and the custom approach's `nearfixed( )`), at half the angle of c plus 90°, and along the x-axis. One entry lays its two points side by side across a line at half the angle of c plus 90°, and has a dial that rotates that line by hand (`twHandAxis`, and `GL_TWINSHAND` in the shader). The custom approach is the one entry whose rule is written on the page: `12-custom.js`
 reads its steps into shader text and into the same rule in JavaScript, and `82-custom-ui.js` is its panel.
 
-This is version 1.57. Each version up to 1.56 is tagged, as `v1.56`; 1.57 is on its branch and has no tag yet.
+This is version 1.58. Each version up to 1.56 is tagged, as `v1.56`; 1.57 and 1.58 are on their branch and have no tag yet.
