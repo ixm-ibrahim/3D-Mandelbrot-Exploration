@@ -25,6 +25,16 @@ these attempts is the answer. Think from scratch.
   holds turn, or only grow? Only growing went with plain balls, turning with
   standing bulbs, on the rules it was tried on. The README has the numbers
   under "Round height with a direction".
+- A third test was used late on 27 December: follow c out of a bulb of the
+  Mandelbrot picture along a line off both pages, and see what its point does
+  next. It lands in a smaller bulb, or leaves, or goes round a closed loop for
+  ever. The loop is drawn as speckle and no bulb stands there. Of seven rules
+  tried, the two with the loop are the two where the height pair joins in the
+  direction; that same part is what keeps Twisted's bodies apart. The README
+  has it under "Round on both pages".
+- The user, 27 December: a rough or chaotic surface is not a fault in itself,
+  the edge of the flat fractal is not smooth either. The fault is bulbs
+  missing. Do not spend rounds on making a surface smooth.
 - One test has held on eight pictures: compare how much a height beside the
   flat page grows with how much the page grows there, round c's cycle. It
   tells a lump from separate bodies before a rule is drawn. It is in the
@@ -47,7 +57,7 @@ these attempts is the answer. Think from scratch.
 | Height with a direction of its own | The only rule so far that keeps Twisted's bodies apart. Bodies are flat-faced diamonds with dust. The Mandelbrot picture is rings seen along the x axis |
 | Round height with a direction (the one above made round) | Rabbit and Twisted are separate round bodies with small standing bulbs. The upright Rabbit is a lump. The Mandelbrot picture is noisy, with barrels in place of balls |
 | The same with its switch off (the height left out of one direction) | Rabbit gets large bodies standing above and below the middle body; Twisted is a lump. Mandelbrot: a barrel with a creased fin |
-| Round on both pages (the round rule read flat and upright, mixed by shares) | Unchanged by swapping y and h: the upright Rabbit is the flat Rabbit turned. Basilica has bulbs all over, bulbs on bulbs. Surfaces are hairy, Twisted is a lump, the Mandelbrot picture is noisy off the two pages |
+| Round on both pages (the round rule read flat and upright, mixed by shares) | Unchanged by swapping y and h: the upright Rabbit is the flat Rabbit turned. Basilica has bulbs all over, bulbs on bulbs. Twisted's bodies are apart, with a thin column (an earlier note said lump: that was a misreading of a small picture). The hair on the surfaces is small bulbs drawn too coarsely. In the Mandelbrot picture bulbs stand on the two pages only; off them there is speckle where bulbs would stand |
 | Discarded: Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round | See README for why each was dropped |
 
 ## Attempts outside the tool
@@ -77,6 +87,11 @@ these attempts is the answer. Think from scratch.
 | The round rule with the height growing faster off the page | The upright cut stops being exact; bulbs still not balls |
 | Directions laid on a doughnut instead of a ball (so that doubling them is wild everywhere) | Inflated plus thin feathers, not bulbs |
 | Round on both pages without the length set | Nearly the same pictures |
+| A rule alike for y and h with no mix, exact on both pages, with one number to choose | No one value serves both pictures: clean Julia with a ringed Mandelbrot, or a solid Mandelbrot with a dusty Julia |
+| The same with the off-page numbers made to grow | Rounder, clean-edged cuts of the Mandelbrot picture; Julia pictures worse than Round on both pages |
+| A shares rule with the other round rule's terms on both pages | A very clean Basilica; Rabbit and Twisted are lumps; a striped barrel for the Mandelbrot |
+| Round on both pages with its length grown off the two pages | The bulb is pinched between the pages and the speckle stays |
+| Both of a point's two angles doubled, lengths shared (two strengths) | Plates and rings on the Basilica and the Mandelbrot; Rabbit and Twisted are lumps, as the lump test said beforehand |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions

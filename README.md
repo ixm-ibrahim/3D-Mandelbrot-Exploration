@@ -474,10 +474,24 @@ only the start different. 84 nodes an iteration, of ×, +, −, ÷ and √. No t
   missing. Here no length is missing.
 - **What the pictures show.** Basilica: the same seen from the side and from above, bulbs all over every body and
   bulbs on those. Rabbit: separate bodies, one body standing above the middle body and one below, bulbs on each.
-- **What is wrong.** The surfaces are hairy, most on the diagonals between the two pages, where the two readings
-  count the same. Twisted is a lump with a column through it. The Mandelbrot picture is exact on both pages and a
-  rounded square seen along the x axis; its edge is ragged on the diagonals and in 3D it is noisy. Leaving out
-  "set to r² long" changes the pictures little.
+  Twisted: separate bodies, with a thin column up and down through the middle one. (An earlier note here called
+  Twisted a lump. That came from a small picture: six exact flat cuts and a picture at twice the sharpness show
+  the bodies apart.)
+- **The surfaces look hairy at the usual sharpness, and that is not a fault of the rule.** Close up, with 1.5
+  million points, the hair is small round bulbs standing in rows and in trees, most on the diagonals between the
+  two pages. It is detail drawn too coarsely: raise "Sharpness" to see it.
+- **What is wrong: in the Mandelbrot picture bulbs stand on the two pages only.** The picture is exact on both
+  pages and a rounded square seen along the x axis. Off the pages it is speckled. A rough surface is no fault in
+  itself; the fault is what the speckle stands in for. Followed out of the period 2 bulb along lines 15, 30 and
+  45 degrees from the flat page, c's point does not land in a smaller bulb: it goes round a closed loop for
+  ever, neither settling nor leaving, through a layer about 0.01 to 0.02 thick, and beyond that it leaves. The
+  layer is the speckle, and it sits where bulbs would stand.
+- **Where the layer comes from.** The same lines were followed for six other rules. Round height with a direction
+  has the layer too. With its group "The height pair joins in the direction" off there is none: the point leaves
+  at once, and at 45 degrees it first lands in a bulb of period 4. The square of two complex numbers has none:
+  on every line the point lands in bulbs of period 8 and then 16. So the layer comes with the height pair joining
+  in the direction, the same part that keeps Twisted's bodies apart. Leaving out "set to r² long" changes the
+  pictures little.
 - **Drawn by walking, three neighbours**, in both pictures.
 
 **What decides between a lump and separate bodies.** Measured on eight pictures, and worth checking for a new rule
