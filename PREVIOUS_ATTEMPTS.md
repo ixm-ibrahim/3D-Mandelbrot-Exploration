@@ -19,11 +19,12 @@ these attempts is the answer. Think from scratch.
   below). A second session on 27 December added two more: **Round height
   with a direction** and **Round on both pages**. Both give standing bulbs
   off the x axis in the Julia picture; neither has a clean Mandelbrot picture.
+  `README.md` documents every entry in the tool, kept and discarded.
 - A second test was used on 27 December: going up from the page inside a
   bulb of the Mandelbrot picture, does the number that says whether c's cycle
   holds turn, or only grow? Only growing went with plain balls, turning with
   standing bulbs, on the rules it was tried on. The README has the numbers
-  under "Round height with a direction". `README.md` documents every entry in it, kept and discarded.
+  under "Round height with a direction".
 - One test has held on eight pictures: compare how much a height beside the
   flat page grows with how much the page grows there, round c's cycle. It
   tells a lump from separate bodies before a rule is drawn. It is in the
