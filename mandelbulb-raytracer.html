@@ -116,8 +116,21 @@ pre.log{white-space:pre-wrap;color:var(--warn);font:11px/1.35 ui-monospace,Conso
 .nnote{color:var(--dim);font-size:11.5px;line-height:1.35;margin:3px 0 0 1px}
 .pl.from{border-bottom:1px dotted var(--dim);cursor:pointer}
 .pl.from:hover{color:var(--acc);border-bottom-color:var(--acc)}
-button.gmore{display:block;width:100%;text-align:left;margin-top:4px;padding:2px 6px;font-size:11.5px;color:var(--dim);background:none;border:1px dashed var(--line)}
-button.gmore:hover{color:var(--text);border-color:var(--acc)}
+button.twist{flex:none;padding:0 5px;background:none;border-color:transparent;color:var(--dim);font-size:12px;line-height:1.5}
+button.twist:hover{color:var(--text);border-color:var(--line)}
+.node.grp>.nhead>b{cursor:pointer;white-space:normal;flex:1 1 120px;min-width:0}
+.node.grp>.nhead>small{color:var(--dim);font-size:11.5px;white-space:nowrap}
+/* the list of formulas: three containers that open and shut */
+.flist{margin:2px 0 4px}
+.flist[hidden]{display:none}
+.flist details{border:1px solid var(--line);border-radius:5px;padding:3px 7px;margin:4px 0;background:#10141b}
+.flist summary{margin-bottom:3px;font-size:12.5px}
+.flist summary small{font-weight:400;color:var(--dim);margin-left:6px}
+.flist button{display:block;width:100%;text-align:left;margin:2px 0;padding:3px 8px;background:none;border-color:transparent}
+.flist button:hover{background:#1d2330;border-color:var(--line)}
+.flist button.on{background:#27406b;border-color:var(--acc)}
+.sticky h1 button.fnow{flex:1;min-width:0;text-align:left;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fname{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .node.flash{animation:nflash 1.6s}
 @keyframes nflash{0%,55%{outline:2px solid var(--acc);outline-offset:1px}100%{outline:2px solid transparent;outline-offset:1px}}
 .neq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:12px ui-monospace,Consolas,monospace}
@@ -151,9 +164,8 @@ button.gmore:hover{color:var(--text);border-color:var(--acc)}
 .lninfo{font:11.5px ui-monospace,Consolas,monospace;line-height:1.5;margin:2px 0 0 2px;white-space:pre-wrap}
 .lninfo .dim{color:var(--dim);font-family:system-ui,sans-serif;font-size:12px;margin-top:3px}
 .nlist{min-height:14px}
-.node .nlist,.node .nkeys{margin:2px 0 0 4px}
+.node .nlist{margin:2px 0 0 4px}
 .node .node{margin:4px 0}
-.nkeys>.node{background:#161b24}
 .nbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--dim)}
 .nbar label{display:flex;align-items:center;gap:4px;cursor:pointer}
 .nbar .chosen{margin-left:auto;color:var(--text)}
@@ -264,42 +276,41 @@ const linesNode = () => ({ type: 'lines', on: true });
 const runsNode = () => ({ type: 'runs', on: true });
 const math = (code, note) => ({ type: 'math', code, on: true, note: note || '' });
 const grp = (name, note, nodes, open) => ({ type: 'group', name, note: note || '', nodes, open: !!open, on: true });
-const key = n => { n.key = true; return n; };          // a node of a group that still shows while the group is closed
 
 // Complex numbers: the flat part (x + iy) of a point. Each is a group of plain arithmetic nodes: the first nodes take
 // the points in (ca, cb), the last puts the result (cr) where it goes; the height of the first point is kept.
 const COMPLEX = {
   csq: ['Complex square', () => grp('Complex square', '(x + iy)·(x + iy) = (x·x − y·y) + i·(2·x·y)', [
-    key(op('set', 'ca', 'z', null, null, 'the point that is squared')),
+    op('set', 'ca', 'z', null, null, 'the point that is squared'),
     op('mul', 're', 'ca.x', 'ca.x'), op('mul', 'tmp', 'ca.y', 'ca.y'), op('sub', 're', 're', 'tmp', null, 'x·x − y·y'),
     op('mul', 'im', 'ca.x', 'ca.y'), op('mul', 'im', 'im', '2', null, '2·x·y'),
-    op('pt', 'cr', 're', 'im', 'ca.z', 'the height stays'), key(op('set', 'z', 'cr', null, null, 'where the square goes')),
+    op('pt', 'cr', 're', 'im', 'ca.z', 'the height stays'), op('set', 'z', 'cr', null, null, 'where the square goes'),
   ])],
   cmul: ['Complex multiply', () => grp('Complex multiply', '(a + ib)·(c + id) = (a·c − b·d) + i·(a·d + b·c)', [
-    key(op('set', 'ca', 'z', null, null, 'the first factor')), key(op('set', 'cb', 'c', null, null, 'the second factor')),
+    op('set', 'ca', 'z', null, null, 'the first factor'), op('set', 'cb', 'c', null, null, 'the second factor'),
     op('mul', 're', 'ca.x', 'cb.x'), op('mul', 'tmp', 'ca.y', 'cb.y'), op('sub', 're', 're', 'tmp', null, 'a·c − b·d'),
     op('mul', 'im', 'ca.x', 'cb.y'), op('mul', 'tmp', 'ca.y', 'cb.x'), op('add', 'im', 'im', 'tmp', null, 'a·d + b·c'),
-    op('pt', 'cr', 're', 'im', 'ca.z', 'the height of the first stays'), key(op('set', 'z', 'cr', null, null, 'where the product goes')),
+    op('pt', 'cr', 're', 'im', 'ca.z', 'the height of the first stays'), op('set', 'z', 'cr', null, null, 'where the product goes'),
   ])],
   cdiv: ['Complex divide', () => grp('Complex divide', '(a + ib) ÷ (c + id) = ((a·c + b·d) + i·(b·c − a·d)) ÷ (c·c + d·d)', [
-    key(op('set', 'ca', 'z', null, null, 'what is divided')), key(op('set', 'cb', 'c', null, null, 'what it is divided by')),
+    op('set', 'ca', 'z', null, null, 'what is divided'), op('set', 'cb', 'c', null, null, 'what it is divided by'),
     op('mul', 'den', 'cb.x', 'cb.x'), op('mul', 'tmp', 'cb.y', 'cb.y'), op('add', 'den', 'den', 'tmp', null, 'c·c + d·d'),
     op('mul', 're', 'ca.x', 'cb.x'), op('mul', 'tmp', 'ca.y', 'cb.y'), op('add', 're', 're', 'tmp'), op('div', 're', 're', 'den'),
     op('mul', 'im', 'ca.y', 'cb.x'), op('mul', 'tmp', 'ca.x', 'cb.y'), op('sub', 'im', 'im', 'tmp'), op('div', 'im', 'im', 'den'),
-    op('pt', 'cr', 're', 'im', 'ca.z', 'the height of the first stays'), key(op('set', 'z', 'cr', null, null, 'where the quotient goes')),
+    op('pt', 'cr', 're', 'im', 'ca.z', 'the height of the first stays'), op('set', 'z', 'cr', null, null, 'where the quotient goes'),
   ])],
   cpow: ['Complex power', () => grp('Complex power', 'the distance from the z axis to the power n, the angle round it n times', [
-    key(op('set', 'ca', 'z', null, null, 'the point that is raised')), key(op('set', 'cn', '2', null, null, 'the power n')),
+    op('set', 'ca', 'z', null, null, 'the point that is raised'), op('set', 'cn', '2', null, null, 'the power n'),
     op('pow', 'ca.rho', 'ca.rho', 'cn'), op('mul', 'ca.theta', 'ca.theta', 'cn'),
-    key(op('set', 'z', 'ca', null, null, 'where the power goes')),
+    op('set', 'z', 'ca', null, null, 'where the power goes'),
   ])],
   cconj: ['Complex conjugate', () => grp('Complex conjugate', 'x + iy becomes x − iy', [
-    key(op('set', 'ca', 'z', null, null, 'the point that is mirrored')), op('neg', 'ca.y', 'ca.y'), key(op('set', 'z', 'ca', null, null, 'where it goes')),
+    op('set', 'ca', 'z', null, null, 'the point that is mirrored'), op('neg', 'ca.y', 'ca.y'), op('set', 'z', 'ca', null, null, 'where it goes'),
   ])],
   cexp: ['Complex exponential', () => grp('Complex exponential', 'e^(x + iy) = e^x · (cos y + i·sin y)', [
-    key(op('set', 'ca', 'z', null, null, 'the exponent')),
+    op('set', 'ca', 'z', null, null, 'the exponent'),
     op('exp', 'tmp', 'ca.x'), op('cos', 're', 'ca.y'), op('mul', 're', 're', 'tmp'), op('sin', 'im', 'ca.y'), op('mul', 'im', 'im', 'tmp'),
-    op('pt', 'cr', 're', 'im', 'ca.z', 'the height stays'), key(op('set', 'z', 'cr', null, null, 'where it goes')),
+    op('pt', 'cr', 're', 'im', 'ca.z', 'the height stays'), op('set', 'z', 'cr', null, null, 'where it goes'),
   ])],
 };
 
@@ -338,7 +349,7 @@ const bulb2Prog = () => ({
       op('sub', 'dx', 'xx', 'yy'), op('mul', 'dy', 'z.x', 'z.y'), op('mul', 'dy', 'dy', '2', null, '(x + i·y)²'),
       op('max', 't1', 'rr', '1e-30'), op('div', 'k2', 'a', 't1', null, '1 − h·h/(rho·rho): what the height takes from the flat part'),
       op('mul', 'dx', 'dx', 'k2'), op('mul', 'dy', 'dy', 'k2'),
-      key(op('pt', 'z', 'dx', 'dy', 'b', 'the new point: (dx, dy) on the flat page, b its height')),
+      op('pt', 'z', 'dx', 'dy', 'b', 'the new point: (dx, dy) on the flat page, b its height'),
     ]),
     op('add', 'z', 'z', 'c'),
   ],
@@ -356,8 +367,8 @@ const bulb2Prog = () => ({
 const v1Prog = () => ({
   pre: [linesNode(), start(),
     grp('The Mandelbrot picture: every place in the Julia solid of its own c', 'c is flat in this rule, so a place of space cannot be a c. Its c is the place straight under it, and the place itself is where the path starts: it belongs to the solid if it lies in the Julia solid of that c. On the flat page this is the Mandelbrot set (c lies in its own Julia set exactly when 0 does)', [
-      key(op('pick', 'z', 'julia', 'z', 'p', 'Mandelbrot picture: the path starts at the place itself')),
-      key(op('mul', 'c.z', 'c.z', 'julia', null, 'and its c is the place under it, on the flat page')),
+      op('pick', 'z', 'julia', 'z', 'p', 'Mandelbrot picture: the path starts at the place itself'),
+      op('mul', 'c.z', 'c.z', 'julia', null, 'and its c is the place under it, on the flat page'),
     ])],
   iter: [
     op('tospine', 'w', 'z', null, null, 'the point as the spine sees it: x along the spine from 0, y to its left, the height. w.w: 1 between the ends of the spine'),
@@ -431,7 +442,7 @@ const v1Prog = () => ({
         op('lt', 't1', 'z.rho', 'reach'), op('and', 'good', 'good', 't1', null, 'and the place is near enough'),
         op('not', 't1', 'parted'), op('and', 'on', 'on', 't1'), op('and', 'on', 'on', 'good', null, "laid down beyond a line's end: it stands up again in step 3"),
       ]),
-      key(op('pick', 'z', 'good', 'to', 'z', 'the point lies down: its new place, back in the plane')),
+      op('pick', 'z', 'good', 'to', 'z', 'the point lies down: its new place, back in the plane'),
     ]),
     grp('2. Square, and the height with it', 'z ← z·z for the flat part, h ← h·(2·|z| + |h|), |z| as it was before', [
       op('set', 'r', 'z.rho', null, null, '|z| of the flat part, before the step'),
@@ -468,8 +479,8 @@ const v1Prog = () => ({
 const v2Prog = () => ({
   pre: [linesNode(), start(),
     grp('The Mandelbrot picture: every place in the Julia solid of its own c', 'as in Version 1: the c of a place is the place straight under it, and the place itself is where the path starts, so the place belongs to the solid if it lies in the Julia solid of that c. On the flat page this is the Mandelbrot set. With this group off, 0 is followed with the place as c, its height added every round', [
-      key(op('pick', 'z', 'julia', 'z', 'p', 'Mandelbrot picture: the path starts at the place itself')),
-      key(op('mul', 'c.z', 'c.z', 'julia', null, 'and its c is the place under it, on the flat page')),
+      op('pick', 'z', 'julia', 'z', 'p', 'Mandelbrot picture: the path starts at the place itself'),
+      op('mul', 'c.z', 'c.z', 'julia', null, 'and its c is the place under it, on the flat page'),
     ])],
   iter: [
     op('tospine', 'w', 'z', null, null, "the point as the spine of c sees it: x along the spine from 0, y to its left, the height. w.w: 1 between the ends of the spine"),
@@ -506,7 +517,7 @@ const v2Prog = () => ({
       op('or', 'good', 'f', 'g'), op('and', 'good', 'good', 'part', null, 'a fold was made, and the partings let it'),
       op('and', 'good', 'good', 'w.w', null, 'and the point lies between the ends of the spine'),
       op('abs', 't1', 'a'), op('lt', 't1', 't1', 'L'), op('not', 't2', 'ends'), op('or', 't1', 't1', 't2'), op('and', 'good', 'good', 't1', null, 'and so does its new place'),
-      key(op('pick', 'z', 'good', 'to', 'z', 'the point lies down: its new place, back in the plane')),
+      op('pick', 'z', 'good', 'to', 'z', 'the point lies down: its new place, back in the plane'),
     ]),
     grp('4. Square, and the thickness with it', 'z ← z·z for the flat part, h ← h·(2·|z| + |h|), |z| as it was before: the length of the number plus the thickness is squared', [
       op('set', 'r', 'z.rho', null, null, '|z| of the flat part, before the step'),
@@ -539,6 +550,78 @@ const v2Prog = () => ({
 // (the ball, and small bulbs taller than wide), sqrt(2·a² + h²) (the ball, and upright walls), sqrt(4·a² + h²) (a
 // dome on every bulb in proportion, and no ball). With the flat part left alone the ball and the proportion shut
 // each other out: at its rim the ball asks a small height to grow √2 times where the page grows 2 times.
+// ---- Four squares from Paul Nylander's page of hypercomplex fractals (bugman123.com/Hypercomplex), as plain nodes.
+// Three of them are written out on that page; the Hopfbrot is only described there, and is taken from the definition
+// in Oliver Knill's "On the Mandelbulb" (arXiv 2305.17848, section 1.3), which names Nylander for the name.
+// A 4D one is seen as the cut w = slice of its 4D solid (the Julia picture: w of the place; the Mandelbrot picture: w of c).
+const cut4 = () => [num('slice', 0, -1.5, 1.5, 0.01, 'the fourth coordinate of the cut through 4D'), num('c4', 0, -1.5, 1.5, 0.01, "the fourth part of the Julia picture's c"),
+  op('set', 'p.w', 'slice'), op('set', 'k.w', 'c4'), start()];
+// Roundy (sign +1):               (x, y, z, w)² = (x² − y² − z² − w², 2(xy + zw), 2(xz + yw), 2(xw + yz))
+// David Makin's 4D variation (−1): (x, y, z, w)² = (x² − y² − z² − w², 2(xy + zw), 2(xz − yw), 2(xw + yz))
+const sq4Prog = sign => () => ({
+  pre: cut4(),
+  iter: [
+    grp('Square the four parts', '(x, y, z, w) becomes (x·x − y·y − z·z − w·w, 2·(x·y + z·w), 2·(x·z ' + (sign > 0 ? '+' : '−') + ' y·w), 2·(x·w + y·z)). With z = w = 0 it is the flat square', [
+      op('dot', 's', 'z', 'z', null, 'x·x + y·y + z·z + w·w'),
+      op('mul', 'nx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'nx', 'nx', '2', null, '2·x·x'), op('sub', 'nx', 'nx', 's', null, 'the first part: x·x − y·y − z·z − w·w'),
+      op('mul', 'ny', 'z.x', 'z.y', null, 'x·y'), op('mul', 't', 'z.z', 'z.w', null, 'z·w'), op('add', 'ny', 'ny', 't', null, 'x·y + z·w'), op('mul', 'ny', 'ny', '2', null, 'the second part: 2·(x·y + z·w)'),
+      op('mul', 'nz', 'z.x', 'z.z', null, 'x·z'), op('mul', 't', 'z.y', 'z.w', null, 'y·w'), op(sign > 0 ? 'add' : 'sub', 'nz', 'nz', 't', null, 'x·z ' + (sign > 0 ? '+' : '−') + ' y·w'),
+      op('mul', 'nz', 'nz', '2', null, 'the third part: 2·(x·z ' + (sign > 0 ? '+' : '−') + ' y·w)'),
+      op('mul', 'nw', 'z.x', 'z.w', null, 'x·w'), op('mul', 't', 'z.y', 'z.z', null, 'y·z'), op('add', 'nw', 'nw', 't', null, 'x·w + y·z'), op('mul', 'nw', 'nw', '2', null, 'the fourth part: 2·(x·w + y·z)'),
+      op('pt', 'z', 'nx', 'ny', 'nz', 'the first three parts of the new point'),
+      op('set', 'z.w', 'nw', null, null, 'and its fourth part'),
+    ]),
+    op('add', 'z', 'z', 'c'),
+  ],
+  post: [],
+});
+// Bristorbrot (Doug Bristor): (x, y, z)² = (x² − y² − z², y(2x − z), z(2x + y))
+const bristorProg = () => ({
+  pre: [start()],
+  iter: [
+    grp('Square the three parts', '(x, y, z) becomes (x·x − y·y − z·z, y·(2·x − z), z·(2·x + y)). With z = 0 it is the flat square; with y = 0 the flat square standing up', [
+      op('mul', 'nx', 'z.x', 'z.x', null, 'x·x'), op('mul', 't', 'z.y', 'z.y', null, 'y·y'), op('sub', 'nx', 'nx', 't', null, 'x·x − y·y'),
+      op('mul', 't', 'z.z', 'z.z', null, 'z·z'), op('sub', 'nx', 'nx', 't', null, 'the first part: x·x − y·y − z·z'),
+      op('mul', 'tx', 'z.x', '2', null, '2·x'),
+      op('sub', 'ny', 'tx', 'z.z', null, '2·x − z'), op('mul', 'ny', 'ny', 'z.y', null, 'the second part: y·(2·x − z)'),
+      op('add', 'nz', 'tx', 'z.y', null, '2·x + y'), op('mul', 'nz', 'nz', 'z.z', null, 'the third part: z·(2·x + y)'),
+      op('pt', 'z', 'nx', 'ny', 'nz', 'the new point'),
+    ]),
+    op('add', 'z', 'z', 'c'),
+  ],
+  post: [],
+});
+// Hopfbrot, power 2. The point is two complex numbers, A = x + i·y and B = z + i·w. In Hopf coordinates
+//   (x, y, z, w) = r·(cos φ·cos θ1, cos φ·sin θ1, sin φ·cos θ2, sin φ·sin θ2),   φ from 0 to 90°,
+// and the power d is (r, θ1, θ2, φ) -> (r^d, d·θ1, d·θ2, d·φ). For d = 2 no angle is worked out:
+//   A  <-  (A/|A|)²·(|A|² − |B|²)        (r²·cos 2φ, turned by 2·θ1)
+//   B  <-  (B/|B|)²·2·|A|·|B|            (r²·sin 2φ, turned by 2·θ2)
+const hopfProg = () => ({
+  pre: cut4(),
+  iter: [
+    grp('The two numbers, and how big each is', 'the point is two complex numbers: A = x + i·y and B = z + i·w. In Hopf coordinates r is the length of the point, θ1 the angle of A, θ2 the angle of B, and φ shares the length between them: |A| = r·cos φ, |B| = r·sin φ', [
+      op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'), op('add', 'aa', 'xx', 'yy', null, '|A|² = x·x + y·y'),
+      op('mul', 'zz', 'z.z', 'z.z', null, 'z·z'), op('mul', 'ww', 'z.w', 'z.w', null, 'w·w'), op('add', 'bb', 'zz', 'ww', null, '|B|² = z·z + w·w'),
+      op('sqrt', 'la', 'aa', null, null, '|A|'), op('sqrt', 'lb', 'bb', null, null, '|B|'),
+    ]),
+    grp('Square: the length squared, all three angles doubled', '(r, θ1, θ2, φ) becomes (r², 2·θ1, 2·θ2, 2·φ). A becomes its direction squared, times |A|² − |B|² (that is r²·cos 2φ); B becomes its direction squared, times 2·|A|·|B| (that is r²·sin 2φ). With z = w = 0 it is the flat square', [
+      op('add', 'den', 'aa', '1e-30', null, '|A|², and a number too small to change anything else: where A is 0 its direction is then 1, not 0 ÷ 0'),
+      op('sub', 'ux', 'xx', 'yy', null, 'x·x − y·y'), op('add', 'ux', 'ux', '1e-30'), op('div', 'ux', 'ux', 'den', null, 'the direction of A, squared: its first part'),
+      op('mul', 'uy', 'z.x', 'z.y', null, 'x·y'), op('mul', 'uy', 'uy', '2', null, '2·x·y'), op('div', 'uy', 'uy', 'den', null, 'the direction of A, squared: its second part'),
+      op('add', 'den', 'bb', '1e-30', null, '|B|², and the same small number'),
+      op('sub', 'vx', 'zz', 'ww', null, 'z·z − w·w'), op('add', 'vx', 'vx', '1e-30'), op('div', 'vx', 'vx', 'den', null, 'the direction of B, squared: its first part'),
+      op('mul', 'vy', 'z.z', 'z.w', null, 'z·w'), op('mul', 'vy', 'vy', '2', null, '2·z·w'), op('div', 'vy', 'vy', 'den', null, 'the direction of B, squared: its second part'),
+      op('sub', 'm1', 'aa', 'bb', null, 'how big the new A is, with its sign: |A|² − |B|²'),
+      op('mul', 'm2', 'la', 'lb', null, '|A|·|B|'), op('mul', 'm2', 'm2', '2', null, 'how big the new B is: 2·|A|·|B|'),
+      op('mul', 'nx', 'ux', 'm1'), op('mul', 'ny', 'uy', 'm1', null, 'the new A'),
+      op('mul', 'nz', 'vx', 'm2'), op('mul', 'nw', 'vy', 'm2', null, 'the new B'),
+      op('pt', 'z', 'nx', 'ny', 'nz', 'the first three parts of the new point'),
+      op('set', 'z.w', 'nw', null, null, 'and its fourth part'),
+    ]),
+    op('add', 'z', 'z', 'c'),
+  ],
+  post: [],
+});
 const inflProg = () => ({
   pre: [start()],
   iter: [
@@ -549,8 +632,8 @@ const inflProg = () => ({
       op('add', 'rr', 's', 'hh', null, 'r² = a² + h²: how far the point is from 0 in space, squared'),
       op('add', 'den', 'rr', 'hh', null, 'a² + 2·h²'),
       op('add', 'den', 'den', '1e-30', null, 'a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
-      key(op('div', 'm', 'rr', 'den', null, 'm: 1 on the flat page, ½ straight above 0')),
-      key(op('sqrt', 'r', 'rr', null, null, 'r: how far the point is from 0 in space')),
+      op('div', 'm', 'rr', 'den', null, 'm: 1 on the flat page, ½ straight above 0'),
+      op('sqrt', 'r', 'rr', null, null, 'r: how far the point is from 0 in space'),
     ]),
     COMPLEX.csq[1](),
     op('mul', 'z.x', 'z.x', 'm', null, 'the flat part, times m'),
@@ -596,10 +679,10 @@ const infl2Prog = () => ({
       op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'), op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
       op('add', 's', 'yy', 'hh', null, 'y² + h²: how far the point is from the x axis, squared'),
       op('add', 'rr', 'xx', 's', null, 'r² = x² + y² + h²: how far the point is from 0, squared'),
-      key(op('sqrt', 'r', 'rr', null, null, 'r: how far the point is from 0')),
+      op('sqrt', 'r', 'rr', null, null, 'r: how far the point is from 0'),
       op('add', 'den', 'r', '1e-30', null, 'r, and a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
       op('mul', 't', 'z.y', 'z.z', null, 'y·h'),
-      key(op('div', 't', 't', 'den', null, 't = y·h ÷ r: 0 on both pages')),
+      op('div', 't', 't', 'den', null, 't = y·h ÷ r: 0 on both pages'),
     ]),
     grp('The square: (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y))', 'with t = 0 it is the flat square on the flat page, (x² − y², 2·x·y), and the flat square on the upright page, (x² − h², 2·x·h). Off the pages t swings the part (y, h) about the x axis', [
       op('sub', 'a', 'xx', 's', null, 'along the x axis: x² − y² − h²'),
@@ -607,7 +690,7 @@ const infl2Prog = () => ({
       op('mul', 'b', 'b', '2', null, 'along the y axis: 2·(x·y − t·h)'),
       op('mul', 'd', 'z.x', 'z.z', null, 'x·h'), op('mul', 'tmp', 't', 'z.y', null, 't·y'), op('add', 'd', 'd', 'tmp', null, 'x·h + t·y'),
       op('mul', 'd', 'd', '2', null, 'the height: 2·(x·h + t·y)'),
-      key(op('pt', 'z', 'a', 'b', 'd', 'the new point: a along x, b along y, d its height')),
+      op('pt', 'z', 'a', 'b', 'd', 'the new point: a along x, b along y, d its height'),
     ]),
     grp('k = r² ÷ how far the new point is from 0', 'the new point is r⁴ + 4·t²·(y² + h²) from 0, squared. Times k it is r² from 0: the distance from 0 is squared, as the flat square does. k is 1 on both pages', [
       op('mul', 'n', 'rr', 'rr', null, 'r⁴'), op('mul', 'tmp', 't', 't', null, 't²'), op('mul', 'tmp', 'tmp', 's', null, 't²·(y² + h²)'),
@@ -615,7 +698,7 @@ const infl2Prog = () => ({
       op('add', 'n', 'n', 'tmp', null, 'how far the new point is from 0, squared: r⁴ + 4·t²·(y² + h²)'),
       op('sqrt', 'n', 'n', null, null, 'how far the new point is from 0'),
       op('add', 'n', 'n', '1e-30', null, 'and a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
-      key(op('div', 'k', 'rr', 'n', null, 'k: 1 on both pages, less than 1 off them')),
+      op('div', 'k', 'rr', 'n', null, 'k: 1 on both pages, less than 1 off them'),
     ]),
     op('mul', 'z', 'z', 'k', null, 'every part of the new point, times k'),
     op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place)'),
@@ -664,22 +747,22 @@ const inflvProg = () => ({
       op('add', 'rr', 'xx', 's', null, 'x² + y² + h²'), op('add', 'rr', 'rr', 'uu', null, 'and u²'),
       op('add', 'rr', 'rr', 'bb', null, 'r² = x² + y² + h² + u² + b²: how far the five numbers are from 0, squared'),
       op('add', 'den', 's', '1e-30', null, 'y² + h², and a number too small to change anything else: on the x axis the shares are then 0 ÷ a little, not 0 ÷ 0'),
-      key(op('div', 'sy', 'yy', 'den', null, 'the share of y: y² ÷ (y² + h²). 1 on the flat page, 0 on the upright page')),
-      key(op('div', 'sh', 'hh', 'den', null, 'the share of h: h² ÷ (y² + h²). 0 on the flat page, 1 on the upright page')),
-      key(op('mul', 'w', 'yy', 'sh', null, 'w = y²·h² ÷ (y² + h²): 0 on both pages')),
+      op('div', 'sy', 'yy', 'den', null, 'the share of y: y² ÷ (y² + h²). 1 on the flat page, 0 on the upright page'),
+      op('div', 'sh', 'hh', 'den', null, 'the share of h: h² ÷ (y² + h²). 0 on the flat page, 1 on the upright page'),
+      op('mul', 'w', 'yy', 'sh', null, 'w = y²·h² ÷ (y² + h²): 0 on both pages'),
     ]),
     grp('The square of the five numbers', 'on the flat page it is the flat square (x² − y², 2·x·y), on the upright page the flat square standing up (x² − h², 2·x·h), and the hidden numbers stay 0 on both', [
-      op('sub', 'nx', 'xx', 's', null, 'x² − y² − h²'), key(op('add', 'nx', 'nx', 'w', null, 'along the x axis: x² − y² − h² + w')),
+      op('sub', 'nx', 'xx', 's', null, 'x² − y² − h²'), op('add', 'nx', 'nx', 'w', null, 'along the x axis: x² − y² − h² + w'),
       op('mul', 'ny', 'z.x', 'z.y', null, 'x·y'), op('mul', 't', 'sh', 'z.z', null, 'sh·h'), op('mul', 't', 't', 'u', null, 'sh·h·u'), op('sub', 'ny', 'ny', 't', null, 'x·y − sh·h·u'),
-      key(op('mul', 'ny', 'ny', '2', null, 'along the y axis: 2·(x·y − sh·h·u)')),
+      op('mul', 'ny', 'ny', '2', null, 'along the y axis: 2·(x·y − sh·h·u)'),
       op('mul', 'nh', 'z.x', 'z.z', null, 'x·h'), op('mul', 't', 'sy', 'z.y', null, 'sy·y'), op('mul', 't', 't', 'u', null, 'sy·y·u'), op('sub', 'nh', 'nh', 't', null, 'x·h − sy·y·u'),
-      key(op('mul', 'nh', 'nh', '2', null, 'the height: 2·(x·h − sy·y·u)')),
+      op('mul', 'nh', 'nh', '2', null, 'the height: 2·(x·h − sy·y·u)'),
       op('mul', 'nu', 'z.x', 'u', null, 'x·u'), op('mul', 't', 'z.y', 'z.z', null, 'y·h'), op('add', 'nu', 'nu', 't', null, 'x·u + y·h'),
-      key(op('mul', 'nu', 'nu', '2', null, 'the first hidden number: 2·(x·u + y·h)')),
+      op('mul', 'nu', 'nu', '2', null, 'the first hidden number: 2·(x·u + y·h)'),
       op('add', 't', 'xx', 's', null, 'x² + y² + h²'), op('sub', 't', 't', 'w', null, 'x² + y² + h² − w'), op('sqrt', 't', 't', null, null, '√(x² + y² + h² − w)'),
       op('mul', 't', 't', 'b', null, '√(x² + y² + h² − w)·b'), op('mul', 'nb', 't', '2', null, '2·√(x² + y² + h² − w)·b'),
       op('add', 'nb', 'nb', 'w', null, 'and w'), op('add', 'nb', 'nb', 'uu', null, 'and u²'),
-      key(op('add', 'nb', 'nb', 'bb', null, 'the second hidden number: 2·√(x² + y² + h² − w)·b + w + u² + b²')),
+      op('add', 'nb', 'nb', 'bb', null, 'the second hidden number: 2·√(x² + y² + h² − w)·b + w + u² + b²'),
     ]),
     grp('f = r² ÷ how far the new five numbers are from 0', 'times f the new five numbers are r² from 0: the distance from 0 is squared, as the flat square does. f is 1 on both pages', [
       op('mul', 'n', 'nx', 'nx', null, 'the new x, squared'), op('mul', 't', 'ny', 'ny', null, 'the new y, squared'), op('add', 'n', 'n', 't'),
@@ -688,13 +771,13 @@ const inflvProg = () => ({
       op('mul', 't', 'nb', 'nb', null, 'the new b, squared'), op('add', 'n', 'n', 't', null, 'how far the new five numbers are from 0, squared'),
       op('sqrt', 'n', 'n', null, null, 'how far the new five numbers are from 0'),
       op('add', 'n', 'n', '1e-30', null, 'and a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
-      key(op('div', 'f', 'rr', 'n', null, 'f: 1 on both pages, less than 1 off them')),
+      op('div', 'f', 'rr', 'n', null, 'f: 1 on both pages, less than 1 off them'),
     ]),
     grp('All five times f', 'x, y and h go into the point, u and b are kept for the next round, and the fourth part of the point holds how big u and b are together', [
       op('mul', 'nx', 'nx', 'f', null, 'the new x, times f'), op('mul', 'ny', 'ny', 'f', null, 'the new y, times f'), op('mul', 'nh', 'nh', 'f', null, 'the new height, times f'),
-      key(op('mul', 'u', 'nu', 'f', null, 'the first hidden number, kept for the next round')),
-      key(op('mul', 'b', 'nb', 'f', null, 'the second hidden number, kept for the next round')),
-      key(op('pt', 'z', 'nx', 'ny', 'nh', 'the new point')),
+      op('mul', 'u', 'nu', 'f', null, 'the first hidden number, kept for the next round'),
+      op('mul', 'b', 'nb', 'f', null, 'the second hidden number, kept for the next round'),
+      op('pt', 'z', 'nx', 'ny', 'nh', 'the new point'),
       op('mul', 't', 'u', 'u', null, 'u·u'), op('mul', 'n', 'b', 'b', null, 'b·b'), op('add', 't', 't', 'n', null, 'u² + b²'), op('sqrt', 't', 't', null, null, 'how big the two hidden numbers are together'),
       op('set', 'z.w', 't', null, null, 'the fourth part of the point: the test "has the point left" then counts all five numbers'),
     ]),
@@ -719,8 +802,8 @@ const meetLine = () => grp('The line through 0 and the point where the bodies me
   op('mul', 'al', 'ax', 'ax'), op('mul', 't', 'ay', 'ay'), op('add', 'al', 'al', 't'), op('sqrt', 'al', 'al', null, null, 'how far the meeting point is from 0'),
   op('le', 'none', 'al', '0', null, '1 where the meeting point is 0 itself (c = 0)'),
   op('max', 'den', 'al', '1e-30', null, 'that distance, or a number too small to change anything else: no 0 ÷ 0'),
-  op('div', 'ex', 'ax', 'den'), key(op('pick', 'ex', 'none', '1', 'ex', 'the direction of the line: its x (1 where the meeting point is 0: the x axis)')),
-  key(op('div', 'ey', 'ay', 'den', null, 'the direction of the line: its y')),
+  op('div', 'ex', 'ax', 'den'), op('pick', 'ex', 'none', '1', 'ex', 'the direction of the line: its x (1 where the meeting point is 0: the x axis)'),
+  op('div', 'ey', 'ay', 'den', null, 'the direction of the line: its y'),
 ]);
 // z, in the second run only (run = 1), is turned a quarter turn about that line: what lay beside the line in the flat
 // page lies below it, what lay above lies beside it. c is not turned. 0 turned is 0.
@@ -731,7 +814,7 @@ const quarterTurn = () => grp('Second run: z starts turned a quarter turn about 
   op('mul', 'qy', 'sa', 'ey'), op('mul', 't', 'z.z', 'ex'), op('add', 'qy', 'qy', 't', null, 'z turned, its y'),
   op('neg', 'qh', 'ta', null, null, 'z turned, its height: what lay beside the line now lies below it'),
   op('pt', 'q', 'qx', 'qy', 'qh', 'z turned a quarter turn about the line'),
-  key(op('pick', 'z', 'run', 'q', 'z', 'second run (run = 1): z turned. First run: z as it is')),
+  op('pick', 'z', 'run', 'q', 'z', 'second run (run = 1): z turned. First run: z as it is'),
 ]);
 // Inflated with a quarter-turned copy: the square of "Inflated with vertical bulbs", run twice for every place of the
 // Julia picture. First run: z starts at the place. Second run: z starts at the place turned a quarter turn about the
@@ -775,32 +858,32 @@ const turnProg = () => ({
       op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'),
       op('add', 's', 'xx', 'yy', null, 'a²: how far the shadow of the point is from 0, squared'),
       op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
-      key(op('add', 'rr', 's', 'hh', null, 'r² = a² + h²: how far the point is from 0 in space, squared')),
+      op('add', 'rr', 's', 'hh', null, 'r² = a² + h²: how far the point is from 0 in space, squared'),
       op('sqrt', 'r', 'rr', null, null, 'r: how far the point is from 0 in space'),
       op('abs', 'ah', 'z.z', null, null, '|h|: the height without its side'),
       op('add', 'd', 'r', 'ah', null, 'r + |h|'),
       op('mul', 'dd', 'd', 'd', null, '(r + |h|)²'),
       op('add', 'dd', 'dd', '1e-30', null, 'a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
-      key(op('div', 'g', 's', 'dd', null, 'g: 1 on the flat page, 0 straight above and straight below 0')),
-      key(op('sign', 'up', 'z.z', null, null, 'the side of the flat page the point is on: 1 above, −1 below, 0 on it')),
+      op('div', 'g', 's', 'dd', null, 'g: 1 on the flat page, 0 straight above and straight below 0'),
+      op('sign', 'up', 'z.z', null, null, 'the side of the flat page the point is on: 1 above, −1 below, 0 on it'),
     ]),
     grp('Near the page or further off', 'near the page the height goes to the other side; further off it is turned round', [
-      key(op('lt', 'near', '0.41421356', 'g', null, '1 where g is above √2 − 1: the point is less than 24.5° off the flat page')),
+      op('lt', 'near', '0.41421356', 'g', null, '1 where g is above √2 − 1: the point is less than 24.5° off the flat page'),
       op('pick', 'm', 'near', '1', '5.82842712', '1 near the page, 3 + 2·√2 further off'),
       op('mul', 'q', 'm', 'g', null, 'm·g'),
-      key(op('mul', 'w', 'q', 'q', null, 'w = (m·g)²: 1 for a point that lands on the flat page, 0 for one that lands straight above or below 0')),
+      op('mul', 'w', 'q', 'q', null, 'w = (m·g)²: 1 for a point that lands on the flat page, 0 for one that lands straight above or below 0'),
       op('pick', 'side', 'near', '-1', '1', '−1 near the page (the mirror), 1 further off'),
-      key(op('mul', 'side', 'side', 'up', null, 'the side the new height is on where w is below 1')),
+      op('mul', 'side', 'side', 'up', null, 'the side the new height is on where w is below 1'),
     ]),
     grp('The new height, and what is left for the flat part', 'together they make the new point r² from 0: the distance from 0 is squared, as the flat square does', [
       op('add', 'den', 'w', '1', null, '1 + w'),
       op('sub', 'nh', '1', 'w', null, '1 − w'),
       op('div', 'nh', 'nh', 'den', null, '(1 − w) ÷ (1 + w): the share of the height in the new point'),
       op('mul', 'nh', 'nh', 'side', null, 'on its side of the page'),
-      key(op('mul', 'nh', 'nh', 'rr', null, 'the new height: its share of r²')),
+      op('mul', 'nh', 'nh', 'rr', null, 'the new height: its share of r²'),
       op('mul', 'f', 'm', '2', null, '2·m'), op('mul', 'f', 'f', 'rr', null, '2·m·r²'),
       op('div', 'f', 'f', 'dd', null, '2·m·r² ÷ (r + |h|)²'),
-      key(op('div', 'f', 'f', 'den', null, 'f = 2·m·r² ÷ ((r + |h|)²·(1 + w)): 1 on the flat page')),
+      op('div', 'f', 'f', 'den', null, 'f = 2·m·r² ÷ ((r + |h|)²·(1 + w)): 1 on the flat page'),
     ]),
     COMPLEX.csq[1](),
     op('mul', 'z.x', 'z.x', 'f', null, 'the flat part, times f'),
@@ -829,9 +912,9 @@ const lookProg = () => ({
     grp("The height against the ball of c's bulb", "every bulb of the flat Mandelbrot set is a round disc of radius 1 in a measure of its own, and blown up that disc is a ball. The height of the place is set against the ball of the bulb c lies in: how far from the ball's middle that is takes the place of the height. Mandelbrot picture: c is the place, so the ball is another for every place. Julia picture: c is the same for every place, so the ball and the spot in it are too, and only the height tells places apart", [
       op('add', 'hh', 'c.z', 'z.z', null, 'the height of the place: it came in with c (Mandelbrot) or with z (Julia)'),
       op('pt', 'at', 'c.x', 'c.y', 'hh', 'c, as high as the place'),
-      key(op('bulb', 'b', 'at', null, null, "the bulb c lies in, as a ball of radius 1. (b.x, b.y): the point of c's cycle that lies nearest 0. b.z: how far c at that height is from the middle of the ball (2 in no bulb). b.w: how far the ball's surface is, at least")),
+      op('bulb', 'b', 'at', null, null, "the bulb c lies in, as a ball of radius 1. (b.x, b.y): the point of c's cycle that lies nearest 0. b.z: how far c at that height is from the middle of the ball (2 in no bulb). b.w: how far the ball's surface is, at least"),
       op('set', 'c.z', '0', null, null, 'c is flat from here: no height is added in a round'),
-      key(op('set', 'z.z', 'b.z', null, null, 'the height that is iterated: how far from the middle of the ball')),
+      op('set', 'z.z', 'b.z', null, null, 'the height that is iterated: how far from the middle of the ball'),
       op('set', 'gap', 'b.w', null, null, 'a number called gap tells the walk along a ray how long a step may be: the solid is at least this far'),
     ]),
     grp("The Mandelbrot picture: the flat part starts on c's cycle", "for the colours only: the same solid with this group off. The path of 0 ends on c's cycle, and near the edge of a bulb it closes in on it too slowly for the colour to read the cycle's length. So in the Mandelbrot picture, where the flat part starts at 0, it is put on the cycle at once. In the Julia picture the flat part is the place and stays it", [
@@ -843,7 +926,7 @@ const lookProg = () => ({
     grp('Square', 'the flat part is squared as the flat formula says, and the height (how far from the middle of the ball) is squared with it: under 1 it sinks, over 1 it leaves', [
       COMPLEX.csq[1](),
       op('abs', 't', 'z.z'),
-      key(op('mul', 'z.z', 'z.z', 't', null, 'the height, times t (t is |h|)')),
+      op('mul', 'z.z', 'z.z', 't', null, 'the height, times t (t is |h|)'),
     ]),
     op('add', 'z', 'z', 'c', null, 'the flat part moves by c'),
   ],
@@ -860,8 +943,7 @@ const FORMULAS = {
   quat: {
     name: 'Quaternion (z·z + c)', kind: 'known',
     prog: () => ({
-      pre: [num('slice', 0, -1.5, 1.5, 0.01, 'the fourth coordinate of the cut through 4D'), num('c4', 0, -1.5, 1.5, 0.01, "the fourth part of the Julia picture's c"),
-        op('set', 'p.w', 'slice'), op('set', 'k.w', 'c4'), start()],
+      pre: cut4(),
       iter: [
         grp('Square the quaternion', '(x, y, z, w) becomes (x·x − y·y − z·z − w·w, 2·x·y, 2·x·z, 2·x·w)', [
           op('mul', 't', 'z.x', '2', null, 'twice the first part'),
@@ -877,6 +959,10 @@ const FORMULAS = {
       post: [],
     }),
   },
+  hopf: { name: 'Hopfbrot (4D, Hopf coordinates, power 2)', kind: 'known', prog: hopfProg },
+  roundy: { name: 'Roundy (4D)', kind: 'known', prog: sq4Prog(1) },
+  makin4: { name: '4D variation (David Makin)', kind: 'known', prog: sq4Prog(-1) },
+  bristor: { name: 'Bristorbrot (Doug Bristor)', kind: 'known', prog: bristorProg },
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
   infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
@@ -2173,6 +2259,7 @@ const DEFAULTS = () => ({
   formula: 'bulb', progs: {}, custom: CUSTOM_DEFAULT, customP: [1, 1, 0, 0], customInc: 0.01,
   iter: 24, bail: 8,
   c: [-1, 0, 0], cInc: 0.01, dot: true,
+  cPlane: 0,                      // the plane the dot at c is dragged in: 0 flat (x and y change, at c's own z), 1 upright (x and z change, at c's own y)
   colour: 0, hue: 0, colIter: 200, probe: 3,
   cut: 0, cutPos: 0, cutFlip: false,
   detail: 1, steps: 300, fudge: 0.6, bound: 2.5, aa: 2, shadow: true, ao: true, res: 1, px: 6e5, de: -1,          // px: how many points the pictures that show have together (0: as many as the screen)
@@ -2180,6 +2267,7 @@ const DEFAULTS = () => ({
   docks: { left: ['panel'], right: ['nodes'], top: [], bottom: [] },          // which panels stand at which edge, in their order
   nodesShut: false, allAdv: false, speed: 600,
   filed: {}, secOpen: { pre: false, iter: false, post: false },
+  fOpen: { known: false, now: true, old: false },          // which parts of the list of formulas are open
   sizes: { panel: {}, nodes: {} }, split: 0.5, stack: false,
   cam: { M: defaultCam(false), J: defaultCam(true) },
 });
@@ -2522,14 +2610,16 @@ class View {
     this.touch();
   }
 
-  // the cut: the one that is set, or, while the dot is held, the flat cut at the dot's height, open towards the eye
-  // The Julia picture is cut flat for as long as well: at the height of the cut across z if one is set, else at 0.
+  // the cut: the one that is set, or, while the dot is held, the cut in the plane the dot moves in (flat, at the dot's
+  // z; upright, at the dot's y), open towards the eye. The Julia picture is cut the same way for as long: where the
+  // cut across that axis is set if one is, else at 0.
   cut() {
     if (!VM.hold) return cutPlane();
-    const E = eye(this.cam), z = this.heldCutZ(), above = S.ortho ? E.fwd[2] < 0 : E.pos[2] > z;
-    return above ? [0, 0, 1, z] : [0, 0, -1, -z];
+    const E = eye(this.cam), i = S.cPlane ? 1 : 2, at = this.heldCutAt(), near = S.ortho ? E.fwd[i] < 0 : E.pos[i] > at, n = [0, 0, 0, near ? at : -at];
+    n[i] = near ? 1 : -1;
+    return n;
   }
-  heldCutZ() { return this.julia ? (S.cut === 3 ? S.cutPos : 0) : S.c[2]; }
+  heldCutAt() { const i = S.cPlane ? 1 : 2; return this.julia ? (S.cut === i + 1 ? S.cutPos : 0) : S.c[i]; }
   uniforms(w, hh, o) {
     const gl = this.gl, E = eye(this.cam);
     gl.useProgram(this.prog); gl.bindVertexArray(this.vao);
@@ -2734,8 +2824,9 @@ class View {
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('wheel', e => {
       e.preventDefault();
-      if (this.hold) {                                                     // the dot is held: the wheel raises or lowers it
-        setJuliaC([S.c[0], S.c[1], S.c[2] + (e.deltaY < 0 ? 1 : -1) * S.cInc]); this.hold.still = performance.now(); return;
+      if (this.hold) {                                                     // the dot is held: the wheel moves it off its plane
+        const p = S.c.slice(); p[S.cPlane ? 1 : 2] += (e.deltaY < 0 ? 1 : -1) * S.cInc;
+        setJuliaC(p); this.hold.still = performance.now(); return;
       }
       this.anim = null;
       const [x, y] = this.local(e), f = Math.exp(clamp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015), -1, 1)), at = this.onTargetPlane(x, y);
@@ -2747,10 +2838,11 @@ class View {
     c.target = add(add(c.target, E.right, -dx * w), E.up, dy * w);
   }
 
-  // ---- the dot at c, on the Mandelbrot picture. Dragged, it moves c in the flat plane at its own height, and the
-  // solid above that plane is taken away for as long as it is held (in both pictures: see cut). Held still, the view is made larger about it.
+  // ---- the dot at c, on the Mandelbrot picture. Dragged, it moves c in its plane (S.cPlane: the flat plane at its own
+  // z, or the upright plane at its own y), and the solid in front of that plane is taken away for as long as it is
+  // held (in both pictures: see cut). Held still, the view is made larger about it.
   makeDot() {
-    const d = this.dot = h('div', { class: 'cdot', title: 'c of the Julia picture. Drag it. Hold it still and the view grows about it. With it held, the wheel raises or lowers it.' });
+    const d = this.dot = h('div', { class: 'cdot', title: 'c of the Julia picture. Drag it: it moves in the plane chosen under Julia: c. Hold it still and the view grows about it. With it held, the wheel moves it off that plane.' });
     d.hidden = true; this.el.append(d);
     d.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
@@ -2775,12 +2867,13 @@ class View {
     };
     d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
   }
-  // c goes to where the ray through a place of the picture meets the flat plane at c's own height
+  // c goes to where the ray through a place of the picture meets the plane the dot moves in: the flat plane at c's
+  // own z, or the upright plane at c's own y
   dragC(x, y) {
-    const R = this.rayPx(x, y), z = S.c[2];
-    if (Math.abs(R.rd[2]) < 0.02) return;                                // the plane is seen edge on
-    const t = (z - R.ro[2]) / R.rd[2]; if (!(t > 0)) return;
-    const p = add(R.ro, R.rd, t); setJuliaC([p[0], p[1], z]);
+    const R = this.rayPx(x, y), i = S.cPlane ? 1 : 2, at = S.c[i];
+    if (Math.abs(R.rd[i]) < 0.02) return;                                // the plane is seen edge on
+    const t = (at - R.ro[i]) / R.rd[i]; if (!(t > 0)) return;
+    const p = add(R.ro, R.rd, t); p[i] = at; setJuliaC(p);
   }
   holding(now) {
     const hd = this.hold, wait = hd.steps ? 2000 : 3000;
@@ -2810,7 +2903,7 @@ class View {
     const g = this.octx, k = this.ok || 1, W = this.cw, H = this.ch;
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
     const play = playK == null ? '' : '<small>iteration ' + iterNow() + ' of ' + S.iter + '</small>';
-    const held = VM.hold ? '<small>flat cut at z = ' + fmt(this.heldCutZ(), 5) + '</small>' : '';
+    const held = VM.hold ? '<small>' + (S.cPlane ? 'upright cut at y = ' : 'flat cut at z = ') + fmt(this.heldCutAt(), 5) + '</small>' : '';
     this.tag.innerHTML = (this.julia ? 'Julia<small>c = (' + S.c.map(v => fmt(v, 5)).join(', ') + ')</small>' : 'Mandelbrot') + held + play;
     const c = this.cam, E = eye(c);
     const project = p => {
@@ -2880,7 +2973,6 @@ function stateChanged() { clearTimeout(hashTimer); hashTimer = setTimeout(hashNo
 function cleanNode(n) {
   if (!n || typeof n !== 'object') return null;
   const v = x => (isFinite(+x) ? +x : 0), base = { on: n.on !== false, note: String(n.note || '') };
-  if (n.key) base.key = true;
   if (n.type === 'start') return { type: 'start', on: base.on };
   if (n.type === 'lines') return { type: 'lines', on: base.on };
   if (n.type === 'runs') return { type: 'runs', on: base.on };
@@ -2910,6 +3002,8 @@ function loadHash() {
     const sizes = { panel: {}, nodes: {} };
     for (const id of ['panel', 'nodes']) for (const e of edges) { const v = d.sizes && d.sizes[id] && d.sizes[id][e]; if (typeof v === 'number' && v >= 60 && v <= 6000) sizes[id][e] = Math.round(v); }
     d.sizes = sizes; d.split = typeof d.split === 'number' && d.split > 0.05 && d.split < 0.95 ? d.split : 0.5;
+    d.fOpen = { known: !!(d.fOpen && d.fOpen.known === true), now: !(d.fOpen && d.fOpen.now === false), old: !!(d.fOpen && d.fOpen.old === true) };
+    d.cPlane = d.cPlane === 1 ? 1 : 0; d.cut = [0, 1, 2, 3].includes(d.cut) ? d.cut : 0;
     d.filed = filed; d.secOpen = { pre: !!(d.secOpen && d.secOpen.pre === true), iter: !!(d.secOpen && d.secOpen.iter === true), post: !!(d.secOpen && d.secOpen.post === true) };
     for (const k of ['M', 'J']) if (!d.cam[k] || !Array.isArray(d.cam[k].target)) d.cam[k] = defaultCam(k === 'J');
     S = d;
@@ -2975,9 +3069,9 @@ function select(parent, o) {
 }
 // The Julia sets that have a name. The list shows the one that c is, if it is one; it stands in the settings and on
 // top of the formula panel.
-const KNOWN_C = [['0,0,0', 'Disc (0)'], ['-1,0,0', 'Basilica (-1)'], ['-0.122561,0.744862,0', 'Rabbit'], ['-0.75,0,0', 'San Marco (-0.75)'], ['-1.754878,0,0', 'Airplane'],
-  ['-0.156,1.032,0', 'Kokopelli'], ['0,1,0', 'Dendrite (i)'], ['0.25,0,0', 'Cauliflower (0.25)'], ['-0.390541,-0.586788,0', 'Siegel disc'], ['0.28,0.53,0', 'Period 4 bulb'], ['0.255,0.555,0', 'Twisted (0.255, 0.555)'],
-  ['0.3,0.5,0', 'Disconnected (0.3, 0.5)'], ['-0.5,0,0.6', 'c off the plane (-0.5, 0, 0.6)']];
+const KNOWN_C = [['0,0,0', 'Disc (0)'], ['-1,0,0', 'Basilica (-1)'], ['-0.122561,0.744862,0', 'Rabbit'], ['0.255,0.555,0', 'Twisted (0.255, 0.555)'], ['-0.75,0,0', 'San Marco (-0.75)'], ['-1.754878,0,0', 'Airplane'],
+  ['-0.156,1.032,0', 'Kokopelli'], ['0,1,0', 'Dendrite (i)'], ['0.25,0,0', 'Cauliflower (0.25)'], ['-0.390541,-0.586788,0', 'Siegel disc'], ['0.28,0.53,0', 'Period 4 bulb'],
+  ['0.3,0.6,0', 'Disconnected (0.3, 0.6)'], ['-0.5,0,0.6', 'c off the plane (-0.5, 0, 0.6)']];          // (0.3, 0.6) lies outside the flat Mandelbrot set: 0 leaves at step 16. (0.3, 0.5), which stood here, lies inside the bulb of cycle 4
 function cPicker() {
   const s = h('select', { class: 'cpick', title: "The Julia picture's c: Julia sets that have a name" }), none = h('option', { value: '' });
   s.append(none); for (const [v, t] of KNOWN_C) s.append(h('option', { value: v }, t));
@@ -2993,25 +3087,30 @@ function cPicker() {
 const cShown = () => document.querySelectorAll('select.cpick').forEach(s => s._show());          // c was changed by a slider: the lists say which c it is now
 // which part of the list of formulas a formula stands in
 const kindOf = k => (FORMULAS[k].kind === 'known' ? 'known' : (S.filed[k] === 'now' || S.filed[k] === 'old' ? S.filed[k] : FORMULAS[k].kind));
-// The list of formulas in its three parts. The same list stands in the settings and on top of the formula panel.
-function formulaPicker() {
-  const s = h('select', { class: 'fpick', title: 'The formula the pictures are drawn with' }); let sig = null;
+// The list of formulas in its three parts, each a container that opens and shuts by a click on its name (S.fOpen:
+// which are open; when the page opens, the attempts that are worked on). The same list stands in the settings and,
+// under the name of the formula, on top of the formula panel.
+let fDrop = false;                // the list on top of the formula panel is let down
+function pickFormula(k) { if (!FORMULAS[k]) return; fDrop = false; S.formula = k; rebuild(); buildNodes(); syncUI(); }
+function formulaList() {
+  const box = h('div', { class: 'flist' }); let sig = null;
+  const sigNow = () => Object.keys(FORMULAS).map(kindOf).join() + '|' + KINDS.map(([k]) => (S.fOpen[k] ? 1 : 0)).join('');
   const show = () => {
-    const now = Object.keys(FORMULAS).map(kindOf).join();
-    if (now !== sig) {
-      sig = now; s.textContent = '';
+    if (sigNow() !== sig) {
+      sig = sigNow(); box.textContent = '';
       for (const [kind, label] of KINDS) {
-        const g = h('optgroup', { label }), ks = Object.keys(FORMULAS).filter(k => kindOf(k) === kind);
-        for (const k of ks) g.append(h('option', { value: k }, FORMULAS[k].name));
-        if (!ks.length) g.append(h('option', { value: '', disabled: true }, 'none'));
-        s.append(g);
+        const ks = Object.keys(FORMULAS).filter(k => kindOf(k) === kind);
+        const d = h('details', { open: !!S.fOpen[kind] }, h('summary', { title: 'Click to open or shut this part of the list' }, label, h('small', {}, String(ks.length))));
+        for (const k of ks) { const b = h('button', { title: 'Draw the pictures with this formula' }, FORMULAS[k].name); b.dataset.k = k; b.addEventListener('click', () => pickFormula(k)); d.append(b); }
+        if (!ks.length) d.append(h('div', { class: 'hint' }, 'none'));
+        d.addEventListener('toggle', () => { if (!!S.fOpen[kind] === d.open) return; S.fOpen[kind] = d.open; sig = sigNow(); syncUI(); stateChanged(); });
+        box.append(smooth(d));
       }
     }
-    s.value = S.formula;
+    for (const b of box.querySelectorAll('button')) b.classList.toggle('on', b.dataset.k === S.formula);
   };
-  s.addEventListener('change', () => { if (!FORMULAS[s.value]) return; S.formula = s.value; rebuild(); buildNodes(); syncUI(); });
   refreshTo.push(show); show();
-  return s;
+  return box;
 }
 function check(parent, label, key, after, title) {
   const c = h('input', { type: 'checkbox' });
@@ -3035,6 +3134,12 @@ function setMode(m) {
   syncUI(); touchAll();
 }
 function setJuliaC(p) { S.c = [0, 1, 2].map(i => Math.round(p[i] * 1e7) / 1e7); syncUI(); touchAll(); }
+// the plane the dot at c moves in: 0 flat, 1 upright. A Mandelbrot picture that sees the new plane edge on turns to face it
+function setCPlane(v) {
+  S.cPlane = v ? 1 : 0;
+  if (!VM.el.hidden && Math.abs(eye(VM.cam).fwd[S.cPlane ? 1 : 2]) < 0.3) setView(S.cPlane ? 'side' : 'top');
+  syncUI(); touchAll();
+}
 function setView(name) {
   for (const v of [VM, VJ]) {
     if (name === 'reset') v.reset();
@@ -3054,7 +3159,9 @@ function buildPanel() {
 
   // fractal
   const sf = section('Fractal', true);
-  sf.append(h('div', { class: 'row two' }, h('label', { title: 'The formula the pictures are drawn with. The same list is on top of the formula panel' }, 'Formula'), formulaPicker()));
+  const fname = h('div', { class: 'fname' });
+  sf.append(h('div', { class: 'row two' }, h('label', { title: 'The formula the pictures are drawn with. The same list is on top of the formula panel' }, 'Formula'), fname), formulaList());
+  const fshow = () => { fname.textContent = fname.title = FORMULAS[S.formula].name; }; refreshTo.push(fshow); fshow();
   range(sf, { label: 'Iterations', min: 1, max: 120, step: 1, int: true, lo: 1, hi: 2000, get: () => S.iter, set: v => { S.iter = v; }, after: () => { setPlay(null); touchAll(); } });
   range(sf, { label: 'Bailout', min: 2, max: 32, step: 0.5, lo: 1.5, get: () => S.bail, set: v => { S.bail = v; }, title: 'A point farther from 0 than this has left' });
   sf.append(h('div', { class: 'hint' }, "The formula's own numbers are in the formula panel."));
@@ -3064,14 +3171,20 @@ function buildPanel() {
   sj.append(h('div', { class: 'row two' }, h('label', { title: 'Julia sets that have a name. The same list is on top of the formula panel' }, 'Known c'), cPicker()));
   select(sj, { label: 'Increment', options: INCS.map(v => [v, String(v)]), get: () => S.cInc, set: v => { S.cInc = v; }, after: () => { syncUI(); stateChanged(); }, title: 'The step of the three sliders below, and of the wheel while the dot is held' });
   ['x', 'y', 'z'].forEach((nm, i) => range(sj, { label: 'c ' + nm, min: -2, max: 2, step: 0.01, inc: () => S.cInc, get: () => S.c[i], set: v => { S.c[i] = v; }, after: () => { cShown(); touchAll(); } }));
+  const js = h('div', { class: 'btns' }); sj.append(js);
+  button(js, 'Swap y and z of c', () => setJuliaC([S.c[0], S.c[2], S.c[1]]), "c's y and c's z change places: a c of the flat plane stands up (x, 0, y), and one that stands lies down again");
   const jb = h('div', { class: 'btns' }); sj.append(jb);
   const pb = button(jb, 'Pick c on the Mandelbrot', () => { S.dot = !S.dot; syncUI(); touchAll(); }, 'Shows or hides the yellow dot at c on the Mandelbrot picture');
-  refreshTo.push(() => pb.classList.toggle('on', S.dot));
-  sj.append(h('div', { class: 'hint' }, 'Drag the yellow dot. While it is held, the solid above its height is taken away and the flat picture at that height shows; the wheel raises or lowers it. Hold it still for 3 seconds and the view grows about it. Alt-click brings the dot to the pointer.'));
+  const pl = button(jb, '', () => setCPlane(S.cPlane ? 0 : 1), "The plane the dot moves in. Flat: c's x and y change, at c's own z. Upright: c's x and z change, at c's own y. A click swaps the two; a view that sees the new plane edge on turns to face it");
+  const pshow = () => { pb.classList.toggle('on', S.dot); pl.textContent = S.cPlane ? 'Plane: upright (x, z) ⇄' : 'Plane: flat (x, y) ⇄'; pl.classList.toggle('on', !!S.cPlane); }; refreshTo.push(pshow); pshow();
+  sj.append(h('div', { class: 'hint' }, 'Drag the yellow dot: it moves in the plane the button names. While it is held, the solid in front of that plane is taken away and the picture in the plane shows; the wheel moves the dot off the plane. Hold it still for 3 seconds and the view grows about it. Alt-click brings the dot to the pointer.'));
 
   // cut
   const sx = section('Cut', true);
-  select(sx, { label: 'Cut away', options: ['nothing', 'across x', 'across y', 'across z (shows the flat picture)'], get: () => S.cut, set: v => { S.cut = v; } });
+  const cs = h('div', { class: 'seg' }); sx.append(cs);
+  const cuts = [['Nothing', 'The whole solid shows'], ['Across x', 'The solid beyond a plane across the x axis is taken away'], ['Across y', 'The solid beyond a plane across the y axis is taken away: the upright picture shows'], ['Across z', 'The solid above a plane across the z axis is taken away: the flat picture shows']]
+    .map(([t, tip], i) => button(cs, t, () => { S.cut = i; syncUI(); touchAll(); }, tip));
+  refreshTo.push(() => cuts.forEach((b, i) => b.classList.toggle('on', S.cut === i)));
   range(sx, { label: 'At', min: -2.5, max: 2.5, step: 0.005, get: () => S.cutPos, set: v => { S.cutPos = v; } });
   const xc = h('div', { class: 'checks' }); sx.append(xc); check(xc, 'Take the other side away', 'cutFlip');
 
@@ -3395,7 +3508,9 @@ function linesShown(made) {          // made: the card is being made, and is not
   for (const t of linesText()) linesBox.append(h('div', {}, t));
   linesBox.append(h('div', { class: 'dim' }, 'Mandelbrot picture: every place has the lines of its own c, straightened, from a table of ' + (Plane.n ? Plane.n + ' × ' + Plane.n + ' places' + (Plane.done ? '' : ' (a finer one is being made)') : 'places that is being made') + '.'));
 }
-// one node as a card. label: its number. inside: the group it is in. closed: it is shown through a closed group, where nothing is moved
+// one node as a card. label: its number. A group is a card that holds cards: it opens and shuts by itself at any
+// depth (the arrow before its name, or its name), and shut it shows its name, its note and how many nodes it holds
+const countNodes = list => list.reduce((a, k) => a + (k.type === 'group' ? countNodes(k.nodes) : 1), 0);
 const cardOf = new WeakMap();           // a node -> its card as it is drawn now
 // the list is drawn again after a change to node n, and n's card grows or shrinks to its new height
 function redrawFrom(n, change) {
@@ -3403,13 +3518,13 @@ function redrawFrom(n, change) {
   change();
   const b = cardOf.get(n); if (b && from) glide(b, from, b.getBoundingClientRect().height);
 }
-function nodeCard(n, list, i, label, inside, closed) {
+function nodeCard(n, list, i, label) {
   const all = S.allAdv || advanced.has(n), err = errorOf(n);
   const card = h('div', { class: 'node' + (KIND[n.type] || '') + (n.on === false ? ' off' : '') + (err ? ' bad' : '') + (selected.has(n) ? ' sel' : '') });
-  if (!closed) cardOf.set(n, card);
+  cardOf.set(n, card);
   const head = h('div', { class: 'nhead' }); card.append(head);
-  const badge = h('span', { class: 'nnum', title: closed ? 'The place of this node in the order' : 'The place of this node in the order. Drag it to move the node. Click it to choose the node: chosen nodes can be merged into one.' }, label);
-  if (!closed) grip(badge, card, n, list);
+  const badge = h('span', { class: 'nnum', title: 'The place of this node in the order. Drag it to move the node. Click it to choose the node: chosen nodes can be merged into one.' }, label);
+  grip(badge, card, n, list);
   const on = h('input', { type: 'checkbox', checked: n.on !== false, title: 'Switch this node on or off' });
   on.addEventListener('change', () => { n.on = on.checked; nodesChanged(); });
   head.append(badge, on);
@@ -3419,7 +3534,14 @@ function nodeCard(n, list, i, label, inside, closed) {
   else if (n.type === 'runs') head.append(h('b', {}, 'Run twice'));
   else if (n.type === 'math') head.append(h('b', {}, 'Custom math'));
   else if (n.type === 'slider') head.append(all ? named(n.name, 'The name the nodes use for this number', v => { if (NAME.test(v) && v !== n.name && !F.vars.has(v) && !F.sliders.has(v) && !(v in RESERVED)) { renameVar(n.name, v); n.name = v; } nodesChanged(); }) : h('b', {}, n.name));
-  else if (n.type === 'group') head.append(all ? named(n.name, 'What this group of nodes is called', v => { if (v) n.name = v; buildNodes(); stateChanged(); }) : h('b', {}, n.name));
+  else if (n.type === 'group') {
+    const total = countNodes(n.nodes), flip = () => redrawFrom(n, () => { n.open = !n.open; buildNodes(); stateChanged(); });
+    const tip = n.open ? 'Shut this group: only its name shows' : 'Open this group: what it holds, in the order it runs';
+    button(head, n.open ? '▾' : '▸', flip, tip, 'twist');
+    if (all) head.append(named(n.name, 'What this group of nodes is called', v => { if (v) n.name = v; buildNodes(); stateChanged(); }));
+    else { const b = h('b', { title: tip }, n.name); b.addEventListener('click', flip); head.append(b); }
+    head.append(h('small', {}, total + (total === 1 ? ' node' : ' nodes')));
+  }
   else if (all) {
     const s = h('select', { title: 'What this node does' });
     for (const [k, o] of Object.entries(OPS)) s.append(h('option', { value: k }, o.name));
@@ -3427,14 +3549,12 @@ function nodeCard(n, list, i, label, inside, closed) {
     head.append(s);
   } else head.append(h('b', {}, (OPS[n.op] || { name: n.op }).name));
   const tools = h('span', { class: 'ntools' }); head.append(tools);
-  if (all && !closed) {
-    if (inside) button(tools, '⚑', () => { n.key = !n.key; buildNodes(); stateChanged(); }, 'Show this node while its group is closed: it holds something that is changed often', 'mini' + (n.key ? ' on' : ''));
+  if (all) {
     if (n.type === 'group') button(tools, 'Split', () => { list.splice(i, 1, ...n.nodes); selected.delete(n); nodesChanged(); }, 'Take this group apart: its nodes stand here in its place', 'mini');
     button(tools, '↑', () => moveNode(list, i, -1), 'Earlier', 'mini');
     button(tools, '↓', () => moveNode(list, i, 1), 'Later', 'mini');
     button(tools, '✕', () => { list.splice(i, 1); selected.delete(n); nodesChanged(); }, 'Take this node away', 'mini');
   }
-  if (n.type === 'group') button(tools, n.open ? '▾' : '▸', () => redrawFrom(n, () => { n.open = !n.open; buildNodes(); stateChanged(); }), n.open ? 'Close: show only the name' : 'Open: show the ' + n.nodes.length + ' nodes this is made of', 'mini');
   button(tools, '⋯', () => redrawFrom(n, () => { if (advanced.has(n)) advanced.delete(n); else advanced.add(n); buildNodes(); }), all ? 'Show only what matters' : 'Show all of this node: what it does, what it reads and writes, its note, its place in the list', 'mini' + (advanced.has(n) ? ' on' : ''));
 
   if (n.type === 'start') card.append(h('div', { class: 'neq' }, h('span', { class: 'sym' }, 'Mandelbrot:'), 'z = 0, c = p', h('span', { class: 'sym' }, '  Julia:'), 'z = p, c = k'));
@@ -3442,7 +3562,7 @@ function nodeCard(n, list, i, label, inside, closed) {
     card.append(h('div', { class: 'gnote' }, 'Every place is asked twice, from the start to the last iteration: the number run is 0 the first time and 1 the second. The place is in the solid where either run stays. Where the two runs start alike, the second is not done.'));
   } else if (n.type === 'lines') {
     card.append(h('div', { class: 'gnote' }, "Worked out from c alone: the spine of the middle bulb, the arm across it, and where a quarter ends. They are read only."));
-    if (!closed) { linesBox = h('div', { class: 'lninfo' }); card.append(linesBox); linesShown(true); }
+    linesBox = h('div', { class: 'lninfo' }); card.append(linesBox); linesShown(true);
     if (all) { const t = h('div', { class: 'hint' }); for (const [k, v] of Object.entries(LINE_NAMES)) t.append(h('div', {}, h('b', {}, k), '  ' + v[1])); t.append(h('div', {}, 'The operations tospine, fromspine, parts and opening read the tables that are drawn for c.')); card.append(t); }
   } else if (n.type === 'slider') {
     const r = h('div', { class: 'nrange' }); card.append(r);
@@ -3465,14 +3585,7 @@ function nodeCard(n, list, i, label, inside, closed) {
     if (n.note) card.append(h('div', { class: 'gnote' }, n.note));
     if (n.open) {
       const box = h('div', { class: 'nlist' }); box._list = n.nodes; card.append(box);
-      n.nodes.forEach((k, j) => box.append(nodeCard(k, n.nodes, j, label + '.' + (j + 1), n, closed)));
-    } else {
-      const shown = n.nodes.map((k, j) => [k, j]).filter(([k]) => k.key);
-      if (shown.length) { const box = h('div', { class: 'nkeys' }); card.append(box); for (const [k, j] of shown) box.append(nodeCard(k, n.nodes, j, label + '.' + (j + 1), n, true)); }
-      // the rest of its math is inside: say so, and how much
-      const inside = l => l.reduce((a, k) => a + (k.type === 'group' ? inside(k.nodes) : 1), 0), total = inside(n.nodes);
-      if (!closed && total) button(card, shown.length ? (shown.length === 1 ? 'this is 1' : 'these are ' + shown.length) + ' of the ' + total + ' nodes in this group: show all' : 'show the ' + total + (total === 1 ? ' node' : ' nodes') + ' in this group',
-        () => redrawFrom(n, () => { n.open = true; buildNodes(); stateChanged(); }), 'Open this group: every node it is made of, in the order they run', 'gmore');
+      n.nodes.forEach((k, j) => box.append(nodeCard(k, n.nodes, j, label + '.' + (j + 1))));
     }
   } else {
     const o = OPS[n.op], eq = h('div', { class: 'neq' }), sym = t => h('span', { class: 'sym' }, t); card.append(eq);
@@ -3555,9 +3668,12 @@ function buildNodes() {
   nodesEl.classList.toggle('shut', S.nodesShut); layoutDocks();
   const head = h('div', { class: 'sticky' }), h1 = h('h1', { title: BAR_TITLE }); nodesEl.append(head); head.append(h1);
   button(h1, '☰', () => { S.nodesShut = !S.nodesShut; buildNodes(); stateChanged(); }, 'Fold this panel away, or bring it back', 'mini').id = 'nodesToggle';
-  h1.append(h('span', { class: 'lab' }, 'Formula'), formulaPicker());
+  h1.append(h('span', { class: 'lab' }, 'Formula'));
+  const fb = button(h1, '', () => { fDrop = !fDrop; fl.hidden = !fDrop; fb.classList.toggle('on', fDrop); }, 'The formula the pictures are drawn with. Click for the list of formulas', 'fnow' + (fDrop ? ' on' : ''));
+  const fl = formulaList(); fl.hidden = !fDrop;
+  const fshow = () => { fb.textContent = FORMULAS[S.formula].name + '  ▾'; }; refreshTo.push(fshow); fshow();
   button(h1, 'Start again', () => { if (f.custom) { S.custom = CUSTOM_DEFAULT; S.customP = [1, 1, 0, 0]; } else delete S.progs[S.formula]; selected.clear(); nodesChanged(); }, 'Put this formula back as it was', 'mini');
-  head.append(h('div', { class: 'toprow' }, h('span', { title: "The Julia picture's c" }, 'Julia'), cPicker()));
+  head.append(fl, h('div', { class: 'toprow' }, h('span', { title: "The Julia picture's c" }, 'Julia'), cPicker()));
   buildPlayer(head);
   const bar = h('div', { class: 'nbar' }); head.append(bar);
   if (f.kind !== 'known') {                                               // an attempt: which part of the list it stands in
@@ -3570,6 +3686,9 @@ function buildNodes() {
     const live = new Set(everyNode().map(x => x.n)); for (const n of selected) if (!live.has(n)) selected.delete(n);
     const ch = h('input', { type: 'checkbox', checked: !!S.allAdv }); ch.addEventListener('change', () => { S.allAdv = ch.checked; buildNodes(); stateChanged(); });
     bar.prepend(h('label', { title: 'Every node shows all it has: what it does, what it reads and writes, its note. Off: a node shows only what is changed often' }, ch, 'All options'));
+    const groups = everyNode().filter(x => x.n.type === 'group').map(x => x.n), every = to => { for (const g of groups) g.open = to; for (const k of SECKEYS) S.secOpen[k] = to; buildNodes(); stateChanged(); };
+    button(bar, 'Open all', () => every(true), 'Every part and every group opens, down to the last node', 'mini');
+    button(bar, 'Shut all', () => every(false), 'Every part and every group shuts to its name', 'mini');
     if (selected.size) {
       bar.append(h('span', { class: 'chosen' }, selected.size + ' chosen'));
       button(bar, selected.size > 1 ? 'Merge into one node' : 'Make it a group', mergeChosen, 'The chosen nodes become one node with a name of its own, which opens to show them', 'mini');
@@ -3584,7 +3703,7 @@ function buildNodes() {
     for (const [key, title, hint] of SECS) {
       // a section shuts to its name and the numbers of its nodes; it is shut when the page opens
       const list = prog()[key], box = h('div', { class: 'nlist' }), first = count + 1; box._list = list;
-      list.forEach((n, i) => box.append(nodeCard(n, list, i, String(++count), null, false)));
+      list.forEach((n, i) => box.append(nodeCard(n, list, i, String(++count))));
       const bad = flatten(list).some(n => F.errors.has(n)) || list.some(n => F.errors.has(n));
       const what = !list.length ? 'no nodes' : (list.length === 1 ? 'node ' + first : 'nodes ' + first + ' to ' + count);
       const sum = h('summary', { title: hint }, h('b', {}, title), h('small', {}, what), bad ? h('small', { class: 'bad' }, 'something is wrong in here') : '');
