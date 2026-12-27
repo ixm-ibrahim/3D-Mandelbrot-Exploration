@@ -1,0 +1,55 @@
+# Previous attempts at the 3D Mandelbrot/Julia solid
+
+Written for a new session, 27 December 2026.
+
+**Read this as a list of what not to repeat, not as a direction to continue.**
+It is kept at a high level on purpose: no formulas, no internal names. None of
+these attempts is the answer. Think from scratch.
+
+## Where things stand
+
+- There is no single z·z + c rule yet that gives vertical bulbs on every bulb
+  in both the Julia and the Mandelbrot pictures.
+- The best so far is the tool's entry **Inflated with vertical bulbs**. It gives
+  the wanted look in both pictures only for bulbs on the x axis (Basilica,
+  San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
+  Twisted, off-axis Mandelbrot bulbs) it gives plain balls and stray beads.
+- The tool is `mandelbulb-raytracer.html`, unchanged since 25 December.
+  `README.md` documents every entry in it, kept and discarded.
+- Everything in the "outside the tool" table below was an experiment. None of
+  it was added to the tool or the repo.
+
+## Attempts that are in the tool
+
+| Attempt | What the pictures showed |
+|---|---|
+| Inflated | Balls with bulbs on the waist only |
+| Inflated on two pages | See README; superseded by the next entry |
+| Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
+| Inflated with a quarter-turned copy (two runs) | Rabbit gets large standing bodies, but odd rotated bulbs where bodies meet, and those bodies carry no vertical bulbs of their own |
+| Discarded: Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round | See README for why each was dropped |
+
+## Attempts outside the tool
+
+| Attempt, in one line | What the pictures showed |
+|---|---|
+| Two complex points, each squared on its own | Exact cuts, but bars and roofs instead of round bodies |
+| Pairs of points that share a size or a level | Round balls, but an extra ball for every pair of bodies |
+| Spinning the flat picture about the x axis (quaternion-like) | Bulbs become rings |
+| Multiplying the turn about the x axis ("more than quarter turns") | Rings on the Basilica, dust on the Rabbit, a spiky lump for the Mandelbrot |
+| Both angles doubling, thetas and phis (Mandelbulb-like) | Bulbs all over the surface, but smeared, with a mess at top and bottom |
+| Folded or mirrored variants, a 60-degree rule | Rejected by the user |
+| A direction computed from c's cycle (a lookup) | No standing bulbs with one point; creases on the Mandelbrot |
+| Turn counter: the rule learns each bulb's own line during the run and measures "sideways" from it (several versions) | Mandelbrot: the Rabbit's bulb becomes a round ball with a few small standing bulbs. Julia Rabbit: no gain. Julia Twisted: worse |
+| Telling the rule the middle body's line ahead of time (a lookup from c) | Cleaner bodies, still no standing ears |
+| A hidden second point that follows each body's centre | No better than the turn counter |
+| One kind of step near 0 and another away from 0 (tried both ways round) | Either more bulbs on small bodies with a scarred heart, or a swollen heart with square bulbs |
+| Other one-run variants: height let in late, no line at all, level lines tripled, two runs laid down into one | None was adopted |
+| Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
+
+## Cautions
+
+- Explanations given along the way for why something fails were guesses. Do not
+  build on them without testing them.
+- The last rounds polished one idea (the turn counter) for small gains, and the
+  reports grew too heavy for the user to follow. Avoid both.
