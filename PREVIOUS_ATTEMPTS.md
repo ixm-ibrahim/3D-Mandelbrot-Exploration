@@ -22,8 +22,8 @@ these attempts is the answer. Think from scratch.
   tells a lump from separate bodies before a rule is drawn. It is in the
   README under "What decides between a lump and separate bodies". Passing it
   is needed and is not enough.
-- The README's "One way to read every rule so far" is worked out on paper and
-  not tested. Treat it as a guess.
+- The README's "One way to read every rule so far" is worked out on paper.
+  One part of it was tested, on one picture. Treat the rest as a guess.
 - Everything in the "outside the tool" table below was an experiment. None of
   it was added to the tool or the repo.
 

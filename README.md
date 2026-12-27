@@ -169,6 +169,12 @@ height by 2·r·m, c is added. No test, no fold, no table, nothing looked up, an
   r = √(a² + h²) how far the point is from 0 in space, and m = (a² + h²) ÷ (a² + 2·h²): 1 on the page, ½ straight
   above 0. Then x + i·y ← (x + i·y)²·m and h ← 2·r·h·m, and c is added. The flat part is the flat square, pulled in
   the more the higher the point is.
+- **In other numbers it is the plainest rule there is.** Write a point as its distance r from 0 and one complex
+  number for its direction, ζ = (x + i·y) ÷ (r − h): the page is the circle |ζ| = 1, straight down is 0, straight
+  up is ∞. Then Inflated is r ← r², ζ ← ζ². Checked on 200,000 random points: the two differ by 2 parts in 100
+  million at most. On paper: a smooth step on ζ that keeps every angle and is the flat square on the circle
+  |ζ| = 1 can only be ζ² (or ζ² with up and down swapped). So Inflated is the one rule of this kind, and a rule
+  with standing bulbs has to give up keeping angles somewhere off the page, or carry more numbers.
 - **For c = 0 the solid is exactly the ball of radius 1** (c = 0 is "Disc (0)" in the list of Julia sets). The
   square squares the distance of the point from 0 in space: (a²·m)² + (2·r·h·m)² is m²·(a² + 2·h²)², which is r⁴.
   By the rule in plain numbers: 1.0000 high over 0, 0.8000 over 0.6, 0.4359 over 0.9.
@@ -469,6 +475,12 @@ that the height makes, and the height grows about as much as the page. They diff
 - Carried along and turned against the flat part: Height with a direction of its own.
 - **What a body needs is the push along its own line.** For a body on the x axis all of the above give that; off
   the x axis none gives it to every body of a Julia picture. That fits what every picture so far shows.
+- **Tested on one picture: what stands above the middle body is a squeezed copy of what lies along one line
+  from c.** A rule with a push sends the places straight above 0 to a line that leaves c the way the push points.
+  Height pushes back along x with its push turned by hand along the Rabbit's middle body's own line (a test, not
+  a rule: the line is looked up): the stray beads above and below the middle body are gone, and the bodies are
+  the diamonds of Version 1. The standing bulb on top is a thin point, not a round bulb: this rule lays the places
+  round the top onto one line, which draws rings, where Inflated on two pages lays them out without squeezing.
 - **A step with no fold that takes every place twice keeps bulbs on the waist** (Inflated): the two places that go
   to a place of the waist both lie on the waist, so nothing that grows from the waist can stand off it. Standing
   bulbs need a step that folds, as every rule above with a push does, or one that takes places more than twice.
