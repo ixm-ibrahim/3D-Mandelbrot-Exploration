@@ -28,10 +28,20 @@ these attempts is the answer. Think from scratch.
 - A third test was used late on 27 December: follow c out of a bulb of the
   Mandelbrot picture along a line off both pages, and see what its point does
   next. It lands in a smaller bulb, or leaves, or goes round a closed loop for
-  ever. The loop is drawn as speckle and no bulb stands there. Of seven rules
-  tried, the two with the loop are the two where the height pair joins in the
-  direction; that same part is what keeps Twisted's bodies apart. The README
-  has it under "Round on both pages".
+  ever. The loop is drawn as speckle and no bulb stands there. On the
+  three lines tried, the loop showed in the two rules where the height pair
+  joins in the direction. Maps of the whole cut, drawn later, show it in the
+  rule without that part too. The one rule with no loop anywhere is the square
+  of two complex numbers. The README has it under "Round on both pages".
+- A fourth test, 27 December: cut the Mandelbrot picture upright through the
+  centre of a bulb off the x axis, along its own line and across it, and
+  colour each place by the period its point settles to. Standing bulbs show
+  as small discs on the rim of a round disc. No rule in the tool passes it.
+  The README has it under "What the square of two complex numbers already
+  holds".
+- Found with that test: the square of two complex numbers already holds the
+  standing bulbs of every bulb. They show when the height is turned by the
+  bulb's own angle. The plain height reaches them only on the x axis.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -92,6 +102,10 @@ these attempts is the answer. Think from scratch.
 | A shares rule with the other round rule's terms on both pages | A very clean Basilica; Rabbit and Twisted are lumps; a striped barrel for the Mandelbrot |
 | Round on both pages with its length grown off the two pages | The bulb is pinched between the pages and the speckle stays |
 | Both of a point's two angles doubled, lengths shared (two strengths) | Plates and rings on the Basilica and the Mandelbrot; Rabbit and Twisted are lumps, as the lump test said beforehand |
+| A mix by shares of the round rule's other reading (flat and upright) | A rounder Mandelbrot body. Basilica's standing bulbs turn to plates. Rabbit and Twisted stay apart |
+| The square of two complex numbers with the height turned by one bulb's own angle (the angle looked up) | That bulb, off the x axis, is an exact disc with standing bulbs. Only that bulb |
+| The same with the turn read from c's own run, no table (a first pass, then the square) | Cuts through bulbs are discs with standing bulbs. As a solid: plates in the valleys, dust columns, Julia pictures made of sheets |
+| The same with a coarse first pass (three or six rounds) | Still sheets |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions

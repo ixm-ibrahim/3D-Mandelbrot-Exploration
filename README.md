@@ -487,12 +487,42 @@ only the start different. 84 nodes an iteration, of ×, +, −, ÷ and √. No t
   ever, neither settling nor leaving, through a layer about 0.01 to 0.02 thick, and beyond that it leaves. The
   layer is the speckle, and it sits where bulbs would stand.
 - **Where the layer comes from.** The same lines were followed for six other rules. Round height with a direction
-  has the layer too. With its group "The height pair joins in the direction" off there is none: the point leaves
-  at once, and at 45 degrees it first lands in a bulb of period 4. The square of two complex numbers has none:
-  on every line the point lands in bulbs of period 8 and then 16. So the layer comes with the height pair joining
-  in the direction, the same part that keeps Twisted's bodies apart. Leaving out "set to r² long" changes the
-  pictures little.
+  has the layer too. With its group "The height pair joins in the direction" off there is none on those three
+  lines: the point leaves at once, and at 45 degrees it first lands in a bulb of period 4. A map of the whole cut,
+  drawn later, shows that rule has the layer too, near the upright page, and so has a mix of its two readings by
+  shares. The square of two complex numbers has none wherever it was looked at: on every line the point lands in
+  bulbs of period 8 and then 16. So the layer does not come from one part of a rule. The one rule without it is
+  the one that is two flat rules side by side. That mix by shares also keeps Rabbit's and Twisted's bodies apart,
+  so in Round on both pages it is the mix that keeps them apart. Leaving out "set to r² long" changes the pictures
+  little.
 - **Drawn by walking, three neighbours**, in both pictures.
+
+**What the square of two complex numbers already holds.** Tested on 27 December on the bulb of period 3 and the
+bulb of period 2, with maps coloured by period. None of it is in the tool.
+
+- **The test.** Cut the Mandelbrot picture upright through the centre of a bulb that is off the x axis, once along
+  the bulb's own line and once across it, and colour every place by the period its point settles to. A bulb with
+  standing bulbs shows a round disc with smaller discs of higher period on its rim, top and bottom included. It
+  is quicker than a 3D picture and it cannot be misread.
+- **No rule in the tool passes it.** Through the bulb of period 3 the square of two complex numbers gives a
+  diamond along the own line and a disc across it. Both round rules give a bow tie or a trapezoid. Round on both
+  pages gives a spade and a peanut. Inflated with vertical bulbs gives an egg with only the tip bulb.
+- **Turn the height and the bulb is there.** In the square of two complex numbers, start c's height pair turned
+  by the bulb's own angle (92.9 degrees for the bulb of period 3, read from how its cycle's number changes with
+  c). The cut along the own line is then an exact disc with the bulbs of period 6, 9 and 12 standing on it: the
+  flat bulb stood up. So this square already holds the standing bulbs of every bulb. The flat way of putting the
+  height in reaches only those of the bulbs on the x axis, because only there is the own line the x axis.
+- **The angle can be had without a table.** Run the flat rule for c first, with the rate at which each point
+  moves when c moves, and add up rate ÷ point over the rounds. The sum points up the slope of c's cycle, straight
+  out from the centre of whatever bulb c is in. Lay the height pair across that. Cuts through the bulbs of
+  period 2 and 3 are then discs in both upright directions with bulbs standing on them, and the upright page is
+  still the flat fractal standing up.
+- **As a solid it does not work.** Level cuts show a thin plate standing in every valley where two bulbs touch,
+  and the 3D pictures are dust and sheets in both the Mandelbrot and the Julia picture. A coarser first pass, of
+  three or six rounds, is still sheets. Worked out on paper, not tested: the direction whirls round the centre of
+  every bulb, which puts a column of dust over each small bulb and a thin spot on top of each ball, and it has a
+  saddle where two bulbs touch, which makes the plates; a direction that does not whirl gives each bulb the roof
+  shape that this square gives the bulbs on the x axis.
 
 **What decides between a lump and separate bodies.** Measured on eight pictures, and worth checking for a new rule
 before it is drawn.
