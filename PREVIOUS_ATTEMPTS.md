@@ -1,6 +1,6 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
-Written for a new session, 27 December 2026.
+Written for a new session, 27 December 2026, and brought up to date at the end of that session.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -14,8 +14,16 @@ these attempts is the answer. Think from scratch.
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) it gives plain balls and stray beads.
-- The tool is `mandelbulb-raytracer.html`, unchanged since 25 December.
-  `README.md` documents every entry in it, kept and discarded.
+- The tool is `mandelbulb-raytracer.html`. Since 25 December it has a tidier
+  interface, five formulas from elsewhere and two more attempts (in the table
+  below). `README.md` documents every entry in it, kept and discarded.
+- One test has held on eight pictures: compare how much a height beside the
+  flat page grows with how much the page grows there, round c's cycle. It
+  tells a lump from separate bodies before a rule is drawn. It is in the
+  README under "What decides between a lump and separate bodies". Passing it
+  is needed and is not enough.
+- The README's "One way to read every rule so far" is worked out on paper and
+  not tested. Treat it as a guess.
 - Everything in the "outside the tool" table below was an experiment. None of
   it was added to the tool or the repo.
 
@@ -27,6 +35,8 @@ these attempts is the answer. Think from scratch.
 | Inflated on two pages | See README; superseded by the next entry |
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
 | Inflated with a quarter-turned copy (two runs) | Rabbit gets large standing bodies, but odd rotated bulbs where bodies meet, and those bodies carry no vertical bulbs of their own |
+| Height pushes back along x | Basilica and Rabbit are separate bodies, but spindles, not balls. Off the x axis the standing bulbs are small beads. Twisted is a blob. The Mandelbrot picture is a thin lens |
+| Height with a direction of its own | The only rule so far that keeps Twisted's bodies apart. Bodies are flat-faced diamonds with dust. The Mandelbrot picture is rings seen along the x axis |
 | Discarded: Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round | See README for why each was dropped |
 
 ## Attempts outside the tool
@@ -45,11 +55,19 @@ these attempts is the answer. Think from scratch.
 | A hidden second point that follows each body's centre | No better than the turn counter |
 | One kind of step near 0 and another away from 0 (tried both ways round) | Either more bulbs on small bodies with a scarred heart, or a swollen heart with square bulbs |
 | Other one-run variants: height let in late, no line at all, level lines tripled, two runs laid down into one | None was adopted |
+| Two pages with its turn the other way round | The flat Rabbit becomes separate flat bodies and the upright Rabbit becomes the lump: the turn has a hand |
+| A turn made alike for quarter turns about the x axis | A dusty Basilica, ribbon lumps everywhere else |
+| Inflated near the page, blended into two pages near the top | Spikes on the Basilica, swirled lumps off the x axis, a noisy Mandelbrot picture |
+| The push along x with a hidden number added, in two ways (one is "Squarry", now with the existing formulas) | One of the two keeps the upright Rabbit as separate bodies; both draw curtains on the Mandelbrot picture |
+| Setting the length to exactly its square after the step (on both new attempts) | A rounder Basilica; Rabbit and Twisted run together |
+| Other variants: a hidden number fed back one step late (twice), the two-complex square with its length set, a direction carried along by hand, a frame that leans with the height | None was adopted |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
 
 - Explanations given along the way for why something fails were guesses. Do not
   build on them without testing them.
+- Setting the length of a point to exactly its square after the step made
+  the pictures worse off the x axis every time it was tried.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

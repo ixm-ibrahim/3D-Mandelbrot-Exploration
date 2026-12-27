@@ -71,11 +71,15 @@ ray-traces a 3D fractal on the graphics card (WebGL 2), and it does not share co
   stays at its height (the wheel raises or lowers it by the chosen increment). Held still for 3 seconds the view
   grows about it, again and again up to a limit; on letting go a "Reset view" button stands above the pointer for 3
   seconds. Alt-click brings the dot to the pointer.
+- **The dot moves in one of two planes**, swapped by the button beside "Pick c on the Mandelbrot": "Plane: flat
+  (x, y)" changes c's x and y at c's own z, "Plane: upright (x, z)" changes c's x and z at c's own y (the solid is
+  then taken away in front of that plane, and the wheel moves c across it). **"Swap y and z of c"** (Julia) lays a
+  c of the flat page onto the upright page and back: the Rabbit's c becomes the upright Rabbit's.
 - Colour **by bulb** (the default): in the Mandelbrot picture the length of the cycle a place settles on; in the
   Julia picture the point of c's cycle a place is drawn to, and for a c that has no cycle (a c off the flat page, a
   c outside the solid) the step at which the place's path comes nearest 0. Also by path, by height, by the way the
   surface faces, plain.
-- A **cut** across x, y or z. A cut face is drawn flat: one brightness and a dark line along its edge, so it cannot
+- A **cut** across x, y or z, chosen by four buttons (Nothing, Across x, Across y, Across z). A cut face is drawn flat: one brightness and a dark line along its edge, so it cannot
   be mistaken for the lit surface.
 - Every slider of a place (c, the quaternion's slice, a formula's numbers) has an **increment** beside it.
 - While the dot is held the **Julia picture is cut flat as well**, at the height of the cut across z if one is set,
@@ -95,10 +99,13 @@ ray-traces a 3D fractal on the graphics card (WebGL 2), and it does not share co
 The formula panel shows the chosen formula as numbered nodes in three lists: before the iterations, every iteration,
 and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
-sets**, the same two as in the settings. The formula list has three parts: existing formulas (Custom stands with
-them), attempts we are working on (Inflated, Inflated on two pages, Inflated with vertical bulbs, Inflated with a
-quarter-turned copy), attempts we have
-discarded (Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round); "Filed under" moves an attempt from one of its two parts to the other.
+sets**, the same two as in the settings. The formula list has three parts, and each opens and shuts with a click:
+existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with:
+Inflated, Inflated on two pages, Inflated with vertical bulbs, Inflated with a quarter-turned copy, Height pushes
+back along x, Height with a direction of its own), attempts we have discarded (shut to begin with: Blank, Version 1,
+Version 2, Balloons from c's bulb, Inflated with heights turned round); "Filed under" moves an attempt from one of
+its two parts to the other. In the list of known Julia sets Twisted stands above San Marco, and "Disconnected" is
+c = (0.3, 0.6), which lies outside the flat Mandelbrot set (0 leaves at step 16).
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
   (less than, and, or, not, pick), and those of points (dot, cross, unit, a point from parts). A node shows its own
@@ -111,9 +118,9 @@ discarded (Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with he
   `run` is 1 in the second run of a formula that is run twice.
 - A **slider** node is a named number with its range and increment. Moving it does not compile anything.
 - A **group** node is a named step made of nodes ("Raise the point to the power"). Choose nodes by their number
-  badges (Shift: a run) and press "Merge into one node"; Split takes a group apart. A node flagged inside a group
-  shows while the group is closed (the node that holds a number that is changed often), and a closed group says how
-  many nodes are inside it: "this is 1 of the 7 nodes in this group: show all".
+  badges (Shift: a run) and press "Merge into one node"; Split takes a group apart. Every group, a group inside a
+  group too, opens and shuts on its own with a click and is shut to begin with; a shut group says how many nodes are
+  inside it.
 - **Complex arithmetic** (square, multiply, divide, power, conjugate, exponential) are groups of plain nodes.
 - A **custom math** node is a box of lines `name = expression`, any operation, any variable. The formulas the page
   brings do not use it: they are plain nodes in groups.
@@ -125,10 +132,12 @@ discarded (Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with he
   options") shows the rest: the operation, every operand, the note, move, delete.
 - The **player** at the top of the panel runs the picture through the iterations, from 0 to the most.
 - The formulas: the Mandelbulb (power; burning ship and tricorn are two nodes to switch on), the Mandelbulb with its
-  angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c,
+  angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c, the
+  **Hopfbrot**, **Roundy**, **David Makin's 4D variation**, **Squarry** and the **Bristorbrot** (below),
   **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages**, **Inflated with
-  vertical bulbs** and **Inflated with a quarter-turned copy** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons from
-  c's bulb** and **Inflated with heights turned round** (below).
+  vertical bulbs**, **Inflated with a quarter-turned copy**, **Height pushes back along x** and **Height with a
+  direction of its own** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons
+  from c's bulb** and **Inflated with heights turned round** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
 of Version 1, so that the two are read side by side: the point is turned about the z axis onto the upright half page
@@ -137,6 +146,19 @@ squared). In one line: x + i·y ← (x + i·y)² · (1 − h²/rho²), h ← 2·
 x + i·y ← (x + i·y)², h ← 2·rho·h + h·|h|: the same to the first order of the height. Checked against the Mandelbulb
 with angles on 8 planes of 240 × 240 places (Julia −1, Rabbit, and the Mandelbrot picture): 46, 71 and 123 places
 differ of 27,829, 14,544 and 15,824 kept, all at the rim.
+
+**Five formulas from elsewhere**, each as plain nodes; the first four have four numbers, (x, y, z, w): the
+picture is the cut through them at a fourth number set by the slider "slice", and "c4" is the fourth part of the
+Julia picture's c.
+
+- **Roundy**: (x² − y² − z² − w², 2·(x·y + z·w), 2·(x·z + y·w), 2·(x·w + y·z)). **David Makin's 4D variation**: the
+  same with 2·(x·z − y·w) third. **Squarry**: Roundy with 2·(x·w − y·z) fourth. **Bristorbrot** (Doug Bristor),
+  three numbers: (x² − y² − z², y·(2·x − z), z·(2·x + y)). All four as written on Paul Nylander's page
+  "Hypercomplex Fractals" (bugman123.com/Hypercomplex).
+- **Hopfbrot**, power 2. That page describes it and gives no formula; the one here is from Oliver Knill, "The
+  Hopfbrot" (arXiv 2305.17848, section 1.3). The point is two complex numbers A = x + i·y and B = z + i·w, and
+  A ← (A/|A|)²·(|A|² − |B|²), B ← (B/|B|)²·2·|A|·|B|. With w = 0 its Julia picture is the Mandelbulb's at power 2.
+- Squarry is drawn by walking (three neighbours), the others by the stretch along the radius.
 
 **Inflated** is z·z + c with a height: one formula for both pictures, with only the start different (Mandelbrot:
 z = 0, c = the place, its height too; Julia: z = the place, c = the picked c). 23 nodes an iteration, of ×, +, −, ÷
@@ -357,6 +379,100 @@ picture: its nodes as they are, and before the iterations a node "Run twice" and
   way round. Twisted is two crossing solids with little order.
 - **Drawn as Inflated with vertical bulbs is**; the Julia picture takes twice as long.
 
+**Height pushes back along x** is z·z + c on three numbers: one formula for both pictures, with only the start
+different. 13 nodes an iteration, of ×, +, − and √. No test, no fold, no table, no hidden number.
+
+- **The square of a point (x, y, h).** a = |x + i·y|. Then x + i·y ← (x + i·y)² − h² and h ← 2·a·h, and c is
+  added. The flat part is the quaternion's, the height the Mandelbulb's.
+- **Beside the page a height grows exactly as much as the page does**, 2·a times, at every place of the page: the
+  number N of "What decides between a lump and separate bodies" (below) is 1 for every c of the flat page.
+- **The top goes onto the page.** Straight above 0, (0, 0, h) goes to c − h²: where the flat formula sends the
+  point h beside 0 on the y axis.
+- **What the pictures show.** Basilica: separate bodies; the middle body carries a standing bulb with a ring on
+  top, and the same below. Rabbit: separate bodies, laid out from above as the flat Rabbit.
+- **What is wrong.** The bodies are spindles with pointed tops, not balls: the square makes a point
+  √(r⁴ + 4·h²·y²) long where the flat square makes it r². With the length set to r² the Basilica's bodies are
+  rounder and the Rabbit's run together into one cone with a bulb on top. Off the x axis the standing bulbs are
+  beads 0.6 to 0.9 above and below the middle body: the top of every body is pushed along −x, whichever way the
+  body lies. Twisted is one smooth banded blob: for a c near the rim of the heart the push − h² works as a c moved
+  into the heart, and on paper the rule sends a place off the page to itself (a = ½, 0.267 high; not checked by a
+  run). The upright Rabbit (c with y and z swapped) is empty. The Mandelbrot picture has the flat outline from
+  above and is a thin lens from the side.
+- **Drawn by walking, three neighbours**, in both pictures.
+
+**Height with a direction of its own** is z·z + c on four numbers: one formula for both pictures, with only the
+start different. 22 nodes an iteration, of ×, + and −. No test, no fold, no table.
+
+- **The square.** A = x + i·y is the flat part. The height h and one hidden number w (0 at the start in both
+  pictures) are a second pair, B = h + i·w: a height that points some way. A ← A² − B², B ← 2·(x − i·y)·B, and c
+  is added to x, y and h. In plain numbers: (x² − y² − h² + w², 2·(x·y − h·w), 2·(x·h + y·w), 2·(x·w − y·h)).
+- **It is the square of two complex numbers with one sign changed**: there B is multiplied by x + i·y, here by
+  x − i·y. Either way B grows 2·a times (N is 1 for every c of the page), and both pages carry the flat square
+  (y = w = 0 gives (x + i·h)², standing up). What changes is the way B turns as it is carried along, and A² − B²
+  pushes the top of a body along the square of the way B points: along the next body's own line when B points
+  along this body's. On paper, for a c at the middle of a bulb: a B that starts straight above c and is turned by
+  x − i·y points along the middle body's own line (the line that runs from 0 to the point where the bodies meet)
+  when it arrives over the middle body; turned by x + i·y it points along the mirror image of that line. The two
+  agree only when the line is the x axis. The pictures do not show this yet.
+- **What the pictures show.** Twisted is separate bodies with dust between them: under every other rule here it
+  is one lump. The Rabbit is separate bodies laid out as the flat Rabbit; the upright Rabbit is the flat Rabbit
+  standing up. The Basilica has bulbs at the tips of its bodies.
+- **What is wrong.** The bodies are diamonds with flat faces, not balls: the square makes a point longer than r²
+  unless A and B point the same way. With the length set to r² the Basilica's middle body is a saucer and the
+  Rabbit and Twisted are lumps. In the Julia picture only the body round c gets a B along its own line; on paper
+  the Rabbit's three bodies need B to start at 0°, 81° and 121°, and a picture shows one start. The Mandelbrot
+  picture has the flat outline from above; seen along the x axis it is a diamond of rings.
+- **Drawn by walking, three neighbours**, in both pictures.
+
+**What decides between a lump and separate bodies.** Measured on eight pictures, and worth checking for a new rule
+before it is drawn.
+
+- **The number N.** Take a point a little off the flat page. One step multiplies its height by some number and
+  the page beside it by 2·a. g is the first divided by the second. N is g (without its sign) multiplied over the
+  points of c's cycle, 0 left out. A small body is a copy of a large one pulled back once round the cycle, and each
+  time its height ÷ width is divided by N.
+- **N below 1: small bodies are taller than wide, and the picture is ribbons, curtains or one lump. N above 1:
+  flat bodies that stay apart. N = 1: every body in proportion.**
+- **For Inflated on two pages** g = cos θ + sin² θ, θ the direction of the point seen from 0; with its turn the
+  other way (t = −y·h ÷ r) g = cos θ − sin² θ, and the upright page has the other one of the two.
+
+  | Rule | c | N | Picture |
+  |---|---|---|---|
+  | Two pages | Basilica | 1 | separate bodies |
+  | Two pages | Rabbit | 0.28 | lump |
+  | Two pages | upright Rabbit | 1.34 | separate bodies |
+  | Two pages | Twisted | 0.0067 | lump |
+  | Two pages, turn the other way | Rabbit | 1.34 | separate bodies |
+  | Two pages, turn the other way | Twisted | 0.485 | lump |
+  | Height pushes back along x | Rabbit | 1 | separate bodies |
+  | The same with a hidden number (A² − \|B\|², 2·A·B) | upright Rabbit | 0.12 | curtains |
+
+  This is why the upright Rabbit looks better than the flat one under two pages, and why Twisted is wrong either
+  way round. One picture does not fit: a turn made alike for quarter turns about the x axis has N = 1.34 for the
+  Rabbit and still draws a lump, so N = 1 is needed and is not enough.
+- **The turn of two pages has a hand.** The rule is unchanged by y → −y and by h → −h, and it is not unchanged by
+  swapping y and h: that gives the rule with the turn the other way. Details that differ on the two sides of a
+  body come from the rule, not from the drawing.
+- **Inflated on two pages is David Makin's 4D variation** with the fourth number set from the other three at every
+  step (w = −y·h ÷ r), times k.
+- **Squarry** has N = 1 round the flat page and round the upright page. Its Basilica, Rabbit and upright Rabbit
+  are separate bodies; its Twisted is a lump and its Mandelbrot picture is curtains.
+
+**One way to read every rule so far**, worked out on paper. Each is: the flat part becomes its square minus a push
+that the height makes, and the height grows about as much as the page. They differ in the way the push points.
+
+- Always along −x: Height pushes back along x; the quaternion (its height grows 2·x times, not 2·a).
+- The way the point lies from 0: the Mandelbulb. Its square at power 2 is exactly the square of two complex
+  numbers with B set to point the way A does.
+- Carried along and turned with the flat part: the square of two complex numbers, and Inflated with vertical
+  bulbs, which is built on it.
+- Carried along and turned against the flat part: Height with a direction of its own.
+- **What a body needs is the push along its own line.** For a body on the x axis all of the above give that; off
+  the x axis none gives it to every body of a Julia picture. That fits what every picture so far shows.
+- **A step with no fold that takes every place twice keeps bulbs on the waist** (Inflated): the two places that go
+  to a place of the waist both lie on the waist, so nothing that grows from the waist can stand off it. Standing
+  bulbs need a step that folds, as every rule above with a push does, or one that takes places more than twice.
+
 **Inflated with heights turned round (mirrored, one fold)**, discarded, is Inflated with two changes. One formula
 for both pictures; only the start differs.
 
@@ -485,8 +601,9 @@ stands up again.
   be (the walk above takes that from the stretch along the radius). Twice the work; thin arms and small balls are
   not stepped over.
 - "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Version 1, Version 2,
-  Balloons from c's bulb and Inflated with heights turned round, the walk with three neighbours for Inflated with vertical bulbs and Inflated with a
-  quarter-turned copy, and the radius elsewhere.
+  Balloons from c's bulb and Inflated with heights turned round, the walk with three neighbours for Inflated with
+  vertical bulbs, Inflated with a quarter-turned copy, Height pushes back along x, Height with a direction of its
+  own and Squarry, and the radius elsewhere.
 
 ## Building and checking
 
@@ -522,4 +639,4 @@ the entry that folds between them. From those the entry that lays its line squar
 points finds that line (`twSideAt` in `10-approaches.js`), and so does the custom approach's `side( )`. The entry that lays its line along the long way of the set finds it by measuring (`twLongAt`), and the custom approach's `longway( )` gives the same line. The entry that folds the bulb on top alone traces, for the Julia set on show, the two outside rays that end on the next body's far pinch point (`twWakeAt`), and the custom approach's `beyond( )` and `curves( )` read the same rays. For the same set it measures how far the two skins miss each other behind the change of sign (`twSeamAt`), which the custom approach's `seam( )` gives too. With a c that has a height, an orbit of that entry in a Julia picture takes a share of the height that falls step by step (`twBudHigh`, and the shader text `GL_TWINSBUD_HIGH`); the custom approach keeps the same share as a number of its rule, and its `julia( )` says whether a c is the one c of a Julia picture. The entry that is the formula alone finds and measures nothing: its line stands at half the angle of c plus 90°, worked out from c in its shader text (`GL_TWINSALONE`) and in `twAloneAngle`. The entry that lays the top on the far tip works its direction out from c as well, by following the middle point 0 until it comes back to the middle body (`twTipAngle`, and `GL_TRIP` in the shader), and the custom approach's `roundtrip( )` gives the same direction. Three more entries square as that one does, each about a direction of its own: towards the nearer fixed point of the flat rule (`twNearAngle`, and the custom approach's `nearfixed( )`), at half the angle of c plus 90°, and along the x-axis. One entry lays its two points side by side across a line at half the angle of c plus 90°, and has a dial that rotates that line by hand (`twHandAxis`, and `GL_TWINSHAND` in the shader). The custom approach is the one entry whose rule is written on the page: `12-custom.js`
 reads its steps into shader text and into the same rule in JavaScript, and `82-custom-ui.js` is its panel.
 
-This is version 1.56. Each version is tagged, as `v1.56`.
+This is version 1.57. Each version up to 1.56 is tagged, as `v1.56`; 1.57 is on its branch and has no tag yet.

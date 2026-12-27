@@ -575,6 +575,23 @@ const sq4Prog = sign => () => ({
   ],
   post: [],
 });
+// Squarry (4D): (x, y, z, w)² = (x² − y² − z² − w², 2(xy + zw), 2(xz + yw), 2(xw − yz))
+const squarryProg = () => ({
+  pre: cut4(),
+  iter: [
+    grp('Square the four parts', '(x, y, z, w) becomes (x·x − y·y − z·z − w·w, 2·(x·y + z·w), 2·(x·z + y·w), 2·(x·w − y·z)). With z = w = 0 it is the flat square', [
+      op('dot', 's', 'z', 'z', null, 'x·x + y·y + z·z + w·w'),
+      op('mul', 'nx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'nx', 'nx', '2', null, '2·x·x'), op('sub', 'nx', 'nx', 's', null, 'the first part: x·x − y·y − z·z − w·w'),
+      op('mul', 'ny', 'z.x', 'z.y', null, 'x·y'), op('mul', 't', 'z.z', 'z.w', null, 'z·w'), op('add', 'ny', 'ny', 't', null, 'x·y + z·w'), op('mul', 'ny', 'ny', '2', null, 'the second part: 2·(x·y + z·w)'),
+      op('mul', 'nz', 'z.x', 'z.z', null, 'x·z'), op('mul', 't', 'z.y', 'z.w', null, 'y·w'), op('add', 'nz', 'nz', 't', null, 'x·z + y·w'), op('mul', 'nz', 'nz', '2', null, 'the third part: 2·(x·z + y·w)'),
+      op('mul', 'nw', 'z.x', 'z.w', null, 'x·w'), op('mul', 't', 'z.y', 'z.z', null, 'y·z'), op('sub', 'nw', 'nw', 't', null, 'x·w − y·z'), op('mul', 'nw', 'nw', '2', null, 'the fourth part: 2·(x·w − y·z)'),
+      op('pt', 'z', 'nx', 'ny', 'nz', 'the first three parts of the new point'),
+      op('set', 'z.w', 'nw', null, null, 'and its fourth part'),
+    ]),
+    op('add', 'z', 'z', 'c'),
+  ],
+  post: [],
+});
 // Bristorbrot (Doug Bristor): (x, y, z)² = (x² − y² − z², y(2x − z), z(2x + y))
 const bristorProg = () => ({
   pre: [start()],
@@ -832,6 +849,41 @@ const quarterTurn = () => grp('Second run: z starts turned a quarter turn about 
 // own line), and the turn could as well be the other way round.
 const infltProg = () => { const P = inflvProg(); P.pre = [runsNode()].concat(P.pre, [meetLine(), quarterTurn()]); return P; };
 
+// ---- Height pushes back along x: x + i·y ← (x + i·y)² − h², h ← 2·a·h, with a = |x + i·y|
+const pushProg = () => ({
+  pre: [start()],
+  iter: [
+    grp('The square of the three numbers', 'the flat part is the flat square with h·h taken off along x. The height is multiplied by 2·a, a how far the shadow of the point is from 0: as much as the flat square stretches the page there. With h = 0 it is the flat square', [
+      op('mul', 'xx', 'z.x', 'z.x', null, 'x·x'), op('mul', 'yy', 'z.y', 'z.y', null, 'y·y'), op('mul', 'hh', 'z.z', 'z.z', null, 'h·h'),
+      op('add', 'a', 'xx', 'yy', null, 'a²: how far the shadow of the point is from 0, squared'), op('sqrt', 'a', 'a', null, null, 'a'),
+      op('sub', 'nx', 'xx', 'yy', null, 'x·x − y·y'), op('sub', 'nx', 'nx', 'hh', null, 'along the x axis: x·x − y·y − h·h'),
+      op('mul', 'ny', 'z.x', 'z.y', null, 'x·y'), op('mul', 'ny', 'ny', '2', null, 'along the y axis: 2·x·y, as in the flat square'),
+      op('mul', 'nh', 'a', 'z.z', null, 'a·h'), op('mul', 'nh', 'nh', '2', null, 'the height: 2·a·h'),
+      op('pt', 'z', 'nx', 'ny', 'nh', 'the new point'),
+    ]),
+    op('add', 'z', 'z', 'c', null, 'c is added to x, y and the height (in the Mandelbrot picture that is the height of the place)'),
+  ],
+  post: [],
+});
+// ---- Height with a direction of its own: (x + i·y, h + i·w) ← ((x + i·y)² − (h + i·w)², 2·(x − i·y)·(h + i·w))
+const ownDirProg = () => ({
+  pre: [start()],
+  iter: [
+    grp('The square of the four numbers', 'x + i·y is the flat part. The height h and the hidden number w are a second pair, h + i·w: a height with a direction. The flat part becomes its own square minus the square of the pair; the pair becomes twice itself times x − i·y. With h = w = 0 it is the flat square, with y = w = 0 the flat square standing up. The hidden number starts at 0 in both pictures', [
+      op('mul', 'nx', 'z.x', 'z.x', null, 'x·x'), op('mul', 't', 'z.y', 'z.y', null, 'y·y'), op('sub', 'nx', 'nx', 't', null, 'x·x − y·y'),
+      op('mul', 't', 'z.z', 'z.z', null, 'h·h'), op('sub', 'nx', 'nx', 't', null, 'x·x − y·y − h·h'),
+      op('mul', 't', 'z.w', 'z.w', null, 'w·w'), op('add', 'nx', 'nx', 't', null, 'along the x axis: x·x − y·y − h·h + w·w'),
+      op('mul', 'ny', 'z.x', 'z.y', null, 'x·y'), op('mul', 't', 'z.z', 'z.w', null, 'h·w'), op('sub', 'ny', 'ny', 't', null, 'x·y − h·w'), op('mul', 'ny', 'ny', '2', null, 'along the y axis: 2·(x·y − h·w)'),
+      op('mul', 'nh', 'z.x', 'z.z', null, 'x·h'), op('mul', 't', 'z.y', 'z.w', null, 'y·w'), op('add', 'nh', 'nh', 't', null, 'x·h + y·w'), op('mul', 'nh', 'nh', '2', null, 'the height: 2·(x·h + y·w)'),
+      op('mul', 'nw', 'z.x', 'z.w', null, 'x·w'), op('mul', 't', 'z.y', 'z.z', null, 'y·h'), op('sub', 'nw', 'nw', 't', null, 'x·w − y·h'), op('mul', 'nw', 'nw', '2', null, 'the hidden number: 2·(x·w − y·h)'),
+      op('pt', 'z', 'nx', 'ny', 'nh', 'the new point'),
+      op('set', 'z.w', 'nw', null, null, 'and the hidden number, its fourth part: the test "has the point left" counts all four'),
+    ]),
+    op('add', 'z', 'z', 'c', null, 'c is added to x, y and the height (in the Mandelbrot picture that is the height of the place). The hidden number gets nothing'),
+  ],
+  post: [],
+});
+
 // Inflated with heights turned round (discarded: the Julia solids carry bulbs on bulbs in every direction, but they
 // are not the fractals we are after, the rule has a fold and a number nothing fixes, and its Mandelbrot solid is a
 // drum). One formula for both pictures; only the start differs.
@@ -962,12 +1014,15 @@ const FORMULAS = {
   hopf: { name: 'Hopfbrot (4D, Hopf coordinates, power 2)', kind: 'known', prog: hopfProg },
   roundy: { name: 'Roundy (4D)', kind: 'known', prog: sq4Prog(1) },
   makin4: { name: '4D variation (David Makin)', kind: 'known', prog: sq4Prog(-1) },
+  squarry: { name: 'Squarry (4D)', kind: 'known', prog: squarryProg, de: 4, deM: 4 },
   bristor: { name: 'Bristorbrot (Doug Bristor)', kind: 'known', prog: bristorProg },
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
   infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   inflt: { name: 'Inflated with a quarter-turned copy (z·z + c run twice)', kind: 'now', prog: infltProg, de: 4, deM: 4 },
+  push: { name: 'Height pushes back along x (z·z + c on three numbers)', kind: 'now', prog: pushProg, de: 4, deM: 4 },
+  owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'now', prog: ownDirProg, de: 4, deM: 4 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
