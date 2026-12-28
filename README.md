@@ -93,6 +93,18 @@ ray-traces a 3D fractal on the graphics card (WebGL 2), and it does not share co
   the lines of a c are drawn and while the picture is drawn; the page does not stand still for any of the three.
 - The row "Save picture, Copy link, Reset everything" stays at the foot of the settings. "Copy link" gives an
   address that opens the page with the same settings, formula, panels, sizes and view.
+- **On a phone**, or in a window as narrow as one, the two panels do not fit beside the pictures. The pictures stand
+  on top, and a bar of three tabs at the bottom (Pictures, Settings, Formula) shows one panel at a time under them, or
+  none. The tab of the panel that shows puts it away. The handle on top of the panel is dragged to give the panel more
+  or less of the height. With the phone on its side the panel stands beside the pictures. The pictures stand one above
+  the other or side by side, whichever draws them larger. Where the panels stand on a wide screen is left as it is.
+- **With fingers:** one finger turns, two fingers slide and pinch to zoom, and **two quick taps zoom in** (one tap
+  alone does nothing: a finger touches by chance). The dot is dragged as with a mouse, from a little beside it too.
+  **A finger that rests on the Mandelbrot picture** for a little over half a second brings the dot under it and then carries it:
+  it stands for Alt-click. The wheel has no finger for it; the sliders of c do that work. Buttons, boxes and fields
+  are larger where the screen is pressed with a finger.
+- A phone starts with **0.3 million points** (Quality → Points) in place of 0.6 million, because the chip that draws
+  is smaller. The sharp picture still comes in strips, and a strip is made lower when it takes too long.
 
 **The formula is a list of nodes**
 

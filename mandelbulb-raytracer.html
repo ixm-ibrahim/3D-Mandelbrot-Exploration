@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-syst
 .view[hidden]{display:none}
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .view canvas.ov{pointer-events:none}
-.tag{position:absolute;left:10px;top:8px;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
+.tag{position:absolute;left:10px;top:8px;right:104px;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag small{font-weight:400;color:var(--dim);margin-left:6px}
 .stat{position:absolute;left:10px;bottom:8px;right:10px;color:var(--dim);font:11px/1.3 ui-monospace,Consolas,monospace;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vbtn{position:absolute;right:8px;top:6px;z-index:3;font-size:11px;padding:2px 8px;background:rgba(20,24,33,.72);opacity:.8}
@@ -171,6 +171,74 @@ button.twist:hover{color:var(--text);border-color:var(--line)}
 .nbar .chosen{margin-left:auto;color:var(--text)}
 .nbar select{width:auto;padding-top:1px;padding-bottom:1px}
 .nbar .filed{margin-left:auto}
+/* A phone, or a window as narrow as one. The two panels do not fit beside the pictures there: the pictures stand on
+   top, one panel at a time under them (beside them when the phone lies on its side), and a bar of tabs at the bottom
+   says which. */
+html,body{overscroll-behavior:none}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.view,.cdot,.grip,.vsplit,.nnum,#tabs,#sheetGrip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.side{overscroll-behavior:contain}
+input[type=range]{touch-action:pan-y}
+#tabs,#sheetGrip{display:none}
+#tabs button{flex:1;border:0;border-radius:0;background:none;padding:10px 4px;min-height:46px;color:var(--dim);font-weight:600}
+#tabs button.on{color:var(--text);background:#1a2130;box-shadow:inset 0 2px 0 var(--acc)}
+body.phone #app{display:grid;grid-template:minmax(0,1fr) auto auto auto/minmax(0,1fr)}
+body.phone #mid,body.phone .dock,body.phone .dockrow{display:contents}
+body.phone .grip,body.phone #nodesToggle,body.phone .sticky h1::before{display:none}
+body.phone .sticky h1{cursor:auto;touch-action:auto}
+body.phone #views{grid-area:1/1}
+body.phone #sheetGrip{grid-area:2/1;height:18px;background:var(--panel);border-top:1px solid var(--line);touch-action:none;cursor:row-resize;position:relative;z-index:6}
+body.phone #sheetGrip::before{content:'';position:absolute;left:50%;top:6px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#3a4458}
+body.phone #sheetGrip.on::before{background:var(--acc)}
+body.phone #panel,body.phone #nodes{grid-area:3/1;display:none;width:auto!important;height:var(--sheet,50vh)!important;min-width:0;border:0}
+body.phone[data-sheet=panel] #panel{display:flex}
+body.phone[data-sheet=nodes] #nodes,body.phone[data-sheet=panel] #sheetGrip,body.phone[data-sheet=nodes] #sheetGrip{display:block}
+body.phone #tabs{grid-area:4/1;display:flex;background:var(--panel);border-top:1px solid var(--line)}
+/* (the sheet is low: of the head of a panel only one row stays in place while the panel is scrolled, the buttons that
+   choose the pictures and the name of the formula; the rest of the head goes with what is scrolled) */
+body.phone .side>.sticky{display:contents}
+body.phone #panel>.sticky>h1{display:none}
+body.phone #panel>.sticky>.seg,body.phone #nodes>.sticky>h1{position:sticky;top:0;z-index:5;background:var(--panel);margin:0 -12px 8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+body.phone .btns.endbar{position:static}
+@media (orientation:landscape){
+  body.phone #app{grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto}
+  body.phone #panel,body.phone #nodes{grid-area:1/2;width:min(48vw,400px)!important;height:auto!important;border-left:1px solid var(--line)}
+  body.phone #sheetGrip{display:none!important}
+  body.phone #tabs{grid-area:2/1/3/3}
+  body.phone #tabs button{min-height:38px;padding:6px 4px}
+}
+/* A finger is wider than a mouse pointer: what is pressed is made larger. (Fields are written at 16px: a phone zooms
+   the page in on a field with smaller letters.) */
+@media (pointer:coarse){
+  body{font-size:15px}
+  button{padding:8px 12px;min-height:38px}
+  button.mini,button.twist{padding:3px 10px;min-height:32px;min-width:32px;font-size:14px}
+  input[type=number],input[type=text],select,textarea{font-size:16px;padding:6px 6px}
+  input[type=number],input[type=text],select{min-height:38px}
+  input[type=range]{height:34px}
+  input[type=checkbox]{width:24px;height:24px;flex:none}
+  summary{padding:8px 0}
+  .row{grid-template-columns:92px 1fr 86px;margin:6px 0}
+  .row.two{grid-template-columns:92px 1fr}
+  .checks{gap:12px 18px}
+  .hint,.nnote,.gnote,.nmore,.nbar{font-size:13px}
+  .vbtn{font-size:13px;padding:5px 12px;min-height:34px}
+  .tag{right:118px}
+  .flist button{padding:9px 8px}
+  .nnum{min-width:36px;line-height:30px;font-size:13px}
+  .nhead{gap:7px}
+  .neq{gap:6px}
+  .neq select,.neq input{font-size:16px;padding:5px 4px}
+  .neq select{max-width:150px}
+  .neq input[type=number]{width:96px}
+  .neq input[type=text],.nhead input[type=text]{width:112px}
+  .nmore input{width:86px}
+  .nrange{grid-template-columns:1fr 96px 86px}
+  .sock.isnum select{width:26px}
+  .player .count{font-size:13px}
+  .cdot::after,.vsplit::after,.grip::after{content:'';position:absolute;inset:-13px}
+  .cdot::after{border-radius:50%}
+}
 </style>
 </head>
 <body>
@@ -186,6 +254,8 @@ button.twist:hover{color:var(--text);border-color:var(--line)}
     <div class="dock v" id="dockRight"><aside id="nodes" class="side"></aside></div>
   </div>
   <div class="dock h" id="dockBottom"></div>
+  <div id="sheetGrip" title="Drag: more room for the panel, less for the pictures. Double-click: half each"></div>
+  <nav id="tabs"><button data-sheet="">Pictures</button><button data-sheet="panel">Settings</button><button data-sheet="nodes">Formula</button></nav>
 </div>
 <div id="dockHint" hidden></div>
 <script>
@@ -2430,6 +2500,10 @@ const DEG = Math.PI / 180;
 const VIEWS = { top: [-90, 90], side: [-90, 0], end: [0, 0], angled: [-58, 28] };   // yaw, pitch in degrees
 // fit: the distance is still the one that shows the whole fractal, and follows the picture's shape
 const defaultCam = julia => ({ target: julia ? [0, 0, 0] : [-0.5, 0, 0], dist: 6, yaw: -90 * DEG, pitch: 90 * DEG, fit: true });
+// A phone, or a window as narrow as one (the panels go under the pictures: see "A phone" near the end), and a screen
+// that is pressed with a finger. A phone starts with half the points: the chip that draws is smaller.
+const PHONE_MQ = matchMedia('(max-width: 760px), (max-height: 520px) and (pointer: coarse)'), COARSE = matchMedia('(pointer: coarse)');
+let PHONE = PHONE_MQ.matches;
 const DEFAULTS = () => ({
   mode: 'both',                   // 'mandel', 'julia' or 'both'
   formula: 'bulb', progs: {}, custom: CUSTOM_DEFAULT, customP: [1, 1, 0, 0], customInc: 0.01,
@@ -2438,7 +2512,7 @@ const DEFAULTS = () => ({
   cPlane: 0,                      // the plane the dot at c is dragged in: 0 flat (x and y change, at c's own z), 1 upright (x and z change, at c's own y)
   colour: 0, hue: 0, colIter: 200, probe: 3,
   cut: 0, cutPos: 0, cutFlip: false,
-  detail: 1, steps: 300, fudge: 0.6, bound: 2.5, aa: 2, shadow: true, ao: true, res: 1, px: 6e5, de: -1,          // px: how many points the pictures that show have together (0: as many as the screen)
+  detail: 1, steps: 300, fudge: 0.6, bound: 2.5, aa: 2, shadow: true, ao: true, res: 1, px: PHONE ? 3e5 : 6e5, de: -1,          // px: how many points the pictures that show have together (0: as many as the screen)
   ortho: false, grid: true, axes: true, labels: true, through: false, link: true,
   docks: { left: ['panel'], right: ['nodes'], top: [], bottom: [] },          // which panels stand at which edge, in their order
   nodesShut: false, allAdv: false, speed: 600,
@@ -2896,7 +2970,7 @@ class View {
       this.status();
     } else if (!this.done && now - this.changed > 140) {
       this.busy = false; this.sharp = { y: 0, pass: 0 }; this.t0 = now;
-      if (!this.strip) this.strip = Math.max(8, this.canvas.height >> 4);
+      if (!this.strip) this.strip = Math.max(8, this.canvas.height >> (COARSE.matches ? 6 : 4));          // (a phone: a smaller first strip; strips double while they are quick)
     }
     if (this.hold) this.holdRing(now);
   }
@@ -2961,12 +3035,23 @@ class View {
   }
 
   pointers() {
-    const el = this.el, pts = new Map(); let moved = false, begin = null, pinch = null;
+    // A finger: one turns, two slide and pinch. A finger cannot Alt-click or click with the other button, and it
+    // touches by chance, so: the second of two quick taps zooms in, and a finger that rests on the Mandelbrot picture
+    // brings the dot under it and then carries it.
+    const el = this.el, pts = new Map(); let moved = false, begin = null, pinch = null, lastTap = null, press = 0, carry = false;
     el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('pointerdown', e => {
       if (e.target.closest('.cdot,.tempreset,.vbtn')) return;
       el.setPointerCapture(e.pointerId); pts.set(e.pointerId, this.local(e)); this.anim = null;
-      if (pts.size === 1) { moved = false; begin = { xy: this.local(e), pan: e.button !== 0 || e.shiftKey || e.ctrlKey }; }
+      clearTimeout(press); carry = false;
+      if (pts.size === 1) {
+        moved = false; begin = { xy: this.local(e), pan: e.button !== 0 || e.shiftKey || e.ctrlKey, slack: e.pointerType === 'touch' ? 9 : 4 };
+        if (e.pointerType === 'touch' && !this.julia && S.dot) press = setTimeout(() => {
+          if (pts.size !== 1 || moved || !begin) return;
+          moved = carry = true; this.dragC(begin.xy[0], begin.xy[1]);
+          try { navigator.vibrate && navigator.vibrate(12); } catch (err) { /* a phone that does not shake */ }
+        }, 600);
+      }
       else if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; moved = true; }
     });
     el.addEventListener('pointermove', e => {
@@ -2978,8 +3063,9 @@ class View {
         pinch = { d, mid }; return;
       }
       if (!begin) return;
-      if (!moved && Math.hypot(cur[0] - begin.xy[0], cur[1] - begin.xy[1]) < 4) return;
-      moved = true; el.classList.add('drag');
+      if (carry) { this.dragC(cur[0], cur[1]); return; }                 // the dot was brought under the finger: it goes with it
+      if (!moved && Math.hypot(cur[0] - begin.xy[0], cur[1] - begin.xy[1]) < begin.slack) return;
+      moved = true; clearTimeout(press); el.classList.add('drag');
       const dx = cur[0] - prev[0], dy = cur[1] - prev[1];
       this.change(c => {
         if (begin.pan) this.pan(c, dx, dy);
@@ -2988,14 +3074,18 @@ class View {
     });
     const up = e => {
       if (!pts.has(e.pointerId)) return;
-      pts.delete(e.pointerId); el.classList.remove('drag');
+      pts.delete(e.pointerId); el.classList.remove('drag'); clearTimeout(press);
       if (pts.size < 2) pinch = null;
       if (pts.size === 0 && begin && !moved && e.type === 'pointerup') {
-        const [x, y] = this.local(e);
-        if (e.altKey && !this.julia) this.dragC(x, y);                    // Alt-click: the dot comes here
+        const [x, y] = this.local(e), now = performance.now();
+        if (e.pointerType === 'touch') {                                  // a finger: two quick taps at one place
+          if (lastTap && now - lastTap.t < 380 && Math.hypot(x - lastTap.x, y - lastTap.y) < 44) { lastTap = null; this.zoomAt(x, y, 0.5); }
+          else lastTap = { t: now, x, y };
+        }
+        else if (e.altKey && !this.julia) this.dragC(x, y);               // Alt-click: the dot comes here
         else this.zoomAt(x, y, e.button === 0 && !begin.pan ? 0.5 : 2);
       }
-      if (pts.size === 0) begin = null;
+      if (pts.size === 0) { begin = null; carry = false; }
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('wheel', e => {
@@ -3331,7 +3421,8 @@ function buildPanel() {
   const seg = h('div', { class: 'seg' }); head.append(seg);
   const modes = [['mandel', 'Mandelbrot'], ['julia', 'Julia'], ['both', 'Side by side']].map(([m, t]) => [m, button(seg, t, () => setMode(m))]);
   refreshTo.push(() => modes.forEach(([m, b]) => b.classList.toggle('on', S.mode === m)));
-  head.append(h('div', { class: 'hint' }, 'Drag: turn. Shift-drag or right-drag: slide. Wheel: zoom. Click: zoom in on that place. Shift-click: zoom out.'));
+  head.append(h('div', { class: 'hint' }, COARSE.matches ? 'One finger: turn. Two fingers: slide, and pinch to zoom. Two quick taps: zoom in on that place.'
+    : 'Drag: turn. Shift-drag or right-drag: slide. Wheel: zoom. Click: zoom in on that place. Shift-click: zoom out.'));
 
   // fractal
   const sf = section('Fractal', true);
@@ -3353,7 +3444,8 @@ function buildPanel() {
   const pb = button(jb, 'Pick c on the Mandelbrot', () => { S.dot = !S.dot; syncUI(); touchAll(); }, 'Shows or hides the yellow dot at c on the Mandelbrot picture');
   const pl = button(jb, '', () => setCPlane(S.cPlane ? 0 : 1), "The plane the dot moves in. Flat: c's x and y change, at c's own z. Upright: c's x and z change, at c's own y. A click swaps the two; a view that sees the new plane edge on turns to face it");
   const pshow = () => { pb.classList.toggle('on', S.dot); pl.textContent = S.cPlane ? 'Plane: upright (x, z) ⇄' : 'Plane: flat (x, y) ⇄'; pl.classList.toggle('on', !!S.cPlane); }; refreshTo.push(pshow); pshow();
-  sj.append(h('div', { class: 'hint' }, 'Drag the yellow dot: it moves in the plane the button names. While it is held, the solid in front of that plane is taken away and the picture in the plane shows; the wheel moves the dot off the plane. Hold it still for 3 seconds and the view grows about it. Alt-click brings the dot to the pointer.'));
+  sj.append(h('div', { class: 'hint' }, 'Drag the yellow dot: it moves in the plane the button names. While it is held, the solid in front of that plane is taken away and the picture in the plane shows' + (COARSE.matches ? '. Hold it still for 3 seconds and the view grows about it. A finger that rests on the Mandelbrot picture brings the dot under it.'
+    : '; the wheel moves the dot off the plane. Hold it still for 3 seconds and the view grows about it. Alt-click brings the dot to the pointer.')));
 
   // cut
   const sx = section('Cut', true);
@@ -3841,7 +3933,7 @@ function buildCustom() {
 function buildNodes() {
   const at = nodesEl.scrollTop, f = FORMULAS[S.formula];
   nodesEl.textContent = ''; nodeRefreshers.length = 0; refreshTo = nodeRefreshers;
-  nodesEl.classList.toggle('shut', S.nodesShut); layoutDocks();
+  nodesEl.classList.toggle('shut', folded('nodes')); layoutDocks();
   const head = h('div', { class: 'sticky' }), h1 = h('h1', { title: BAR_TITLE }); nodesEl.append(head); head.append(h1);
   button(h1, '☰', () => { S.nodesShut = !S.nodesShut; buildNodes(); stateChanged(); }, 'Fold this panel away, or bring it back', 'mini').id = 'nodesToggle';
   h1.append(h('span', { class: 'lab' }, 'Formula'));
@@ -3905,7 +3997,7 @@ const PANELS = { panel, nodes: nodesEl };
 const ROOM = [340, 220], LEAST = [190, 100];
 const upright = edge => edge === 'left' || edge === 'right';
 const sizeOf = (id, edge) => { const v = S.sizes[id][edge]; return typeof v === 'number' ? v : (upright(edge) ? (id === 'nodes' ? 392 : 318) : Math.round(innerHeight * 0.38)); };
-const folded = id => id === 'nodes' && S.nodesShut;
+const folded = id => id === 'nodes' && S.nodesShut && !PHONE;
 function applyDocks() {
   const at = { panel: panel.scrollTop, nodes: nodesEl.scrollTop };
   for (const [edge, el] of Object.entries(DOCKS)) {
@@ -3931,8 +4023,10 @@ function layoutDocks() {
   for (const g of document.querySelectorAll('.grip')) g.hidden = upright(g.dataset.edge) ? folded(g.dataset.id) : S.docks[g.dataset.edge].every(folded);
 }
 // the two pictures share their room as S.split says, side by side or one above the other
+// (a phone: the way in which a fractal, 1.3 times as wide as it is high, is drawn larger)
+const stacked = () => { if (!PHONE) return !!S.stack; const r = $('#views').getBoundingClientRect(), a = 1.3; return Math.min(r.width / a, r.height / 2) >= Math.min(r.width / (2 * a), r.height); };
 function layoutViews() {
-  $('#views').classList.toggle('stack', !!S.stack);
+  $('#views').classList.toggle('stack', stacked());
   VM.el.style.flexGrow = 100 * S.split; VJ.el.style.flexGrow = 100 * (1 - S.split);          // (times 100: a picture that is shown alone takes all the room)
 }
 // a drag that sets a size: start(e) -> what move needs; move(e, what it got); the element is lit while it is dragged
@@ -3957,8 +4051,8 @@ function wireGrip(g) {                                                   // the 
     () => { for (const k of v ? [id] : S.docks[edge]) delete S.sizes[k][edge]; layoutDocks(); });
 }
 dragSize($('#vsplit'), () => null, ev => {
-  const r = $('#views').getBoundingClientRect(), len = S.stack ? r.height : r.width, least = Math.min(0.45, 110 / Math.max(len, 1));
-  S.split = Math.round(clamp(((S.stack ? ev.clientY - r.top : ev.clientX - r.left)) / len, least, 1 - least) * 1e4) / 1e4; layoutViews();
+  const r = $('#views').getBoundingClientRect(), up = stacked(), len = up ? r.height : r.width, least = Math.min(0.45, 110 / Math.max(len, 1));
+  S.split = Math.round(clamp(((up ? ev.clientY - r.top : ev.clientX - r.left)) / len, least, 1 - least) * 1e4) / 1e4; layoutViews();
 }, () => { S.split = 0.5; layoutViews(); });
 addEventListener('resize', layoutDocks);
 // the edge nearest a place of the window, where among the panels already there, and the rectangle the panel would take
@@ -3978,7 +4072,7 @@ function dockSlot(x, y, id) {
   return { edge, i, rect };
 }
 for (const [id, el] of Object.entries(PANELS)) el.addEventListener('pointerdown', e => {
-  if (e.button !== 0 || !e.target.closest('.sticky h1') || e.target.closest('button,input,select,textarea')) return;
+  if (PHONE || e.button !== 0 || !e.target.closest('.sticky h1') || e.target.closest('button,input,select,textarea')) return;
   e.preventDefault(); el.setPointerCapture(e.pointerId);
   const x0 = e.clientX, y0 = e.clientY, hint = $('#dockHint'); let slot = null;
   const move = ev => {
@@ -3997,10 +4091,27 @@ for (const [id, el] of Object.entries(PANELS)) el.addEventListener('pointerdown'
 });
 
 // =====================================================================================================================
+// A phone, or a window as narrow as one. The two panels do not fit beside the pictures there: the pictures stand on
+// top, one panel at a time under them (beside them when the phone lies on its side), and the bar of tabs at the bottom
+// says which. Where the panels stand on a wide screen (S.docks) is left as it is; the style sheet lays them out anew.
+// =====================================================================================================================
+let sheet = '', sheetFrac = 0.5;          // the panel that shows ('' none, 'panel', 'nodes'), and how much of the height it takes
+function layoutPhone() {
+  document.body.classList.toggle('phone', PHONE); document.body.dataset.sheet = sheet;
+  for (const b of $('#tabs').children) b.classList.toggle('on', b.dataset.sheet === sheet);
+  if (PHONE) document.body.style.setProperty('--sheet', Math.round($('#app').clientHeight * sheetFrac) + 'px');
+  layoutViews();
+}
+for (const b of $('#tabs').children) b.addEventListener('click', () => { sheet = b.dataset.sheet === sheet ? '' : b.dataset.sheet; layoutPhone(); });          // (the tab of the panel that shows: the panel goes)
+dragSize($('#sheetGrip'), ev => ({ at: ev.clientY, frac: sheetFrac }), (ev, f) => { sheetFrac = clamp(f.frac - (ev.clientY - f.at) / Math.max($('#app').clientHeight, 1), 0.2, 0.78); layoutPhone(); }, () => { sheetFrac = 0.5; layoutPhone(); });
+addEventListener('resize', layoutPhone);
+PHONE_MQ.addEventListener('change', () => { PHONE = PHONE_MQ.matches; layoutPhone(); buildNodes(); });
+
+// =====================================================================================================================
 // Go
 // =====================================================================================================================
 loadHash();
-applyDocks(); layoutViews();
+applyDocks(); layoutPhone();
 recompile();
 buildPanel(); buildNodes();
 setMode(S.mode);
