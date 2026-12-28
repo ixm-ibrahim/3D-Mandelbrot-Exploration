@@ -1,6 +1,6 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
-Written for a new session, 27 December 2026, and brought up to date at the end of that session and three times on
+Written for a new session, 27 December 2026, and brought up to date at the end of that session and four times on
 28 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
@@ -12,7 +12,7 @@ these attempts is the answer. Think from scratch.
 - There is no single z·z + c rule yet that gives vertical bulbs on every bulb
   in both the Julia and the Mandelbrot pictures.
 - The best so far is the tool's entry **Inflated with vertical bulbs** and, built
-  on it on 28 December, **Inflated on three pages**. They give
+  on it on 28 December, **Inflated on three pages** and **Inflated with standing bodies**. The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -86,6 +86,19 @@ these attempts is the answer. Think from scratch.
   What a rule does to a small height in one step sorts the rules: it only grows (Inflated, no standing bulbs), it
   grows by the part of the place along the pages' line (standing bulbs where a body's line is the pages' line),
   or it turns into the hidden number (the height and the hidden number are the two parts of one number).
+- The user, 28 December, after the tries with c's own line: that does not fix what needs fixing. Go back to the
+  standing Rabbit of Inflated on two pages, find why it is good, and take away the difference between lying and
+  standing.
+- Found 28 December. What is good in that standing Rabbit is two large bodies square to its own plane: a second
+  pair of its ears, reached through the other page. Every body is pulled back four ways, a quarter turn apart
+  about the x axis. The lump of the Rabbit lying flat comes from the hand of that rule's turn.
+- Found 28 December. Inflated with vertical bulbs and Inflated on three pages hold the same bodies, where the
+  hidden number is not 0. The stray beads are the picture's cuts through them. Tested: started with the hidden
+  number off 0, the beads grow into bodies on the Rabbit lying and standing alike.
+- New on 28 December, in the tool: **Inflated with standing bodies**. It is Inflated with vertical bulbs with the
+  height kept a height across the x axis. The Rabbit lying and standing are the same solid turned, each with a
+  body above and below its middle body. Basilica and Mandelbrot stay clean. The standing bodies do not touch
+  the middle body and lean to one side; Twisted is a lump; bulbs carry bulbs in one plane only.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -107,6 +120,7 @@ these attempts is the answer. Think from scratch.
 | Inflated on two pages | See README; superseded by the next entry |
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
 | Inflated on three pages (the one above with a page for its hidden number) | Basilica: every bulb carries two bulbs in its own plane, two square to it, one at its tip; a small dent beside each new bulb. Rabbit, Twisted and Mandelbrot as the one above |
+| Inflated with standing bodies (Inflated with vertical bulbs, the height kept a height across the x axis) | Rabbit lying and standing are the same solid turned: separate round bodies, a body a third as wide above and below the middle body, not touching it, leaning to one side. Basilica as Inflated with vertical bulbs. Mandelbrot: round heart with four creases between the pages. Twisted: a lump with a column |
 | Inflated with a quarter-turned copy (two runs) | Rabbit gets large standing bodies, but odd rotated bulbs where bodies meet, and those bodies carry no vertical bulbs of their own |
 | Height pushes back along x | Basilica and Rabbit are separate bodies, but spindles, not balls. Off the x axis the standing bulbs are small beads. Twisted is a blob. The Mandelbrot picture is a thin lens |
 | Height with a direction of its own | The only rule so far that keeps Twisted's bodies apart. Bodies are flat-faced diamonds with dust. The Mandelbrot picture is rings seen along the x axis |
@@ -161,6 +175,9 @@ these attempts is the answer. Think from scratch.
 | Inflated on three pages squared about the line through 0 and the point c's rule leaves alone (the line worked out from c) | Rabbit and Twisted: separate round bodies laid out as the flat sets, no stray balls, no column; one small bulb on top of the Rabbit's middle body and none on its other two. Mandelbrot: the heart is a creased cone |
 | The same with the line taken in the plane that holds the x axis and c (flat and upright c treated alike) | Julia: Rabbit, upright Rabbit and Twisted are separate round bodies, no stray balls. Mandelbrot: the bulbs off the x axis are spun into rings round a rippled heart |
 | The same with the line of the flat part of c and no jump of half a turn | Julia as above. Mandelbrot: a creased ball in place of the creased cone, with speckle beyond the cusp |
+| Inflated on two pages with its turn made alike for y and h (same sign on both pages; hand set by the nearer page, smoothly and sharply) | Lumps for the Rabbit lying and standing, all three |
+| Inflated with vertical bulbs and on three pages with the hidden number started off 0 | The stray beads grow into bodies above and below the Rabbit's middle body, lying and standing alike. The Mandelbrot picture is unchanged, since its start is 0 |
+| Inflated with standing bodies without its length set, and with its sign the other way | Without: flatter bodies, long thin standing bodies. Other sign: larger standing bodies, a diamond heart with speckle in the Mandelbrot picture |
 | Round on both pages with a third page for its hidden number (two ways) | A cleaner Basilica; Rabbit and Twisted are lumps |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 

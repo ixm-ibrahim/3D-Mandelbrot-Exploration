@@ -944,6 +944,58 @@ const infl3Prog = () => ({
   post: [],
 });
 
+// Inflated with standing bodies: Inflated with vertical bulbs with one change. There, beside the flat page, the
+// height h and the hidden number u are a pair that is multiplied by twice the flat number x + i·y, so a height over
+// a place on the y axis (x = 0) is turned into the hidden number, all of it. A body that stands square to the plane
+// of a Julia set off the x axis is then drawn where the hidden number is not 0: the picture, which starts with the
+// hidden number at 0, cuts a bead off its side. Here the pair is multiplied by twice another number of the same
+// length, p + i·q, with r how far the five numbers are from 0:
+//   p + i·q  =  (x − y²/r) + i·(2·x·y/r), made as long as x + i·y
+// On the x axis it is x + i·y itself. On the y axis it is −|y|, with no second part: a height stays a height. It is
+// never 0 away from 0, so no direction on the page fails to inflate. Beside the upright page the same with h for y.
+//   x  <-  x² − y² − h² + w
+//   y  <-  2·(sy·x·y + sh·(pu·y − qu·u))
+//   h  <-  2·(sh·x·h + sy·(pf·h − qf·u))
+//   u  <-  2·(sy·(pf·u + qf·h) + sh·(pu·u + qu·y))
+//   b  <-  2·sqrt(x² + y² + h² − w)·b + w + u² + b²
+// then all five times f, then c is added, as in Inflated with vertical bulbs. pf, qf belong to the flat page, pu, qu
+// to the upright page. The rule is the same with y and h changed round: a Julia set standing up is the same set
+// lying down, turned.
+const inflsProg = () => {
+  const P = inflvProg();
+  const pair = (pn, qn, sq, part, page, across) => [
+    op('div', 't', sq, 'r', null, across + '² ÷ r'), op('sub', pn, 'z.x', 't', null, 'p = x − ' + across + '² ÷ r'),
+    op('mul', qn, 'z.x', part, null, 'x·' + across), op('mul', qn, qn, '2', null, '2·x·' + across), op('div', qn, qn, 'r', null, 'q = 2·x·' + across + ' ÷ r'),
+    op('mul', 't', pn, pn, null, 'p·p'), op('mul', 'n', qn, qn, null, 'q·q'), op('add', 't', 't', 'n', null, 'p² + q²'), op('sqrt', 't', 't', null, null, 'how long p + i·q is'),
+    op('add', 't', 't', '1e-30', null, 'and a number too small to change anything else'),
+    op('add', 'n', 'xx', sq, null, 'x² + ' + across + '²'), op('sqrt', 'n', 'n', null, null, 'how long x + i·' + across + ' is'),
+    op('div', 'n', 'n', 't', null, 'the one over the other'),
+    op('mul', pn, pn, 'n', null, 'p, made as long as the number of the ' + page + ' page'), op('mul', qn, qn, 'n', null, 'q, made as long as the number of the ' + page + ' page'),
+  ];
+  const turned = grp('The two turned numbers p + i·q', 'one for each page. On the x axis p + i·q is the number of the page itself, x + i·y or x + i·h. Across the x axis (x = 0) it has no second part: a height there stays a height. It is as long as the number of the page everywhere', [
+    op('sqrt', 'r', 'rr', null, null, 'r: how far the five numbers are from 0'),
+    op('add', 'r', 'r', '1e-30', null, 'and a number too small to change anything else: the point 0 itself is then 0 ÷ a little, not 0 ÷ 0'),
+  ].concat(pair('pf', 'qf', 'yy', 'z.y', 'flat', 'y'), pair('pu', 'qu', 'hh', 'z.z', 'upright', 'h')));
+  const square = grp('The square of the five numbers', 'on the flat page it is the flat square (x² − y², 2·x·y), on the upright page the flat square standing up (x² − h², 2·x·h), and the hidden numbers stay 0 on both. Beside a page the number off the page and the hidden number are a pair, multiplied by twice that page\'s p + i·q', [
+    op('sub', 'nx', 'xx', 's', null, 'x² − y² − h²'), op('add', 'nx', 'nx', 'w', null, 'along the x axis: x² − y² − h² + w'),
+    op('mul', 'ny', 'z.x', 'z.y', null, 'x·y'), op('mul', 'ny', 'ny', 'sy', null, 'sy·x·y'),
+    op('mul', 't', 'pu', 'z.y', null, 'pu·y'), op('mul', 'n', 'qu', 'u', null, 'qu·u'), op('sub', 't', 't', 'n', null, 'pu·y − qu·u'), op('mul', 't', 't', 'sh', null, 'sh·(pu·y − qu·u)'),
+    op('add', 'ny', 'ny', 't'), op('mul', 'ny', 'ny', '2', null, 'along the y axis: 2·(sy·x·y + sh·(pu·y − qu·u))'),
+    op('mul', 'nh', 'z.x', 'z.z', null, 'x·h'), op('mul', 'nh', 'nh', 'sh', null, 'sh·x·h'),
+    op('mul', 't', 'pf', 'z.z', null, 'pf·h'), op('mul', 'n', 'qf', 'u', null, 'qf·u'), op('sub', 't', 't', 'n', null, 'pf·h − qf·u'), op('mul', 't', 't', 'sy', null, 'sy·(pf·h − qf·u)'),
+    op('add', 'nh', 'nh', 't'), op('mul', 'nh', 'nh', '2', null, 'the height: 2·(sh·x·h + sy·(pf·h − qf·u))'),
+    op('mul', 'nu', 'pf', 'u', null, 'pf·u'), op('mul', 'n', 'qf', 'z.z', null, 'qf·h'), op('add', 'nu', 'nu', 'n', null, 'pf·u + qf·h'), op('mul', 'nu', 'nu', 'sy', null, 'sy·(pf·u + qf·h)'),
+    op('mul', 't', 'pu', 'u', null, 'pu·u'), op('mul', 'n', 'qu', 'z.y', null, 'qu·y'), op('add', 't', 't', 'n', null, 'pu·u + qu·y'), op('mul', 't', 't', 'sh', null, 'sh·(pu·u + qu·y)'),
+    op('add', 'nu', 'nu', 't'), op('mul', 'nu', 'nu', '2', null, 'the first hidden number: 2·(sy·(pf·u + qf·h) + sh·(pu·u + qu·y))'),
+    op('add', 't', 'xx', 's', null, 'x² + y² + h²'), op('sub', 't', 't', 'w', null, 'x² + y² + h² − w'), op('sqrt', 't', 't', null, null, '√(x² + y² + h² − w)'),
+    op('mul', 't', 't', 'b', null, '√(x² + y² + h² − w)·b'), op('mul', 'nb', 't', '2', null, '2·√(x² + y² + h² − w)·b'),
+    op('add', 'nb', 'nb', 'w', null, 'and w'), op('add', 'nb', 'nb', 'uu', null, 'and u²'),
+    op('add', 'nb', 'nb', 'bb', null, 'the second hidden number: 2·√(x² + y² + h² − w)·b + w + u² + b²'),
+  ]);
+  P.iter = [P.iter[0], turned, square].concat(P.iter.slice(2));
+  return P;
+};
+
 // ---- two groups for a formula that is run twice
 // The line through 0 and the point where the bodies of the flat Julia set of c meet: the point z·z + c sends to
 // itself, (1 − √(1 − 4·c)) ÷ 2 (for c = 0 it is 0 itself, and the x axis is taken). (ex, ey): its direction.
@@ -1280,6 +1332,7 @@ const FORMULAS = {
   infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
+  infls: { name: 'Inflated with standing bodies (z·z + c on five numbers)', kind: 'now', prog: inflsProg, de: 4, deM: 4 },
   inflt: { name: 'Inflated with a quarter-turned copy (z·z + c run twice)', kind: 'now', prog: infltProg, de: 4, deM: 4 },
   push: { name: 'Height pushes back along x (z·z + c on three numbers)', kind: 'now', prog: pushProg, de: 4, deM: 4 },
   owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'now', prog: ownDirProg, de: 4, deM: 4 },

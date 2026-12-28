@@ -113,8 +113,9 @@ and after the last iteration (the three open with a click; they are shut to begi
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
 sets**, the same two as in the settings. The formula list has three parts, and each opens and shuts with a click:
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with:
-Inflated, Inflated on two pages, Inflated with vertical bulbs, Inflated on three pages, Inflated with a
-quarter-turned copy, Height pushes back along x, Height with a direction of its own), attempts we have discarded
+Inflated, Inflated on two pages, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing
+bodies, Inflated with a quarter-turned copy, Height pushes back along x, Height with a direction of its own),
+attempts we have discarded
 (shut to begin with: Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round);
 "Filed under" moves an attempt from one of its two parts to the other. In the list of known Julia sets Twisted stands above San Marco, and "Disconnected" is
 c = (0.3, 0.6), which lies outside the flat Mandelbrot set (0 leaves at step 16).
@@ -147,8 +148,8 @@ c = (0.3, 0.6), which lies outside the flat Mandelbrot set (0 leaves at step 16)
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c, the
   **Hopfbrot**, **Roundy**, **David Makin's 4D variation**, **Squarry** and the **Bristorbrot** (below),
   **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages**, **Inflated with
-  vertical bulbs**, **Inflated on three pages**, **Inflated with a quarter-turned copy**, **Height pushes back
-  along x**, **Height with a direction of its own**, **Round height with a direction**, **Round on both pages**
+  vertical bulbs**, **Inflated on three pages**, **Inflated with standing bodies**, **Inflated with a
+  quarter-turned copy**, **Height pushes back along x**, **Height with a direction of its own**, **Round height with a direction**, **Round on both pages**
   and **Square with a quarter turn** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons
   from c's bulb** and **Inflated with heights turned round** (below).
 
@@ -416,6 +417,49 @@ w (18), the square (25), f (12), all five times f (11), c is added. No test, no 
 - **What the two tries say.** Pages that follow c's own line put the bodies of the Julia pictures off the x axis
   right. A line read from c cannot be carried into the Mandelbrot picture, where c has a height: both ways of
   reading it fail there.
+- **Drawn as Inflated with vertical bulbs is.**
+
+**Inflated with standing bodies** is Inflated with vertical bulbs with one change, added on 28 December. It was
+built to keep what is good in the standing Rabbit of Inflated on two pages and to be the same for y and for h. One
+formula for both pictures; only the start differs. No test, no fold, no table, nothing looked up.
+
+- **What is good in the standing Rabbit of Inflated on two pages.** Its middle body carries two large bodies square
+  to the Rabbit's own plane. They are a second pair of the Rabbit's ears: every body is pulled back four ways and
+  not two, a quarter turn apart about the x axis, two through the page the set lies on and two through the other
+  page. The Basilica's four bulbs round its middle body are the same thing. Worked out for the standing Rabbit:
+  the two bodies sit 0.735 from the x axis along y and 0.126 under the flat page, where the picture has them.
+- **Why the Rabbit lying flat is a lump there.** Inflated on two pages keeps a height in sight by turning y into h,
+  and a turn has a hand: what it does beside the upright page it does the other way round beside the flat page.
+  Tried on 28 December, three ways of making that turn alike for y and h (the same sign on both pages; the hand
+  set by the nearer page, smoothly; the same, sharply): all three draw a lump for the Rabbit lying and standing.
+- **Where those bodies are in Inflated with vertical bulbs and on three pages.** Those two rules have no hand,
+  and they hold the same bodies. Over a place on the y axis they turn a height into the hidden number, all of it,
+  so the bodies sit where the hidden number is not 0, and the picture, which starts with the hidden number at 0,
+  cuts a bead off the side of each. The stray beads above and below the Rabbit's middle body are those cuts.
+  Tested: with the hidden number started at y·h ÷ r, the bead 0.75 above the middle body grows from about 0.04
+  across to about 0.13, on the Rabbit lying and on the Rabbit standing, under both rules.
+- **The change.** Beside the flat page the height h and the hidden number u are a pair. Inflated with vertical
+  bulbs multiplies the pair by twice x + i·y. Here it is multiplied by twice another number of the same length,
+  p + i·q, where p = x − y² ÷ r, q = 2·x·y ÷ r and r is how far the five numbers are from 0. On the x axis
+  p + i·q is x + i·y. On the y axis it is −|y| with no second part, so a height there stays a height and the
+  standing bodies come into the picture with the hidden number started at 0. p + i·q is never 0 away from 0, so
+  no direction on the page fails to inflate. Beside the upright page the same, with h for y.
+- **The square.** With the shares sy, sh and w of Inflated with vertical bulbs: x ← x² − y² − h² + w,
+  y ← 2·(sy·x·y + sh·(pu·y − qu·u)), h ← 2·(sh·x·h + sy·(pf·h − qf·u)),
+  u ← 2·(sy·(pf·u + qf·h) + sh·(pu·u + qu·y)), b ← 2·√(x² + y² + h² − w)·b + w + u² + b², all five times f,
+  and c is added. pf and qf belong to the flat page, pu and qu to the upright page.
+- **It is the flat square on both pages**, and it is the same rule with y and h changed round.
+- **What the pictures show.** The Rabbit lying and the Rabbit standing are the same solid, turned. Each has
+  separate round bodies and one body about a third as wide as the middle body above it and one below (beside it,
+  for the standing Rabbit), each with a small bulb at its tip. The Basilica is as in Inflated with vertical bulbs.
+  The Mandelbrot picture has a round heart with four creases half way between the pages, the ball round −1, and
+  the bulb on top of the heart four times.
+- **What is wrong.** The standing bodies do not touch the middle body in the picture, and they lean 0.1 to 0.2
+  to one side of it. Twisted is a lump with a column. Bulbs carry bulbs in one plane only, as in Inflated with
+  vertical bulbs: there is no page for the hidden number.
+- **Tried with it.** Without making p + i·q as long as x + i·y: flatter bodies and long thin standing bodies. With
+  p = x + y² ÷ r: larger standing bodies, leaning the other way, and a Mandelbrot heart that is a diamond with
+  speckle between the pages.
 - **Drawn as Inflated with vertical bulbs is.**
 
 **Inflated with a quarter-turned copy** is Inflated with vertical bulbs run twice for every place of the Julia
@@ -825,8 +869,8 @@ stands up again.
   not stepped over.
 - "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Version 1, Version 2,
   Balloons from c's bulb and Inflated with heights turned round, the walk with three neighbours for Inflated with
-  vertical bulbs, Inflated on three pages, Inflated with a quarter-turned copy, Height pushes back along x, Height
-  with a direction of its own and Squarry, and the radius elsewhere.
+  vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated with a quarter-turned copy,
+  Height pushes back along x, Height with a direction of its own and Squarry, and the radius elsewhere.
 
 ## Building and checking
 
