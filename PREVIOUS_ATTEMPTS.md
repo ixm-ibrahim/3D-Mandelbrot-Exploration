@@ -1,6 +1,6 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
-Written for a new session, 27 December 2026, and brought up to date at the end of that session and twice on
+Written for a new session, 27 December 2026, and brought up to date at the end of that session and three times on
 28 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
@@ -70,6 +70,22 @@ these attempts is the answer. Think from scratch.
   reaches the middle body turned by a different angle (three different angles for the Rabbit's three bodies). A
   picture has one start, so one start is right for one body at most. This agrees with the earlier note on the
   Rabbit under "Height with a direction of its own" in the README.
+- The user, 28 December, on Inflated on three pages: more bulbs on bulbs, but not the same on every bulb, and every
+  Julia picture off the x axis is weird. Three pages looks arbitrary. Asked what infinitely many pages would be,
+  and whether pages that are not flat, or that turn with the orbit, would help.
+- Answered on paper, 28 December. Three is the smallest number of sideways numbers in which the product of any two
+  has a place to land. Every direction a page is the flat picture spun about the x axis: rings (the quaternion in
+  the tool). Pages that always hold the point itself are the Mandelbulb-like rules already tried.
+- Tested 28 December, outside the tool: the pages of Inflated on three pages hinged on c's own line instead of the
+  x axis (three ways of reading the line, in the table below). The Julia pictures off the x axis come right: the
+  Rabbit, the upright Rabbit and Twisted are separate round bodies with no stray balls and no column. The
+  Mandelbrot picture fails every time, because c has a height there and the line is read from c.
+- Worked out on paper, 28 December, not tested. The wanted solid is the x-axis solid drawn in each body's own
+  bent coordinates, so off the x axis the pages a body needs are bent and hinged on that body's own line. Seen
+  from the point c's rule leaves alone, the own lines of the bodies that meet there all pass through that point.
+  What a rule does to a small height in one step sorts the rules: it only grows (Inflated, no standing bulbs), it
+  grows by the part of the place along the pages' line (standing bulbs where a body's line is the pages' line),
+  or it turns into the hidden number (the height and the hidden number are the two parts of one number).
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -143,6 +159,8 @@ these attempts is the answer. Think from scratch.
 | Two other ways of sharing among three pages | One is nearly the same as the entry in the tool; the other gives a diamond-shaped Mandelbrot heart |
 | Four numbers with three pages and no shares (with and without the length set) | Without: a faceted Basilica. With: round bodies with slits. Rabbit and Twisted are lumps, the Mandelbrot picture a noisy striped barrel |
 | Inflated on three pages squared about the line through 0 and the point c's rule leaves alone (the line worked out from c) | Rabbit and Twisted: separate round bodies laid out as the flat sets, no stray balls, no column; one small bulb on top of the Rabbit's middle body and none on its other two. Mandelbrot: the heart is a creased cone |
+| The same with the line taken in the plane that holds the x axis and c (flat and upright c treated alike) | Julia: Rabbit, upright Rabbit and Twisted are separate round bodies, no stray balls. Mandelbrot: the bulbs off the x axis are spun into rings round a rippled heart |
+| The same with the line of the flat part of c and no jump of half a turn | Julia as above. Mandelbrot: a creased ball in place of the creased cone, with speckle beyond the cusp |
 | Round on both pages with a third page for its hidden number (two ways) | A cleaner Basilica; Rabbit and Twisted are lumps |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 

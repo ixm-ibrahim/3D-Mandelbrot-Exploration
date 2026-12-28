@@ -406,6 +406,16 @@ w (18), the square (25), f (12), all five times f (11), c is added. No test, no 
   Rabbit's middle body carries one small bulb on top; its other two bodies carry none. The Mandelbrot picture is
   spoiled: the heart is a tall cone with a crease. The line is read from the flat part of c only, and it jumps
   across the x axis beyond 0.25.
+- **Tried after that, not in the tool: the same line taken in the plane that holds the x axis and c**, so that a
+  flat c and an upright c are treated alike. Rabbit and Twisted are as in the entry above, and the upright Rabbit
+  is the flat Rabbit standing up, with no stray balls. The Mandelbrot picture is spoiled in another way: the
+  bulbs off the x axis are spun into rings round a rippled heart. On paper: the turn lays the part of the picture
+  that matters along the x axis, and close to the x axis every rule of this family is the spun square. A third
+  try, the line of the flat part of c with no jump of half a turn, gives a creased ball in place of the creased
+  cone.
+- **What the two tries say.** Pages that follow c's own line put the bodies of the Julia pictures off the x axis
+  right. A line read from c cannot be carried into the Mandelbrot picture, where c has a height: both ways of
+  reading it fail there.
 - **Drawn as Inflated with vertical bulbs is.**
 
 **Inflated with a quarter-turned copy** is Inflated with vertical bulbs run twice for every place of the Julia
