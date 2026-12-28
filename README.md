@@ -705,12 +705,14 @@ period 3, with the upright cut of the section above. None of it is in the tool.
 - **Pages hinged on each body's own line.** Inflated on three pages with its pages hinged on the x axis while c's
   fixed point holds (the heart) and on the line of c's fixed point once it does not. That is a switch, so it is a
   test and not a rule. Julia: the Rabbit lying and standing are separate round bodies, by eye the same solid
-  turned. Mandelbrot: the heart is whole; the bulb of period 3 is a flat cushion, about a quarter as tall as it
-  is wide by eye, with no standing bulbs and a cut where the switch falls.
+  turned. Mandelbrot: the heart is whole; the bulb of period 3 is a flat cushion with a cut where the switch
+  falls. In the upright cut it is 0.196 along its line and 0.071 tall (0.36 times), against 0.166 tall with the
+  hinge on the x axis, and it has the bulb of period 6 at its tip and no disc of period 9 on its rim.
 - **Why a cushion.** One orbit was traced above the middle of that bulb. A height of 0.01 in c comes back to the
   middle body as 0.0525: 5.2 times. On the flat page one loop multiplies a step of c 2.0 times (worked out from
   the cycle). With the pages turned to the bulb's line the three steps of the loop all push the height the same
-  way. On the flat page they push in three directions and partly cancel.
+  way. On the flat page they push in three directions and partly cancel. The two numbers give 2.0 ÷ 5.2 = 0.38
+  for how tall the bulb should be against its width; the cut measures 0.36.
 - **What it says, worked out on paper and not tested.** The line a body's pages need is the x axis for the heart
   and the line of c's fixed point for the heart's bulbs. On the heart's edge the two differ everywhere but on the
   x axis, so no smooth formula of c gives both. The line has to come out of the run. For every bulb it is the

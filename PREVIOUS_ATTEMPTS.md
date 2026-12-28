@@ -115,7 +115,8 @@ these attempts is the answer. Think from scratch.
   cushion with no standing bulbs.
 - Found with it, from one orbit traced: with the pages turned to a bulb's line, every step of c's loop pushes the
   height the same way, so c's height counts more than twice as much as a flat step of c. On the flat page the
-  steps push different ways and partly cancel. That is the cushion.
+  steps push different ways and partly cancel. That is the cushion: the two numbers give its shape to within a
+  twentieth. The right line alone did not bring standing bulbs either.
 - Worked out on paper, 28 December, not tested. The line a body's pages need is the x axis for the heart and the
   line of c's fixed point for the heart's bulbs. On the heart's edge these differ everywhere but on the x axis, so
   no smooth formula of c gives both: the line has to come out of the run. For every bulb it is the turn the flat
