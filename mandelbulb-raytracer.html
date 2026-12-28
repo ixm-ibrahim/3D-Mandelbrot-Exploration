@@ -996,6 +996,89 @@ const inflsProg = () => {
   return P;
 };
 
+// ---- Inflated with a turned height: z·z + c on five numbers, x, y, the height pair (h, u) and one hidden number b.
+// What it changes: the height is a pair of numbers, and it is turned by the body's own direction before it folds back
+// into the flat page. Away from the middle body the step is the plain square of two complex numbers (x + i·y and
+// h + i·u) with the height pair turned. At the middle body the step is rounded as in the Inflated rules, along the
+// middle body's own line.
+// The turn and the middle body's size are read from the point that z·z + c (flat part of c) leaves alone. Inside the
+// heart that point pulls, the line is the x axis and nothing is turned. Outside it the line is that point's direction.
+// This reading holds for the heart and the bulbs on the heart; it jumps at the heart's edge.
+const turnhProg = () => ({
+  pre: [start(),
+    grp("The line and the turn, read from c", "from the point that z·z + c leaves alone, with the flat part of c: (kax, kay). ksw is 1 outside the heart and 0 inside. (gx, gy) is the middle body's own line, (tx, ty) the turn of the height pair, ral the square of the middle body's size", [
+    math([
+      'u = 0',
+      'b = 0',
+      'kp = 0.25 - c.x',
+      'kq = 0 - c.y',
+      'km = sqrt(kp*kp + kq*kq)',
+      'ksr = sqrt((km + kp)/2)',
+      'ksi = kq/(2*ksr + 1e-30)',
+      'kax = 0.5 - ksr',
+      'kay = 0 - ksi',
+      'kaa = kax*kax + kay*kay',
+      'ksw = (4*kaa) > 1',
+      'kth = atan2(kay, kax + 1e-30)',
+      'gx = ksw*cos(kth) + (1 - ksw)',
+      'gy = ksw*sin(kth)',
+      'kan = julia*kth + (1 - julia)*(1.5*kth + pi/2)',
+      'tx = ksw*cos(kan) + (1 - ksw)',
+      'ty = ksw*sin(kan)',
+      'rx = gx*tx + gy*ty',
+      'ry = gy*tx - gx*ty',
+      'ral = 1.0*kaa + 1e-30',
+    ].join('\n'), "u and b start at 0"),
+  ])],
+  iter: [
+    grp("The middle body's share, and the height pair laid along its line", "gm is near 1 while the point is closer to 0 than the point c leaves alone, and near 0 further out; inside the heart it is 0. Where it is 1 the height pair (h, u) is laid along the middle body's line and keeps its length", [
+    math([
+      'x = z.x',
+      'y = z.y',
+      'h = z.z',
+      'h2 = h*h + u*u',
+      'a2 = x*x + y*y',
+      'hn = sqrt(h2)',
+      'gm = ksw/(1 + (a2/ral)^4)',
+      'sg = 2*((h*rx + u*ry) >= 0) - 1',
+      'he = gm*sg*hn*rx + (1 - gm)*h',
+      'ue = gm*sg*hn*ry + (1 - gm)*u',
+      'en = hn/(sqrt(he*he + ue*ue) + 1e-30)',
+      'he = he*en',
+      'ue = ue*en',
+      'fx = (tx*he - ty*ue)/(hn + 1e-30)',
+      'fy = (tx*ue + ty*he)/(hn + 1e-30)',
+      's = x*fx + y*fy',
+      't = y*fx - x*fy',
+      'g = max(gm, h2/(s*s + h2 + 1e-30))',
+      'w = t*t*h2/(t*t + h2 + 1e-30)*g',
+    ].join('\n')),
+  ]),
+    grp("The frame, the shares and the square", "(fx, fy) is the turned height pair's direction. s is the part of x + i·y along it, t the part across it. g says how much of the step is rounded; w is the part of the height's square that goes to the hidden number b instead of into the flat page", [
+    math([
+      'nx = x*x - y*y - (fx*fx - fy*fy)*(h2 - w)',
+      'ny = 2*x*y - 2*fx*fy*(h2 - w)',
+      'nh = 2*(x*he - y*ue)',
+      'nu = 2*(x*ue + y*he)',
+      'nb = 2*sqrt(max(a2 + h2 - w, 0))*b + w + b*b',
+    ].join('\n')),
+  ]),
+    grp("The length, and c", "where the step is rounded (g = 1) the five numbers are made as long as the square of the old length, as in the Inflated rules; elsewhere they are left as they are", [
+    math([
+      'rr = a2 + h2 + b*b',
+      'ln = sqrt(nx*nx + ny*ny + nh*nh + nu*nu + nb*nb) + 1e-30',
+      'f = 1 + (rr/ln - 1)*g',
+      'z.x = f*nx',
+      'z.y = f*ny',
+      'z.z = f*nh',
+      'u = f*nu',
+      'b = f*nb',
+      'z = z + c',
+    ].join('\n')),
+  ])],
+  post: [],
+});
+
 // ---- two groups for a formula that is run twice
 // The line through 0 and the point where the bodies of the flat Julia set of c meet: the point z·z + c sends to
 // itself, (1 − √(1 − 4·c)) ÷ 2 (for c = 0 it is 0 itself, and the x axis is taken). (ex, ey): its direction.
@@ -1333,6 +1416,7 @@ const FORMULAS = {
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
   infls: { name: 'Inflated with standing bodies (z·z + c on five numbers)', kind: 'now', prog: inflsProg, de: 4, deM: 4 },
+  turnh: { name: 'Inflated with a turned height (z·z + c on five numbers)', kind: 'now', prog: turnhProg, de: 4, deM: 4, iter: 80 },
   inflt: { name: 'Inflated with a quarter-turned copy (z·z + c run twice)', kind: 'now', prog: infltProg, de: 4, deM: 4 },
   push: { name: 'Height pushes back along x (z·z + c on three numbers)', kind: 'now', prog: pushProg, de: 4, deM: 4 },
   owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'now', prog: ownDirProg, de: 4, deM: 4 },
@@ -3482,7 +3566,7 @@ const kindOf = k => (FORMULAS[k].kind === 'known' ? 'known' : (S.filed[k] === 'n
 // which are open; when the page opens, the attempts that are worked on). The same list stands in the settings and,
 // under the name of the formula, on top of the formula panel.
 let fDrop = false;                // the list on top of the formula panel is let down
-function pickFormula(k) { if (!FORMULAS[k]) return; fDrop = false; S.formula = k; rebuild(); buildNodes(); syncUI(); }
+function pickFormula(k) { if (!FORMULAS[k]) return; fDrop = false; S.formula = k; if (FORMULAS[k].iter && S.iter < FORMULAS[k].iter) S.iter = FORMULAS[k].iter; rebuild(); buildNodes(); syncUI(); }
 function formulaList() {
   const box = h('div', { class: 'flist' }); let sig = null;
   const sigNow = () => Object.keys(FORMULAS).map(kindOf).join() + '|' + KINDS.map(([k]) => (S.fOpen[k] ? 1 : 0)).join('');

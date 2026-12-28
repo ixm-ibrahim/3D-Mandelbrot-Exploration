@@ -463,6 +463,57 @@ formula for both pictures; only the start differs. No test, no fold, no table, n
   speckle between the pages.
 - **Drawn as Inflated with vertical bulbs is.**
 
+**Inflated with a turned height** is z·z + c on five numbers, added on 28 December: x, y, a height pair (h, u) and
+one hidden number b. One formula for both pictures; only the start differs. It is the first round-body rule here
+whose Mandelbrot bulb off the x axis carries a bulb standing on it as large as the bulb lying beside it. It reads one
+line from c, and that reading is its open fault. Pictures: `docs/img/turned-height-mandelbrot.jpg`,
+`docs/img/turned-height-julia.jpg`, `docs/img/turned-height-cuts.png`.
+
+- **Why the bulbs on the x axis are good, worked out and then tested.** Two things fold a height back into the
+  flat page. The rounding of the Inflated rules does it along the line from 0 through the point: to second order in
+  the height, Inflated's step is the flat square with the height's square taken off along that line. The page rules
+  add a fold along the x axis near 0. A body carries standing bulbs when a height above its own line folds back
+  along its own line. For a body on the x axis the line from 0 through it, the x axis and its own line are one
+  line. Off the x axis they are three lines.
+- **What was missing off the x axis, measured.** Going up from the centre of the Mandelbrot bulb of period 3, a
+  rule that folds along the bulb's own line near 0 but rounds every step: the number that says whether the cycle
+  holds turns as it does in the square of two complex numbers (0.105 at a quarter turn against 0.106, height 0.01).
+  The hidden number's own rate grows faster: 0.780 against 0.588 at height 0.08. The cycle breaks through the
+  hidden number before the turning number reaches 1, so the rim carries no bulbs. The hidden number is fed at the
+  bodies away from the middle one, where the rounding measures "sideways" from a line through 0 that is not the
+  body's own line.
+- **The rule.** A = x + i·y, B = h + i·u. T is a turn (a number of length 1) and F the direction of T·B. s is the
+  part of A along F, t the part across it. Away from the middle body: A ← A² − (T·B)², B ← 2·A·B, the plain square
+  of two complex numbers with the height pair turned. At the middle body the step is rounded: with
+  w = t²·|B|² ÷ (t² + |B|²), A ← A² − F²·(|B|² − w), b ← 2·√(|A|² + |B|² − w)·b + w + b², all five made as long as
+  the square of the old length, and B is laid along the middle body's line before it is multiplied. A weight g
+  between 0 and 1 mixes the two; then c is added.
+- **What is read from c.** The point that z·z + c leaves alone, worked out from the flat part of c. Inside the heart
+  it pulls: the middle body's line is the x axis, T is 1, and g is the height's share |B|² ÷ (s² + |B|²). Outside the
+  heart the line is that point's direction, T is that direction for the Julia picture and one and a half times its
+  angle plus a quarter turn for the Mandelbrot picture (the direction in which a bulb sticks out of the heart), and
+  g is also near 1 wherever the point is closer to 0 than that point is.
+- **It is the flat square on the flat page.** For c on the x axis it is also the flat square on the upright page.
+- **What the pictures show, at 80 rounds.** Mandelbrot: the bulb of period 3 off the x axis is a round ball with
+  its tip bulb, a bulb lying beside it and a bulb of the same size standing on it. Seen along the x axis the bulb of
+  period 3 shows four times round the heart, two lying and two standing. The ball round −1 is as before. Upright
+  cut along the bulb's own line, coloured by period: a round disc of period 3, period 6 at its tip, period 9 on its
+  rim at a third and two thirds of the way round (182 of 48,400 places; under 20 when every step is rounded). Julia:
+  Rabbit, Twisted, a set of period 4 and the Basilica are separate bodies with small bulbs on top.
+- **What is wrong.** The line is read from the flat part of c, so the Rabbit standing is not the Rabbit lying,
+  turned: its middle body is a spindle. The reading jumps at the heart's edge: a flat apron lies between the heart
+  and each bulb. It holds for the heart and the bulbs on the heart only. The heart is a pillow with creases. There
+  is a rough patch on top of the bulb off the x axis. At 24 rounds the Mandelbrot picture is striped; the tool
+  raises the rounds to 80 when this entry is picked.
+- **Tried with it, 28 December.** The line carried by the run itself, as the mirror of the direction the run has
+  stretched since it last closed its loop: a round disc along the bulb, wedges of other periods across it, no bulbs
+  on the rim. The same with the loop's closing read from that stretch: the cut frays near the rim, where the test
+  for closing fails. The turn worked out for every place by a first pass of c's own flat run: the Mandelbrot
+  picture is shredded into plates, since that pass is wild outside the flat set. Every step rounded: no period 9.
+  Rounding by the height's share of the whole length: period 9 stays, the body is a lemon across. Rounding the
+  whole heart by size: clean heart, and litter where the bulbs standing on the heart should be.
+- **Drawn as Inflated with vertical bulbs is.**
+
 **Inflated with a quarter-turned copy** is Inflated with vertical bulbs run twice for every place of the Julia
 picture: its nodes as they are, and before the iterations a node "Run twice" and two groups (28 and 15 nodes of ×,
 +, −, ÷, √, less than and pick). It is two solids put together, not one solid from one run.
