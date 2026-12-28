@@ -969,6 +969,39 @@ const round2Prog = () => ({
   post: [],
 });
 
+// Square with a quarter turn: the square of two complex numbers (flat pair x + i·y, height pair h + i·w) with the
+// new height pair turned a quarter turn: flat' = flat² − height², height' = i · 2 · flat · height. Said with two flat
+// points p = flat + i·height and q = flat − i·height: each is squared, then the two are half swapped,
+// p' = ((1 + i)·p² + (1 − i)·q²) / 2 and q' = ((1 − i)·p² + (1 + i)·q²) / 2. It can be differentiated as a rule on two
+// complex numbers and is not two separate squares. One formula for both pictures. See the README for what it draws.
+const qturnProg = () => ({
+  pre: [start()],
+  iter: [
+    grp('The square of the four numbers, the height pair turned a quarter turn', 'x + i·y is the flat pair. The height h and the hidden number w are the height pair, h + i·w. The flat pair becomes flat² − height². The height pair becomes twice the flat pair times itself, turned a quarter turn (times i). With h = w = 0 it is the flat square', [
+      ...roundSquares(),
+      op('add', 'rr', 'xx', 'yy', null, ''), op('add', 'rr', 'rr', 'hh', null, ''), op('add', 'rr', 'rr', 'ww', null, 'r² = x² + y² + h² + w²: how far the four numbers are from 0, squared'),
+      op('sub', 'nx', 'xx', 'yy', null, ''), op('sub', 'nx', 'nx', 'hh', null, ''), op('add', 'nx', 'nx', 'ww', null, 'the new flat pair, first part: x² − y² − h² + w²'),
+      op('mul', 'ny', 'z.x', 'z.y', null, 'x·y'), op('mul', 't', 'z.z', 'z.w', null, 'h·w'), op('sub', 'ny', 'ny', 't', null, ''),
+      op('mul', 'ny', 'ny', '2', null, 'the new flat pair, second part: 2·(x·y − h·w)'),
+      op('mul', 'nh', 'z.x', 'z.w', null, 'x·w'), op('mul', 't', 'z.y', 'z.z', null, 'y·h'), op('add', 'nh', 'nh', 't', null, ''),
+      op('mul', 'nh', 'nh', '2', null, ''), op('neg', 'nh', 'nh', null, null, 'the new height: −2·(x·w + y·h). Without the quarter turn this would be the new hidden number'),
+      op('mul', 'nw', 'z.x', 'z.z', null, 'x·h'), op('mul', 't', 'z.y', 'z.w', null, 'y·w'), op('sub', 'nw', 'nw', 't', null, ''),
+      op('mul', 'nw', 'nw', '2', null, 'the new hidden number: 2·(x·h − y·w). Without the quarter turn this would be the new height'),
+    ]),
+    off(grp('f = r² ÷ how far the new four numbers are from 0', 'switch on: the distance from 0 is squared exactly, as the flat square does, and the bodies come out round. Off, the square stretches a point further where the flat pair and the height pair point different ways, and the bodies have corners. On, the rule can no longer be differentiated as a rule on two complex numbers', [
+      op('mul', 'n', 'nx', 'nx', null, ''), op('mul', 't', 'ny', 'ny', null, ''), op('add', 'n', 'n', 't'),
+      op('mul', 't', 'nh', 'nh', null, ''), op('add', 'n', 'n', 't'), op('mul', 't', 'nw', 'nw', null, ''), op('add', 'n', 'n', 't', null, 'how far the new four numbers are from 0, squared'),
+      op('sqrt', 'n', 'n', null, null, ''), op('add', 'n', 'n', '1e-30', null, 'and a number too small to change anything else'),
+      op('div', 'f', 'rr', 'n', null, 'f: 1 on the flat page'),
+      op('mul', 'nx', 'nx', 'f'), op('mul', 'ny', 'ny', 'f'), op('mul', 'nh', 'nh', 'f'), op('mul', 'nw', 'nw', 'f'),
+    ])),
+    op('pt', 'z', 'nx', 'ny', 'nh', 'the new point'),
+    op('set', 'z.w', 'nw', null, null, 'and the hidden number, its fourth part: the test "has the point left" counts all four'),
+    op('add', 'z', 'z', 'c', null, 'c is added to x, y and the height (in the Mandelbrot picture that is the height of the place). The hidden number gets nothing'),
+  ],
+  post: [],
+});
+
 // Inflated with heights turned round (discarded: the Julia solids carry bulbs on bulbs in every direction, but they
 // are not the fractals we are after, the rule has a fold and a number nothing fixes, and its Mandelbrot solid is a
 // drum). One formula for both pictures; only the start differs.
@@ -1110,6 +1143,7 @@ const FORMULAS = {
   owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'now', prog: ownDirProg, de: 4, deM: 4 },
   round: { name: 'Round height with a direction (z·z + c on four numbers)', kind: 'now', prog: roundProg, de: 4, deM: 4 },
   round2: { name: 'Round on both pages (z·z + c on four numbers)', kind: 'now', prog: round2Prog, de: 4, deM: 4 },
+  qturn: { name: 'Square with a quarter turn (z·z + c on four numbers)', kind: 'now', prog: qturnProg, de: 4, deM: 4 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },

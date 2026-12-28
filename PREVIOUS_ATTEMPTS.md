@@ -1,6 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
-Written for a new session, 27 December 2026, and brought up to date at the end of that session.
+Written for a new session, 27 December 2026, and brought up to date at the end of that session and again on
+28 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -42,6 +43,20 @@ these attempts is the answer. Think from scratch.
 - Found with that test: the square of two complex numbers already holds the
   standing bulbs of every bulb. They show when the height is turned by the
   bulb's own angle. The plain height reaches them only on the x axis.
+- New on 28 December, in the tool: **Square with a quarter turn**. It is the square of two complex numbers with
+  the height pair turned a quarter turn at every step. It is not two separate squares, and it can still be
+  differentiated on two complex numbers. Its Basilica is the first from one rule with no copies in which the
+  middle body carries four bulbs a quarter turn apart, and its bodies touch at points. Its faults: bodies with
+  corners, a striped Mandelbrot picture, and period 4 drawn as a lump at the tool's 24 rounds. The README has it.
+- Found with it, 28 December: in four numbers every body looked at carries standing bodies, but a plain height
+  shows them for some bodies only. Which bodies depends on how many steps a body is from the middle one, because
+  the quarter turn adds up step by step. A body of period 4 comes back unturned.
+- Worked out on paper, 28 December, and in agreement with every rule so far. (1) Any fixed turn of the height
+  pair makes children differ from parents at every bulb. No turn makes every body alike. A rule on two complex
+  numbers that can be differentiated and has no turn is two separate squares: bars and roofs. (2) In a rule that
+  can be differentiated in c, a bulb off the page of the Mandelbrot picture is born along a curve, not at a
+  point: bars, ridges, stripes. (3) A rule that can be differentiated on two complex numbers gives bodies with
+  corners. Round bodies have so far come only from rules that cannot, and those let a body wrap round another.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -68,6 +83,8 @@ these attempts is the answer. Think from scratch.
 | Round height with a direction (the one above made round) | Rabbit and Twisted are separate round bodies with small standing bulbs. The upright Rabbit is a lump. The Mandelbrot picture is noisy, with barrels in place of balls |
 | The same with its switch off (the height left out of one direction) | Rabbit gets large bodies standing above and below the middle body; Twisted is a lump. Mandelbrot: a barrel with a creased fin |
 | Round on both pages (the round rule read flat and upright, mixed by shares) | Unchanged by swapping y and h: the upright Rabbit is the flat Rabbit turned. Basilica has bulbs all over, bulbs on bulbs. Twisted's bodies are apart, with a thin column (an earlier note said lump: that was a misreading of a small picture). The hair on the surfaces is small bulbs drawn too coarsely. In the Mandelbrot picture bulbs stand on the two pages only; off them there is speckle where bulbs would stand |
+| Square with a quarter turn (the square of two complex numbers, the height pair turned a quarter turn each step) | Exact flat cut. Basilica: four bulbs a quarter turn apart on the middle body, bodies touching at points, corners on every body. Rabbit: bodies apart, only small bulbs above and below. Period 4: apart in exact cuts, a striped lump at 24 rounds. Mandelbrot: a striped barrel, lopsided |
+| The same with its switch on (the length set to exactly its square) | Round bodies, an exact ball for c = 0, the best Basilica of the two. Period 4: a body wraps round the middle body as a ring. Rabbit is rough |
 | Discarded: Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round | See README for why each was dropped |
 
 ## Attempts outside the tool
@@ -106,6 +123,8 @@ these attempts is the answer. Think from scratch.
 | The square of two complex numbers with the height turned by one bulb's own angle (the angle looked up) | That bulb, off the x axis, is an exact disc with standing bulbs. Only that bulb |
 | The same with the turn read from c's own run, no table (a first pass, then the square) | Cuts through bulbs are discs with standing bulbs. As a solid: plates in the valleys, dust columns, Julia pictures made of sheets |
 | The same with a coarse first pass (three or six rounds) | Still sheets |
+| The quarter-turn square with the height laid along the hidden number, or halfway | Along the hidden number: Basilica's middle body gets big bodies above and below, its side bodies the small bulbs. Halfway: the Rabbit's middle body gets big bodies above and below, the Basilica's bodies are bare |
+| A drawing, not a rule: the quarter-turn solid for every hidden direction at once | Both middle bodies carry big bodies above and below. Needs a search at every place, so it is a test only |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -114,5 +133,8 @@ these attempts is the answer. Think from scratch.
   build on them without testing them.
 - Setting the length of a point to exactly its square after the step made
   the pictures worse off the x axis every time it was tried.
+- A new rule on two complex numbers should be asked three things before it is drawn: does the height pair
+  turn against the flat pair, can the rule be differentiated, and is it two separate squares. The three points
+  under "Where things stand" say what each answer brings.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

@@ -136,7 +136,8 @@ c = (0.3, 0.6), which lies outside the flat Mandelbrot set (0 leaves at step 16)
   **Hopfbrot**, **Roundy**, **David Makin's 4D variation**, **Squarry** and the **Bristorbrot** (below),
   **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages**, **Inflated with
   vertical bulbs**, **Inflated with a quarter-turned copy**, **Height pushes back along x**, **Height with a
-  direction of its own**, **Round height with a direction** and **Round on both pages** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons
+  direction of its own**, **Round height with a direction**, **Round on both pages** and **Square with a quarter
+  turn** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons
   from c's bulb** and **Inflated with heights turned round** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
@@ -495,6 +496,60 @@ only the start different. 84 nodes an iteration, of ×, +, −, ÷ and √. No t
   the one that is two flat rules side by side. That mix by shares also keeps Rabbit's and Twisted's bodies apart,
   so in Round on both pages it is the mix that keeps them apart. Leaving out "set to r² long" changes the pictures
   little.
+- **Drawn by walking, three neighbours**, in both pictures.
+
+**Square with a quarter turn** is z·z + c on four numbers: one formula for both pictures, with only the start
+different. 26 nodes an iteration, of ×, + and −. No test, no fold, no table, no division. Added 28 December.
+
+- **The square.** x + i·y is the flat pair and h + i·w the height pair, w a hidden number that starts at 0. The
+  new flat pair is flat² − height². The new height pair is twice the flat pair times the height pair, turned a
+  quarter turn (times i). The square of two complex numbers has the same flat pair and no turn.
+- **The same rule said with two flat points.** Take p = flat + i·height and q = flat − i·height. Each is squared.
+  Then the two are half swapped: p becomes ((1 + i)·p² + (1 − i)·q²) ÷ 2 and q the same with p² and q² changing
+  places. Doing the half swap twice is a whole swap. With no swap the rule is two separate squares, which is the
+  square of two complex numbers. The flat page is p = q.
+- **Why it was tried** (worked out on paper). The square of two complex numbers can be differentiated as a rule
+  on two complex numbers, and that is where its exact cuts and full bulbs come from. It is also two separate
+  squares, and that is where its bars and roofs come from. This rule keeps the first and drops the second. Seen
+  as what a square does to the direction of a point (height pair ÷ flat pair), the square of two complex numbers
+  sends almost every direction towards one of two fixed directions. With the quarter turn the square stirs every
+  direction, and no direction is left special.
+- **The flat cut is the flat fractal**, in every Julia picture drawn.
+- **Basilica** (cuts drawn with 200 rounds). The middle body carries four bulbs a quarter turn apart round the x
+  axis: two on the flat page, two above and below, all one size. Bodies touch at points. The two side bodies
+  carry middle-sized bodies above and below, leaning outwards.
+- **Bodies have corners.** The Basilica's middle body cut across the x axis is a square standing on a corner. With
+  c = 0 the solid is a double cone, eight-sided seen from the side.
+- **Rabbit**: the bodies are apart. Above and below the middle body there are only small bulbs.
+- **Period 4** (Twisted, and the centre of its bulb): in the cuts the bodies are apart. For the centre of the
+  bulb, places between them take 100 to 300 rounds to leave: they linger near something of period 4 off the
+  page. At the tool's 24 rounds both are drawn as a striped lump.
+- **What the hidden direction holds.** With the height laid along the hidden number instead (the start is
+  (x, y, 0, h)), the Basilica's middle body has a big body above and below it, copies of the side bodies turned
+  up, and the side bodies have the small bulbs. For the Rabbit the big bodies above and below the middle body
+  show with the height laid halfway between the two. Drawn for every hidden direction at once, both middle
+  bodies carry big bodies above and below. So in four numbers every body looked at carries standing bodies, and
+  a plain height shows them for some bodies only.
+- **Why bodies differ** (on paper; the cuts above agree). One step turns the height pair a quarter turn against
+  the flat pair. A body that is one step from the middle body is therefore cut along the hidden number, a body
+  two steps away upside down, and so on. Round a cycle of period n the turns add up to n quarter turns: a body
+  of period 4 comes back unturned, as under the square of two complex numbers. The same holds for any fixed
+  turn: at every bulb the children are turned differently from the parent. Only no turn makes every body alike,
+  and a rule on two complex numbers that can be differentiated and has no turn is two separate squares.
+- **The Mandelbrot picture** is a striped barrel. In the cuts drawn every place settles or leaves: no speckle
+  layer. Seen along y
+  the main body is squarish, seen along x it is arrow-shaped. The period 2 bulb is a ragged long body. The period
+  3 bulb is much taller than wide. The picture is not the same on the two sides of the x axis: the rule has a
+  hand.
+- **Why stripes** (on paper). In a rule that can be differentiated in c on two complex numbers, the places where
+  a bulb of a given count is born form a surface in four numbers. A 3D picture cuts that surface in a curve, not
+  in a point. So a bulb off the page is born along a curve and runs along it as a ridge. The bars of the square
+  of two complex numbers are the same thing.
+- **The switch "f = r² ÷ how far the new four numbers are from 0"**, off at first, sets the length to exactly its
+  square. With c = 0 the solid is then an exact ball. The Basilica has a round middle body with the four bulbs a
+  quarter turn apart and round side bodies with bodies standing on them. But for period 4 a body wraps round
+  the middle body as a ring: a lump. The Rabbit is rough. With the switch on the rule can no longer be
+  differentiated on two complex numbers, and a body can then surround another.
 - **Drawn by walking, three neighbours**, in both pictures.
 
 **What the square of two complex numbers already holds.** Tested on 27 December on the bulb of period 3 and the
