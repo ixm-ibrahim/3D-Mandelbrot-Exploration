@@ -686,6 +686,37 @@ bulb of period 2, with maps coloured by period. None of it is in the tool.
   saddle where two bulbs touch, which makes the plates; a direction that does not whirl gives each bulb the roof
   shape that this square gives the bulbs on the x axis.
 
+**What Inflated on three pages does not hold off the x axis.** Tested on 28 December on the Mandelbrot bulb of
+period 3, with the upright cut of the section above. None of it is in the tool.
+
+- **No standing bulbs in any direction of the hidden number.** The cut runs along the bulb's own line (x = −0.1226,
+  y from 0.60 to 0.92, height from −0.16 to 0.16, 400 rounds, every place coloured by the period it settles to).
+  c's height was laid along the hidden number at 0, 30, 60, 90, 120 and 150 degrees. All six cuts show one blob of
+  period 3 with the bulb of period 6 at its tip and no disc of period 9 on its rim. The bulbs missing off the x
+  axis are not waiting in the hidden number, so a different start for it cannot bring them.
+- **Why.** In the Inflated rules a height comes back into the flat page along the x axis only. Beside the flat
+  page the square of the height goes to the second hidden number; beside the upright page it goes back along x.
+  The direction of the hidden number does not change where it lands.
+- **The square of two complex numbers, same cut.** At 0 degrees it is a bar. At 90 degrees, the bulb's own
+  direction, it is a round disc of period 3 with period 6 at its tip and two discs of period 9 on its rim. With
+  its length set to exactly its square the disc at 90 degrees is the same, with speckle round it. In this square
+  the direction of the height pair decides where the height lands in the page. Drawn as solids, with c's height
+  laid along each bulb's own direction, both are striped lumps.
+- **Pages hinged on each body's own line.** Inflated on three pages with its pages hinged on the x axis while c's
+  fixed point holds (the heart) and on the line of c's fixed point once it does not. That is a switch, so it is a
+  test and not a rule. Julia: the Rabbit lying and standing are separate round bodies, by eye the same solid
+  turned. Mandelbrot: the heart is whole; the bulb of period 3 is a flat cushion, about a quarter as tall as it
+  is wide by eye, with no standing bulbs and a cut where the switch falls.
+- **Why a cushion.** One orbit was traced above the middle of that bulb. A height of 0.01 in c comes back to the
+  middle body as 0.0525: 5.2 times. On the flat page one loop multiplies a step of c 2.0 times (worked out from
+  the cycle). With the pages turned to the bulb's line the three steps of the loop all push the height the same
+  way. On the flat page they push in three directions and partly cancel.
+- **What it says, worked out on paper and not tested.** The line a body's pages need is the x axis for the heart
+  and the line of c's fixed point for the heart's bulbs. On the heart's edge the two differ everywhere but on the
+  x axis, so no smooth formula of c gives both. The line has to come out of the run. For every bulb it is the
+  turn the flat square makes along c's loop, leaving out the step in the middle body: no turn for the heart, the
+  fixed point's line for the heart's bulbs.
+
 **What decides between a lump and separate bodies.** Measured on eight pictures, and worth checking for a new rule
 before it is drawn.
 
