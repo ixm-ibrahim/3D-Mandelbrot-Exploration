@@ -427,7 +427,8 @@ formula for both pictures; only the start differs. No test, no fold, no table, n
   to the Rabbit's own plane. They are a second pair of the Rabbit's ears: every body is pulled back four ways and
   not two, a quarter turn apart about the x axis, two through the page the set lies on and two through the other
   page. The Basilica's four bulbs round its middle body are the same thing. Worked out for the standing Rabbit:
-  the two bodies sit 0.735 from the x axis along y and 0.126 under the flat page, where the picture has them.
+  the two bodies sit 0.735 from the x axis along y and 0.126 under the flat page; the picture has them there by
+  eye.
 - **Why the Rabbit lying flat is a lump there.** Inflated on two pages keeps a height in sight by turning y into h,
   and a turn has a hand: what it does beside the upright page it does the other way round beside the flat page.
   Tried on 28 December, three ways of making that turn alike for y and h (the same sign on both pages; the hand
@@ -436,8 +437,8 @@ formula for both pictures; only the start differs. No test, no fold, no table, n
   and they hold the same bodies. Over a place on the y axis they turn a height into the hidden number, all of it,
   so the bodies sit where the hidden number is not 0, and the picture, which starts with the hidden number at 0,
   cuts a bead off the side of each. The stray beads above and below the Rabbit's middle body are those cuts.
-  Tested: with the hidden number started at y·h ÷ r, the bead 0.75 above the middle body grows from about 0.04
-  across to about 0.13, on the Rabbit lying and on the Rabbit standing, under both rules.
+  Tested: with the hidden number started at y·h ÷ r, the bead above the middle body grows into a body about a
+  third as wide as the middle body, on the Rabbit lying and on the Rabbit standing, under both rules.
 - **The change.** Beside the flat page the height h and the hidden number u are a pair. Inflated with vertical
   bulbs multiplies the pair by twice x + i·y. Here it is multiplied by twice another number of the same length,
   p + i·q, where p = x − y² ÷ r, q = 2·x·y ÷ r and r is how far the five numbers are from 0. On the x axis
@@ -454,8 +455,8 @@ formula for both pictures; only the start differs. No test, no fold, no table, n
   for the standing Rabbit), each with a small bulb at its tip. The Basilica is as in Inflated with vertical bulbs.
   The Mandelbrot picture has a round heart with four creases half way between the pages, the ball round −1, and
   the bulb on top of the heart four times.
-- **What is wrong.** The standing bodies do not touch the middle body in the picture, and they lean 0.1 to 0.2
-  to one side of it. Twisted is a lump with a column. Bulbs carry bulbs in one plane only, as in Inflated with
+- **What is wrong.** The standing bodies do not touch the middle body in the picture, and they lean to one side
+  of it. Twisted is a lump with a column. Bulbs carry bulbs in one plane only, as in Inflated with
   vertical bulbs: there is no page for the hidden number.
 - **Tried with it.** Without making p + i·q as long as x + i·y: flatter bodies and long thin standing bodies. With
   p = x + y² ÷ r: larger standing bodies, leaning the other way, and a Mandelbrot heart that is a diamond with
