@@ -1,6 +1,6 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
-Written for a new session, 27 December 2026, and brought up to date at the end of that session and again on
+Written for a new session, 27 December 2026, and brought up to date at the end of that session and twice on
 28 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
@@ -11,10 +11,11 @@ these attempts is the answer. Think from scratch.
 
 - There is no single z·z + c rule yet that gives vertical bulbs on every bulb
   in both the Julia and the Mandelbrot pictures.
-- The best so far is the tool's entry **Inflated with vertical bulbs**. It gives
+- The best so far is the tool's entry **Inflated with vertical bulbs** and, built
+  on it on 28 December, **Inflated on three pages**. They give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
-  Twisted, off-axis Mandelbrot bulbs) it gives plain balls and stray beads.
+  Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
 - The tool is `mandelbulb-raytracer.html`. Since 25 December it has a tidier
   interface, five formulas from elsewhere and two more attempts (in the table
   below). A second session on 27 December added two more: **Round height
@@ -57,6 +58,18 @@ these attempts is the answer. Think from scratch.
   can be differentiated in c, a bulb off the page of the Mandelbrot picture is born along a curve, not at a
   point: bars, ridges, stripes. (3) A rule that can be differentiated on two complex numbers gives bodies with
   corners. Round bodies have so far come only from rules that cannot, and those let a body wrap round another.
+- The user, 28 December: the square with a quarter turn is a step in the bad direction. That line is closed.
+  Stay with round bodies.
+- New on 28 December, in the tool: **Inflated on three pages**. It is Inflated with vertical bulbs with a page for
+  its hidden number. On the Basilica every bulb, lying or standing, now carries two bulbs in its own plane, two
+  square to it and one at its tip, and the whole pictures keep the look of Inflated with vertical bulbs. Off the
+  x axis it changes nothing: the Rabbit, Twisted and the off-axis bulbs of the Mandelbrot picture are as before.
+- Found with it: a bulb gets bulbs square to its own plane only when the hidden number has a page of its own,
+  because one step lays the bulb's height along the hidden number.
+- Worked out on paper, 28 December: with a hidden number carried along, the height above each body of a cycle
+  reaches the middle body turned by a different angle (three different angles for the Rabbit's three bodies). A
+  picture has one start, so one start is right for one body at most. This agrees with the earlier note on the
+  Rabbit under "Height with a direction of its own" in the README.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -77,6 +90,7 @@ these attempts is the answer. Think from scratch.
 | Inflated | Balls with bulbs on the waist only |
 | Inflated on two pages | See README; superseded by the next entry |
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
+| Inflated on three pages (the one above with a page for its hidden number) | Basilica: every bulb carries two bulbs in its own plane, two square to it, one at its tip; a small dent beside each new bulb. Rabbit, Twisted and Mandelbrot as the one above |
 | Inflated with a quarter-turned copy (two runs) | Rabbit gets large standing bodies, but odd rotated bulbs where bodies meet, and those bodies carry no vertical bulbs of their own |
 | Height pushes back along x | Basilica and Rabbit are separate bodies, but spindles, not balls. Off the x axis the standing bulbs are small beads. Twisted is a blob. The Mandelbrot picture is a thin lens |
 | Height with a direction of its own | The only rule so far that keeps Twisted's bodies apart. Bodies are flat-faced diamonds with dust. The Mandelbrot picture is rings seen along the x axis |
@@ -125,6 +139,11 @@ these attempts is the answer. Think from scratch.
 | The same with a coarse first pass (three or six rounds) | Still sheets |
 | The quarter-turn square with the height laid along the hidden number, or halfway | Along the hidden number: Basilica's middle body gets big bodies above and below, its side bodies the small bulbs. Halfway: the Rabbit's middle body gets big bodies above and below, the Basilica's bodies are bare |
 | A drawing, not a rule: the quarter-turn solid for every hidden direction at once | Both middle bodies carry big bodies above and below. Needs a search at every place, so it is a test only |
+| Inflated with vertical bulbs with the hidden number's square sent back along x and nothing else changed | The missing bulbs appear on the Basilica, with a row of bulbs drawn out into slits between the pages |
+| Two other ways of sharing among three pages | One is nearly the same as the entry in the tool; the other gives a diamond-shaped Mandelbrot heart |
+| Four numbers with three pages and no shares (with and without the length set) | Without: a faceted Basilica. With: round bodies with slits. Rabbit and Twisted are lumps, the Mandelbrot picture a noisy striped barrel |
+| Inflated on three pages squared about the line through 0 and the point c's rule leaves alone (the line worked out from c) | Rabbit and Twisted: separate round bodies laid out as the flat sets, no stray balls, no column; one small bulb on top of the Rabbit's middle body and none on its other two. Mandelbrot: the heart is a creased cone |
+| Round on both pages with a third page for its hidden number (two ways) | A cleaner Basilica; Rabbit and Twisted are lumps |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -136,5 +155,10 @@ these attempts is the answer. Think from scratch.
 - A new rule on two complex numbers should be asked three things before it is drawn: does the height pair
   turn against the flat pair, can the rule be differentiated, and is it two separate squares. The three points
   under "Where things stand" say what each answer brings.
+- The Rabbit is a poor test for standing bulbs. Even Version 2, the look the user named as the vision, has only
+  small ones on top of its bodies. Stray balls and bodies run together are easy to see there; standing bulbs are
+  not. A c in the middle of a bulb off the x axis with large standing bulbs has not been found yet; a c near the
+  rim of a bulb (tried: −1 + 0.2i) gives pointed bodies with and without the line and tells nothing.
+- A line worked out from the flat part of c spoils the Mandelbrot picture, where c has a height.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

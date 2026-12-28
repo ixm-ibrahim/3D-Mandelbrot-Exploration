@@ -113,10 +113,10 @@ and after the last iteration (the three open with a click; they are shut to begi
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
 sets**, the same two as in the settings. The formula list has three parts, and each opens and shuts with a click:
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with:
-Inflated, Inflated on two pages, Inflated with vertical bulbs, Inflated with a quarter-turned copy, Height pushes
-back along x, Height with a direction of its own), attempts we have discarded (shut to begin with: Blank, Version 1,
-Version 2, Balloons from c's bulb, Inflated with heights turned round); "Filed under" moves an attempt from one of
-its two parts to the other. In the list of known Julia sets Twisted stands above San Marco, and "Disconnected" is
+Inflated, Inflated on two pages, Inflated with vertical bulbs, Inflated on three pages, Inflated with a
+quarter-turned copy, Height pushes back along x, Height with a direction of its own), attempts we have discarded
+(shut to begin with: Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round);
+"Filed under" moves an attempt from one of its two parts to the other. In the list of known Julia sets Twisted stands above San Marco, and "Disconnected" is
 c = (0.3, 0.6), which lies outside the flat Mandelbrot set (0 leaves at step 16).
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
@@ -147,9 +147,9 @@ c = (0.3, 0.6), which lies outside the flat Mandelbrot set (0 leaves at step 16)
   angle from the z axis, **the Mandelbulb at power 2 in plain arithmetic** (below), the quaternion z·z + c, the
   **Hopfbrot**, **Roundy**, **David Makin's 4D variation**, **Squarry** and the **Bristorbrot** (below),
   **Custom**, which is a box of GLSL in place of nodes, **Inflated**, **Inflated on two pages**, **Inflated with
-  vertical bulbs**, **Inflated with a quarter-turned copy**, **Height pushes back along x**, **Height with a
-  direction of its own**, **Round height with a direction**, **Round on both pages** and **Square with a quarter
-  turn** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons
+  vertical bulbs**, **Inflated on three pages**, **Inflated with a quarter-turned copy**, **Height pushes back
+  along x**, **Height with a direction of its own**, **Round height with a direction**, **Round on both pages**
+  and **Square with a quarter turn** (below), and the discarded Blank (only z + c), **Version 1**, **Version 2**, **Balloons
   from c's bulb** and **Inflated with heights turned round** (below).
 
 **The Mandelbulb at power 2 in plain arithmetic** is the Mandelbulb with no angle in it, 18 nodes in the three steps
@@ -367,6 +367,46 @@ and no node asks which picture it is in.
 - **Drawn by walking to the solid, the length of a step measured by three neighbours**, in both pictures. The rule
   stretches across the radius far more than along it, so the stretch along the radius says the solid is much
   farther than it is: with it the walk stepped over the thin arms and the small balls.
+
+**Inflated on three pages** is Inflated with vertical bulbs with a page for its first hidden number, added on
+28 December. One formula for both pictures, with only the start different. Five numbers as before: x, y, h and the
+hidden numbers u and b. 3 nodes before the iterations and 67 nodes an iteration, of ×, +, −, ÷ and √: the shares and
+w (18), the square (25), f (12), all five times f (11), c is added. No test, no fold, no table.
+
+- **Why a third page.** Under Inflated with vertical bulbs a bulb beside the middle body carries bulbs in its own
+  flat plane and none square to it, and a bulb standing on the middle body carries one ring of bulbs, not two. One
+  step sends such a bulb onto a body on the x axis with its sideways number laid along u: beside the bulb at
+  (0, −0.66, 0) a step up becomes 2·y·h in u. What stands on the bulb square to its plane is what that body carries
+  along u, and there the square of u went to b: nothing lay along u.
+- **The square.** y, h and u are three sideways numbers. S = y² + h² + u², the shares are sy = y² ÷ S, sh = h² ÷ S,
+  su = u² ÷ S, and w = (y²·h² + y²·u² + h²·u²) ÷ S. Then x ← x² − S + w, y ← 2·(x·y − (sh + su)·h·u),
+  h ← 2·(x·h − (sy − su)·y·u), u ← 2·(x·u + y·h), b ← 2·√(x² + S − w)·b + w + b², all five times f, and c is added
+  to x, y and h.
+- **On each of the three pages it is the flat square**: (x² − y², 2·x·y) with h = u = 0, (x² − h², 2·x·h) with
+  y = u = 0, (x² − u², 2·x·u) with y = h = 0. w is 0 and f is 1 on all three. With u = 0 the first step is the
+  first step of Inflated with vertical bulbs.
+- **Beside each page the other two sideways numbers are a pair, multiplied by twice the page's number**: h + i·u by
+  x + i·y beside the flat page, y + i·u by x + i·h beside the upright page, y + i·h by x + i·u beside the hidden
+  page. On paper the three cannot hold with one fixed sign on each of h·u, y·u and y·h, so the shares change the
+  sign of y·u between the flat page and the hidden page.
+- **What the pictures show (Basilica, close up).** The bulb beside the middle body and the bulb standing on it each
+  carry two bulbs in their own plane, two square to it and one at the tip. The whole pictures of the Basilica, San
+  Marco, the Rabbit, Twisted and the Mandelbrot picture (from an angle and along the x axis) show the bodies of
+  Inflated with vertical bulbs, with more small bulbs on them.
+- **Tried first: the square of u sent back along −x and nothing else changed.** The same bulbs appear, and with
+  them a row of bulbs drawn out into slits on the middle body between the pages. On paper: beside the hidden page
+  that rule multiplies y and h by different amounts along the two diagonals, and a bulb pulled back through it is
+  long one way.
+- **What is wrong.** A small dent beside each of the new bulbs. Everything that is wrong with Inflated with
+  vertical bulbs off the x axis is unchanged: the row of balls above the Rabbit's middle body, Twisted's column,
+  plain balloons on the bulbs of the Mandelbrot picture that lie off the x axis.
+- **Tried with it, not in the tool: the square taken about the line through 0 and the point c's rule leaves alone**
+  (the point where the Rabbit's three bodies meet; the line is worked out from c with one square root). Rabbit and
+  Twisted are then separate round bodies laid out as the flat sets, with no row of balls and no column, and the
+  Rabbit's middle body carries one small bulb on top; its other two bodies carry none. The Mandelbrot picture is
+  spoiled: the heart is a tall cone with a crease. The line is read from the flat part of c only, and it jumps
+  across the x axis beyond 0.25.
+- **Drawn as Inflated with vertical bulbs is.**
 
 **Inflated with a quarter-turned copy** is Inflated with vertical bulbs run twice for every place of the Julia
 picture: its nodes as they are, and before the iterations a node "Run twice" and two groups (28 and 15 nodes of ×,
@@ -775,8 +815,8 @@ stands up again.
   not stepped over.
 - "As the formula needs" (the default) takes the walk for Inflated, Inflated on two pages, Version 1, Version 2,
   Balloons from c's bulb and Inflated with heights turned round, the walk with three neighbours for Inflated with
-  vertical bulbs, Inflated with a quarter-turned copy, Height pushes back along x, Height with a direction of its
-  own and Squarry, and the radius elsewhere.
+  vertical bulbs, Inflated on three pages, Inflated with a quarter-turned copy, Height pushes back along x, Height
+  with a direction of its own and Squarry, and the radius elsewhere.
 
 ## Building and checking
 
