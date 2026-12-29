@@ -795,57 +795,89 @@ const infl2Prog = () => ({
   post: [],
 });
 
-// Inflated on two pages, made symmetrical: the rule above with one thing changed, the way its turn goes.
-// There the turn t = y·h / r swings (y, h) about the x axis the same way for a point and for the point opposite it.
-// The rest of the square is the same for the two, so they land in different places off the pages; the flat square
-// sends them to one place. And changing y and h round gives the rule with the turn the other way: a fractal standing
-// up is not the fractal lying down, turned.
+// Inflated on two pages, made symmetrical: the rule above with two things changed, the way its turn goes and the
+// line the square is done about.
+// The way of the turn. There the turn t = y·h / r swings (y, h) about the x axis the same way for a point and for the
+// point opposite it. The rest of the square is the same for the two, so they land in different places off the pages;
+// the flat square sends them to one place. And changing y and h round gives the rule with the turn the other way: a
+// fractal standing up is not the fractal lying down, turned.
 // What the way of the turn does. Beside a page, a small step off that page grows by a certain amount at the square,
 // and the page itself grows by another. With the turn one way the step grows at least as much as the page: round
 // bulbs stand there. With the turn the other way the step grows less, in one place not at all: the bulbs there are
-// drawn out. Which way is the good one changes with the side of 0 (the sign of x) and with the page: the way that is
-// good beside the flat page is the bad one beside the upright page. One way for every place, as in the rule above,
-// is therefore good on half of each page: on a Basilica seen from above, one half has round bulbs, the other half
-// stretched ones, and round its waist it is the other way about.
-// Here the turn is t = hand · y·h / r, with a hand that is +1 or −1:
-//   hand = (the sign of x) · (the sign of  y² − h² + 4·(c.y² − c.h²))
-// The second factor is +1 where the point and c, taken together, are nearer the flat page, −1 where they are nearer
-// the upright page. With the sign of x a point and the point opposite it land in one place: every Julia solid has the
-// half turn the flat Julia set has. Changing y and h round, in the point and in c, changes nothing: the Rabbit
-// standing is the Rabbit lying, turned, and the Mandelbrot picture is the same on both pages.
-// For a c on the x axis the second factor is the page the point itself is nearer to: beside both pages the turn goes
-// the good way, on both sides of 0. The Basilica has the round bulbs on top and round the waist, left and right, and
-// no stretched ones. For a c well off the x axis the second factor is c's page everywhere in the solid: the turn goes
-// the good way beside the page c lies on, and the bodies stay apart (with the point's own page they do not: the
-// solid is shredded).
-// What it costs: the hand jumps where x = 0, and where the second factor changes sign. Off the pages the square is
-// torn along those places. For a c on the x axis the two sides of each tear are mirror images of each other in a
-// solid that is its own mirror image, and nothing shows. Off the x axis the tear at x = 0 shows as frayed edges, and
-// for a c a little off the x axis the other tear cuts creases into the bodies.
+// drawn out. Which way is the good one changes with the side of 0 and with the page: the way that is good beside the
+// flat page is the bad one beside the upright page. One way for every place, as in the rule above, is therefore good
+// on half of each page: on a Basilica seen from above, one half has round bulbs, the other half stretched ones, and
+// round its waist it is the other way about.
+// Here the turn has a hand that is +1 or −1: (the side of 0 the point is on) · (the page the point is nearer to).
+// With the side of 0 in it, a point and the point opposite it land in one place: every Julia solid has the half turn
+// the flat Julia set has. With the nearer page in it, the turn goes the good way beside both pages.
+// What that costs: the hand jumps where the side of 0 changes, and halfway between the pages. Off the pages the
+// square is torn along those places. A tear does not show where the solid is its own mirror image across it.
+// The line. In the rule above everything is measured from the x axis: the side of 0 is the sign of x, and the two
+// pages meet in the x axis. For a c on the x axis that is the solid's own line, the solid is its own mirror image
+// across every tear, and nothing shows. For a c off the x axis the tear at x = 0 runs through the middle of the
+// bodies and frays them, and the tear between the pages shreds them.
+// Here the line is c's own: the line through 0 and the point that z·z + c leaves alone. It is worked out once, from c.
+// The point is turned so that this line lies along the x axis, squared as before, and turned back by twice as much (a
+// square doubles every turn), so the flat page is still the flat square exactly. Why this line: the tear across it
+// then cuts the middle body across its waist and passes between the big bodies beside it, not through them.
+// And the square sends this line onto the line from c through the point c leaves alone, the next body's own line:
+// each body is roughly its own mirror image across the tears, as the Basilica's bodies are exactly.
+// For a c on the x axis the line is the x axis and nothing changes. A c with a height has its line in the page it is
+// nearer to, flat or upright, and the two pages are treated alike: the Rabbit standing is the Rabbit lying, turned.
+// The node that is switched off puts the line back on the x axis: the entry as it was before.
 // Why a tear and not a smooth change: in three numbers a square that is smooth and sends a point and its opposite to
 // one place lets a step off the flat page grow by an amount that changes sign from a place to the place opposite it,
-// so on every circle round 0 there is a place where the step does not grow at all. With the hand going smoothly
-// through 0 at x = 0 that place is the y axis, and the bulbs there are drawn out into rings (the quaternion).
-// The node that is switched off is this entry as it was first: the second factor read from c alone. The turn then
-// goes the good way beside c's page only. For a c on the x axis that is the flat page: round bulbs round the waist of
-// every body and stretched ones on top, on both sides, which is the half of the old picture nobody wanted.
+// so on every circle round 0 there is a place where the step does not grow at all, and the bulbs there are drawn out
+// into rings (the quaternion).
 const infl2sProg = () => ({
-  pre: [start()],
+  pre: [start(),
+    grp("c's own line", "worked out once, from c: the line through 0 and the point that z·z + c leaves alone. (ur, ui) is its direction, (u2r, u2i) that direction turned by itself. q is 1 where c is nearer the flat page and 0 where it is nearer the upright page: the line lies in that page. For a c on the x axis the line is the x axis", [
+      math(['q = (c.y*c.y >= c.z*c.z)',
+        'cv = q*c.y + (1 - q)*c.z',
+        'cw = q*c.z + (1 - q)*c.y',
+        'ar = 1 - 4*c.x',
+        'ai = -4*cv',
+        'm = sqrt(ar*ar + ai*ai)',
+        'sr = sqrt(max((m + ar)/2, 0))',
+        'si = sign(ai)*sqrt(max((m - ar)/2, 0))',
+        'alr = (1 - sr)/2 - 1e-9',
+        'ali = -si/2',
+        'an = -1*sqrt(alr*alr + ali*ali)',
+        'ur = alr/an',
+        'ui = ali/an',
+        'u2r = ur*ur - ui*ui',
+        'u2i = 2*ur*ui',
+        'cb = cv*ur - c.x*ui',
+        'cpage = 0.5*(cb*cb - cw*cw)'].join('\n'), 'c.z is the height of c. (cv, cw): the part of c in its nearer page and the part off it. (sr, si) is the square root of 1 − 4·c, and (alr, ali) the point c\'s rule leaves alone: half of 1 − that root. cb is how far c is from its own line. cpage is what c adds where the hand asks which page is nearer'),
+      off(math(['q = 1', 'ur = 1', 'ui = 0', 'u2r = 1', 'u2i = 0', 'cpage = 4*(c.y*c.y - c.z*c.z)'].join('\n'), 'switch on: the line is the x axis for every c, the entry as it was before. A c off the x axis then gets frayed bodies (Rabbit) or a lump (Twisted)')),
+    ]),
+  ],
   iter: [
-    grp('The hand of the turn: +1 or −1', 'the sign of x, times +1 where the point and c together are nearer the flat page than the upright page, and −1 where they are nearer the upright page. For a c on the x axis that is the page the point itself is nearer to; for a c well off the x axis it is c\'s page. In the Mandelbrot picture c is the place', [
+    grp("The point, measured from c's line", 'a runs along the line, b across it in the page the line lies in, w is the part off that page. For a c on the x axis these are x, y and h', [
       math(['x = z.x', 'y = z.y', 'h = z.z',
-        'page = y*y - h*h + 4*(c.y*c.y - c.z*c.z)',
-        'hand = sign(x)*sign(page)'].join('\n'), 'c.z is the height of c. The 4 says how much c counts beside the point: with 0 the hand follows the point alone, and every solid off the x axis is shredded'),
-      off(math('hand = sign(x)*(2*(c.y*c.y >= c.z*c.z) - 1)', 'switch on: the entry as it was first, the second factor read from c alone. On the Basilica the round bulbs are then round the waist only, and the bulbs on top are stretched on both sides')),
+        'v = q*y + (1 - q)*h',
+        'w = q*h + (1 - q)*y',
+        'a = x*ur + v*ui',
+        'b = v*ur - x*ui'].join('\n')),
     ]),
-    grp('r, and the turn t = hand·y·h ÷ r', 'worked out from the point as it is before the square. r is how far the point is from 0. t is 0 on the flat page (h = 0) and on the upright page (y = 0)', [
-      math(['s = y*y + h*h', 'rr = x*x + s', 'rl = sqrt(rr) + 1e-30', 't = hand*y*h/rl'].join('\n'), 's: how far the point is from the x axis, squared. rr: how far it is from 0, squared'),
+    grp('The hand of the turn: +1 or −1', 'the side of 0 the point is on, along the line, times +1 where the point is nearer the page the line lies in and −1 where it is nearer the page square to it. c counts a little beside the point', [
+      math(['page = b*b - w*w + cpage',
+        'hand = sign(a)*sign(page)'].join('\n'), 'with cpage left out the hand follows the point alone; cpage is 0 for a c on the x axis'),
     ]),
-    grp('The square: (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y))', 'the same square as in Inflated on two pages. With t = 0 it is the flat square on the flat page and on the upright page. Off the pages t swings the part (y, h) about the x axis', [
-      math(['na = x*x - s', 'nb = 2*(x*y - t*h)', 'nd = 2*(x*h + t*y)'].join('\n')),
+    grp('r, and the turn t = hand·b·w ÷ r', 'worked out from the point as it is before the square. r is how far the point is from 0. t is 0 on both pages (w = 0, b = 0)', [
+      math(['s = b*b + w*w', 'rr = a*a + s', 'rl = sqrt(rr) + 1e-30', 't = hand*b*w/rl'].join('\n'), 's: how far the point is from the line, squared. rr: how far it is from 0, squared'),
     ]),
-    grp('kk = r² ÷ how far the new point is from 0', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages', [
-      math(['kk = rr/(sqrt(rr*rr + 4*t*t*s) + 1e-30)', 'z.x = kk*na', 'z.y = kk*nb', 'z.z = kk*nd'].join('\n')),
+    grp('The square: (a² − b² − w², 2·(a·b − t·w), 2·(a·w + t·b))', 'the same square as in Inflated on two pages, with a, b, w where it has x, y, h. With t = 0 it is the flat square on both pages. Off the pages t swings the part (b, w) about the line', [
+      math(['na = a*a - s', 'nb = 2*(a*b - t*w)', 'nd = 2*(a*w + t*b)'].join('\n')),
+    ]),
+    grp('kk = r² ÷ how far the new point is from 0, and the turn back', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages. The new point is turned back by twice the turn of the line, since a square doubles every turn', [
+      math(['kk = rr/(sqrt(rr*rr + 4*t*t*s) + 1e-30)',
+        'nv = kk*(na*u2i + nb*u2r)',
+        'nw = kk*nd',
+        'z.x = kk*(na*u2r - nb*u2i)',
+        'z.y = q*nv + (1 - q)*nw',
+        'z.z = q*nw + (1 - q)*nv'].join('\n')),
     ]),
     op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place)'),
   ],
@@ -3869,7 +3901,7 @@ function loadHash() {
     }
     for (const k of ['v1', 'v2']) if (d.progs[k] && !d.progs[k].pre.some(n => n.type === 'lines')) delete d.progs[k];          // (Versions 1 and 2 as they were before they had the lines of c)
     if (d.progs.ownf && !JSON.stringify(d.progs.ownf.iter).includes('wr*wr')) delete d.progs.ownf;          // (the entry as it was before every step was taken about its body's centre)
-    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s.iter).includes('sign(page)')) delete d.progs.infl2s;          // (the entry as it was when its hand was read from c alone)
+    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('cpage')) delete d.progs.infl2s;          // (the entry as it was when its line was the x axis for every c)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;

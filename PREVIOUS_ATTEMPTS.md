@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December and four times on 29 December.
+28 December and five times on 29 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -14,7 +14,8 @@ these attempts is the answer. Think from scratch.
 - The best so far is the tool's entry **Inflated with vertical bulbs** and, built
   on it on 28 and 29 December, **Inflated on three pages**, **Inflated with standing bodies** and **Inflated in
   each bulb's own frame** (last in this list, and the only one with standing bulbs off the x axis in a clean picture).
-  The user, 29 December, prefers the design of **Inflated on two pages** to all of these. The first two give
+  The user, 29 December, prefers the design of **Inflated on two pages** to all of these; its symmetrical version,
+  right under it in the tool, is the entry the last rounds worked on (the end of this list). The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -212,6 +213,24 @@ these attempts is the answer. Think from scratch.
   opposite to one place has, on every circle round 0, a place where a height does not grow. Bulbs there become
   rings. Tested: the turn changing way smoothly gives rings on the Basilica. A smooth, symmetrical square without
   such a place needs the height to be a pair (the entries with hidden numbers).
+- The user, 29 December, on the entry with round bulbs on both sides of the Basilica: now get the good bulbs
+  everywhere off the x axis too.
+- Found 29 December, from pictures and one measurement on the Rabbit. Off the x axis that entry's tears cut through
+  the bodies because the rule measures everything from the x axis, and the x axis is the solid's own line only for
+  a c on it. Measured from c's own line (through 0 and the point c's rule leaves alone) the tear across the line
+  cuts the middle body across its waist and passes between the big bodies. The flat square carries that line onto
+  the next body's own line.
+- Changed 29 December, in the tool. **Inflated on two pages, made symmetrical** now measures from c's own line, in
+  the page c is nearer to, and its hand follows the point's own page off the x axis too. The Rabbit, Twisted and
+  periods 4 and 5 are separate bodies laid out as the flat sets, with round bulbs on top and round the waist. The
+  Rabbit standing is the Rabbit lying, turned. For a c on the x axis nothing changed, cell for cell. The
+  switched-off node puts the line back on the x axis. The README has it.
+- Left over in that entry: creases on the bodies off the x axis; oval bulbs between the pages, on the Basilica too;
+  a c halfway between the pages is shredded; a c on the heart's edge is a cloud; the Mandelbrot picture is still a
+  rough lump; and the rule reads a line from c.
+- Found with it: Kokopelli's specks are its bodies. Plain Inflated draws the same string of beads.
+- Found with it: of the two ways along c's line, one gives a full Mandelbrot body and the other thin plates. The
+  Julia solids of a flat c are the same both ways, so only the Mandelbrot picture tells them apart.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -231,8 +250,8 @@ these attempts is the answer. Think from scratch.
 |---|---|
 | Inflated | Balls with bulbs on the waist only |
 | Inflated on two pages | See README; superseded by the next entry |
-| Inflated on two pages, made symmetrical (the turn's way follows the side of 0 the point is on, and the page that the point and c together are nearer to) | Basilica and San Marco: round bulbs on top and round the waist, left and right, none stretched, the same after a quarter turn. Rabbit lying and standing are the same solid turned: separate bodies with bodies standing on them, frayed edges and loose flakes. A c a little off the x axis: round bulbs, and creases cut into the bodies. Twisted: a lump. Kokopelli: a few specks. Mandelbrot: the lump of Inflated on two pages, the same on both pages |
-| The same with its switch on (its first form: the page c alone is nearer to) | Basilica the same left and right, round bulbs round the waist, stretched bulbs on top on both sides. Rabbit, Twisted and the Mandelbrot picture as above |
+| Inflated on two pages, made symmetrical (the turn's way follows the side of 0 the point is on and the page the point is nearer to; everything measured from c's own line, through 0 and the point c's rule leaves alone, in the page c is nearer to) | Basilica and San Marco: round bulbs on top and round the waist, left and right, none stretched, the same after a quarter turn. Rabbit, Twisted, periods 4 and 5: separate bodies laid out as the flat sets, round bulbs on top and round the waist, creases on the bodies, some loose dust on period 5. Rabbit standing is the Rabbit lying, turned. A c a little off the x axis: round bulbs and creases. Kokopelli: a string of small beads, as in Inflated. A c on the heart's edge: a cloud. A c halfway between the pages: shredded. Mandelbrot: a rough lump, the same on both pages, a square seen along the x axis |
+| The same with its switch on (the line on the x axis for every c: the entry as it was until late on 29 December) | The same Basilica and San Marco. Rabbit: separate bodies with bodies standing on them, frayed edges and loose flakes. Twisted and period 4: lumps. Period 5: shredded. Mandelbrot: a rough lump |
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
 | Inflated on three pages (the one above with a page for its hidden number) | Basilica: every bulb carries two bulbs in its own plane, two square to it, one at its tip; a small dent beside each new bulb. Rabbit, Twisted and Mandelbrot as the one above |
 | Inflated with standing bodies (Inflated with vertical bulbs, the height kept a height across the x axis) | Rabbit lying and standing are the same solid turned: separate round bodies, a body a third as wide above and below the middle body, not touching it, leaning to one side. Basilica as Inflated with vertical bulbs. Mandelbrot: round heart with four creases between the pages. Twisted: a lump with a column |
@@ -327,6 +346,12 @@ these attempts is the answer. Think from scratch.
 | No turn: the height growing the good way beside the flat page, the sideways part left as the flat square has it | No frayed edge anywhere. Rabbit and Twisted: lumps |
 | The same two mixed by c's shares | Basilica as the first of the two; Rabbit, Twisted and period 4 lumps; Kokopelli specks |
 | The entry in the tool with c counting sixteen times as much beside the point | A c a little off the x axis gets its stretched bulbs back sooner; nothing else changes |
+| The symmetrical entry's first form (the line on the x axis, the page in the turn's way read from c alone; a node of the tool until late on 29 December) | Basilica the same left and right, round bulbs round the waist, stretched bulbs on top on both sides. Rabbit frayed, Twisted a lump |
+| The symmetrical entry with c's own line and the page in the turn's way read from c alone | Rabbit, Twisted, periods 4 and 5: clean separate bodies; their bulbs stretched into streaks |
+| The same with the point's own page, and c counting twice or four times as much beside the point as in the tool | Streaks come back on the middle body |
+| The symmetrical entry with c's own line taken the other way round | The same Julia solids for a flat c. Mandelbrot: thin plates, a star with four points seen along the x axis |
+| The symmetrical entry with a smaller turn (a step off a page grows exactly as much as the page) | Rabbit's bodies rounder and fuller; the bulbs on the Basilica's skin more numerous and more oval |
+| The symmetrical entry with a turn that grows evenly from one page to the other (two sizes) | Smaller, rounder bulbs on the Basilica; the Rabbit rougher in one size, as the smaller turn in the other |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -344,6 +369,11 @@ these attempts is the answer. Think from scratch.
   not. A c in the middle of a bulb off the x axis with large standing bulbs has not been found yet; a c near the
   rim of a bulb (tried: −1 + 0.2i) gives pointed bodies with and without the line and tells nothing.
 - A line worked out from the flat part of c spoils the Mandelbrot picture, where c has a height.
+- A line read from the page c is nearer to keeps the two pages alike and shreds a c halfway between them. That is
+  the open fault of the symmetrical entry's line.
+- A line read from c has two ways along it. Check both in the Mandelbrot picture: the Julia pictures of a flat c
+  do not tell them apart.
+- Small beads are not always a fault. Draw the same c in plain Inflated first: Kokopelli's bodies are that small.
 - Turning the pages to a bulb's own line makes c's height count too much in the Mandelbrot picture: the bulb
   comes out as a flat cushion.
 - In the Inflated rules the hidden number cannot steer where a height comes back into the page. Do not look for
