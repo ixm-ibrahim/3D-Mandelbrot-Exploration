@@ -310,14 +310,16 @@ in.
   and the direction that does not inflate is where it changes from one to the other.
 - **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
 
-**Inflated on two pages, made symmetrical** is Inflated on two pages with three things changed: which way its turn
-goes, the line its square is done about, and its height, which is a pair with a hidden number. Added on 29
+**Inflated on two pages, made symmetrical** is Inflated on two pages with four things changed: which way its turn
+goes, the line its square is done about, its height, which is a pair with a hidden number, and the size of its
+turn. Added on 29
 December, at the user's request, to show what makes the solids of Inflated on two pages lopsided; changed later that
 day, after the user saw that its first form kept the wrong half of the Basilica; changed once more, for the solids
-off the x axis; and a last time that day, for the Mandelbrot picture. It stands right under Inflated on two pages in
+off the x axis; and twice more that day, for the Mandelbrot picture. It stands right under Inflated on two pages in
 the list. Pictures: `docs/img/two-pages-symmetrical.jpg` (the Basilica; its Rabbit is the entry before the second
-change), `docs/img/two-pages-own-line.jpg` (off the x axis, before and now) and `docs/img/two-pages-pair.jpg` (the
-Mandelbrot picture, before and now).
+change), `docs/img/two-pages-own-line.jpg` (off the x axis, before and after the second change),
+`docs/img/two-pages-pair.jpg` (the Mandelbrot picture, before the third change and now) and
+`docs/img/two-pages-pair-julia.jpg` (the Julia pictures now).
 
 - **What was lopsided, and the one term that does it.** The square of Inflated on two pages is
   (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y)) with the turn t = y·h ÷ r. The parts x², x·y and x·h are the same
@@ -381,12 +383,28 @@ Mandelbrot picture, before and now).
   tall as they are wide, the bulb of period 4 twice as tall as wide, and the heart was a square seen along the x
   axis. The estimate from the mirrored loop for period 3 is a height of 0.051; measured, 0.049. With the pair the
   height comes back from a loop turned as a flat step is, for every period.
+- **The fourth change: the size of the turn.** Beside a page the turn decides how much a small step off the page
+  grows against the page itself. With t = hand·b·w ÷ r, the turn of Inflated on two pages, the step grows up to a
+  quarter more than the page. Round c's cycle that adds up, so c's height counts for more the longer the cycle
+  is, and the bulb is flatter. The entry's turn is now hand · s · ε ÷ (r + |a|): s is the square of the point's
+  distance from the line, ε the angle between the point and the page it is nearer to, seen along the line, and a
+  the point's part along the line. Beside a page that is hand·b·w ÷ (r + |a|), the size at which the step grows
+  exactly as much as the page. Between the pages the turn grows evenly with the angle, where the product b·w
+  swells in the middle.
 - **Measured, height over width of a bulb of the Mandelbrot picture** (width across the bulb on the flat page, both
-  from the bulb's centre). Before: period 3, 0.54; period 4, 2.03; period 5 (the bulb 2/5), 0.53. With the pair:
-  0.85, 0.77, 0.68. With the pair and the smaller turn of the switched-off node: 1.02, 1.03, 1.02. Above the centre
-  of the bulb of period 3 the pair has a bulb of period 12 standing on it.
-- **What the Mandelbrot picture shows now.** The heart is a round ball: at x = −0.12 it reaches 0.61, 0.60 and 0.60
-  at 15°, 30° and 45° from the flat page. The disc round −1 is a ball with bulbs. The bulbs of period 3, 4 and 5
+  from the bulb's centre), for period 3, period 4 and period 5 (the bulb 2/5). Single height, the larger turn:
+  0.54, 2.03, 0.53. The pair, the larger turn: 0.85, 0.77, 0.68. The pair, ÷ (r + |a|) with the product b·w: 1.02,
+  1.03, 1.02. The pair, the even turn at the larger size: 0.82, 0.75, 0.67. The entry: 1.00, 1.00, 1.00. Above the
+  centre of the bulb of period 3 the pair has a bulb of period 12 standing on it.
+- **What the new turn does to the Julia pictures.** The Rabbit's bodies and those of period 4 are rounder and
+  fuller, with fewer creases. The Basilica keeps its outline and its round bulbs on top and round the waist; the
+  bulbs between its pages are smaller and rounder. With ÷ (r + |a|) and the plain product b·w those bulbs were more
+  numerous and drawn out, which is why that form was not taken. Period 5 has a little more loose dust. On a grid
+  of 72 × 72 × 72 places: the Basilica differs in 0 cells from itself turned half round, mirrored in the flat
+  page, and with y and h changed round; the Rabbit in 0 cells from itself turned half round, and standing from
+  lying, turned; Twisted in 0 cells from itself turned half round.
+- **What the Mandelbrot picture shows now.** The heart is a round ball: at x = −0.12 it reaches 0.61, 0.61 and
+  0.61 at 15°, 30° and 45° from the flat page. The disc round −1 is a ball with bulbs. The bulbs of period 3, 4 and 5
   are balls with a tip bulb and small bulbs on them, on the flat page and on the upright page alike: seen along
   the x axis the bulb of period 3 shows four times round the heart. Cut along a page tilted 10° to 44° about the x
   axis, the heart is whole and has no bulbs: the bulbs stand on the two pages only, and the heart has a thin
@@ -406,9 +424,8 @@ Mandelbrot picture, before and now).
   images only roughly. Loose dust round period 5. Between the pages the bulbs are ovals, on the Basilica too. A c
   on the heart's edge (the Siegel disc) is a cloud. Halfway between the pages the line jumps from one page to the
   other: the Mandelbrot heart has a crease there, and its disc round −1 has wedges of other periods. In the
-  Mandelbrot picture the bulbs stand on the two pages only, and with the entry's turn a bulb is flatter the longer
-  its cycle is (the numbers above). Its skin is rough. And the rule reads a line from c, which no entry before it
-  in the two-pages family did.
+  Mandelbrot picture the bulbs stand on the two pages only. Its skin is rough. And the rule reads a line from c,
+  which no entry before it in the two-pages family did.
 - **Why a tear, and not a smooth change.** In three numbers, take any square that is smooth and sends a point and
   its opposite to one place. A small height beside the flat page then grows by an amount that changes sign from a
   place to the place opposite it, so on every circle round 0 there is a place where the height does not grow at
@@ -420,11 +437,8 @@ Mandelbrot picture, before and now).
 - **The three nodes that are switched off.** Before the iterations, second node of the group: the line back on the
   x axis for every c, the entry as it was before the second change, with c counting 4 times beside the point. The
   Rabbit is then frayed and Twisted a lump. In the group of the pair: the single height back, the entry as it was
-  before the third change. In the group of the turn: the smaller turn, t = hand·b·w ÷ (r + |a|), with which a step
-  off a page grows exactly as much as the page everywhere on the page. Every bulb of the Mandelbrot picture is then
-  as tall as it is wide, its heart is smoother at 24 rounds, and the Rabbit's bodies are rounder and fuller. It is
-  not the entry's own turn because the Basilica pays for it: the oval bulbs between its pages are more numerous
-  and longer.
+  before the third change. In the group of the turn: the larger turn t = hand·b·w ÷ r back, the entry as it was
+  before the fourth change, and the Julia pictures as `docs/img/two-pages-own-line.jpg` shows them.
 - **How much c counts beside the point.** Where the hand asks which page the point is nearer to, half of this is
   added: the square of c's distance from its own line, less the square of c's part off its page. It is 0 for a c on
   the x axis. Tried with the line in place: 0, a half, 1 and 2. With 1 and 2 stretched streaks come back on the
@@ -451,13 +465,11 @@ Mandelbrot picture, before and now).
   new point has turned from the bulb's own direction: the bulbs of period 3 and 4 are round discs with bulbs on
   the rim, and the heart still has four points.
 - **Tried and not kept, with c's own line:** the line taken the other way round (the same Julia solids for a flat
-  c; the Mandelbrot picture is thin plates, a star with four points seen along the x axis). A smaller turn, sized
-  so that a step off a page grows exactly as much as the page everywhere on the page (now the switched-off node
-  in the group of the turn): the Rabbit's bodies are
-  rounder and fuller, and the bulbs on the Basilica's skin more numerous and more oval. A turn that grows evenly
-  from one page to the other, in two sizes: smaller and rounder bulbs on the Basilica; on the Rabbit one size is
-  rougher than the entry and the other about as the smaller turn. None changes which bodies carry bulbs, and each
-  changes the Basilica, so the turn was left as it was.
+  c; the Mandelbrot picture is thin plates, a star with four points seen along the x axis). The turn in three
+  other forms, before the fourth change took the fourth: ÷ (r + |a|) with the plain product b·w (the Rabbit's
+  bodies rounder and fuller, the bulbs between the Basilica's pages more numerous and drawn out); growing evenly
+  with the angle at the larger size (smaller and rounder bulbs on the Basilica, a rougher Rabbit, bulbs of the
+  Mandelbrot picture as flat as with the larger turn); and the larger turn itself, now the switched-off node.
 - **Drawn by walking to the solid** in both pictures.
 
 **Inflated with vertical bulbs** is z·z + c with the flat fractal on the flat page (h = 0) and on the upright page

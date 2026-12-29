@@ -842,6 +842,13 @@ const infl2Prog = () => ({
 // was square seen along the x axis. Turned with the flat part, the height comes back from a loop the way a flat step
 // does, for every period: the heart is round and the bulbs on it are balls with bulbs standing on them.
 // The switched-off node in that group puts the single height back.
+// The size of the turn. Beside a page the turn decides how much a small step off the page grows against the page
+// itself. With t = hand·b·w ÷ r, as in Inflated on two pages, the step grows up to a quarter more. Round c's cycle
+// that adds up: the longer the cycle, the flatter its bulb in the Mandelbrot picture (0.85, 0.77 and 0.68 of its
+// width for periods 3, 4 and 5). With ÷ (r + |a|) the step grows exactly as much as the page, and those bulbs are as
+// tall as wide. Between the pages the turn grows evenly with the angle from the nearer page, which keeps the bulbs
+// between the Basilica's pages small and round; the plain product b·w draws them out. The switched-off node in the
+// group of the turn puts the larger turn back.
 const infl2sProg = () => ({
   pre: [start(),
     grp("c's own line", "worked out once, from c: the line through 0 and the point that z·z + c leaves alone. (ur, ui) is its direction, (u2r, u2i) that direction turned by itself. q is 1 where c is nearer the flat page and 0 where it is nearer the upright page: the line lies in that page. For a c on the x axis the line is the x axis", [
@@ -878,13 +885,15 @@ const infl2sProg = () => ({
       math(['page = b*b - w*w + cpage',
         'hand = sign(a)*sign(page)'].join('\n'), 'with cpage left out the hand follows the point alone; cpage is 0 for a c on the x axis'),
     ]),
-    grp('r, and the turn t = hand·b·w ÷ r', 'worked out from the point as it is before the square. r is how far the point is from 0. t is 0 on both pages (w = 0, b = 0)', [
-      math(['s = b*b + w*w', 'rr = a*a + s', 'rl = sqrt(rr) + 1e-30', 'den = rl'].join('\n'), 's: how far the point is from the line, squared. rr: how far it is from 0, squared'),
-      off(math('den = rl + sqrt(a*a)', 'switch on: a smaller turn, t = hand·b·w ÷ (r + |a|). A step off a page then grows exactly as much as the page does, everywhere on the page, and every bulb of the Mandelbrot picture is as tall as it is wide. The Julia pictures change: see the README')),
-      math('t = hand*b*w/den'),
+    grp('r, and the turn t', 'worked out from the point as it is before the square. r is how far the point is from 0. The turn is hand · (how far the point is from the line, squared) · (the angle between the point and the page it is nearer to, seen along the line) ÷ (r + |a|). It is 0 on both pages and grows evenly with the angle from a page to halfway between them. Beside a page it is hand·b·w ÷ (r + |a|), the size at which a small step off the page grows exactly as much as the page does', [
+      math(['s = b*b + w*w', 'rr = a*a + s', 'rl = sqrt(rr) + 1e-30'].join('\n'), 's: how far the point is from the line, squared. rr: how far it is from 0, squared'),
+      math(['bq = b*b', 'wq = w*w',
+        'eps = atan2(sqrt(min(bq, wq)), sqrt(max(bq, wq)) + 1e-30)',
+        't = hand*sign(b)*s*eps/(rl + sqrt(a*a))'].join('\n'), 'eps: the angle to the nearer page, 0 on a page, an eighth of a turn halfway between the pages'),
+      off(math('t = hand*b*w/rl', 'switch on: the larger turn t = hand·b·w ÷ r that the entry had before. A step off a page then grows up to a quarter more than the page: the bulbs of the Mandelbrot picture are flatter the longer their cycle is, and the Rabbit\'s bodies are thinner')),
     ]),
     grp('The square: (a² − b² − w², 2·(a·b − t·w), 2·(a·w + t·b))', 'the same square as in Inflated on two pages, with a, b, w where it has x, y, h. With t = 0 it is the flat square on both pages. Off the pages t swings the part (b, w) about the line. The third part is written as w times gain', [
-      math(['na = a*a - s', 'nb = 2*(a*b - t*w)', 'gain = 2*(a + hand*b*b/den)'].join('\n'), 'gain: what the size of the pair is multiplied by. 2·(a·w + t·b) is w·gain'),
+      math(['na = a*a - s', 'nb = 2*(a*b - t*w)', 'gain = 2*(a + t*b/(w + 1e-30))'].join('\n'), 'gain: what the size of the pair is multiplied by. 2·(a·w + t·b) is w·gain'),
     ]),
     grp('kk = r² ÷ how far the new point is from 0', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages', [
       math('kk = rr/(sqrt(rr*rr + 4*t*t*s) + 1e-30)'),
@@ -3925,7 +3934,7 @@ function loadHash() {
     }
     for (const k of ['v1', 'v2']) if (d.progs[k] && !d.progs[k].pre.some(n => n.type === 'lines')) delete d.progs[k];          // (Versions 1 and 2 as they were before they had the lines of c)
     if (d.progs.ownf && !JSON.stringify(d.progs.ownf.iter).includes('wr*wr')) delete d.progs.ownf;          // (the entry as it was before every step was taken about its body's centre)
-    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('gain')) delete d.progs.infl2s;          // (the entry as it was before its height became a pair)
+    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('eps')) delete d.progs.infl2s;          // (the entry as it was before its height became a pair and its turn grew evenly)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
