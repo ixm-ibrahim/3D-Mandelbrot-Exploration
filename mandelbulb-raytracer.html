@@ -830,6 +830,18 @@ const infl2Prog = () => ({
 // one place lets a step off the flat page grow by an amount that changes sign from a place to the place opposite it,
 // so on every circle round 0 there is a place where the step does not grow at all, and the bulbs there are drawn out
 // into rings (the quaternion).
+// The height is a pair. Off its page the point has two numbers, not one: the height (the sideways part for a line in
+// the upright page) and a hidden number that starts at 0. The square uses the size of the pair where it used the
+// height, so nothing changes in what it does to the flat part or to how large the height gets. What is new is the
+// direction of the pair: at every step it is turned by the angle of the flat part of the point, the way the flat
+// square turns a small step beside a point. c's height is added to the pair's first number.
+// Why. For a c with no height the pair's direction is never used: such a Julia picture is the same with and without
+// it. For a c with a height, every place of the Mandelbrot picture off the two pages, the height came back from a
+// loop of c's cycle mirrored against the flat part when the cycle had an odd number of points. A mirrored loop does
+// not make a round body: the bulbs of period 3 and 5 were thin fins, half as tall as they are wide, and the heart
+// was square seen along the x axis. Turned with the flat part, the height comes back from a loop the way a flat step
+// does, for every period: the heart is round and the bulbs on it are balls with bulbs standing on them.
+// The switched-off node in that group puts the single height back.
 const infl2sProg = () => ({
   pre: [start(),
     grp("c's own line", "worked out once, from c: the line through 0 and the point that z·z + c leaves alone. (ur, ui) is its direction, (u2r, u2i) that direction turned by itself. q is 1 where c is nearer the flat page and 0 where it is nearer the upright page: the line lies in that page. For a c on the x axis the line is the x axis", [
@@ -854,10 +866,11 @@ const infl2sProg = () => ({
     ]),
   ],
   iter: [
-    grp("The point, measured from c's line", 'a runs along the line, b across it in the page the line lies in, w is the part off that page. For a c on the x axis these are x, y and h', [
-      math(['x = z.x', 'y = z.y', 'h = z.z',
+    grp("The point, measured from c's line", 'a runs along the line, b across it in the page the line lies in. The part off that page is a pair: o, which is the height (the sideways part for a line in the upright page), and g, a hidden number that starts at 0 and to which c adds nothing. w is the size of the pair. For a c on the x axis a, b and o are x, y and h', [
+      math(['x = z.x', 'y = z.y', 'h = z.z', 'g = z.w',
         'v = q*y + (1 - q)*h',
-        'w = q*h + (1 - q)*y',
+        'o = q*h + (1 - q)*y',
+        'w = sqrt(o*o + g*g)',
         'a = x*ur + v*ui',
         'b = v*ur - x*ui'].join('\n')),
     ]),
@@ -866,20 +879,31 @@ const infl2sProg = () => ({
         'hand = sign(a)*sign(page)'].join('\n'), 'with cpage left out the hand follows the point alone; cpage is 0 for a c on the x axis'),
     ]),
     grp('r, and the turn t = hand·b·w ÷ r', 'worked out from the point as it is before the square. r is how far the point is from 0. t is 0 on both pages (w = 0, b = 0)', [
-      math(['s = b*b + w*w', 'rr = a*a + s', 'rl = sqrt(rr) + 1e-30', 't = hand*b*w/rl'].join('\n'), 's: how far the point is from the line, squared. rr: how far it is from 0, squared'),
+      math(['s = b*b + w*w', 'rr = a*a + s', 'rl = sqrt(rr) + 1e-30', 'den = rl'].join('\n'), 's: how far the point is from the line, squared. rr: how far it is from 0, squared'),
+      off(math('den = rl + sqrt(a*a)', 'switch on: a smaller turn, t = hand·b·w ÷ (r + |a|). A step off a page then grows exactly as much as the page does, everywhere on the page, and every bulb of the Mandelbrot picture is as tall as it is wide. The Julia pictures change: see the README')),
+      math('t = hand*b*w/den'),
     ]),
-    grp('The square: (a² − b² − w², 2·(a·b − t·w), 2·(a·w + t·b))', 'the same square as in Inflated on two pages, with a, b, w where it has x, y, h. With t = 0 it is the flat square on both pages. Off the pages t swings the part (b, w) about the line', [
-      math(['na = a*a - s', 'nb = 2*(a*b - t*w)', 'nd = 2*(a*w + t*b)'].join('\n')),
+    grp('The square: (a² − b² − w², 2·(a·b − t·w), 2·(a·w + t·b))', 'the same square as in Inflated on two pages, with a, b, w where it has x, y, h. With t = 0 it is the flat square on both pages. Off the pages t swings the part (b, w) about the line. The third part is written as w times gain', [
+      math(['na = a*a - s', 'nb = 2*(a*b - t*w)', 'gain = 2*(a + hand*b*b/den)'].join('\n'), 'gain: what the size of the pair is multiplied by. 2·(a·w + t·b) is w·gain'),
     ]),
-    grp('kk = r² ÷ how far the new point is from 0, and the turn back', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages. The new point is turned back by twice the turn of the line, since a square doubles every turn', [
-      math(['kk = rr/(sqrt(rr*rr + 4*t*t*s) + 1e-30)',
-        'nv = kk*(na*u2i + nb*u2r)',
-        'nw = kk*nd',
+    grp('kk = r² ÷ how far the new point is from 0', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages', [
+      math('kk = rr/(sqrt(rr*rr + 4*t*t*s) + 1e-30)'),
+    ]),
+    grp('The pair: its size times gain, and turned as the flat part turns', 'the pair (o, g) is multiplied by the flat part of the point as two numbers are, (x + i·v)·(o + i·g), and set to the size the square gives it. Only the size of the pair goes into the square, so a picture whose c has no height is the same with and without the turning. The turning counts when c has a height, which is every place of the Mandelbrot picture off the pages: c\'s height is then added to a pair that has turned, as a flat step of c is added to a flat part that has turned', [
+      math(['rho = sqrt(x*x + v*v) + 1e-30',
+        'mg = kk*sqrt(gain*gain)/rho',
+        'no = mg*(x*o - v*g)',
+        'ng = mg*(x*g + v*o)'].join('\n')),
+      off(math(['no = kk*gain*o', 'ng = 0'].join('\n'), 'switch on: the height alone, without the hidden number, as the entry was before. In the Mandelbrot picture the bulbs of period 3 and 5 are then thin fins')),
+    ]),
+    grp('The new point, turned back', 'by twice the turn of the line, since a square doubles every turn', [
+      math(['nv = kk*(na*u2i + nb*u2r)',
         'z.x = kk*(na*u2r - nb*u2i)',
-        'z.y = q*nv + (1 - q)*nw',
-        'z.z = q*nw + (1 - q)*nv'].join('\n')),
+        'z.y = q*nv + (1 - q)*no',
+        'z.z = q*no + (1 - q)*nv',
+        'z.w = ng'].join('\n')),
     ]),
-    op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place)'),
+    op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place). Nothing is added to the hidden number'),
   ],
   post: [],
 });
@@ -1767,11 +1791,11 @@ const FORMULAS = {
   ownf: { name: "Inflated in each bulb's own frame (z·z + c on five numbers)", kind: 'now', prog: ownfProg, de: 4, deM: 4, iter: 80 },
   turnh: { name: 'Inflated with a turned height (z·z + c on five numbers)', kind: 'old', prog: turnhProg, de: 4, deM: 4, iter: 80 },
   inflt: { name: 'Inflated with a quarter-turned copy (z·z + c run twice)', kind: 'now', prog: infltProg, de: 4, deM: 4 },
-  push: { name: 'Height pushes back along x (z·z + c on three numbers)', kind: 'now', prog: pushProg, de: 4, deM: 4 },
-  owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'now', prog: ownDirProg, de: 4, deM: 4 },
-  round: { name: 'Round height with a direction (z·z + c on four numbers)', kind: 'now', prog: roundProg, de: 4, deM: 4 },
-  round2: { name: 'Round on both pages (z·z + c on four numbers)', kind: 'now', prog: round2Prog, de: 4, deM: 4 },
-  qturn: { name: 'Square with a quarter turn (z·z + c on four numbers)', kind: 'now', prog: qturnProg, de: 4, deM: 4 },
+  push: { name: 'Height pushes back along x (z·z + c on three numbers)', kind: 'old', prog: pushProg, de: 4, deM: 4 },
+  owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'old', prog: ownDirProg, de: 4, deM: 4 },
+  round: { name: 'Round height with a direction (z·z + c on four numbers)', kind: 'old', prog: roundProg, de: 4, deM: 4 },
+  round2: { name: 'Round on both pages (z·z + c on four numbers)', kind: 'old', prog: round2Prog, de: 4, deM: 4 },
+  qturn: { name: 'Square with a quarter turn (z·z + c on four numbers)', kind: 'old', prog: qturnProg, de: 4, deM: 4 },
   blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
   v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
   v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
@@ -3901,7 +3925,7 @@ function loadHash() {
     }
     for (const k of ['v1', 'v2']) if (d.progs[k] && !d.progs[k].pre.some(n => n.type === 'lines')) delete d.progs[k];          // (Versions 1 and 2 as they were before they had the lines of c)
     if (d.progs.ownf && !JSON.stringify(d.progs.ownf.iter).includes('wr*wr')) delete d.progs.ownf;          // (the entry as it was before every step was taken about its body's centre)
-    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('cpage')) delete d.progs.infl2s;          // (the entry as it was when its line was the x axis for every c)
+    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('gain')) delete d.progs.infl2s;          // (the entry as it was before its height became a pair)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
