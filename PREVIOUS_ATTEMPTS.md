@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December and three times on 29 December.
+28 December and four times on 29 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -188,13 +188,26 @@ these attempts is the answer. Think from scratch.
   point and the point opposite it differently, where the flat square sends the two to one place. The same part has
   a hand: with y and h changed round it turns the other way. That one part is also what makes its bulbs stand.
 - New on 29 December, in the tool: **Inflated on two pages, made symmetrical**, right under Inflated on two pages.
-  Only the way the turn goes is changed: it follows the side of 0 the point is on, and the page c is nearer to.
-  Every Julia solid has the half turn the flat set has, and the Rabbit standing is the Rabbit lying, turned: both
-  separate bodies. It pays with a tear where the turn changes way: nothing shows for c on the x axis, frayed edges
-  off it. The stretched bulbs of Inflated on two pages stay. The README has it.
-- In that entry a node is switched off. On, the way of the turn follows the page the point itself is nearer to. The
-  Basilica then has small round bulbs all over and no stretched ones, the same after a quarter turn. Off the x axis
-  the solid is shredded.
+  Only the way the turn goes is changed. In its first form the way followed the side of 0 the point is on, and the
+  page c is nearer to. Every Julia solid has the half turn the flat set has, and the Rabbit standing is the Rabbit
+  lying, turned: both separate bodies. It pays with a tear where the turn changes way: nothing shows for c on the x
+  axis, frayed edges off it. The README has it.
+- The user, 29 December, on that first form: the wrong part was kept. One side of the old Basilica had the bulbs
+  they were after, the other side the stretched ones; now both sides had stretched ones.
+- Found 29 December, from pictures from above and from the side. Each half of the old Basilica has the round bulbs
+  in one place and the stretched ones in the other: the left half on top, the right half round the waist. The way
+  of the turn that is good beside one page is the bad one beside the other. The first form took the way that is
+  good beside c's page: on the Basilica that is round bulbs round every waist and stretched ones on every top.
+- Changed 29 December, in the tool. The page in the turn's way is now the one that the point and c together are
+  nearer to. For a c on the x axis that is the point's own page: the Basilica and San Marco have the round bulbs
+  on top and round the waist, left and right, and are the same after a quarter turn. For a c well off the x axis
+  it is c's page, and the Rabbit and Twisted are the same solids as before. A c a little off the x axis gets
+  creases cut into its bodies. The first form is the switched-off node.
+- Found with it: a tear in a rule does not show where the solid is its own mirror image across the tear. That is
+  why every tear is hidden for a c on the x axis, and why the point's own page shreds every solid off it.
+- Tested 29 December, outside the tool: two rules with the same good growth beside the page as the entry and no
+  turn (table below). Both give a lump for the Rabbit. Of the three, only the one with the turn keeps the Rabbit's
+  bodies apart: the growth beside the page does not decide it.
 - Worked out on paper, 29 December, one case tested: in three numbers a smooth square that sends a point and its
   opposite to one place has, on every circle round 0, a place where a height does not grow. Bulbs there become
   rings. Tested: the turn changing way smoothly gives rings on the Basilica. A smooth, symmetrical square without
@@ -218,8 +231,8 @@ these attempts is the answer. Think from scratch.
 |---|---|
 | Inflated | Balls with bulbs on the waist only |
 | Inflated on two pages | See README; superseded by the next entry |
-| Inflated on two pages, made symmetrical (the turn's way follows the side of 0 the point is on and the page c is nearer to) | Basilica the same left and right, stretched bulbs still on top. Rabbit lying and standing are the same solid turned: separate bodies with bodies standing on them, frayed edges and loose flakes. Mandelbrot: the lump of Inflated on two pages, the same on both pages |
-| The same with its switch on (the turn's way follows the page the point is nearer to) | Basilica: small round bulbs all over, none stretched, the same after a quarter turn. Rabbit and the Mandelbrot picture off the pages: shredded |
+| Inflated on two pages, made symmetrical (the turn's way follows the side of 0 the point is on, and the page that the point and c together are nearer to) | Basilica and San Marco: round bulbs on top and round the waist, left and right, none stretched, the same after a quarter turn. Rabbit lying and standing are the same solid turned: separate bodies with bodies standing on them, frayed edges and loose flakes. A c a little off the x axis: round bulbs, and creases cut into the bodies. Twisted: a lump. Kokopelli: a few specks. Mandelbrot: the lump of Inflated on two pages, the same on both pages |
+| The same with its switch on (its first form: the page c alone is nearer to) | Basilica the same left and right, round bulbs round the waist, stretched bulbs on top on both sides. Rabbit, Twisted and the Mandelbrot picture as above |
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
 | Inflated on three pages (the one above with a page for its hidden number) | Basilica: every bulb carries two bulbs in its own plane, two square to it, one at its tip; a small dent beside each new bulb. Rabbit, Twisted and Mandelbrot as the one above |
 | Inflated with standing bodies (Inflated with vertical bulbs, the height kept a height across the x axis) | Rabbit lying and standing are the same solid turned: separate round bodies, a body a third as wide above and below the middle body, not touching it, leaning to one side. Basilica as Inflated with vertical bulbs. Mandelbrot: round heart with four creases between the pages. Twisted: a lump with a column |
@@ -309,6 +322,11 @@ these attempts is the answer. Think from scratch.
 | Inflated on two pages with the turn's way following the side of 0 only | Every Julia solid has its half turn. Rabbit lying: separate bodies. Rabbit standing: a lump |
 | The same with the turn changing way smoothly in a narrow band | Rings on the Basilica, ringed lumps for the Rabbit |
 | The turn's way following the side of 0, and fading smoothly to nothing halfway between the pages | Lumps for the Rabbit lying and standing |
+| The turn's way following the side of 0 and the page the point itself is nearer to (the switched-off node of the first form) | Basilica: small round bulbs all over, none stretched, the same after a quarter turn. Rabbit and the Mandelbrot picture off the pages: shredded |
+| No turn: the sideways part pushed toward its mirror image halfway between the pages, the way following the side of 0 | Good growth beside both pages. Basilica clean, fewer bulbs on its skin. Rabbit lying and standing, Twisted: lumps |
+| No turn: the height growing the good way beside the flat page, the sideways part left as the flat square has it | No frayed edge anywhere. Rabbit and Twisted: lumps |
+| The same two mixed by c's shares | Basilica as the first of the two; Rabbit, Twisted and period 4 lumps; Kokopelli specks |
+| The entry in the tool with c counting sixteen times as much beside the point | A c a little off the x axis gets its stretched bulbs back sooner; nothing else changes |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -351,5 +369,10 @@ these attempts is the answer. Think from scratch.
   run of their own.
 - Do not look for a smooth version of Inflated on two pages in three numbers that is also symmetrical: it has rings.
   The tear, or a height that is a pair, are the two ways tried that avoid them.
+- Look at a Basilica from above and from the side before saying which bulbs a rule keeps. The two views show
+  different pages, and in Inflated on two pages the good half is the left one in one view and the right one in the
+  other.
+- The growth of a step beside the page does not say whether the Rabbit's bodies stay apart. Three rules with the
+  same growth were drawn on 29 December; only the one with the turn kept them apart.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

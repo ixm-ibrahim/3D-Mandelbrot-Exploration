@@ -308,8 +308,9 @@ in.
 - **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
 
 **Inflated on two pages, made symmetrical** is Inflated on two pages with one thing changed: which way its turn
-goes. Added on 29 December, at the user's request, to show what makes the solids of Inflated on two pages lopsided.
-It stands right under it in the list. Picture: `docs/img/two-pages-symmetrical.jpg`.
+goes. Added on 29 December, at the user's request, to show what makes the solids of Inflated on two pages lopsided,
+and changed later that day, after the user saw that its first form kept the wrong half of the Basilica. It stands
+right under Inflated on two pages in the list. Picture: `docs/img/two-pages-symmetrical.jpg`.
 
 - **What was lopsided, and the one term that does it.** The square of Inflated on two pages is
   (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y)) with the turn t = y·h ÷ r. The parts x², x·y and x·h are the same
@@ -319,20 +320,34 @@ It stands right under it in the list. Picture: `docs/img/two-pages-symmetrical.j
   has a hand: with y and h changed round it is the turn the other way, so a fractal standing up is not the fractal
   lying down, turned. Measured on a grid of 96 × 96 × 96 places: the Basilica differs from itself turned half round
   in 3.0% of its cells, the Rabbit in 57%, and the Rabbit standing differs from the Rabbit lying, turned, in 75%.
-- **The change.** The turn is t = hand · y·h ÷ r, with a hand that is +1 or −1: the sign of x, times +1 where c is
-  nearer the flat page than the upright page and −1 where it is nearer the upright one. Nothing else is touched.
-  With the sign of x, t changes sign from a point to its opposite, and the two land in one place. With c's page,
-  changing y and h round, in the point and in c, changes nothing.
-- **Measured on the same grid:** 0 cells differ in all three. The Basilica is the same left and right. The Rabbit
-  standing is the Rabbit lying, turned, and both are separate bodies with bodies standing on them: the hand is the
-  one that the standing Rabbit had in Inflated on two pages (the number of "What decides between a lump and
-  separate bodies" is 1.34 for both, where Inflated on two pages has 0.28 lying and 1.34 standing). The Mandelbrot
-  picture is the same on both pages.
-- **What it costs.** Where x = 0 the hand jumps, and off the pages the square is torn along that plane: the two
-  sides land half a turn about the x axis apart. For a c on the x axis the solid is its own image under that half
-  turn and nothing shows. Off the x axis it shows as frayed edges and loose flakes round the bodies (the Rabbit).
-  The stretched bulbs of Inflated on two pages are still there, on top of the bodies: beside the page that c is not
-  on, a step off the page still has two directions in which it does not grow (52° and 128° from +x).
+- **Which half is the good one.** Write the turn as t = hand · y·h ÷ r, hand +1 or −1, and let θ be the angle of a
+  place on a page from +x. Beside the flat page a small height grows, at the square, by cos θ + hand · sin² θ
+  times what the page grows by; beside the upright page a small step sideways grows by cos θ − hand · sin² θ. Where
+  the two parts have the same sign the amount is between 1 and 1.25: the step off the page keeps up with the page,
+  and round bulbs stand there. Where they have opposite signs it is less than 1 and passes through 0 (at 52° or
+  128°): the bulbs there are drawn out. So the good hand beside the flat page is the sign of x, and beside the
+  upright page it is the opposite. Inflated on two pages has hand +1 everywhere, which is good on half of each
+  page. On its Basilica seen from above (the tops of the bodies, beside the upright page) the left half has the
+  round bulbs and the right half the stretched ones; seen from the side (the waists, beside the flat page) it is
+  the other way round.
+- **The change.** hand = (the sign of x) · (the sign of y² − h² + 4·(c.y² − c.h²)). Nothing else is touched. The
+  second factor is +1 where the point and c, taken together, are nearer the flat page and −1 where they are nearer
+  the upright page. With the sign of x, t changes sign from a point to its opposite, and the two land in one
+  place. Changing y and h round, in the point and in c, changes nothing. For a c on the x axis the second factor is
+  the page the point itself is nearer to, so the turn goes the good way beside both pages, on both sides of 0. For
+  a c well off the x axis it is c's page everywhere in the solid.
+- **Measured on the same grid:** 0 cells differ in all three, and the Basilica is also the same after a quarter
+  turn about the x axis (0 cells). The Basilica and San Marco have the round bulbs on top and round the waist,
+  left and right, and no stretched ones. The Rabbit standing is the Rabbit lying, turned, and both are separate
+  bodies with bodies standing on them: the hand beside c's page is the one that the standing Rabbit had in
+  Inflated on two pages (the number of "What decides between a lump and separate bodies" is 1.34 for both, where
+  Inflated on two pages has 0.28 lying and 1.34 standing). The Mandelbrot picture is the same on both pages.
+- **What it costs.** The hand jumps where x = 0 and where the second factor changes sign, and off the pages the
+  square is torn along those places. A tear does not show where the solid is its own mirror image across it. For a
+  c on the x axis that holds for every tear, and nothing shows. Off the x axis the tear at x = 0 shows as frayed
+  edges and loose flakes round the bodies (the Rabbit). For a c a little off the x axis (San Marco with 0.1 added
+  to y) the other tear passes through the bodies and cuts creases into them. Twisted is a lump; Kokopelli is a few
+  specks. For a c well off the x axis the stretched bulbs are still there, beside the page that c is not on.
 - **Why a tear, and not a smooth change.** In three numbers, take any square that is smooth and sends a point and
   its opposite to one place. A small height beside the flat page then grows by an amount that changes sign from a
   place to the place opposite it, so on every circle round 0 there is a place where the height does not grow at
@@ -341,15 +356,21 @@ It stands right under it in the list. Picture: `docs/img/two-pages-symmetrical.j
   the Basilica and ringed lumps for the Rabbit. Inflated on two pages avoids the rings by treating a point and its
   opposite differently; this entry avoids them with the tear. A square that is smooth, symmetrical and has no such
   place needs the height to be a pair, which is what the entries with hidden numbers do.
-- **The node that is switched off** (first group, second node) takes the second factor from the point and not from
-  c: +1 where the point is nearer the flat page, −1 where it is nearer the upright one. Then a step off either page
-  grows at least as much as the page does, in every direction, and no bulb is stretched. The square is torn along
-  the two planes halfway between the pages as well. For a c on the x axis nothing of it shows: the Basilica is the
-  same after a quarter turn about the x axis (0 cells differ) and has small round bulbs all over, with no streaks.
-  Off the x axis the solid is shredded (the Rabbit), and so is the Mandelbrot picture off the pages.
+- **The node that is switched off** (first group, second node) is the entry as it was first: the second factor
+  read from c alone, +1 where c is nearer the flat page. The turn then goes the good way beside c's page only. On
+  the Basilica that is the flat page: round bulbs round the waist of every body and stretched ones on top, on both
+  sides. For the Rabbit and Twisted the two forms are the same solid (0.00% and 0.06% of cells differ).
+- **The 4** says how much c counts beside the point. With 0 the hand follows the point alone: the Basilica is the
+  same, and off the x axis every solid, and the Mandelbrot picture off the pages, is shredded (this was the
+  switched-off node of the first form). With 64, a c a little off the x axis gets the stretched bulbs back sooner.
 - **Tried and not kept:** the sign of x alone (the Rabbit lying is separate bodies, the Rabbit standing a lump: the
   hand is right for one page only); the second factor fading smoothly to 0 halfway between the pages (lumps for
-  the Rabbit both ways).
+  the Rabbit both ways). Two more, later on 29 December, both with the good growth beside the page and no turn.
+  One pushes the sideways part toward its mirror image in the plane halfway between the pages: good beside both
+  pages with only the tear at x = 0; the Basilica is clean with fewer bulbs on its skin, the Rabbit a lump. The
+  other leaves the sideways part as the flat square has it and lets only the height's sign jump at x = 0, which a
+  solid lying on the flat page cannot show: no frayed edge anywhere, and the Rabbit and Twisted are lumps. All
+  three have the same growth beside the flat page; only the one with the turn keeps the Rabbit's bodies apart.
 - **Drawn by walking to the solid** in both pictures.
 
 **Inflated with vertical bulbs** is z·z + c with the flat fractal on the flat page (h = 0) and on the upright page
