@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December and once on 29 December.
+28 December and twice on 29 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -157,11 +157,24 @@ these attempts is the answer. Think from scratch.
   degrees. The entry in the tool reads it from the point c's rule leaves alone; that is off by 1 to 5 degrees, worse
   toward the cusp.
 - Open in that entry: it reads the flat part of c and jumps at the heart's edge (a bulb's ball is cut flat there);
-  bulbs near the cusp get no standing bulbs; a bulb on a bulb off the x axis gets the big bulb's direction; the Julia
-  bodies off the x axis have a ridge over the top, like a tent.
-- Worked out on paper, 29 December, in agreement with the pictures, not tested on its own. The ridge: a body of a
-  Julia picture off the x axis is S-shaped, the step rounds about a straight line, and what is drawn is the body met
-  with its own mirror image. The line a body needs is bent with the body.
+  bulbs near the cusp get no standing bulbs; a bulb on a bulb off the x axis gets the big bulb's direction. Its Julia
+  bodies off the x axis had a ridge over the top, like a tent: changed later on 29 December (next points).
+- Wrong, 29 December: the paper explanation of the ridge (an S-shaped body, drawn met with its own mirror image).
+  Measured: the Rabbit's middle body is its own mirror image in its straight line to within a thirtieth, and a start
+  line bent with the body changed nothing.
+- Found 29 December, measured. The ridge is the corner that two flat runs side by side leave on every body. A point
+  stays only while both runs stay, so across a body the height and the sideways distance add up, where a ball needs
+  their squares to add up. Every rounded step takes some of the corner away, and the entry had one rounded step in
+  each loop of c's cycle. Of the two parts of the rounding, setting the length does most of it.
+- Changed 29 December, in the tool. In **Inflated in each bulb's own frame** every step away from the middle body
+  now rounds the point's offset from the run of 0, in the frame of the body the point is in. The rule carries the
+  run of 0 along; it visits the centre of every body of c's cycle in turn. In the Julia picture a start away from
+  the middle body also gets its own body's line, found by running the start flat until it first comes to the middle
+  body. Rabbit and period 4: the middle body is a dome, the other bodies are drops that are round across, and
+  period 4's blades are gone. Left over: a thin seam over each body along its own line, a point where bodies meet,
+  and Twisted's twisted ridges. The Mandelbrot picture is the same as before, place for place.
+- Found with it: a rounding can be chosen so that one of the two pictures does not change at all. In the Mandelbrot
+  picture the point is the run of 0. Whatever a rule does only to the offset from the run of 0 does nothing there.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -184,7 +197,8 @@ these attempts is the answer. Think from scratch.
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
 | Inflated on three pages (the one above with a page for its hidden number) | Basilica: every bulb carries two bulbs in its own plane, two square to it, one at its tip; a small dent beside each new bulb. Rabbit, Twisted and Mandelbrot as the one above |
 | Inflated with standing bodies (Inflated with vertical bulbs, the height kept a height across the x axis) | Rabbit lying and standing are the same solid turned: separate round bodies, a body a third as wide above and below the middle body, not touching it, leaning to one side. Basilica as Inflated with vertical bulbs. Mandelbrot: round heart with four creases between the pages. Twisted: a lump with a column |
-| Inflated in each bulb's own frame (inside the heart's column Inflated with vertical bulbs; outside it that step only at the middle body, in a frame the run carries, the plain square of two complex numbers elsewhere; c's height along its bulb's direction, read from the flat part of c) | At 80 rounds. Mandelbrot: the heart of Inflated with vertical bulbs, no stray dust; the bulbs off the x axis are balls with a tip bulb, bulbs round the waist and a row of bulbs over the top; each is cut flat where it meets the heart's column; bulbs near the cusp have no standing bulbs. Julia: Basilica round with bulbs all round; Rabbit, Twisted and period 4 are separate bodies with small bulbs, no stray beads, a ridge over the middle body, a few thin blades on period 4. At 24 rounds the bulbs are frayed |
+| Inflated in each bulb's own frame (inside the heart's column Inflated with vertical bulbs; outside it that step at the middle body, in a frame the run carries; elsewhere the square of two complex numbers, with the point's offset from the run of 0 rounded in its body's own frame; c's height along its bulb's direction, read from the flat part of c; in the Julia picture each body's own line at the start) | At 80 rounds. Mandelbrot: the heart of Inflated with vertical bulbs, no stray dust; the bulbs off the x axis are balls with a tip bulb, bulbs round the waist and a row of bulbs over the top; each is cut flat where it meets the heart's column; bulbs near the cusp have no standing bulbs. Julia: Basilica round with bulbs all round; Rabbit and period 4 are separate round bodies with small bulbs, no stray beads, no blades, a thin seam over each body; Twisted is separate bodies with twisted ridges. At 24 rounds the bulbs are frayed and period 4 is shredded |
+| The same as it was until late on 29 December (the plain square of two complex numbers everywhere away from the middle body, one start line for every body) | The same Mandelbrot picture. Julia: a ridge over the middle body, like a tent; pointed, leaning bodies beside it; a few thin blades on period 4 |
 | Discarded 29 December: Inflated with a turned height (a height pair, turned by the body's own direction; only the step at the middle body is rounded; the line read from the flat part of c) | At 80 rounds. Mandelbrot: the bulb off the x axis is a round ball with a tip bulb, a bulb lying beside it and one the same size standing on it; a flat apron between heart and bulb; the heart a pillow with creases. Julia: Rabbit, Twisted, period 4 and Basilica are separate bodies with small bulbs on top. The Rabbit standing is not the Rabbit lying, turned |
 | Inflated with a quarter-turned copy (two runs) | Rabbit gets large standing bodies, but odd rotated bulbs where bodies meet, and those bodies carry no vertical bulbs of their own |
 | Height pushes back along x | Basilica and Rabbit are separate bodies, but spindles, not balls. Off the x axis the standing bulbs are small beads. Twisted is a blob. The Mandelbrot picture is a thin lens |
@@ -258,6 +272,14 @@ these attempts is the answer. Think from scratch.
 | The same with c's height paid once a loop, on arrival at the middle body, at the size the run has stretched | The upright page stops being exact; bulbs grow into towers |
 | The same with the direction of c's height learnt at every arrival, at the first arrival only, or as a running mean | Every arrival: grey bands on the rim. First arrival: no gain in the cuts. Running mean: it drifts by 2 to 7 degrees and the standing bulbs go |
 | The same with the middle step told by "nearer 0 than the step before and the flat step after" | The bulb 2/5 loses its standing bulbs |
+| The frame-carrying rule with its Julia start line bent with the middle body | No change: that body is not lopsided |
+| The same with the offset from a centre that starts again at every loop rounded, and the length set about 0 | Julia bodies as round as in the tool's entry. Mandelbrot: the bulb of period 3 meets the heart in a round neck; standing bulbs on 1/4 and 2/5 smaller; small bulbs toward the cusp ragged in a close view |
+| The same without the length set, or with the length of the plain square | Half of the rounding, or almost none of it |
+| The offset taken from a flat centre, in the frame of the height pair | Rounder Julia bodies; smaller standing bulbs in the Mandelbrot picture |
+| One number that sends the cross term of the two pairs to the hidden number at the middle step | A rounder Rabbit; the Basilica's bulbs smeared into arcs; discs in the Mandelbrot cuts turn to diamonds |
+| The offset's whole height square sent to the hidden number away from the middle body | Julia bodies nearly round between the points where bodies meet; no standing bulbs in the Mandelbrot picture |
+| Each body's own start line worked out for every start, also for starts that never come to the middle body | Round bodies, and stray dust far from them |
+| The middle step told sharply by "both flat runs near 0" | Brings back bodies that stand where two bodies meet (Rabbit); a soft version of the test does not. Not built in |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -265,7 +287,8 @@ these attempts is the answer. Think from scratch.
 - Explanations given along the way for why something fails were guesses. Do not
   build on them without testing them.
 - Setting the length of a point to exactly its square after the step made
-  the pictures worse off the x axis every time it was tried.
+  the pictures worse off the x axis every time it was tried on the whole point. Set on the point's offset from
+  the run of 0, in its body's own frame, it is what rounds the Julia bodies (29 December).
 - A new rule on two complex numbers should be asked three things before it is drawn: does the height pair
   turn against the flat pair, can the rule be differentiated, and is it two separate squares. The three points
   under "Where things stand" say what each answer brings.
@@ -279,11 +302,15 @@ these attempts is the answer. Think from scratch.
 - In the Inflated rules the hidden number cannot steer where a height comes back into the page. Do not look for
   the missing bulbs by starting or adding the hidden number differently.
 - Off the x axis, rounding a step at a body away from the middle one takes the standing bulbs away. Keep the
-  rounding at the middle body.
+  rounding at the middle body, or round only the point's offset from the run of 0: that does nothing in the
+  Mandelbrot picture.
 - A turn worked out for every place of the Mandelbrot picture from c's own flat run shreds the picture. It has to
   vary smoothly, or come out of the run in space.
 - Judge the Mandelbrot picture of Inflated with a turned height at 80 rounds. At 24 it is striped. The same holds
-  for Inflated in each bulb's own frame: at 24 its bulbs are frayed.
+  for Inflated in each bulb's own frame: at 24 its bulbs are frayed, and its Julia picture of period 4 is shredded.
+  A picture taken by script draws at the rounds the script gives, not at the entry's own 80.
+- A start line of its own for a start that never comes to the middle body fills the Julia picture with stray dust.
+  Give the own line only to starts that come there.
 - Count every hidden number in the test for "has the point left". Left out, a hidden number overflows and the picture
   fills with stray dust that is no part of the rule. This cost a round on 29 December.
 - A cut can be clean where the solid is not, and a close view that looks along the heart's skin can lose a bulb that

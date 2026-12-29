@@ -1085,12 +1085,20 @@ const turnhProg = () => ({
 // Inside the flat heart's column it is Inflated with vertical bulbs, unchanged. Outside it:
 //   - the step at the middle body (the body that holds 0) is the Inflated-with-vertical-bulbs step, done in the frame
 //     the run has turned through since it last left that body, so that it rounds about that body's own line;
-//   - every other step is the plain square of two complex numbers, x + i·y and h + i·u: it carries a body's shape to
-//     the next body without bending it;
+//   - every other step takes the point as the centre of the body it is in plus an offset. (centre + offset)² is
+//     centre² + 2·centre·offset + offset², and only offset² is rounded, by the same Inflated step in that body's own
+//     frame. With one rounded step a loop the bodies of the Julia pictures off the x axis had ridges, like a tent;
+//   - a point that has not been at the middle body yet takes the plain square of two complex numbers, x + i·y and
+//     h + i·u: its body's centre is not known before then;
 //   - c's height is added along the direction in which c's bulb sticks out of the heart.
 // The frame comes out of the run: (px, py) is multiplied by twice the flat pair at every step away from the middle
-// body and set back to 1 there. What is still read from the flat part of c: the point z·z + c leaves alone, which
-// gives the heart's edge, the middle body's size and the direction of c's height.
+// body and set back to 1 there. The centre comes out of the run too: it is the run of 0 under this same rule, carried
+// along with the point. In the Mandelbrot picture the point is that run, its offset is 0 and every step away from the
+// middle body is the plain square: the picture is the one this entry had before the offsets were rounded. In the Julia
+// picture a start away from the middle body gets its own body's line: the start is run flat until it first comes to the
+// middle body and the turn it makes is taken off beforehand.
+// What is still read from the flat part of c: the point z·z + c leaves alone, which gives the heart's edge, the middle
+// body's size and the direction of c's height.
 const ownfProg = () => ({
   pre: [start(),
     grp("What is read from c", "from the point that z·z + c leaves alone, worked out with the flat part of c. (kmx, kmy) is twice that point. ksw is 0 inside the heart and 1 outside. (dlx, dly) is the direction in which c's bulb sticks out of the heart, (glx, gly) the middle body's own line; both are the x axis inside the heart. kaa is the square of the middle body's size", [
@@ -1120,14 +1128,39 @@ const ownfProg = () => ({
       'kaa = (kmx*kmx + kmy*kmy)/4 + 1e-30',
     ].join('\n'), "u and b start at 0"),
   ]),
-    grp("The start", "(px, py) is the frame: 1 in the Mandelbrot picture, the middle body's own line laid on the x axis in the Julia picture. In the Julia picture the height is laid along that line. (chx, chy) is c's height along its bulb's direction", [
+    grp("The start's own line (Julia picture)", "a body away from the middle one has a line of its own: the middle body's line, carried back to it. To find it, the start is run flat, z·z + c, for up to 12 steps or until it first comes to the middle body, and the turn those steps make is kept in (tux, tuy), of length 1. A start that never comes there, or that leaves, keeps the middle body's line. In the Mandelbrot picture and inside the heart nothing is turned", [
+    math(['rx = z.x', 'ry = z.y', 'tux = 1', 'tuy = 0', 'rstop = 1 - julia*ksw', 'rarr = 0'].concat(...Array.from({ length: 12 }, () => [
+      'r2 = rx*rx + ry*ry',
+      'rarr = max(rarr, (1 - rstop)*(r2 < kaa))',
+      'rstop = max(rstop, max(r2 < kaa, r2 > 1e4))',
+      'rm = sqrt(r2) + 1e-30',
+      'rnx = (tux*rx - tuy*ry)/rm',
+      'rny = (tux*ry + tuy*rx)/rm',
+      'tux = rstop*tux + (1 - rstop)*rnx',
+      'tuy = rstop*tuy + (1 - rstop)*rny',
+      'rnx = rx*rx - ry*ry + c.x',
+      'ry = rstop*ry + (1 - rstop)*(2*rx*ry + c.y)',
+      'rx = rstop*rx + (1 - rstop)*rnx',
+    ]), ['tux = rarr*tux + (1 - rarr)', 'tuy = rarr*tuy']).join('\n'), "the same eleven lines twelve times: one flat step each"),
+  ]),
+    grp("The start", "(px, py) is the frame: 1 in the Mandelbrot picture; in the Julia picture the middle body's own line laid on the x axis, turned back by the turn the start will make. The start height is laid along the start's own line, (elx, ely). (chx, chy) is c's height along its bulb's direction. (cax, cay, cbh, cbu, cbb) is the run of 0, (qx, qy) the frame the last step at the middle body used, ga whether the point has been at the middle body yet", [
     math([
-      'px = julia*glx + (1 - julia)',
-      'py = 0 - julia*gly',
-      'u = julia*z.z*gly',
-      'z.z = z.z*(julia*glx + 1 - julia)',
+      'elx = glx*tux + gly*tuy',
+      'ely = gly*tux - glx*tuy',
+      'px = julia*(glx*tux - gly*tuy) + (1 - julia)',
+      'py = 0 - julia*(glx*tuy + gly*tux)',
+      'u = julia*z.z*ely',
+      'z.z = z.z*(julia*elx + 1 - julia)',
       'chx = c.z*dlx',
       'chy = c.z*dly',
+      'cax = 0',
+      'cay = 0',
+      'cbh = 0',
+      'cbu = 0',
+      'cbb = 0',
+      'qx = px',
+      'qy = py',
+      'ga = 0',
     ].join('\n')),
   ])],
   iter: [
@@ -1137,6 +1170,7 @@ const ownfProg = () => ({
       'y = z.y',
       'h = z.z',
       'a2 = x*x + y*y',
+      'b2 = h*h + u*u',
       'w = 1 - ksw*(1 - 1/(1 + (a2/kaa)^8))',
       'pn = sqrt(px*px + py*py) + 1e-30',
       'ux = px/pn',
@@ -1170,28 +1204,126 @@ const ownfProg = () => ({
       'vb = f*nb',
     ].join('\n')),
   ]),
-    grp("The step everywhere else", "the plain square of two complex numbers: flat ← flat² − height², height ← 2·flat·height. The hidden number b grows by itself only", [
+    grp("The plain step", "the plain square of two complex numbers: flat ← flat² − height², height ← 2·flat·height. The hidden number b grows by itself only. A point that has not been at the middle body yet takes this step", [
     math([
       'bx = x*x - y*y - h*h + u*u',
       'by = 2*(x*y - h*u)',
       'bh = 2*(x*h - y*u)',
       'bu = 2*(x*u + y*h)',
-      'bb = 2*sqrt(a2 + h*h + u*u)*b + b*b',
+      'bb = 2*sqrt(a2 + b2)*b + b*b',
     ].join('\n')),
   ]),
-    grp("The frame turns on, the two steps are mixed, and c", "away from the middle body the frame is multiplied by twice the flat pair; at the middle body it goes back to 1. z.w holds how big the two hidden numbers are, so that the test \"has the point left\" counts all five", [
+    grp("The run of 0, carried along", "(cax, cay, cbh, cbu, cbb) is the run of 0 under this same rule, with the same c: the centre of the body the point is in. It is started when the point first comes to the middle body; until then (eax, eay, ebh, ebu, ebb) is 0. (kvx, kvy, kvh, kvu, kvb) is its step at the middle body, (k2x, k2y, k2h, k2u, k2b) its plain step. kl is the square of its length", [
     math([
+      'eax = ga*cax',
+      'eay = ga*cay',
+      'ebh = ga*cbh',
+      'ebu = ga*cbu',
+      'ebb = ga*cbb',
+      'jx = eax*ux - eay*uy',
+      'jy = eax*uy + eay*ux',
+      'jh = ebh*ux - ebu*uy',
+      'ju = ebh*uy + ebu*ux',
+      'jyy = jy*jy',
+      'jhh = jh*jh',
+      'jq = jyy + jhh + 1e-30',
+      'jsy = jyy/jq',
+      'jsh = jhh/jq',
+      'jw = jyy*jsh',
+      'lx = jx*jx - jyy - jhh + jw',
+      'ly = 2*(jx*jy - jsh*jh*ju)',
+      'lh = 2*(jx*jh - jsy*jy*ju)',
+      'lu = 2*(jx*ju + jy*jh)',
+      'lb = 2*sqrt(max(jx*jx + jyy + jhh - jw, 0))*ebb + jw + ju*ju + ebb*ebb',
+      'kl = jx*jx + jyy + jhh + ju*ju + ebb*ebb',
+      'lf = kl/(sqrt(lx*lx + ly*ly + lh*lh + lu*lu + lb*lb) + 1e-30)',
+      'kvx = lf*(lx*c2 - ly*s2)',
+      'kvy = lf*(lx*s2 + ly*c2)',
+      'kvh = lf*(lh*c2 - lu*s2)',
+      'kvu = lf*(lh*s2 + lu*c2)',
+      'kvb = lf*lb',
+      'k2x = eax*eax - eay*eay - ebh*ebh + ebu*ebu',
+      'k2y = 2*(eax*eay - ebh*ebu)',
+      'k2h = 2*(eax*ebh - eay*ebu)',
+      'k2u = 2*(eax*ebu + eay*ebh)',
+      'k2b = 2*sqrt(eax*eax + eay*eay + ebh*ebh + ebu*ebu)*ebb + ebb*ebb',
+    ].join('\n')),
+  ]),
+    grp("The step in a body away from the middle one", "the point is the centre of the body it is in plus an offset, and (centre + offset)² = centre² + 2·centre·offset + offset². Only offset² is rounded: by the Inflated-with-vertical-bulbs step, in that body's own frame, which is the middle body's last frame squared and turned back by the turn made since. (dx, dy, dh, du) is the offset, (tx, ty) the frame, (gx, gy, gh, gu) the offset in it, (mx, my, mh, mu) its rounded square and mb what it gives the hidden number. In the Mandelbrot picture the point is the run of 0 itself, the offset is 0 and this step is the plain step", [
+    math([
+      'dx = x - eax',
+      'dy = y - eay',
+      'dh = h - ebh',
+      'du = u - ebu',
+      'qn = sqrt(qx*qx + qy*qy) + 1e-30',
+      'ex = qx/qn',
+      'ey = qy/qn',
+      'e2x = ex*ex - ey*ey',
+      'e2y = 2*ex*ey',
+      'tx = e2x*ux + e2y*uy',
+      'ty = e2y*ux - e2x*uy',
+      'gx = dx*tx - dy*ty',
+      'gy = dx*ty + dy*tx',
+      'gh = dh*tx - du*ty',
+      'gu = dh*ty + du*tx',
+      'gyy = gy*gy',
+      'ghh = gh*gh',
+      'gq = gyy + ghh + 1e-30',
+      'gsy = gyy/gq',
+      'gsh = ghh/gq',
+      'gw = gyy*gsh',
+      'mx = gx*gx - gyy - ghh + gw',
+      'my = 2*(gx*gy - gsh*gh*gu)',
+      'mh = 2*(gx*gh - gsy*gy*gu)',
+      'mu = 2*(gx*gu + gy*gh)',
+      'mb = gw + gu*gu',
+      'gf = (gx*gx + gyy + ghh + gu*gu)/(sqrt(mx*mx + my*my + mh*mh + mu*mu + mb*mb) + 1e-30)',
+      't2x = tx*tx - ty*ty',
+      't2y = 0 - 2*tx*ty',
+    ].join('\n')),
+    math([
+      'ox = k2x + 2*(eax*dx - eay*dy - ebh*dh + ebu*du) + gf*(mx*t2x - my*t2y)',
+      'oy = k2y + 2*(eax*dy + eay*dx - ebh*du - ebu*dh) + gf*(mx*t2y + my*t2x)',
+      'oh = k2h + 2*(eax*dh - eay*du + ebh*dx - ebu*dy) + gf*(mh*t2x - mu*t2y)',
+      'ou = k2u + 2*(eax*du + eay*dh + ebh*dy + ebu*dx) + gf*(mh*t2y + mu*t2x)',
+      'ob = bb + gf*mb',
+      'sc = (a2 + b2 + b*b)/(sqrt(ox*ox + oy*oy + oh*oh + ou*ou + ob*ob) + 1e-30)',
+      'sck = (kl + 1e-30)/(sqrt(k2x*k2x + k2y*k2y + k2h*k2h + k2u*k2u + k2b*k2b) + 1e-30)',
+      'sc = sc/sck',
+      'ox = ga*sc*ox + (1 - ga)*bx',
+      'oy = ga*sc*oy + (1 - ga)*by',
+      'oh = ga*sc*oh + (1 - ga)*bh',
+      'ou = ga*sc*ou + (1 - ga)*bu',
+      'ob = ga*sc*ob + (1 - ga)*bb',
+    ].join('\n'), "the three parts are added. Then all five numbers are made as long as the square of the old length, as far as the same would stretch the centre itself (sck): for the run of 0 nothing changes. ga chooses between this step and the plain one"),
+  ]),
+    grp("The run of 0 and the frame move on, the two steps are mixed, and c", "the run of 0 takes its own step and gets the whole of c. Away from the middle body the frame is multiplied by twice the flat pair; at the middle body it goes back to 1, and (qx, qy) keeps the frame that step used. z.w holds how big the two hidden numbers are, so that the test \"has the point left\" counts all five", [
+    math([
+      'cax = w*kvx + (1 - w)*k2x + c.x',
+      'cay = w*kvy + (1 - w)*k2y + c.y',
+      'cbh = w*kvh + (1 - w)*k2h + chx',
+      'cbu = w*kvu + (1 - w)*k2u + chy',
+      'cbb = w*kvb + (1 - w)*k2b',
+      'kg = (cax*cax + cay*cay + cbh*cbh + cbu*cbu + cbb*cbb) < 1e6',
+      'cax = cax*kg',
+      'cay = cay*kg',
+      'cbh = cbh*kg',
+      'cbu = cbu*kg',
+      'cbb = cbb*kg',
+      'qx = w*ux + (1 - w)*qx',
+      'qy = w*uy + (1 - w)*qy',
       'npx = (1 - w)*2*(x*px - y*py) + w',
       'py = (1 - w)*2*(x*py + y*px)',
       'px = npx',
       'pm = max(sqrt(px*px + py*py), 1e-20)',
       'px = px*min(1, 1e6/pm)',
       'py = py*min(1, 1e6/pm)',
-      'z.x = w*vx + (1 - w)*bx + c.x',
-      'z.y = w*vy + (1 - w)*by + c.y',
-      'z.z = w*vh + (1 - w)*bh + chx',
-      'u = w*vu + (1 - w)*bu + chy',
-      'b = w*vb + (1 - w)*bb',
+      'z.x = w*vx + (1 - w)*ox + c.x',
+      'z.y = w*vy + (1 - w)*oy + c.y',
+      'z.z = w*vh + (1 - w)*oh + chx',
+      'u = w*vu + (1 - w)*ou + chy',
+      'b = w*vb + (1 - w)*ob',
+      'ga = 1 - (1 - ga)*(1 - w)',
       'z.w = sqrt(u*u + b*b)',
     ].join('\n')),
   ])],
@@ -3666,6 +3798,7 @@ function loadHash() {
       else for (const key of ['pre', 'iter', 'post']) p[key] = p[key].map(cleanNode).filter(Boolean);
     }
     for (const k of ['v1', 'v2']) if (d.progs[k] && !d.progs[k].pre.some(n => n.type === 'lines')) delete d.progs[k];          // (Versions 1 and 2 as they were before they had the lines of c)
+    if (d.progs.ownf && !JSON.stringify(d.progs.ownf.iter).includes('cax')) delete d.progs.ownf;          // (the entry as it was before every step was taken about its body's centre)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;

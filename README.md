@@ -468,8 +468,10 @@ formula for both pictures; only the start differs. No test, no fold, no table, n
 and one hidden number b. One formula for both pictures; only the start differs. Inside the flat heart's column it is
 Inflated with vertical bulbs, unchanged. Outside it, bulbs off the x axis carry what bulbs on the x axis carry: a row
 of bulbs over the top, along the bulb's own upright page. It replaces Inflated with a turned height, which the user
-found hard to read (stray dust everywhere, no bulbs on the surfaces). Pictures: `docs/img/own-frame-mandelbrot.jpg`,
-`docs/img/own-frame-julia.jpg`, `docs/img/own-frame-cuts.png`.
+found hard to read (stray dust everywhere, no bulbs on the surfaces). Changed later on 29 December: the bodies of
+the Julia pictures off the x axis had ridges, like a tent, and are round now; the Mandelbrot picture is the same,
+place for place. Pictures: `docs/img/own-frame-mandelbrot.jpg`, `docs/img/own-frame-julia.jpg`,
+`docs/img/own-frame-cuts.png`, `docs/img/own-frame-ridge.jpg` (before and after).
 
 - **Why a bulb off the x axis has no standing bulbs in the Inflated rules, measured.** Inflated with vertical bulbs
   is the square of two complex numbers, x + i·y and h + i·u, with its cross terms weighted by shares and its length
@@ -483,14 +485,43 @@ found hard to read (stray dust everywhere, no bulbs on the surfaces). Pictures: 
   one standing bulb a side is left, smaller. At 5 degrees there are none.
 - **The rule outside the heart's column.** A = x + i·y, B = h + i·u, P a frame (a complex number, 1 at the start).
   At the middle body (the body that holds 0): turn A and B by P's direction, do the Inflated-with-vertical-bulbs
-  step, turn back twice, and set P to 1. Everywhere else: A ← A² − B², B ← 2·A·B, P ← 2·A·P. Then add c: its flat
-  part to A, its height along D to B. A weight w between 0 and 1 mixes the two steps; it is near 1 where |A| is
-  less than the size of the point that z·z + c leaves alone.
+  step, turn back twice, and set P to 1. Everywhere else the point is taken as K + d, where K is the run of 0 under
+  this same rule with the same c, carried along with the point, and d is the point's offset from it:
+  (K + d)² = K² + 2·K·d + d². K² and 2·K·d are plain products of two complex numbers. Only d² is rounded: it is the
+  Inflated-with-vertical-bulbs step on d, in the frame of the body the point is in (the middle body's last frame,
+  squared, turned back by the turn made since). Then all five numbers are made as long as the square of the old
+  length, as far as the same would stretch K itself. P ← 2·A·P. Then add c: its flat part to A, its height along D
+  to B. A weight w between 0 and 1 mixes the two steps; it is near 1 where |A| is less than the size of the point
+  that z·z + c leaves alone. Until the 29 December change the step everywhere else was the plain square,
+  A ← A² − B², B ← 2·A·B.
 - **Why the two kinds of step.** The plain square carries a pair of points from one body to the next without
   bending anything, so a body away from the middle one is the middle body's shape carried back. The only step that
   folds is the one at the middle body, and there the fold has to be round: that is the Inflated step. P is the turn
   the plain steps have made since the middle body, so the Inflated step rounds about the middle body's own line
   without the line being looked up.
+- **Why the Julia bodies had ridges, measured.** The square of two complex numbers is two flat runs side by side,
+  and a point stays only while both stay. Across a body that gives a diamond: the height and the sideways distance
+  add up, where a ball needs their squares to add up. Every rounded step turns the diamond a little further into a
+  circle, and the entry had one rounded step in each loop of c's cycle. The measure: cut across the middle body at
+  45 degrees between its two pages, and take how far the edge is from the diamond (0%) toward the circle (100%).
+  Before: Basilica 64% at the centre and 86% a fifth of the way along the body's line, Rabbit 45% and 76%, period 4
+  44% and 58%. With every step rounded about 0, as in the Inflated rules: 77% to 107%, and the standing bulbs of the
+  Mandelbrot picture go. Now: Basilica 83% and 106%, Rabbit 73% and 100%, period 4 72% and 88%.
+- **Why the offset is rounded and not the point.** A body away from the middle one does not sit at 0. Rounding the
+  whole point there rounds about 0, which is the wrong place, and that is what took the standing bulbs away before.
+  Rounding the offset from the body's centre rounds about the body itself. The centre has to come out of the run:
+  it is the run of 0, which visits the centre of every body of c's cycle in turn.
+- **Why the Mandelbrot picture did not change.** In the Mandelbrot picture the point is the run of 0. Its offset d
+  is 0 at every step, d² is 0 and the stretch is that of K itself, so every step away from the middle body is the
+  plain square, as before. Checked: four cuts (along the own lines of the bulbs 1/3, 1/4 and 2/5, and the upright
+  cut at x = −0.1226) are the same in all 48,400 places each, and the three whole views drawn by the tool differ in
+  129 to 271 of 684,000 picture points.
+- **Each body's own line at the start (Julia picture).** A body away from the middle one has a line of its own: the
+  middle body's line, carried back to it. A start height laid along the middle body's line is askew there (by 59
+  degrees for the Rabbit's next body) and gives a leaning, pointed body. So the start is first run flat, z·z + c,
+  for up to 12 steps or until it comes to the middle body, and the start height and P are turned back by the turn
+  those steps make. A start that never comes to the middle body keeps the middle body's line. Cut across its own
+  line, the Rabbit's next body was a leaning bean and is a circle now.
 - **What is read from c**, with its flat part: the point that z·z + c leaves alone. Whether it pulls says whether c
   is in the heart. Its size says how big the middle body is. D, the direction of c's height, is the direction in
   which a bulb sticks out of the heart there: with m twice that point, D is the direction of m·(1 − m). At the
@@ -502,16 +533,23 @@ found hard to read (stray dust everywhere, no bulbs on the surfaces). Pictures: 
   bulb of period 3 off the x axis is a round ball with its tip bulb, bulbs round its waist and a row of bulbs over its
   top. The bulbs 1/4 and 2/5 are the same. No stray dust in the whole view. In cuts along their own lines the bulbs
   1/5 and 1/6 are clean discs with a tip bulb and no standing bulbs. At 24 rounds the bulbs are frayed. Julia:
-  Basilica is a round middle body with bulbs all round and lemon-shaped side bodies with bulbs. Rabbit, Twisted and
-  period 4 are separate bodies with small bulbs and no stray beads; the middle body has a ridge over its top, like a
-  tent. For c in the heart, and for the upright Rabbit, the Julia pictures are those of Inflated with vertical bulbs.
+  Basilica is a round middle body with bulbs all round and lemon-shaped side bodies with bulbs. Rabbit and period 4
+  are separate round bodies with small bulbs and no stray beads: the middle body is a dome, the other bodies are
+  drops, round across. Period 4's thin blades are gone. Twisted is separate bodies, still with twisted ridges. At 24
+  rounds period 4 is shredded: judge the Julia pictures at 80 too. For c in the heart, and for the upright Rabbit,
+  the Julia pictures are those of Inflated with vertical bulbs.
 - **Faults.** (1) It still reads from the flat part of c, and the reading jumps at the heart's edge: a bulb's ball is
   cut flat where it reaches the heart's column. (2) Bulbs near the cusp get no standing bulbs: D is too far off
-  there, and the middle body is no longer told from its neighbours by size. (3) The ridges in the Julia pictures.
-  Worked out on paper, in agreement with the pictures, not tested on its own: the Rabbit's middle body is S-shaped,
-  the step rounds about a straight line, and what is drawn is the body met with its own mirror image. (4) Period 4
-  has a few thin blades. (5) A bulb on a bulb off the x axis gets the big bulb's direction, not its own. (6) The
-  upright Rabbit is not the lying Rabbit turned.
+  there, and the middle body is no longer told from its neighbours by size. (3) What is left of the ridges: a thin
+  seam over the top of each body, along its own line, where the upright page holds the flat body's own outline (the
+  Basilica of Inflated with vertical bulbs has the same seam); a point where bodies meet; and Twisted. (4) The Julia
+  start is run flat first, so the start reads the flat part of the point, as c's height reads the flat part of c.
+  Bodies more than 12 steps from the middle one keep the middle body's line. (5) A bulb on a bulb off the x axis
+  gets the big bulb's direction, not its own. (6) The upright Rabbit is not the lying Rabbit turned.
+- **A paper explanation that was wrong.** The ridge was put down to the Rabbit's middle body being S-shaped, so that
+  what is drawn is the body met with its own mirror image. Measured: the body is its own mirror image in its
+  straight line to within 3% (the mirror image of the ring at 0.90 of the way out lies between 0.890 and 0.910),
+  and a start line bent with the body changed nothing.
 - **Tried on the way and dropped.** Paying c's height once a loop, on arrival at the middle body, at the size the run
   has stretched: the upright page stops being exact and the bulbs grow into towers. Learning D on the run's first
   arrival back at the middle body: right to a degree at a bulb's centre, no gain in the cuts. Learning D at every
@@ -519,6 +557,17 @@ found hard to read (stray dust everywhere, no bulbs on the surfaces). Pictures: 
   "nearer 0 than the step before and the flat step after": the bulb 2/5 loses its standing bulbs. Telling it by a
   fixed size: the heart tears beside every bulb off the x axis and the ball for c = 0 gets a lid; that is why the
   heart's column is left to Inflated with vertical bulbs.
+- **Tried for the ridges and dropped.** The centre started again from c at every step at the middle body, and the
+  length set without regard to the centre: the Julia bodies are as round, and a bulb of the Mandelbrot picture meets
+  the heart in a round neck instead of a flat cut, but the standing bulbs on 1/4 and 2/5 are smaller and the small
+  bulbs toward the cusp are ragged in close views. The shares without the length set: Rabbit 57% and 84%. The length
+  taken from the plain square: 52% and 79%; it is the set length that rounds. The offset taken from a flat centre
+  with the frame of the height pair: 65% to 67%, and smaller standing bulbs. One number that sends the cross term of
+  the two pairs to the hidden number at the middle step: a rounder Rabbit, and the Basilica's bulbs smeared into
+  arcs. The offset's whole height square sent to the hidden number: 93% to 97%, and no standing bulbs in the
+  Mandelbrot picture. The own line worked out for every start, also for starts that never come to the middle body:
+  stray dust far from the bodies. A sharper test for the middle step ("both flat runs near 0"): it brings back
+  bodies that stand where two bodies meet, which the soft test destroys; not built in.
 
 **Inflated with a turned height** (discarded on 29 December: the user found its surfaces hard to read for stray dust
 and saw no bulbs on them; Inflated in each bulb's own frame replaces it) is z·z + c on five numbers, added on 28 December: x, y, a height pair (h, u) and
