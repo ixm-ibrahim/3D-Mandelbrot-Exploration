@@ -104,7 +104,8 @@ ray-traces a 3D fractal on the graphics card (WebGL 2), and it does not share co
   it stands for Alt-click. The wheel has no finger for it; the sliders of c do that work. Buttons, boxes and fields
   are larger where the screen is pressed with a finger.
 - A phone starts with **0.3 million points** (Quality → Points) in place of 0.6 million, because the chip that draws
-  is smaller. The sharp picture still comes in strips, and a strip is made lower when it takes too long.
+  is smaller. The sharp picture comes in pieces, and how long one piece took sets the size of the next (see "No
+  single draw is long" under "How much work a picture is").
 
 **The formula is a list of nodes**
 
@@ -932,9 +933,34 @@ stands up again.
 - **The sharp picture is drawn twice**: first with one ray a point, so all of it is there in a fifth of the time,
   then with the rays of "Smoothing". The line under the picture says "drawing" and then "smoothing".
 - **The picture that shows while the view moves** is fitted to the time it takes: one that was too slow is made
-  smaller at once, by as much as it was too slow (down to a sixteenth of the side), and it grows again when it is in
-  time. Zoomed far in, every ray meets the solid and every point is more work; the small picture then gets smaller
+  smaller at once, by as much as it was too slow (down to a sixty-fourth of the side), and it grows again when it is
+  in time. Zoomed far in, every ray meets the solid and every point is more work; the small picture then gets smaller
   and the view still moves.
+- **No single draw is long.** A graphics chip that is kept at one draw for seconds is taken for hung and is reset,
+  and a browser that has lost a page's pictures a few times gives that page none until it is started anew: on a
+  phone, the whole app. Before, the size of a draw came from the time between two frames, which says little about
+  the chip: a strip was never less than eight whole rows, it doubled while frames were quick, and it kept its size
+  when a heavier formula was picked. Now every draw is timed. After it one point is read back, which waits until the
+  chip has finished, and the next draw gets as many points as would have taken 12 ms: whole rows, or a part of one
+  row. The chip is never given a second draw while it is at the first.
+- **A piece is never larger than one and a half pieces' worth at what a point of the small picture has just cost.**
+  The small picture is drawn anew before every sharp one, so this follows the formula, its iterations and the view.
+  It holds the first piece that meets the solid after a stretch of sky, and the first piece after a heavier formula.
+  A shader that is new is drawn very small first, and that first time is not believed: a chip takes long over the
+  first draw of a shader whatever its size.
+- Measured in a window the shape of a phone, drawn on the processor. A cheap picture whose pieces had grown to the
+  whole picture, then "Inflated with a turned height" at 80 iterations: before, the first sharp draw was the whole
+  picture, 149,974 points in one draw of 7.9 s. Now the largest piece has 1,604 points and the longest draw is
+  0.12 s, leaving out the first draw of each kind after the new shader (four of them, 1.2 to 1.6 s each, the same
+  with 49 points as with 1,023: that is the shader being made ready, not the points, and it was inside the long
+  draws before too). The pictures are the same point for point. On the processor the sharp picture takes about
+  twice as long in small pieces (63 s for 30 s), because a processor spreads a large draw over its cores and a small
+  one not; a graphics chip has no such difference. Not measured on a phone: there is none here.
+- **When the chip takes a picture away**, the picture says so. It is drawn again by itself once, from pictures and
+  pieces a quarter the size. If the chip gives up again within a minute nothing more is drawn, so that the browser
+  does not come to hold pictures back, and a button "Draw again" stands on the picture.
+- **When the page goes**, both pictures are given back to the chip at once, not when the browser gets round to it.
+  On a screen that is pressed with a finger the shaders of the two pictures are made ready one after the other.
 - Measured on one view zoomed far in, both pictures, in a window of 1920 × 1080, drawn on the processor (so the
   seconds are the work): before, 1.68 million points and 336 s to the one sharp picture. Now 0.6 million points, the
   whole picture after 29 s and smoothed after 138 s, and the same on a screen with twice the points a side (where it

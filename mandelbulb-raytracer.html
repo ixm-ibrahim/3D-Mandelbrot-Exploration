@@ -45,6 +45,8 @@ body{background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-syst
 @keyframes barrun{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 .stat b{color:var(--acc);font-weight:600}
 .err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--warn)}
+.err.gone{flex-direction:column;gap:12px;background:rgba(10,13,20,.86);z-index:4}
+.err.gone[hidden]{display:none}
 .cdot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ffe23d;border:2px solid #101010;box-shadow:0 0 0 2px #fff,0 1px 6px #000;cursor:grab;touch-action:none;z-index:3}
 .cdot:hover{box-shadow:0 0 0 3px #fff,0 1px 8px #000}
 .cdot.held{cursor:grabbing;background:#fff06a}
@@ -2962,9 +2964,22 @@ void main(){vec2 p=(gl_FragCoord.xy/uM*2.0-1.0)*uReach;float best=1e30;int bi=0;
 }
 
 // =====================================================================================================================
-// A view: one picture with its own camera. The picture is drawn small while something changes, then sharp in strips
+// A view: one picture with its own camera. The picture is drawn small while something changes, then sharp in pieces
 // (with one ray a point, then with the rays of the smoothing).
+//
+// How large a piece is. A graphics chip that is kept at one draw for seconds is taken for hung and is reset, and a
+// browser that has lost a page's pictures a few times gives that page none until it is started anew: on a phone, the
+// app. A formula can be a hundred times the work of another, and a point on the solid a thousand times the work of a
+// point of sky, so no size is right beforehand. So every draw is timed: after it one point is read back, which
+// waits until the chip has finished (wait), and how long that took says how many points the next draw may have.
+// The chip is never given a second draw while it is at the first.
+//   - The small picture is fitted to PACE.small ms. A shader that is new is drawn very small first (probe).
+//   - A piece of the sharp picture is fitted to PACE.tile ms (quota: its points). It is never more than cap(): the
+//     points that would take 1.5 pieces at what a point of the small picture has just cost. That holds the first piece
+//     that meets the solid after a stretch of sky, and the first piece after the formula or its iterations changed.
+//   - A frame draws pieces for PACE.frame ms, then lets the page go on.
 // =====================================================================================================================
+const PACE = { small: 24, tile: 12, frame: 28 };
 class View {
   constructor(el, julia) {
     this.el = el; this.julia = julia; this.key = julia ? 'J' : 'M';
@@ -2972,12 +2987,15 @@ class View {
     this.tag = el.querySelector('.tag'); this.stat = el.querySelector('.stat');
     this.bar = el.querySelector('.bar');
     const rb = el.querySelector('.vbtn'); rb.addEventListener('pointerdown', e => e.stopPropagation()); rb.addEventListener('click', () => { if (S.link) setView('reset'); else this.reset(); });
-    this.small = 3; this.strip = 0; this.dirty = true; this.sharp = null; this.done = false; this.changed = 0; this.last = 0; this.anim = null; this.hold = null;
+    this.small = 3; this.quota = 4096; this.avg = 0; this.probe = true; this.itWas = 0; this.one = new Uint8Array(4);
+    this.dirty = true; this.sharp = null; this.done = false; this.changed = 0; this.anim = null; this.hold = null;
+    this.losses = []; this.stopped = false; this.parked = false; this.care = 1;
     this.pending = null; this.log = ''; this.F = null;
     this.gl = this.canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' });
-    if (!this.gl) { this.fail('This page needs WebGL 2, which this browser does not offer.'); return; }
-    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
-    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.setup(); this.build(); this.touch(); });
+    if (!this.gl) { this.fail('This page could not get a WebGL 2 picture from the browser. If it drew here before, the graphics chip gave up earlier and the browser now holds pictures back: close this app and open it again.'); return; }
+    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lose(); });
+    this.canvas.addEventListener('webglcontextrestored', () => this.regain());
+    this.loser = this.gl.getExtension('WEBGL_lose_context');
     this.setup();
     new ResizeObserver(() => this.resize()).observe(el);
     this.pointers();
@@ -2987,6 +3005,39 @@ class View {
   get other() { return this.julia ? VM : VJ; }
   get shown() { return !this.el.hidden && !!this.prog && !this.lost; }
   fail(text) { this.el.append(h('div', { class: 'err' }, text)); }
+  // The graphics chip has taken the picture away: a draw kept it too long, or it ran out of room. The picture is not
+  // simply drawn again as it was (see "How large a piece is": a few losses running, and the browser gives the page no
+  // pictures at all). Once, it is, from the smallest picture and the smallest pieces. If the chip gives up again within
+  // a minute, nothing is drawn until "Draw again" is pressed.
+  lose() {
+    this.lost = true; this.sharp = null; this.done = false;
+    if (!this.parked) { const t = performance.now(); this.losses = this.losses.filter(x => t - x < 60000); this.losses.push(t); }
+    this.note();
+  }
+  regain() {
+    this.lost = false; this.setup(); this.quota = 8; this.avg = 0; if (!this.parked) this.care = 4;          // (after a loss: pictures and pieces a quarter the size)
+    if (this.parked || this.losses.length < 2) { this.parked = false; this.build(); this.touch(); } else this.stopped = true;
+    this.note();
+  }
+  again() { this.stopped = false; this.losses = []; this.note(); this.build(); this.touch(); }
+  note() {
+    const on = (this.lost && !this.parked) || this.stopped;
+    if (!this.gone) { this.gone = h('div', { class: 'err gone' }); this.gone.addEventListener('pointerdown', e => e.stopPropagation()); this.el.append(this.gone); }
+    this.gone.hidden = !on; this.gone.textContent = '';
+    if (!on) return;
+    this.gone.append(h('div', {}, this.stopped ? 'The graphics chip gave up on this picture twice. Fewer iterations or fewer points (under Quality) make it lighter.' : 'The graphics chip stopped drawing this picture. Waiting for it to come back… If it stays away, close this app and open it again.'));
+    if (this.stopped) button(this.gone, 'Draw again', () => this.again());
+  }
+  // The page goes (on: true) or is shown again after it was kept: the picture is given back to the chip at once, not
+  // when the browser gets round to it (a phone has little room, and a page that is opened again takes new pictures).
+  park(on) {
+    const x = this.loser; if (!x || !this.gl) return;
+    try { if (on) { if (!this.gl.isContextLost()) { this.parked = true; x.loseContext(); } } else if (this.parked) x.restoreContext(); } catch (e) { /* a picture the browser itself took */ }
+  }
+  // wait until the chip has done what it was given -> how long that took since t0, in ms
+  wait(t0) { const gl = this.gl; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, this.one); return performance.now() - t0; }
+  // the most points a piece of the sharp picture may have (in points of the first pass)
+  cap() { return this.avg > 0 ? Math.max(8, 1.5 * PACE.tile / (this.avg * this.care)) : 4096; }
   touch() { this.dirty = true; }
   local(e) { const r = this.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   // the distance from which the whole fractal shows, in a picture of this shape
@@ -3024,15 +3075,26 @@ class View {
     const src = fragSource(this.julia) + (this.julia && S.colour === 0 && this.cfbo ? '\u0000' + cycleSource() : '');
     if (this.pending) { if (this.pending.src === src) return; this.drop(this.pending); this.pending = null; }
     if (src === this.built && this.prog) { this.log = ''; this.F = F; this.touch(); return; }
-    const sh = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
-    const link = text => { const fs = sh(gl.FRAGMENT_SHADER, text), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); return [p, fs]; };
-    const vs = sh(gl.VERTEX_SHADER, VERT), [main, cyc] = src.split('\u0000'), [p, fs] = link(main), [cp, cfs] = cyc ? link(cyc) : [null, null];
-    this.pending = { p, vs, fs, cp, cfs, src, F, frames: 0 };
+    this.pending = { p: null, src, F, frames: 0 };
     this.status();
   }
-  drop(q) { const gl = this.gl; gl.deleteShader(q.vs); gl.deleteShader(q.fs); gl.deleteProgram(q.p); if (q.cp) { gl.deleteShader(q.cfs); gl.deleteProgram(q.cp); } }
+  // give the shader that waits (q) to the compiler
+  compile(q) {
+    const gl = this.gl;
+    const sh = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
+    const link = text => { const fs = sh(gl.FRAGMENT_SHADER, text), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); return [p, fs]; };
+    const vs = sh(gl.VERTEX_SHADER, VERT), [main, cyc] = q.src.split('\u0000'), [p, fs] = link(main), [cp, cfs] = cyc ? link(cyc) : [null, null];
+    Object.assign(q, { p, vs, fs, cp, cfs });
+  }
+  drop(q) { const gl = this.gl; if (!q.p) return; gl.deleteShader(q.vs); gl.deleteShader(q.fs); gl.deleteProgram(q.p); if (q.cp) { gl.deleteShader(q.cfs); gl.deleteProgram(q.cp); } }
   poll() {
-    const q = this.pending, gl = this.gl; q.frames++;
+    const q = this.pending, gl = this.gl;
+    if (!q.p) {          // (a phone compiles on the thread that draws the whole app: one picture's shader at a time there)
+      const o = this.other.pending;
+      if (!(COARSE.matches && o && o.p && !this.other.lost)) this.compile(q);
+      return;
+    }
+    q.frames++;
     if (this.par ? !(gl.getProgramParameter(q.p, this.par.COMPLETION_STATUS_KHR) && (!q.cp || gl.getProgramParameter(q.cp, this.par.COMPLETION_STATUS_KHR))) : q.frames < 3) return;          // (without the extension: two frames for the bar to show, then the wait)
     this.pending = null;
     const ok = gl.getProgramParameter(q.p, gl.LINK_STATUS) && (!q.cp || gl.getProgramParameter(q.cp, gl.LINK_STATUS));
@@ -3044,7 +3106,7 @@ class View {
       if (this.cprog) gl.deleteProgram(this.cprog);
       this.cprog = q.cp; this.cloc = {}; this.cycKey = '';
       this.prog = q.p; this.built = q.src; this.F = q.F; this.loc = {};
-      this.small = Math.max(this.small, 5);                              // how slow the new shader is is not known yet: a small picture first
+      this.probe = true;                                                 // how slow the new shader is is not known yet (see drawSmall)
       if (!this.el.hidden) this.resize();
       this.touch();
     }
@@ -3107,7 +3169,10 @@ class View {
 
   // the small picture, stretched over the whole canvas
   drawSmall() {
-    const gl = this.gl, W = this.canvas.width, H = this.canvas.height;
+    const gl = this.gl, W = this.canvas.width, H = this.canvas.height, it = iterNow();
+    if (this.probe) this.small = clamp(12 * this.care * Math.sqrt(it / 80), 12, 64);          // a shader that is new: how slow it is is not known yet, so a very small picture first
+    else if (this.itWas && it !== this.itWas) this.small = clamp(this.small * Math.sqrt(it / this.itWas), 2, 64);          // more iterations: more work a point, by as much at most (and back, so that playing the iterations ends where it began)
+    this.itWas = it;
     const w = Math.max(1, Math.round(W / this.small)), hh = Math.max(1, Math.round(H / this.small));
     if (w !== this.fw || hh !== this.fh) {
       gl.deleteTexture(this.tex); this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
@@ -3116,21 +3181,47 @@ class View {
       this.fw = w; this.fh = hh;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, hh);
+    const t0 = performance.now();
     this.uniforms(w, hh, { aa: 1, shadow: false, steps: Math.min(S.steps, 160) });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const ms = this.wait(t0);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
     gl.blitFramebuffer(0, 0, w, hh, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.LINEAR);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (gl.isContextLost()) return;
+    this.avg = ms / (w * hh);
+    // The small picture is fitted to the time it takes (its work goes with its points). Too slow: the next is smaller
+    // by as much as this one was too slow. Much too quick: a finer one follows at once, and so on until it takes its
+    // time or is half the sharp picture. The first picture of a new shader holds what the chip does the first time
+    // it meets a shader, so its time says nothing: a second one follows and is believed.
+    if (this.probe) { this.probe = false; this.dirty = true; }
+    else if (ms > 1.5 * PACE.small) this.small = Math.min(64, this.small * clamp(Math.sqrt(ms / PACE.small), 1.15, 3));
+    else if (ms < PACE.small / 3 && this.small > 2) { this.small = Math.max(2, this.small * Math.max(0.5, Math.sqrt(2 * ms / PACE.small))); this.dirty = true; }
   }
-  // One strip of the sharp picture, from the top down. The picture is drawn twice: first with one ray a point (pass 0:
-  // all of it is there in a quarter of the time), then with the rays of "Smoothing" (pass 1), if that asks for more.
-  drawStrip() {
-    const gl = this.gl, W = this.canvas.width, H = this.canvas.height, s = this.sharp;
-    const hh = Math.min(this.strip, H - s.y), y0 = H - s.y - hh;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, W, hh);
+  // One piece of the sharp picture, from the top down: whole rows where the quota holds a row, else a part of one row.
+  // The picture is drawn twice: first with one ray a point (pass 0: all of it is there in a quarter of the time), then
+  // with the rays of "Smoothing" (pass 1), if that asks for more (a point is then that many times the work).
+  drawTile() {
+    const gl = this.gl, W = this.canvas.width, H = this.canvas.height, s = this.sharp, f = s.pass ? S.aa * S.aa : 1;
+    const q = clamp(this.quota, 8, this.cap()) / f;
+    let w = W, hh = 1;
+    if (s.x === 0 && q >= W) hh = Math.min(H - s.y, Math.floor(q / W)); else w = Math.min(W - s.x, Math.max(2, Math.floor(q)));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(s.x, H - s.y - hh, w, hh);
+    const t0 = performance.now();
     this.uniforms(W, H, { aa: s.pass ? S.aa : 1, shadow: S.shadow, steps: S.steps });
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
-    s.y += hh;
+    const ms = this.wait(t0), n = w * hh * f;
+    if (gl.isContextLost()) { this.sharp = null; return; }
+    // the next piece: as many points as would have taken PACE.tile. Fewer, at once; more, at most twice as many (and
+    // a piece that was cut short by the picture's edge says nothing about more).
+    const want = n * PACE.tile / Math.max(ms, 0.25);
+    if (want < this.quota) { if (n >= 0.5 * q * f || ms > PACE.tile) this.quota = Math.max(8, want); }
+    else this.quota = Math.min(want, 2 * this.quota, 4e6);
+    s.x += w; if (s.x >= W) { s.x = 0; s.y += hh; }
+    if (s.y >= H) {
+      if (!s.pass && S.aa > 1) this.sharp = { x: 0, y: 0, pass: 1 };
+      else { this.sharp = null; this.done = true; this.ms = performance.now() - this.t0; }
+    }
   }
   // the tables of c's lines, before anything is drawn with them (the Julia picture: of its c; the Mandelbrot picture: over the plane)
   tables() { if ((this.F || F).lines) { if (this.julia) this.kit.lines(Lines.d); else this.kit.plane(); } this.cycle(); }
@@ -3159,28 +3250,16 @@ class View {
     if (this.pending && !this.lost) this.poll();
     if (!this.shown) return;
     this.tables();
-    const dt = now - this.last; this.last = now;
     if (this.anim) this.animate(now);
     if (this.hold) this.holding(now);
     if (this.dirty) {
-      // The small picture is fitted to the time it takes: too slow, and it is made smaller at once, by as much as
-      // it was too slow (its work goes with its points); in time, and it grows again, a little a frame.
-      if (this.busy && dt > 60) this.small = Math.min(16, this.small * clamp(Math.sqrt(dt / 40), 1.15, 2.5));
-      else if (this.busy && dt < 24) this.small = Math.max(2, this.small / 1.15);
-      this.dirty = false; this.done = false; this.sharp = null; this.changed = now; this.busy = true;
+      this.dirty = false; this.done = false; this.sharp = null; this.changed = now;
       this.drawSmall(); this.overlay(); this.status();
     } else if (this.sharp) {
-      if (this.sharp.y > 0) { if (dt < 30) this.strip = Math.min(this.canvas.height, this.strip * 2); else if (dt > 90) this.strip = Math.max(8, this.strip >> 1); }
-      this.drawStrip();
-      if (this.sharp.y >= this.canvas.height) {
-        if (!this.sharp.pass && S.aa > 1) { this.sharp = { y: 0, pass: 1 }; this.strip = Math.max(8, Math.round(this.strip / (S.aa * S.aa))); }          // (a strip of the smoothing is that many times the work)
-        else { this.sharp = null; this.done = true; this.ms = now - this.t0; }
-      }
+      const t0 = performance.now();
+      do this.drawTile(); while (this.sharp && performance.now() - t0 < PACE.frame);
       this.status();
-    } else if (!this.done && now - this.changed > 140) {
-      this.busy = false; this.sharp = { y: 0, pass: 0 }; this.t0 = now;
-      if (!this.strip) this.strip = Math.max(8, this.canvas.height >> (COARSE.matches ? 6 : 4));          // (a phone: a smaller first strip; strips double while they are quick)
-    }
+    } else if (!this.done && now - this.changed > 140) { this.sharp = { x: 0, y: 0, pass: 0 }; this.t0 = performance.now(); }
     if (this.hold) this.holdRing(now);
   }
 
@@ -4325,8 +4404,10 @@ recompile();
 buildPanel(); buildNodes();
 setMode(S.mode);
 showLog();
-(function loop(now) { Lines.follow(); for (const v of [VM, VJ]) v.frame(now); playTick(now); requestAnimationFrame(loop); })(performance.now());
-window.MB = { get S() { return S; }, get F() { return F; }, VM, VJ, setMode, setView, rebuild, buildNodes, setPlay, prog, nodesChanged, Lines, Plane, Kit, LW };
+(function loop(now) { if (!document.hidden) { Lines.follow(); for (const v of [VM, VJ]) v.frame(now); playTick(now); } requestAnimationFrame(loop); })(performance.now());
+addEventListener('pagehide', () => { for (const v of [VM, VJ]) v.park(true); });
+addEventListener('pageshow', e => { if (e.persisted) for (const v of [VM, VJ]) v.park(false); });
+window.MB = { get S() { return S; }, get F() { return F; }, VM, VJ, PACE, setMode, setView, rebuild, buildNodes, setPlay, prog, nodesChanged, Lines, Plane, Kit, LW };
 </script>
 </body>
 </html>
