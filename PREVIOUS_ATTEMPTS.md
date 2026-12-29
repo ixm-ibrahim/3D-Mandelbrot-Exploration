@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
-Written for a new session, 27 December 2026, and brought up to date at the end of that session and six times on
-28 December.
+Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
+28 December and once on 29 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -12,8 +12,8 @@ these attempts is the answer. Think from scratch.
 - There is no single z·z + c rule yet that gives vertical bulbs on every bulb
   in both the Julia and the Mandelbrot pictures.
 - The best so far is the tool's entry **Inflated with vertical bulbs** and, built
-  on it on 28 December, **Inflated on three pages**, **Inflated with standing bodies** and **Inflated with a
-  turned height** (last in this list, and the only one with standing bulbs off the x axis). The first two give
+  on it on 28 and 29 December, **Inflated on three pages**, **Inflated with standing bodies** and **Inflated in
+  each bulb's own frame** (last in this list, and the only one with standing bulbs off the x axis in a clean picture). The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -140,6 +140,28 @@ these attempts is the answer. Think from scratch.
 - Not solved: reading the turn from the run itself. Tried two ways (table below). The entry in the tool reads it
   from the point c's rule leaves alone, which holds for the heart and the bulbs on the heart and jumps at the
   heart's edge.
+- The user, 29 December, on Inflated with a turned height: the surface is hard to see for artifacts and stray dust
+  everywhere, and there are no surface bulbs. It is now with the discarded attempts.
+- New on 29 December, in the tool: **Inflated in each bulb's own frame**. Inside the flat heart's column it is
+  Inflated with vertical bulbs, unchanged. Outside it the step at the middle body is that same step, done in a frame
+  the run carries with it, and every other step is the plain square of two complex numbers. At 80 rounds the
+  Mandelbrot picture has no stray dust, and the bulbs off the x axis (periods 3, 4 and 5 looked at) are balls with a
+  tip bulb, bulbs round the waist and a row of bulbs over the top. It is the best so far. The README has it.
+- Found 29 December, by cuts. Inflated with vertical bulbs is the square of two complex numbers with shares and a
+  set length, and that square is two flat runs side by side. A bulb standing on a bulb is a pair of flat bulbs, one
+  each side of the big bulb's own line, met by the two runs at once. Off the x axis this needs c's height added
+  along the bulb's own direction, right to about 2 degrees: at 5 degrees off the standing bulbs are gone.
+- Found 29 December: the frame of the middle body does come out of the run (the turn the plain steps have made
+  since the run left that body), and it need not be exact. The direction of c's height does not come out of the run
+  well enough yet: its first reading is right to a degree at a bulb's centre, later readings wander by up to 28
+  degrees. The entry in the tool reads it from the point c's rule leaves alone; that is off by 1 to 5 degrees, worse
+  toward the cusp.
+- Open in that entry: it reads the flat part of c and jumps at the heart's edge (a bulb's ball is cut flat there);
+  bulbs near the cusp get no standing bulbs; a bulb on a bulb off the x axis gets the big bulb's direction; the Julia
+  bodies off the x axis have a ridge over the top, like a tent.
+- Worked out on paper, 29 December, in agreement with the pictures, not tested on its own. The ridge: a body of a
+  Julia picture off the x axis is S-shaped, the step rounds about a straight line, and what is drawn is the body met
+  with its own mirror image. The line a body needs is bent with the body.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -162,7 +184,8 @@ these attempts is the answer. Think from scratch.
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
 | Inflated on three pages (the one above with a page for its hidden number) | Basilica: every bulb carries two bulbs in its own plane, two square to it, one at its tip; a small dent beside each new bulb. Rabbit, Twisted and Mandelbrot as the one above |
 | Inflated with standing bodies (Inflated with vertical bulbs, the height kept a height across the x axis) | Rabbit lying and standing are the same solid turned: separate round bodies, a body a third as wide above and below the middle body, not touching it, leaning to one side. Basilica as Inflated with vertical bulbs. Mandelbrot: round heart with four creases between the pages. Twisted: a lump with a column |
-| Inflated with a turned height (a height pair, turned by the body's own direction; only the step at the middle body is rounded; the line read from the flat part of c) | At 80 rounds. Mandelbrot: the bulb off the x axis is a round ball with a tip bulb, a bulb lying beside it and one the same size standing on it; a flat apron between heart and bulb; the heart a pillow with creases. Julia: Rabbit, Twisted, period 4 and Basilica are separate bodies with small bulbs on top. The Rabbit standing is not the Rabbit lying, turned |
+| Inflated in each bulb's own frame (inside the heart's column Inflated with vertical bulbs; outside it that step only at the middle body, in a frame the run carries, the plain square of two complex numbers elsewhere; c's height along its bulb's direction, read from the flat part of c) | At 80 rounds. Mandelbrot: the heart of Inflated with vertical bulbs, no stray dust; the bulbs off the x axis are balls with a tip bulb, bulbs round the waist and a row of bulbs over the top; each is cut flat where it meets the heart's column; bulbs near the cusp have no standing bulbs. Julia: Basilica round with bulbs all round; Rabbit, Twisted and period 4 are separate bodies with small bulbs, no stray beads, a ridge over the middle body, a few thin blades on period 4. At 24 rounds the bulbs are frayed |
+| Discarded 29 December: Inflated with a turned height (a height pair, turned by the body's own direction; only the step at the middle body is rounded; the line read from the flat part of c) | At 80 rounds. Mandelbrot: the bulb off the x axis is a round ball with a tip bulb, a bulb lying beside it and one the same size standing on it; a flat apron between heart and bulb; the heart a pillow with creases. Julia: Rabbit, Twisted, period 4 and Basilica are separate bodies with small bulbs on top. The Rabbit standing is not the Rabbit lying, turned |
 | Inflated with a quarter-turned copy (two runs) | Rabbit gets large standing bodies, but odd rotated bulbs where bodies meet, and those bodies carry no vertical bulbs of their own |
 | Height pushes back along x | Basilica and Rabbit are separate bodies, but spindles, not balls. Off the x axis the standing bulbs are small beads. Twisted is a blob. The Mandelbrot picture is a thin lens |
 | Height with a direction of its own | The only rule so far that keeps Twisted's bodies apart. Bodies are flat-faced diamonds with dust. The Mandelbrot picture is rings seen along the x axis |
@@ -230,6 +253,11 @@ these attempts is the answer. Think from scratch.
 | Line and rounding both taken from one carried number (how far the run has stretched since its loop closed) | Round across; along the bulb the cut is dented and frayed near the rim, where the test for a closed loop fails; the x axis page is lost unless every step keeps its fold |
 | The turn worked out for every place by a first pass of c's own flat run | Julia pictures fine. The Mandelbrot picture is shredded into plates: that pass is wild outside the flat set |
 | The entry in the tool with the whole heart rounded by size | A clean round heart, and litter where the bulbs standing on the heart should be |
+| The square that removes the height's square along the flat pair's own direction (a first try at a round square of two complex numbers) | Upright cut of the off-axis bulb: a bowtie pinched at the page, with speckle |
+| The frame-carrying rule with the middle step told by a fixed size, the heart included | Bulbs off the x axis get their standing bulbs; the heart tears beside each of them and the ball for c = 0 gets a lid |
+| The same with c's height paid once a loop, on arrival at the middle body, at the size the run has stretched | The upright page stops being exact; bulbs grow into towers |
+| The same with the direction of c's height learnt at every arrival, at the first arrival only, or as a running mean | Every arrival: grey bands on the rim. First arrival: no gain in the cuts. Running mean: it drifts by 2 to 7 degrees and the standing bulbs go |
+| The same with the middle step told by "nearer 0 than the step before and the flat step after" | The bulb 2/5 loses its standing bulbs |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -254,6 +282,12 @@ these attempts is the answer. Think from scratch.
   rounding at the middle body.
 - A turn worked out for every place of the Mandelbrot picture from c's own flat run shreds the picture. It has to
   vary smoothly, or come out of the run in space.
-- Judge the Mandelbrot picture of Inflated with a turned height at 80 rounds. At 24 it is striped.
+- Judge the Mandelbrot picture of Inflated with a turned height at 80 rounds. At 24 it is striped. The same holds
+  for Inflated in each bulb's own frame: at 24 its bulbs are frayed.
+- Count every hidden number in the test for "has the point left". Left out, a hidden number overflows and the picture
+  fills with stray dust that is no part of the rule. This cost a round on 29 December.
+- A cut can be clean where the solid is not, and a close view that looks along the heart's skin can lose a bulb that
+  is there. Look at the solid from outside the bulb before believing either.
+- Do not pay c's height once a loop by its size alone. The sign and the turn it would have had are part of it.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

@@ -1081,6 +1081,123 @@ const turnhProg = () => ({
   post: [],
 });
 
+// ---- Inflated in each bulb's own frame
+// Inside the flat heart's column it is Inflated with vertical bulbs, unchanged. Outside it:
+//   - the step at the middle body (the body that holds 0) is the Inflated-with-vertical-bulbs step, done in the frame
+//     the run has turned through since it last left that body, so that it rounds about that body's own line;
+//   - every other step is the plain square of two complex numbers, x + i·y and h + i·u: it carries a body's shape to
+//     the next body without bending it;
+//   - c's height is added along the direction in which c's bulb sticks out of the heart.
+// The frame comes out of the run: (px, py) is multiplied by twice the flat pair at every step away from the middle
+// body and set back to 1 there. What is still read from the flat part of c: the point z·z + c leaves alone, which
+// gives the heart's edge, the middle body's size and the direction of c's height.
+const ownfProg = () => ({
+  pre: [start(),
+    grp("What is read from c", "from the point that z·z + c leaves alone, worked out with the flat part of c. (kmx, kmy) is twice that point. ksw is 0 inside the heart and 1 outside. (dlx, dly) is the direction in which c's bulb sticks out of the heart, (glx, gly) the middle body's own line; both are the x axis inside the heart. kaa is the square of the middle body's size", [
+    math([
+      'u = 0',
+      'b = 0',
+      'kp = 0.25 - c.x',
+      'kq = 0 - c.y',
+      'km = sqrt(kp*kp + kq*kq)',
+      'kpos = kp >= 0',
+      'kqa = sqrt(kq*kq)',
+      'kra = sqrt(max((km + kp)/2, 0))',
+      'kia = sqrt(max((km - kp)/2, 0))',
+      'ksr = kpos*kra + (1 - kpos)*kqa/(2*kia + 1e-30)',
+      'ksi = (2*(kq >= 0) - 1)*(kpos*kqa/(2*kra + 1e-30) + (1 - kpos)*kia)',
+      'kmx = 1 - 2*ksr',
+      'kmy = 0 - 2*ksi',
+      'ksw = (kmx*kmx + kmy*kmy) > 1',
+      'knx = kmx*(1 - kmx) + kmy*kmy',
+      'kny = kmy*(1 - kmx) - kmx*kmy',
+      'kn = sqrt(knx*knx + kny*kny) + 1e-30',
+      'dlx = ksw*knx/kn + (1 - ksw)',
+      'dly = ksw*kny/kn',
+      'km2 = sqrt(kmx*kmx + kmy*kmy) + 1e-30',
+      'glx = ksw*kmx/km2 + (1 - ksw)',
+      'gly = ksw*kmy/km2',
+      'kaa = (kmx*kmx + kmy*kmy)/4 + 1e-30',
+    ].join('\n'), "u and b start at 0"),
+  ]),
+    grp("The start", "(px, py) is the frame: 1 in the Mandelbrot picture, the middle body's own line laid on the x axis in the Julia picture. In the Julia picture the height is laid along that line. (chx, chy) is c's height along its bulb's direction", [
+    math([
+      'px = julia*glx + (1 - julia)',
+      'py = 0 - julia*gly',
+      'u = julia*z.z*gly',
+      'z.z = z.z*(julia*glx + 1 - julia)',
+      'chx = c.z*dlx',
+      'chy = c.z*dly',
+    ].join('\n')),
+  ])],
+  iter: [
+    grp("Is this the step at the middle body, and the five numbers in its frame", "w is near 1 while the point is closer to 0 than the point c leaves alone, near 0 further out, and 1 everywhere inside the heart. (ux, uy) is the frame, of length 1. (fx, fy) and (fh, fu) are the flat pair and the height pair turned by it", [
+    math([
+      'x = z.x',
+      'y = z.y',
+      'h = z.z',
+      'a2 = x*x + y*y',
+      'w = 1 - ksw*(1 - 1/(1 + (a2/kaa)^8))',
+      'pn = sqrt(px*px + py*py) + 1e-30',
+      'ux = px/pn',
+      'uy = py/pn',
+      'fx = x*ux - y*uy',
+      'fy = x*uy + y*ux',
+      'fh = h*ux - u*uy',
+      'fu = h*uy + u*ux',
+    ].join('\n')),
+  ]),
+    grp("The step at the middle body", "the Inflated-with-vertical-bulbs step on the turned numbers, all five made as long as the square of the old length, then turned back twice (a square doubles a turn)", [
+    math([
+      'yy = fy*fy',
+      'hh = fh*fh',
+      'q = yy + hh + 1e-30',
+      'sy = yy/q',
+      'sh = hh/q',
+      'ww = yy*sh',
+      'nx = fx*fx - yy - hh + ww',
+      'ny = 2*(fx*fy - sh*fh*fu)',
+      'nh = 2*(fx*fh - sy*fy*fu)',
+      'nu = 2*(fx*fu + fy*fh)',
+      'nb = 2*sqrt(max(fx*fx + yy + hh - ww, 0))*b + ww + fu*fu + b*b',
+      'f = (fx*fx + yy + hh + fu*fu + b*b)/(sqrt(nx*nx + ny*ny + nh*nh + nu*nu + nb*nb) + 1e-30)',
+      'c2 = ux*ux - uy*uy',
+      's2 = 0 - 2*ux*uy',
+      'vx = f*(nx*c2 - ny*s2)',
+      'vy = f*(nx*s2 + ny*c2)',
+      'vh = f*(nh*c2 - nu*s2)',
+      'vu = f*(nh*s2 + nu*c2)',
+      'vb = f*nb',
+    ].join('\n')),
+  ]),
+    grp("The step everywhere else", "the plain square of two complex numbers: flat ← flat² − height², height ← 2·flat·height. The hidden number b grows by itself only", [
+    math([
+      'bx = x*x - y*y - h*h + u*u',
+      'by = 2*(x*y - h*u)',
+      'bh = 2*(x*h - y*u)',
+      'bu = 2*(x*u + y*h)',
+      'bb = 2*sqrt(a2 + h*h + u*u)*b + b*b',
+    ].join('\n')),
+  ]),
+    grp("The frame turns on, the two steps are mixed, and c", "away from the middle body the frame is multiplied by twice the flat pair; at the middle body it goes back to 1. z.w holds how big the two hidden numbers are, so that the test \"has the point left\" counts all five", [
+    math([
+      'npx = (1 - w)*2*(x*px - y*py) + w',
+      'py = (1 - w)*2*(x*py + y*px)',
+      'px = npx',
+      'pm = max(sqrt(px*px + py*py), 1e-20)',
+      'px = px*min(1, 1e6/pm)',
+      'py = py*min(1, 1e6/pm)',
+      'z.x = w*vx + (1 - w)*bx + c.x',
+      'z.y = w*vy + (1 - w)*by + c.y',
+      'z.z = w*vh + (1 - w)*bh + chx',
+      'u = w*vu + (1 - w)*bu + chy',
+      'b = w*vb + (1 - w)*bb',
+      'z.w = sqrt(u*u + b*b)',
+    ].join('\n')),
+  ])],
+  post: [],
+});
+
 // ---- two groups for a formula that is run twice
 // The line through 0 and the point where the bodies of the flat Julia set of c meet: the point z·z + c sends to
 // itself, (1 − √(1 − 4·c)) ÷ 2 (for c = 0 it is 0 itself, and the x axis is taken). (ex, ey): its direction.
@@ -1418,7 +1535,8 @@ const FORMULAS = {
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
   infls: { name: 'Inflated with standing bodies (z·z + c on five numbers)', kind: 'now', prog: inflsProg, de: 4, deM: 4 },
-  turnh: { name: 'Inflated with a turned height (z·z + c on five numbers)', kind: 'now', prog: turnhProg, de: 4, deM: 4, iter: 80 },
+  ownf: { name: "Inflated in each bulb's own frame (z·z + c on five numbers)", kind: 'now', prog: ownfProg, de: 4, deM: 4, iter: 80 },
+  turnh: { name: 'Inflated with a turned height (z·z + c on five numbers)', kind: 'old', prog: turnhProg, de: 4, deM: 4, iter: 80 },
   inflt: { name: 'Inflated with a quarter-turned copy (z·z + c run twice)', kind: 'now', prog: infltProg, de: 4, deM: 4 },
   push: { name: 'Height pushes back along x (z·z + c on three numbers)', kind: 'now', prog: pushProg, de: 4, deM: 4 },
   owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'now', prog: ownDirProg, de: 4, deM: 4 },

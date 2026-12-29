@@ -464,7 +464,64 @@ formula for both pictures; only the start differs. No test, no fold, no table, n
   speckle between the pages.
 - **Drawn as Inflated with vertical bulbs is.**
 
-**Inflated with a turned height** is z·z + c on five numbers, added on 28 December: x, y, a height pair (h, u) and
+**Inflated in each bulb's own frame** is z·z + c on five numbers, added on 29 December: x, y, a height pair (h, u)
+and one hidden number b. One formula for both pictures; only the start differs. Inside the flat heart's column it is
+Inflated with vertical bulbs, unchanged. Outside it, bulbs off the x axis carry what bulbs on the x axis carry: a row
+of bulbs over the top, along the bulb's own upright page. It replaces Inflated with a turned height, which the user
+found hard to read (stray dust everywhere, no bulbs on the surfaces). Pictures: `docs/img/own-frame-mandelbrot.jpg`,
+`docs/img/own-frame-julia.jpg`, `docs/img/own-frame-cuts.png`.
+
+- **Why a bulb off the x axis has no standing bulbs in the Inflated rules, measured.** Inflated with vertical bulbs
+  is the square of two complex numbers, x + i·y and h + i·u, with its cross terms weighted by shares and its length
+  set. The square of two complex numbers is two flat runs side by side, z·z + c for c + i·(height) and for
+  c − i·(height). A bulb standing on a bulb is a pair of flat bulbs, one on each side of the big bulb's own line,
+  met by the two runs at once. On the x axis the two runs are mirror images whatever the height. Off the x axis they
+  are mirror images in the bulb's own line only when c's height is added along that bulb's own direction. Cut along
+  its own line, the bulb of period 3 off the x axis is an egg with no standing bulbs in Inflated with vertical bulbs,
+  and a disc with bulbs of period 9 above and below once the height is added along its own direction.
+- **How exact the direction has to be, measured.** With the direction given by hand and then turned by 2 degrees,
+  one standing bulb a side is left, smaller. At 5 degrees there are none.
+- **The rule outside the heart's column.** A = x + i·y, B = h + i·u, P a frame (a complex number, 1 at the start).
+  At the middle body (the body that holds 0): turn A and B by P's direction, do the Inflated-with-vertical-bulbs
+  step, turn back twice, and set P to 1. Everywhere else: A ← A² − B², B ← 2·A·B, P ← 2·A·P. Then add c: its flat
+  part to A, its height along D to B. A weight w between 0 and 1 mixes the two steps; it is near 1 where |A| is
+  less than the size of the point that z·z + c leaves alone.
+- **Why the two kinds of step.** The plain square carries a pair of points from one body to the next without
+  bending anything, so a body away from the middle one is the middle body's shape carried back. The only step that
+  folds is the one at the middle body, and there the fold has to be round: that is the Inflated step. P is the turn
+  the plain steps have made since the middle body, so the Inflated step rounds about the middle body's own line
+  without the line being looked up.
+- **What is read from c**, with its flat part: the point that z·z + c leaves alone. Whether it pulls says whether c
+  is in the heart. Its size says how big the middle body is. D, the direction of c's height, is the direction in
+  which a bulb sticks out of the heart there: with m twice that point, D is the direction of m·(1 − m). At the
+  centres of the bulbs D is off by 0.0 degrees (period 2), 1.1 (1/3), 2.3 (1/4), 0.3 (2/5), 0.4 (2/7), 1.7 (3/7),
+  3.2 (1/5), 4.0 (1/6) and 4.6 (1/7): it worsens toward the cusp. In the Julia picture the start height is laid
+  along that point's direction and P starts as that direction's mirror image.
+- **It is the flat square on the flat page**, and for c on the x axis on the upright page too.
+- **What the pictures show, at 80 rounds.** Mandelbrot: the heart is the heart of Inflated with vertical bulbs. The
+  bulb of period 3 off the x axis is a round ball with its tip bulb, bulbs round its waist and a row of bulbs over its
+  top. The bulbs 1/4 and 2/5 are the same. No stray dust in the whole view. In cuts along their own lines the bulbs
+  1/5 and 1/6 are clean discs with a tip bulb and no standing bulbs. At 24 rounds the bulbs are frayed. Julia:
+  Basilica is a round middle body with bulbs all round and lemon-shaped side bodies with bulbs. Rabbit, Twisted and
+  period 4 are separate bodies with small bulbs and no stray beads; the middle body has a ridge over its top, like a
+  tent. For c in the heart, and for the upright Rabbit, the Julia pictures are those of Inflated with vertical bulbs.
+- **Faults.** (1) It still reads from the flat part of c, and the reading jumps at the heart's edge: a bulb's ball is
+  cut flat where it reaches the heart's column. (2) Bulbs near the cusp get no standing bulbs: D is too far off
+  there, and the middle body is no longer told from its neighbours by size. (3) The ridges in the Julia pictures.
+  Worked out on paper, in agreement with the pictures, not tested on its own: the Rabbit's middle body is S-shaped,
+  the step rounds about a straight line, and what is drawn is the body met with its own mirror image. (4) Period 4
+  has a few thin blades. (5) A bulb on a bulb off the x axis gets the big bulb's direction, not its own. (6) The
+  upright Rabbit is not the lying Rabbit turned.
+- **Tried on the way and dropped.** Paying c's height once a loop, on arrival at the middle body, at the size the run
+  has stretched: the upright page stops being exact and the bulbs grow into towers. Learning D on the run's first
+  arrival back at the middle body: right to a degree at a bulb's centre, no gain in the cuts. Learning D at every
+  arrival: it wanders by up to 28 degrees from loop to loop and the standing bulbs go. Telling the middle step by
+  "nearer 0 than the step before and the flat step after": the bulb 2/5 loses its standing bulbs. Telling it by a
+  fixed size: the heart tears beside every bulb off the x axis and the ball for c = 0 gets a lid; that is why the
+  heart's column is left to Inflated with vertical bulbs.
+
+**Inflated with a turned height** (discarded on 29 December: the user found its surfaces hard to read for stray dust
+and saw no bulbs on them; Inflated in each bulb's own frame replaces it) is z·z + c on five numbers, added on 28 December: x, y, a height pair (h, u) and
 one hidden number b. One formula for both pictures; only the start differs. It is the first round-body rule here
 whose Mandelbrot bulb off the x axis carries a bulb standing on it as large as the bulb lying beside it. It reads one
 line from c, and that reading is its open fault. Pictures: `docs/img/turned-height-mandelbrot.jpg`,
