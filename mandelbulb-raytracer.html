@@ -132,7 +132,7 @@ button.twist:hover{color:var(--text);border-color:var(--line)}
 .flist button:hover{background:#1d2330;border-color:var(--line)}
 .flist button.on{background:#27406b;border-color:var(--acc)}
 .sticky h1 button.fnow{flex:1;min-width:0;text-align:left;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fname{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fname{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;min-width:0}
 .node.flash{animation:nflash 1.6s}
 @keyframes nflash{0%,55%{outline:2px solid var(--acc);outline-offset:1px}100%{outline:2px solid transparent;outline-offset:1px}}
 .neq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:12px ui-monospace,Consolas,monospace}
@@ -795,6 +795,48 @@ const infl2Prog = () => ({
   post: [],
 });
 
+// Inflated on two pages, made symmetrical: the rule above with one thing changed, the way its turn goes.
+// There the turn t = y·h / r swings (y, h) about the x axis the same way for a point and for the point opposite it.
+// The rest of the square is the same for the two, so they land in different places off the pages; the flat square
+// sends them to one place. And changing y and h round gives the rule with the turn the other way: a fractal standing
+// up is not the fractal lying down, turned. Here the turn is t = hand · y·h / r, with a hand that is +1 or −1:
+//   hand = (the sign of x) · (+1 where c is nearer the flat page than the upright one, −1 where it is nearer the upright)
+// With the sign of x a point and the point opposite it land in one place: every Julia solid has the half turn the
+// flat Julia set has. With c's page, changing y and h round (in the point and in c) changes nothing: the Rabbit standing
+// is the Rabbit lying, turned, and the Mandelbrot picture is the same on both pages.
+// What it costs: where x = 0 the hand jumps, and off the pages the square is torn along that plane. For a c on the
+// x axis the two sides of the tear are mirror images of each other in a solid that is its own mirror image, and
+// nothing shows. Off the x axis it shows as frayed edges.
+// Why a tear and not a smooth change: in three numbers a square that is smooth and sends a point and its opposite to
+// one place lets a step off the flat page grow by an amount that changes sign from a place to the place opposite it,
+// so on every circle round 0 there is a place where the step does not grow at all. With the hand going smoothly
+// through 0 at x = 0 that place is the y axis, and the bulbs there are drawn out into rings (the quaternion).
+// The node that is switched off takes the second factor from the point and not from c (+1 where the point is nearer
+// the flat page). Then a step off either page grows at least as much as the page does, everywhere: no bulb is
+// stretched. The square is torn along the two planes halfway between the pages as well. For a c on the x axis
+// nothing of it shows and the Basilica has small round bulbs all over; off the x axis the solid is shredded.
+const infl2sProg = () => ({
+  pre: [start()],
+  iter: [
+    grp('The hand of the turn: +1 or −1', 'the sign of x, times +1 where c is nearer the flat page than the upright page and −1 where it is nearer the upright page. In the Julia picture c is one number, so the second factor is the same everywhere; in the Mandelbrot picture c is the place', [
+      math(['x = z.x', 'y = z.y', 'h = z.z',
+        'hand = sign(x)*(2*(c.y*c.y >= c.z*c.z) - 1)'].join('\n'), 'c.z is the height of c'),
+      off(math('hand = sign(x)*sign(y*y - h*h)', 'switch on: the second factor is taken from the point, not from c: +1 where the point is nearer the flat page. No bulb is stretched then, and the Basilica is clean; off the x axis the solid is shredded')),
+    ]),
+    grp('r, and the turn t = hand·y·h ÷ r', 'worked out from the point as it is before the square. r is how far the point is from 0. t is 0 on the flat page (h = 0) and on the upright page (y = 0)', [
+      math(['s = y*y + h*h', 'rr = x*x + s', 'rl = sqrt(rr) + 1e-30', 't = hand*y*h/rl'].join('\n'), 's: how far the point is from the x axis, squared. rr: how far it is from 0, squared'),
+    ]),
+    grp('The square: (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y))', 'the same square as in Inflated on two pages. With t = 0 it is the flat square on the flat page and on the upright page. Off the pages t swings the part (y, h) about the x axis', [
+      math(['na = x*x - s', 'nb = 2*(x*y - t*h)', 'nd = 2*(x*h + t*y)'].join('\n')),
+    ]),
+    grp('kk = r² ÷ how far the new point is from 0', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages', [
+      math(['kk = rr/(sqrt(rr*rr + 4*t*t*s) + 1e-30)', 'z.x = kk*na', 'z.y = kk*nb', 'z.z = kk*nd'].join('\n')),
+    ]),
+    op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place)'),
+  ],
+  post: [],
+});
+
 // Inflated with vertical bulbs: z·z + c where the flat fractal lies on the flat page (h = 0) and stands on the
 // upright page (y = 0), and the skin between the pages is smooth. One formula for both pictures; only the start
 // differs. A point carries five numbers: x, y, h, and two hidden numbers u and b that are 0 at the start and to
@@ -1041,7 +1083,10 @@ const turnhProg = () => ({
       'h2 = h*h + u*u',
       'a2 = x*x + y*y',
       'hn = sqrt(h2)',
-      'gm = ksw/(1 + (a2/ral)^4)',
+      'gr = min(a2/ral, 1e8)',
+      'gr = gr*gr',
+      'gr = gr*gr',
+      'gm = ksw/(1 + gr)',
       'sg = 2*((h*rx + u*ry) >= 0) - 1',
       'he = gm*sg*hn*rx + (1 - gm)*h',
       'ue = gm*sg*hn*ry + (1 - gm)*u',
@@ -1171,7 +1216,11 @@ const ownfProg = () => ({
       'h = z.z',
       'a2 = x*x + y*y',
       'b2 = h*h + u*u',
-      'w = 1 - ksw*(1 - 1/(1 + (a2/kaa)^8))',
+      'wr = min(a2/kaa, 1e4)',
+      'wr = wr*wr',
+      'wr = wr*wr',
+      'wr = wr*wr',
+      'w = 1 - ksw*(1 - 1/(1 + wr))',
       'pn = sqrt(px*px + py*py) + 1e-30',
       'ux = px/pn',
       'uy = py/pn',
@@ -1664,6 +1713,7 @@ const FORMULAS = {
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
   infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
+  infl2s: { name: 'Inflated on two pages, made symmetrical', kind: 'now', prog: infl2sProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
   infls: { name: 'Inflated with standing bodies (z·z + c on five numbers)', kind: 'now', prog: inflsProg, de: 4, deM: 4 },
@@ -2501,7 +2551,11 @@ bool again(vec3 pos){St a,b;gRun=0;init(pos,a);gRun=1;init(pos,b);gRun=0;return 
 
 // what the picture's shader and the shader that reads c's cycle both use
 const FRAG_SHARED = `
-bool left(St s){return !(dot(s.z,s.z)<=uBail*uBail);}
+// Not a number, read off the number's own bits. (A graphics card may assume that no number is ever broken and drop a
+// plain test for it; and it may read "not (a <= b)" as "a > b", which is false for a broken number where the first is
+// true. A path whose numbers break has left, on every card.)
+bool bad(float x){return (floatBitsToUint(x)&0x7fffffffu)>0x7f800000u;}
+bool left(St s){float d=dot(s.z,s.z);return bad(d)||!(d<=uBail*uBail);}
 // The length of the cycle a path has settled on, or runs beside for a while. dd: how far the path stood from the place a
 // after each of K more steps; mn: the least of them. The path comes back to within 5% of itself after so many steps;
 // of the lengths that do as well as the best, the shortest. 0: none.
@@ -2591,7 +2645,7 @@ float de1(vec3 pos){
   }
   finish(a,n);
   float r=length(a.z);
-  if(r<=uBail)return 0.0;
+  if(!bad(r)&&r<=uBail)return 0.0;
 #if DE==1
   float e=0.5*r*log(r)/dz;
 #elif DE==3
@@ -2605,7 +2659,7 @@ float de1(vec3 pos){
 #ifdef GAP
   if(a.v_gap>0.0)e=a.v_gap;                 // the formula says itself how far the solid is, at least
 #endif
-  return (e>=0.0&&e<1e9)?e:0.05;
+  return (!bad(e)&&e>=0.0&&e<1e9)?e:0.05;
 }
 
 // the place stays for all the iterations
@@ -2613,7 +2667,8 @@ bool inside1(vec3 pos){
   St a;init(pos,a);int n=0;
   for(int i=0;i<uIter;i++){iterate(a,i);n=i+1;if(left(a))break;}
   finish(a,n);
-  return length(a.z)<=uBail;
+  float r=length(a.z);
+  return !bad(r)&&r<=uBail;
 }
 // A formula that is run twice (the node "Run twice", RUNS 2): the place is asked once for each run, and it is in the
 // solid where either run stays. The second run is asked in the same loop as the first, so the shader holds the
@@ -2963,7 +3018,7 @@ const VIEWS = { top: [-90, 90], side: [-90, 0], end: [0, 0], angled: [-58, 28] }
 const defaultCam = julia => ({ target: julia ? [0, 0, 0] : [-0.5, 0, 0], dist: 6, yaw: -90 * DEG, pitch: 90 * DEG, fit: true });
 // A phone, or a window as narrow as one (the panels go under the pictures: see "A phone" near the end), and a screen
 // that is pressed with a finger. A phone starts with half the points: the chip that draws is smaller.
-const PHONE_MQ = matchMedia('(max-width: 760px), (max-height: 520px) and (pointer: coarse)'), COARSE = matchMedia('(pointer: coarse)');
+const PHONE_MQ = matchMedia('(max-width: 760px), (orientation: portrait), (max-height: 520px) and (pointer: coarse)'), COARSE = matchMedia('(pointer: coarse)');
 let PHONE = PHONE_MQ.matches;
 const DEFAULTS = () => ({
   mode: 'both',                   // 'mandel', 'julia' or 'both'
@@ -3798,7 +3853,7 @@ function loadHash() {
       else for (const key of ['pre', 'iter', 'post']) p[key] = p[key].map(cleanNode).filter(Boolean);
     }
     for (const k of ['v1', 'v2']) if (d.progs[k] && !d.progs[k].pre.some(n => n.type === 'lines')) delete d.progs[k];          // (Versions 1 and 2 as they were before they had the lines of c)
-    if (d.progs.ownf && !JSON.stringify(d.progs.ownf.iter).includes('cax')) delete d.progs.ownf;          // (the entry as it was before every step was taken about its body's centre)
+    if (d.progs.ownf && !JSON.stringify(d.progs.ownf.iter).includes('wr*wr')) delete d.progs.ownf;          // (the entry as it was before every step was taken about its body's centre)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
@@ -3895,8 +3950,8 @@ const kindOf = k => (FORMULAS[k].kind === 'known' ? 'known' : (S.filed[k] === 'n
 // The list of formulas in its three parts, each a container that opens and shuts by a click on its name (S.fOpen:
 // which are open; when the page opens, the attempts that are worked on). The same list stands in the settings and,
 // under the name of the formula, on top of the formula panel.
-let fDrop = false;                // the list on top of the formula panel is let down
-function pickFormula(k) { if (!FORMULAS[k]) return; fDrop = false; S.formula = k; if (FORMULAS[k].iter && S.iter < FORMULAS[k].iter) S.iter = FORMULAS[k].iter; rebuild(); buildNodes(); syncUI(); }
+let fDrop = false, fDropS = false;                // the list on top of the formula panel is let down; the one in the settings
+function pickFormula(k) { if (!FORMULAS[k]) return; fDrop = false; fDropS = false; S.formula = k; if (FORMULAS[k].iter && S.iter < FORMULAS[k].iter) S.iter = FORMULAS[k].iter; rebuild(); buildNodes(); syncUI(); }
 function formulaList() {
   const box = h('div', { class: 'flist' }); let sig = null;
   const sigNow = () => Object.keys(FORMULAS).map(kindOf).join() + '|' + KINDS.map(([k]) => (S.fOpen[k] ? 1 : 0)).join('');
@@ -3965,9 +4020,11 @@ function buildPanel() {
 
   // fractal
   const sf = section('Fractal', true);
-  const fname = h('div', { class: 'fname' });
-  sf.append(h('div', { class: 'row two' }, h('label', { title: 'The formula the pictures are drawn with. The same list is on top of the formula panel' }, 'Formula'), fname), formulaList());
-  const fshow = () => { fname.textContent = fname.title = FORMULAS[S.formula].name; }; refreshTo.push(fshow); fshow();
+  // (the list is let down by a click on the formula's name, as on top of the formula panel, and goes when a formula is picked)
+  const fname = h('button', { class: 'fname' }), flist = formulaList();
+  fname.addEventListener('click', () => { fDropS = !fDropS; fshow(); });
+  sf.append(h('div', { class: 'row two' }, h('label', { title: 'The formula the pictures are drawn with. The same list is on top of the formula panel' }, 'Formula'), fname), flist);
+  const fshow = () => { fname.textContent = FORMULAS[S.formula].name + '  ▾'; fname.title = FORMULAS[S.formula].name + '. Click for the list of formulas'; flist.hidden = !fDropS; fname.classList.toggle('on', fDropS); }; refreshTo.push(fshow); fshow();
   range(sf, { label: 'Iterations', min: 1, max: 120, step: 1, int: true, lo: 1, hi: 2000, get: () => S.iter, set: v => { S.iter = v; }, after: () => { setPlay(null); touchAll(); } });
   range(sf, { label: 'Bailout', min: 2, max: 32, step: 0.5, lo: 1.5, get: () => S.bail, set: v => { S.bail = v; }, title: 'A point farther from 0 than this has left' });
   sf.append(h('div', { class: 'hint' }, "The formula's own numbers are in the formula panel."));
@@ -4630,7 +4687,7 @@ for (const [id, el] of Object.entries(PANELS)) el.addEventListener('pointerdown'
 });
 
 // =====================================================================================================================
-// A phone, or a window as narrow as one. The two panels do not fit beside the pictures there: the pictures stand on
+// A phone, a window as narrow as one, or a window that is taller than it is wide. The two panels do not fit beside the pictures there: the pictures stand on
 // top, one panel at a time under them (beside them when the phone lies on its side), and the bar of tabs at the bottom
 // says which. Where the panels stand on a wide screen (S.docks) is left as it is; the style sheet lays them out anew.
 // =====================================================================================================================

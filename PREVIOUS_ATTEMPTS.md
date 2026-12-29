@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December and twice on 29 December.
+28 December and three times on 29 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -13,7 +13,8 @@ these attempts is the answer. Think from scratch.
   in both the Julia and the Mandelbrot pictures.
 - The best so far is the tool's entry **Inflated with vertical bulbs** and, built
   on it on 28 and 29 December, **Inflated on three pages**, **Inflated with standing bodies** and **Inflated in
-  each bulb's own frame** (last in this list, and the only one with standing bulbs off the x axis in a clean picture). The first two give
+  each bulb's own frame** (last in this list, and the only one with standing bulbs off the x axis in a clean picture).
+  The user, 29 December, prefers the design of **Inflated on two pages** to all of these. The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -175,6 +176,29 @@ these attempts is the answer. Think from scratch.
   and Twisted's twisted ridges. The Mandelbrot picture is the same as before, place for place.
 - Found with it: a rounding can be chosen so that one of the two pictures does not change at all. In the Mandelbrot
   picture the point is the run of 0. Whatever a rule does only to the offset from the run of 0 does nothing there.
+- The user, 29 December, on Inflated in each bulb's own frame: it takes very long to draw, and on their machine the
+  Mandelbrot picture is a plain ball and the Julia picture looks wrong. And: the work is veering away from its roots.
+  Inflated on two pages still has the best design overall (close views of it show odd clips). Asked for a
+  symmetrical version of it, right under it in the list, to see whether the cause of its lopsided Julia pictures
+  was found.
+- Found 29 December: that ball is a fault on the user's graphics chip. Two renderers that draw on the processor
+  draw the entry as documented. The pictures that fail are the ones that follow the path of 0. The cause was not
+  found. The two likeliest causes were removed from the tool; whether that helps on the user's chip is not known.
+- Found 29 December, measured: why Inflated on two pages is lopsided. One part of its square, the turn, treats a
+  point and the point opposite it differently, where the flat square sends the two to one place. The same part has
+  a hand: with y and h changed round it turns the other way. That one part is also what makes its bulbs stand.
+- New on 29 December, in the tool: **Inflated on two pages, made symmetrical**, right under Inflated on two pages.
+  Only the way the turn goes is changed: it follows the side of 0 the point is on, and the page c is nearer to.
+  Every Julia solid has the half turn the flat set has, and the Rabbit standing is the Rabbit lying, turned: both
+  separate bodies. It pays with a tear where the turn changes way: nothing shows for c on the x axis, frayed edges
+  off it. The stretched bulbs of Inflated on two pages stay. The README has it.
+- In that entry a node is switched off. On, the way of the turn follows the page the point itself is nearer to. The
+  Basilica then has small round bulbs all over and no stretched ones, the same after a quarter turn. Off the x axis
+  the solid is shredded.
+- Worked out on paper, 29 December, one case tested: in three numbers a smooth square that sends a point and its
+  opposite to one place has, on every circle round 0, a place where a height does not grow. Bulbs there become
+  rings. Tested: the turn changing way smoothly gives rings on the Basilica. A smooth, symmetrical square without
+  such a place needs the height to be a pair (the entries with hidden numbers).
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -194,6 +218,8 @@ these attempts is the answer. Think from scratch.
 |---|---|
 | Inflated | Balls with bulbs on the waist only |
 | Inflated on two pages | See README; superseded by the next entry |
+| Inflated on two pages, made symmetrical (the turn's way follows the side of 0 the point is on and the page c is nearer to) | Basilica the same left and right, stretched bulbs still on top. Rabbit lying and standing are the same solid turned: separate bodies with bodies standing on them, frayed edges and loose flakes. Mandelbrot: the lump of Inflated on two pages, the same on both pages |
+| The same with its switch on (the turn's way follows the page the point is nearer to) | Basilica: small round bulbs all over, none stretched, the same after a quarter turn. Rabbit and the Mandelbrot picture off the pages: shredded |
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
 | Inflated on three pages (the one above with a page for its hidden number) | Basilica: every bulb carries two bulbs in its own plane, two square to it, one at its tip; a small dent beside each new bulb. Rabbit, Twisted and Mandelbrot as the one above |
 | Inflated with standing bodies (Inflated with vertical bulbs, the height kept a height across the x axis) | Rabbit lying and standing are the same solid turned: separate round bodies, a body a third as wide above and below the middle body, not touching it, leaning to one side. Basilica as Inflated with vertical bulbs. Mandelbrot: round heart with four creases between the pages. Twisted: a lump with a column |
@@ -280,6 +306,9 @@ these attempts is the answer. Think from scratch.
 | The offset's whole height square sent to the hidden number away from the middle body | Julia bodies nearly round between the points where bodies meet; no standing bulbs in the Mandelbrot picture |
 | Each body's own start line worked out for every start, also for starts that never come to the middle body | Round bodies, and stray dust far from them |
 | The middle step told sharply by "both flat runs near 0" | Brings back bodies that stand where two bodies meet (Rabbit); a soft version of the test does not. Not built in |
+| Inflated on two pages with the turn's way following the side of 0 only | Every Julia solid has its half turn. Rabbit lying: separate bodies. Rabbit standing: a lump |
+| The same with the turn changing way smoothly in a narrow band | Rings on the Basilica, ringed lumps for the Rabbit |
+| The turn's way following the side of 0, and fading smoothly to nothing halfway between the pages | Lumps for the Rabbit lying and standing |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -316,5 +345,11 @@ these attempts is the answer. Think from scratch.
 - A cut can be clean where the solid is not, and a close view that looks along the heart's skin can lose a bulb that
   is there. Look at the solid from outside the bulb before believing either.
 - Do not pay c's height once a loop by its size alone. The sign and the turn it would have had are part of it.
+- A fault on the user's machine may not show here: pictures taken here are drawn on the processor. When the user
+  says a picture looks wrong, ask for a screenshot before explaining it.
+- A picture taken by script keeps a switch that an earlier picture of the same run set. Take switched pictures in a
+  run of their own.
+- Do not look for a smooth version of Inflated on two pages in three numbers that is also symmetrical: it has rings.
+  The tear, or a height that is a pair, are the two ways tried that avoid them.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

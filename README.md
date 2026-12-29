@@ -93,7 +93,8 @@ ray-traces a 3D fractal on the graphics card (WebGL 2), and it does not share co
   the lines of a c are drawn and while the picture is drawn; the page does not stand still for any of the three.
 - The row "Save picture, Copy link, Reset everything" stays at the foot of the settings. "Copy link" gives an
   address that opens the page with the same settings, formula, panels, sizes and view.
-- **On a phone**, or in a window as narrow as one, the two panels do not fit beside the pictures. The pictures stand
+- **On a phone**, in a window as narrow as one, or in a window that is taller than it is wide, the two panels do
+  not fit beside the pictures. The pictures stand
   on top, and a bar of three tabs at the bottom (Pictures, Settings, Formula) shows one panel at a time under them, or
   none. The tab of the panel that shows puts it away. The handle on top of the panel is dragged to give the panel more
   or less of the height. With the phone on its side the panel stands beside the pictures. The pictures stand one above
@@ -112,9 +113,10 @@ ray-traces a 3D fractal on the graphics card (WebGL 2), and it does not share co
 The formula panel shows the chosen formula as numbered nodes in three lists: before the iterations, every iteration,
 and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
-sets**, the same two as in the settings. The formula list has three parts, and each opens and shuts with a click:
+sets**, the same two as in the settings. In both places the formula list is let down by a click on the formula's
+name and goes again when a formula is picked. The formula list has three parts, and each opens and shuts with a click:
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with:
-Inflated, Inflated on two pages, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing
+Inflated, Inflated on two pages, Inflated on two pages made symmetrical, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing
 bodies, Inflated with a quarter-turned copy, Height pushes back along x, Height with a direction of its own),
 attempts we have discarded
 (shut to begin with: Blank, Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round);
@@ -304,6 +306,51 @@ in.
   side all the way round, and cancel when it changes side an odd number of times. This square does some of each,
   and the direction that does not inflate is where it changes from one to the other.
 - **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
+
+**Inflated on two pages, made symmetrical** is Inflated on two pages with one thing changed: which way its turn
+goes. Added on 29 December, at the user's request, to show what makes the solids of Inflated on two pages lopsided.
+It stands right under it in the list. Picture: `docs/img/two-pages-symmetrical.jpg`.
+
+- **What was lopsided, and the one term that does it.** The square of Inflated on two pages is
+  (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y)) with the turn t = y·h ÷ r. The parts x², x·y and x·h are the same
+  for a point and for the point opposite it, (−x, −y, −h). The parts t·h and t·y are not: t is the same for the
+  two, h and y are not. So off the pages a point and its opposite land in different places, where the flat square
+  sends them to one place, and the solid does not have the half turn that every flat Julia set has. The same term
+  has a hand: with y and h changed round it is the turn the other way, so a fractal standing up is not the fractal
+  lying down, turned. Measured on a grid of 96 × 96 × 96 places: the Basilica differs from itself turned half round
+  in 3.0% of its cells, the Rabbit in 57%, and the Rabbit standing differs from the Rabbit lying, turned, in 75%.
+- **The change.** The turn is t = hand · y·h ÷ r, with a hand that is +1 or −1: the sign of x, times +1 where c is
+  nearer the flat page than the upright page and −1 where it is nearer the upright one. Nothing else is touched.
+  With the sign of x, t changes sign from a point to its opposite, and the two land in one place. With c's page,
+  changing y and h round, in the point and in c, changes nothing.
+- **Measured on the same grid:** 0 cells differ in all three. The Basilica is the same left and right. The Rabbit
+  standing is the Rabbit lying, turned, and both are separate bodies with bodies standing on them: the hand is the
+  one that the standing Rabbit had in Inflated on two pages (the number of "What decides between a lump and
+  separate bodies" is 1.34 for both, where Inflated on two pages has 0.28 lying and 1.34 standing). The Mandelbrot
+  picture is the same on both pages.
+- **What it costs.** Where x = 0 the hand jumps, and off the pages the square is torn along that plane: the two
+  sides land half a turn about the x axis apart. For a c on the x axis the solid is its own image under that half
+  turn and nothing shows. Off the x axis it shows as frayed edges and loose flakes round the bodies (the Rabbit).
+  The stretched bulbs of Inflated on two pages are still there, on top of the bodies: beside the page that c is not
+  on, a step off the page still has two directions in which it does not grow (52° and 128° from +x).
+- **Why a tear, and not a smooth change.** In three numbers, take any square that is smooth and sends a point and
+  its opposite to one place. A small height beside the flat page then grows by an amount that changes sign from a
+  place to the place opposite it, so on every circle round 0 there is a place where the height does not grow at
+  all. With mirror images kept, that place is the y axis: the bulbs there are drawn out into rings round the x
+  axis, which is the quaternion. Tried: the hand going smoothly through 0 in a narrow band at x = 0 gives rings on
+  the Basilica and ringed lumps for the Rabbit. Inflated on two pages avoids the rings by treating a point and its
+  opposite differently; this entry avoids them with the tear. A square that is smooth, symmetrical and has no such
+  place needs the height to be a pair, which is what the entries with hidden numbers do.
+- **The node that is switched off** (first group, second node) takes the second factor from the point and not from
+  c: +1 where the point is nearer the flat page, −1 where it is nearer the upright one. Then a step off either page
+  grows at least as much as the page does, in every direction, and no bulb is stretched. The square is torn along
+  the two planes halfway between the pages as well. For a c on the x axis nothing of it shows: the Basilica is the
+  same after a quarter turn about the x axis (0 cells differ) and has small round bulbs all over, with no streaks.
+  Off the x axis the solid is shredded (the Rabbit), and so is the Mandelbrot picture off the pages.
+- **Tried and not kept:** the sign of x alone (the Rabbit lying is separate bodies, the Rabbit standing a lump: the
+  hand is right for one page only); the second factor fading smoothly to 0 halfway between the pages (lumps for
+  the Rabbit both ways).
+- **Drawn by walking to the solid** in both pictures.
 
 **Inflated with vertical bulbs** is z·z + c with the flat fractal on the flat page (h = 0) and on the upright page
 (y = 0), and between the pages a skin that settles: every bulb is a balloon, and the bulbs the flat fractal has along
@@ -568,6 +615,15 @@ place for place. Pictures: `docs/img/own-frame-mandelbrot.jpg`, `docs/img/own-fr
   Mandelbrot picture. The own line worked out for every start, also for starts that never come to the middle body:
   stray dust far from the bodies. A sharper test for the middle step ("both flat runs near 0"): it brings back
   bodies that stand where two bodies meet, which the soft test destroys; not built in.
+- **A fault on one graphics chip, not found on two others.** The user's chip drew the Mandelbrot picture of this
+  entry as a plain grey ball of radius 2.5 (everything inside the ball that rays are walked in), and the Julia
+  picture with the colours of no cycle found. Both pictures that fail follow the path of 0; the Julia picture, whose
+  paths do not start at 0, had the right shape. Two renderers that draw on the processor (SwiftShader and Mesa) draw
+  both pictures as they should be, and the rule run in 32-bit numbers on 4,000 places gives no broken number. So the
+  cause is not known. Changed on 29 December all the same, as the likeliest two causes: the one power in the rule,
+  taken of exactly 0 on the first step of a path that starts at 0, is now three multiplications (also in Inflated
+  with a turned height); and a path whose numbers break is now read as "has left" from the number's own bits, on
+  every chip (before, a chip was free to read it as "stays"). Not confirmed on the user's chip.
 
 **Inflated with a turned height** (discarded on 29 December: the user found its surfaces hard to read for stray dust
 and saw no bulbs on them; Inflated in each bulb's own frame replaces it) is z·z + c on five numbers, added on 28 December: x, y, a height pair (h, u) and
