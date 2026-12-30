@@ -310,17 +310,18 @@ in.
   and the direction that does not inflate is where it changes from one to the other.
 - **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
 
-**Inflated on two pages, made symmetrical** is Inflated on two pages with five things changed: which way its turn
+**Inflated on two pages, made symmetrical** is Inflated on two pages with six things changed: which way its turn
 goes, the line its square is done about, its height, which is a pair with a hidden number, the size of its
-turn, and a second line near 0 for a c on a bulb of the ball round −1. Added on 29
+turn, a second line near 0 for a c on a bulb of the ball round −1, and the plane the line lies in. Added on 29
 December, at the user's request, to show what makes the solids of Inflated on two pages lopsided; changed later that
 day, after the user saw that its first form kept the wrong half of the Basilica; changed once more, for the solids
 off the x axis; and twice more that day, for the Mandelbrot picture. It stands right under Inflated on two pages in
-the list. The fifth change is of 30 December. Pictures: `docs/img/two-pages-symmetrical.jpg` (the Basilica; its
+the list. The fifth and the sixth change are of 30 December. Pictures: `docs/img/two-pages-symmetrical.jpg` (the Basilica; its
 Rabbit is the entry before the second change), `docs/img/two-pages-own-line.jpg` (off the x axis, before and after
 the second change), `docs/img/two-pages-pair.jpg` (the Mandelbrot picture, before the third change and now),
-`docs/img/two-pages-pair-julia.jpg` (the Julia pictures now) and `docs/img/two-pages-near-line.jpg` (three bulbs on
-the ball round −1, before and after the fifth change).
+`docs/img/two-pages-pair-julia.jpg` (the Julia pictures now), `docs/img/two-pages-near-line.jpg` (three bulbs on
+the ball round −1, before and after the fifth change), `docs/img/two-pages-line-in-space.jpg` (the Mandelbrot
+picture before and after the sixth change) and `docs/img/two-pages-skin.png` (a map of the heart's skin).
 
 - **What was lopsided, and the one term that does it.** The square of Inflated on two pages is
   (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y)) with the turn t = y·h ÷ r. The parts x², x·y and x·h are the same
@@ -363,8 +364,9 @@ the ball round −1, before and after the fifth change).
   the point c leaves alone, which is the next body's own line, so what is true of the middle body about its line is
   carried to every other body. Each body is then roughly its own mirror image across the tears, as the Basilica's
   bodies are exactly, and the hand can follow the point's own page off the x axis too.
-- **A c with a height.** The line lies in the page c is nearer to, flat or upright, and the square is done with y
-  and h changed round where that is the upright page. The two pages are treated alike. Of the two ways along the
+- **A c with a height.** Until the sixth change the line lay in the page c is nearer to, flat or upright; since
+  then it lies in c's own plane (below). The square is done with y and h changed round where c is nearer the
+  upright page. The two pages are treated alike. Of the two ways along the
   line, the rule takes the one away from the point c leaves alone; in the Julia picture of a flat c the two ways
   give the same solid.
 - **The third change: the height is a pair.** Off its page the point has two numbers where it had one: the height
@@ -408,8 +410,8 @@ the ball round −1, before and after the fifth change).
   0.61 at 15°, 30° and 45° from the flat page. The disc round −1 is a ball with bulbs. The bulbs of period 3, 4 and 5
   are balls with a tip bulb and small bulbs on them, on the flat page and on the upright page alike: seen along
   the x axis the bulb of period 3 shows four times round the heart. Cut along a page tilted 10° to 44° about the x
-  axis, the heart is whole and has no bulbs: the bulbs stand on the two pages only, and the heart has a thin
-  crease halfway between them, where the line changes page. The skin is rough at 24 rounds and cleaner at 80.
+  axis, the heart is whole and has no bulbs: the bulbs stand on the two pages only. Before the sixth change the
+  heart had a groove halfway between them. The skin is rough at 24 rounds and cleaner at 80.
 - **The fifth change: a second line near 0** (30 December). The line of the second change is the middle body's own
   line because the point c leaves alone is where the bodies of c's cycle meet. That holds for a c in a bulb on the
   heart. For a c in a bulb on the ball round −1 the bodies meet somewhere else: at the two points that c's rule
@@ -443,7 +445,67 @@ the ball round −1, before and after the fifth change).
   neighbours at a point of a longer cycle, and no short formula gives that point: there the line still has to come
   out of the run. The line jumps at the rim of the ball round −1. A c away from the centre of one of these bulbs
   (−1.125 + 0.26·i) is still shredded. And the rule now reads two points from c and holds a test.
-- **Why the heart is bare between the pages** (30 December, measured at x = −0.12). The heart's cycle is there:
+- **The sixth change: the line lies in c's own plane** (30 December; `docs/img/two-pages-line-in-space.jpg`). Until
+  then the line was worked out from the part of c in its nearer page, and the rest of c was added to the pair at
+  every step. For a c halfway between the pages that rest is as large as the part the line was read from. Now the
+  line is the line through 0 and the point c leaves alone in space. That point lies in the plane through the x axis
+  and c, and so does the line. The point is turned to the line inside that plane, squared, and turned back by twice
+  as much. The two pages keep their places: with (kv, kw) the direction of c's sideways part seen from its nearer
+  page, the point's part across the line inside c's plane and its part off that plane are turned back by that tilt,
+  and those are b and o. The hand and the turn still tell the flat and the upright page from the planes between.
+  The point c leaves alone is then left alone by this rule too, for every c (worked through on the processor: it
+  moves by 2·10⁻⁹ in a step), and c has no part off its own plane to add.
+- **What the sixth change leaves alone.** For a c on a page the tilt is 0 and every number is as before. Checked in
+  the tool on 20 Julia pictures (the thirteen named sets, the Rabbit standing, period 5, a bulb on the ball round
+  −1 lying and standing, 0.2 + 0.3·i, the Rabbit mirrored, period 4 standing): 0 or 2 pixels of 166,920 differ from
+  the tool before. With the first switched-off node on, the Mandelbrot picture is the old one (0 and 2 pixels).
+- **What it does to the Mandelbrot picture.** How far the heart reaches from the x axis, on a page and at tilts of
+  15°, 30° and 44°: at x = −0.12 it was 0.646, 0.609, 0.605, 0.611 and is 0.646, 0.620, 0.615, 0.615; at x = −0.55
+  it was 0.469, 0.395, 0.392, 0.407 and is 0.469, 0.427, 0.420, 0.421; at x = 0.20 it was 0.540, 0.491, 0.473,
+  0.413 and is 0.540, 0.506, 0.511, 0.513. Across the heart's front at x = 0.28, of the 452 places that belong to
+  the heart on a page, 389, 357 and 93 belonged to it at the three tilts; now 421, 424 and 431 do. Seen along the x
+  axis the heart is a round disc where it had four deep grooves. The heart is still a twentieth to a tenth short
+  between the pages: the cycle holds there, and the run of 0 does not reach it (next point but one).
+- **What it costs.** Two things show in the pictures. Thin plates stand out from the front of the heart on the
+  diagonals: 4% outside the skin the run of 0 still settles on a single point out to 20° of the way round the
+  heart's edge on a diagonal, where on a page it does so to 11°; that point is the other of the two points c leaves
+  alone, which the line does not go through. And thin coloured bands lie on the heart's skin, running from each
+  bulb on a page toward the diagonals (the next two points say what they are).
+- **The heart's skin, measured** (30 December; the rule worked through on the processor). Take a place on the flat
+  heart's edge and spin it about the x axis by any angle. The four numbers that say how a small step beside the
+  cycle point grows in one step all have size 1.000 there, at every tilt tried: the skin of the heart is the flat
+  heart spun about the x axis, exactly. The step turns by two angles. Where the flat step turns by 120° they are
+  120.0° and 120.0° on a page, 117.6° and 122.6° at a tilt of 5°, 113.1° and 128.0° at 15°, 107.4° and 137.1° at
+  30°, 103.2° and 146.4° at 44°. Where it turns by 90°: 86.6° and 93.6°, 80.4° and 101.6°, 72.8° and 114.9°, 67.3°
+  and 128.8°. By 72°: 68.1° and 76.2°, 61.2° and 85.5°, 53.0° and 101.4°, 47.5° and 118.1°. By 144°: 142.5° and
+  145.6°, 139.7° and 148.9°, 136.1° and 154.4°, 133.4° and 160.0°.
+- **Why the bulbs stand on the two pages only** (`docs/img/two-pages-skin.png`). A bulb of period q is born on the
+  skin where a small step comes back to itself after q steps: where its angle is a whole number of q-ths of a turn.
+  On a page both angles are the flat angle, so both fit where the flat bulb stands. Off the page they move apart,
+  one each way, and at that ring of the heart neither fits. Mapped 4% outside the skin, at every tilt: the bulb of
+  period 3 reaches 5° to either side of its page, about as far as it reaches along the page, which is why it is a
+  ball; from there to the next page the run of 0 leaves, at every place from 30° to 170° round the heart's edge.
+  Where one of the two angles fits and the other does not (two lines on the skin that leave each page bulb as a V,
+  one toward the front and one toward the back) a cycle holds in a thin layer only: those are the coloured bands.
+  The same coupling that pulls the two angles apart carries the run of 0 out of c's own plane at its second step
+  (at x = −0.12, 30° of tilt, 0.63 from the x axis: 0.09 off the plane and 0.13 into the hidden number, from a
+  first step of 0.24), and the run misses the cycle in the outer twentieth of the heart.
+- **Tried for bulbs between the pages, and not kept** (maps of the skin; the first also as a solid at 80 rounds).
+  *The pair turned further at every step, by twice, four and eight times c's tilt.* One of the two angles then
+  stays at the flat angle (twice: 119.4° to 120.0° from 0° to 35° of tilt) and the bulb of period 3 no longer ends
+  5° from its page: it runs on to 40° (twice) or 22° (four times). As a solid it is a band round the heart, on the
+  way to a ring. The plates at the heart's front are gone with it. Eight times: a plate of the heart along the
+  whole diagonal. So the entry's own turning of the pair is the one that keeps a bulb shortest round the heart:
+  with it the two angles leave the flat angle equally fast. *The whole point turned about c's line at every step,
+  by once, twice and four times c's tilt.* The two angles move apart faster, one toward 0 and one toward half a
+  turn, and the heart and the ball round −1 grow out between the pages as wide wedges while the bulbs on the pages
+  get thinner. *What c adds where the hand asks which page is nearer, taken from c's whole distance from its
+  line:* no change to speak of.
+- **What that says about the next step** (worked out on paper, not tested). In this rule a round bulb stands where
+  the two angles agree. They agree along whole pages because one number pulls them apart, the tilt, and one number
+  is 0 along a line on the skin. A bulb between the pages needs the two angles to agree at a single place of the
+  skin, and that takes two numbers that are 0 together there.
+- **Why the heart was dented between the pages, before the sixth change** (30 December, measured at x = −0.12). The heart's cycle is there:
   carried outward from a neighbouring place it holds to 0.645 from the x axis at tilts of 5°, 15°, 30° and 44° from
   the flat page, the same as on the page. The run that starts at 0 stops reaching it at 0.605 to 0.62: c's height
   is added to the pair at every step, the pair grows from loop to loop (0.16 to 0.45 in 15 steps in the run
@@ -455,11 +517,11 @@ the ball round −1, before and after the fifth change).
   and 142.0° (44°): apart by 0.69 to 0.72 of the cycle point's own lift, each way. A bulb's cycle is born where a
   pair has made a whole number of turns, and it holds only if the other pair agrees. They agree on the pages.
   Turning the pair the other way gives the same numbers; not turning it loses the cycle at 0.46 at a tilt of 5°.
-- **The heart across** (cuts of y against h at one x). At x = −0.12 it is round. At x = −0.55 it is a diamond: c's
+- **The heart across, before the sixth change** (cuts of y against h at one x). At x = −0.12 it is round. At x = −0.55 it is a diamond: c's
   height and c's sideways part add up, where a ball needs their squares to add up, as in two flat runs side by
   side. At x = 0.28 it is two lobes with a groove along the diagonal that reaches in to the x axis: the flat heart's
-  cusp, carried up between the pages. The thin crease named below is the narrow end of that groove.
-- **An extra turn of the pair, tried and not kept.** Nothing done to the pair's direction changes a Julia picture
+  cusp, carried up between the pages. The sixth change took the groove and most of the diamond away.
+- **An extra turn of the pair, tried and not kept, before the sixth change.** Nothing done to the pair's direction changes a Julia picture
   of a flat c, so this is free to try. With one fixed extra turn at every step, for every c: a bulb stands upright
   only where its period times the turn is a whole number of turns (a third of a turn: period 3 upright and taller,
   period 4 a leaning wedge; a quarter and a half: the other way round), and the heart's dent moves round the heart
@@ -471,7 +533,10 @@ the ball round −1, before and after the fifth change).
   built in.
 - **A Julia picture whose c has a height** changes with the pair. The Rabbit with 0.05 added to c's height was two
   sets of bodies laid over each other; it is one set of clean bodies. A Rabbit c turned 45° about the x axis was
-  shredded dust; it is empty, since that c is now outside the Mandelbrot solid (no bulb stands there).
+  shredded dust; it is empty, since that c is now outside the Mandelbrot solid (no bulb stands there). Since the
+  sixth change, at 32 rounds: −1 with 0.1 sideways and 0.1 up gives the Basilica's bodies a little cleaner, with
+  fewer loose bits; 0.2 with 0.2121 sideways and 0.2121 up gives a rounder ball, still crumpled and cut by flat
+  steps; the Rabbit's c turned 45° or 20° about the x axis gives an empty picture, as before.
 - **Measured on the same grid.** A c on the x axis: 0 cells differ from the entry as it was (Basilica, San Marco),
   and the Basilica is the same after a quarter turn about the x axis. Rabbit and Twisted: 0 cells differ from the
   solid turned half round, 0 from its mirror image in the flat page, and 0 between standing and lying, turned.
@@ -482,9 +547,10 @@ the ball round −1, before and after the fifth change).
   Inflated: its bodies are that small in the flat set.
 - **What is left.** Creases on the bodies off the x axis, most on the middle one: the bodies are their own mirror
   images only roughly. Loose dust round period 5. Between the pages the bulbs are ovals, on the Basilica too. A c
-  on the heart's edge (the Siegel disc) is a cloud. Halfway between the pages the line jumps from one page to the
-  other: the Mandelbrot heart has a crease there, and its disc round −1 has wedges of other periods. In the
-  Mandelbrot picture the bulbs stand on the two pages only. Its skin is rough. A bulb on a bulb has its own line
+  on the heart's edge (the Siegel disc) is a cloud. Halfway between the pages the roles of the two pages change
+  over: the Mandelbrot heart has thin plates at its front there and a thin seam, and its disc round −1 has wedges
+  of other periods. Thin coloured bands lie on the heart's skin. The heart is a twentieth to a tenth short between
+  the pages. In the Mandelbrot picture the bulbs stand on the two pages only. Its skin is rough. A bulb on a bulb has its own line
   only on the ball round −1. And the rule reads a line from c, which no entry before it in the two-pages family
   did; since the fifth change it reads two points from c and holds a test.
 - **A c inside the heart, off the x axis: surveyed, not fixed** (30 December; `docs/img/two-pages-heart-inside.jpg`).
@@ -518,9 +584,11 @@ the ball round −1, before and after the fifth change).
   the Basilica and ringed lumps for the Rabbit. Inflated on two pages avoids the rings by treating a point and its
   opposite differently; this entry avoids them with the tear. A square that is smooth, symmetrical and has no such
   place needs the height to be a pair, which is what the entries with hidden numbers do.
-- **The four nodes that are switched off.** Before the iterations, second node of the group: the line back on the
+- **The five nodes that are switched off.** Before the iterations, second node of the group: the line back in the
+  page c is nearer to, with the rest of c added as a height, the entry as it was before the sixth change. Fourth
+  node: the line back on the
   x axis for every c, the entry as it was before the second change, with c counting 4 times beside the point. The
-  Rabbit is then frayed and Twisted a lump. Fourth node of that group: one line at every distance from 0, the
+  Rabbit is then frayed and Twisted a lump. Sixth node of that group: one line at every distance from 0, the
   entry as it was before the fifth change. In the group of the pair: the single height back, the entry as it was
   before the third change. In the group of the turn: the larger turn t = hand·b·w ÷ r back, the entry as it was
   before the fourth change, and the Julia pictures as `docs/img/two-pages-own-line.jpg` shows them.
@@ -558,7 +626,8 @@ the ball round −1, before and after the fifth change).
 - **Drawn by walking to the solid** in both pictures.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
-right under it in the tool. The line, the pages and the pair are the symmetrical entry's own. Pictures:
+right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
+was before that entry's sixth change (in the page c is nearer to). Pictures:
 `docs/img/two-pages-no-tear-julia.jpg`, `docs/img/two-pages-no-tear-mandelbrot.jpg` and, cut by cut,
 `docs/img/two-pages-no-tear-cuts.jpg` (rows: the symmetrical entry, this entry, this entry with its switch on).
 

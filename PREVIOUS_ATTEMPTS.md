@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December and three times on 30 December.
+28 December, seven times on 29 December and four times on 30 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -16,7 +16,7 @@ these attempts is the answer. Think from scratch.
   each bulb's own frame** (last in this list, and the only one with standing bulbs off the x axis in a clean picture).
   The user, 29 December, prefers the design of **Inflated on two pages** to all of these; its symmetrical version,
   right under it in the tool, is the entry the last rounds worked on (the end of this list); a version without a
-  tear stands under that since 30 December. The first two give
+  tear stands under that since 30 December. The user, 30 December: the symmetrical one is the better of the two. The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -336,6 +336,36 @@ these attempts is the answer. Think from scratch.
   of 0 in the Mandelbrot picture wants it turned as the flat part turns. That is the choice the switch makes.
 - Found with it: halfway between the pages the new rule adds nothing, so the flat fractal shows there a third time.
   That is where the Basilica's four extra bulbs come from. It holds only with the line on the x axis.
+- The user, 30 December, on the entry without a tear: the symmetrical entry was better. Keep trying on that one.
+- Found 30 December, measured: the four grooves in the symmetrical entry's Mandelbrot heart came from where its line
+  lay. The line was read from the part of c in the page c is nearer to, and the rest of c was added as a height at
+  every step. Halfway between the pages that rest is as large as the part the line was read from, and the run of 0
+  was thrown off before it came near the cycle.
+- Changed 30 December, in the tool. In **Inflated on two pages, made symmetrical** the line now lies in c's own
+  plane, the plane through the x axis and c, and the two pages keep their places. The point c's rule leaves alone
+  is then left alone by the rule in space, for every c. Twenty Julia pictures of a c on a page are the same pixel
+  for pixel. Mandelbrot: the grooves are gone, and seen along the x axis the heart is a round disc. A switched-off
+  node puts the old line back. The entry without a tear keeps the old line. The README has the numbers.
+- Left over in that change: thin plates stand out at the heart's front on the diagonals; thin coloured bands lie
+  on the heart's skin; the heart is still a twentieth to a tenth short between the pages; the bulbs stand on the
+  two pages only; Julia pictures of a c between the pages are only a little better.
+- Found 30 December, measured with the rule worked through on the processor: the skin of that entry's heart is the
+  flat heart spun about the x axis, exactly. On the skin a small step beside the cycle point turns by two angles.
+  On a page the two are the same angle. Off a page they move apart, one each way, by about half a degree for each
+  degree of tilt where it was measured.
+- Found with it: a bulb is born on the skin where an angle fits the bulb's period. On a page both fit, and a round
+  bulb stands. Between the pages neither fits at the ring where the flat bulb stands: that is why the heart is bare
+  there. Where one fits and the other does not, a cycle holds in a thin layer only: those are the coloured bands.
+  The README has the table and a map (`docs/img/two-pages-skin.png`).
+- Found with it: the same coupling that pulls the two angles apart carries the run of 0 out of c's own plane at
+  its second step. That is why the heart stays a little short between the pages.
+- Tested 30 December, outside the tool (table below): turning the pair further by an amount that follows c's tilt
+  keeps one angle at the flat angle and draws each bulb out round the heart, on the way to a ring. Turning the
+  whole point about c's line pulls the angles apart faster, and the heart and the ball round −1 grow wedges
+  between the pages. The entry's own turning of the pair is the one that keeps a bulb shortest round the heart.
+- Worked out on paper, 30 December, not tested: in this family a round bulb stands where the two angles agree. One
+  number pulls them apart, the tilt, and one number is 0 along whole lines of the skin: the pages. Bulbs at single
+  places between the pages need two numbers that are 0 together there.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -355,12 +385,13 @@ these attempts is the answer. Think from scratch.
 |---|---|
 | Inflated | Balls with bulbs on the waist only |
 | Inflated on two pages | See README; superseded by the next entry |
-| Inflated on two pages, made symmetrical (the turn's way follows the side of 0 the point is on and the page the point is nearer to; everything measured from c's own line, through 0 and the point c's rule leaves alone, in the page c is nearer to; the height a pair with a hidden number, turned at every step by the angle of the flat part; the turn sized so that a step off a page grows as much as the page, and growing evenly with the angle from the nearer page; for a c on a bulb of the ball round −1 a second line near 0, through the nearer of the two points c's rule swaps) | Basilica and San Marco: round bulbs on top and round the waist, left and right, none stretched, the same after a quarter turn; small round bulbs between the pages. Rabbit, Twisted, periods 4 and 5: separate bodies laid out as the flat sets, round and full, round bulbs on top and round the waist, some creases, some loose dust on period 5. Rabbit standing is the Rabbit lying, turned. A c a little off the x axis: round bulbs and creases. Kokopelli: a string of small beads, as in Inflated. A c on the heart's edge: a cloud. A c at the centre of a bulb on the ball round −1: separate bodies laid out as the flat set, frayed for the smaller bulbs. Mandelbrot: a round heart with a thin crease halfway between the pages, the disc round −1 a ball with bulbs, the bulbs of period 3, 4 and 5 balls as tall as wide with a tip bulb and small bulbs, on the two pages only; rough skin at 24 rounds, cleaner at 80 |
+| Inflated on two pages, made symmetrical (the turn's way follows the side of 0 the point is on and the page the point is nearer to; everything measured from c's own line, through 0 and the point c's rule leaves alone, in c's own plane, with the two pages kept in place; the height a pair with a hidden number, turned at every step by the angle of the flat part; the turn sized so that a step off a page grows as much as the page, and growing evenly with the angle from the nearer page; for a c on a bulb of the ball round −1 a second line near 0, through the nearer of the two points c's rule swaps) | Basilica and San Marco: round bulbs on top and round the waist, left and right, none stretched, the same after a quarter turn; small round bulbs between the pages. Rabbit, Twisted, periods 4 and 5: separate bodies laid out as the flat sets, round and full, round bulbs on top and round the waist, some creases, some loose dust on period 5. Rabbit standing is the Rabbit lying, turned. A c a little off the x axis: round bulbs and creases. Kokopelli: a string of small beads, as in Inflated. A c on the heart's edge: a cloud. A c at the centre of a bulb on the ball round −1: separate bodies laid out as the flat set, frayed for the smaller bulbs. Mandelbrot: a round heart, a round disc seen along the x axis, a twentieth to a tenth short between the pages, with thin plates at its front on the diagonals and thin coloured bands on its skin; the disc round −1 a ball with bulbs, the bulbs of period 3, 4 and 5 balls as tall as wide with a tip bulb and small bulbs, on the two pages only; rough skin at 24 rounds, cleaner at 80 |
+| The same with its switch for the line in the nearer page on (the rest of c added as a height at every step: the entry as it was until 30 December) | The same pictures for a c on a page. Mandelbrot: four deep grooves in the heart between the pages, the heart a diamond across at its back |
 | The same with its switch for the single height on (the entry as it was until late on 29 December) | The same Julia solids for a c with no height. Mandelbrot: a rough lump, a square seen along the x axis; bulbs of period 3 and 5 thin fins |
 | The same with its switch for the larger turn on (the turn of Inflated on two pages; the entry as it was until late on 29 December) | Mandelbrot: bulbs flatter the longer their cycle is. Rabbit's bodies thinner, with more creases. Basilica: a few larger oval bulbs between the pages |
 | The same with its switch for the one line on (no second line near 0: the entry as it was until 30 December) | The same pictures for every named Julia set. A c on a bulb of the ball round −1: a shredded cloud. Mandelbrot: the bulbs on the ball round −1 are squashed cushions with seams |
 | The same with its switch on (the line on the x axis for every c: the entry as it was until late on 29 December) | The same Basilica and San Marco. Rabbit: separate bodies with bodies standing on them, frayed edges and loose flakes. Twisted and period 4: lumps. Period 5: shredded. Mandelbrot: a rough lump |
-| Inflated on two pages, without a tear (the symmetrical entry's line, pages and pair; the turn between the pages goes into the hidden number and never changes way; the pair is turned to c's line and back as the flat part is) | At 32 to 40 rounds for Julia, 80 for Mandelbrot. Basilica and San Marco: eight bulbs of one size round each body seen along the x axis, bulbs on top, short scratches on the skin. A c inside the heart off the x axis: a smooth body like a shell. Siegel disc: one smooth striped body. Rabbit, Twisted, periods 4 and 5, Rabbit standing: the symmetrical entry's separate bodies with extra curved fins. Kokopelli and Airplane: the same beads. Mandelbrot: heart round across, no grooves; bulbs on the two pages only, ridged like stacked discs; thin bands of other periods along the pages |
+| Inflated on two pages, without a tear (the symmetrical entry's line as it was before it lay in c's own plane, its pages and its pair; the turn between the pages goes into the hidden number and never changes way; the pair is turned to c's line and back as the flat part is) | At 32 to 40 rounds for Julia, 80 for Mandelbrot. Basilica and San Marco: eight bulbs of one size round each body seen along the x axis, bulbs on top, short scratches on the skin. A c inside the heart off the x axis: a smooth body like a shell. Siegel disc: one smooth striped body. Rabbit, Twisted, periods 4 and 5, Rabbit standing: the symmetrical entry's separate bodies with extra curved fins. Kokopelli and Airplane: the same beads. Mandelbrot: heart round across, no grooves; bulbs on the two pages only, ridged like stacked discs; thin bands of other periods along the pages |
 | The same with its switch on (the pair not turned with the line) | The same pictures for a c on the x axis. Rabbit, Twisted, period 4: as clean as the symmetrical entry. Mandelbrot: the bulb of period 3 drawn out into a band round the heart, thin shells of other periods on the heart, loose bulbs of period 4 between the pages |
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
 | Inflated on three pages (the one above with a page for its hidden number) | Basilica: every bulb carries two bulbs in its own plane, two square to it, one at its tip; a small dent beside each new bulb. Rabbit, Twisted and Mandelbrot as the one above |
@@ -484,6 +515,9 @@ these attempts is the answer. Think from scratch.
 | The entry without a tear with the pair not turned and the line taken the other way round (cuts only) | The Mandelbrot heart is thin between the pages, a star with four points across |
 | The entry without a tear with the Julia start height turned to c's line, or to the direction from the point c's rule leaves alone | The first cleans the middle body and leaves fins on the others. The second does the same and takes the Basilica's bulbs between the pages away |
 | The same family with c's height added along the line joining the two points c's rule leaves alone, both ways round (cuts only) | One way clean, the other with fringes that never settle |
+| The symmetrical entry, its line in c's own plane, with the pair turned further at every step by twice, four or eight times c's tilt (maps of the heart's skin; twice also as a solid) | Twice: the bulb of period 3 runs round the heart to 40° from its page, a band; no plates at the heart's front. Four times: to 22°. Eight times: a plate of the heart along the whole diagonal |
+| The same entry with the whole point turned about c's line at every step by once, twice or four times c's tilt (maps only) | The heart and the ball round −1 grow wide wedges between the pages; the bulbs on the pages get thinner |
+| The same entry with what c adds to the test for the nearer page taken from c's whole distance from its line | No change to speak of |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -501,8 +535,8 @@ these attempts is the answer. Think from scratch.
   not. A c in the middle of a bulb off the x axis with large standing bulbs has not been found yet; a c near the
   rim of a bulb (tried: −1 + 0.2i) gives pointed bodies with and without the line and tells nothing.
 - A line worked out from the flat part of c spoils the Mandelbrot picture, where c has a height.
-- A line read from the page c is nearer to keeps the two pages alike and shreds a c halfway between them. That is
-  the open fault of the symmetrical entry's line.
+- A line read from the page c is nearer to keeps the two pages alike and shreds a c halfway between them. That was
+  the fault of the symmetrical entry's line until 30 December; it now lies in c's own plane.
 - A line read from c has two ways along it. Check both in the Mandelbrot picture: the Julia pictures of a flat c
   do not tell them apart.
 - Small beads are not always a fault. Draw the same c in plain Inflated first: Kokopelli's bodies are that small.
@@ -568,5 +602,15 @@ these attempts is the answer. Think from scratch.
 - Do not look for a start height that makes up for a turned pair. Two were tried on 30 December; each cleans one
   body and not the others. The reason given on paper, not tested: the bodies round the point c's rule leaves
   alone are wide, and a start that is right at a body's centre is wrong at its edges.
+- A map of the heart's skin (which cycle the run of 0 reaches a little outside the skin, at every tilt) takes half
+  a minute on the processor and says where bulbs stand before a solid is drawn. Draw it before building anything
+  meant to move bulbs.
+- Do not look for bulbs between the pages by turning the pair, or the point, by an amount read from c's tilt. One
+  angle kept at the flat angle gives bands on the way to rings; the angles pulled far apart give wedges of the
+  heart.
+- A heart that is round seen along the x axis can still be short between the pages. Measure its reach at a few
+  tilts against its reach on a page.
+- A cycle that holds is not enough: the run of 0 has to reach it. Between the pages the run leaves c's own plane
+  at its second step.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

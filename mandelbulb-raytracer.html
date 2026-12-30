@@ -4044,7 +4044,8 @@ function loadHash() {
     }
     for (const k of ['v1', 'v2']) if (d.progs[k] && !d.progs[k].pre.some(n => n.type === 'lines')) delete d.progs[k];          // (Versions 1 and 2 as they were before they had the lines of c)
     if (d.progs.ownf && !JSON.stringify(d.progs.ownf.iter).includes('wr*wr')) delete d.progs.ownf;          // (the entry as it was before every step was taken about its body's centre)
-    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('wt = near')) delete d.progs.infl2s;          // (the entry as it was before its line was handed over near 0)
+    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('tq = cw')) delete d.progs.infl2s;          // (the entry as it was before its line lay in c's own plane)
+    if (d.progs.infl2t && !JSON.stringify(d.progs.infl2t).includes('tq = cw')) delete d.progs.infl2t;          // (it is built from the same nodes)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
