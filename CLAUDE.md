@@ -1,5 +1,10 @@
 # Notes for Claude
 
+Read the user's own brief first: what they are after, how they want the work
+approached, and their comments that nobody has acted on yet.
+
+@ORIGINAL_BRIEF.md
+
 Before working on the 3D Mandelbrot/Julia solid, read the list of what has
 already been tried. It is short and high level on purpose.
 

@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December and seven times on 30 December.
+28 December, seven times on 29 December and eight times on 30 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -419,6 +419,13 @@ the one it was made from, named as the next step. The old one stays until the us
 - Tested 30 December, outside the tool, two ways to more bulbs between the pages (table below): the turn sized so
   that the angle about the line doubles everywhere, and two flat runs with every place read as two flat points
   turned opposite ways about 0. The first gives rings, the second bars and corners.
+- The user, 30 December, with the eight steps side by side: the direction after step 4 or 5 looks off track. The
+  seams in the Mandelbrot picture show "from iteration 3" (step 3, or the picture at 3 rounds: not settled which).
+  They expect the seams to be easier to fix there, and that fixing them may fix the other surface faults. Not
+  acted on.
+- The user, 30 December, on the list of approaches: it shows and hides a part of the menu. They expect a list drawn
+  over everything. Not acted on.
+- The user's first message of this thread is in `ORIGINAL_BRIEF.md`, word for word, with those two comments.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
