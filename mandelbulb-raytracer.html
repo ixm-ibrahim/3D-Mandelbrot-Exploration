@@ -124,7 +124,10 @@ button.twist:hover{color:var(--text);border-color:var(--line)}
 .node.grp>.nhead>small{color:var(--dim);font-size:11.5px;white-space:nowrap}
 /* the list of formulas: three containers that open and shut */
 .flist{margin:2px 0 4px}
-.flist[hidden]{display:none}
+/* ... let down over everything else on the page, under the button that asked for it */
+.fpop{position:fixed;z-index:60;margin:0;padding:4px 8px 6px;background:var(--panel);border:1px solid var(--acc);border-radius:7px;box-shadow:0 14px 44px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.5);overflow-y:auto;overscroll-behavior:contain}
+.fpop button{white-space:normal;line-height:1.35}
+.fpop button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .flist details{border:1px solid var(--line);border-radius:5px;padding:3px 7px;margin:4px 0;background:#10141b}
 .flist summary{margin-bottom:3px;font-size:12.5px}
 .flist summary small{font-weight:400;color:var(--dim);margin-left:6px}
@@ -4596,7 +4599,7 @@ const views = () => [VM, VJ].filter(v => !v.el.hidden);
 const touchAll = () => { VM.touch(); VJ.touch(); stateChanged(); };
 const refreshers = [], nodeRefreshers = [];
 let refreshTo = refreshers;          // where a control that is being made puts what redraws it
-const syncUI = () => { refreshers.forEach(f => f()); nodeRefreshers.forEach(f => f()); };
+const syncUI = () => { refreshers.forEach(f => f()); nodeRefreshers.forEach(f => f()); if (fPop) fPop.show(); };
 
 let hashTimer = 0;
 // the address holds the state; of the formulas only those whose nodes are not as they come
@@ -4726,13 +4729,30 @@ function cPicker() {
 const cShown = () => document.querySelectorAll('select.cpick').forEach(s => s._show());          // c was changed by a slider: the lists say which c it is now
 // which part of the list of formulas a formula stands in
 const kindOf = k => (FORMULAS[k].kind === 'known' ? 'known' : (S.filed[k] === 'now' || S.filed[k] === 'old' ? S.filed[k] : FORMULAS[k].kind));
-// The list of formulas in its three parts, each a container that opens and shuts by a click on its name (S.fOpen:
-// which are open; when the page opens, the attempts that are worked on). The same list stands in the settings and,
-// under the name of the formula, on top of the formula panel.
-let fDrop = false, fDropS = false;                // the list on top of the formula panel is let down; the one in the settings
-function pickFormula(k) { if (!FORMULAS[k]) return; fDrop = false; fDropS = false; S.formula = k; if (FORMULAS[k].iter && S.iter < FORMULAS[k].iter) S.iter = FORMULAS[k].iter; rebuild(); buildNodes(); syncUI(); }
-function formulaList() {
-  const box = h('div', { class: 'flist' }); let sig = null;
+// The list of formulas. It is let down by a click on the name of the formula (in the settings, and on top of the
+// formula panel), over everything else on the page: under the name, or above it where there is more room. It goes
+// when a formula is picked, on a click anywhere else, and on Escape. In it the formulas stand in three parts, each
+// a container that opens and shuts by a click on its name (S.fOpen: which are open; when the page opens, the
+// attempts that are worked on).
+let fPop = null;                                  // the list that is let down: { box, btn, show }, or none
+function closeFormulaList(focus) {
+  if (!fPop) return;
+  const { box, btn } = fPop; fPop = null; box.remove();
+  btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false');
+  if (focus && btn.isConnected) btn.focus();
+}
+function pickFormula(k) { if (!FORMULAS[k]) return; closeFormulaList(); S.formula = k; if (FORMULAS[k].iter && S.iter < FORMULAS[k].iter) S.iter = FORMULAS[k].iter; rebuild(); buildNodes(); syncUI(); }
+function placeFormulaList() {
+  if (!fPop) return;
+  const { box, btn } = fPop; if (!btn.isConnected) { closeFormulaList(); return; }
+  const r = btn.getBoundingClientRect(), W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, m = 8, w = Math.min(W - 2 * m, Math.max(r.width, 440));
+  const below = H - r.bottom - m - 4, above = r.top - m - 4, up = below < Math.min(420, 0.45 * H) && above > below;
+  box.style.width = w + 'px'; box.style.left = clamp(r.left, m, W - m - w) + 'px'; box.style.maxHeight = Math.max(140, up ? above : below) + 'px';
+  box.style.top = up ? '' : (r.bottom + 4) + 'px'; box.style.bottom = up ? (H - r.top + 4) + 'px' : '';
+}
+function toggleFormulaList(btn) {
+  const was = fPop && fPop.btn === btn; closeFormulaList(); if (was) return;
+  const box = h('div', { class: 'flist fpop', role: 'dialog', 'aria-label': 'The list of formulas' }); let sig = null;
   const sigNow = () => Object.keys(FORMULAS).map(kindOf).join() + '|' + KINDS.map(([k]) => (S.fOpen[k] ? 1 : 0)).join('');
   const show = () => {
     if (sigNow() !== sig) {
@@ -4742,15 +4762,28 @@ function formulaList() {
         const d = h('details', { open: !!S.fOpen[kind] }, h('summary', { title: 'Click to open or shut this part of the list' }, label, h('small', {}, String(ks.length))));
         for (const k of ks) { const b = h('button', { title: 'Draw the pictures with this formula' }, FORMULAS[k].name); b.dataset.k = k; b.addEventListener('click', () => pickFormula(k)); d.append(b); }
         if (!ks.length) d.append(h('div', { class: 'hint' }, 'none'));
-        d.addEventListener('toggle', () => { if (!!S.fOpen[kind] === d.open) return; S.fOpen[kind] = d.open; sig = sigNow(); syncUI(); stateChanged(); });
+        d.addEventListener('toggle', () => { if (!!S.fOpen[kind] === d.open) return; S.fOpen[kind] = d.open; sig = sigNow(); stateChanged(); });
         box.append(smooth(d));
       }
     }
-    for (const b of box.querySelectorAll('button')) b.classList.toggle('on', b.dataset.k === S.formula);
+    for (const b of box.querySelectorAll('button')) { const on = b.dataset.k === S.formula; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
   };
-  refreshTo.push(show); show();
-  return box;
+  fPop = { box, btn, show }; show();
+  document.body.append(box); btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true'); placeFormulaList();
+  const now = box.querySelector('button.on'); if (now && now.offsetParent) { now.scrollIntoView({ block: 'center' }); now.focus({ preventScroll: true }); }
 }
+// the name of the formula as a button that lets the list down
+function formulaButton(cls, title) {
+  const b = h('button', { class: cls, 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
+  b.addEventListener('click', () => toggleFormulaList(b));
+  const show = () => { b.textContent = FORMULAS[S.formula].name + '  ▾'; b.title = FORMULAS[S.formula].name + '. ' + title; };
+  refreshTo.push(show); show();
+  return b;
+}
+document.addEventListener('pointerdown', e => { if (fPop && !fPop.box.contains(e.target) && !fPop.btn.contains(e.target)) closeFormulaList(); }, true);
+document.addEventListener('keydown', e => { if (fPop && e.key === 'Escape') { e.stopPropagation(); closeFormulaList(true); } }, true);
+document.addEventListener('scroll', e => { if (fPop && !fPop.box.contains(e.target)) placeFormulaList(); }, true);          // (the panel under the list is scrolled: the list stays with its button)
+addEventListener('resize', () => closeFormulaList());
 function check(parent, label, key, after, title) {
   const c = h('input', { type: 'checkbox' });
   c.addEventListener('change', () => { S[key] = c.checked; (after || touchAll)(); });
@@ -4788,7 +4821,7 @@ function setView(name) {
 const hueCss = t => 'rgb(' + [0, 0.33, 0.67].map(o => Math.round(255 * Math.pow(clamp(0.55 + 0.45 * Math.cos(2 * Math.PI * (t + o)), 0, 1), 0.4545))).join(',') + ')';
 
 function buildPanel() {
-  panel.textContent = ''; refreshers.length = 0;
+  closeFormulaList(); panel.textContent = ''; refreshers.length = 0;
   const head = h('div', { class: 'sticky' }); panel.append(head);
   head.append(h('h1', { title: BAR_TITLE }, h('span', {}, 'Mandelbulb ray tracer')));
   const seg = h('div', { class: 'seg' }); head.append(seg);
@@ -4799,11 +4832,8 @@ function buildPanel() {
 
   // fractal
   const sf = section('Fractal', true);
-  // (the list is let down by a click on the formula's name, as on top of the formula panel, and goes when a formula is picked)
-  const fname = h('button', { class: 'fname' }), flist = formulaList();
-  fname.addEventListener('click', () => { fDropS = !fDropS; fshow(); });
-  sf.append(h('div', { class: 'row two' }, h('label', { title: 'The formula the pictures are drawn with. The same list is on top of the formula panel' }, 'Formula'), fname), flist);
-  const fshow = () => { fname.textContent = FORMULAS[S.formula].name + '  ▾'; fname.title = FORMULAS[S.formula].name + '. Click for the list of formulas'; flist.hidden = !fDropS; fname.classList.toggle('on', fDropS); }; refreshTo.push(fshow); fshow();
+  // (the list is let down over the page by a click on the formula's name, as on top of the formula panel)
+  sf.append(h('div', { class: 'row two' }, h('label', { title: 'The formula the pictures are drawn with. The same list is on top of the formula panel' }, 'Formula'), formulaButton('fname', 'Click for the list of formulas')));
   range(sf, { label: 'Iterations', min: 1, max: 120, step: 1, int: true, lo: 1, hi: 2000, get: () => S.iter, set: v => { S.iter = v; }, after: () => { setPlay(null); touchAll(); } });
   range(sf, { label: 'Bailout', min: 2, max: 32, step: 0.5, lo: 1.5, get: () => S.bail, set: v => { S.bail = v; }, title: 'A point farther from 0 than this has left' });
   sf.append(h('div', { class: 'hint' }, "The formula's own numbers are in the formula panel."));
@@ -5307,16 +5337,14 @@ function buildCustom() {
 
 function buildNodes() {
   const at = nodesEl.scrollTop, f = FORMULAS[S.formula];
-  nodesEl.textContent = ''; nodeRefreshers.length = 0; refreshTo = nodeRefreshers;
+  closeFormulaList(); nodesEl.textContent = ''; nodeRefreshers.length = 0; refreshTo = nodeRefreshers;
   nodesEl.classList.toggle('shut', folded('nodes')); layoutDocks();
   const head = h('div', { class: 'sticky' }), h1 = h('h1', { title: BAR_TITLE }); nodesEl.append(head); head.append(h1);
   button(h1, '☰', () => { S.nodesShut = !S.nodesShut; buildNodes(); stateChanged(); }, 'Fold this panel away, or bring it back', 'mini').id = 'nodesToggle';
   h1.append(h('span', { class: 'lab' }, 'Formula'));
-  const fb = button(h1, '', () => { fDrop = !fDrop; fl.hidden = !fDrop; fb.classList.toggle('on', fDrop); }, 'The formula the pictures are drawn with. Click for the list of formulas', 'fnow' + (fDrop ? ' on' : ''));
-  const fl = formulaList(); fl.hidden = !fDrop;
-  const fshow = () => { fb.textContent = FORMULAS[S.formula].name + '  ▾'; }; refreshTo.push(fshow); fshow();
+  h1.append(formulaButton('fnow', 'The formula the pictures are drawn with. Click for the list of formulas'));
   button(h1, 'Start again', () => { if (f.custom) { S.custom = CUSTOM_DEFAULT; S.customP = [1, 1, 0, 0]; } else delete S.progs[S.formula]; selected.clear(); nodesChanged(); }, 'Put this formula back as it was', 'mini');
-  head.append(fl, h('div', { class: 'toprow' }, h('span', { title: "The Julia picture's c" }, 'Julia'), cPicker()));
+  head.append(h('div', { class: 'toprow' }, h('span', { title: "The Julia picture's c" }, 'Julia'), cPicker()));
   buildPlayer(head);
   const bar = h('div', { class: 'nbar' }); head.append(bar);
   if (f.kind !== 'known') {                                               // an attempt: which part of the list it stands in
