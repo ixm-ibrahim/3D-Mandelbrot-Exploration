@@ -487,6 +487,29 @@ the ball round −1, before and after the fifth change).
   Mandelbrot picture the bulbs stand on the two pages only. Its skin is rough. A bulb on a bulb has its own line
   only on the ball round −1. And the rule reads a line from c, which no entry before it in the two-pages family
   did; since the fifth change it reads two points from c and holds a test.
+- **A c inside the heart, off the x axis: surveyed, not fixed** (30 December; `docs/img/two-pages-heart-inside.jpg`).
+  Sixteen Julia solids were drawn for a c away from the centres of bulbs. A c off the x axis in the ball round −1
+  gives round bodies with bulbs. A c off-centre in a bulb on the heart gives separate bodies, rougher toward the
+  bulb's rim. A c inside the heart and off the x axis gives one crumpled lump cut by flat steps: that is the worst
+  of the three, and the heart is most of the picture.
+  - *Why.* The rule has two tears, and each is hidden only by a symmetry. The tear across the line is hidden where
+    the flat body is its own mirror image in the line. The tear between the pages is hidden where one step carries
+    the line onto itself. Both hold together only for a c on the x axis. For a c at the centre of a bulb the first
+    holds for the middle body, which is why those solids are nearly clean. Inside the heart there is one body, and
+    the line through the point c leaves alone is not its mirror line. Measured on ten flat sets: the body has two
+    best mirror lines, square to each other; one lies within 1° to 16° of the direction of the square root of c
+    (the body's short axis), and the entry's line is 7° to 44° away from the nearer of the two.
+  - *Tested: the line along the square root of c, for a c inside the heart.* Turning the line by steps
+    (c = 0.2 + 0.3·i): the flat steps on the body grow with the angle between the line and the mirror line and are
+    smallest at 20° to 28°, where the root of c points. Julia pictures in the right half of the heart
+    (0.2 + 0.3·i, 0.1 + 0.5·i): clean egg-shaped bodies in place of the cut lumps. In the left half
+    (−0.3 + 0.3·i, −0.5 + 0.3·i): larger bodies, creased like leaves. On the x axis at c = −0.5 it is worse: the
+    entry draws a clean spindle with bumps there, the root line a crumpled lump. Mandelbrot picture, cut across the
+    x axis at four places: the heart is square, with wedges of periods 2 and 3 along the diagonal and wide areas
+    that never settle, where the entry's heart is round. The run of 0 settles on the point c leaves alone, and only
+    a line through that point leaves it at rest. Not built in.
+  - *What it says about the next step.* The Julia picture wants the body's mirror line and the Mandelbrot picture
+    wants the line through the cycle; inside the heart these are two lines. One line read from c cannot serve both.
 - **Why a tear, and not a smooth change.** In three numbers, take any square that is smooth and sends a point and
   its opposite to one place. A small height beside the flat page then grows by an amount that changes sign from a
   place to the place opposite it, so on every circle round 0 there is a place where the height does not grow at

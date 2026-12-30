@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December and once on 30 December.
+28 December, seven times on 29 December and twice on 30 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -302,6 +302,20 @@ these attempts is the answer. Think from scratch.
   neighbours at a point that no short formula gives, so there the line still has to come out of the run. The rule
   now reads two points from c and has a test in it. The line jumps at the rim of the ball round −1. A c away from
   the centre of such a bulb is still shredded.
+- Surveyed 30 December: sixteen Julia solids of the symmetrical entry for a c away from the centres of bulbs. A c
+  off the x axis in the ball round −1: round bodies with bulbs. A c off-centre in a bulb on the heart: separate
+  bodies, rougher toward the rim. A c inside the heart and off the x axis: one crumpled lump cut by flat steps. That
+  is the worst case found, and the README has the pictures.
+- Found with it, part measured and part on paper: the entry has two tears and each is hidden only by a symmetry.
+  The tear across the line is hidden where the flat body is its own mirror image in the line (measured: turning the
+  line away from the mirror line makes the flat steps grow). The tear between the pages is hidden where one step
+  carries the line onto itself (paper; one case agrees). Both hold together only for a c on the x axis.
+- Found with it, measured on ten flat sets: inside the heart the body's best mirror line follows the direction of
+  the square root of c, not the line through the point c's rule leaves alone.
+- Tested and not kept: the line along the square root of c for a c inside the heart. Julia: clean egg-shaped bodies
+  in the right half of the heart, creased ones in the left half, worse than the entry on the x axis left of 0.
+  Mandelbrot: the heart goes square across, with wedges of other periods. The Julia picture wants the body's mirror
+  line, the Mandelbrot picture the line through the cycle; inside the heart these are two lines.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -438,6 +452,8 @@ these attempts is the answer. Think from scratch.
 | The same, none beside a page and up to an eighth of a turn on the diagonal | Cuts: round heart, no groove, page bulbs unchanged. As a solid: plates and bands of other periods on the heart, a seam on the diagonal |
 | The symmetrical entry with the line through the nearer swapped point at every distance from 0, for a c on a bulb of the ball round −1 | Cuts along two bulbs: round discs with bulbs on the rim. Julia: one bulb clean separate bodies with streaks, the next a large cloud. Mandelbrot: a wall beside the ball |
 | The same handed over to the entry's line at the swapped point's own distance from 0 | Both Julia solids shredded: the hand-over comes too early |
+| The symmetrical entry with its line along the square root of c, for a c inside the heart | Julia: clean egg-shaped bodies for a c in the right half of the heart, creased bodies in the left half, a crumpled lump at c = −0.5 where the entry draws a clean spindle. Mandelbrot cuts: a square heart with wedges of periods 2 and 3 and wide areas that never settle |
+| The same along the body's long axis (a quarter turn from the root of c), and along the x axis for every c in the heart | Long axis: small crumpled lumps with flat steps. The x axis: between the entry and the root line |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -504,6 +520,10 @@ these attempts is the answer. Think from scratch.
   body it sits in.
 - Work out where a bulb's centre is before using it as a test c. A c just past a bulb's tip gives a cloud under any
   rule. This cost part of a round on 30 December.
+- A line that cleans up a Julia picture can wreck the Mandelbrot picture at the same c. Cut the Mandelbrot solid
+  across the x axis before building a line in. On 30 December that cut took a minute and saved a build.
+- Mixed runs bit again on 30 December: five pictures labelled as the entry were drawn with the line of the picture
+  before. Put unpatched pictures in a run that holds no patched ones.
 - An extra turn of the height pair shows only in the Mandelbrot picture and in Julia pictures of a c with a
   height. Judge it as a solid at 80 rounds: its cuts look better than its solid.
 - On the graphics chip a very small number times itself is 0. A division by it broke the Basilica until it was
