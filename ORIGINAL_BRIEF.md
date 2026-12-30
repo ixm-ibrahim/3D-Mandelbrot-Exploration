@@ -11,7 +11,8 @@ Read it with three things in mind:
   in the list of existing formulas, Twisted stands above San Marco, and the Disconnected c lies outside the set.
   Look at the tool before redoing any of the others.
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
-  symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9.
+  symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
+  user's yes, moved steps 5 to 8 to the discarded attempts.
 
 ## The message
 

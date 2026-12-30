@@ -120,11 +120,12 @@ allows, and it opens upward where there is too little room below. A click anywhe
 on the name puts it away. The formula list has three parts, inside the list, and each opens and shuts with a click:
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with,
 and since 29 December only the Inflated ones: Inflated, Inflated on two pages, Inflated on two pages made
-symmetrical (since 30 December as nine steps, one approach for each change, see below), Inflated on two pages
+symmetrical (since 30 December as nine steps, one approach for each change, see below; steps 1 to 4 and step 9
+stand here), Inflated on two pages
 without a tear, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated in
 each bulb's own frame, Inflated with a quarter-turned copy),
 attempts we have discarded
-(shut to begin with: Inflated with a turned height, Height pushes back along x, Height with a direction of its own,
+(shut to begin with: steps 5 to 8 of Inflated on two pages made symmetrical, Inflated with a turned height, Height pushes back along x, Height with a direction of its own,
 Round height with a direction, Round on both pages, Square with a quarter turn, Blank, Version 1, Version 2,
 Balloons from c's bulb, Inflated with heights turned round);
 "Filed under" moves an attempt from one of its two parts to the other. In the list of known Julia sets Twisted stands above San Marco, and "Disconnected" is
@@ -356,6 +357,18 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   step's commit, 0 pixels apart in all 42. A switched-off node in a step that says "the entry as it was before"
   means the step before it. **Inflated on two pages, without a tear** is built from step 8's nodes with step 6's
   line.
+
+- **Steps 5 to 8 stand with the discarded attempts.** Moved late on 30 December, with the user's yes: the user
+  had expected them to be discarded, "since they were not making progress". Each of the four mended the shape
+  of something that was already there (the size of the bulbs on the pages, the bulbs on the ball round −1, the
+  heart's grooves, the plates step 7 itself brought). None added a bulb where one was missing, none took a seam
+  away, and none helped the Julia pictures of a c between the pages. The seams are not what sets them apart:
+  those came in with steps 1 and 2. Their programs are unchanged and can still be picked. Step 9 stays with the
+  attempts we are working on; it is built from step 8's nodes, so in that list it now stands under step 4. Two
+  things found on the way hold for any new rule: how tall a bulb is against its width follows how much a step
+  off a page grows against the page (step 5), and the point c's rule leaves alone has to stay put in space for
+  every c (step 7). Steps 6 and 8 mend this rule's own line and are of no use outside it. Not tested: step 9's
+  change made to step 4.
 
 - **What was lopsided, and the one term that does it.** The square of Inflated on two pages is
   (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y)) with the turn t = y·h ÷ r. The parts x², x·y and x·h are the same
