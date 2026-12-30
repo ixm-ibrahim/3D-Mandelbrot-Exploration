@@ -1,8 +1,8 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December, eight times on 30 December, and twice more by the thread that followed
-late on 30 December.
+28 December, seven times on 29 December, eight times on 30 December, and three times more by the thread that
+followed late on 30 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -21,8 +21,9 @@ the one it was made from, named as the next step. The old one stays until the us
   The user, 29 December, prefers the design of **Inflated on two pages** to all of these; its symmetrical version,
   right under it in the tool, is the entry the last rounds worked on (the end of this list); a version without a
   tear stands under that since 30 December. The user, 30 December: the symmetrical one is the better of the two.
-  Since late on 30 December the symmetrical one has a step 9 without seams, which the user has not judged yet, and
-  its steps 5 to 8 stand with the discarded attempts. The first two give
+  Since late on 30 December the symmetrical one has a step 9 without seams (the user: "the new approach seems
+  great"), and its steps 5 to 8 stand with the discarded attempts. Step 9 has no bulbs between its two pages; the
+  points from "The user, late on 30 December, on step 9" on say why. The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -483,6 +484,46 @@ the one it was made from, named as the next step. The old one stays until the us
   for every c (step 7). Steps 6 and 8 mend that rule's own line only.
 - Not tested: step 9's change made to step 4. Step 9 was built on step 8 because step 8 showed the fewest seams,
   not because steps 5 to 8 were judged worth keeping.
+- The user, late on 30 December, on step 9: "the new approach seems great. Now figure out why there aren't surface
+  bulbs that we expect". Read as: the bare skin between the two rows of bulbs in the Mandelbrot picture. The user
+  has not confirmed that reading.
+- Found late on 30 December, measured on the processor from the tool's own programs. In step 9's Mandelbrot
+  picture the heart and the ball round −1 are bodies of revolution, and every other bulb stands on a page and
+  nowhere else. `docs/img/step9-between-pages.png` shows cuts at eight tilts and the solid.
+- Found with it: a bulb is a ball round a place where the run of 0 comes back to 0. Off the page a bulb's cycle is
+  still there at every tilt, but it holds only while one of its points stays near 0, and that point moves away
+  from 0 as fast as c moves off the page. The bulb of period 3 ends 11 degrees off its page.
+- Wrong, late on 30 December: the guess that the turn is what cuts a bulb's ring down to a ball. With the turn at
+  a half, a quarter, a tenth and nothing, the bulb ends 11 to 12 degrees off the page all the same.
+- Found with it, a census: the places where the run of 0 is back at 0 after 3, 4 and 5 rounds, counted in all of
+  space for twelve entries. On the two pages every entry has the flat picture's own. Between the pages Inflated on
+  two pages has a few (one of period 4, four of period 5), and steps 1 and 2 have four to six of period 5. From
+  step 3 on there is none, and from step 4 on not even a near miss. A bulb stands at every such place looked at
+  (29 places in two rules). The README has the table.
+- Found with it, by switching inside step 9: two things take those places away. One is the hidden number (the
+  height as a pair, step 4). The other is reading the square from c: its line, its plane, which page is nearer
+  (steps 3 and 7). With both switched back step 9 has one such place of period 3, four of period 4 and eleven of
+  period 5 between the pages, against two, four and twelve on them, and the one of period 3 carries a bulb as large
+  as the one on the page. With either one alone it has none. With a part of the reading from c left it has two.
+- Why the hidden number does it, on paper; all eight entries with a hidden number agree. To be back at 0 every
+  number of the point has to be 0. With a hidden number that is four numbers, and c has three to choose from. On a
+  page the hidden number stays 0 by itself; off the pages it does not.
+- Why reading the square from c does it: not traced. Seen: the run of 0 of a tilted c then stays near the flat run
+  in c's own plane, so the only places where it comes near 0 are the flat picture's own, turned round the x axis,
+  and there it misses by its part off the plane. Between the pages step 9 is the flat picture spun round the x
+  axis with all but the heart and the ball round −1 faded out.
+- What the two things were for. With one height and the line on the x axis the heart is no ball and the Mandelbrot
+  picture is a rough striped lump, as steps 1 and 2 were. Steps 3, 4 and 7 cured that and took every bulb between
+  the pages away in the same stroke. For the bulbs between the pages the direction went off at steps 3 and 4.
+- Wrong, late on 30 December: the guess that the number of square roots a direction has decides it. Counted: step
+  9 has 2.4 on average and Inflated 2, but two rules with four (the Mandelbulb at power 2, the square folded like
+  paper) have no such place between the pages either. The rule with the most is the size-and-two-angles square
+  laid into three numbers: one, four and 24 between the pages against two, four and twelve on them. Most of its
+  bulbs are specks and its heart is cut by a wedge.
+- Worked out with it, not tested as a rule: bulbs between the pages have so far come only from a square that is
+  one fixed square on three numbers, with nothing in it read from c and no hidden number. That is the user's own
+  brief: the magic in the square, + c plain, the two pictures differing only in where z and c start. Open: such a
+  square whose heart is still a ball.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -655,6 +696,11 @@ the one it was made from, named as the next step. The old one stays until the us
 | Inflated with the direction its heights run to pushed off the height axis (two sizes of push) | Smooth at 3 and at 40 rounds. Bulbs round the waist only, in both pictures. Rabbit: one smooth lump |
 | The directions above the flat page doubled the way a square of paper is folded: the flat square on both pages, the same stretch every way, creases where steps 1 to 8 have tears (line on the x axis, single height) | 3 rounds: no steps, a faceted body. 40 rounds: rough and speckled. Basilica: separate round bodies with bulbs on top, round the waist and between the pages, creases on the big body. Rabbit: shredded |
 | The square of the size-and-two-angles number, c added in four numbers and the sum set back onto such a number | 3 rounds: a smooth pillow with four edges. 40 rounds: a striped diamond. Basilica: rings. Rabbit: lumps |
+| Step 9 with its height one number and its line on the x axis (two of its own switches; a test) | Mandelbrot: places where the run of 0 comes back between the pages (one of period 3, four of period 4, eleven of period 5), each with a bulb; the heart is no ball and the solid is a rough striped lump |
+| Step 9 with only one of the two switched, or with a part of its reading from c left | No such place between the pages, or two of period 5 |
+| Step 9 with its turn at a half, a quarter, a tenth and nothing (the bulb of period 3 followed off its page) | The bulb ends 11 to 12 degrees off the page every time |
+| The size-and-two-angles square laid into three numbers, c added plainly (cuts and a census) | More places where the run of 0 comes back between the pages than on them, most with specks for bulbs; the heart cut by a wedge of period 2 between the pages, a mess on the diagonal |
+| The Mandelbulb at power 2, cut through the x axis and counted | Four square roots to a direction, no bulb off the flat page |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -779,5 +825,13 @@ the one it was made from, named as the next step. The old one stays until the us
   the tool's list of errors after adding a node. This cost a round on 30 December.
 - Several pictures drawn at once can time out where each alone takes seconds. Draw a picture that timed out again
   on its own before believing it is slow.
+- Before drawing a rule that is meant to put bulbs between the pages, count the places where its run of 0 is back
+  at 0 after 3, 4 and 5 rounds, in all of space. It takes three minutes on the processor. A rule with none between
+  the pages has no bulbs there, whatever its picture looks like.
+- A hidden number costs every bulb between the pages, unless c gets a number to match it.
+- Whatever the square reads from c (a line, a plane, which page is nearer) costs bulbs between the pages. It also
+  makes the square a different square for every c, which the brief does not want.
+- Do not judge a rule by how many square roots a direction has. Two rules with four have no bulb between the pages.
+- A census on a coarse grid misses the smallest bulbs. Compare two rules on the same grid.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

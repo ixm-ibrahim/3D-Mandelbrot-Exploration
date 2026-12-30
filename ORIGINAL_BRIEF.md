@@ -81,5 +81,6 @@ Notes on it, not the user's words:
   everything, with its three groups inside it (`toggleFormulaList()`). The user has not looked at it yet.
 - **Done about the seams, 30 December:** every seam at 3 rounds was traced to one of the two places where the
   symmetrical entry's turn changes way; both were in before step 4. Step 9 in the tool keeps the turn one way and
-  has a switch for each change. `PREVIOUS_ATTEMPTS.md` says what that showed and what it costs. The user has not
-  looked at it yet.
+  has a switch for each change. `PREVIOUS_ATTEMPTS.md` says what that showed and what it costs. The user, late
+  on 30 December, word for word: "Ok, the new approach seems great. Now figure out why there aren't surface bulbs
+  that we expect". What was found about that is in `PREVIOUS_ATTEMPTS.md` too.

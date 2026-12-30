@@ -872,6 +872,82 @@ rules without a tear, drawn outside the tool).
   the size-and-two-angles number, c added in four numbers and the sum set back onto such a number: a smooth pillow
   at 3 rounds, a striped diamond at 40, a Basilica of rings.
 
+**Why step 9 has no bulbs between its pages**, measured late on 30 December after the user's "the new approach
+seems great. Now figure out why there aren't surface bulbs that we expect". Read as: the bare skin between the two
+rows of bulbs in the Mandelbrot picture. Sheet: `docs/img/step9-between-pages.png`. Every number below comes from
+the tool's own nodes run on the processor (checked: each of the twelve entries used is the flat square on both
+pages to 1e-15, and step 9 with both switches on is step 8 exactly).
+
+- **What the picture holds.** Cut by planes through the x axis and coloured by the period the run of 0 settles
+  to, step 9's Mandelbrot solid is the whole flat set at 0° and at 90°, and at 15° to 75° only the heart and the
+  ball round −1. Those two are bodies of revolution. Every bulb of period 3 or more stands on a page.
+- **A bulb is a ball round a place where the run of 0 comes back to 0.** The rule stretches by about twice the
+  distance from 0 every way, so a cycle holds only while one of its points is near 0: for the bulb of period 3,
+  nearer than 0.19. Followed from the flat middle c = (−0.122561, 0.744862) turned about the x axis, that cycle is
+  there at every tilt up to 45°. Its growth number rises by 0.089 a degree and passes 1 at 11.2°. The run of 0
+  misses 0 after 3 rounds by 0.083 at 5°, 0.162 at 10°, 0.230 at 15°, 0.285 at 20°, which is 1.27 × c's distance
+  from the page; inside the page it misses by 2.02 × the distance from the middle. So the bulb reaches 0.094
+  from its middle in the page and 0.15 off it.
+- **Not the turn.** With the turn at 1, 0.5, 0.25, 0.1 and 0 times its size the bulb of period 3 ends at 11.2°,
+  11.8°, 12.1°, 12.2° and 12.4° off the page. The guess that the turn cuts a ring down to a ball was wrong.
+- **A census of those places.** The places c where the run of 0 is back at 0 after 3, 4 and 5 rounds, in the
+  quarter of space from tilt 0° to 90° and away from the x axis (every local minimum of the miss on a grid of
+  200 × 96 × 46, refined in all three numbers; a finer grid finds more of the smallest). On the two pages every
+  entry but Inflated has 2, 4 and 12, the flat set's own. Between the pages:
+
+  | Entry | 3 rounds | 4 rounds | 5 rounds | nearest miss |
+  |---|---|---|---|---|
+  | Inflated | 0 | 0 | 0 | none below 0.25 |
+  | Inflated on two pages | 0 | 1 (11.7°) | 4 (15°, 29°, 52°, 67°) | |
+  | Symmetrical, step 1 | 0 | 0 | 6 | |
+  | step 2 | 0 | 0 | 4 | 0.033 |
+  | step 3 (the line read from c) | 0 | 0 | 0 | 0.039 |
+  | step 4 (the height a pair) | 0 | 0 | 0 | 0.227 |
+  | steps 5 to 9, and without a tear | 0 | 0 | 0 | none below 0.24 |
+
+- **A bulb stands at every such place**, with the period of the rounds (29 places looked at in two rules). In
+  Inflated on two pages the one of period 4 is 0.07 long, 0.08 out and 0.18 across; those of period 5 are 0.01 to
+  0.04 wide and two to four times as far across.
+- **Two things take the places away**, found by switching inside step 9. Its node "the height alone, without the
+  hidden number" and its node "the line is the x axis for every c":
+
+  | Step 9 | 3 rounds | 4 rounds | 5 rounds |
+  |---|---|---|---|
+  | as built | 0 | 0 | 0 |
+  | the height alone | 0 | 0 | 0 (nearest miss 0.005) |
+  | the line on the x axis | 0 | 0 | 0 (nearest miss 0.020) |
+  | the height alone, the line's direction on the x axis, c's plane still read | 0 | 0 | 2 |
+  | the height alone, the line read from c, c's plane not read | 0 | 0 | 2 |
+  | the height alone and the line on the x axis | 1 (49.8°) | 4 | 11 |
+  | the same with the larger turn | 1 | 2 | 12 |
+  | the same with both changes of way | 2 | 5 | 13 |
+
+  The place of period 3 at 49.8° lies at x = −0.369, 0.735 from the x axis, and its bulb is 0.16 long, 0.13 out
+  and 0.23 across: the size of the bulb on the page. It is no turned copy of the flat middle.
+- **Why the hidden number does it**, on paper; every entry with a hidden number agrees (steps 4 to 9, without a
+  tear, and the two complex numbers with shared sizes: none between the pages). To be back at 0 every number of
+  the point has to be 0. With a hidden number that is four numbers, and c has three to choose from. On a page the
+  hidden number stays 0 by itself. Off the pages it does not.
+- **Why reading the square from c does it** was not traced. What is seen: with the line read from c, the run of 0
+  of a tilted c stays near the flat run of the c with the same x and the same distance from the x axis, in c's own
+  plane (at 10°, after 3 rounds, 0.027 from it in the plane and 0.165 off the plane). So the only places where it
+  comes near 0 are the flat set's own middles turned round the x axis, and there it misses by its part off the
+  plane. Between the pages step 9 is the flat picture spun round the x axis with all but the heart and the ball
+  round −1 faded out.
+- **What the two things were for.** With the height alone and the line on the x axis the heart is no ball and the
+  solid is a rough striped lump (second half of the sheet), as steps 1 and 2 were. Steps 3, 4 and 7 cured that and
+  took every bulb between the pages away in the same stroke.
+- **Not the number of square roots**, a guess that was counted and did not hold. Mean number of square roots of a
+  direction, and how many times the square wraps the directions: the quaternion's square 2.00 and 0; Inflated 2.00
+  and 2; Inflated on two pages 2.39 and 0; step 8 3.25 (torn); step 9 2.44 and 2; the square folded like paper
+  3.99 and 2; the Mandelbulb at power 2 4.00 and 0; the size-and-two-angles square laid into three numbers 3.91
+  and 0. The last has the most places between the pages of any rule counted (1, 4 and 24 against 2, 4 and 12 on
+  the pages; most of its bulbs are specks under 0.006 and its heart is cut by a wedge of period 2). The two before
+  it have four square roots and no place between the pages.
+- **What follows**, not tested as a rule. Bulbs between the pages have come only from a square that is one fixed
+  square on three numbers: nothing in it read from c, and no hidden number. Open: such a square whose heart is
+  still a ball.
+
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
 was before that entry's sixth change (in the page c is nearer to). Pictures:
