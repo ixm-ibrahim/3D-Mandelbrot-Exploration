@@ -850,6 +850,14 @@ const infl2Prog = () => ({
 // The two pages stay where they are: b and o are measured along directions that keep their places while the line
 // tilts with c, so the hand and the turn still tell the flat and the upright page from the planes between them.
 // For a c on a page nothing changes, number for number. The first switched-off node puts the old line back.
+// Which way the page leans. b is meant to run across the line along the page c is nearer to. Seen along the line,
+// that page leans against c's plane by the tilt of c's plane where the line lies along the x axis, by nothing where
+// the line stands square to the x axis, and by the same tilt the other way where the line points back along the x
+// axis. Until 30 December the rule took the full tilt whichever way the line pointed. At the front of the heart the
+// line points back, so b and o were off by twice the tilt there: a small step beside the point c leaves alone was
+// turned by twice the tilt at every step, even for a c next to the x axis, and thin plates stood out at the heart's
+// front between the pages. With the page's own lean the plates are gone and the heart is round at its front. For a
+// c on a page nothing changes. The last switched-off node in the group of the line puts the full tilt back.
 // The height is a pair. Off its page the point has two numbers, not one: the height (the sideways part for a line in
 // the upright page) and a hidden number that starts at 0. The square uses the size of the pair where it used the
 // height, so nothing changes in what it does to the flat part or to how large the height gets. What is new is the
@@ -871,7 +879,7 @@ const infl2Prog = () => ({
 // group of the turn puts the larger turn back.
 const infl2sProg = () => ({
   pre: [start(),
-    grp("c's own line", "worked out once, from c: the line through 0 and the point that z·z + c leaves alone. It lies in c's own plane, the plane through the x axis and c. (ur, ui) is its direction in that plane, (u2r, u2i) that direction turned by itself. q is 1 where c is nearer the flat page and 0 where it is nearer the upright page. (kv, kw) says how c's plane is tilted against that page: (1, 0) for a c on a page. For a c on the x axis the line is the x axis. The fifth node works out a second line, used near 0 for a c on a bulb of the ball round −1", [
+    grp("c's own line", "worked out once, from c: the line through 0 and the point that z·z + c leaves alone. It lies in c's own plane, the plane through the x axis and c. (ur, ui) is its direction in that plane, (u2r, u2i) that direction turned by itself. q is 1 where c is nearer the flat page and 0 where it is nearer the upright page. (kv, kw) says how c's plane is tilted against that page: (1, 0) for a c on a page. (kiv, kiw) says how that page leans against c's plane, seen along the line. For a c on the x axis the line is the x axis. The fifth node works out a second line, used near 0 for a c on a bulb of the ball round −1", [
       math(['q = (c.y*c.y >= c.z*c.z)',
         'cv = q*c.y + (1 - q)*c.z',
         'cw = q*c.z + (1 - q)*c.y',
@@ -894,10 +902,14 @@ const infl2sProg = () => ({
         'u2r = ur*ur - ui*ui',
         'u2i = 2*ur*ui',
         'cl = cr*ur - c.x*ui',
-        'cb = cl*kv',
-        'cwl = cl*kw + cq',
+        'lean = 1',
+        'ti = ur*tq',
+        'kiv = 1/sqrt(1 + ti*ti)',
+        'kiw = ti*kiv',
+        'cb = cl*kiv',
+        'cwl = cl*kiw + cq',
         'cpage = 0.5*(cb*cb - cwl*cwl)',
-        'own = 1'].join('\n'), '(kv, kw): the direction of c\'s sideways part, seen from its nearer page. cr: how far c is from the x axis, with the sign of cv. (sr, si) is the square root of 1 − 4·c, taken in c\'s own plane, and (alr, ali) the point c\'s rule leaves alone: half of 1 − that root. cl is how far c is from its own line; (cb, cwl) is that distance split into the part along the nearer page and the part off it. cpage is what c adds where the hand asks which page is nearer'),
+        'own = 1'].join('\n'), '(kv, kw): the direction of c\'s sideways part, seen from its nearer page. cr: how far c is from the x axis, with the sign of cv. (sr, si) is the square root of 1 − 4·c, taken in c\'s own plane, and (alr, ali) the point c\'s rule leaves alone: half of 1 − that root. cl is how far c is from its own line. ti is how far the nearer page leans against c\'s plane, seen along the line: the tilt of c\'s plane times how far the line points along the x axis, so it is the full tilt for a line along the x axis, 0 for a line square to it, and the tilt the other way for a line that points back; (kiv, kiw) is that lean as a direction. (cb, cwl) is cl split into the part along the nearer page and the part off it. cpage is what c adds where the hand asks which page is nearer'),
       off(math(['q = 1', 'kv = 1', 'kw = 0', 'ur = 1', 'ui = 0', 'u2r = 1', 'u2i = 0', 'cpage = 4*(c.y*c.y - c.z*c.z)', 'own = 0'].join('\n'), 'switch on: the line is the x axis for every c, the entry as it was at first. A c off the x axis then gets frayed bodies (Rabbit) or a lump (Twisted)')),
       math(['br = -3 - 4*c.x',
         'bi = -4*cr',
@@ -916,6 +928,7 @@ const infl2sProg = () => ({
         'gr = ur', 'gi = ui',
         'zt = nn*sqrt(alr*alr + ali*ali) + 1e-30'].join('\n'), 'the line near 0, for a c on a bulb of the ball round −1. (nr, ni) is the nearer to 0 of the two points that c\'s rule swaps: half of −1 + the square root of −3 − 4·c. (kr, ki) is its direction, taken the way round that is nearer the first line. m1 and m2 say how strongly a point beside the point c leaves alone, and beside the swapped pair, is pushed away in one step and in two; near is 1 where the pair no longer holds (m2 above 1) and still holds better than the point c leaves alone (m2 below m1), which is a collar round the ball round −1, and 0 everywhere else. (gr, gi) keeps the line that holds far from 0. zt is the distance from 0, squared, at which one line hands over to the other: the nearer swapped point\'s distance times that of the point c leaves alone'),
       off(math('near = 0', 'switch on: one line for every distance from 0, the entry as it was before. A c on a bulb of the ball round −1 then gets a shredded cloud in the Julia picture and a squashed bulb in the Mandelbrot picture')),
+      off(math(['lean = 0', 'cpage = own*0.5*(cl*kv*cl*kv - (cl*kw + cq)*(cl*kw + cq)) + (1 - own)*cpage'].join('\n'), 'switch on: the page is taken to lean by the full tilt of c\'s plane whichever way the line points, the entry as it was before. Every picture of a c on a page stays the same. In the Mandelbrot picture thin plates then stand out at the heart\'s front between the pages')),
     ]),
   ],
   iter: [
@@ -937,9 +950,12 @@ const infl2sProg = () => ({
         'oq = oo*kv - v*kw',
         'a = x*ur + tw*ui',
         'tl = tw*ur - x*ui',
-        'b = tl*kv - oq*kw',
-        'o = tl*kw + oq*kv',
-        'w = sqrt(o*o + g*g)'].join('\n'), '(v, oo): the point\'s part in the page c is nearer to and its part off that page. rq: how far the point is from 0, squared. wt: the share of the line near 0, which is 1 at 0, a half at the hand-over distance and 0 far away. The two directions are mixed by these shares and the mix set to length 1. Where near is 0 the line is c\'s own line unchanged. (tw, oq): the point\'s part in c\'s own plane and its part off that plane. tl: how far the point is from the line, inside c\'s plane. (b, o) is (tl, oq) turned back by the tilt of c\'s plane: the two pages keep their places in space while the line tilts with c. For a c on a page (kv, kw) is (1, 0): tw is v, b is tl and o is oo'),
+        'ti = (lean*ur + 1 - lean)*tq',
+        'kiv = 1/sqrt(1 + ti*ti)',
+        'kiw = ti*kiv',
+        'b = tl*kiv - oq*kiw',
+        'o = tl*kiw + oq*kiv',
+        'w = sqrt(o*o + g*g)'].join('\n'), '(v, oo): the point\'s part in the page c is nearer to and its part off that page. rq: how far the point is from 0, squared. wt: the share of the line near 0, which is 1 at 0, a half at the hand-over distance and 0 far away. The two directions are mixed by these shares and the mix set to length 1. Where near is 0 the line is c\'s own line unchanged. (tw, oq): the point\'s part in c\'s own plane and its part off that plane. tl: how far the point is from the line, inside c\'s plane. (b, o) is (tl, oq) turned by the lean of the nearer page against c\'s plane, seen along the line: b runs across the line along that page, and the two pages keep their places in space while the line tilts with c. For a c on a page (kv, kw) and (kiv, kiw) are (1, 0): tw is v, b is tl and o is oo'),
     ]),
     grp('The hand of the turn: +1 or −1', 'the side of 0 the point is on, along the line, times +1 where the point is nearer the page the line lies in and −1 where it is nearer the page square to it. c counts a little beside the point', [
       math(['page = b*b - w*w + cpage',
@@ -4044,8 +4060,8 @@ function loadHash() {
     }
     for (const k of ['v1', 'v2']) if (d.progs[k] && !d.progs[k].pre.some(n => n.type === 'lines')) delete d.progs[k];          // (Versions 1 and 2 as they were before they had the lines of c)
     if (d.progs.ownf && !JSON.stringify(d.progs.ownf.iter).includes('wr*wr')) delete d.progs.ownf;          // (the entry as it was before every step was taken about its body's centre)
-    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('tq = cw')) delete d.progs.infl2s;          // (the entry as it was before its line lay in c's own plane)
-    if (d.progs.infl2t && !JSON.stringify(d.progs.infl2t).includes('tq = cw')) delete d.progs.infl2t;          // (it is built from the same nodes)
+    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('lean = 1')) delete d.progs.infl2s;          // (the entry as it was before the page's lean followed the way the line points)
+    if (d.progs.infl2t && !JSON.stringify(d.progs.infl2t).includes('lean = 1')) delete d.progs.infl2t;          // (it is built from the same nodes)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;

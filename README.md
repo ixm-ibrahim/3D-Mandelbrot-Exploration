@@ -310,18 +310,21 @@ in.
   and the direction that does not inflate is where it changes from one to the other.
 - **Drawn by walking to the solid** in both pictures: no estimate knows how far it is.
 
-**Inflated on two pages, made symmetrical** is Inflated on two pages with six things changed: which way its turn
+**Inflated on two pages, made symmetrical** is Inflated on two pages with seven things changed: which way its turn
 goes, the line its square is done about, its height, which is a pair with a hidden number, the size of its
-turn, a second line near 0 for a c on a bulb of the ball round −1, and the plane the line lies in. Added on 29
+turn, a second line near 0 for a c on a bulb of the ball round −1, the plane the line lies in, and which way the
+nearer page leans as seen along the line. Added on 29
 December, at the user's request, to show what makes the solids of Inflated on two pages lopsided; changed later that
 day, after the user saw that its first form kept the wrong half of the Basilica; changed once more, for the solids
 off the x axis; and twice more that day, for the Mandelbrot picture. It stands right under Inflated on two pages in
-the list. The fifth and the sixth change are of 30 December. Pictures: `docs/img/two-pages-symmetrical.jpg` (the Basilica; its
+the list. The fifth, sixth and seventh change are of 30 December. Pictures: `docs/img/two-pages-symmetrical.jpg` (the Basilica; its
 Rabbit is the entry before the second change), `docs/img/two-pages-own-line.jpg` (off the x axis, before and after
 the second change), `docs/img/two-pages-pair.jpg` (the Mandelbrot picture, before the third change and now),
 `docs/img/two-pages-pair-julia.jpg` (the Julia pictures now), `docs/img/two-pages-near-line.jpg` (three bulbs on
 the ball round −1, before and after the fifth change), `docs/img/two-pages-line-in-space.jpg` (the Mandelbrot
-picture before and after the sixth change) and `docs/img/two-pages-skin.png` (a map of the heart's skin).
+picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map of the heart's skin),
+`docs/img/two-pages-lean.jpg` (the Mandelbrot picture before and after the seventh change) and
+`docs/img/two-pages-skin-lean.png` (the map of the skin before and after it).
 
 - **What was lopsided, and the one term that does it.** The square of Inflated on two pages is
   (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y)) with the turn t = y·h ÷ r. The parts x², x·y and x·h are the same
@@ -466,10 +469,11 @@ picture before and after the sixth change) and `docs/img/two-pages-skin.png` (a 
   the heart on a page, 389, 357 and 93 belonged to it at the three tilts; now 421, 424 and 431 do. Seen along the x
   axis the heart is a round disc where it had four deep grooves. The heart is still a twentieth to a tenth short
   between the pages: the cycle holds there, and the run of 0 does not reach it (next point but one).
-- **What it costs.** Two things show in the pictures. Thin plates stand out from the front of the heart on the
-  diagonals: 4% outside the skin the run of 0 still settles on a single point out to 20° of the way round the
-  heart's edge on a diagonal, where on a page it does so to 11°. And thin coloured bands lie on the heart's skin,
-  running from each bulb on a page toward the diagonals (the next points say what both are).
+- **What it cost, until the seventh change.** Two things showed in the pictures. Thin plates stood out from the
+  front of the heart on the diagonals: 4% outside the skin the run of 0 still settled on a single point out to 20°
+  of the way round the heart's edge on a diagonal, where on a page it does so to 11°. And thin coloured bands lay
+  on the heart's skin, running from each bulb on a page toward the diagonals (the next points say what both are;
+  the seventh change, further down, took the plates away).
 - **What the plates are** (measured after the user asked about them; a first explanation written here, that the
   run settles on the other of the two points c leaves alone, was wrong). The run of 0 settles on a third resting
   point that the flat rule does not have: close to the heart's own, with a hidden number that is not 0. At 18°
@@ -517,13 +521,78 @@ picture before and after the sixth change) and `docs/img/two-pages-skin.png` (a 
   tilt and the plates at the heart's front are gone, the run of 0 settling on one point out to 11° at every tilt;
   and the bulbs of period 3 and 4 run from page to page as rings, those of period 5 and 6 as tapering bands with
   a blob on the diagonal. The plates and the bulbs that stand apart come from one thing: the part of the point
-  that the pair's turning lays into the hidden number. *The same, by shares that follow how far c's line is turned
+  that the pair's turning lays into the hidden number. (Too broad, as the seventh change showed: the bulbs stand
+  apart because the two angles differ off the pages, and the plates stood where the two angles differed at the
+  heart's front for a reason of their own, the lean of the page. They went without the bulbs changing.) *The same, by shares that follow how far c's line is turned
   from the x axis* (its sine, and its square): the bulbs on the pages keep their size; the plates are hardly
   smaller with the sine and about half as far out with the square, and neither takes them away.
-- **What that says about the next step** (worked out on paper, not tested). In this rule a round bulb stands where
-  the two angles agree. They agree along whole pages because one number pulls them apart, the tilt, and one number
-  is 0 along a line on the skin. A bulb between the pages needs the two angles to agree at a single place of the
-  skin, and that takes two numbers that are 0 together there.
+- **What that says about the next step** (worked out on paper on 30 December before the seventh change, not
+  tested then; the test with the leans doubled, further down, found a second way). In this rule a round bulb
+  stands where the two angles agree. They agree along whole pages because one number pulls them apart, the tilt,
+  and one number is 0 along a line on the skin. A bulb between the pages needs the two angles to agree at a single
+  place of the skin, and that takes two numbers that are 0 together there. The second way: a bulb can also stand
+  where the two angles differ and both fit its period.
+- **One step beside the heart's resting point, written out** (30 December). On the skin the step is made of four
+  turns done one after the other: (1) b and o are read off the point's part across the line and its part off c's
+  plane, by the lean of the page; (2) the flat part gets half a turn and the pair is turned by the flat angle;
+  (3) the result is set back by the lean; (4) the part in c's plane is turned by the flat angle plus half a turn.
+  Written as four small tables of numbers and multiplied, this gives the two angles of the table above to a tenth
+  of a degree at all 25 places compared, and it gives them for any other choice of the two leans before a map is
+  drawn. On a page both leans are 0 and the two half turns cancel. With the full tilt for both leans, as the entry
+  had it, the two half turns are done about directions that are twice the tilt apart wherever the line points back
+  along the x axis, and that is the heart's front: a turn by twice the tilt is left over there, however close c is
+  to the x axis. At 10° round the heart's edge the two angles were 6.2° and 16.2° at a tilt of 5°, 3.1° and 33.0°
+  at 15°, 1.7° and 61.5° at 30°, 1.2° and 88.9° at 44°. A step that comes back turned by 1° to 3° nearly comes
+  back unturned, and beside such a place a rule has extra resting points: the plates.
+- **The seventh change: the page leans as it is seen along the line** (30 December; `docs/img/two-pages-lean.jpg`,
+  `docs/img/two-pages-skin-lean.png`). b is meant to run across the line along the page c is nearer to. Seen along
+  the line, that page leans against c's plane by the full tilt of c's plane where the line lies along the x axis,
+  by nothing where the line stands square to the x axis, and by the full tilt the other way where the line points
+  back. In numbers: the tilt (as cw ÷ cv) times the x part of the line's direction. The entry took the full tilt
+  whichever way the line pointed. Now b and o are read with the page's own lean; the result is set back by the full
+  tilt as before. The two angles then close up at both ends of the heart. At 10° round the edge: 9.6° and 10.4°,
+  8.6° and 11.2°, 7.1° and 12.2°, 5.5° and 13.0° at the four tilts. At 90°: 87.5° and 92.5°, 82.5° and 97.5°,
+  75.0° and 105.0°, 68.0° and 112.0°. At 120°: 117.9° and 122.2°, 113.7° and 126.7°, 108.0° and 133.9°, 103.4° and
+  141.4°. At 144° they are as before to a degree.
+- **What the seventh change does.** The plates are gone. 4% outside the skin the run of 0 settled on a single
+  point out to 10.8° round the heart's edge on a page and to 18.5°, 23.0°, 18.8° and 17.5° at tilts of 5°, 15°, 30°
+  and 44°; now to 10.8°, 10.8°, 10.8°, 10.5° and 10.0°. As a solid at 80 rounds the heart's front is round, and
+  seen along the x axis the star with four points at its middle is gone. The bulbs on the pages keep their places
+  and sizes: the bulb of period 3 runs from 115.8° to 124.2° round the edge before and after, and reaches 7.75°
+  off its page before and 8.5° after. For a c on a page the lean is 0 and nothing changes: ten Julia pictures (the
+  Basilica, the Rabbit lying and standing, Twisted, San Marco, periods 4 and 5, a bulb on the ball round −1, and
+  0.2 + 0.3·i lying and standing) are the same in every one of 192,000 pixels. With the last switched-off node of
+  the group of the line on, two views of the Mandelbrot picture are the old ones in every pixel.
+- **What the seventh change leaves.** The heart is as far short between the pages as before (at x = −0.12 it
+  reaches 0.644 on a page and 0.624, 0.615 and 0.614 at 15°, 30° and 44°; at x = −0.55, 0.465 and 0.428, 0.419 and
+  0.420). The bulbs stand on the two pages only. The Julia pictures of a c between the pages are no better: the
+  Rabbit tilted by 20° and by 45° is dust before and after, which fits the Mandelbrot picture, where no bulb
+  stands at those places; a c inside the heart tilted by 20° or 45° is a crumpled lump before and after.
+- **Other leans, tried on the map and not kept.** *The result set back by the page's own lean at the doubled
+  line too* (the most even-handed choice; also drawn as a solid): no plates either; a patch at the heart's front
+  between the pages where the run of 0 neither leaves nor settles, a little more speckle at the front, and one
+  small bulb between the pages on the heart's side. *The result set back by no lean:* the plates are back, and
+  the bulb of period 4 runs from page to page as a ring. The written-out step says why: where the line stands
+  square to the x axis both leans are then 0 at every tilt, the two angles agree all the way round, and nothing
+  tells the pages from the planes between. *The result set back by the full tilt the other way:* plates, and the
+  ball round −1 grows a wide wedge up the back of the heart. *The line taken the other way round and nothing else
+  changed:* no plates, and the same wedge at the back: that choice is right at the front and wrong at the back,
+  as the entry was right at the back and wrong at the front. *The lean jumping from the full tilt one way to the
+  full tilt the other where the line stands square to the x axis:* the same map as the entry now has, with a jump
+  in the rule that the page's own lean does not need.
+- **A bulb between the pages, in a test** (30 December; maps of the skin, not a rule). The written-out step says
+  where both angles fit one period at once. With the leans as built the angles are at most 22° either side of the
+  flat angle, and the smallest period with such a place between the pages is 9; nothing showed at the place worked
+  out for period 10 (72° and 108°, at 90° round the edge and a tilt of 36°) in a map with cells of 0.05° by 0.1°,
+  drawn 1%, 2% and 4% outside the skin. With both leans doubled (a test: the rule is then wrong on the diagonals) the
+  places worked out were 104.5° round the edge at a tilt of 37.5° for period 5 (72° and 144°), 90° at 30° for
+  period 6 (60° and 120°), 78.5° at 26.5° for period 7. At the first a body of period 5 stands, about 3° by 3.5° on
+  the skin 1% outside it (from 102° to 105° round the edge, at tilts of 33° to 37°), with patches of period 10,
+  15, 20 and 25 in it; it is still there 4% outside the skin and not on the map at 10%, as the bulb of period 5
+  on a page. At the other two places nothing stands. So a body can stand between the
+  pages where the two angles differ, and the one found is the one whose two angles are each the double of the
+  other (72° doubled is 144°; 144° doubled is 288°, which is 72° the other way round). Whether that is the reason
+  is a guess.
 - **Why the heart was dented between the pages, before the sixth change** (30 December, measured at x = −0.12). The heart's cycle is there:
   carried outward from a neighbouring place it holds to 0.645 from the x axis at tilts of 5°, 15°, 30° and 44° from
   the flat page, the same as on the page. The run that starts at 0 stops reaching it at 0.605 to 0.62: c's height
@@ -567,8 +636,8 @@ picture before and after the sixth change) and `docs/img/two-pages-skin.png` (a 
 - **What is left.** Creases on the bodies off the x axis, most on the middle one: the bodies are their own mirror
   images only roughly. Loose dust round period 5. Between the pages the bulbs are ovals, on the Basilica too. A c
   on the heart's edge (the Siegel disc) is a cloud. Halfway between the pages the roles of the two pages change
-  over: the Mandelbrot heart has thin plates at its front there and a thin seam, and its disc round −1 has wedges
-  of other periods. Thin coloured bands lie on the heart's skin. The heart is a twentieth to a tenth short between
+  over: the Mandelbrot heart has a thin seam there, and its disc round −1 has wedges
+  of other periods. Thin coloured bands lie on the heart's skin, fewer since the seventh change. The heart is a twentieth to a tenth short between
   the pages. In the Mandelbrot picture the bulbs stand on the two pages only. Its skin is rough. A bulb on a bulb has its own line
   only on the ball round −1. And the rule reads a line from c, which no entry before it in the two-pages family
   did; since the fifth change it reads two points from c and holds a test.
@@ -603,7 +672,9 @@ picture before and after the sixth change) and `docs/img/two-pages-skin.png` (a 
   the Basilica and ringed lumps for the Rabbit. Inflated on two pages avoids the rings by treating a point and its
   opposite differently; this entry avoids them with the tear. A square that is smooth, symmetrical and has no such
   place needs the height to be a pair, which is what the entries with hidden numbers do.
-- **The five nodes that are switched off.** Before the iterations, second node of the group: the line back in the
+- **The six nodes that are switched off.** Before the iterations, last node of the group: the page leaning by the
+  full tilt whichever way the line points, the entry as it was before the seventh change. Second node of the
+  group: the line back in the
   page c is nearer to, with the rest of c added as a height, the entry as it was before the sixth change. Fourth
   node: the line back on the
   x axis for every c, the entry as it was before the second change, with c counting 4 times beside the point. The
