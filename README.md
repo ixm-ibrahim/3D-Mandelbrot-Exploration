@@ -557,6 +557,86 @@ the ball round −1, before and after the fifth change).
   Mandelbrot picture as flat as with the larger turn); and the larger turn itself, now the switched-off node.
 - **Drawn by walking to the solid** in both pictures.
 
+**Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
+right under it in the tool. The line, the pages and the pair are the symmetrical entry's own. Pictures:
+`docs/img/two-pages-no-tear-julia.jpg`, `docs/img/two-pages-no-tear-mandelbrot.jpg` and, cut by cut,
+`docs/img/two-pages-no-tear-cuts.jpg` (rows: the symmetrical entry, this entry, this entry with its switch on).
+
+- **What was changed, and why.** The symmetrical entry keeps its bulbs round with a turn that changes way at two
+  places: across c's line, and halfway between the pages. A rule that changes way is torn there, and the survey of
+  30 December found those tears as the flat steps that cut every Julia solid of a c inside the heart. Here nothing
+  changes way. Three numbers lie off the line: b (across the line, in its page), and the pair (po, pg). With
+  s = b² + po² + pg², fb = b³ ÷ s and fo = po³ ÷ s, the square is
+  (a² − s, 2·(a·b + fo·pg), 2·(a·po − fb·pg), 2·(a·pg + fb·po − fo·b)), set to the length r². On the page the line
+  lies in (po = pg = 0) and on the page square to it (b = pg = 0) the added parts are 0: the flat fractal, exact.
+  Between the pages the added part feeds the hidden number by b·po·(b² − po²) ÷ s and pushes neither b nor po.
+- **Why it grows evenly without a tear.** A step off either page has two directions to go: the other page's
+  direction and the hidden number. The added parts turn the one into the other by the same angle a flat step turns
+  by, on both pages. That is even growth, and it needs no change of way, because a turn has no way to change. The
+  symmetrical entry has only the size of the pair to work with, so its turn can only push toward a page or away
+  from it; pushing away from both pages leaves one place between them where the push changes way.
+- **Halfway between the pages the flat fractal shows a third time.** There b·po·(b² − po²) is 0, so nothing is
+  added. Seen along the x axis, each body of the Basilica carries eight bulbs of one size: four on the pages and
+  four between them. The symmetrical entry has four and specks between. A step off those in-between planes does
+  not grow evenly (one direction grows more than the plane, the other less), and their bulbs are a little ragged.
+- **What it draws** (Julia pictures at 32 and 40 rounds, Mandelbrot at 80).
+  - Basilica and San Marco: round bodies with bulbs on top, round the waist and between the pages, and short
+    scratches on the skin. A c a little off the x axis (−1 + 0.05·i): the same.
+  - A c inside the heart, off the x axis (0.2 + 0.3·i, −0.3 + 0.3·i): smooth bodies with flow lines, like shells,
+    where the symmetrical entry draws crumpled lumps cut by flat steps. The Siegel disc: one smooth striped body
+    where the symmetrical entry draws a cloud. Cauliflower: a ball with whorls in place of pits.
+  - Rabbit, Twisted, periods 4 and 5, the Rabbit standing: the same separate bodies as the symmetrical entry, with
+    extra curved fins on them. This is the entry's open fault, and the switch below removes it at a price.
+  - Kokopelli and the Airplane: the same beads as the symmetrical entry.
+  - Mandelbrot: the heart is round across. Cut across the x axis at x = −0.5, −0.12 and 0.2 after 300 rounds it is a
+    quarter disc in each quarter, where the symmetrical entry is a diamond at the back and has a notch at the
+    front; the four grooves that the symmetrical entry's heart shows along the x axis are gone, with a faint crease
+    left at the front. Bulbs stand on the two pages only, as before. They are ridged like stacked discs where the
+    symmetrical entry draws balls with small bulbs, and thin bands of other periods run along the pages on the
+    heart's skin.
+- **The node that is switched off: the pair not turned with the line.** As built, the pair is turned to c's line
+  before the square and turned back twice after it, exactly as the flat part is. With the switch on, the pair is
+  left alone. Every Julia picture of a c on the x axis is the same either way. With the switch on, the Rabbit,
+  Twisted and period 4 are as clean as in the symmetrical entry; the Mandelbrot picture gets worse: the bulb of
+  period 3 is drawn out into a band round the heart, thin shells of other periods lie on the heart, and loose
+  bulbs of period 4 hang between the pages at the front.
+- **Why no one setting serves both pictures** (worked out on paper; the pictures and cuts above agree). A rule
+  with no tear has to tell the directions of the pair apart, so it matters how the pair is carried from step to
+  step. The bodies of a Julia set that meet at the point c leaves alone go round that point from step to step. A
+  height over one of them has to arrive over the next as a height, not as part hidden number: that asks for a pair
+  that is not turned with the line. The run of 0 in the Mandelbrot picture asks for the opposite: the pair has to
+  grow by the same turned number as the flat part, or a loop of an odd period brings c's height back mirrored. The
+  symmetrical entry is spared the choice because only the size of its pair counts, and that is also why it has a
+  tear.
+- **Judge its Mandelbrot picture at 80 rounds or more.** Places beside the heart leave slowly. At 40 rounds the
+  heart of every form tried here looks square and layered; cuts on the processor after 300 rounds show what stays.
+- **Tried and not kept, all outside the tool.**
+  - The symmetrical entry's turn without its push on b, and with that push faded toward the line: the Basilica's
+    round bulbs become large curved flaps, and the flat steps inside the heart stay. The push on b is what keeps
+    the Basilica's bulbs round, and the steps come from the tear between the pages.
+  - Other shapes of the added part: fo with the other sign (star-shaped scars on the Basilica); fb = b and fo = 0,
+    which is Height pushes back along x with its length set and c's line (a star scar on the Basilica, smooth
+    bodies off the x axis, a heart like a pillow with four grooves); a third part for the hidden number, pg³ ÷ s
+    (as this entry, no gain).
+  - The line on the x axis for every c: the Basilica is the same, the Rabbit and Twisted are tall lumps. The line
+    read from c is still needed.
+  - The pair turned once after the square and not before it: the Mandelbrot heart is round, with bands of period 2
+    wrapped over its back half.
+  - The pair not turned, with c's height added turned by all the line's turns so far (two ways of writing it): the
+    same Julia pictures as with the switch on; the Mandelbrot picture is striped in the colours of many periods
+    and never settles, because the rule then changes from step to step.
+  - The pair not turned and the line taken the other way round: the Mandelbrot heart is thin between the pages, a
+    star with four points across.
+  - In the Julia picture, the start height turned to c's line, or turned to the direction from the point c leaves
+    alone: the first cleans the middle body and puts the fins on the others; the second does the same and takes the
+    Basilica's in-between bulbs away.
+  - c's height added along the line that joins the two points c's rule leaves alone, both ways round (cuts only,
+    on the form with the pair turned once): one way is as clean as this entry, the other has grey fringes.
+- **What is left over.** The extra fins off the x axis, or the worse Mandelbrot picture: one of the two. Bulbs of
+  the Mandelbrot picture on the two pages only. The ridged Mandelbrot bulbs. The scratches on the Basilica. The
+  line is still read from c, with the symmetrical entry's test for the ball round −1.
+- **Drawn by walking to the solid** in both pictures.
+
 **Inflated with vertical bulbs** is z·z + c with the flat fractal on the flat page (h = 0) and on the upright page
 (y = 0), and between the pages a skin that settles: every bulb is a balloon, and the bulbs the flat fractal has along
 its rim stand up from the x axis as well as lie to its sides. One formula for both pictures, with only the start different. A

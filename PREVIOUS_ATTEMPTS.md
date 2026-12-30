@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December and twice on 30 December.
+28 December, seven times on 29 December and three times on 30 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -15,7 +15,8 @@ these attempts is the answer. Think from scratch.
   on it on 28 and 29 December, **Inflated on three pages**, **Inflated with standing bodies** and **Inflated in
   each bulb's own frame** (last in this list, and the only one with standing bulbs off the x axis in a clean picture).
   The user, 29 December, prefers the design of **Inflated on two pages** to all of these; its symmetrical version,
-  right under it in the tool, is the entry the last rounds worked on (the end of this list). The first two give
+  right under it in the tool, is the entry the last rounds worked on (the end of this list); a version without a
+  tear stands under that since 30 December. The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -316,6 +317,25 @@ these attempts is the answer. Think from scratch.
   in the right half of the heart, creased ones in the left half, worse than the entry on the x axis left of 0.
   Mandelbrot: the heart goes square across, with wedges of other periods. The Julia picture wants the body's mirror
   line, the Mandelbrot picture the line through the cycle; inside the heart these are two lines.
+- Found 30 December, by two tests outside the tool: the flat steps that cut the symmetrical entry's Julia solids
+  inside the heart come from its tear between the pages, and the part of its turn that pushes the point across the
+  line is what keeps the Basilica's bulbs round. Without that part the bulbs become large curved flaps.
+- New on 30 December, in the tool: **Inflated on two pages, without a tear**, right under the symmetrical entry.
+  Its turn between the pages goes into the hidden number and never changes way, so the rule has no tear. Seen along
+  the x axis, each body of the Basilica carries eight bulbs of one size, four on the pages and four between them,
+  where the symmetrical entry has four. A c inside the heart and off the x axis gives a smooth body where the
+  symmetrical entry gives a crumpled lump. The Mandelbrot heart is round across and has lost its four grooves. The
+  README has it.
+- Its open fault: the Rabbit, Twisted and periods 4 and 5 carry extra curved fins. A switch in the entry takes them
+  away and spoils the Mandelbrot picture instead (bulbs with an odd period drawn out into bands round the heart).
+  Its Mandelbrot bulbs are ridged, and stand on the two pages only.
+- Worked out on paper, 30 December; the pictures agree. A rule in which only the size of the height pair counts
+  has to have a tear, or a place between the pages where bulbs become rings. A rule without a tear has to tell the
+  pair's directions apart. Then it matters how the pair is carried from step to step, and the two pictures ask for
+  opposite things: the Julia bodies that meet at the point c's rule leaves alone want the pair left alone, the run
+  of 0 in the Mandelbrot picture wants it turned as the flat part turns. That is the choice the switch makes.
+- Found with it: halfway between the pages the new rule adds nothing, so the flat fractal shows there a third time.
+  That is where the Basilica's four extra bulbs come from. It holds only with the line on the x axis.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -340,6 +360,8 @@ these attempts is the answer. Think from scratch.
 | The same with its switch for the larger turn on (the turn of Inflated on two pages; the entry as it was until late on 29 December) | Mandelbrot: bulbs flatter the longer their cycle is. Rabbit's bodies thinner, with more creases. Basilica: a few larger oval bulbs between the pages |
 | The same with its switch for the one line on (no second line near 0: the entry as it was until 30 December) | The same pictures for every named Julia set. A c on a bulb of the ball round −1: a shredded cloud. Mandelbrot: the bulbs on the ball round −1 are squashed cushions with seams |
 | The same with its switch on (the line on the x axis for every c: the entry as it was until late on 29 December) | The same Basilica and San Marco. Rabbit: separate bodies with bodies standing on them, frayed edges and loose flakes. Twisted and period 4: lumps. Period 5: shredded. Mandelbrot: a rough lump |
+| Inflated on two pages, without a tear (the symmetrical entry's line, pages and pair; the turn between the pages goes into the hidden number and never changes way; the pair is turned to c's line and back as the flat part is) | At 32 to 40 rounds for Julia, 80 for Mandelbrot. Basilica and San Marco: eight bulbs of one size round each body seen along the x axis, bulbs on top, short scratches on the skin. A c inside the heart off the x axis: a smooth body like a shell. Siegel disc: one smooth striped body. Rabbit, Twisted, periods 4 and 5, Rabbit standing: the symmetrical entry's separate bodies with extra curved fins. Kokopelli and Airplane: the same beads. Mandelbrot: heart round across, no grooves; bulbs on the two pages only, ridged like stacked discs; thin bands of other periods along the pages |
+| The same with its switch on (the pair not turned with the line) | The same pictures for a c on the x axis. Rabbit, Twisted, period 4: as clean as the symmetrical entry. Mandelbrot: the bulb of period 3 drawn out into a band round the heart, thin shells of other periods on the heart, loose bulbs of period 4 between the pages |
 | Inflated with vertical bulbs | The wanted look for bulbs on the x axis only |
 | Inflated on three pages (the one above with a page for its hidden number) | Basilica: every bulb carries two bulbs in its own plane, two square to it, one at its tip; a small dent beside each new bulb. Rabbit, Twisted and Mandelbrot as the one above |
 | Inflated with standing bodies (Inflated with vertical bulbs, the height kept a height across the x axis) | Rabbit lying and standing are the same solid turned: separate round bodies, a body a third as wide above and below the middle body, not touching it, leaning to one side. Basilica as Inflated with vertical bulbs. Mandelbrot: round heart with four creases between the pages. Twisted: a lump with a column |
@@ -454,6 +476,14 @@ these attempts is the answer. Think from scratch.
 | The same handed over to the entry's line at the swapped point's own distance from 0 | Both Julia solids shredded: the hand-over comes too early |
 | The symmetrical entry with its line along the square root of c, for a c inside the heart | Julia: clean egg-shaped bodies for a c in the right half of the heart, creased bodies in the left half, a crumpled lump at c = −0.5 where the entry draws a clean spindle. Mandelbrot cuts: a square heart with wedges of periods 2 and 3 and wide areas that never settle |
 | The same along the body's long axis (a quarter turn from the root of c), and along the x axis for every c in the heart | Long axis: small crumpled lumps with flat steps. The x axis: between the entry and the root line |
+| The symmetrical entry without the part of its turn that pushes the point across the line, and with that part faded toward the line | Basilica and San Marco: large curved flaps in place of round bulbs. Rabbit and Twisted: still separate bodies. Inside the heart the flat steps stay |
+| The entry without a tear with other shapes of what it adds between the pages: one sign the other way; the turn of Height pushes back along x alone; a third part for the hidden number | Other sign: star-shaped scars on the Basilica. The push alone: a star scar on the Basilica, smooth bodies off the x axis, a Mandelbrot heart like a pillow with four grooves. Third part: no gain |
+| The entry without a tear with its line on the x axis for every c | Basilica the same. Rabbit and Twisted: tall lumps |
+| The entry without a tear with the pair turned once after the square and not before | Mandelbrot: round heart with bands of period 2 wrapped over its back half. Rabbit: fins on the bodies away from the middle one |
+| The entry without a tear with the pair not turned and c's height added turned by all the line's turns so far (two ways) | Julia as with the entry's switch on. Mandelbrot: striped in the colours of many periods, never settles |
+| The entry without a tear with the pair not turned and the line taken the other way round (cuts only) | The Mandelbrot heart is thin between the pages, a star with four points across |
+| The entry without a tear with the Julia start height turned to c's line, or to the direction from the point c's rule leaves alone | The first cleans the middle body and leaves fins on the others. The second does the same and takes the Basilica's bulbs between the pages away |
+| The same family with c's height added along the line joining the two points c's rule leaves alone, both ways round (cuts only) | One way clean, the other with fringes that never settle |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -528,5 +558,15 @@ these attempts is the answer. Think from scratch.
   height. Judge it as a solid at 80 rounds: its cuts look better than its solid.
 - On the graphics chip a very small number times itself is 0. A division by it broke the Basilica until it was
   written another way. After a change, compare every named Julia set with the picture before, pixel for pixel.
+- A change made by script to a picture run is made again for every picture of the run. Write it so that making
+  it twice does no harm. On 30 December a change that was not took the + c away from every picture after the
+  first, and they were plain balls.
+- Places beside the Mandelbrot heart leave slowly. At 40 rounds a heart can look square and layered where a cut
+  on the processor after 300 rounds shows a round one. Draw that cut before calling a Mandelbrot picture bad.
+- A rule that tells the directions of the height pair apart has to be drawn in both pictures with the pair turned
+  with the line and with it left alone. The Julia picture and the Mandelbrot picture do not agree on which.
+- Do not look for a start height that makes up for a turned pair. Two were tried on 30 December; each cleans one
+  body and not the others. The reason given on paper, not tested: the bodies round the point c's rule leaves
+  alone are wide, and a start that is right at a body's centre is wrong at its edges.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

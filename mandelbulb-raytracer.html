@@ -955,6 +955,49 @@ const infl2sProg = () => ({
   post: [],
 });
 
+// Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
+// changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
+// there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
+// tear. The price: the rule now tells the directions of the pair (height, hidden number) apart, so it matters how
+// the pair is carried from step to step. The line and the first step are the symmetrical entry's own nodes.
+const infl2tProg = () => {
+  const P = infl2sProg();
+  return {
+    pre: P.pre,
+    iter: [
+      P.iter[0],
+      grp('The pair, measured from the line too', "the flat part of the point was turned to c's line: a and b. Here the pair (o, g) is turned by the same angle, as if the line's direction multiplied both. (po, pg) is the pair as the square below sees it. On the x axis the line is the x axis and nothing is turned", [
+        math(['dr = ur', 'di = ui', 'd2r = u2r', 'd2i = u2i'].join('\n'), '(dr, di): the direction the pair is turned back by before the square. (d2r, d2i): the direction it is turned forward by after it, twice as far, as for the flat part'),
+        off(math(['dr = 1', 'di = 0', 'd2r = 1', 'd2i = 0'].join('\n'), 'switch on: the pair is not turned with the line. Every Julia picture of a c on the x axis stays the same. The Rabbit, Twisted and period 4 lose their extra fins and are as clean as in the symmetrical entry. The Mandelbrot picture gets worse: its bulbs with an odd period are drawn out into bands round the heart')),
+        math(['po = o*dr + g*di', 'pg = g*dr - o*di'].join('\n')),
+      ]),
+      grp('The twist: what the square adds between the pages', 'three numbers lie off the line: b, po and pg. s is how far the point is from the line, squared, and rr how far it is from 0, squared. fb and fo say how strongly the point leans to the page the line lies in and to the page square to it: b³ ÷ s and po³ ÷ s. On either page the twist is 0. Between the pages it does not push b and po apart, as the turn of the symmetrical entry does: it feeds the hidden number, by b·po·(b² − po²) ÷ s, which is 0 on both pages and halfway between them', [
+        math(['bb = b*b', 'oo = po*po', 'gg = pg*pg',
+          's = bb + oo + gg', 'rr = a*a + s', 'den = s + 1e-30',
+          'fb = b*bb/den', 'fo = po*oo/den',
+          'tb = fo*pg', 'to = -1*fb*pg', 'tg = fb*po - fo*b'].join('\n'), '(tb, to, tg): the twist, one part for each of b, po and pg. It is square to (b, po, pg), so it turns that part of the point and does not stretch it'),
+      ]),
+      grp('The square: (a² − s, 2·(a·b + tb), 2·(a·po + to), 2·(a·pg + tg))', 'without the twist this is a square that only doubles the angle between the point and the line. With it, a step off the page the line lies in turns into the hidden number as a flat step turns, and so does a step off the page square to it: both pages grow evenly, which keeps their bulbs round. Halfway between the pages the twist is 0 again, so the flat fractal shows there too', [
+        math(['na = a*a - s', 'nb = 2*(a*b + tb)', 'no = 2*(a*po + to)', 'ng = 2*(a*pg + tg)'].join('\n')),
+      ]),
+      grp('kk = r² ÷ how far the new point is from 0', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages and halfway between them', [
+        math('kk = rr/(sqrt(na*na + nb*nb + no*no + ng*ng) + 1e-30)'),
+      ]),
+      grp('The new point, turned back', 'the flat part by twice the turn of the line, since a square doubles every turn, and the pair by the same', [
+        math(['nv = kk*(na*u2i + nb*u2r)',
+          'z.x = kk*(na*u2r - nb*u2i)',
+          'zo = kk*(no*d2r - ng*d2i)',
+          'zg = kk*(no*d2i + ng*d2r)',
+          'z.y = q*nv + (1 - q)*zo',
+          'z.z = q*zo + (1 - q)*nv',
+          'z.w = zg'].join('\n')),
+      ]),
+      P.iter[7],
+    ],
+    post: [],
+  };
+};
+
 // Inflated with vertical bulbs: z·z + c where the flat fractal lies on the flat page (h = 0) and stands on the
 // upright page (y = 0), and the skin between the pages is smooth. One formula for both pictures; only the start
 // differs. A point carries five numbers: x, y, h, and two hidden numbers u and b that are 0 at the start and to
@@ -1832,6 +1875,7 @@ const FORMULAS = {
   infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
   infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
   infl2s: { name: 'Inflated on two pages, made symmetrical', kind: 'now', prog: infl2sProg, de: 2, deM: 2 },
+  infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
   infls: { name: 'Inflated with standing bodies (z·z + c on five numbers)', kind: 'now', prog: inflsProg, de: 4, deM: 4 },
