@@ -117,8 +117,9 @@ sets**, the same two as in the settings. In both places the formula list is let 
 name and goes again when a formula is picked. The formula list has three parts, and each opens and shuts with a click:
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with,
 and since 29 December only the Inflated ones: Inflated, Inflated on two pages, Inflated on two pages made
-symmetrical, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated in each
-bulb's own frame, Inflated with a quarter-turned copy),
+symmetrical (since 30 December as eight steps, one approach for each change, see below), Inflated on two pages
+without a tear, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated in
+each bulb's own frame, Inflated with a quarter-turned copy),
 attempts we have discarded
 (shut to begin with: Inflated with a turned height, Height pushes back along x, Height with a direction of its own,
 Round height with a direction, Round on both pages, Square with a quarter turn, Blank, Version 1, Version 2,
@@ -325,6 +326,31 @@ the ball round −1, before and after the fifth change), `docs/img/two-pages-lin
 picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map of the heart's skin),
 `docs/img/two-pages-lean.jpg` (the Mandelbrot picture before and after the seventh change) and
 `docs/img/two-pages-skin-lean.png` (the map of the skin before and after it).
+
+- **Every step of it is an approach of its own.** Since 30 December, at the user's request, no approach in the
+  tool is changed in place: a change is a new approach, right under the one it was made from, and the old one
+  stays until the user says it can go. The seven changes this entry had been through were taken apart again the
+  same day. It now stands in the list eight times, as **Inflated on two pages, made symmetrical, step 1** to
+  **step 8**, each with a few words on what changed. Step 1 is the first form; step N + 1 is the entry after what
+  the notes below call its Nth change; step 8 is the entry these notes describe as it is now. `docs/img/two-pages-steps.jpg` shows the Basilica, the Rabbit
+  and the Mandelbrot picture (from the side and along the x axis, 80 rounds) for all eight.
+
+  | Step | What changed against the step before | Where it shows |
+  |---|---|---|
+  | 1 | The way of the turn follows the side of 0 the point is on and the page c is nearer to | Every Julia solid has the half turn the flat set has. Basilica: stretched bulbs on top on both sides |
+  | 2 | The page in the turn's way is the one the point and c together are nearer to | Basilica and San Marco: round bulbs on top and round the waist, left and right |
+  | 3 | Everything is measured from c's own line, in the page c is nearer to | Rabbit, Twisted, periods 4 and 5: separate bodies laid out as the flat sets |
+  | 4 | The height is a pair with a hidden number, turned at every step by the angle of the flat part | Mandelbrot: a round heart, bulbs that are balls where they were fins |
+  | 5 | A smaller turn, growing evenly with the angle from the nearer page | Mandelbrot: bulbs as tall as wide. Julia: rounder, fuller bodies |
+  | 6 | A second line near 0 for a c on a bulb of the ball round −1 | Those bulbs: discs with bulbs where they were cushions; their Julia solids separate bodies |
+  | 7 | The line lies in c's own plane | Mandelbrot: the four grooves in the heart are gone; thin plates at the heart's front |
+  | 8 | The nearer page leans as it is seen along the line | Mandelbrot: the plates are gone, the heart's front is round |
+
+  Each of steps 1 to 7 is the program of the entry as it stood in the repository after that step, word for word.
+  Checked on 30 December: six pictures of each (four Julia, two Mandelbrot) against the tool as it was at that
+  step's commit, 0 pixels apart in all 42. A switched-off node in a step that says "the entry as it was before"
+  means the step before it. **Inflated on two pages, without a tear** is built from step 8's nodes with step 6's
+  line.
 
 - **What was lopsided, and the one term that does it.** The square of Inflated on two pages is
   (x² − y² − h², 2·(x·y − t·h), 2·(x·h + t·y)) with the turn t = y·h ÷ r. The parts x², x·y and x·h are the same
@@ -956,7 +982,10 @@ formula for both pictures; only the start differs. No test, no fold, no table, n
 - **Drawn as Inflated with vertical bulbs is.**
 
 **Inflated in each bulb's own frame** is z·z + c on five numbers, added on 29 December: x, y, a height pair (h, u)
-and one hidden number b. One formula for both pictures; only the start differs. Inside the flat heart's column it is
+and one hidden number b. It stands in the list twice since 30 December: **step 1** is the entry as it was added
+(away from the middle body the plain square of two complex numbers, one start line for every body; its program
+word for word, three pictures 0 pixels apart from the tool as it was then), **step 2** is the entry with round
+Julia bodies off the x axis, which is what these notes describe. One formula for both pictures; only the start differs. Inside the flat heart's column it is
 Inflated with vertical bulbs, unchanged. Outside it, bulbs off the x axis carry what bulbs on the x axis carry: a row
 of bulbs over the top, along the bulb's own upright page. It replaces Inflated with a turned height, which the user
 found hard to read (stray dust everywhere, no bulbs on the surfaces). Changed later on 29 December: the bodies of
