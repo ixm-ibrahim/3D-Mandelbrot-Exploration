@@ -826,6 +826,17 @@ const infl2Prog = () => ({
 // For a c on the x axis the line is the x axis and nothing changes. A c with a height has its line in the page it is
 // nearer to, flat or upright, and the two pages are treated alike: the Rabbit standing is the Rabbit lying, turned.
 // The node that is switched off puts the line back on the x axis: the entry as it was before.
+// The line near 0. The line above is the middle body's own line for a c in a bulb on the heart: the point c leaves
+// alone is where the bodies of c's cycle meet. For a c in a bulb on the ball round −1 they meet somewhere else: at the
+// two points that c's rule swaps, and the middle body lies between the nearer of the two and the point opposite it.
+// The solid as a whole is still laid out along the first line (it is a Basilica whose bodies have been pinched into
+// smaller ones). So for such a c the line depends on how far the point is from 0: near 0 it goes through the nearer
+// swapped point, far from 0 it is the line above, and one hands over to the other at the distance that is the
+// swapped point's distance times that of the point c leaves alone, under a square root. A line that changes with the
+// point leaves both pages alone: on a page the two turns cancel whatever the line is.
+// With the first line alone such a c was a shredded cloud in the Julia picture and its bulb a squashed cushion in the
+// Mandelbrot picture. With the new line at every distance the far parts of the solid are spun into a cloud and the
+// Mandelbrot picture gets a wall. The second node that is switched off puts the one line back.
 // Why a tear and not a smooth change: in three numbers a square that is smooth and sends a point and its opposite to
 // one place lets a step off the flat page grow by an amount that changes sign from a place to the place opposite it,
 // so on every circle round 0 there is a place where the step does not grow at all, and the bulbs there are drawn out
@@ -851,7 +862,7 @@ const infl2Prog = () => ({
 // group of the turn puts the larger turn back.
 const infl2sProg = () => ({
   pre: [start(),
-    grp("c's own line", "worked out once, from c: the line through 0 and the point that z·z + c leaves alone. (ur, ui) is its direction, (u2r, u2i) that direction turned by itself. q is 1 where c is nearer the flat page and 0 where it is nearer the upright page: the line lies in that page. For a c on the x axis the line is the x axis", [
+    grp("c's own line", "worked out once, from c: the line through 0 and the point that z·z + c leaves alone. (ur, ui) is its direction, (u2r, u2i) that direction turned by itself. q is 1 where c is nearer the flat page and 0 where it is nearer the upright page: the line lies in that page. For a c on the x axis the line is the x axis. The third node works out a second line, used near 0 for a c on a bulb of the ball round −1", [
       math(['q = (c.y*c.y >= c.z*c.z)',
         'cv = q*c.y + (1 - q)*c.z',
         'cw = q*c.z + (1 - q)*c.y',
@@ -868,8 +879,26 @@ const infl2sProg = () => ({
         'u2r = ur*ur - ui*ui',
         'u2i = 2*ur*ui',
         'cb = cv*ur - c.x*ui',
-        'cpage = 0.5*(cb*cb - cw*cw)'].join('\n'), 'c.z is the height of c. (cv, cw): the part of c in its nearer page and the part off it. (sr, si) is the square root of 1 − 4·c, and (alr, ali) the point c\'s rule leaves alone: half of 1 − that root. cb is how far c is from its own line. cpage is what c adds where the hand asks which page is nearer'),
-      off(math(['q = 1', 'ur = 1', 'ui = 0', 'u2r = 1', 'u2i = 0', 'cpage = 4*(c.y*c.y - c.z*c.z)'].join('\n'), 'switch on: the line is the x axis for every c, the entry as it was before. A c off the x axis then gets frayed bodies (Rabbit) or a lump (Twisted)')),
+        'cpage = 0.5*(cb*cb - cw*cw)',
+        'own = 1'].join('\n'), 'c.z is the height of c. (cv, cw): the part of c in its nearer page and the part off it. (sr, si) is the square root of 1 − 4·c, and (alr, ali) the point c\'s rule leaves alone: half of 1 − that root. cb is how far c is from its own line. cpage is what c adds where the hand asks which page is nearer'),
+      off(math(['q = 1', 'ur = 1', 'ui = 0', 'u2r = 1', 'u2i = 0', 'cpage = 4*(c.y*c.y - c.z*c.z)', 'own = 0'].join('\n'), 'switch on: the line is the x axis for every c, the entry as it was before. A c off the x axis then gets frayed bodies (Rabbit) or a lump (Twisted)')),
+      math(['br = -3 - 4*c.x',
+        'bi = -4*cv',
+        'bm = sqrt(br*br + bi*bi)',
+        'tr = sqrt(max((bm + br)/2, 0))',
+        'ti = sign(bi)*sqrt(max((bm - br)/2, 0))',
+        'nr = (tr - 1)/2',
+        'ni = ti/2',
+        'nn = sqrt(nr*nr + ni*ni) + 1e-30',
+        'm1 = 2*sqrt(alr*alr + ali*ali)',
+        'm2 = 4*sqrt((c.x + 1)*(c.x + 1) + cv*cv)',
+        'near = own*(m2 > 1)*(m2 < m1)',
+        'sg = sign(nr*ur + ni*ui + 1e-30)',
+        'kr = sg*nr/nn',
+        'ki = sg*ni/nn',
+        'gr = ur', 'gi = ui',
+        'zt = nn*sqrt(alr*alr + ali*ali) + 1e-30'].join('\n'), 'the line near 0, for a c on a bulb of the ball round −1. (nr, ni) is the nearer to 0 of the two points that c\'s rule swaps: half of −1 + the square root of −3 − 4·c. (kr, ki) is its direction, taken the way round that is nearer the first line. m1 and m2 say how strongly a point beside the point c leaves alone, and beside the swapped pair, is pushed away in one step and in two; near is 1 where the pair no longer holds (m2 above 1) and still holds better than the point c leaves alone (m2 below m1), which is a collar round the ball round −1, and 0 everywhere else. (gr, gi) keeps the line that holds far from 0. zt is the distance from 0, squared, at which one line hands over to the other: the nearer swapped point\'s distance times that of the point c leaves alone'),
+      off(math('near = 0', 'switch on: one line for every distance from 0, the entry as it was before. A c on a bulb of the ball round −1 then gets a shredded cloud in the Julia picture and a squashed bulb in the Mandelbrot picture')),
     ]),
   ],
   iter: [
@@ -878,8 +907,17 @@ const infl2sProg = () => ({
         'v = q*y + (1 - q)*h',
         'o = q*h + (1 - q)*y',
         'w = sqrt(o*o + g*g)',
+        'rq = x*x + v*v + w*w',
+        'wt = near/(1 + (rq/zt)*(rq/zt))',
+        'er = wt*kr + (1 - wt)*gr',
+        'ei = wt*ki + (1 - wt)*gi',
+        'en = sqrt(er*er + ei*ei) + 1e-30',
+        'ur = near*er/en + (1 - near)*gr',
+        'ui = near*ei/en + (1 - near)*gi',
+        'u2r = ur*ur - ui*ui',
+        'u2i = 2*ur*ui',
         'a = x*ur + v*ui',
-        'b = v*ur - x*ui'].join('\n')),
+        'b = v*ur - x*ui'].join('\n'), 'rq: how far the point is from 0, squared. wt: the share of the line near 0, which is 1 at 0, a half at the hand-over distance and 0 far away. The two directions are mixed by these shares and the mix set to length 1. Where near is 0 the line is c\'s own line unchanged'),
     ]),
     grp('The hand of the turn: +1 or −1', 'the side of 0 the point is on, along the line, times +1 where the point is nearer the page the line lies in and −1 where it is nearer the page square to it. c counts a little beside the point', [
       math(['page = b*b - w*w + cpage',
@@ -3934,7 +3972,7 @@ function loadHash() {
     }
     for (const k of ['v1', 'v2']) if (d.progs[k] && !d.progs[k].pre.some(n => n.type === 'lines')) delete d.progs[k];          // (Versions 1 and 2 as they were before they had the lines of c)
     if (d.progs.ownf && !JSON.stringify(d.progs.ownf.iter).includes('wr*wr')) delete d.progs.ownf;          // (the entry as it was before every step was taken about its body's centre)
-    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('eps')) delete d.progs.infl2s;          // (the entry as it was before its height became a pair and its turn grew evenly)
+    if (d.progs.infl2s && !JSON.stringify(d.progs.infl2s).includes('wt = near')) delete d.progs.infl2s;          // (the entry as it was before its line was handed over near 0)
     if (!Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(v => typeof v === 'number')) d.c = [-1, 0, 0];
     const edges = ['left', 'right', 'top', 'bottom'], put = edges.flatMap(e => (Array.isArray(d.docks[e]) ? d.docks[e] : [null]));
     if (put.slice().sort().join() !== 'nodes,panel') d.docks = DEFAULTS().docks;
