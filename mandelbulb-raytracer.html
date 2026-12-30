@@ -841,6 +841,15 @@ const infl2Prog = () => ({
 // one place lets a step off the flat page grow by an amount that changes sign from a place to the place opposite it,
 // so on every circle round 0 there is a place where the step does not grow at all, and the bulbs there are drawn out
 // into rings (the quaternion).
+// The line in space. Until 30 December the line was worked out from the part of c in the page c is nearer to, and
+// the rest of c was added as a height at every step. For a c halfway between the pages that height is as large as
+// the sideways part the line was read from: the run of 0 was thrown off before it came near the cycle that was
+// waiting for it, and the heart of the Mandelbrot picture had four deep grooves between the pages. Now the line is
+// the line through 0 and the point c leaves alone in space: it lies in c's own plane, the plane through the x axis
+// and c. That point is then left alone by this rule too, for every c, and c has no part off its own plane to add.
+// The two pages stay where they are: b and o are measured along directions that keep their places while the line
+// tilts with c, so the hand and the turn still tell the flat and the upright page from the planes between them.
+// For a c on a page nothing changes, number for number. The first switched-off node puts the old line back.
 // The height is a pair. Off its page the point has two numbers, not one: the height (the sideways part for a line in
 // the upright page) and a hidden number that starts at 0. The square uses the size of the pair where it used the
 // height, so nothing changes in what it does to the flat part or to how large the height gets. What is new is the
@@ -862,12 +871,18 @@ const infl2Prog = () => ({
 // group of the turn puts the larger turn back.
 const infl2sProg = () => ({
   pre: [start(),
-    grp("c's own line", "worked out once, from c: the line through 0 and the point that z·z + c leaves alone. (ur, ui) is its direction, (u2r, u2i) that direction turned by itself. q is 1 where c is nearer the flat page and 0 where it is nearer the upright page: the line lies in that page. For a c on the x axis the line is the x axis. The third node works out a second line, used near 0 for a c on a bulb of the ball round −1", [
+    grp("c's own line", "worked out once, from c: the line through 0 and the point that z·z + c leaves alone. It lies in c's own plane, the plane through the x axis and c. (ur, ui) is its direction in that plane, (u2r, u2i) that direction turned by itself. q is 1 where c is nearer the flat page and 0 where it is nearer the upright page. (kv, kw) says how c's plane is tilted against that page: (1, 0) for a c on a page. For a c on the x axis the line is the x axis. The fifth node works out a second line, used near 0 for a c on a bulb of the ball round −1", [
       math(['q = (c.y*c.y >= c.z*c.z)',
         'cv = q*c.y + (1 - q)*c.z',
         'cw = q*c.z + (1 - q)*c.y',
+        'tq = cw/(cv + 1e-30)',
+        'cq = 0'].join('\n'), 'c.z is the height of c. (cv, cw): the part of c in its nearer page and the part off it. tq: how far c\'s own plane is tilted from that page, as cw ÷ cv; it is 0 for a c on a page and 1 halfway between the pages'),
+      off(math(['tq = 0', 'cq = cw'].join('\n'), 'switch on: the line stays in the page c is nearer to, and the part of c off that page is added as a height at every step: the entry as it was before. Every picture of a c on a page stays the same. The heart of the Mandelbrot picture then has four deep grooves between the pages')),
+      math(['kv = 1/sqrt(1 + tq*tq)',
+        'kw = tq*kv',
+        'cr = cv*sqrt(1 + tq*tq)',
         'ar = 1 - 4*c.x',
-        'ai = -4*cv',
+        'ai = -4*cr',
         'm = sqrt(ar*ar + ai*ai)',
         'sr = sqrt(max((m + ar)/2, 0))',
         'si = sign(ai)*sqrt(max((m - ar)/2, 0))',
@@ -878,12 +893,14 @@ const infl2sProg = () => ({
         'ui = ali/an',
         'u2r = ur*ur - ui*ui',
         'u2i = 2*ur*ui',
-        'cb = cv*ur - c.x*ui',
-        'cpage = 0.5*(cb*cb - cw*cw)',
-        'own = 1'].join('\n'), 'c.z is the height of c. (cv, cw): the part of c in its nearer page and the part off it. (sr, si) is the square root of 1 − 4·c, and (alr, ali) the point c\'s rule leaves alone: half of 1 − that root. cb is how far c is from its own line. cpage is what c adds where the hand asks which page is nearer'),
-      off(math(['q = 1', 'ur = 1', 'ui = 0', 'u2r = 1', 'u2i = 0', 'cpage = 4*(c.y*c.y - c.z*c.z)', 'own = 0'].join('\n'), 'switch on: the line is the x axis for every c, the entry as it was before. A c off the x axis then gets frayed bodies (Rabbit) or a lump (Twisted)')),
+        'cl = cr*ur - c.x*ui',
+        'cb = cl*kv',
+        'cwl = cl*kw + cq',
+        'cpage = 0.5*(cb*cb - cwl*cwl)',
+        'own = 1'].join('\n'), '(kv, kw): the direction of c\'s sideways part, seen from its nearer page. cr: how far c is from the x axis, with the sign of cv. (sr, si) is the square root of 1 − 4·c, taken in c\'s own plane, and (alr, ali) the point c\'s rule leaves alone: half of 1 − that root. cl is how far c is from its own line; (cb, cwl) is that distance split into the part along the nearer page and the part off it. cpage is what c adds where the hand asks which page is nearer'),
+      off(math(['q = 1', 'kv = 1', 'kw = 0', 'ur = 1', 'ui = 0', 'u2r = 1', 'u2i = 0', 'cpage = 4*(c.y*c.y - c.z*c.z)', 'own = 0'].join('\n'), 'switch on: the line is the x axis for every c, the entry as it was at first. A c off the x axis then gets frayed bodies (Rabbit) or a lump (Twisted)')),
       math(['br = -3 - 4*c.x',
-        'bi = -4*cv',
+        'bi = -4*cr',
         'bm = sqrt(br*br + bi*bi)',
         'tr = sqrt(max((bm + br)/2, 0))',
         'ti = sign(bi)*sqrt(max((bm - br)/2, 0))',
@@ -891,7 +908,7 @@ const infl2sProg = () => ({
         'ni = ti/2',
         'nn = sqrt(nr*nr + ni*ni) + 1e-30',
         'm1 = 2*sqrt(alr*alr + ali*ali)',
-        'm2 = 4*sqrt((c.x + 1)*(c.x + 1) + cv*cv)',
+        'm2 = 4*sqrt((c.x + 1)*(c.x + 1) + cr*cr)',
         'near = own*(m2 > 1)*(m2 < m1)',
         'sg = sign(nr*ur + ni*ui + 1e-30)',
         'kr = sg*nr/nn',
@@ -902,12 +919,12 @@ const infl2sProg = () => ({
     ]),
   ],
   iter: [
-    grp("The point, measured from c's line", 'a runs along the line, b across it in the page the line lies in. The part off that page is a pair: o, which is the height (the sideways part for a line in the upright page), and g, a hidden number that starts at 0 and to which c adds nothing. w is the size of the pair. For a c on the x axis a, b and o are x, y and h', [
+    grp("The point, measured from c's line", 'a runs along the line. b runs across it, along the page c is nearer to, and the part off that page is a pair: o, which runs across the line the other way, and g, a hidden number that starts at 0 and to which c adds nothing. w is the size of the pair. For a c on the x axis a, b and o are x, y and h', [
       math(['x = z.x', 'y = z.y', 'h = z.z', 'g = z.w',
         'v = q*y + (1 - q)*h',
-        'o = q*h + (1 - q)*y',
-        'w = sqrt(o*o + g*g)',
-        'rq = x*x + v*v + w*w',
+        'oo = q*h + (1 - q)*y',
+        'w0 = sqrt(oo*oo + g*g)',
+        'rq = x*x + v*v + w0*w0',
         'wt = near/(1 + (rq/zt)*(rq/zt))',
         'er = wt*kr + (1 - wt)*gr',
         'ei = wt*ki + (1 - wt)*gi',
@@ -916,8 +933,13 @@ const infl2sProg = () => ({
         'ui = near*ei/en + (1 - near)*gi',
         'u2r = ur*ur - ui*ui',
         'u2i = 2*ur*ui',
-        'a = x*ur + v*ui',
-        'b = v*ur - x*ui'].join('\n'), 'rq: how far the point is from 0, squared. wt: the share of the line near 0, which is 1 at 0, a half at the hand-over distance and 0 far away. The two directions are mixed by these shares and the mix set to length 1. Where near is 0 the line is c\'s own line unchanged'),
+        'tw = v*kv + oo*kw',
+        'oq = oo*kv - v*kw',
+        'a = x*ur + tw*ui',
+        'tl = tw*ur - x*ui',
+        'b = tl*kv - oq*kw',
+        'o = tl*kw + oq*kv',
+        'w = sqrt(o*o + g*g)'].join('\n'), '(v, oo): the point\'s part in the page c is nearer to and its part off that page. rq: how far the point is from 0, squared. wt: the share of the line near 0, which is 1 at 0, a half at the hand-over distance and 0 far away. The two directions are mixed by these shares and the mix set to length 1. Where near is 0 the line is c\'s own line unchanged. (tw, oq): the point\'s part in c\'s own plane and its part off that plane. tl: how far the point is from the line, inside c\'s plane. (b, o) is (tl, oq) turned back by the tilt of c\'s plane: the two pages keep their places in space while the line tilts with c. For a c on a page (kv, kw) is (1, 0): tw is v, b is tl and o is oo'),
     ]),
     grp('The hand of the turn: +1 or −1', 'the side of 0 the point is on, along the line, times +1 where the point is nearer the page the line lies in and −1 where it is nearer the page square to it. c counts a little beside the point', [
       math(['page = b*b - w*w + cpage',
@@ -936,18 +958,23 @@ const infl2sProg = () => ({
     grp('kk = r² ÷ how far the new point is from 0', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages', [
       math('kk = rr/(sqrt(rr*rr + 4*t*t*s) + 1e-30)'),
     ]),
-    grp('The pair: its size times gain, and turned as the flat part turns', 'the pair (o, g) is multiplied by the flat part of the point as two numbers are, (x + i·v)·(o + i·g), and set to the size the square gives it. Only the size of the pair goes into the square, so a picture whose c has no height is the same with and without the turning. The turning counts when c has a height, which is every place of the Mandelbrot picture off the pages: c\'s height is then added to a pair that has turned, as a flat step of c is added to a flat part that has turned', [
-      math(['rho = sqrt(x*x + v*v) + 1e-30',
+    grp('The pair: its size times gain, and turned as the flat part turns', 'the pair (o, g) is multiplied by the part of the point in c\'s own plane as two numbers are, (x + i·tw)·(o + i·g), and set to the size the square gives it. Only the size of the pair goes into the square, so a picture whose c lies on a page is the same with and without the turning. The turning counts when the pair meets c again: in the Mandelbrot picture off the pages. no0 is the first number of the new pair before kk', [
+      math(['rho = sqrt(x*x + tw*tw) + 1e-30',
         'mg = kk*sqrt(gain*gain)/rho',
-        'no = mg*(x*o - v*g)',
-        'ng = mg*(x*g + v*o)'].join('\n')),
-      off(math(['no = kk*gain*o', 'ng = 0'].join('\n'), 'switch on: the height alone, without the hidden number, as the entry was before. In the Mandelbrot picture the bulbs of period 3 and 5 are then thin fins')),
+        'no = mg*(x*o - tw*g)',
+        'ng = mg*(x*g + tw*o)',
+        'no0 = (sqrt(gain*gain)/rho)*(x*o - tw*g)'].join('\n')),
+      off(math(['no = kk*gain*o', 'ng = 0', 'no0 = gain*o'].join('\n'), 'switch on: the height alone, without the hidden number, as the entry was before. In the Mandelbrot picture the bulbs of period 3 and 5 are then thin fins')),
     ]),
-    grp('The new point, turned back', 'by twice the turn of the line, since a square doubles every turn', [
-      math(['nv = kk*(na*u2i + nb*u2r)',
-        'z.x = kk*(na*u2r - nb*u2i)',
-        'z.y = q*nv + (1 - q)*no',
-        'z.z = q*no + (1 - q)*nv',
+    grp('The new point, turned back', 'first by the tilt of c\'s plane: (nt, nn) is the new point\'s part across the line inside c\'s plane and its part off that plane. Then by twice the turn of the line inside c\'s plane, since a square doubles every turn. For a c on a page nt is nb and nn is no', [
+      math(['nt = nb*kv + no0*kw',
+        'nn = no*kv - kk*nb*kw',
+        'nv = kk*(na*u2i + nt*u2r)',
+        'z.x = kk*(na*u2r - nt*u2i)',
+        'vv = nv*kv - nn*kw',
+        'ov = nv*kw + nn*kv',
+        'z.y = q*vv + (1 - q)*ov',
+        'z.z = q*ov + (1 - q)*vv',
         'z.w = ng'].join('\n')),
     ]),
     op('add', 'z', 'z', 'c', null, 'c is added: its height too (in the Mandelbrot picture that is the height of the place). Nothing is added to the hidden number'),
@@ -962,6 +989,7 @@ const infl2sProg = () => ({
 // the pair is carried from step to step. The line and the first step are the symmetrical entry's own nodes.
 const infl2tProg = () => {
   const P = infl2sProg();
+  P.pre[1].nodes[1].on = true;          // this entry keeps the line in the page c is nearer to
   return {
     pre: P.pre,
     iter: [
