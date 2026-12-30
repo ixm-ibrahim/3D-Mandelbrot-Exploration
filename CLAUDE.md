@@ -1,7 +1,7 @@
 # Notes for Claude
 
 Read the user's own brief first: what they are after, how they want the work
-approached, and their comments that nobody has acted on yet.
+approached, and their comments of 30 December with what was done about each.
 
 @ORIGINAL_BRIEF.md
 

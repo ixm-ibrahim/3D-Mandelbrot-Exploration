@@ -114,10 +114,13 @@ The formula panel shows the chosen formula as numbered nodes in three lists: bef
 and after the last iteration (the three open with a click; they are shut to begin with, and so is every group). The
 numbers are the order they run in. On top of the panel stand the **formula list** and the **list of known Julia
 sets**, the same two as in the settings. In both places the formula list is let down by a click on the formula's
-name and goes again when a formula is picked. The formula list has three parts, and each opens and shuts with a click:
+name and goes again when a formula is picked. Since 30 December it is let down **over the page**: it is drawn above
+the panels and the pictures and takes no room in the panel, it is as wide as the button and as tall as the window
+allows, and it opens upward where there is too little room below. A click anywhere else, Escape, or a second click
+on the name puts it away. The formula list has three parts, inside the list, and each opens and shuts with a click:
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with,
 and since 29 December only the Inflated ones: Inflated, Inflated on two pages, Inflated on two pages made
-symmetrical (since 30 December as eight steps, one approach for each change, see below), Inflated on two pages
+symmetrical (since 30 December as nine steps, one approach for each change, see below), Inflated on two pages
 without a tear, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated in
 each bulb's own frame, Inflated with a quarter-turned copy),
 attempts we have discarded
@@ -333,7 +336,8 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   same day. It now stands in the list eight times, as **Inflated on two pages, made symmetrical, step 1** to
   **step 8**, each with a few words on what changed. Step 1 is the first form; step N + 1 is the entry after what
   the notes below call its Nth change; step 8 is the entry these notes describe as it is now. `docs/img/two-pages-steps.jpg` shows the Basilica, the Rabbit
-  and the Mandelbrot picture (from the side and along the x axis, 80 rounds) for all eight.
+  and the Mandelbrot picture (from the side and along the x axis, 80 rounds) for all eight. **Step 9**, added later
+  the same day, has notes of its own under these.
 
   | Step | What changed against the step before | Where it shows |
   |---|---|---|
@@ -345,6 +349,7 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   | 6 | A second line near 0 for a c on a bulb of the ball round −1 | Those bulbs: discs with bulbs where they were cushions; their Julia solids separate bodies |
   | 7 | The line lies in c's own plane | Mandelbrot: the four grooves in the heart are gone; thin plates at the heart's front |
   | 8 | The nearer page leans as it is seen along the line | Mandelbrot: the plates are gone, the heart's front is round |
+  | 9 | The turn keeps one way: it no longer changes way across the line or between the pages | Mandelbrot at 3 rounds: no seams. Julia: streaks on the bodies |
 
   Each of steps 1 to 7 is the program of the entry as it stood in the repository after that step, word for word.
   Checked on 30 December: six pictures of each (four Julia, two Mandelbrot) against the tool as it was at that
@@ -771,6 +776,88 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   with the angle at the larger size (smaller and rounder bulbs on the Basilica, a rougher Rabbit, bulbs of the
   Mandelbrot picture as flat as with the larger turn); and the larger turn itself, now the switched-off node.
 - **Drawn by walking to the solid** in both pictures.
+
+**Inflated on two pages, made symmetrical, step 9** is step 8 with one node changed: the hand of the turn is −1
+everywhere. Added late on 30 December, right under step 8, after the user asked for the seams that show in the
+Mandelbrot picture from 3 rounds on to be fixed. Pictures: `docs/img/two-pages-seams.jpg` (step 8 against step 9 at
+3 and at 80 rounds, each switch of step 9, and the Julia pictures) and `docs/img/seam-free-rules.jpg` (five other
+rules without a tear, drawn outside the tool).
+
+- **Where the seams come from.** Steps 1 to 8 multiply the turn t by hand = sign(a) · sign(b² − w² + cpage). Each
+  sign is a jump in the square: the first across the plane through 0 square to c's line (a = 0), in since step 1;
+  the second across the surface on which the point is as near one page as the other, in since step 2. At 3 rounds
+  the Mandelbrot picture is the surface on which the third point of the run of 0 is a set distance from 0, so a
+  jump in the square is a step in the surface. Drawn at 3 rounds with one sign at a time: the second sign alone
+  draws the polygon of seams on the side of the body, the first alone the line down its back, and with neither no
+  step is left. The seams did not come in at step 4 or 5. Step 5 shows more of them than step 8; which of the
+  changes of steps 6 to 8 took the others away was not taken apart. Inflated and Inflated on two pages have neither
+  sign and no seam.
+- **What each sign is for.** Beside the flat page the size of the pair is multiplied by 2·|a + t·b ÷ w|, and t is
+  hand·b·w ÷ (r + |a|) there. With hand = +1 that is 2·r, as much as the page grows, on the whole side of 0 where a
+  is above 0; on the other side it falls to 0 at 60° from the line and comes back. With hand = −1 it is the other
+  way round. sign(a) takes the right hand on each side, and the plane between the two sides is the tear. The same
+  holds beside the page square to the line with b and w changed round, and there the right hand is the opposite
+  one: that is sign(b² − w²). Drawn at 40 rounds with one sign left out: without the second, the Basilica has round
+  bulbs seen from the side and streaks seen from above. Without the first, and with hand = +1, the bulbs along both
+  pages of the Mandelbrot picture are drawn out into striped bands. So neither seam can be smoothed away inside
+  this rule: each is the line along which two good halves are stitched.
+- **Why hand = −1.** a is below 0 on the side of 0 where the point lies that c's rule leaves alone. With hand = −1
+  the Mandelbrot picture at 80 rounds is step 8's to the eye: the same heart with small bulbs on its skin, the same
+  bulbs on the two pages, the same ball round −1, and seen along the x axis the same disc. With hand = +1 it has the
+  striped bands. The pictures say that the run of 0 spends its rounds on that side of 0; the run itself was not
+  traced.
+- **What it costs.** A start of the Julia picture lies on either side of 0, so half of every Julia solid has the
+  hand that is wrong for it. The Basilica and the Rabbit are step 8's bodies with streaks on them: bulbs drawn out
+  along the body, most on the middle body.
+- **The two switched-off nodes**, both in the group of the hand. The first puts the change of way across c's line
+  back: the streaks on the Julia bodies go, and the line down the back of the Mandelbrot picture at 3 rounds comes
+  back. The second puts the change of way between the pages back: the polygon of seams comes back. With both
+  switched on the entry is step 8, pixel for pixel (checked on four pictures).
+- **Left over at 3 rounds:** one crease on the diagonals between the pages, seen along the x axis. It is where the
+  page c is nearer to changes. With the turn kept one way the two pages are no longer treated alike, and the rule
+  takes the nearer page as the good one.
+- **Why a rule of this kind has a seam, a crease, a pinch or a ring**, worked out on paper; the rules drawn agree.
+  Take a rule on three numbers that reads only the size of the height, sends a point and the point opposite it to
+  one place, and is the flat square on both pages. Look at what it does to directions. The half ball of directions
+  above the flat page, with opposite directions taken as one, is a disc. Its rim (the flat page) has to go once
+  round the rim. Its middle (straight up) has to go to the direction of −x, which lies on the rim, because the
+  upright page is the flat square too. A disc cannot be laid onto a disc with its rim on the rim and its middle on
+  the rim as well, unless the map tears (the seams of steps 1 to 8), folds (creases), winds three times round −x (the
+  heart is then pinched to a star with four points), or squashes a ring of directions onto one (rings; in Inflated
+  on two pages the stretched bulbs at 128° on the flat page). These four are faults this list already had.
+- **The same thing seen beside the flat page.** A small height has to grow by 2·r all the way round 0, forward in
+  front of 0 (the upright page: 2·x·h with x above 0) and backward behind it. One real number goes from forward to
+  backward only by a jump or through 0. A pair does it by turning: the pair times 2·(x + i·y) has the size 2·r
+  everywhere and no jump. That is the square of two complex numbers, (z₁, z₂) → (z₁² − z₂², 2·z₁·z₂), beside both
+  pages. Step 4 already turns its pair this way, but its square reads only the pair's size, so the jump stayed in
+  the part of the turn that goes back into the flat part.
+- **In four numbers the skeleton is forced**, on paper. A square on four numbers that sends a point and its opposite
+  to one place, with no tear, no fold and nothing squashed, is a map of the ball of directions in four numbers onto
+  itself that is two to one over the directions taken in pairs. The only such map of the least degree is branched
+  along two linked circles, which is what the square of two complex numbers is. With the two pages and their mirror
+  images kept, the two circles meet the picture on the two diagonals across the x axis, the places where the tears
+  of steps 1 to 8 cross. What that square lacks is known (corners, stacked discs): away from the pages it stretches
+  by different amounts in different directions, and near its two circles without bound.
+- **A number of a size and two angles.** Inside the two complex numbers lie the points whose two halves have one
+  size: r·(cos α·cos β, sin α·cos β, cos α·sin β, sin α·sin β), with tan α = y ÷ x and tan β = h ÷ x. Both pages
+  are among them. Two of them multiply by multiplying the sizes and adding the angles, and the product is one of
+  them again; the square doubles both angles and stretches by 2·r in every direction, with no tear, fold or branch.
+  Two of them do not add to one of them, and their directions lie on the skin of a ring (two angles), not of a
+  ball. Every rule on three numbers above is this square seen through some way of laying a ball on a ring, and the
+  seam, the crease, the pinch and the squashed ring are the ways that can fail. This is the note of 30 December on
+  two angles and the skin of a ball, from the other side.
+- **Drawn outside the tool, without a tear**, each on the x axis with a single height unless said
+  (`docs/img/seam-free-rules.jpg`). (1) A turn that winds three times round −x: smooth at 3 rounds but for four
+  creases that meet at the back; at 40 rounds the heart is a star with four points seen along the x axis; the
+  Basilica has round bulbs on top, round the waist and between the pages; the Rabbit is a lump. (2) The square of
+  two complex numbers with its length set, with its two sizes shared, and with both sizes set alike: smooth at 3
+  rounds, striped lumps at 40, a Basilica of stacked discs. (3) Inflated with the direction its heights run to
+  pushed off the height axis: smooth at 3 and at 40 rounds, bulbs round the waist only. (4) The half ball of
+  directions doubled the way a square of paper is folded, which is the flat square on both pages and stretches by
+  2 in every direction: no steps at 3 rounds but a faceted body; rough at 40; the Basilica has round bulbs on top,
+  round the waist and between the pages, with creases on the big body; the Rabbit is shredded. (5) The square of
+  the size-and-two-angles number, c added in four numbers and the sum set back onto such a number: a smooth pillow
+  at 3 rounds, a striped diamond at 40, a Basilica of rings.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it

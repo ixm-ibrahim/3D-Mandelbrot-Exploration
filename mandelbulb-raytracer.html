@@ -1455,6 +1455,22 @@ const infl2sProg = () => ({
   post: [],
 });
 
+// Step 9: step 8 with its turn kept one way. Steps 1 to 8 change the way of the turn at two places: across c's line
+// (since step 1) and halfway between the pages (since step 2). A rule that changes way is torn there, and in the
+// Mandelbrot picture the two tears are the seams that show from 3 rounds on. Here the hand is -1 everywhere, the way
+// that is right behind 0 along c's line, where the run of 0 spends its rounds. Each change of way is a switched-off
+// node; with both switched on this is step 8.
+const infl2s9Prog = () => {
+  const P = infl2sProg();
+  P.iter[1] = grp('The hand of the turn: −1 everywhere', "steps 1 to 8 change the way of the turn at two places, and each change is a tear in the rule: in the Mandelbrot picture the two tears are the seams that show from 3 rounds on. Here the turn keeps one way, the way that is right behind 0 along c's line, where the run of 0 spends its rounds. The two switched-off nodes put the changes back one at a time; with both switched on this is step 8", [
+    math(['page = b*b - w*w + cpage',
+      'hand = -1'].join('\n'), 'page is kept for the two switches below: it is above 0 where the point is nearer the page the line lies in'),
+    off(math('hand = -1*hand*sign(a)', "switch on: the turn changes way across c's line, as since step 1. A point and the point opposite it then go to one place again, and the streaks on the Julia bodies go. In the Mandelbrot picture one family of seams comes back")),
+    off(math('hand = hand*sign(page)', 'switch on: the turn changes way halfway between the pages, as since step 2. The two pages are then treated alike again. In the Mandelbrot picture the other family of seams comes back, the larger one')),
+  ]);
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2492,6 +2508,7 @@ const FORMULAS = {
   infl2s6: { name: "Inflated on two pages, made symmetrical, step 6 (a second line near 0)", kind: 'now', prog: infl2s6Prog, de: 2, deM: 2 },
   infl2s7: { name: "Inflated on two pages, made symmetrical, step 7 (the line in c's own plane)", kind: 'now', prog: infl2s7Prog, de: 2, deM: 2 },
   infl2s: { name: 'Inflated on two pages, made symmetrical, step 8 (the page leans as seen along the line)', kind: 'now', prog: infl2sProg, de: 2, deM: 2 },
+  infl2s9: { name: 'Inflated on two pages, made symmetrical, step 9 (the turn keeps one way: no seams)', kind: 'now', prog: infl2s9Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },

@@ -11,7 +11,7 @@ Read it with three things in mind:
   in the list of existing formulas, Twisted stands above San Marco, and the Disconnected c lies outside the set.
   Look at the tool before redoing any of the others.
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
-  symmetrical version, which stands in the tool as step 1 to step 8.
+  symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9.
 
 ## The message
 
@@ -57,22 +57,28 @@ This is a lot, I tried to include as much as I can and reflect how I think and e
 
 <!-- end of the message -->
 
-## Comments of 30 December that nobody has acted on yet
+## Comments of 30 December
 
-The user's last message of that thread, word for word. They mean to give these comments to the next session
-themselves; they are here so that nothing is lost.
+The user's last message of that thread, word for word. They gave the same comments to the next thread, later on
+30 December, and that thread acted on both. What it did stands under the message.
 
 > ok for the ui, the formula dropdown isn't working as expected, it's like hiding and showing a part of the menu
 > rather than showing a dropdown that is rendered above everything. second, the direction after step 4 or 5 seems
 > to be off track, like the seams in the mandelbrot can be seen in  from iteration 3, which I imagine is a much
 > easier thing to try to fix, especially since it may fix the other surface problems that we're having.
 
-Two notes on it, not the user's words:
+Notes on it, not the user's words:
 
 - **"iteration 3" means 3 rounds of the formula,** not step 3 of the entry. The user, 30 December, word for word:
   "I meant 3 iterations of the formula, like the iteration slider in the ui". So the seams already show in the
   Mandelbrot picture with the tool's iteration slider set to 3.
-- **The formula dropdown is the list of approaches** (`formulaList()` in `mandelbulb-raytracer.html`). An earlier
-  comment by the user on the same list, 29 December, word for word: "for the approach picker, I've been meaning to
-  say that I was expecting the 3 dropdowns to be within the old dropdown, so that they weren't just always out, if
-  that makes sense".
+- **The formula dropdown is the list of approaches** in `mandelbulb-raytracer.html`. An earlier comment by the
+  user on the same list, 29 December, word for word: "for the approach picker, I've been meaning to say that I was
+  expecting the 3 dropdowns to be within the old dropdown, so that they weren't just always out, if that makes
+  sense".
+- **Done about the list, 30 December:** a click on the formula's name lets the list down over the page, drawn above
+  everything, with its three groups inside it (`toggleFormulaList()`). The user has not looked at it yet.
+- **Done about the seams, 30 December:** every seam at 3 rounds was traced to one of the two places where the
+  symmetrical entry's turn changes way; both were in before step 4. Step 9 in the tool keeps the turn one way and
+  has a switch for each change. `PREVIOUS_ATTEMPTS.md` says what that showed and what it costs. The user has not
+  looked at it yet.

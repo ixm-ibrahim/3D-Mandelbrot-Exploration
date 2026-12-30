@@ -1,7 +1,8 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December and eight times on 30 December.
+28 December, seven times on 29 December, eight times on 30 December, and once more by the thread that followed
+late on 30 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -19,7 +20,8 @@ the one it was made from, named as the next step. The old one stays until the us
   each bulb's own frame** (last in this list, and the only one with standing bulbs off the x axis in a clean picture).
   The user, 29 December, prefers the design of **Inflated on two pages** to all of these; its symmetrical version,
   right under it in the tool, is the entry the last rounds worked on (the end of this list); a version without a
-  tear stands under that since 30 December. The user, 30 December: the symmetrical one is the better of the two. The first two give
+  tear stands under that since 30 December. The user, 30 December: the symmetrical one is the better of the two.
+  Since late on 30 December the symmetrical one has a step 9 without seams, which the user has not judged yet. The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -422,10 +424,52 @@ the one it was made from, named as the next step. The old one stays until the us
 - The user, 30 December, with the eight steps side by side: the direction after step 4 or 5 looks off track. The
   seams in the Mandelbrot picture already show with the tool's rounds set to 3 (the iteration slider; the user
   said so when asked). They expect the seams to be easier to fix there, and that fixing them may fix the other
-  surface faults. Not acted on.
+  surface faults. Acted on in the next thread: the points from "Found late on 30 December" on.
 - The user, 30 December, on the list of approaches: it shows and hides a part of the menu. They expect a list drawn
-  over everything. Not acted on.
-- The user's first message of this thread is in `ORIGINAL_BRIEF.md`, word for word, with those two comments.
+  over everything. Done in the next thread: a click on the formula's name lets the list down over the page, above
+  everything, with its three groups inside it. The user has not looked at it yet.
+- The user's first message of that thread is in `ORIGINAL_BRIEF.md`, word for word, with those two comments.
+- Found late on 30 December, by pictures at 3 rounds with one thing changed at a time. The seams in the
+  symmetrical entry's Mandelbrot picture are the two places where its turn changes way. The change halfway between
+  the pages (in since step 2) draws the larger family of seams, the change across c's line (in since step 1) the
+  other. With neither, no step is left at 3 rounds. They did not come in at step 4 or 5. Inflated and Inflated on
+  two pages have none. Step 8 shows fewer than step 5.
+- Found with it, at 40 rounds: what each change of way is for. Beside a page the turn has a way that makes a height
+  grow as much as the page on one side of 0 and too little on the other. The change across the line takes the good
+  way on each side; the change between the pages does the same for the two pages. Without the first, and the turn
+  the way that is good on the far side of 0 from the point c's rule leaves alone: the bulbs along both pages of the
+  Mandelbrot picture are drawn out into striped bands. Without the second: the Basilica has round bulbs seen from
+  the side and streaks seen from above. Each seam is the line along which two good halves are stitched.
+- Found with it: with the turn kept the way that is good on the side of 0 where the point c's rule leaves alone
+  lies, the Mandelbrot picture at 80 rounds is step 8's to the eye, and has no step seams at 3 rounds. The Julia
+  bodies get streaks, because a start lies on either side of 0. The run of 0 itself was not traced.
+- New late on 30 December, in the tool: **step 9** of the symmetrical entry, right under step 8: step 8 with the
+  turn kept that one way. Each change of way is a switch in it; with both switched on it is step 8, pixel for
+  pixel. Left over at 3 rounds: one crease on the diagonals, seen along the x axis, where the page c is nearer to
+  changes. `docs/img/two-pages-seams.jpg` shows steps 8 and 9 side by side. The user has not looked at it yet.
+- Not found: a rule with step 8's round bulbs and no seam. The user's guess that taking the seams out would mend
+  the other surface faults did not hold inside this rule: taking them out brings back the stretched bulbs that
+  steps 1 and 2 were made to cure.
+- Worked out on paper, late on 30 December; the rules drawn that day agree. A rule on three numbers that reads only
+  the size of the height, sends a point and its opposite to one place and is the flat square on both pages has to
+  do one of four things to the directions between the pages: change way (a tear: seams), fold (creases), wind
+  three times round the x axis behind 0 (the heart pinched to a star), or squash a ring of directions onto one
+  (rings, stretched bulbs). All four were in this list already, each as a fault of its own. The README has the
+  argument under step 9.
+- Worked out with it. Beside the flat page a small height has to grow as much as the page all the way round 0,
+  forward in front of 0 and backward behind it. One number goes from forward to backward only by a jump or through
+  0. A pair goes there by turning, with no jump and no 0. That is what the square of two complex numbers does beside
+  both pages, and on paper it is the only skeleton a square on four numbers can have with no tear, no fold and
+  nothing squashed. Its own fault is known: away from the pages it stretches by different amounts in different
+  directions (corners, stacked discs). Open: a rounding of it that grows evenly every way.
+- Found on paper with it: a kind of number made of a size and two angles, one angle in each page. Two of them
+  multiply by multiplying the sizes and adding the angles. Its square doubles both angles, is the flat square on
+  both pages and stretches evenly everywhere, with no tear. Two such numbers do not add to one, and their directions
+  lie on the skin of a ring, not of a ball. Every rule on three numbers is this square seen through a way of laying
+  a ball on a ring; the seam, the crease, the pinch and the squashed ring are the ways that can fail. This agrees
+  with the earlier note on two angles and the skin of a ball.
+- Tested late on 30 December, outside the tool: five rules without a tear (table below). Each has no step seams at
+  3 rounds and one of the known faults at 40. `docs/img/seam-free-rules.jpg` shows them.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -447,6 +491,9 @@ the one it was made from, named as the next step. The old one stays until the us
 | Inflated on two pages | See README; superseded by the next entry |
 | Inflated on two pages, made symmetrical, steps 1 to 7 (the entry after each of its earlier changes: 1 the first form, 2 round bulbs on both sides of the Basilica, 3 measured from c's own line, 4 the height a pair, 5 the smaller even turn, 6 the second line near 0, 7 the line in c's own plane) | Step 1: Basilica the same left and right, stretched bulbs on top on both sides; Rabbit frayed. Step 2: Basilica and San Marco with round bulbs on top and round the waist; Rabbit frayed, Mandelbrot a rough lump. Step 3: Rabbit separate round bodies; Mandelbrot a rough lump, square seen along the x axis. Step 4: Mandelbrot a round heart with four grooves, bulbs on the two pages. Step 5: those bulbs as tall as wide. Step 6: the bulbs on the ball round −1 no longer cushions. Step 7: no grooves; thin plates at the heart's front. `docs/img/two-pages-steps.jpg` shows all eight |
 | Inflated on two pages, made symmetrical, step 8 (the turn's way follows the side of 0 the point is on and the page the point is nearer to; everything measured from c's own line, through 0 and the point c's rule leaves alone, in c's own plane, with the two pages kept in place and the nearer page leaning as it is seen along the line; the height a pair with a hidden number, turned at every step by the angle of the flat part; the turn sized so that a step off a page grows as much as the page, and growing evenly with the angle from the nearer page; for a c on a bulb of the ball round −1 a second line near 0, through the nearer of the two points c's rule swaps) | Basilica and San Marco: round bulbs on top and round the waist, left and right, none stretched, the same after a quarter turn; small round bulbs between the pages. Rabbit, Twisted, periods 4 and 5: separate bodies laid out as the flat sets, round and full, round bulbs on top and round the waist, some creases, some loose dust on period 5. Rabbit standing is the Rabbit lying, turned. A c a little off the x axis: round bulbs and creases. Kokopelli: a string of small beads, as in Inflated. A c on the heart's edge: a cloud. A c at the centre of a bulb on the ball round −1: separate bodies laid out as the flat set, frayed for the smaller bulbs. Mandelbrot: a round heart, round at its front, a round disc seen along the x axis, a twentieth to a tenth short between the pages, with a few thin coloured bands on its skin; the disc round −1 a ball with bulbs, the bulbs of period 3, 4 and 5 balls as tall as wide with a tip bulb and small bulbs, on the two pages only; rough skin at 24 rounds, cleaner at 80 |
+| Inflated on two pages, made symmetrical, step 9 (step 8 with its turn kept one way, the way that is good on the side of 0 where the point c's rule leaves alone lies; it changes way neither across the line nor between the pages) | Mandelbrot at 3 rounds: no step seams; one crease on the diagonals seen along the x axis. Mandelbrot at 80 rounds: step 8's picture to the eye. Basilica and Rabbit: step 8's bodies with streaks, most on the middle body |
+| Step 9 with its first switch on (the turn changes way across the line again) | The streaks on the Julia bodies go; Basilica: round bulbs seen from the side, streaks seen from above. Mandelbrot at 3 rounds: a seam down the back |
+| Step 9 with its second switch on (the turn changes way between the pages again) | Mandelbrot at 3 rounds: a polygon of seams on the side. With both switches on: step 8, pixel for pixel |
 | The same with its switch for the full tilt on (the page taken to lean by the tilt of c's plane whichever way the line points: the entry as it was until late on 30 December) | The same pictures for a c on a page. Mandelbrot: thin plates stand out at the heart's front on the diagonals, a star with four points at its middle seen along the x axis |
 | The same with its switch for the line in the nearer page on (the rest of c added as a height at every step: the entry as it was until 30 December) | The same pictures for a c on a page. Mandelbrot: four deep grooves in the heart between the pages, the heart a diamond across at its back |
 | The same with its switch for the single height on (the entry as it was until late on 29 December) | The same Julia solids for a c with no height. Mandelbrot: a rough lump, a square seen along the x axis; bulbs of period 3 and 5 thin fins |
@@ -589,6 +636,12 @@ the one it was made from, named as the next step. The old one stays until the us
 | The same entry with both leans doubled (a test, maps only) | A body of period 5 between the pages, within a few degrees of where the written-out step put it; none at the places for periods 6 and 7; a plate along the diagonal at the heart's front |
 | Step 8 with its turn sized so that the angle about the line doubles at every distance from the line (a point halfway between the pages is sent onto a page) | Basilica and San Marco: rings round the x axis. Rabbit: frayed. Mandelbrot at 80 rounds: patches of other periods all over the heart's skin between the pages, no standing bulbs |
 | Two flat runs side by side, every place (the start and c alike) read as two flat points at its own distance from 0, turned opposite ways by its height's angle | Both pages are the flat picture. Mandelbrot: striped shells and bars round a hollowed heart. Basilica and Rabbit: bodies with corners and plates |
+| Step 8 with its turn kept the other way (good on the far side of 0 from the point c's rule leaves alone) | Mandelbrot: the bulbs along both pages drawn out into striped bands. Julia: streaks |
+| A turn that winds three times round the x axis behind 0, with no tear and no fold (line on the x axis, single height) | 3 rounds: smooth but for four creases that meet at the back. 40 rounds: the heart a star with four points seen along the x axis. Basilica: round bulbs on top, round the waist and between the pages. Rabbit: a lump of swirled plates |
+| The square of two complex numbers with its length set; with its two sizes shared; with both sizes set alike | 3 rounds: smooth. 40 rounds: striped, ridged lumps. Basilica: stacked discs and rings round the x axis. Rabbit: lumps |
+| Inflated with the direction its heights run to pushed off the height axis (two sizes of push) | Smooth at 3 and at 40 rounds. Bulbs round the waist only, in both pictures. Rabbit: one smooth lump |
+| The directions above the flat page doubled the way a square of paper is folded: the flat square on both pages, the same stretch every way, creases where steps 1 to 8 have tears (line on the x axis, single height) | 3 rounds: no steps, a faceted body. 40 rounds: rough and speckled. Basilica: separate round bodies with bulbs on top, round the waist and between the pages, creases on the big body. Rabbit: shredded |
+| The square of the size-and-two-angles number, c added in four numbers and the sum set back onto such a number | 3 rounds: a smooth pillow with four edges. 40 rounds: a striped diamond. Basilica: rings. Rabbit: lumps |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -700,5 +753,18 @@ the one it was made from, named as the next step. The old one stays until the us
   every step, or a rule whose flat part reads the pair's direction, makes a difference.
 - A place between the pages where both angles fit a period is where a body may stand, not where one does. Check
   with the run of 0 a little outside the skin before building on such a place.
+- The seams of the symmetrical entry are its two changes of way. Do not try to smooth one away inside that rule:
+  a smooth change gives rings (29 December), a fold gives creases, no change gives streaks or bands. A seam goes
+  only when what the rule is built from changes.
+- Draw a new rule's Mandelbrot picture at 3 rounds, from three sides, before anything else. A jump in the rule
+  shows as a step, a kink as a change of shade, and the picture takes seconds.
+- A change that matters only on one side of 0 can leave the Mandelbrot picture alone and spoil the Julia pictures,
+  or the other way round. On 30 December the turn kept one way gave a Mandelbrot picture like step 8's and Julia
+  bodies with streaks. Draw both.
+- In the tool, a node that writes to a name the tool keeps for itself (the point, c, the place, the round counter
+  and a few more) is dropped without a word in the picture, and the rule left over can be plain z + c: a ball. Read
+  the tool's list of errors after adding a node. This cost a round on 30 December.
+- Several pictures drawn at once can time out where each alone takes seconds. Draw a picture that timed out again
+  on its own before believing it is slow.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.
