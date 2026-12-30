@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December and six times on 30 December.
+28 December, seven times on 29 December and seven times on 30 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -405,6 +405,20 @@ the one it was made from, named as the next step. The old one stays until the us
   entry as it is now. **Inflated in each bulb's own frame** stands twice, as step 1 and step 2. Every earlier step
   is the program as it stood then, and was checked against the tool as it was then, pixel for pixel. Where the
   notes above say the entry was changed, read: a step was added.
+- Measured 30 December, on step 8: a little outside the heart's skin, 33 places between the pages were worked
+  out where both turning angles fit one period (periods 9 to 16). None holds a cycle of its period. The only
+  bodies on the heart are the bulbs on the two pages. Both angles fitting is not enough.
+- Worked out on paper, 30 December; the measurement above and the period-5 test agree with it, nothing else was
+  tested. (1) In a rule with one flat part and one turning pair, a bulb of period 3 or 4 can stand only where the
+  two angles agree, which is on the pages. Bodies between the pages begin at period 5. (2) A body is born round
+  and full where the rule is a flat square at that place, as it is on a page. Anywhere else it is born as a thin
+  sliver. Period 5 is the one exception, because its two angles are each twice the other. (3) Two angles make a
+  pattern on the skin of a ring, and the heart's skin is the skin of a ball. One does not lie on the other without
+  a seam or a pinched place. In this entry the seam runs along the diagonals between the pages: the grooves of
+  steps 5 and 6, the plates of step 7 and the wedges of the ball round −1 in the maps all sat on it.
+- Tested 30 December, outside the tool, two ways to more bulbs between the pages (table below): the turn sized so
+  that the angle about the line doubles everywhere, and two flat runs with every place read as two flat points
+  turned opposite ways about 0. The first gives rings, the second bars and corners.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -566,6 +580,8 @@ the one it was made from, named as the next step. The old one stays until the us
 | The same entry with its line taken the other way round and nothing else changed (map only) | No plates at the front; the same wedge at the back |
 | The same entry with the lean jumping from one way to the other where the line stands square to the x axis (map only) | The same map as the entry; a jump the entry does not need |
 | The same entry with both leans doubled (a test, maps only) | A body of period 5 between the pages, within a few degrees of where the written-out step put it; none at the places for periods 6 and 7; a plate along the diagonal at the heart's front |
+| Step 8 with its turn sized so that the angle about the line doubles at every distance from the line (a point halfway between the pages is sent onto a page) | Basilica and San Marco: rings round the x axis. Rabbit: frayed. Mandelbrot at 80 rounds: patches of other periods all over the heart's skin between the pages, no standing bulbs |
+| Two flat runs side by side, every place (the start and c alike) read as two flat points at its own distance from 0, turned opposite ways by its height's angle | Both pages are the flat picture. Mandelbrot: striped shells and bars round a hollowed heart. Basilica and Rabbit: bodies with corners and plates |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -669,5 +685,13 @@ the one it was made from, named as the next step. The old one stays until the us
   forward: the heart's front and its back are those two places.
 - Write a step beside a resting point out as turns before drawing maps of a new way of reading the point. On 30
   December the written-out step said beforehand where plates, wedges and rings would show in six maps.
+- Do not size a turn so that the angle about the line doubles at every place. Where every angle is stretched,
+  every bulb is smeared round the line into a ring. Step 8 stretches it little near the line, and that is what
+  keeps its bulbs.
+- In the symmetrical entry the direction in which c's height is added does not matter while it is the same at every
+  step: the pair can be turned as a whole and nothing changes. Do not test it again. Only a turn that is given at
+  every step, or a rule whose flat part reads the pair's direction, makes a difference.
+- A place between the pages where both angles fit a period is where a body may stand, not where one does. Check
+  with the run of 0 a little outside the skin before building on such a place.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

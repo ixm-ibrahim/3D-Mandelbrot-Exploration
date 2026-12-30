@@ -619,6 +619,37 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   pages where the two angles differ, and the one found is the one whose two angles are each the double of the
   other (72° doubled is 144°; 144° doubled is 288°, which is 72° the other way round). Whether that is the reason
   is a guess.
+- **Both angles fitting is not enough** (30 December, measured on step 8). From the written-out step, 33 places
+  between the pages were worked out where both angles fit one period, for periods 9 to 16 (for example 80° and
+  120° for period 9, at 99° round the edge and a tilt of 40.5°; 90° and 120° for period 12, at 104.5° and 31°).
+  The run of 0 was followed for 4,000 rounds at every quarter of a degree of the skin between a tilt of 2° and
+  44°, 1.5% outside it. At none of the 33 places does it settle on a cycle of that period. What it settles on is
+  the bulbs of the two pages and nothing else: of 87,360 places 86,543 leave, 371 neither leave nor settle, and
+  the rest lie within about 5° of a page.
+- **Why the heart is bare between the pages, on paper** (30 December; the measurement above and the test with the
+  leans doubled agree with it, and nothing else was tested). (1) A bulb of period 3 stands where both angles are a
+  third of a turn, one of period 4 where both are a quarter. Both angles the same means: on a page. So in a rule
+  with one flat part and one turning pair, bulbs of period 3 and 4 stand on the pages and nowhere else, and the
+  bodies between the pages begin at period 5. (2) On a page the rule is the flat square, and a bulb is born there
+  as the flat bulb is: round and full. Off the pages the rule is not a flat square of anything, and a cycle is
+  born as a thin sliver that widens only slowly with the distance from the skin, the more slowly the longer the
+  cycle. Period 5 is the one exception at its place between the pages, because there each of its two angles is
+  twice the other. (3) Two angles that each go once round make a pattern on the skin of a ring. The heart's skin
+  is the skin of a ball, and the one does not lie on the other without a seam or a pinched place. Going from
+  the flat page to the upright page at one place of the edge, one of the two angles has to pass through no turn
+  at all or through half a turn. No turn at all is where a second resting point splits off: the plates of
+  step 7. Half a turn is where the ball round −1 begins: the wedges of that ball up the back of the heart in the
+  maps. Step 8 has neither because its rule jumps on the diagonal: that jump is the seam.
+- **Two ways to more bulbs between the pages, tried and not kept** (30 December, pictures only). (1) Step 8 with
+  its turn sized so that the angle about the line doubles at every distance from the line, which sends a point
+  halfway between the pages onto a page. As built, the turn stretches that angle by r ÷ |a| beside a page, hardly
+  at all near the line and without bound far from it. Doubling everywhere smears every bulb round the line: the
+  Basilica and San Marco are stacks of rings, and the heart of the Mandelbrot picture is covered with patches of
+  other periods with no bulb standing on it. (2) Two flat runs side by side, with every place read as two flat
+  points at its own distance from 0, turned opposite ways by the angle of its height. Both pages are the flat
+  picture exactly. Between them the Mandelbrot picture is striped shells and bars round a hollowed heart, and the
+  Julia bodies have corners: a run that stays where the other leaves gives a bar, as in the square of two complex
+  numbers.
 - **Why the heart was dented between the pages, before the sixth change** (30 December, measured at x = −0.12). The heart's cycle is there:
   carried outward from a neighbouring place it holds to 0.645 from the x axis at tilts of 5°, 15°, 30° and 44° from
   the flat page, the same as on the page. The run that starts at 0 stops reaching it at 0.605 to 0.62: c's height
