@@ -69,8 +69,9 @@ themselves; they are here so that nothing is lost.
 
 Two notes on it, not the user's words:
 
-- **"iteration 3" reads two ways:** step 3 of Inflated on two pages, made symmetrical, or the Mandelbrot picture
-  drawn at 3 rounds. If the user's own message does not settle it, ask before working on it.
+- **"iteration 3" means 3 rounds of the formula,** not step 3 of the entry. The user, 30 December, word for word:
+  "I meant 3 iterations of the formula, like the iteration slider in the ui". So the seams already show in the
+  Mandelbrot picture with the tool's iteration slider set to 3.
 - **The formula dropdown is the list of approaches** (`formulaList()` in `mandelbulb-raytracer.html`). An earlier
   comment by the user on the same list, 29 December, word for word: "for the approach picker, I've been meaning to
   say that I was expecting the 3 dropdowns to be within the old dropdown, so that they weren't just always out, if
