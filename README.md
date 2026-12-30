@@ -468,9 +468,21 @@ picture before and after the sixth change) and `docs/img/two-pages-skin.png` (a 
   between the pages: the cycle holds there, and the run of 0 does not reach it (next point but one).
 - **What it costs.** Two things show in the pictures. Thin plates stand out from the front of the heart on the
   diagonals: 4% outside the skin the run of 0 still settles on a single point out to 20° of the way round the
-  heart's edge on a diagonal, where on a page it does so to 11°; that point is the other of the two points c leaves
-  alone, which the line does not go through. And thin coloured bands lie on the heart's skin, running from each
-  bulb on a page toward the diagonals (the next two points say what they are).
+  heart's edge on a diagonal, where on a page it does so to 11°. And thin coloured bands lie on the heart's skin,
+  running from each bulb on a page toward the diagonals (the next points say what both are).
+- **What the plates are** (measured after the user asked about them; a first explanation written here, that the
+  run settles on the other of the two points c leaves alone, was wrong). The run of 0 settles on a third resting
+  point that the flat rule does not have: close to the heart's own, with a hidden number that is not 0. At 18°
+  round the heart's edge on a diagonal, 4% outside the skin: the heart's own point is 0.4945 + 0.1607·i in c's
+  plane, the flat rule's other point 0.5055 − 0.1607·i, and the run settles at 0.4607 + 0.1292·i with 0.006 off
+  the plane and 0.058 in the hidden number. That point is 0.482 from 0, and a step beside it grows by 0.965 and
+  1.00. At 30° and 10% outside: 0.463 from 0, hidden number 0.12, growth 0.93 and 0.98. At 45° and 20% outside:
+  0.447 from 0, hidden number 0.15, growth 0.89 and 0.90. In this rule the new point is as far from 0 as the
+  square of the old distance, so a resting point nearer to 0 than a half holds, and a step beside it grows by
+  about twice its distance. The flat rule has such a point only for a c inside the heart. With a hidden number
+  there are more: a resting point off c's line has a part off the nearer page, the pair's turning lays that part
+  into the hidden number, and near the heart's front the pair comes back from a step almost unturned and
+  unshrunk, so what is laid there stays.
 - **The heart's skin, measured** (30 December; the rule worked through on the processor). Take a place on the flat
   heart's edge and spin it about the x axis by any angle. The four numbers that say how a small step beside the
   cycle point grows in one step all have size 1.000 there, at every tilt tried: the skin of the heart is the flat
@@ -500,7 +512,14 @@ picture before and after the sixth change) and `docs/img/two-pages-skin.png` (a 
   by once, twice and four times c's tilt.* The two angles move apart faster, one toward 0 and one toward half a
   turn, and the heart and the ball round −1 grow out between the pages as wide wedges while the bulbs on the pages
   get thinner. *What c adds where the hand asks which page is nearer, taken from c's whole distance from its
-  line:* no change to speak of.
+  line:* no change to speak of. *The pair's turning given to the part of the point off c's own plane, in place of
+  the part off the nearer page* (the same rule for a c on a page): the two angles are the flat angle at every
+  tilt and the plates at the heart's front are gone, the run of 0 settling on one point out to 11° at every tilt;
+  and the bulbs of period 3 and 4 run from page to page as rings, those of period 5 and 6 as tapering bands with
+  a blob on the diagonal. The plates and the bulbs that stand apart come from one thing: the part of the point
+  that the pair's turning lays into the hidden number. *The same, by shares that follow how far c's line is turned
+  from the x axis* (its sine, and its square): the bulbs on the pages keep their size; the plates are hardly
+  smaller with the sine and about half as far out with the square, and neither takes them away.
 - **What that says about the next step** (worked out on paper, not tested). In this rule a round bulb stands where
   the two angles agree. They agree along whole pages because one number pulls them apart, the tilt, and one number
   is 0 along a line on the skin. A bulb between the pages needs the two angles to agree at a single place of the

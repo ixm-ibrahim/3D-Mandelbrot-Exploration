@@ -366,6 +366,17 @@ these attempts is the answer. Think from scratch.
 - Worked out on paper, 30 December, not tested: in this family a round bulb stands where the two angles agree. One
   number pulls them apart, the tilt, and one number is 0 along whole lines of the skin: the pages. Bulbs at single
   places between the pages need two numbers that are 0 together there.
+- The user, 30 December, on the entry with its line in c's own plane: it may be a step back. The first thing seen
+  is the things coming out of the front of the Mandelbrot heart.
+- Wrong, 30 December: the first explanation of those plates, written into the README without a measurement (the
+  run of 0 settling on the other of the two points c's rule leaves alone).
+- Found 30 December, measured: the plates are a third resting point that the flat rule does not have, close to the
+  heart's own, with a hidden number that is not 0. In the Inflated rules a resting point nearer to 0 than a half
+  holds, and a step beside it grows by about twice its distance from 0. With a hidden number there are more such
+  points than the flat rule has, near the heart's front and between the pages.
+- Found with it, by two maps: the plates and the bulbs that stand apart on the pages come from one thing, the part
+  of the point that the pair's turning lays into the hidden number. Without it the plates are gone and the bulbs
+  run from page to page as rings. With less of it near the heart's front the plates shrink and do not go.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -518,6 +529,8 @@ these attempts is the answer. Think from scratch.
 | The symmetrical entry, its line in c's own plane, with the pair turned further at every step by twice, four or eight times c's tilt (maps of the heart's skin; twice also as a solid) | Twice: the bulb of period 3 runs round the heart to 40° from its page, a band; no plates at the heart's front. Four times: to 22°. Eight times: a plate of the heart along the whole diagonal |
 | The same entry with the whole point turned about c's line at every step by once, twice or four times c's tilt (maps only) | The heart and the ball round −1 grow wide wedges between the pages; the bulbs on the pages get thinner |
 | The same entry with what c adds to the test for the nearer page taken from c's whole distance from its line | No change to speak of |
+| The same entry with the pair's turning given to the part of the point off c's own plane, in place of the part off the nearer page (maps only) | No plates at the heart's front. The bulbs of period 3 and 4 run from page to page as rings; those of period 5 and 6 as tapering bands with a blob on the diagonal |
+| The same, by shares that follow how far c's line is turned from the x axis (two shapes; maps only) | Page bulbs unchanged. The plates are hardly smaller with one shape, about half as far out with the other |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -610,6 +623,8 @@ these attempts is the answer. Think from scratch.
   heart.
 - A heart that is round seen along the x axis can still be short between the pages. Measure its reach at a few
   tilts against its reach on a page.
+- Before saying which point a run settles on, print the point. A resting point with a hidden number that is not 0
+  can hold where the flat rule has none.
 - A cycle that holds is not enough: the run of 0 has to reach it. Between the pages the run leaves c's own plane
   at its second step.
 - The last rounds polished one idea (the turn counter) for small gains, and the
