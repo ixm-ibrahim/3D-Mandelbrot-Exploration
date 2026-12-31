@@ -12,7 +12,7 @@ Read it with three things in mind:
   Look at the tool before redoing any of the others.
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
-  user's yes, moved steps 5 to 8 to the discarded attempts.
+  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added step 10.
 
 ## The message
 
@@ -84,7 +84,11 @@ Notes on it, not the user's words:
   has a switch for each change. `PREVIOUS_ATTEMPTS.md` says what that showed and what it costs. The user, late
   on 30 December, word for word: "Ok, the new approach seems great. Now figure out why there aren't surface bulbs
   that we expect". What was found about that is in `PREVIOUS_ATTEMPTS.md` too.
-- **The surface bulbs are not fixed yet.** The user, 31 December, on the report of what was found, word for word:
+- **The surface bulbs are fixed in part.** The user, 31 December, on the report of what was found, word for word:
   "Idk what you're saying - did you fix the issue in a new approach or no?" The answer was no. A step 10 was tried
-  that day and not kept; `PREVIOUS_ATTEMPTS.md` says why. Which bulbs the user means by "surface bulbs that we
-  expect" has not been asked: it was read as the bare skin between the rows of bulbs on the Mandelbrot heart.
+  that day and not kept; `PREVIOUS_ATTEMPTS.md` says why. The user, on that report, word for word: "Ok I don't
+  understand why you stopped then, or telling me all these things, just keep going". A second step 10 was then
+  built and is in the tool: bulbs stand on the diagonals between the two pages as well, eight rows where step 9
+  has four. The skin between the rows is still bare. The user has not looked at it yet. Which bulbs the user
+  means by "surface bulbs that we expect" was asked once and not answered: it is read as the bare skin between the
+  rows of bulbs on the Mandelbrot heart.

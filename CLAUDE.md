@@ -23,4 +23,8 @@ Start every report with the plain answer to what the user asked: done or not
 done, and whether anything new is in the tool (the user, 31 December: "Idk
 what you're saying - did you fix the issue in a new approach or no?").
 
+Do not stop at a try that failed, and do not report findings in place of a fix: keep working until something new
+is in the tool, then say what the user can see in it (the user, 31 December: "Ok I don't understand why you stopped
+then, or telling me all these things, just keep going").
+
 @PREVIOUS_ATTEMPTS.md

@@ -121,7 +121,7 @@ on the name puts it away. The formula list has three parts, inside the list, and
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with,
 and since 29 December only the Inflated ones: Inflated, Inflated on two pages, Inflated on two pages made
 symmetrical (since 30 December as nine steps, one approach for each change, see below; steps 1 to 4 and step 9
-stand here), Inflated on two pages
+stand here, and since 31 December step 10), Inflated on two pages
 without a tear, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated in
 each bulb's own frame, Inflated with a quarter-turned copy),
 attempts we have discarded
@@ -990,6 +990,59 @@ solids at 80 rounds). The test corrected two points of the section above.
 - **Open.** Balls between the pages need the hidden number, or whatever takes its place, to let go at single
   places between the pages, and not along whole pages. Measuring the height from the nearest of more pages would
   do that by folding, which the user has turned down.
+
+**Inflated on two pages, made symmetrical, step 10** is step 9 with the tilt of c's plane read another way. Added
+on 31 December, right under step 9, after the user's "just keep going". Picture: `docs/img/step10-diagonals.jpg`
+(step 9 against step 10: the Mandelbrot solid at 80 rounds from two sides, at 3 rounds, and one Julia solid).
+
+- **Why step 9's skin is bare, in one line.** Step 9 leans the page against c's own plane by the tilt of that
+  plane from the page c is nearer to. Wherever the lean is not 0 the point is off the page it is measured from, the
+  hidden number is fed, and the bulb's cycle breaks: a bulb of period 3 is gone 11° off its page (the section on
+  the step 10 that was not kept, above). The lean is 0 on the two pages and nowhere else.
+- **What was changed.** With ta = atan(tq) the tilt as an angle, the lean is read as tf = sin(4·ta) ÷ 4. te =
+  tan(tf) stands where step 9 has tq in the two lines that lay the lean (ti = ur·te before the run, ti = (lean·ur +
+  1 − lean)·te at every step), and (cos tf, sin tf) where it has (kv, kw) in the first turn back after the square
+  (nt, nn). The reading of the point into c's plane and the last turn back into space keep the tilt itself. Beside
+  a page tf is ta. On a diagonal it is 0 again: a c there is squared flat in its own plane, and the run of 0 never
+  leaves that plane.
+- **Checked on the processor.** For a c on a page step 10 is step 9 exactly (5000 points, difference 0). For a c
+  on a diagonal and a start in c's plane it is the flat square to 1.6e-15. The program in the tool agrees with the
+  rule that was tested to 8e-10 (the tested rule had 4 + 1e-9 for the 4). Step 9 in the tool is unchanged.
+- **The Mandelbrot solid.** At 80 rounds: step 9's clean heart with eight rows of bulbs, four on the pages and four
+  on the diagonals, each row the flat picture's own (seen along the x axis: eight groups where step 9 has four).
+  Cuts at nine tilts after 300 rounds: the bulb of period 3 is whole at 0°, 45° and 90°, squashed at 5° and 40°, a
+  sliver at 11° and 34° and gone from 17° to 28°, so the rows are rows of balls. The heart is round at every tilt.
+  At 24 rounds the same, frayed. At 3 rounds it is smooth from both sides, and the crease that step 9 has on the
+  diagonals is gone: tf passes through 0 there, where step 9's tilt jumps from one page's to the other's.
+- **The Julia solids.** For a c on a page they are step 9's, pixel for pixel but for the text in the corner
+  (Basilica, Rabbit, Rabbit standing). For a c on a diagonal the solid is the flat c's solid turned an eighth of a
+  turn: the Rabbit at 45° is separate bodies, where step 9 draws two specks, because that c is outside step 9's
+  Mandelbrot solid. A Rabbit at 22.5° is shredded in both.
+- **Its two switched-off nodes.** "tf = ta" is step 9. "tf = sin(8·ta) ÷ 8" makes eight planes pages: the small
+  bulbs stand in sixteen rows, and the larger ones, which are wider than the gap between two rows, run together
+  into beaded bands round the heart. Still smooth at 3 rounds.
+- **What it does not do.** The skin between two rows is still bare, about 23° to each side of a row. The number of
+  pages is chosen: four is the most that keeps the bulbs of period 3 apart. The Julia solids of a flat c do not
+  change at all: their bodies carry bulbs on two pages as before.
+- **Tried on the way, by changing step 9's nodes in the tool for one picture, and not kept.**
+  1. *The point's own turn 0 on the diagonals too* (eps = sin(4·angle) ÷ 4 with the change above). The Basilica has
+     eight bulbs round each body seen along the x axis, on ribbed bodies; the Mandelbrot heart gets lobes with dark
+     creases between them.
+  2. *A bulb at single places: no lean where c's tilt fits its own inner angle.* θ is the angle of the point c's
+     rule leaves alone, in c's plane (cos 2θ = u2r), φ the tilt. The lean was made 0 on the two pages and where
+     cos 2φ = cos 2θ, or, alike for both pages, where cos 4φ = cos 4θ. Three forms: f ÷ √(f′² + 16·f²) with f =
+     ½·sin 2φ·(cos 2θ − cos 2φ); arches of a sine, or of a rounded triangle, between neighbouring zeros; and the
+     smooth ½·S·(1 − S²·T² ÷ (T⁴ + ε⁴)) with S = sin 2φ, T = sin 2θ, sharpened and capped. On the processor each
+     kind of bulb stands at its own tilts: period 3 at 60° (30° and 60° in the form alike for both pages), period 5
+     at 36° and at 72°, with a round heart. As solids at 80 rounds: a clean heart with bulbs at many places, in the
+     second form a crown of twelve bulbs of period 3. The faults: at 3 rounds a lens of creases, or a fan of facets
+     and a line along the flat page, where two zeros come together; and the bulbs of period 3 are 30° apart, lean
+     over and run together through slivers (the smooth form: one band from 25° to 65°). θ changes by about 6° to
+     each side inside the bulb of period 3, so the place with no lean slides across the bulb.
+- **Learnt from them.** Two places with no lean give two balls only if they are far enough apart: a smooth lean
+  that grows as fast as the tilt beside each of them reaches (their distance ÷ π) between them, and a bulb of
+  period 3 needs 11°. For period 3 that is about an eighth of a turn. Smaller bulbs could stand closer, but no
+  smooth quantity read from c knows how large the bulb at c is.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it

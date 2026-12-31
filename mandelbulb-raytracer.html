@@ -1472,6 +1472,36 @@ const infl2s9Prog = () => {
   return P;
 };
 
+// Step 10: step 9 with the diagonals as pages too. Step 9 reads how far c's own plane is tilted from the page c is
+// nearer to, and leans the page by that tilt: on the two pages the tilt is 0, the rule is the flat square in c's
+// plane, and the flat picture's bulbs stand there. Between the pages the tilt grows to an eighth of a turn, and
+// every bulb is cut away. Here the tilt is read as sin(4·tilt) ÷ 4. Beside a page that is the tilt itself. It is 0
+// on the two diagonals as well, so there too the rule is the flat square in c's own plane: the flat picture stands
+// on four planes through the x axis, and the Mandelbrot heart carries eight rows of bulbs where step 9 has four.
+// It changes sign smoothly on the diagonals, where step 9's tilt jumps from one page to the other. Every picture
+// of a c on a page is step 9's. The two switched-off nodes give eight pages, and step 9 itself.
+const infl2s10Prog = () => {
+  const P = infl2s9Prog();
+  const line = P.pre[1].nodes, big = line[2], cut = big.code.split('\nti = ur*tq\n');   // the node that works out c's line; its last lines lay the page's lean
+  line.splice(2, 1,
+    math(cut[0], big.note),
+    grp('The tilt the page leans by: sin(4·tilt) ÷ 4', "ta is the tilt of c's own plane from the page c is nearer to, as an angle: 0 on a page, an eighth of a turn on a diagonal. Step 9 leans the page by ta itself, so only a c on a page is squared flat. Here the page leans by tf = sin(4·ta) ÷ 4: beside a page that is ta, and it is 0 again on the diagonal. A c on a diagonal is then squared flat in its own plane as well, and the flat picture's bulbs stand there too. Between a page and a diagonal tf reaches a quarter of a radian (14 degrees), enough to cut a bulb away, so the bulbs stay balls and do not run round the heart as bands", [
+      math(['ta = atan2(tq, 1)', 'tf = sin(4*ta)/4'].join('\n'), 'four planes through the x axis are pages: the flat page, the upright page and the two diagonals'),
+      off(math('tf = sin(8*ta)/8', 'switch on: eight planes are pages, one every sixteenth of a turn. The small bulbs then stand in sixteen rows. The larger ones are wider than the gap between two rows and run together into beaded bands round the heart')),
+      off(math('tf = ta', 'switch on: the tilt itself, which is step 9: bulbs on the two pages only')),
+      math(['te = tan(tf)', 'kev = cos(tf)', 'kew = sin(tf)'].join('\n'), 'te is tf as a slope, as tq is for the tilt itself; (kev, kew) is its direction'),
+    ], true),
+    math('ti = ur*te\n' + cut[1], "ti: how far the page leans against c's own plane, seen along the line. Step 9 has tq where this has te. cpage is the part of c in the test for the nearer page"));
+  const swap = (n, from, to) => { if (!n.code.includes(from)) throw new Error('step 10: ' + from); n.code = n.code.replace(from, to); };
+  const full = line.find(n => n.type === 'math' && n.code.startsWith('lean = 0'));
+  swap(full, 'cl*kv*cl*kv', 'cl*kev*cl*kev'); swap(full, '(cl*kw + cq)*(cl*kw + cq)', '(cl*kew + cq)*(cl*kew + cq)');
+  swap(P.iter[0].nodes[0], 'ti = (lean*ur + 1 - lean)*tq', 'ti = (lean*ur + 1 - lean)*te');
+  swap(P.iter[6].nodes[0], 'nt = nb*kv + no0*kw', 'nt = nb*kev + no0*kew');
+  swap(P.iter[6].nodes[0], 'nn = no*kv - kk*nb*kw', 'nn = no*kev - kk*nb*kew');
+  P.iter[6].note += '. In step 10 this first turn is by the tilt as it is read, (kev, kew), and the turn back into space by the tilt itself, (kv, kw)';
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2510,6 +2540,7 @@ const FORMULAS = {
   infl2s7: { name: "Inflated on two pages, made symmetrical, step 7 (the line in c's own plane)", kind: 'old', prog: infl2s7Prog, de: 2, deM: 2 },
   infl2s: { name: 'Inflated on two pages, made symmetrical, step 8 (the page leans as seen along the line)', kind: 'old', prog: infl2sProg, de: 2, deM: 2 },
   infl2s9: { name: 'Inflated on two pages, made symmetrical, step 9 (the turn keeps one way: no seams)', kind: 'now', prog: infl2s9Prog, de: 2, deM: 2 },
+  infl2s10: { name: 'Inflated on two pages, made symmetrical, step 10 (the diagonals are pages too: bulbs between the pages)', kind: 'now', prog: infl2s10Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
