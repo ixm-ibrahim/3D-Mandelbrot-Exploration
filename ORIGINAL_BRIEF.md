@@ -12,7 +12,7 @@ Read it with three things in mind:
   Look at the tool before redoing any of the others.
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
-  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11 and 12.
+  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12 and 13.
 
 ## The message
 
@@ -121,8 +121,8 @@ some or all of them match the bulb I'm talking about".
 Notes on it, not the user's words:
 
 - **The picture the user asked for** is `docs/img/basilica-45-bulbs.png`: step 10's Basilica from the side and
-  from above with the eight bulbs circled and named. It was sent to the user. They have not yet said that the
-  circled bulb, xz 45, is the one they mean.
+  from above with the eight bulbs circled and named. It was sent to the user. Their answer (next section) takes
+  the names and does not correct the circled bulb, xz 45.
 - **The names.** A bulb is named by its page (xz upright, xy flat) and its angle round the body from the +x end:
   90 is the bulb on top. Use these names with the user.
 - **Which bulbs match theirs.** xz 315 does, and on the flat page xy 135 and xy 225. The other four do not.
@@ -132,4 +132,39 @@ Notes on it, not the user's words:
   everywhere, and that way is right on one side of 0 only. `PREVIOUS_ATTEMPTS.md` has it.
 - **Done about the second, 31 December:** fixing the first did not help it. Step 12 in the tool gives the
   Mandelbrot heart more rows where the bulbs are smaller; the skin beside the bulbs of period 3 is still bare, and
-  the rows are still rows. The user has not looked at steps 11 and 12 yet.
+  the rows are still rows. The user's answer to steps 11 and 12 is the next section.
+
+## Comments of 31 December, on steps 11 and 12
+
+The user's message on steps 11 and 12, word for word. Step 13 was made for it. What was done stands under the
+message.
+
+> OK let's use those names, maybe make a file somewhere or something to save it in memory. As for the Julia fix,
+> is more symmetrical yes but it broke something that was working amazingly before - look at the xz 90 bulb on the
+> rabbit for step 10, vs step 12. The step 10 one is correct, the step 12 one is doubled and mirrored, which seems
+> wrong. This is the same for the twisted too. Moreover, I see you keep referencing the balls on balls Klein
+> visual, this is good but I'm wondering if you're trying to mimic it too hard with regards to the surface bulbs,
+> perhaps there is supposed to be one at the yz 45 area rather than how you have it where there's one on either
+> side, idk I'm not saying that one is correct over the other but just exposing that the balls on balls is just a
+> proof of concept. Finally, alongside those, keep working on a seamless approach, since the requirement wasn't
+> only at iteration 3 but for the rest of the iterations too. The hopeful idea here is that this will expose the
+> novel number system we've been reverse engineering, in which we can represent this in a more elegant way
+
+Notes on it, not the user's words:
+
+- **The names are saved** in `docs/bulb-names.md`, which `CLAUDE.md` loads at the start of every session.
+- **Step 10's top bulb is the measure.** The bulb on top of the Rabbit's middle body (xz 90) is right in step 10
+  and wrong in steps 11 and 12. Why it doubled: those steps turn one way in front of 0 and the other way behind
+  it, and the top bulb stands where the way changes.
+- **Seamless means at every number of rounds.** A rule that is smooth at 3 rounds and seamed at 4, as step 11 is,
+  does not meet it.
+- **The balls on balls of the drawings are a proof of concept.** The user leaves open whether one bulb belongs at
+  yz 45 or one on either side of it. Do not copy the drawings.
+- **Done about the top bulb and the seams, 31 December:** step 13 in the tool, under step 12, built on step 10. It
+  has no turn and no tear. The Rabbit's xz 90 bulb is one bulb again, all eight bulbs at 45 on the Basilica are
+  balls, and the Mandelbrot picture shows no seam at 3 to 12 rounds. `docs/img/step13-top-bulb.jpg` shows it.
+- **What step 13 costs:** most of the small bulbs on the skin of a Julia body, which step 10 has. The Basilica is
+  nearly, not exactly, the same left and right. Twisted's middle body is curled. `PREVIOUS_ATTEMPTS.md` has the
+  rest.
+- **Not done:** a bulb at yz 45. Step 13 has none there and none on either side. The user has not looked at step
+  13 yet.

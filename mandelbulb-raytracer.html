@@ -1557,6 +1557,40 @@ const infl2s12Prog = () => {
   return P;
 };
 
+// Step 13: step 10 without the turn. Steps 1 to 12 make a small step off a page grow as much as the page by turning
+// the part across the line and the height into each other, and a turn of one size is right on one side of 0 only:
+// step 10 flattens half of the bulbs, step 11 turns the other way on the other side and is torn where the way
+// changes, and the tear across the line runs through the bulb on top of a body (the Rabbit's top bulb came out
+// doubled and mirrored). Here nothing is turned. Each of the two parts is multiplied by its own amount: the height by
+// r beside the flat page and by |a| beside the upright one, the part across the line by a beside the flat page and
+// by r beside the upright one, mixed by the shares b² and w². The part across the line has a sign, so its amount has
+// to pass through 0 somewhere on the upright page: any rule on three numbers has such a place (in Inflated it is the
+// top, which is why Inflated has no bulb there). Here it lies a third of a turn from the front end of the line, the
+// one direction on the upright page that the square sends back to itself, and it is narrow. Everything else is
+// step 10: c's line, the tilt read as sin(4·tilt) ÷ 4, the pair. The switched-off nodes give the wide change-over,
+// the change at the top, and the height's amount that costs the top bulb.
+const infl2s13Prog = () => {
+  const P = infl2s10Prog();
+  P.iter[1] = grp('r, and the shares of the two parts', 'worked out from the point as it is before the square. r is how far the point is from 0. bq and wq are the squares of the part across the line and of the height; their shares of s say which page the point is nearer to', [
+    math(['bq = b*b', 'wq = w*w', 's = bq + wq', 'sq = s + 1e-30', 'rr = a*a + s', 'rl = sqrt(rr) + 1e-30'].join('\n'), 's: how far the point is from the line, squared. rr: how far it is from 0, squared'),
+  ]);
+  P.iter[2] = grp('What the part across the line is multiplied by: mb', "beside the flat page it is a, as in the flat square. Beside the upright page it is r, the amount at which a bulb standing on that page is a ball, with a sign sm. The two are mixed by the shares of b² and w². sm is +1 from the front end of the line over the top to a third of a turn (120 degrees) and −1 from there to the back end, where the flat square turns b over; it passes through 0 in a narrow range round 120 degrees. A part with a sign has to pass through 0 somewhere on the upright page whatever the rule is: with it at the top there is no bulb on top (Inflated), with a jump at the top the bulb on top is torn into two mirror images (steps 8, 11 and 12). 120 degrees is the one direction on the upright page that the square sends back to itself, so what is squeezed there stays there", [
+    math(['qa = a/rl',
+      'sm = sin(1.5707963*min(max((qa + 0.5)/0.1, -1), 1))'].join('\n'), 'qa: how far along the line the point is, as a share of r: 1 at the front end, 0 at the top, −1 at the back end. sm goes from −1 to +1 between qa = −0.6 and qa = −0.4'),
+    off(math('sm = min(1, 1 + 2*qa)', 'switch on: sm falls evenly from the top to the back end, the wide change-over that step 10 has. The bulbs on the upright page behind the top are then flattened into discs')),
+    off(math('sm = sign(a)', 'switch on: sm jumps at the top. A point and the point opposite it then go to one place, and the Basilica is exactly the same left and right; the rule is torn across the line, and the bulb on top of a body off the x axis is doubled and mirrored, as in steps 11 and 12')),
+    math('mb = (a*bq + rl*sm*wq)/sq', 'a where the point is on the flat page, sm·r where it is on the upright page'),
+  ]);
+  P.iter[3] = grp('The square: (a² − b² − w², 2·b·mb, w·gain)', 'no turn: the part across the line and the height are each multiplied by an amount of their own. gain is 2·r beside the flat page, the amount at which a bulb lying on that page is a ball, and 2·|a| beside the upright page, as the flat square has it there. On both pages this is the flat square', [
+    math(['na = a*a - s', 'nb = 2*b*mb', 'gain = 2*sqrt(a*a + bq*bq/sq)'].join('\n'), 'gain: what the size of the pair is multiplied by. b⁴ ÷ s is b² on the flat page and next to nothing beside the upright one'),
+    off(math('gain = 2*sqrt(a*a + bq)', 'switch on: the height grows by the size of the flat part everywhere. Above the top of a body the height then grows where the flat square folds it over, and the bulb on top shrinks to a nub')),
+  ]);
+  P.iter[4] = grp('kk = r² ÷ how far the new point is from 0', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages', [
+    math('kk = rr/(sqrt(na*na + nb*nb + wq*gain*gain) + 1e-30)'),
+  ]);
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2598,6 +2632,7 @@ const FORMULAS = {
   infl2s10: { name: 'Inflated on two pages, made symmetrical, step 10 (the diagonals are pages too: bulbs between the pages)', kind: 'now', prog: infl2s10Prog, de: 2, deM: 2 },
   infl2s11: { name: 'Inflated on two pages, made symmetrical, step 11 (the turn goes the right way everywhere: every bulb a ball)', kind: 'now', prog: infl2s11Prog, de: 2, deM: 2 },
   infl2s12: { name: 'Inflated on two pages, made symmetrical, step 12 (more pages where the bulbs are smaller: more rows of bulbs)', kind: 'now', prog: infl2s12Prog, de: 2, deM: 2 },
+  infl2s13: { name: 'Inflated on two pages, made symmetrical, step 13 (no turn: the bulb on top is whole again, and the rule has no tear)', kind: 'now', prog: infl2s13Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },

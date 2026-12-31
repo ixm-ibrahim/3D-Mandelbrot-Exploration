@@ -1144,6 +1144,80 @@ the Mandelbrot heart, where the Julia solids are covered with them. Picture: `do
   the heart, as on a Julia body. The numbers of pages and the four change-overs are chosen by hand. A Julia solid
   of a c between two rows (Rabbit at 20°) is a few specks. The seams of step 11 at 4 rounds are its own too.
 
+**Inflated on two pages, made symmetrical, step 13** is step 10 without the turn. Added on 31 December, under
+step 12, for the user's comment on steps 11 and 12: the bulb on top of the Rabbit's middle body (xz 90, see
+`docs/bulb-names.md`) is right in step 10 and "doubled and mirrored" in step 12, the same on Twisted; and the
+seams have to go at every number of rounds, not only at 3. Picture: `docs/img/step13-top-bulb.jpg` (the Rabbit's
+and Twisted's top bulb in steps 10, 12 and 13, the Basilica of steps 10 and 13, step 13's Mandelbrot solid at 4, 6
+and 80 rounds).
+
+- **Why step 12's top bulb is doubled.** Steps 11 and 12 turn one way in front of 0 and the other way behind it
+  (hand = sign(a)·…). Beside the upright page the part across the line then grows by 2·r·sign(a): it jumps at
+  a = 0, and the bulb on top of the middle body stands exactly there. Its front half and its back half are sent to
+  mirror images of each other. On the Basilica the solid is its own mirror image across that plane and nothing
+  shows; on the Rabbit and Twisted it is not.
+- **What cannot be had together, and why** (worked out on paper; the switch sm = sign(a) below agrees). Call mb the amount b is multiplied by beside the upright page
+  (b′ = 2·b·mb). A ball on that page needs |mb| = r. If the rule sends a point and the point opposite it to one
+  place, mb at the mirror place is −mb. So going over the top from the front end of the line to the back end, mb
+  changes sign: it jumps (a tear: steps 8, 11, 12) or passes through 0 (no ball there). With the 0 at the top
+  there is no bulb on top (Inflated: mb = a). A rule with a whole bulb on top therefore has its 0 somewhere else
+  on the upright page and is not the same in front of 0 and behind it: **a Basilica that is exactly the same left
+  and right and a whole bulb on top exclude each other while b is one number with a sign.** The height has no
+  such place: it is a pair, and only its size counts.
+- **Tried on the way** (changes to step 10's node for one picture; none is in the tool):
+  1. *A hidden partner for b*, so that b is a pair too (b′ = 2·(a + i·W)·b, o′ = 2·(a + i·B)·o). Basilica clean
+     and symmetrical with bare skin. Rabbit: the bulb on top shrinks to a nub; Twisted: a loose bead over the
+     body. The partner takes the part of b that the bulb needs.
+  2. *One way everywhere, the turn's size right beside both pages on both sides of 0* (τ = eps·(r + a·cos 2φ)).
+     The Rabbit's top bulb is one bulb. Its bodies are faceted with sharp creases, the Basilica ribbed and
+     swirled seen along the x axis. Cause, on paper: near the line itself the rule then turns points beside the
+     flat page one way and points beside the upright page the other, so it cannot be differentiated at the line,
+     and every place that is sent to the line is creased.
+  3. *Step 10's turn with the right size beside each page and a change-over between them* (beside the flat page
+     at 60° from the front end of the line, beside the upright page at 120°), wide, medium and narrow. Narrow:
+     Basilica nearly the same left and right with all eight 45° bulbs balls, the Rabbit's top bulb whole, and a
+     groove in the Mandelbrot solid at 4 rounds. The groove comes from the change-over beside the flat page alone;
+     the one beside the upright page draws none.
+  4. *No turn, the height multiplied by 2·√(a² + b²) everywhere.* Clean Basilica, smooth Mandelbrot solid, and the
+     Rabbit's top bulb a nub: right above the top the flat square folds the height over (2·|a|·w), and this
+     amount is 2·|b|·w there, so the place round the top is sent into a wedge and not onto a full neighbourhood.
+  5. *Step 13 itself with its change-over moved toward the back end of the line* (a ÷ r = −0.7 in place of −0.5),
+     *and with the height amount 2·√(a² + |b|³ ÷ √s)*, both for Twisted's curled middle body. Moved: Twisted has
+     more loose sheets. Other amount: Twisted and the Rabbit's top bulb are much the same. Neither was kept.
+- **What step 13 is.** With a, b, w as in step 8 (along the line, across it, the size of the pair), s = b² + w²
+  and r² = a² + s:
+  a′ = a² − s, b′ = 2·b·mb with mb = (a·b² + sm·r·w²) ÷ s, w′ = w·gain with gain = 2·√(a² + b⁴ ÷ s),
+  and the result set to length r² as before. Beside the flat page mb is a and gain is 2·r; beside the upright page
+  mb is sm·r and gain is 2·|a|. sm is +1 from the front end of the line over the top and −1 at the back end, and
+  goes from one to the other in a narrow range round 120° (a ÷ r from −0.4 to −0.6), by a sine. Nothing is turned,
+  nothing jumps. c's line, the tilt read as sin(4·tilt) ÷ 4 and the turning of the pair are step 10's.
+- **Why 120°.** It is where step 10's mb passes through 0, and it was kept. On paper it is also the one direction
+  on the upright page, off the line, that the flat square sends back to itself (twice 120° is 240°, which is 120°
+  again when only the size of the height counts). Other places were not tried, so this is not tested.
+- **Switched-off nodes.** sm falling evenly from the top to the back end (step 10's wide change-over: the bulbs
+  on the upright page behind the top are flattened into discs); sm = sign(a) (the jump at the top: the Basilica is
+  exactly symmetrical and the Rabbit's top bulb is doubled and mirrored, which is the user's fault of step 12
+  reproduced by one line); gain = 2·√(a² + b²) (the nub of try 4).
+- **What it draws.** Rabbit: separate round bodies with a smooth skin; on top of the middle body one bulb with
+  one smaller bulb beside it, not mirrored, with fewer small bulbs on it than step 10's; a dotted line of small
+  bulbs up each body along the upright page. Rabbit standing and at 45°: the same solid turned. Basilica and San
+  Marco: nearly the same left and right and from the side and from above, the eight 45° bulbs balls, the skin
+  smooth, with one dotted line of small bulbs across each quarter of a body and nothing else between the pages.
+  Period 4: separate round bodies. Twisted: separate bodies with twisted ridges; one bulb on top of the middle
+  body, and the body under it curled. A Rabbit at 20° (c between a page and a diagonal): curled sheets, as bad as
+  step 10. Mandelbrot at 3, 4, 5, 6, 8, 10 and 12 rounds, from one to four sides each: no seam; the pictures at 8 to 12
+  rounds are step 10's to the eye. At 24 rounds the front of the heart has more ripples than step 10's. At 80
+  rounds: step 10's heart and eight rows, the bulbs of period 3 cleaner, and a thin thread from one bulb of period
+  3 to the next round the heart.
+- **What it does not do.** The skin of a Julia body between the pages is bare but for the one dotted line: no
+  bulb at yz 45, and none on either side of it. The bulbs near xz 120 are squeezed. The Basilica is not exactly
+  the same left and right. Twisted's bodies are not round. The Mandelbrot solid has bulbs in rows only, as step
+  10.
+- **Learnt from it.** The turn was never needed for a ball: what a ball needs is the right amount beside each
+  page, and two amounts mixed by shares give it without a jump. The small bulbs on a body's skin all come from
+  places where one of the two amounts passes through 0; step 13 has one such sheet (from the flat page at the top
+  to the upright page at 120°), and on paper its one dotted line of bulbs lies on it.
+
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
 was before that entry's sixth change (in the page c is nearer to). Pictures:

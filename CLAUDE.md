@@ -19,6 +19,12 @@ the file as it is (its head already carries what a page there needs), before
 reporting. Give that link in every response (the user, 30 December: "Can you
 link the artifact in each response please so I don't have to find out").
 
+Name a bulb the way the user agreed to on 31 December ("OK let's use those
+names"): the page it stands on and its angle round the body, as in xz 90 for
+the bulb on top. Use these names in every report and note.
+
+@docs/bulb-names.md
+
 Start every report with the plain answer to what the user asked: done or not
 done, and whether anything new is in the tool (the user, 31 December: "Idk
 what you're saying - did you fix the issue in a new approach or no?").

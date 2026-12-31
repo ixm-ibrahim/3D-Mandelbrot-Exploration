@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December, eight times on 30 December, and six times more by the thread that
+28 December, seven times on 29 December, eight times on 30 December, and seven times more by the thread that
 followed, the last time on 31 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
@@ -27,7 +27,9 @@ the one it was made from, named as the next step. The old one stays until the us
   kept (the points from "The user, 31 December" on). A second step 10, later on 31 December, is in the tool: it
   has bulbs between the pages, on the diagonals (the points from "The user, later on 31 December" on). Steps 11
   and 12, still on 31 December, are in the tool as well: every bulb of a Julia solid a ball, and more rows of bulbs
-  on the Mandelbrot heart (the points from "The user, 31 December, on step 10" on). The first two give
+  on the Mandelbrot heart (the points from "The user, 31 December, on step 10" on). A step 13, late on 31
+  December, is in the tool too: no turn and no tear, the bulb on top of a body whole again, most of the small
+  bulbs on the skin gone (the points from "The user, late on 31 December" on). The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -627,6 +629,47 @@ the one it was made from, named as the next step. The old one stays until the us
   no smaller bulb stands between two large ones at the same place of the heart, as on a Julia body. The numbers of
   pages and the places where they change are chosen by hand. A faint fan shows along the x axis at 3 rounds. A
   Julia solid of a c between two rows is a few specks.
+- The user, late on 31 December, on steps 11 and 12: the names for bulbs are agreed ("OK let's use those names");
+  save them in a file. The Julia fix is more symmetrical but broke something that worked: the bulb on top of the
+  Rabbit's middle body (xz 90) is right in step 10 and "doubled and mirrored" in step 12, the same on Twisted. The
+  balls on balls of the drawings are a proof of concept only: there may be meant to be one bulb at the yz 45 place
+  and not one on either side of it. And: keep working on a rule without seams at every number of rounds, not only
+  at 3. `ORIGINAL_BRIEF.md` has the message word for word.
+- Done about the names: `docs/bulb-names.md`, read at the start of every session through `CLAUDE.md`.
+- Found late on 31 December, from close views of the top bulb in steps 10 and 12: steps 11 and 12 turn one way in
+  front of 0 and the other way behind it, and the bulb on top of a body stands exactly where the way changes. Its
+  front half and its back half come out as mirror images. On the Basilica that does not show, because the solid is
+  its own mirror image there. On the Rabbit and Twisted it does.
+- Worked out on paper with it; one switch in the tool agrees. While the sideways part of a point is one number with
+  a sign, a rule that sends a point and its opposite to one place has, somewhere on the upright page, a place where
+  a step off that page does not grow. Put at the top it is a jump (the doubled bulb of steps 8, 11 and 12) or no
+  bulb on top at all (Inflated). So a Basilica that is exactly the same left and right and a whole bulb on top do
+  not go together. The height has no such place, because it is a pair and only its size counts.
+- New late on 31 December, in the tool: **step 13** of the symmetrical entry, under step 12, built on step 10: no
+  turn at all. The sideways part and the height are each multiplied by an amount that is right beside the flat
+  page and right beside the upright page, mixed by shares between them. The one place where a step off the upright
+  page does not grow is moved from the top to a third of a turn from the front end of the line and made narrow.
+  Nothing in the rule jumps. `docs/img/step13-top-bulb.jpg` shows steps 10, 12 and 13. The user has not looked at
+  it yet.
+- What step 13 draws. Rabbit: the bulb on top is one bulb with a smaller one beside it again, not mirrored; the
+  bodies are round and smooth, without step 10's streaks. Rabbit standing and on a diagonal: the same solid turned.
+  Basilica and San Marco: nearly the same left and right, all eight bulbs at 45, 135, 225 and 315 balls. Mandelbrot:
+  no seam at 3, 4, 5, 6, 8, 10 and 12 rounds; at 80 rounds step 10's heart and eight rows.
+- What step 13 costs: most of the small bulbs on the skin of a Julia body. One dotted line of them crosses each
+  quarter of a body; the rest of the skin between the pages is bare, with no bulb at yz 45 and none on either side
+  of it. The top bulb carries fewer small bulbs than step 10's. The bulbs near xz 120 are squeezed. The Basilica is
+  not exactly the same left and right. Twisted's middle body is curled, not round. At 24 rounds the front of the
+  Mandelbrot heart has more ripples than step 10's, and at 80 a thin thread joins the bulbs of period 3. Steps 10,
+  11 and 12 stay in the list.
+- Tried on the way to step 13 and not kept (table below): a hidden partner for the sideways part; a turn one way
+  that is right beside both pages; step 10's turn with a narrow change-over beside each page; no turn with a
+  simpler amount for the height; and three small changes to step 13 itself for Twisted's sake.
+- Found with them: the turn was never what made a bulb a ball. A ball needs a step off each page to grow as much as
+  the page, and two amounts mixed by shares give that without a jump.
+- Found with them: the dotted line of small bulbs on step 13's bodies lies where the sideways part's amount passes
+  through 0, a sheet from the flat page at the top to the upright page at xz 120. On paper, every small bulb on a
+  body's skin sits on such a sheet; step 13 has one, step 10 many. A bulb at yz 45 needs a sheet through that
+  place. Not built.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -657,6 +700,9 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 11 with one of its two switches on (the turn does not change way across the line, or not between the pages) | One family of seams goes; the bulbs in front of 0, or those on the upright page, are flattened or stretched again. With both on: step 10 |
 | Inflated on two pages, made symmetrical, step 12 (in the working list; step 11 with more pages where the bulbs are smaller: four, eight, twelve or sixteen, by the angle of the point c's rule leaves alone, and a lean that rises almost in a straight line between two pages) | Mandelbrot at 80 rounds, along the x axis: bulbs of period 3 at eight places, periods 4 and 5 at sixteen, 6 and 7 at twenty-four, smaller ones at thirty-two, separate balls; the front half of the heart covered with rings of bulbs; bare skin beside and behind the bulbs of period 3. At 3 rounds: smooth, a faint fan along the x axis. Julia for a c on a page or a diagonal: step 11's pictures. A c between two rows: a few specks |
 | Step 12 with its switch for eight pages everywhere on | The bulbs of period 3 stand at sixteen places and touch. Its other switches are step 11 and step 9's reading |
+| Inflated on two pages, made symmetrical, step 13 (in the working list, under step 12, built on step 10; no turn: the sideways part and the height are each multiplied by an amount that is right beside both pages, mixed by shares; the one place on the upright page where a step off it does not grow lies a third of a turn from the front end of the line and is narrow; nothing jumps) | Rabbit: round smooth bodies, on top of the middle body one bulb with a smaller one beside it, not mirrored; a dotted line of small bulbs up each body. Rabbit standing and on a diagonal: the same solid turned. Basilica and San Marco: nearly the same left and right, the eight bulbs at 45 balls, smooth skin with one dotted line of small bulbs across each quarter, bare between the pages. Period 4: separate round bodies. Twisted: separate bodies with ridges, one bulb on top, the middle body curled. A c between a page and a diagonal: curled sheets. Mandelbrot: no seam at 3 to 12 rounds; more ripples at the heart's front at 24 rounds than step 10; at 80 rounds step 10's heart and eight rows, a thin thread from one bulb of period 3 to the next |
+| Step 13 with its switch for the jump at the top on | Basilica exactly the same left and right. Rabbit: the bulb on top doubled and mirrored, as in steps 11 and 12 |
+| Step 13 with its switch for the wide change-over on, or its switch for the simpler height amount | Wide: the bulbs on the upright page behind the top are flattened into discs. Simpler amount: the bulb on top shrinks to a nub |
 | The same with its switch for the full tilt on (the page taken to lean by the tilt of c's plane whichever way the line points: the entry as it was until late on 30 December) | The same pictures for a c on a page. Mandelbrot: thin plates stand out at the heart's front on the diagonals, a star with four points at its middle seen along the x axis |
 | The same with its switch for the line in the nearer page on (the rest of c added as a height at every step: the entry as it was until 30 December) | The same pictures for a c on a page. Mandelbrot: four deep grooves in the heart between the pages, the heart a diamond across at its back |
 | The same with its switch for the single height on (the entry as it was until late on 29 December) | The same Julia solids for a c with no height. Mandelbrot: a rough lump, a square seen along the x axis; bulbs of period 3 and 5 thin fins |
@@ -832,6 +878,11 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 10 with step 8's way of turning and a hidden partner for the sideways part, so that the change across the line is a turn (in the tool, by patch) | Basilica as step 8. Mandelbrot at 4 rounds: deeper creases than step 11; ball round −1 frayed at 80 rounds |
 | Step 10 with a lean that rises in a straight line, for eight pages everywhere and for twelve | Eight: periods 4 and 5 separate balls in sixteen rows, period 3 a crown of sixteen that touch. Twelve: period 5 separate, period 4 a ring of beads, period 3 a band |
 | Step 10 with the number of pages changing halfway between two bulbs of the heart, from four to sixteen | The wanted rows; thin arcs on the diagonals where a change crosses a bulb; the bulbs of period 5 nearly touching |
+| Step 10 with a hidden partner for the sideways part, so that it is a pair as the height is | Basilica clean and exactly symmetrical, bare skin. Rabbit: the bulb on top a nub. Twisted: a loose bead over the body |
+| Step 10 with its turn one way everywhere and sized right beside both pages on both sides of 0 | Rabbit's top bulb one bulb; bodies faceted with sharp creases; Basilica ribbed and swirled seen along the x axis |
+| Step 10's turn sized right beside each page, changing over at a sixth of a turn beside the flat page and a third beside the upright one (wide, medium, narrow) | Narrow: Basilica nearly symmetrical, all eight bulbs at 45 balls, Rabbit's top bulb whole; a groove in the Mandelbrot picture at 4 rounds, a line at 6. The groove comes from the change-over beside the flat page alone |
+| No turn, the height multiplied by one simple amount everywhere (two shapes of the sideways amount) | Clean Basilica, Mandelbrot smooth at 4 and 6 rounds; Rabbit's top bulb a nub |
+| Step 13 with its narrow place moved toward the back end of the line, and with another amount for the height | Moved: Twisted has more loose sheets. Other amount: Twisted and the Rabbit's top bulb much the same. Neither kept |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -995,6 +1046,18 @@ the one it was made from, named as the next step. The old one stays until the us
   change in a narrow range between two bulbs, and look along the x axis at 80 rounds for arcs.
 - A lean has to get as large as a bulb is wide before the next row, or the bulbs of two rows run together. A wave
   that rises in a straight line gets half as large again as a sine with the same rows.
+- A change of way across the plane through 0 square to the line doubles and mirrors the bulb on top of every body
+  off the x axis. The Basilica hides it. Look at the Rabbit's xz 90 bulb close up before saying a Julia fix works.
+- Do not look for a rule with one signed sideways number that gives a Basilica exactly the same left and right
+  and a whole bulb on top. Move the place of no growth, make the sideways part something other than one signed
+  number, or give up one of the two.
+- A rule has to be differentiable at the line itself. One that treats points beside the flat page and points beside
+  the upright page differently right up to the line creases every place that is sent to the line: faceted bodies.
+- Check what a rule does right round the top of the upright page. If the place round the top is sent into a wedge
+  and not onto a full neighbourhood, the bulb on top is a nub.
+- A narrow change-over beside the flat page draws a groove in the Mandelbrot picture at 4 rounds. The same beside
+  the upright page draws none.
+- A rule without sheets that are sent onto a page has a bare skin. Count the sheets before drawing.
 - Do not judge a rule by how many square roots a direction has. Two rules with four have no bulb between the pages.
 - A census on a coarse grid misses the smallest bulbs. Compare two rules on the same grid.
 - The last rounds polished one idea (the turn counter) for small gains, and the
