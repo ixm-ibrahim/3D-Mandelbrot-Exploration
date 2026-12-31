@@ -1,8 +1,8 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December, eight times on 30 December, and three times more by the thread that
-followed late on 30 December.
+28 December, seven times on 29 December, eight times on 30 December, and four times more by the thread that
+followed, the last time on 31 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -23,7 +23,8 @@ the one it was made from, named as the next step. The old one stays until the us
   tear stands under that since 30 December. The user, 30 December: the symmetrical one is the better of the two.
   Since late on 30 December the symmetrical one has a step 9 without seams (the user: "the new approach seems
   great"), and its steps 5 to 8 stand with the discarded attempts. Step 9 has no bulbs between its two pages; the
-  points from "The user, late on 30 December, on step 9" on say why. The first two give
+  points from "The user, late on 30 December, on step 9" on say why. A step 10 was tried on 31 December and not
+  kept (the points from "The user, 31 December" on). The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -524,6 +525,35 @@ the one it was made from, named as the next step. The old one stays until the us
   one fixed square on three numbers, with nothing in it read from c and no hidden number. That is the user's own
   brief: the magic in the square, + c plain, the two pictures differing only in where z and c start. Open: such a
   square whose heart is still a ball.
+- The user, 31 December, on the report of all that: "Idk what you're saying - did you fix the issue in a new
+  approach or no?" The answer was no: nothing new was in the tool. A report has to say that first, in plain words.
+- Tried 31 December and not kept: a step 10. Step 9's square read from c only near 0, where it makes the heart a
+  ball, and from the x axis far from 0, with one number for the height. On the processor it looked right: places
+  where the run of 0 comes back between the pages (2, 6 and 14 against 2, 4 and 12 on them), a bulb of period 3
+  there as large as the one on the page, a round heart in cuts after 600 rounds. In the tool the solid is a rough
+  striped lump at 24, 80 and 300 rounds, step 9's clean heart is gone, and the Rabbit is shredded. It was taken out
+  of the tool again and never went to the artifact. `docs/img/step10-test.png` shows it.
+- Found with it, by maps at ten tilts: its bulb of period 3 is there at every tilt from the page to about 30
+  degrees and slides toward the heart's front on the way. That is a band round the heart, not a row of bulbs.
+- Wrong, 30 December: "bulbs between the pages have come only from a square with nothing read from c". The switch
+  of steps 8 and 9 that puts the line on the x axis still turns the point about the x axis by c's tilt at every
+  step. With that turn taken out too, the count between the pages is none, one and four, as in Inflated on two
+  pages. The places came from the turn by c's tilt, which is the way already known to draw bulbs out into bands.
+- Wrong, 30 December: "a rule with no place where the run of 0 comes back between the pages has no bulbs there".
+  Step 9 with one number for the height has no such place, and every bulb is there at every tilt. Such a place
+  marks the middle of a bulb that is a ball. A bulb that runs round the heart as a band has none.
+- Found 31 December, by cuts at eight tilts: step 9's hidden number is what cuts each bulb down to a ball on its
+  page. With one number for the height every bulb runs round the heart, full on the pages and a flat cap between
+  them. With the page's lean taken as the full tilt as well, the caps are nearly full bulbs: the flat set spun
+  about the x axis. So the bare skin between the pages is where bands were cut away, not where bulbs failed to
+  appear.
+- Tried 31 December, outside the tool: the diagonals as pages (a turn that is 0 halfway between the pages too,
+  with no tear and no crease). As a fixed square on the x axis the whole flat set stands on the diagonals as well,
+  with slivers between; the solid at 80 rounds is a speckled striped lump and the Rabbit is shredded. With step 9's
+  reading from c and one height: bands. With the pair: nothing changes between the pages.
+- Open on 31 December: balls between the pages need the hidden number, or whatever takes its place, to let go at
+  single places between the pages and not along whole pages. Measuring the height from the nearest of more pages
+  would do it by folding, which the user has turned down.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -701,6 +731,15 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 9 with its turn at a half, a quarter, a tenth and nothing (the bulb of period 3 followed off its page) | The bulb ends 11 to 12 degrees off the page every time |
 | The size-and-two-angles square laid into three numbers, c added plainly (cuts and a census) | More places where the run of 0 comes back between the pages than on them, most with specks for bulbs; the heart cut by a wedge of period 2 between the pages, a mess on the diagonal |
 | The Mandelbulb at power 2, cut through the x axis and counted | Four square roots to a direction, no bulb off the flat page |
+| Step 9's square read from c near 0 and from the x axis far from 0, mixed by the distance from 0, one number for the height (built into the tool as a step 10 on 31 December and taken out again) | Processor: 2, 6 and 14 places between the pages, round heart in cuts after 600 rounds. Tool: a rough striped lump at 24, 80 and 300 rounds, the bulb of period 3 a band from the page to 30 degrees, a fringe at the heart's front near the diagonal. Basilica as step 9; Rabbit lying and standing shredded |
+| The same handing over nearer to 0 (three distances), or with the far square always on the flat page | More places near 0 and a rougher heart; with the flat page only, the two sides of the diagonal differ |
+| The same with the pair kept near 0 | No place where the run of 0 comes back; blades and a wider rind on the diagonal |
+| The same with c's own line kept far from 0 (the turn about the x axis by c's tilt, or a lean about the line by the full tilt) | Julia pictures of a flat c are step 9's exactly. Between the pages no place of period 3 or 4 with the first, none of period 3 with the second |
+| A square that reads nothing from c: step 9's turn, the line on the x axis, one number for the height, no turn by c's tilt (census) | None, one and four places between the pages after 3, 4 and 5 rounds, as Inflated on two pages |
+| Step 9 with one number for the height (its own switch), cut at eight tilts | Every bulb at every tilt: full on the pages, a flat cap between them. Bands |
+| The same with the page's lean taken as the full tilt | Nearly full bulbs at every tilt: the flat set spun about the x axis, rings |
+| A fixed square on the x axis whose turn is 0 on the diagonals too, one number for the height | The whole flat set on the two pages and on the diagonals, slivers between, heart round in cuts after 300 rounds. Solid at 80 rounds: a speckled striped lump with eight rows of bumps. Basilica: bulbs all round; Rabbit shredded |
+| Step 9 with that turn: with one number for the height; with the full tilt as well; with the pair | Flat caps between the pages; the spun flat set; no change between the pages |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -827,10 +866,21 @@ the one it was made from, named as the next step. The old one stays until the us
   on its own before believing it is slow.
 - Before drawing a rule that is meant to put bulbs between the pages, count the places where its run of 0 is back
   at 0 after 3, 4 and 5 rounds, in all of space. It takes three minutes on the processor. A rule with none between
-  the pages has no bulbs there, whatever its picture looks like.
-- A hidden number costs every bulb between the pages, unless c gets a number to match it.
-- Whatever the square reads from c (a line, a plane, which page is nearer) costs bulbs between the pages. It also
-  makes the square a different square for every c, which the brief does not want.
+  the pages has no ball there. It can still hold every bulb as a band round the heart, so cut it at steps of 5
+  degrees as well.
+- A hidden number cuts every bulb down to a ball on its page. Without it the bulbs are bands, not balls.
+- Whatever the square reads from c (a line, a plane, which page is nearer) makes the square a different square
+  for every c, which the brief does not want. That it costs bulbs between the pages was not shown: the test
+  behind that claim had a turn by c's tilt left in.
+- The switch of steps 8 and 9 that puts the line on the x axis is not a square that reads nothing from c. For a
+  tilted c it still turns the point about the x axis by c's tilt. Take that turn out as well when a fixed square
+  is meant.
+- Do not tell the user that a rule works from counts and cuts on the processor. On 31 December a rule with the
+  right counts and clean cuts after 600 rounds was a striped lump in the tool. Draw the solid in the tool at 24
+  and at 80 rounds, and the Rabbit, before saying anything.
+- A bulb that shows in cuts at neighbouring tilts and slides along the heart is a band. Eight tilts are too few
+  to tell a band from a row of bulbs.
+- Say first, in plain words, whether what the user asked for was done and whether anything new is in the tool.
 - Do not judge a rule by how many square roots a direction has. Two rules with four have no bulb between the pages.
 - A census on a coarse grid misses the smallest bulbs. Compare two rules on the same grid.
 - The last rounds polished one idea (the turn counter) for small gains, and the

@@ -84,3 +84,7 @@ Notes on it, not the user's words:
   has a switch for each change. `PREVIOUS_ATTEMPTS.md` says what that showed and what it costs. The user, late
   on 30 December, word for word: "Ok, the new approach seems great. Now figure out why there aren't surface bulbs
   that we expect". What was found about that is in `PREVIOUS_ATTEMPTS.md` too.
+- **The surface bulbs are not fixed yet.** The user, 31 December, on the report of what was found, word for word:
+  "Idk what you're saying - did you fix the issue in a new approach or no?" The answer was no. A step 10 was tried
+  that day and not kept; `PREVIOUS_ATTEMPTS.md` says why. Which bulbs the user means by "surface bulbs that we
+  expect" has not been asked: it was read as the bare skin between the rows of bulbs on the Mandelbrot heart.

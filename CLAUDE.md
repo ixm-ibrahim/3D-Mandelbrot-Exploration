@@ -19,4 +19,8 @@ the file as it is (its head already carries what a page there needs), before
 reporting. Give that link in every response (the user, 30 December: "Can you
 link the artifact in each response please so I don't have to find out").
 
+Start every report with the plain answer to what the user asked: done or not
+done, and whether anything new is in the tool (the user, 31 December: "Idk
+what you're saying - did you fix the issue in a new approach or no?").
+
 @PREVIOUS_ATTEMPTS.md

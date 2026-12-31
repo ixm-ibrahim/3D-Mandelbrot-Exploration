@@ -948,6 +948,49 @@ pages to 1e-15, and step 9 with both switches on is step 8 exactly).
   square on three numbers: nothing in it read from c, and no hidden number. Open: such a square whose heart is
   still a ball.
 
+**A step 10 that was tried and not kept**, 31 December, after the user's "did you fix the issue in a new approach or
+no?". No: nothing was added to the tool. Sheet: `docs/img/step10-test.png` (cuts of step 9 three ways, and three
+solids at 80 rounds). The test corrected two points of the section above.
+
+- **The test.** Step 9's square read two ways and mixed by the point's distance from 0: read from c near 0 (which
+  makes the heart a ball), and with the line on the x axis far from 0 (where a bulb's cycle spends its rounds); the
+  height alone in both, so three numbers. With z' = wt·A(z) + (1 − wt)·B(z), wt = 1 ÷ (1 + (|z|² ÷ 0.8)³). Built
+  into the tool as nodes and checked against the processor rule to 2e-15, then taken out again.
+- **On the processor it looked right.** Between the pages the run of 0 is back at 0 at 2, 6 and 14 places after
+  3, 4 and 5 rounds (2, 4 and 12 on the pages); the bulb of period 3 at 22.7° is 0.19 long, 0.14 out and 0.23
+  across; cuts at eight tilts after 600 rounds show a round heart with bulbs on it.
+- **As a solid it is a rough striped lump**, at 24, 80 and 300 rounds, with step 9's clean heart gone. Maps of
+  which places are still inside after 80 and after 300 rounds, at ten tilts, say why. The bulb of period 3 is
+  there at every tilt from 0° to about 30° and slides toward the heart's front as the tilt grows: a band round the
+  heart, not a row of bulbs. Near 45° the heart's front is a thick fringe of places that leave slowly. The Rabbit
+  and the Rabbit standing are shredded, because far from 0 the line is the x axis; the Basilica is step 9's.
+- **First correction: the switch "the line is the x axis" does more than that for a tilted c.** In steps 8 and 9
+  that node sets the line and the plane but leaves the page's lean, so the point is turned about the x axis by
+  c's tilt before every square. The rows "the line on the x axis" of the table above were measured with that turn
+  in. A square that reads nothing from c at all (the turn taken out too) has 0, 1 and 4 places between the pages,
+  like Inflated on two pages. The 1, 4 and 11 came from the turn. So "What follows" above does not hold as
+  written: the places came from a turn that follows c's tilt, which is the way already known to draw bulbs out
+  into bands (the caution on turning by an amount read from c's tilt).
+- **Second correction: a bulb does not need a place where the run of 0 comes back to 0.** Step 9 with its node
+  "the height alone" switched on has no such place between the pages (census above), and yet every bulb is there
+  at every tilt: full on the pages, a flat cap between them (second row of the sheet). With the page's lean taken
+  as the full tilt as well, the caps are nearly full bulbs at every tilt (third row): the flat set spun about the x
+  axis. A place where the run of 0 comes back marks the middle of a bulb that is a ball. A bulb that runs round
+  the heart as a band has none.
+- **What that says about step 9.** Its hidden number is what cuts each bulb's band down to a ball on the page.
+  Without the hidden number every bulb runs round the heart; with it a bulb ends 11° off its page. So the bare skin
+  between the pages is not a place where bulbs failed to appear. It is where the bands were cut away.
+- **Also tried: the diagonals as pages.** The turn of step 9 is 0 on the two pages. With sin(4·angle) ÷ 4 in place
+  of the angle from the nearer page it is 0 halfway between them too, with no tear and no crease. As a fixed
+  square on the x axis with the height alone: the whole flat set stands on the diagonals as well (the census finds
+  its middles at 45.0°), the bulbs are slivers at 11°, 22.5° and 34°, and the heart is round in cuts after 300
+  rounds; the solid at 80 rounds is a speckled, striped lump, and the Rabbit is shredded. With step 9's own
+  reading from c and the height alone it gives the bands again. With the pair it changes nothing between the
+  pages, because the hidden number is fed wherever the point is off the page it is measured from.
+- **Open.** Balls between the pages need the hidden number, or whatever takes its place, to let go at single
+  places between the pages, and not along whole pages. Measuring the height from the nearest of more pages would
+  do that by folding, which the user has turned down.
+
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
 was before that entry's sixth change (in the page c is nearer to). Pictures:
