@@ -1396,6 +1396,77 @@ the x axis).
   needs the step sideways at the top to go to the hidden number, so it needs something that is not a mirror of
   the three numbers alone. Bulbs between the rows of the Mandelbrot heart. A frame that is not read from c.
 
+**Inflated on two pages, made symmetrical, step 17** is one square for every c with both things at once: step
+10's bulb on top of a body, and a Basilica that is its own mirror image left and right. Added on 31 December,
+under step 16, built on step 13, for the user's comment on step 16 ("er I feel like we're back at the step 10 vs
+step 12 issue from before"): every step from 10 to 16 had one of the two and paid with the other. Picture:
+`docs/img/step17-both.jpg` (steps 10, 12 and 17: the Basilica and the Rabbit from the side, the top of the
+Rabbit's middle body close up, the Mandelbrot solid along the x axis).
+
+- **Why the two kept trading places.** Write X for the mirror that swaps the two sides of 0 along the line
+  (a → −a). The flat square sends a place and its X image to two places that are mirror images in the line
+  (b′ = 2·a·b changes sign with a). A Basilica is its own mirror image in the line, so it is its own X image too.
+  A rule that does this everywhere has b′ = 0 on the whole plane a = 0, the plane through 0 square to the line,
+  and the bulb on top of a body stands in that plane: a step sideways there goes nowhere, or into the hidden
+  number (steps 14 and 15: a nub; steps 11 and 12: the sign of a jumps there, a doubled bulb). A rule that sends a
+  step sideways at the top to the sideways part cannot change sign with a there, and steps 10, 13 and 16 each
+  gave up the flat square's symmetry everywhere to get it. Step 16's note called the two "not had together".
+- **The way through.** The two wishes are about two different places. The top bulb needs the sign kept near the
+  height axis. The mirror needs, at every place, one of two things: the sign changes with a (a place and its X
+  image go to mirror images in the line), or the sign does not change with a at all (the two go to one place).
+  Either gives a Basilica that is its own X image. So the rule may do the second round the height axis and the
+  first everywhere else, if the two halves meet where the part across the line is 0.
+- **The square.** Step 13's, with one group changed. With ϱ² = a² + b², s = b² + w², r² = a² + s and t = ϱ ÷ r
+  (0 on the height axis, 1 on the flat page):
+  K = sin²((π ÷ 2)·clamp((t − ½) ÷ 0.1, −1, 1)): 0 at t = ½, 1 for t ≤ 0.4 and for t ≥ 0.6;
+  inside the cone t < ½ (within 30° of the height axis): mb = r·K;
+  outside it: mb = a·pb·K with pb = (b² + (r ÷ ϱ)·w²) ÷ s (step 15's: 1 beside the flat page, r ÷ ϱ beside the
+  upright one);
+  a′ = a² − s, b′ = 2·b·mb, the pair times 2·sqrt(a² + b⁴ ÷ s), the result set to length r² (all step 13's).
+  mb is 0 on the cone with slope 0 from both sides, so b′ and its first derivatives are continuous there: no
+  jump, no kink.
+- **What each half does.** Outside the cone, beside the flat page mb = a: the flat square. Beside the upright
+  page outside the cone mb = a·r ÷ |a| = ±r: a step sideways grows by 2·r, the amount at which a bulb standing
+  there is a ball, forward in front of 0 and backward behind it. Inside the cone mb = r on both sides of 0: a step
+  sideways at the top grows by 2·r and stays sideways, and a step along the line goes to the height (a′ and the
+  pair are step 13's), so the place round the top is a turned copy of the place it is sent to, as in step 10.
+- **The symmetries, checked.** Nothing in the square reads the sign of b except b′ itself, and nothing reads the
+  pair except by its size. For a c on the x axis the solid is therefore its own mirror image in the line and in
+  the flat page, and by the argument above in X: left and right, front and back, top and bottom. Measured on the
+  outline of the Basilica from the side: 114 of 151 000 pixels differ from the mirror image (step 10: 2 712). For
+  a c off the x axis the line is not a mirror line of the solid, and nothing turns the bulb on top onto itself.
+- **The price.** Where the cone meets the upright page a step sideways does not grow: at 60° and 120° from the
+  front end of the line (xz 60, xz 120, xz 240, xz 300), over about 6° each way. Round the top bulb of the
+  Basilica that shows as a thin collar under the bulb and, seen from above, a crescent on either side of it where
+  a bulb is flattened. On paper any one square with both properties has such a place between the front end and
+  the top: on the surface where the two halves meet, the half that keeps the sign says mb is the same at a place
+  and at its X image, the half that changes it says the two are opposite, so mb is 0 there (or it jumps, as in
+  steps 11 and 12), and that surface lies between the top and both ends of the line. The cone at 30° is sent onto
+  itself by the square on the upright page (60° → 120° → 240° → 120°), so the place is not spread over the skin.
+- **What it draws.** Basilica and San Marco: the same left and right and top and bottom, seen from the side and
+  seen from above (the two views are not the same picture: the marks on the skin differ); balls at
+  xz 45, 135, 225 and 315 and at the same places of the flat page; a drop-shaped bulb on top with a tip bulb and
+  small bulbs on it; a dotted line of small bulbs along the flat page and up the upright page, lens-shaped marks
+  on the skin. Rabbit: on top of the middle body one bulb with a smaller one beside it on a common stalk, as in
+  step 10, and its mirror image underneath; clean separate bodies with small bulbs, no streaks. Rabbit standing:
+  the same solid turned. Period 4: clean separate bodies. Twisted: separate bodies with ridges, a cluster of
+  bulbs on top, some curled sheets. Mandelbrot at 3 and 4 rounds: smooth. At 5, 6, 8 and 12 rounds: step 10's and
+  step 13's pictures to the eye. At 24 rounds a frayed heart with bulbs; at 80 rounds the heart and eight rows.
+- **Switched-off nodes.** (1) No cone (mb = a·pb everywhere): a point and its opposite go to one place
+  everywhere, and the bulb on top of a body shrinks to a nub, as in step 15. (2) K falling to 0 over a range three
+  times as wide: the bulbs on the upright page between the front end and the top are flattened.
+- **Tried on the way** (not in the tool; on step 16's program): three squares that keep one rule everywhere and
+  read the hidden number with its sign, so that the step sideways at the top goes into the hidden number and
+  comes back. (1) a′ = a² − s, b′ = 2·a·b, the pair as the product of two complex numbers, length set: Basilica
+  the same left and right with a striped top bulb; Rabbit's top a small nub. (2) b′ = 2·b·(a + g),
+  o′ = 2·(a·o − b·g) − 2·o·g, g′ = 2·(a·g + b·o): Basilica the same left and right but not top and bottom;
+  Rabbit's top a wavy nub. (3) a′ = a² − b² − o² + g², b′ = 2·b·(a + g), o′ = 2·o·(a − g): striped flames in
+  every view. In all three the two halves of the top bulb lie one in the visible numbers and one in the hidden
+  number, and the picture cuts between them.
+- **What it does not do.** The skin is as bare as step 13's: one dotted line of small bulbs per page, none
+  between the pages, no bulb at yz 45. Bulbs between the rows of the Mandelbrot heart. The square is still done
+  in a frame read from c. The cone's angle (30°) and the width of K are chosen by hand.
+
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
 was before that entry's sixth change (in the page c is nearer to). Pictures:

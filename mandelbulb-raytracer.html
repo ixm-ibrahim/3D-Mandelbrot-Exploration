@@ -1711,6 +1711,48 @@ const infl2s16Prog = () => {
   return P;
 };
 
+// Step 17: step 10's bulb on top and a solid that is its own mirror image, in one square. The user, on step 16: "I
+// feel like we're back at the step 10 vs step 12 issue from before" (either the Basilica is the same left and right,
+// or the bulb on top of the Rabbit is step 10's; never both). Why the two kept trading places: the flat square turns
+// the part across the line over behind 0 (2·a·b changes sign with a), and a rule that does that everywhere sends a
+// step sideways at the top of a body, where a = 0, to nothing or into the hidden number (steps 14 and 15: a nub). A
+// rule that keeps the sign there has to give up the flat square's own symmetry somewhere (steps 10, 13 and 16).
+// Here the rule does one thing round the top and the other everywhere else, and the two are joined where the part
+// across the line is 0, so nothing jumps:
+//   t = ϱ ÷ r      how far the flat part (a and b together) is from 0, as a share of r: 0 on the height axis, 1 on
+//                  the flat page
+//   inside the cone t < ½ (within 30 degrees of the height axis): the part across the line is 2·b·r·K, the same in
+//                  front of 0 and behind it. At the top a step sideways stays sideways, as in step 10
+//   outside it:    2·a·b·pb·K, which changes sign with a as the flat square does (pb as in step 15: 1 beside the
+//                  flat page, r ÷ ϱ beside the upright one)
+//   K              is 1 everywhere except between t = 0.4 and t = 0.6, where it falls to 0 at t = ½ and rises again
+// Along the line and the height are step 13's: a² − b² − w², and the pair times 2·sqrt(a² + b⁴ ÷ s); every part
+// times kk. Inside the cone a place and its mirror image across the plane through 0 square to the line go to one
+// place; outside it a point and the point opposite it do. For a c on the x axis either makes the solid the same
+// left and right, so the whole solid is, exactly: it is its own mirror image left and right, front and back, top
+// and bottom. For a c off the x axis the bulb on top of a body is not turned onto itself by anything, and is step
+// 10's: one bulb with a smaller one beside it.
+// The price: on the upright page a step sideways does not grow at 60 and 120 degrees from the front end of the line
+// (xz 60, xz 120 and the two below), in a range of about 6 degrees each way. Any one square with both properties
+// has such a place between the front end and the top; here it is narrow, and the square sends it onto itself.
+const infl2s17Prog = () => {
+  const P = infl2s13Prog();
+  P.iter[2] = grp('What the part across the line is multiplied by: mb', "t is how far the flat part of the point (a and b together) is from 0, as a share of r: 0 on the height axis, 1 on the flat page. Inside the cone t < ½, within 30 degrees of the height axis, mb is r·K: the same in front of 0 and behind it, so at the top of a body a step sideways stays sideways and the bulb there is a turned copy of the place it is sent to, as in step 10. Outside the cone mb is a·pb·K: it changes sign with a, as in the flat square, so a point and the point opposite it go to one place. pb is 1 beside the flat page and r ÷ ϱ beside the upright one, where it makes a step off that page grow by 2·r, the amount at which a bulb standing there is a ball. K is 1 everywhere except close to the cone: it falls to 0 on the cone itself, smoothly from both sides, so the two halves of the rule meet where mb is 0 and nothing jumps. For a c on the x axis the solid is its own mirror image left and right, exactly", [
+    math(['fq = a*a + bq + 1e-20',
+      'fl = sqrt(fq)',
+      'tt = fl/rl',
+      'ins = (tt < 0.5)',
+      'kq = min(max((tt - 0.5)/0.1, -1), 1)',
+      'kc = sin(1.5707963*kq)',
+      'kc = kc*kc',
+      'pb = (bq + (rl/fl)*wq)/sq'].join('\n'), 'fq, fl: ϱ² and ϱ. tt: t. ins: 1 inside the cone, 0 outside. kc: K, 0 at t = ½ and 1 from t = 0.4 down and from t = 0.6 up; on the upright page that is between 53 and 66 degrees from the line. pb: 1 beside the flat page, r ÷ ϱ beside the upright one, mixed by the shares of b² and w²'),
+    off(math(['ins = 0', 'kc = 1'].join('\n'), 'switch on: no cone. The part across the line changes sign with a everywhere, as in steps 14 and 15: a point and its opposite go to one place everywhere, and the bulb on top of a body shrinks to a nub')),
+    off(math(['kq = min(max((tt - 0.5)/0.3, -1), 1)', 'kc = sin(1.5707963*kq)', 'kc = kc*kc'].join('\n'), 'switch on: K falls to 0 over a range three times as wide, between t = 0.2 and t = 0.8. The bulbs that stand on the upright page between the front end of the line and the top are then flattened')),
+    math('mb = kc*(ins*rl + (1 - ins)*a*pb)', 'r·K inside the cone, a·pb·K outside it'),
+  ], true);
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2756,6 +2798,7 @@ const FORMULAS = {
   infl2s14: { name: 'Inflated on two pages, made symmetrical, step 14 (a point and its opposite squared to one place: a c on the x axis gets a solid that is the same left and right, with bulbs between the pages)', kind: 'now', prog: infl2s14Prog, de: 2, deM: 2 },
   infl2s15: { name: 'Inflated on two pages, made symmetrical, step 15 (one square for every c: a point and its opposite squared to one place, nothing switched by c)', kind: 'now', prog: infl2s15Prog, de: 2, deM: 2 },
   infl2s16: { name: 'Inflated on two pages, made symmetrical, step 16 (one square for every c with step 10\'s bulb on top: a point and its opposite squared to one place, above and below the flat page not mirror images)', kind: 'now', prog: infl2s16Prog, de: 2, deM: 2 },
+  infl2s17: { name: 'Inflated on two pages, made symmetrical, step 17 (step 10\'s bulb on top and a solid that is its own mirror image left and right: the part across the line keeps its sign round the height axis and changes it everywhere else)', kind: 'now', prog: infl2s17Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },

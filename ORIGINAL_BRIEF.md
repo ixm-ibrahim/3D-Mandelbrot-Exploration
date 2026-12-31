@@ -12,7 +12,8 @@ Read it with three things in mind:
   Look at the tool before redoing any of the others.
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
-  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14, 15 and 16.
+  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14, 15, 16
+  and 17.
 
 ## The message
 
@@ -261,4 +262,31 @@ Notes on it, not the user's words:
   left and right as in a mirror: the bulbs match on both sides, the marks on the skin do not.
 - **Not done:** a Basilica that is the same left and right in a mirror together with that bulb on top; bulbs
   between the rows of the Mandelbrot heart; a square whose frame is not read from c.
-- The user has not looked at step 16 yet.
+- The user looked at step 16 and answered (next section).
+
+## Comments of 31 December, on step 16
+
+The user's message on the report of step 16, word for word. Step 17 was made for it. What was done stands under
+the message.
+
+> er I feel like we're back at the step 10 vs step 12 issue from before
+
+Notes on it, not the user's words:
+
+- **What it says.** Step 10 has the right bulb on top of the Rabbit's middle body (xz 90) and a lopsided
+  Basilica; step 12 has a Basilica that is the same left and right and a doubled bulb on top. Step 16 again had
+  one of the two (the bulb) and not the other (its Basilica is not the same left and right in a mirror). The
+  user wants both in one rule.
+- **Done about it, 31 December:** step 17 in the tool, under step 16. One square for every c. The Basilica and
+  San Marco are their own mirror images left and right (and top and bottom), and the Rabbit and Twisted carry
+  step 10's bulb on top: one bulb with a smaller one beside it. `docs/img/step17-both.jpg` shows steps 10, 12
+  and 17.
+- **Why it had kept coming back:** every step from 10 to 16 used one way of treating the two sides of 0
+  everywhere. One way gives the mirror, the other the bulb on top. Step 17 uses the second round the height
+  axis and the first everywhere else, joined where the sideways part is 0, so nothing jumps.
+- **What step 17 costs:** a narrow place on each body, a third of the way from the top to either end of its
+  line (xz 60 and xz 120, and the two below), where a bulb is flattened; on the Basilica a thin collar under
+  the bulb on top. The skin is as bare as step 13's, barer than step 10's.
+- **Not done:** more small bulbs on the skin; bulbs between the rows of the Mandelbrot heart; a square whose
+  frame is not read from c.
+- The user has not looked at step 17 yet.
