@@ -1523,6 +1523,40 @@ const infl2s11Prog = () => {
   return P;
 };
 
+// Step 12: step 11 with more pages where the bulbs are smaller. A bulb of the Mandelbrot picture stands as a ball
+// wherever the page does not lean against c's own plane, and it is cut away where the lean is as large as the bulb is
+// wide, seen from the x axis. Steps 10 and 11 have four pages for every bulb: eight rows, and bare skin between. A
+// small bulb is cut away by a small lean, so small bulbs can stand closer together than large ones. Here the number
+// of pages follows the place on the heart, read from the angle of the point c's rule leaves alone, which is what
+// gives a bulb on the heart its period: 4 pages up to the bulbs of period 3, 8 for periods 4 and 5, 12 for periods 6
+// and 7, 16 from period 8 on. The wave the tilt is read by is steeper than a sine, so that the lean still gets large
+// enough between two rows. Every picture of a c on a page is step 11's. The switched-off nodes give step 11 again.
+const infl2s12Prog = () => {
+  const P = infl2s11Prog();
+  const tilt = P.pre[1].nodes.find(n => n.type === 'group' && n.nodes[0].code && n.nodes[0].code.includes('tf = sin(4*ta)/4'));
+  if (!tilt) throw new Error('step 12: the tilt group');
+  tilt.name = 'The tilt the page leans by: more pages where the bulbs are smaller';
+  tilt.note = "ta is the tilt of c's own plane from the page c is nearer to, as an angle. The page leans by tf, and a bulb stands as a ball wherever tf is 0 and grows as fast as ta beside that place. Steps 10 and 11 read tf as sin(4·ta) ÷ 4: four pages, eight rows of bulbs. Between two rows the lean has to get as large as the bulb is wide, seen from the x axis, or the bulbs of two rows run together; a small bulb needs less, so small bulbs can stand closer. Here the number of pages follows the place on the heart. th is the angle of the point c's rule leaves alone, in degrees: a bulb of period q stands on the heart where th is 360 ÷ q. Four pages where th is above 112 (the bulbs of period 3 and the back of the heart), 8 down to 67 (periods 4 and 5), 12 down to 50 (periods 6 and 7), 16 below that. Each change-over lies in a narrow range of th between two bulbs";
+  tilt.nodes.splice(0, 3,
+    math(['ta = atan2(tq, 1)',
+      'th = atan2(sqrt(ali*ali), alr)*57.29578'].join('\n'), 'th: 0 at the cusp of the heart, 120 where the bulb of period 3 stands, 180 at the back'),
+    math(['s1 = min(max((112.5 - th)/2.7, 0), 1)',
+      's2 = min(max((67.0 - th)/0.8, 0), 1)',
+      's3 = min(max((49.6 - th)/0.6, 0), 1)',
+      's1 = s1*s1*(3 - 2*s1)',
+      's2 = s2*s2*(3 - 2*s2)',
+      's3 = s3*s3*(3 - 2*s3)'].join('\n'), 's1, s2, s3: 0 above a change-over and 1 below it. 4 pages where all three are 0, 8 where s1 is 1, 12 where s2 is 1 too, 16 where all three are 1'),
+    math(['w4 = asin(0.98*sin(4*ta))/3.92',
+      'w8 = asin(0.98*sin(8*ta))/7.84',
+      'w12 = asin(0.98*sin(12*ta))/11.76',
+      'w16 = asin(0.98*sin(16*ta))/15.68',
+      'tf = w4 + s1*(w8 - w4) + s2*(w12 - w8) + s3*(w16 - w12)'].join('\n'), 'w4 to w16: the tilt read for 4, 8, 12 and 16 pages. Each is 0 on its pages, grows beside a page as fast as ta, and rises almost in a straight line to its largest value halfway between two pages, which is 1.4 ÷ the number of pages where a sine reaches 1 ÷ that number'),
+    off(math('tf = sin(4*ta)/4', 'switch on: four pages for every bulb, read by a sine, which is step 11: eight rows of bulbs')),
+    off(math('tf = w8', 'switch on: eight pages for every bulb. The bulbs of period 3 then stand in sixteen places and run together')),
+    off(math('tf = ta', 'switch on: the tilt itself, as in step 9: bulbs on the two pages only')));
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2563,6 +2597,7 @@ const FORMULAS = {
   infl2s9: { name: 'Inflated on two pages, made symmetrical, step 9 (the turn keeps one way: no seams)', kind: 'now', prog: infl2s9Prog, de: 2, deM: 2 },
   infl2s10: { name: 'Inflated on two pages, made symmetrical, step 10 (the diagonals are pages too: bulbs between the pages)', kind: 'now', prog: infl2s10Prog, de: 2, deM: 2 },
   infl2s11: { name: 'Inflated on two pages, made symmetrical, step 11 (the turn goes the right way everywhere: every bulb a ball)', kind: 'now', prog: infl2s11Prog, de: 2, deM: 2 },
+  infl2s12: { name: 'Inflated on two pages, made symmetrical, step 12 (more pages where the bulbs are smaller: more rows of bulbs)', kind: 'now', prog: infl2s12Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },

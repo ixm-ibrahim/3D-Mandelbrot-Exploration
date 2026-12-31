@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December, eight times on 30 December, and five times more by the thread that
+28 December, seven times on 29 December, eight times on 30 December, and six times more by the thread that
 followed, the last time on 31 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
@@ -25,7 +25,9 @@ the one it was made from, named as the next step. The old one stays until the us
   great"), and its steps 5 to 8 stand with the discarded attempts. Step 9 has no bulbs between its two pages; the
   points from "The user, late on 30 December, on step 9" on say why. A step 10 was tried on 31 December and not
   kept (the points from "The user, 31 December" on). A second step 10, later on 31 December, is in the tool: it
-  has bulbs between the pages, on the diagonals (the points from "The user, later on 31 December" on). The first two give
+  has bulbs between the pages, on the diagonals (the points from "The user, later on 31 December" on). Steps 11
+  and 12, still on 31 December, are in the tool as well: every bulb of a Julia solid a ball, and more rows of bulbs
+  on the Mandelbrot heart (the points from "The user, 31 December, on step 10" on). The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -577,7 +579,54 @@ the one it was made from, named as the next step. The old one stays until the us
   of period 3 stand too close, lean over and run together.
 - Found with it: two places where the page does not lean give two balls only if they are far enough apart. For the
   bulbs of period 3 that is about an eighth of a turn. Smaller bulbs could stand closer, but nothing smooth that is
-  read from c knows how large the bulb at c is.
+  read from c knows how large the bulb at c is. (Step 12, later that day, reads it for the bulbs on the heart from
+  the angle of the point c's rule leaves alone.)
+- The user, 31 December, on step 10: "Whoa, the Julias look really really good now". Two things, to be solved in
+  order. First: on the Basilica, of the bulbs halfway between the bulb on top and the place where two bodies meet,
+  the one toward +x on the upright page is the right one, and all the others should be like it; that should end the
+  asymmetry as well. Second: there are no bulbs between the rows on the Mandelbrot heart, where the Julia solids
+  are covered with them; the user is not sure it is good to have. `ORIGINAL_BRIEF.md` has the message word for word.
+- A way to name bulbs, made for that comment: the page a bulb stands on (xz for the upright page, xy for the flat
+  one) and its angle round the body from the +x end, so that 90 is the bulb on top. The user's bulb is xz 45.
+  `docs/img/basilica-45-bulbs.png` shows the eight bulbs at 45, 135, 225 and 315 circled. The user has not yet said
+  that the circled bulb is the one they mean.
+- Found 31 December, from pictures: in step 10's Basilica xz 45 and xz 315 are balls and xz 135 and xz 225 are
+  flattened; on the flat page it is the other way round, xy 135 and xy 225 are balls and xy 45 and xy 315 stretched.
+- Why, worked out and checked against those pictures: the turn makes a step off a page grow as much as the page
+  only when it goes the right way, and the right way is one way in front of 0 and the other behind it, and one way
+  beside the flat page and the other beside the upright one. Steps 9 and 10 turn one way everywhere, so half of
+  the bulbs are right. That is also why the Basilica is not the same left and right.
+- New on 31 December, in the tool: **step 11** of the symmetrical entry, right under step 10: step 10 with the way
+  of the turn following the point again, as in step 8. Basilica and San Marco: the same left and right, the same
+  from the side and from above, every bulb a ball, small bulbs all over the skin. Rabbit lying, standing and on a
+  diagonal: separate round bodies with fewer streaks than step 10. Each change of way is a switch; with both
+  switched on it is step 10. `docs/img/step11-basilica.jpg` shows steps 10 and 11. The user has not looked at it yet.
+- What step 11 costs: the seams step 9 took away are back in the Mandelbrot picture, fainter. Nothing shows at 3
+  rounds; a curved seam and an S-shaped one show at 4, rings of creases at 6. At 80 rounds the picture is step 10's
+  with a rougher ball round −1. `docs/img/step11-seams.jpg` shows it. Step 10 stays in the list.
+- Tried before step 11, to get the balls without a tear (table below): eight rules drawn on the Basilica. Each
+  loses the small bulbs on the skin, or adds ribs, blades or swirls.
+- Found with them: the small bulbs on the skin of a Julia body come from surfaces that the turn swings exactly
+  onto a page. A rule that never swings past a page has a bare skin. A hidden direction in place of a sign thins
+  such a surface to a line and the skin bulbs go. This agrees with the paper result of late on 30 December.
+- Found with them: for a c on its own line only three sizes count (along the line, across it, and the height). A
+  rule can be drawn from the sizes alone in a minute, and the entry's own Basilica comes out. A tear does not show
+  there; it has to be looked for in the Mandelbrot picture at 4 and 6 rounds.
+- The fix of step 11 did not bring bulbs between the rows of the Mandelbrot heart: its skin is as bare as step 10's.
+- Found 31 December: a small bulb is cut away by a small lean, so small bulbs can stand closer together than large
+  ones. Seen from the x axis the bulb of period 3 is about twice as wide as those of period 4 and 5, and the width
+  hardly shrinks further toward the cusp. A lean that rises almost in a straight line between two pages gets about
+  half as large again as a smooth wave, and that is what keeps neighbours apart.
+- New on 31 December, in the tool: **step 12**, right under step 11: step 11 with more pages where the bulbs are
+  smaller. Four pages up to the bulbs of period 3, eight for periods 4 and 5, twelve for 6 and 7, sixteen from 8
+  on, read from the angle of the point c's rule leaves alone. Seen along the x axis the bulbs of period 3 stand at
+  eight places, those of period 4 and 5 at sixteen, and the front half of the heart is covered with rings of
+  separate bulbs. Every Julia picture of a c on a page or a diagonal is step 11's. `docs/img/step12-rows.jpg` shows
+  steps 10, 11 and 12. The user has not looked at it yet.
+- Left over in step 12: the skin beside and behind the bulbs of period 3 is still bare. The rows are still rows:
+  no smaller bulb stands between two large ones at the same place of the heart, as on a Julia body. The numbers of
+  pages and the places where they change are chosen by hand. A faint fan shows along the x axis at 3 rounds. A
+  Julia solid of a c between two rows is a few specks.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -604,6 +653,10 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 9 with its second switch on (the turn changes way between the pages again) | Mandelbrot at 3 rounds: a polygon of seams on the side. With both switches on: step 8, pixel for pixel |
 | Inflated on two pages, made symmetrical, step 10 (in the working list; step 9 with c's tilt read so that it is nothing on the diagonals as well as on the two pages, with no jump and no fold) | Mandelbrot at 80 rounds: step 9's clean heart with eight rows of bulbs, four on the pages and four on the diagonals, all balls; bare skin between the rows. At 3 rounds: smooth, no crease on the diagonals. Julia for a c on a page: step 9's pictures. A c on a diagonal: the flat c's solid turned an eighth of a turn. A c between a page and a diagonal: shredded |
 | Step 10 with its switch for eight pages on | Sixteen rows of small bulbs; the larger bulbs run together into beaded bands round the heart. Smooth at 3 rounds. Its other switch is step 9 |
+| Inflated on two pages, made symmetrical, step 11 (in the working list; step 10 with the way of the turn following the point: the side of 0 it is on, times the page it is nearer to) | Basilica and San Marco: the same left and right and from the side and from above, every bulb a ball, small bulbs all over the skin, a few chevron marks on the diagonals. Rabbit lying, standing, on a diagonal: separate round bodies, fewer streaks than step 10. A c between a page and a diagonal: shredded. Mandelbrot at 80 rounds: step 10's heart and eight rows, the ball round −1 rougher. At 3 rounds smooth; at 4 rounds a curved seam and an S-shaped one; at 6 rounds rings of creases |
+| Step 11 with one of its two switches on (the turn does not change way across the line, or not between the pages) | One family of seams goes; the bulbs in front of 0, or those on the upright page, are flattened or stretched again. With both on: step 10 |
+| Inflated on two pages, made symmetrical, step 12 (in the working list; step 11 with more pages where the bulbs are smaller: four, eight, twelve or sixteen, by the angle of the point c's rule leaves alone, and a lean that rises almost in a straight line between two pages) | Mandelbrot at 80 rounds, along the x axis: bulbs of period 3 at eight places, periods 4 and 5 at sixteen, 6 and 7 at twenty-four, smaller ones at thirty-two, separate balls; the front half of the heart covered with rings of bulbs; bare skin beside and behind the bulbs of period 3. At 3 rounds: smooth, a faint fan along the x axis. Julia for a c on a page or a diagonal: step 11's pictures. A c between two rows: a few specks |
+| Step 12 with its switch for eight pages everywhere on | The bulbs of period 3 stand at sixteen places and touch. Its other switches are step 11 and step 9's reading |
 | The same with its switch for the full tilt on (the page taken to lean by the tilt of c's plane whichever way the line points: the entry as it was until late on 30 December) | The same pictures for a c on a page. Mandelbrot: thin plates stand out at the heart's front on the diagonals, a star with four points at its middle seen along the x axis |
 | The same with its switch for the line in the nearer page on (the rest of c added as a height at every step: the entry as it was until 30 December) | The same pictures for a c on a page. Mandelbrot: four deep grooves in the heart between the pages, the heart a diamond across at its back |
 | The same with its switch for the single height on (the entry as it was until late on 29 December) | The same Julia solids for a c with no height. Mandelbrot: a rough lump, a square seen along the x axis; bulbs of period 3 and 5 thin fins |
@@ -769,6 +822,16 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 10 with the point's own turn made nothing on the diagonals too | Basilica: eight bulbs round each body seen along the x axis, the bodies ribbed. Mandelbrot: the heart gets lobes with dark creases between them |
 | Step 9 with the page not leaning where c's tilt fits the angle of the point c's rule leaves alone, and on the two pages (three ways of joining the places: one sharp, one in arches, one smooth) | Cuts: each kind of bulb at its own tilts (period 3 at 60 degrees, period 5 at 36 and at 72), round heart. Solid at 80 rounds: clean heart, bulbs at many places. At 3 rounds: a lens of creases, or a fan of facets and a line along the flat page. The bulbs of period 3 lean over and run together |
 | The same alike for both pages | A crown of twelve bulbs of period 3 round the heart, touching; in the smooth way one band from 25 to 65 degrees |
+| Rules drawn on the Basilica from the three sizes alone, to get every bulb a ball without a tear: both sizes only growing (two ways) | Symmetrical, all eight bulbs at 45 degrees balls, the skin between the pages bare |
+| The same family with the way of the turn read as the cosine of an angle that follows the place (three sharpnesses) | Bare skin; small bulbs return only when it is nearly as sharp as the tear |
+| The turn nothing on the diagonals, changing way smoothly there | Eight bulbs round each body seen along the x axis; the bodies ribbed with rings |
+| The change of way between the pages made smooth over a narrow band and over a wide one | Bulbs all over; thin blades on the diagonals seen along the x axis |
+| The turn one way everywhere, its size following the page so that the growth is right beside both pages on both sides of 0 (three sharpnesses) | The bulbs at 45 degrees are balls; the skin swirled and scratched all over, faceted in the sharp form |
+| No change of way across the line, the turn's size taken with the sign of the place along the line (and its mirror image) | Faceted bodies with few skin bulbs, or a smooth pillow with bulbs on the pages only |
+| No turn: each sideways part grown by the other, smooth everywhere, winding three times round the line behind 0 (also mirrored, and made even) | Swirled lumps that fill the view |
+| Step 10 with step 8's way of turning and a hidden partner for the sideways part, so that the change across the line is a turn (in the tool, by patch) | Basilica as step 8. Mandelbrot at 4 rounds: deeper creases than step 11; ball round −1 frayed at 80 rounds |
+| Step 10 with a lean that rises in a straight line, for eight pages everywhere and for twelve | Eight: periods 4 and 5 separate balls in sixteen rows, period 3 a crown of sixteen that touch. Twelve: period 5 separate, period 4 a ring of beads, period 3 a band |
+| Step 10 with the number of pages changing halfway between two bulbs of the heart, from four to sixteen | The wanted rows; thin arcs on the diagonals where a change crosses a bulb; the bulbs of period 5 nearly touching |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -922,6 +985,16 @@ the one it was made from, named as the next step. The old one stays until the us
   axis when a place read from that angle meets a page.
 - A change to how c's tilt is read leaves every Julia picture of a c on a page as it was. Judge it on the
   Mandelbrot picture and on the Julia picture of a c between the pages.
+- Do not look again for a smooth way of turning that makes every Julia bulb a ball. Eight were drawn on 31
+  December; the small bulbs on the skin need a rule that swings points exactly onto a page, and that rule changes
+  way somewhere. The choice is between seams in the Mandelbrot picture at low rounds (step 11) and half of the
+  bulbs flattened (step 10), until what the rule is built from changes.
+- A rule drawn from sizes alone hides every tear. After it looks right on the Basilica, draw the Mandelbrot
+  picture at 4 and at 6 rounds, not only at 3: step 11 is smooth at 3 and seamed at 4.
+- Where the number of pages changes along the heart, the bulbs under the change are drawn out into arcs. Put each
+  change in a narrow range between two bulbs, and look along the x axis at 80 rounds for arcs.
+- A lean has to get as large as a bulb is wide before the next row, or the bulbs of two rows run together. A wave
+  that rises in a straight line gets half as large again as a sine with the same rows.
 - Do not judge a rule by how many square roots a direction has. Two rules with four have no bulb between the pages.
 - A census on a coarse grid misses the smallest bulbs. Compare two rules on the same grid.
 - The last rounds polished one idea (the turn counter) for small gains, and the

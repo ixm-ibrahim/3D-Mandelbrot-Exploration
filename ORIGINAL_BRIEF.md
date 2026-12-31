@@ -12,7 +12,7 @@ Read it with three things in mind:
   Look at the tool before redoing any of the others.
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
-  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added step 10.
+  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11 and 12.
 
 ## The message
 
@@ -92,3 +92,44 @@ Notes on it, not the user's words:
   has four. The skin between the rows is still bare. The user has not looked at it yet. Which bulbs the user
   means by "surface bulbs that we expect" was asked once and not answered: it is read as the bare skin between the
   rows of bulbs on the Mandelbrot heart.
+
+## Comments of 31 December
+
+The user's message on step 10, word for word. Steps 11 and 12 were made for it. What was done stands under the
+message.
+
+> Whoa, the Julias look really really good now. Two key observations, solve them in order:
+>
+> 1. In the basilica, on the xz plane (and I mean this more on the "plane" of the main bulb's spine, which just
+> happens to be the x-axis for the basilica) for the vertical bulbs between the 90 bulb and the root bulb
+> connection, the one on the right (towards the x+ direction), the 45 bulb on the z+ direction (there has to be a
+> better way to name/identify bulbs for better communication), this is the right one, relative to all the other 45
+> bulbs (which will affect all bulbs on bulbs for every bulb, making them as expected). I hope this makes sense,
+> maybe make an image with the bulb I'm talking about circled, with the other bulbs circled and identified for why
+> they're not desired, so while you're thinking I can verify that you understood correctly). This will, as a
+> side-effect, resolve the asymmetry too (and I'm kind of confused how there is any asymmetry with the basilica
+> anyways, since it's symmetrical on the x-axis)
+>
+> 2. The Mandelbrot looks great too, but there's no detail/bulbs between the vertical bulbs on the 3d main
+> cardioid, but that's from my expectation that the surface is covered with bulbs, just as the Julias are. Idk if
+> this is good to have or what, but this is why I want you to fix the previous problem first before doing this,
+> since perhaps fixing that will help this somehow.
+
+And a little later, word for word: "btw I didn't look too hard at the other vertical 45 bulbs, so you may find that
+some or all of them match the bulb I'm talking about".
+
+Notes on it, not the user's words:
+
+- **The picture the user asked for** is `docs/img/basilica-45-bulbs.png`: step 10's Basilica from the side and
+  from above with the eight bulbs circled and named. It was sent to the user. They have not yet said that the
+  circled bulb, xz 45, is the one they mean.
+- **The names.** A bulb is named by its page (xz upright, xy flat) and its angle round the body from the +x end:
+  90 is the bulb on top. Use these names with the user.
+- **Which bulbs match theirs.** xz 315 does, and on the flat page xy 135 and xy 225. The other four do not.
+- **Done about the first, 31 December:** step 11 in the tool. Every one of the eight is a ball and the Basilica is
+  the same left and right. It costs faint seams in the Mandelbrot picture from 4 rounds on, which step 10 does not
+  have. Why the Basilica was lopsided although its c lies on the x axis: the turn of steps 9 and 10 goes one way
+  everywhere, and that way is right on one side of 0 only. `PREVIOUS_ATTEMPTS.md` has it.
+- **Done about the second, 31 December:** fixing the first did not help it. Step 12 in the tool gives the
+  Mandelbrot heart more rows where the bulbs are smaller; the skin beside the bulbs of period 3 is still bare, and
+  the rows are still rows. The user has not looked at steps 11 and 12 yet.

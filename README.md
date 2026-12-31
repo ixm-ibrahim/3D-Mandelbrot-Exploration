@@ -121,7 +121,7 @@ on the name puts it away. The formula list has three parts, inside the list, and
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with,
 and since 29 December only the Inflated ones: Inflated, Inflated on two pages, Inflated on two pages made
 symmetrical (since 30 December as nine steps, one approach for each change, see below; steps 1 to 4 and step 9
-stand here, and since 31 December step 10), Inflated on two pages
+stand here, and since 31 December steps 10, 11 and 12), Inflated on two pages
 without a tear, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated in
 each bulb's own frame, Inflated with a quarter-turned copy),
 attempts we have discarded
@@ -1043,6 +1043,106 @@ on 31 December, right under step 9, after the user's "just keep going". Picture:
   that grows as fast as the tilt beside each of them reaches (their distance ÷ π) between them, and a bulb of
   period 3 needs 11°. For period 3 that is about an eighth of a turn. Smaller bulbs could stand closer, but no
   smooth quantity read from c knows how large the bulb at c is.
+
+**A way to name the bulbs of a Julia solid**, 31 December, made for the user's comment on step 10 ("there has to
+be a better way to name/identify bulbs"). A bulb on a body is named by the page it stands on and its angle round
+the body, measured from the body's end toward +x: `xz` is the upright page (the tool's side view), `xy` the flat
+page (the view from above); 0° is the +x end, 90° the bulb on top, 180° the −x end. The user's bulb is **xz 45**.
+Picture: `docs/img/basilica-45-bulbs.png` (step 10's Basilica from the side and from above, the eight bulbs at 45°,
+135°, 225° and 315° circled: green where the bulb is a ball, red where it is not).
+
+**Inflated on two pages, made symmetrical, step 11** is step 10 with the way of the turn following the point
+again. Added on 31 December, right under step 10, for the user's first comment of that day: of the bulbs halfway
+between the bulb on top and the place where two bodies meet, the one toward +x on the upright page is the right
+one, and all should be like it. Pictures: `docs/img/step11-basilica.jpg` (the Basilica of steps 10 and 11 from the
+side and from above) and `docs/img/step11-seams.jpg` (the Mandelbrot solid of both at 4 and 6 rounds).
+
+- **What the user saw, in the names above.** In step 10's Basilica xz 45 and xz 315 are balls and xz 135 and xz 225
+  are flattened (wide ovals seen from above). On the flat page it is the other way round: xy 135 and xy 225 are
+  balls, xy 45 and xy 315 are stretched up and down. The view from below is the view from above.
+- **Why.** Beside a page the turn makes a small step off the page grow as much as the page does (2·r where the
+  flat square grows by 2·r), and a bulb on the page is then a ball. With the turn t = hand·τ, τ = s·eps ÷ (r + |a|),
+  the off-page part beside the flat page grows by 2·|a + hand·(r − |a|)| and the part across the line beside the
+  upright page by 2·|a − hand·(r − |a|)|. That is 2·r only for hand = sign(a) beside the flat page and for
+  hand = −sign(a) beside the upright page. Steps 9 and 10 have hand = −1 everywhere: right beside the flat page
+  behind 0 (x < 0 on the Basilica) and beside the upright page in front of 0 (x > 0). That is the user's bulb, and
+  it is why the Basilica is not the same left and right although its c lies on the x axis.
+- **What was changed.** hand = sign(a)·sign(page) with page = b² − w² + cpage: the side of 0 the point is on,
+  times the page it is nearer to. That is step 8's hand; everything else is step 10. Each of the two signs has a
+  switched-off node that takes it out (ha = −1, hp = 1); with both switched on the entry is step 10.
+- **A model that made the search quick.** For a c on its own line only three sizes count: a, B = |b| and W, the
+  size of the pair. Step 8's rule on them is (B + i·W) → 2·(|a| + i·σ·τ)·(B + i·W) with σ = sign(B − W), and then
+  the two sizes taken positive; step 9's is 2·(a − i·τ)·(B + i·W). Drawn from the sizes alone, both give the
+  entries' own Basilicas.
+- **What it draws.** Basilica: the same left and right, the same from the side and from above, every one of the
+  eight bulbs a ball, small round bulbs all over the skin, a few chevron marks on the diagonals (step 8's picture).
+  San Marco: the same. Rabbit lying, standing, and at 45°: separate round bodies with fewer streaks than step 10.
+  A Rabbit at 20°: shredded, as in step 10. A c on the heart's edge (−0.5 + 0.5·i): a cloud, as in step 10.
+  Mandelbrot at 80 rounds: step 10's heart and its eight rows; the ball round −1 is rougher and has more loose
+  dust. At 24 rounds: rough, as step 10.
+- **What it costs.** The rule is torn where the hand changes. At 3 rounds the Mandelbrot solid is smooth to the eye
+  from four sides (one very faint line from one of them). At 4 rounds one curved seam and one S-shaped seam show, at 6 rounds rings of creases at the front;
+  each of the two changes of way brings one family (switched on one at a time). They are fainter than step 8's,
+  whose solid is cracked like a shell at 4 rounds; why was not traced. Step 10 has none.
+- **Tried first, to get the balls without a tear, on the Basilica from the sizes alone** (none is in the tool):
+  1. *Both sizes only grow* (nB = 2·B·√(a² + W²), nW = 2·W·√(a² + B²), and the same with sums). All eight bulbs
+     are balls, the solid is symmetrical, and the skin between the pages is bare.
+  2. *The hand as the cosine of an angle that follows the place* (cos 2φ, and two sharper forms). Bare skin; the
+     small bulbs come back only as the form gets as sharp as the tear.
+  3. *The turn 0 on the diagonals* (τ ∝ sin 4φ). Eight bulbs round each body seen along the x axis; the bodies
+     ribbed with rings.
+  4. *The change between the pages made smooth over a narrow or a wide band.* Bulbs all over, and thin blades on
+     the diagonals seen along the x axis.
+  5. *One way everywhere, the size of the turn following the page* (τ = eps·(r + a·cos 2φ): right growth beside
+     both pages on both sides of 0, no change of way). The 45° bulbs are balls; the skin is swirled and scratched
+     all over.
+  6. *No change of way across the line, the turn's size taken with the sign of a* ((r − a) in place of r − |a|,
+     and its mirror image). Faceted bodies with few or no skin bulbs.
+  7. *The same without a turn at all* (b′ = 2·b·(a + (r − a)·o² ÷ s), o′ = 2·o·(a + (r − a)·b² ÷ s), which winds
+     three times round the line behind 0; its mirror image; both made even). Swirled lumps that fill the view.
+  8. *In the tool: a hidden partner for b*, turned by the angle of (a, w), so that the change across the line is
+     a turn and not a jump. The Basilica is step 8's to the eye. The Mandelbrot solid at 4 rounds has deeper creases than
+     step 11, and the ball round −1 is frayed at 80 rounds.
+- **Learnt from them.** The small bulbs on the skin between the pages come from surfaces that the turn swings
+  exactly onto a page (nB = 0 or nW = 0), near a = 0. A rule in which both sizes only grow has none and a bare
+  skin. A hidden direction in place of a sign makes such a surface a line, and the skin bulbs go with it. So the
+  skin bulbs need signs, and a rule on signs that is right beside both pages on both sides of 0 changes way
+  somewhere: either a tear (seams), or a narrow band (blades), or a wide one (ribs, rings).
+
+**Inflated on two pages, made symmetrical, step 12** is step 11 with more pages where the bulbs are smaller.
+Added on 31 December, right under step 11, for the user's second comment of that day: no bulbs between the rows on
+the Mandelbrot heart, where the Julia solids are covered with them. Picture: `docs/img/step12-rows.jpg` (steps 10,
+11 and 12 at 80 rounds, from an angle and along the x axis).
+
+- **The fix of step 11 did not help here.** Step 11's Mandelbrot skin is as bare between the rows as step 10's.
+- **Why there is room.** A bulb is cut away where the page leans by as much as the bulb is wide, seen from the x
+  axis: 11° for the bulb of period 3. For a bulb of period q on the heart that half width is about
+  1 ÷ (2·q²·sin²u·cos u) radians with u = π·p ÷ q: 8.5° for period 3, 5° for period 4, 4° for period 5, and it
+  tends to 2.9° toward the cusp. Small bulbs can stand closer together than large ones.
+- **What was changed.** The tilt is read as a mix of four waves, w4, w8, w12 and w16, for 4, 8, 12 and 16 pages:
+  wN = asin(0.98·sin(N·ta)) ÷ (0.98·N), a rounded triangle that is 0 on its pages, grows as fast as ta beside
+  them and reaches 1.4 ÷ N between two pages (a sine reaches 1 ÷ N, which is why step 10's switch for eight pages
+  lets the larger bulbs run together). Which wave counts follows th, the angle of the point c's rule leaves alone
+  in degrees (a bulb of period q stands on the heart where th = 360 ÷ q): w4 above 112.5, w8 from 109.8 down to
+  67, w12 from 66.2 down to 49.6, w16 below 49. Each change-over is a smooth step in a narrow range of th that
+  lies between two bulbs. Three switched-off nodes: four pages by a sine (step 11), eight pages everywhere, and
+  the tilt itself (step 9's reading).
+- **Tried first, by changing step 10's node for one picture.** The rounded triangle for 8 pages everywhere: the
+  bulbs of period 4 and 5 are separate balls in sixteen rows, the bulbs of period 3 a crown of sixteen that touch.
+  For 12 pages everywhere: period 5 separate, period 4 a ring of beads, period 3 a band. A first mix that changed
+  over halfway between two bulbs of the heart (pages = 4·(360 ÷ th − 2), from 4 to 16): the wanted rows, with
+  thin arcs on the diagonals where a change-over crosses a bulb, and the bulbs of period 5 nearly
+  touching in twenty-four places.
+- **What it draws.** Mandelbrot at 80 rounds, seen along the x axis: the bulbs of period 3 at eight places, those
+  of periods 4 and 5 at sixteen, periods 6 and 7 at twenty-four, the smaller ones at thirty-two, separate
+  balls as far as the picture shows; the front half of the heart is covered with rings of bulbs. From the side and from above the solid is
+  the same. At 3 rounds: smooth from the side, a faint fan of spokes seen along the x axis. Julia: every
+  picture of a c on a page or on a diagonal is step 11's, pixel for pixel (Basilica, Rabbit, Rabbit at 45°).
+- **What it does not do.** The skin beside the bulbs of period 3 and behind them is still bare: only a bulb of
+  period 3 could stand there, and a second one between two rows touches its neighbours. The rows are still rows:
+  each carries the flat picture's own bulbs, and no smaller bulb stands between two large ones at one place of
+  the heart, as on a Julia body. The numbers of pages and the four change-overs are chosen by hand. A Julia solid
+  of a c between two rows (Rabbit at 20°) is a few specks. The seams of step 11 at 4 rounds are its own too.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
