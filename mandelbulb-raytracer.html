@@ -1672,6 +1672,45 @@ const infl2s15Prog = () => {
   return P;
 };
 
+// Step 16: one square for every c that keeps step 10's bulb on top. The user, on step 15: "No that's not it" (a bulb
+// on top that is its own image after a half turn is not wanted). Step 15 sends a step sideways at the top of a body
+// into the hidden number, because its solid is its own mirror image in the flat page. Here that mirror is given up
+// and the point and its opposite still go to one place: the height's own sign (o, the pair's first part) is read.
+//   λ = a quarter turn times w² ÷ r²           (0 on the flat page, a quarter turn on the height axis)
+//   (ms, mh) = (a, o) turned back by λ          ms = a·cos λ + o·sin λ,  mh = o·cos λ − a·sin λ
+//   along the line:   a² − b² − w²
+//   across the line:  2·b·ms
+//   the pair:         2·(a·o − b·g) and 2·(a·g + b·mh), carried on as before
+// and every part times kk, which sets the length to r². On the flat page λ is 0 and this is step 15's square
+// without pb and pg. Round the upright page a step sideways grows 2·r times everywhere and is shared between the
+// sideways part and the hidden number by the angle θ − λ: all sideways at xz 0, xz 45 and xz 90, all hidden at
+// xz 135, and the opposite of each at the opposite place. At the top a step along the line goes to the height and
+// a step sideways to the sideways part: the place round the top is a turned copy of the place it is sent to, as
+// in step 10. ms and mh change sign with the point (a and o both do), so a point and its opposite go to one place.
+// The solid of a flat c is no longer its own mirror image in the flat page: the bulb under a body is the bulb on
+// top turned upside down and round.
+const infl2s16Prog = () => {
+  const P = infl2s15Prog();
+  P.iter[2] = grp('The square: (a² − b² − w², 2·b·ms, the pair fed by b·mh)', "one square for every c. λ is 0 on the flat page and a quarter turn on the height axis. (ms, mh) is (a, o) turned back by λ: what a step sideways is multiplied by in the sideways part, and in the hidden number. On the flat page ms = a: the flat square. Round the upright page ms² + mh² = r², so a step off that page grows 2·r times, as the page does, and nowhere less. At the top of a body ms = o: a step sideways stays sideways, as in step 10. a and o both change sign with the point, so ms and mh do, and a point and the point opposite it go to one place. o is the height with its sign, so above and below the flat page are not mirror images", [
+    math(['na = a*a - s',
+      'lmb = 1.5707963*wq/(rr + 1e-20)',
+      'lc = cos(lmb)',
+      'ls = sin(lmb)',
+      'smv = a*lc + o*ls',
+      'smh = o*lc - a*ls',
+      'nb = 2*b*smv',
+      'gain = 2*fl'].join('\n'), 'lmb: λ. smv, smh: ms and mh. gain: 2·ϱ, what the pair is multiplied by as it is turned by the flat part'),
+  ], true);
+  P.iter[3] = grp('The new pair, and kk = r² ÷ how far the new point is from 0', 'the pair is turned by the angle of the flat part and multiplied by 2·ϱ, as in step 15, and b·(mh − o) is added to its second part, laid along the line as the pair is carried. kk sets the length of the new point to r²', [
+    math(['rho = sqrt(x*x + tw*tw) + 1e-30',
+      'no0 = (gain/rho)*(x*o - tw*g) - 2*b*(smh - o)*ui',
+      'ng0 = (gain/rho)*(x*g + tw*o) + 2*b*(smh - o)*ur',
+      'kk = rr/(sqrt(na*na + nb*nb + no0*no0 + ng0*ng0) + 1e-30)'].join('\n')),
+  ]);
+  P.iter[4].nodes[0] = math(['no = kk*no0', 'ng = kk*ng0'].join('\n'));
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2716,6 +2755,7 @@ const FORMULAS = {
   infl2s13: { name: 'Inflated on two pages, made symmetrical, step 13 (no turn: the bulb on top is whole again, and the rule has no tear)', kind: 'now', prog: infl2s13Prog, de: 2, deM: 2 },
   infl2s14: { name: 'Inflated on two pages, made symmetrical, step 14 (a point and its opposite squared to one place: a c on the x axis gets a solid that is the same left and right, with bulbs between the pages)', kind: 'now', prog: infl2s14Prog, de: 2, deM: 2 },
   infl2s15: { name: 'Inflated on two pages, made symmetrical, step 15 (one square for every c: a point and its opposite squared to one place, nothing switched by c)', kind: 'now', prog: infl2s15Prog, de: 2, deM: 2 },
+  infl2s16: { name: 'Inflated on two pages, made symmetrical, step 16 (one square for every c with step 10\'s bulb on top: a point and its opposite squared to one place, above and below the flat page not mirror images)', kind: 'now', prog: infl2s16Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },

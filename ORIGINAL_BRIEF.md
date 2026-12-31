@@ -12,7 +12,7 @@ Read it with three things in mind:
   Look at the tool before redoing any of the others.
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
-  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14 and 15.
+  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14, 15 and 16.
 
 ## The message
 
@@ -239,5 +239,26 @@ Notes on it, not the user's words:
   nothing read from c the Rabbit is a lump. `PREVIOUS_ATTEMPTS.md` has it.
 - **A choice put to the user:** with one square, a solid that is the same after a half turn for every c goes with
   a top bulb that is its own image after a half turn; step 10's top bulb goes with a Basilica that is not the
-  same left and right. Which the user wants was asked in the report on step 15 and is not answered yet.
-- The user has not looked at step 15 yet.
+  same left and right. Which the user wants was asked in the report on step 15. Their answer is the next section.
+
+## Comments of 31 December, on step 15
+
+The user's message on the report of step 15, word for word. Step 16 was made for it. What was done stands under
+the message.
+
+> No that's not it
+
+Notes on it, not the user's words:
+
+- **What it answers.** The report asked whether a bulb on top of the Rabbit that is its own image after a half
+  turn (a centre bulb with a matching smaller one on each side) would do. It is read as: no, step 10's bulb with
+  one smaller bulb beside it is the requirement, and step 15 is not the answer. The user did not say more.
+- **Done about it, 31 December:** step 16 in the tool, under step 15. One square for every c, a point and its
+  opposite to one place, and step 10's bulb on top of the Rabbit and of Twisted. `docs/img/step16-top-bulb.jpg`
+  shows steps 10, 15 and 16.
+- **What step 16 costs:** a solid is no longer its own mirror image in the flat page (what is under a body is what
+  is on top turned upside down and round), and the Basilica is the same after a half turn about the y axis, not
+  left and right as in a mirror: the bulbs match on both sides, the marks on the skin do not.
+- **Not done:** a Basilica that is the same left and right in a mirror together with that bulb on top; bulbs
+  between the rows of the Mandelbrot heart; a square whose frame is not read from c.
+- The user has not looked at step 16 yet.

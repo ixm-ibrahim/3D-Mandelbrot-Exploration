@@ -1355,6 +1355,47 @@ Rabbit from the side, the top of the Rabbit's middle body close up, the Mandelbr
   the sideways part it still has one place on each half of the upright page where a step off the page does not
   grow.
 
+**Inflated on two pages, made symmetrical, step 16** is one square for every c that keeps step 10's bulb on top.
+Added on 31 December, under step 15, for the user's answer to step 15 ("No that's not it": a bulb on top that is its
+own image after a half turn is not wanted). Picture: `docs/img/step16-top-bulb.jpg` (steps 10, 15 and 16: the
+Basilica and the Rabbit from the side, the top of the Rabbit's middle body close up, the Mandelbrot solid along
+the x axis).
+
+- **What was given up, and what was kept.** Step 15's paper result: a square that sends a point and its opposite
+  to one place, and whose solid for a flat c is its own mirror image in the flat page, puts a step sideways at the
+  top of a body into the hidden number. Step 10 keeps the mirror and gives up "a point and its opposite to one
+  place". Step 16 does the other thing: it keeps that and gives up the mirror, by reading the height with its
+  sign (o, the first part of the pair) where steps 4 to 15 read only the pair's size.
+- **The square.** With w² = o² + g², r² = a² + b² + w², λ = (π ÷ 2)·w² ÷ r²:
+  ms = a·cos λ + o·sin λ, mh = o·cos λ − a·sin λ (the pair (a, o) turned back by λ);
+  a′ = a² − b² − w², b′ = 2·b·ms, o′ = 2·(a·o − b·g), g′ = 2·(a·g + b·mh), the result set to length r².
+  The pair is carried as before (turned by the angle of the flat part as the tool keeps it); what is new in it is
+  2·b·(mh − o), added to its second part. pb, pg, the sheet and every hand of the earlier steps are not in it.
+- **Why it does what was asked.** On the flat page λ = 0, ms = a, mh = o: the flat square, with the pair turning
+  beside it as in step 15. Round the upright page (b small, g = 0, a = r·cos θ, o = r·sin θ) a step sideways δb
+  goes to (b′, g′) = 2·r·(cos(θ − λ), sin(θ − λ))·δb: it grows 2·r times at every θ, and θ − λ is 0 at xz 0, xz 45
+  and xz 90, 90° at xz 135 and 180° at xz 180. So no place on the upright page has a step that does not grow, and
+  at the top a step along the line goes to the height and a step sideways to the sideways part: the place round
+  the top is a turned copy of the place it is sent to, as in step 10. a and o change sign with the point, so ms
+  and mh do, and every part of the result is the same for a point and its opposite.
+- **What it draws.** Rabbit: on top of the middle body one bulb with a smaller one beside it on a short stalk, as
+  in step 10, and the same pair turned upside down and round underneath; clean separate round bodies with small
+  bulbs, without step 10's streaks. Rabbit standing, period 4: clean separate bodies with bulbs. Twisted: step
+  15's bodies with a cluster of bulbs on top of the middle body, where step 10 draws arcs and rings. Basilica and
+  San Marco: a round bulb on top with bulbs round it, a ball at each of xz 45, 135, 225 and 315, small bulbs and
+  lens-shaped marks on the skin. Mandelbrot at 3, 4 and 6 rounds: no seam. At 80 rounds the heart and eight rows
+  of steps 10 and 15, with thin arcs between the bulbs of period 3 that step 15 does not have.
+- **What it costs.** The solid of a flat c is not its own mirror image in the flat page: what is under a body is
+  what is on top of it turned upside down and round. The Basilica is the same after a half turn about the y axis
+  (upper left as lower right), not left and right as in a mirror: its bulbs stand at the same places on both
+  sides, the marks on its skin do not. The Basilica seen from above is not the Basilica seen from the side. The
+  skin is barer than step 10's. The square is still done in a frame read from c.
+- **Tried with it** (not in the tool): λ from o² in place of w² (the same solids with more loose flakes on the
+  Rabbit's skin); ms and mh with o's sign the other way (the mirror image of every solid in the flat page).
+- **Open.** A Basilica that is the same left and right in a mirror, with this bulb on top: on paper the mirror
+  needs the step sideways at the top to go to the hidden number, so it needs something that is not a mirror of
+  the three numbers alone. Bulbs between the rows of the Mandelbrot heart. A frame that is not read from c.
+
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
 was before that entry's sixth change (in the page c is nearer to). Pictures:
