@@ -1502,6 +1502,27 @@ const infl2s10Prog = () => {
   return P;
 };
 
+// Step 11: step 10 with the way of the turn following the point again. Beside a page the turn makes a small step off
+// the page grow as much as the page does, and a bulb on the page is then a ball. One way of turning does that on one
+// side of 0 only: the way -1 of steps 9 and 10 is right beside the flat page behind 0 and beside the upright page in
+// front of 0. That is why half of the bulbs of a Julia solid are balls and the other half flattened or stretched,
+// and why the Basilica is not the same left and right. Here the way is the right one everywhere: the side of 0 the
+// point is on, times the page it is nearer to, as in step 8. Everything else is step 10. The price is the one step 9
+// was made to take away: the rule is torn where the way changes, and in the Mandelbrot picture faint seams show from
+// 4 rounds on. Each change of way has a switch that takes it out; with both switched on this is step 10.
+const infl2s11Prog = () => {
+  const P = infl2s10Prog();
+  P.iter[1] = grp('The hand of the turn: the right way everywhere', "beside a page the turn makes a small step off the page grow as much as the page, and a bulb standing on the page is then a ball. One way of turning does that on one side of 0 only. Steps 9 and 10 turn one way everywhere: of the eight bulbs that stand halfway round the Basilica's middle body, four are balls and four are flattened or stretched. Here the way follows the point: the side of 0 it is on, along c's line, times the page it is nearer to. Every one of the eight is then a ball and the Basilica is the same left and right. The rule is torn where the way changes; a tear does not show in a solid that is its own mirror image across it, which a Julia solid of a c on the x axis is. In the Mandelbrot picture the tears show as faint seams from 4 rounds on. The two switched-off nodes take the changes out one at a time; with both switched on this is step 10", [
+    math(['page = b*b - w*w + cpage',
+      'ha = sign(a)',
+      'hp = sign(page)'].join('\n'), "ha: +1 in front of 0 along c's line, −1 behind it. hp: +1 where the point is nearer the page the line lies in, −1 where it is nearer the page square to it. cpage is what c adds to that test; it is 0 for a c on the x axis"),
+    off(math('ha = -1', "switch on: the turn does not change way across c's line. One family of seams in the Mandelbrot picture goes. In the Julia solids the bulbs in front of 0 are then flattened or stretched")),
+    off(math('hp = 1', 'switch on: the turn does not change way halfway between the pages. The other family of seams goes. The bulbs on the upright page are then flattened')),
+    math('hand = ha*hp', 'the way of the turn. With both switches on it is −1 everywhere, which is step 10'),
+  ]);
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2541,6 +2562,7 @@ const FORMULAS = {
   infl2s: { name: 'Inflated on two pages, made symmetrical, step 8 (the page leans as seen along the line)', kind: 'old', prog: infl2sProg, de: 2, deM: 2 },
   infl2s9: { name: 'Inflated on two pages, made symmetrical, step 9 (the turn keeps one way: no seams)', kind: 'now', prog: infl2s9Prog, de: 2, deM: 2 },
   infl2s10: { name: 'Inflated on two pages, made symmetrical, step 10 (the diagonals are pages too: bulbs between the pages)', kind: 'now', prog: infl2s10Prog, de: 2, deM: 2 },
+  infl2s11: { name: 'Inflated on two pages, made symmetrical, step 11 (the turn goes the right way everywhere: every bulb a ball)', kind: 'now', prog: infl2s11Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
