@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December, eight times on 30 December, and eight times more by the thread that
+28 December, seven times on 29 December, eight times on 30 December, and nine times more by the thread that
 followed, the last time at the end of 31 December.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
@@ -32,7 +32,9 @@ the one it was made from, named as the next step. The old one stays until the us
   bulbs on the skin gone (the points from "The user, late on 31 December" on). A step 14, at the end of 31
   December, is in the tool as well: for a c on the x axis a solid that is exactly the same left and right, with
   bulbs between the pages and one at yz 45; for a c well off the x axis it is step 10 (the points from "The user,
-  at the end of 31 December" on). The first two give
+  at the end of 31 December" on). A step 15, the last of 31 December, is in the tool as well: one square for
+  every c, clean and the same after a half turn everywhere, with a barer skin and a nub on top of a body off the
+  x axis (the points from "The user, on step 14" on). The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -729,6 +731,36 @@ the one it was made from, named as the next step. The old one stays until the us
   height, which every rule has that reads only the size of the pair and sends a point and its opposite to one
   place. Step 10 has no such half turn, and its Basilica is lopsided for that reason. Not tried: a square in which
   the pair's direction counts, so that the half turn is about 0 and not about the height.
+- The user, on step 14, 31 December: "Er this doesn't sound like an elegant solution, if I'm understanding
+  correctly". Step 14 is two squares joined by a reading of c. `ORIGINAL_BRIEF.md` has the message.
+- New, the last of 31 December, in the tool: **step 15** of the symmetrical entry, under step 14. It is step 14's
+  new square alone, for every c, without its sheet and with nothing handed over. A point and the point opposite it
+  go to one place for every c. `docs/img/step15-one-square.jpg` shows steps 10, 14 and 15. The user has not
+  looked at it yet.
+- What step 15 draws. Basilica and San Marco: exactly the same left and right, bulbs on the two pages, all balls,
+  a drop-shaped bulb on top. Rabbit, Rabbit standing, period 4, Twisted: clean separate bodies without step 10's
+  streaks, each the same after a half turn. Mandelbrot: no seam at 3, 4 and 6 rounds; at 80 rounds step 10's
+  heart and eight rows without the loose dust at the heart's front.
+- What step 15 costs. The bulbs between the pages, the bulb at yz 45 and the bulbs round the bulb on top that
+  step 14 has for a c on the x axis: they come with the sheet, which is a switch in the entry and swirls every
+  solid off the x axis. Step 10's bulb on top of the Rabbit's middle body (xz 90): step 15 has a small forked nub
+  there. The skin of every Julia body is barer than step 10's. The square is still done in a frame read from c.
+- Tried with it and not kept (table below): the same square with nothing read from c, and a square of four
+  numbers in which the hidden number feeds back into the sideways part.
+- Found with them: the height pushes a point back along the line the square is measured from. That line has to be
+  the body's own line. With the x axis for every c the Rabbit and Twisted are lumps and the Mandelbrot picture is
+  a striped barrel, in this square as in every earlier one.
+- Worked out on paper, the last of 31 December; steps 10 to 15 and both tries agree. Take a square whose solid
+  for a flat c is its own mirror image in the flat page. If it sends a point and its opposite to one place, every
+  solid is the same after a half turn about the height, a step sideways at the top of a body goes into the hidden
+  number, and the bulb on top is its own image after a half turn: on the Basilica a whole bulb, on the Rabbit a
+  nub, a doubled bulb or a whorl. If it sends a step sideways at the top to the sideways part, as step 10 does,
+  the bulb on top is a faithful copy of the next body's end bulb, and the square does not send a point and its
+  opposite to one place: the Basilica is lopsided. Step 14 used one kind near the x axis and the other elsewhere.
+- Open after step 15. Which of the two kinds the user wants: asked in the report, not answered. A sheet that puts
+  bulbs on the skin for every c. On paper only: a third kind, a square that sends a point and its opposite to one
+  place and whose solid is not its own mirror image in the flat page, so that the bulb under a body is the bulb on
+  top turned upside down and round.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -765,6 +797,8 @@ the one it was made from, named as the next step. The old one stays until the us
 | Inflated on two pages, made symmetrical, step 14 (in the working list, under step 13, built on step 10; a new square that sends a point and its opposite to one place, with the pair's amount 0 on a sheet through the top of a body and the diagonal between the pages; this square for a c within 3 degrees of the x axis, step 10's beyond 10 degrees, a mix between) | Basilica and San Marco: exactly the same left and right and from the side and from above; a round bulb on top with bulbs all round it; eight bulbs of one size round each body seen along the x axis, one of them at yz 45; small bulbs on the skin between the pages. Rabbit, Twisted: step 10's pictures. Mandelbrot: smooth at 3, 4 and 6 rounds; step 10's heart and eight rows at 80 |
 | Step 14 with its switch for the new square at every c on | Rabbit and Twisted swirled all over, the top of each body a whorl of arms. Mandelbrot at 80 rounds: a blotchy heart, the rows less clear |
 | Step 14 with its switch for the plain sideways amount on | Seen from above, the bulb on top of the Basilica's middle body is a star with four points |
+| Inflated on two pages, made symmetrical, step 15 (in the working list, under step 14; step 14's new square alone for every c, without its sheet, nothing switched by c; done in c's own frame as before) | Basilica and San Marco: exactly the same left and right, bulbs on both pages all balls, a drop-shaped bulb on top, thin lens-shaped marks on the skin, no bulb at yz 45. Rabbit, Rabbit standing, period 4: clean separate round bodies, a dotted seam of small bulbs up each, a small forked nub on top of the middle body. Twisted: clean separate bodies with ridges. Mandelbrot: no seam at 3, 4 and 6 rounds; at 80 rounds step 10's heart and eight rows, no loose dust at the heart's front |
+| Step 15 with its switch for the sheet on | A c on the x axis: step 14's solid. A c off the x axis: swirled, as step 14 with the new square at every c |
 | The same with its switch for the full tilt on (the page taken to lean by the tilt of c's plane whichever way the line points: the entry as it was until late on 30 December) | The same pictures for a c on a page. Mandelbrot: thin plates stand out at the heart's front on the diagonals, a star with four points at its middle seen along the x axis |
 | The same with its switch for the line in the nearer page on (the rest of c added as a height at every step: the entry as it was until 30 December) | The same pictures for a c on a page. Mandelbrot: four deep grooves in the heart between the pages, the heart a diamond across at its back |
 | The same with its switch for the single height on (the entry as it was until late on 29 December) | The same Julia solids for a c with no height. Mandelbrot: a rough lump, a square seen along the x axis; bulbs of period 3 and 5 thin fins |
@@ -953,6 +987,8 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 14 with the pair counted by its size where the two squares are mixed | Julia pictures as step 14. Mandelbrot at 80 rounds: a ring round the front of the heart |
 | Step 14 with its hand-over later, from 15 to 30 degrees off the x axis | Mandelbrot at 80 rounds: less loose dust at the heart's front than step 10. A c 11 degrees off the x axis (−1 + 0.2i): bodies with flaps and a drawn-out top bulb, where step 10 draws round bodies |
 | Step 14 with the hand read from how far c lies off its own line, or with the hand-over at 0 to 51 degrees or at 39 to 60 degrees | Julia pictures as step 14 for the named sets. Mandelbrot: much the same, with more loose dust at the heart's front for the latest hand-over |
+| Step 15's square with nothing read from c: the frame on the x axis for every c, no lean, no tilt, no second line | Basilica as step 15. Rabbit lying, standing and at 45 degrees, Twisted: striped lumps that fill the view. Mandelbrot: coloured patches on one side at 4 rounds, a striped barrel at 24 and 80 rounds |
+| Step 15 with the product of the pair's two parts taken out of the sideways part, both signs: a square of four numbers whose three sideways units each square to −1 and multiply in any order | Basilica as step 15, a little smoother. Rabbit: clean separate bodies, a nub on top. Mandelbrot at 24 rounds more frayed than step 15, at 80 rounds the same |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -1144,5 +1180,13 @@ the one it was made from, named as the next step. The old one stays until the us
   more steps a ray before reading anything into a gap.
 - Two squares mixed by a reading of c have to be looked at in the Mandelbrot picture along the x axis at 80
   rounds: a ring or a cloud of dust shows where they meet.
+- Do not join two squares by a reading of c. The user, on step 14: not an elegant solution.
+- The line a square is measured from has to be the body's own. A square with the x axis for every c gives lumps
+  off the x axis whatever else it does; do not draw that test again.
+- Before promising the user both a Basilica that is the same left and right and step 10's bulb on top of the
+  Rabbit, read the paper result of step 15. With a solid that is its own mirror image in the flat page the two
+  belong to two different kinds of square.
+- A hidden number that feeds back into the sideways part does not by itself bring the bulb on top back. Tried on
+  step 15, both signs.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

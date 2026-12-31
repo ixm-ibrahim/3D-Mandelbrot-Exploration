@@ -12,7 +12,7 @@ Read it with three things in mind:
   Look at the tool before redoing any of the others.
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
-  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13 and 14.
+  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14 and 15.
 
 ## The message
 
@@ -212,4 +212,32 @@ Notes on it, not the user's words:
   of sign of the part across the line after the square; the burning ship takes the sizes of the parts before the
   square; a power n multiplies the angle from the line by n and takes n·r to the power n − 1 where the square
   takes 2·r. None was tried.
-- The user has not looked at step 14 yet.
+- The user looked at the report on step 14 and answered (next section).
+
+## Comments of 31 December, on step 14
+
+The user's message on the report of step 14, word for word. Step 15 was made for it. What was done stands under
+the message.
+
+> Er this doesn't sound like an elegant solution, if I'm understanding correctly
+
+Notes on it, not the user's words:
+
+- **What the user objects to:** step 14 is two squares joined by a reading of c (one for a c near the x axis,
+  step 10's elsewhere). The brief asks for one square with a plain + c.
+- **Done about it, 31 December:** step 15 in the tool, under step 14. One square for every c, with nothing
+  switched by c: a point and the point opposite it go to one place. `docs/img/step15-one-square.jpg` shows steps
+  10, 14 and 15.
+- **What step 15 draws:** every solid clean and the same after a half turn; the Basilica and San Marco exactly
+  the same left and right; the Rabbit, Twisted and period 4 separate round bodies without step 10's streaks; the
+  Mandelbrot solid with step 10's heart and eight rows and no loose dust at the heart's front, no seam at 3, 4
+  and 6 rounds.
+- **What step 15 costs:** the bulbs between the pages and the bulb at yz 45 that step 14 has on the Basilica (they
+  are behind a switch that swirls every solid off the x axis), and step 10's bulb on top of the Rabbit's middle
+  body (xz 90): step 15 has a small forked nub there. Its skin is barer than step 10's.
+- **Still not as the brief wants it:** the square is done in a frame read from c (c's own line and plane). With
+  nothing read from c the Rabbit is a lump. `PREVIOUS_ATTEMPTS.md` has it.
+- **A choice put to the user:** with one square, a solid that is the same after a half turn for every c goes with
+  a top bulb that is its own image after a half turn; step 10's top bulb goes with a Basilica that is not the
+  same left and right. Which the user wants was asked in the report on step 15 and is not answered yet.
+- The user has not looked at step 15 yet.

@@ -1638,6 +1638,40 @@ const infl2s14Prog = () => {
   return P;
 };
 
+// Step 15: one square for every c. Step 14 is two squares joined by a reading of c: the square that sends a point
+// and its opposite to one place for a c near the x axis, step 10's square elsewhere. The user, on step 14: "this
+// doesn't sound like an elegant solution". Here the first of the two stands alone, for every c, without its sheet:
+//   along the line:   a² − b² − w²
+//   across the line:  2·a·b times pb·pg
+//   the pair:         times 2·(the flat part), as two numbers are multiplied: its size times 2·ϱ, turned by the
+//                     flat part's angle
+// and every part times kk, which sets the length to r². A point and the point opposite it go to one place, for every
+// c. The part across the line changes sign with a, as in the flat square, so every solid is the same after a half
+// turn about its height, and a solid whose c lies on the x axis is the same left and right.
+// What goes with the sheet: the bulbs between the pages, the bulb at yz 45 and the bulbs round the bulb on top that
+// step 14 has for a c on the x axis. The sheet is a switched-off node here: with it a c on the x axis is step 14's
+// solid again, and a c off the x axis is swirled.
+// Still read from c: its own line (and plane), as since steps 3 and 7. With the line on the x axis for every c the
+// Rabbit and Twisted are striped lumps and the Mandelbrot picture a striped barrel (tried 31 December).
+const infl2s15Prog = () => {
+  const P = infl2s14Prog();
+  P.pre[1].nodes.pop();   // step 14's hs: there is one square here, so nothing is handed over
+  P.iter.splice(1, 4,
+    grp('r, and the sizes', 'worked out from the point as it is before the square. r is how far the point is from 0, ϱ how far its flat part (a and b together) is from 0. There is no turn and no hand in this step', [
+      math(['bq = b*b', 'wq = w*w', 's = bq + wq', 'rr = a*a + s', 'rl = sqrt(rr) + 1e-30',
+        'fq = a*a + bq + 1e-20', 'fl = sqrt(fq)'].join('\n'), 's: how far the point is from the line, squared. rr: how far it is from 0, squared. fq, fl: ϱ² and ϱ'),
+    ]),
+    grp('The square: (a² − b² − w², 2·a·b·pb·pg, the pair times 2·ϱ)', "one square for every c. Beside the flat page it is the flat square with the pair multiplied by 2·ϱ, the size the page itself grows by. Beside the upright page pb is r ÷ ϱ, so a step off that page grows 2·r times, as that page does. The part across the line is 2·a·b times an amount, so it changes sign with a everywhere, as in the flat square: a point and the point opposite it go to one place. The pair's turning is in the next group but one", [
+      math(['na = a*a - s',
+        'pb = (bq + (rl/fl)*wq)/(s + 1e-30)',
+        'pg = 1 + 4*(a*a/fq)*(bq/fq)*(wq/(rr + 1e-20))*(wq/(rr + 1e-20))',
+        'pf = 1'].join('\n'), 'pb: 1 beside the flat page, r ÷ ϱ beside the upright page. pg: 1 on both pages, up to 2 round the top of a body, where it rounds the bulb on top. pf: what the pair is multiplied by besides 2·ϱ; 1 here'),
+      off(math('pf = 1 - 2*(bq/fq)*(wq/(rr + 1e-20))', "switch on: step 14's sheet. pf passes through 0 on a sheet that runs from the top of a body down to the diagonal between the pages (yz 45) and back, and the pair comes out the other way round beyond it. A c on the x axis then gets step 14's solid: bulbs all round the bulb on top, one bulb at yz 45, small bulbs between the pages. A c off the x axis is swirled: the Rabbit's bodies are whorls of arms")),
+      math(['nb = 2*a*b*pb*pg', 'gain = 2*fl*pf'].join('\n'), 'gain: what the size of the pair is multiplied by. It keeps its sign where the sheet is switched on'),
+    ], true));
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2681,6 +2715,7 @@ const FORMULAS = {
   infl2s12: { name: 'Inflated on two pages, made symmetrical, step 12 (more pages where the bulbs are smaller: more rows of bulbs)', kind: 'now', prog: infl2s12Prog, de: 2, deM: 2 },
   infl2s13: { name: 'Inflated on two pages, made symmetrical, step 13 (no turn: the bulb on top is whole again, and the rule has no tear)', kind: 'now', prog: infl2s13Prog, de: 2, deM: 2 },
   infl2s14: { name: 'Inflated on two pages, made symmetrical, step 14 (a point and its opposite squared to one place: a c on the x axis gets a solid that is the same left and right, with bulbs between the pages)', kind: 'now', prog: infl2s14Prog, de: 2, deM: 2 },
+  infl2s15: { name: 'Inflated on two pages, made symmetrical, step 15 (one square for every c: a point and its opposite squared to one place, nothing switched by c)', kind: 'now', prog: infl2s15Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
