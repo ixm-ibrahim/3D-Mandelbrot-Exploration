@@ -1164,6 +1164,10 @@ and 80 rounds).
   on the upright page and is not the same in front of 0 and behind it: **a Basilica that is exactly the same left
   and right and a whole bulb on top exclude each other while b is one number with a sign.** The height has no
   such place: it is a pair, and only its size counts.
+  *Wrong as it stands, found at the end of 31 December (step 14):* the argument takes for granted that the bulb
+  on top gets its width from b. For a c on the x axis it can get it from the pair, and then the two go together.
+  What the argument does show is narrower: such a rule has no single bulb on top of a body whose c lies off the x
+  axis.
 - **Tried on the way** (changes to step 10's node for one picture; none is in the tool):
   1. *A hidden partner for b*, so that b is a pair too (b′ = 2·(a + i·W)·b, o′ = 2·(a + i·B)·o). Basilica clean
      and symmetrical with bare skin. Rabbit: the bulb on top shrinks to a nub; Twisted: a loose bead over the
@@ -1217,6 +1221,84 @@ and 80 rounds).
   page, and two amounts mixed by shares give it without a jump. The small bulbs on a body's skin all come from
   places where one of the two amounts passes through 0; step 13 has one such sheet (from the flat page at the top
   to the upright page at 120°), and on paper its one dotted line of bulbs lies on it.
+
+**Inflated on two pages, made symmetrical, step 14** has a new square for a c near the x axis and is step 10 for
+a c well off it. Added at the end of 31 December, under step 13, for the user's comment on step 13: the small
+bulbs on the Basilica's skin are not the same on both sides, the bulbs on its top bulb (xz 90) are not complete,
+the skin is too bare, and the place yz 45 is open. Picture: `docs/img/step14-basilica.jpg` (the Basilica of steps
+10, 13 and 14 from the side, its top bulb close up, and the view along the x axis).
+
+- **Why the Basilica of steps 9, 10 and 13 is lopsided.** The flat square sends z and −z to one place. In the
+  sizes the rule reads (a along the line, b across it, w the size of the pair) that is: (a, b, w) and (−a, −b, w)
+  give the same a′, b′ and w′. Together with the mirror in the line (b′ changes sign with b) it makes b′ change
+  sign with a, and a′ and w′ the same for a and −a: the solid of a c on the x axis is then the same left and
+  right. Step 10's one-way turn does not do this, and step 13's b′ = 2·b·mb has mb = r near the top on both sides
+  of 0, where it would have to change sign.
+- **What follows from it.** If b′ changes sign with a, b′ is 0 on the whole plane a = 0: the plane through 0
+  square to the line (the yz plane) is sent into the upright page. The bulb on top of a body cannot get its width
+  from b′ then. Try 4 under step 13 shows what happens if the pair simply grows by 2·ϱ (ϱ = √(a² + b²), the size
+  of the flat part): round the top (b′, w′) = w₀·ϱ·(sin 2φ, 2), a wedge, and the bulb is a nub (φ: the angle of
+  the flat part, w₀: the height of the top).
+- **The sheet.** Here the pair is multiplied by 2·ϱ·pf with pf = 1 − 2·(b ÷ ϱ)²·(w ÷ r)². pf is 1 on both pages
+  and beside the line. Round the top it is cos 2φ, so (b′, w′) = w₀·ϱ·(sin 2φ, 2·cos 2φ): the angle about the
+  height is doubled and the place round the top is sent onto a full neighbourhood. pf is 0 on a sheet from the top
+  (at φ = 45°) down to the diagonal between the pages in the yz plane (yz 45) and back up (φ = 135°), and below 0
+  inside it. The pair keeps its sign through the sheet (it comes out the other way round), so nothing is torn. On
+  the yz plane the direction of the new point swings 26° up from the back end of the line, comes back to it at
+  yz 45, swings 26° the other way and comes back again at the top. So three places of that plane are sent to the
+  back end of the line: the bulb on the flat page (xy 90), a bulb at yz 45, and the bulb on top (xz 90).
+- **What the new square is.** With s = b² + w², r² = a² + s and ϱ² = a² + b²:
+  a′ = a² − s, b′ = 2·a·b·pb·pg, w′ = w·2·ϱ·pf, the result set to length r²;
+  pb = (b² + (r ÷ ϱ)·w²) ÷ s (1 beside the flat page, r ÷ ϱ beside the upright one, where it makes a step off that
+  page grow by 2·r); pg = 1 + sin²(2φ)·(w ÷ r)⁴ (1 on both pages, 2 at the top between them: it keeps the bulb on
+  top round); pf as above. Nothing in it is read from c. It cannot be differentiated on the height axis of c's
+  frame (a = b = 0), where the angle φ is doubled as by a cone; that is a line, and it showed no seam.
+- **Why it is not used for every c.** A rule that reads only the size of the pair and sends a point and its
+  opposite to one place gives every solid a half turn about the height. The bulb on top of a body stands on the
+  axis of that half turn. For a c on the x axis the place it is sent to (the far end of the next body) lies on the
+  line and is its own mirror image, and the bulb is whole. For the Rabbit that place lies off the line, and the
+  four places round the top that are sent to it make a whorl of arms; the same whorl is on every body. Turning
+  c's line by up to 30° either way did not cure it.
+- **The hand-over.** ca = (c's distance from the x axis)² ÷ |c|², the square of the sine of c's angle off the x
+  axis. hs rises smoothly from 0 at ca = 0.003 (3°) to 1 at ca = 0.03 (10°). b′ and the pair's amount are
+  hs·(step 10's) + (1 − hs)·(the new square's), and the result is set to length r². Step 10's pair amount counts
+  by its size, as in step 10; the new square's keeps its sign. The two angles are chosen by hand. Basilica, San
+  Marco and the Airplane have hs = 0; Rabbit, Twisted, Kokopelli and the Dendrite have hs = 1.
+- **Tried on the way** (none is in the tool):
+  1. *The square of a size and two angles, laid evenly on the ball* (in ζ = (b + i·w) ÷ (r + |a|) it is
+     ζ′ = 2·ζ·(1 + |ζ|²) ÷ (1 − ζ⁴) times √((1 + ζ⁴) ÷ (1 + |ζ|⁴)), with the angle about the line corrected so that
+     a step off either page grows as much as the page). Exact on both pages to sixteen places, the growth right
+     at eight angles. Every direction has four that are sent to it, and yz 45 is sent to the front end of the
+     line: the Basilica has a needle on each diagonal, about a thirtieth as thick as it is long, and thorns round
+     the rim. Its skin is covered with small bulbs and it is exactly the same left and right. The Rabbit is hairy.
+  2. *The same with the stretch changed so that yz 45 is sent to the back end of the line.* Eight equal bulbs
+     round the waist and no needle; the bodies ribbed with rings, the Rabbit's top a crumpled cap.
+  3. *The new square without the sheet* (pf = 1; a switch in the entry). Basilica clean, exactly the same left
+     and right, bare between the pages. Rabbit clean, with a nub on top.
+  4. *A sheet that is a loop round yz 45 and does not reach the top* (pf = 1 − K·4·b²·w² ÷ (s·r²), K = 2 and 3).
+     Basilica: bulbs all over, one on either side of each diagonal. Rabbit: a banded lump.
+  5. *The hand-over later, from 15° to 30°.* The front of the Mandelbrot heart has less loose dust than step
+     10's. A c a little off the x axis (−1 + 0.2i, 11°) is then drawn by the new square alone: bodies with flaps,
+     the bulb on top drawn out, where step 10 draws round bodies. Not kept.
+  6. *The hand read from how far c lies off its own line; the hand-over at 0° to 51° and at 39° to 60°; the pair
+     counted by its size in the mix.* The last leaves a ring round the front of the Mandelbrot heart.
+- **Switched-off nodes.** hs = 0 (the new square for every c: the Rabbit swirled, the Mandelbrot heart blotchy);
+  hs = 1 (step 10); pg = 1 (the bulb on top of the Basilica a star with four points seen from above); pf = 1 (no
+  sheet: try 3).
+- **What it draws.** Basilica and San Marco: exactly the same left and right, and the same from the side and from
+  above. The bulb on top is round with bulbs all round it, more than step 10's; it is squarer than step 10's and
+  stands on a wide foot. Along the x axis eight bulbs of one size stand round each body, on the two pages and on
+  the diagonals, with rings of small bulbs between. A c 3° off the x axis (−1 + 0.05i): the same solid, leaning a
+  little. Rabbit, Twisted: step 10's pictures (the Rabbit from the side: 243 of 426 360 pixels differ).
+  Mandelbrot at 3, 4 and 6 rounds: no seam. At 24 and 80 rounds: step 10's heart and eight rows, with step 10's
+  loose dust at the heart's front.
+- **What it does not do.** One square for every c. Anything new for a c more than 10° off the x axis. Bulbs
+  between the rows of the Mandelbrot heart. A c between 3° and 10° off the x axis is drawn by a mix; one such c
+  was looked at (−1 + 0.105i: bodies like step 10's with more bulbs and a rougher skin).
+- **Learnt from it.** The asymmetry of the Basilica was one missing property of the square, not a detail of the
+  turn. A bulb between the pages comes from a sheet on which the pair passes through 0, and the sheet can be put
+  where the bulb is wanted. The half turn about the height is what stands between this square and a c off the x
+  axis: it comes from reading only the size of the pair.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
@@ -2087,6 +2169,12 @@ stands up again.
   need this, since the rule tears space and an estimate is wrong beside a tear, and so does Inflated, whose height
   is no distance an estimate knows (the discarded Balloons from c's bulb says itself how long a step may be, in the
   number `gap`). More steps a ray.
+- A ray that runs out of steps (since 31 December): beside a surface the steps of a walk are short, and a ray that
+  had used all of them was drawn as nothing, so parts of a solid behind a nearer part dropped out of the picture,
+  most of all while a view is moved (the tool then allows 160 steps at most). Such a ray now walks on for as many
+  steps again, each at least long enough to reach the far side of the bounds with the steps that are left. A ray
+  that ends within its steps is walked exactly as before. Counted against a picture with 2000 steps a ray, in the
+  worst view found: 16 614 pixels of surface missing before, 601 after.
 - By walking, steps measured by three neighbours: the same walk, and the three neighbours say how long a step may
   be (the walk above takes that from the stretch along the radius). Twice the work; thin arms and small balls are
   not stepped over.

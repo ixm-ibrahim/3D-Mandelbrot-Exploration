@@ -12,7 +12,7 @@ Read it with three things in mind:
   Look at the tool before redoing any of the others.
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
-  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12 and 13.
+  user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13 and 14.
 
 ## The message
 
@@ -168,3 +168,48 @@ Notes on it, not the user's words:
   rest.
 - **Not done:** a bulb at yz 45. Step 13 has none there and none on either side. The user has not looked at step
   13 yet.
+
+## Comments of 31 December, on step 13
+
+The user's message on step 13, word for word. Step 14 and a repair of the way a ray is walked were made for it.
+What was done stands under the message.
+
+> ok I see what you're doing, and it solved one problem and introduced another (alongside what you previously
+> observed). now, there is this strange assymetry of surface bulbs (see the basilica, where I expect both sides of
+> the y-axis to be symmetrical), and the vertical bulbs' bulbs-on-bulbs aren't complete (like compare step 10 to
+> step 13 on the basilica's xz 90 bulb). And of course, the potential yz issue and lack of overall surface bulbs on
+> the julias (and mandelbrot) now. Moreover, idk how I didn't notice before, but there is this weird rendering bug
+> where parts of the fractal further away from the camera clip out, while parts closer to the camera stay, very
+> weird.
+>
+> Also, just to verify - the julia and mandelbrots still use the same formula, just with differing starting c and
+> z, right? Also, out of curiosity, is there a way to incorporate an n real power and using conjugates and burning
+> ships with these formulas? I'm hesitant to ask because I don't want to mess up our progress just yet, these seem
+> like the very end kind of things to ask, but I'm just curious
+
+Notes on it, not the user's words:
+
+- **Done about the Basilica, 31 December:** step 14 in the tool, under step 13. For a c on the x axis (Basilica,
+  San Marco) the solid is exactly the same left and right; the bulb on top (xz 90) carries bulbs all round it;
+  small bulbs stand on the skin between the pages; and one bulb stands at yz 45, as large as the bulbs on the
+  pages. `docs/img/step14-basilica.jpg` shows steps 10, 13 and 14.
+- **Why the Basilica was lopsided:** the flat square sends a point and the point opposite it to one place. Steps
+  9, 10 and 13 do not. Step 14 does.
+- **What step 14 costs:** its new square scrambles a solid whose c lies off the x axis (the Rabbit is swirled all
+  over). So step 14 is step 10 for a c more than 10 degrees off the x axis and a mix of the two between 3 and 10
+  degrees. The Rabbit and Twisted are step 10's pictures: nothing is new there. One square for every c is not
+  found. `PREVIOUS_ATTEMPTS.md` says why the new square fails off the x axis.
+- **The Mandelbrot picture:** step 10's heart and rows, no seam at 3, 4 and 6 rounds. The skin between the rows is
+  as bare as before. Not done.
+- **yz 45:** step 14 has one bulb there, not one on either side. The user left open which is right.
+- **The rendering bug is repaired, for every approach.** A ray that ran out of steps was drawn as nothing. Behind a
+  near part of the solid the steps are short, so the far parts dropped out, most of all while a view is moved,
+  when the tool allows about half the steps. Such a ray now walks on with longer steps.
+- **The same formula for both pictures: yes.** In steps 1 to 14 the program is one program; the two pictures differ
+  only in the start (Julia: z is the place and c the picked c; Mandelbrot: z is 0 and c the place). What is not as
+  the brief wants it: the square reads c (its line, its tilt, and in step 14 how far c is off the x axis).
+- **Power n, conjugate, burning ship:** answered on paper, not built, as the user asked. The conjugate is a change
+  of sign of the part across the line after the square; the burning ship takes the sizes of the parts before the
+  square; a power n multiplies the angle from the line by n and takes n·r to the power n − 1 where the square
+  takes 2·r. None was tried.
+- The user has not looked at step 14 yet.

@@ -1591,6 +1591,53 @@ const infl2s13Prog = () => {
   return P;
 };
 
+// Step 14: the square that sends a point and the point opposite it to one place. Steps 9, 10 and 13 do not: step 10
+// turns one way on both sides of 0, and step 13 multiplies the part across the line by r near the top on both sides
+// of 0, where the flat square changes its sign with a. That, and nothing else, is why their Basilica is not the same
+// left and right. Here the part across the line is 2·a·b times an amount that is 1 beside the flat page and r ÷ ϱ
+// beside the upright one (ϱ: the size of the flat part, a and b together), so it changes sign with a everywhere,
+// as the flat square does. A square of this kind sends the whole plane through 0 square to the line (the yz plane)
+// into the upright page, so the bulb on top of a body cannot get its width from the part across the line. It gets it
+// from the pair: the pair is multiplied by 2·ϱ·f, and f passes through 0 on a sheet that runs from the top of the
+// body down to the diagonal between the pages (yz 45) and back. On that sheet the point is sent onto the flat
+// page, and the pair comes out the other way round on the far side, so nothing is torn. Round the top the angle
+// about the height is doubled, and at yz 45 the square is as regular as on a page: a bulb stands there as on a page.
+// The price: every solid of this square is the same after a half turn about the height, and for a c off the x axis
+// that scrambles the bulb on top of a body, which stands on the axis of that half turn (the Rabbit is swirled all
+// over). So the square takes step 10's hand as c leaves the x axis: hs is 0 for a c within 3 degrees of the x
+// axis, 1 for a c more than 10 degrees off it, and the two squares are mixed by it in between. The switched-off
+// nodes give the even square for every c, and step 10 for every c.
+const infl2s14Prog = () => {
+  const P = infl2s10Prog();
+  const swap = (n, from, to) => { if (!n.code.includes(from)) throw new Error('step 14: ' + from); n.code = n.code.replace(from, to); };
+  P.pre[1].nodes.push(grp('hs: how much of step 10\'s hand the square takes', "worked out once, from c. ca is how far c lies off the x axis: the square of the sine of the angle between c and the x axis, 0 on the axis and 1 square to it. hs is 0 up to 3 degrees (ca = 0.003), 1 from 10 degrees on (ca = 0.03), and rises smoothly between. With hs = 0 the square is the even one of this step; with hs = 1 it is step 10's. The two angles are chosen by hand", [
+    math(['ca = cr*cr/(c.x*c.x + cr*cr + 1e-20)',
+      'hs = min(1, max(0, (ca - 0.003)/0.027))',
+      'hs = hs*hs*(3 - 2*hs)'].join('\n'), 'Basilica, San Marco, Airplane: hs = 0. Rabbit, Twisted, Kokopelli, Dendrite: hs = 1'),
+    off(math('hs = 0', 'switch on: the even square for every c. The Rabbit and Twisted are then swirled all over: every solid is the same after a half turn about the height, and the bulb on top of a body off the x axis stands on the axis of that half turn')),
+    off(math('hs = 1', 'switch on: step 10 for every c')),
+  ], true));
+  P.iter.splice(4, 0, grp('The even square, mixed in by 1 − hs', "the part across the line: 2·a·b·pb·pg. pb is 1 beside the flat page, as in the flat square, and r ÷ ϱ beside the upright page, where it makes a step off that page grow by 2·r, the amount at which a bulb standing there is a ball; the two are mixed by the shares of b² and w². pg is 1 on both pages and rises to 2 between them at the top, as 1 + sin²(2·the angle of the flat part)·(w ÷ r)⁴; it keeps the bulb on top round. The pair: times 2·ϱ·pf. pf is 1 on both pages and beside the line, and 1 − 2·(b ÷ ϱ)²·(w ÷ r)² in general: it is 0 on a sheet through the top of the body and the diagonal yz 45, and below 0 inside it. A point and the point opposite it (a and b with their signs changed) get the same a² − s, the same part across the line and the same size of pair", [
+    math(['fq = a*a + bq + 1e-20',
+      'fl = sqrt(fq)',
+      'pb = (bq + (rl/fl)*wq)/(s + 1e-30)',
+      'pg = 1 + 4*(a*a/fq)*(bq/fq)*(wq/(rr + 1e-20))*(wq/(rr + 1e-20))',
+      'pf = 1 - 2*(bq/fq)*(wq/(rr + 1e-20))'].join('\n'), 'fq: the size of the flat part, squared'),
+    off(math('pg = 1', 'switch on: without pg. Seen from above, the bulb on top of the Basilica\'s middle body is then a star with four points')),
+    off(math('pf = 1', 'switch on: without the sheet. The pair then grows by 2·ϱ everywhere: the skin between the pages is bare, there is no bulb at yz 45, and the bulb on top of a body shrinks')),
+    math(['eb = 2*a*b*pb*pg',
+      'eg = 2*fl*pf',
+      'nb = hs*nb + (1 - hs)*eb',
+      'gain = hs*sqrt(gain*gain) + (1 - hs)*eg'].join('\n'), 'the mix. Step 10\'s gain counts by its size, as in step 10; the even square\'s keeps its sign, so that the pair passes through 0 on the sheet and comes out the other way round'),
+  ], true));
+  P.iter[5] = grp('kk = r² ÷ how far the new point is from 0', 'times kk the new point is r² from 0: the distance from 0 is squared, as the flat square does. kk is 1 on both pages', [
+    math('kk = rr/(sqrt(na*na + nb*nb + wq*gain*gain) + 1e-30)'),
+  ]);
+  swap(P.iter[6].nodes[0], 'mg = kk*sqrt(gain*gain)/rho', 'mg = kk*gain/rho');
+  swap(P.iter[6].nodes[0], 'no0 = (sqrt(gain*gain)/rho)*(x*o - tw*g)', 'no0 = (gain/rho)*(x*o - tw*g)');
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2633,6 +2680,7 @@ const FORMULAS = {
   infl2s11: { name: 'Inflated on two pages, made symmetrical, step 11 (the turn goes the right way everywhere: every bulb a ball)', kind: 'now', prog: infl2s11Prog, de: 2, deM: 2 },
   infl2s12: { name: 'Inflated on two pages, made symmetrical, step 12 (more pages where the bulbs are smaller: more rows of bulbs)', kind: 'now', prog: infl2s12Prog, de: 2, deM: 2 },
   infl2s13: { name: 'Inflated on two pages, made symmetrical, step 13 (no turn: the bulb on top is whole again, and the rule has no tear)', kind: 'now', prog: infl2s13Prog, de: 2, deM: 2 },
+  infl2s14: { name: 'Inflated on two pages, made symmetrical, step 14 (a point and its opposite squared to one place: a c on the x axis gets a solid that is the same left and right, with bulbs between the pages)', kind: 'now', prog: infl2s14Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
@@ -3629,6 +3677,11 @@ void ray(vec2 fc,out vec3 ro,out vec3 rd){
 // A formula can be long, and a shader holds it once for every place that asks it. So every job below asks at one
 // place only. Here: one loop walks the ray and then (k >= 0) halves the last step, between the last place outside
 // the solid and the first inside.
+// A ray has uSteps steps. Beside a surface the steps are small, and a ray that ran out of them used to end as
+// "nothing": the parts of the solid behind a nearer part dropped out of the picture. Such a ray now walks on, for
+// as many steps again, each at least what it takes to reach the far side of the bounds with the steps that are left
+// (least): the far parts are met with coarser steps, and the place where the ray goes in is still halved eight times.
+// A ray that ends within its uSteps steps is walked exactly as before.
 int trace(vec3 ro,vec3 rd,out float t){
   t=0.0;
   float b=dot(ro,rd),h=b*b-dot(ro,ro)+uBound*uBound;
@@ -3642,8 +3695,8 @@ int trace(vec3 ro,vec3 rd,out float t){
   }
   if(t0>=t1)return 0;
   t=t0;float tp=t0,d=1.0,e=0.0,lo=0.0,hi=0.0;int k=-1;
-  for(int i=0;i<=uSteps+8;i++){
-    if(k<0&&i>uSteps)break;
+  for(int i=0;i<=2*uSteps+8;i++){
+    if(k<0&&i>2*uSteps)break;
     d=de(ro+rd*t);
     if(k>=0){
       if(d==0.0)hi=t;else lo=t;
@@ -3651,19 +3704,20 @@ int trace(vec3 ro,vec3 rd,out float t){
       t=0.5*(lo+hi);continue;
     }
     e=pixAt(t)*uDetail;
+    float least=i>uSteps?(t1-t)/float(2*uSteps-i+1):0.0;
 #if WALK
     if(d==0.0){
       if(i==0)return face?2:(t0>0.0?4:3);
       lo=tp;hi=t;k=0;t=0.5*(lo+hi);continue;
     }
-    tp=t;t+=clamp(d*uFudge,e,0.05*uBound);
+    tp=t;t+=max(clamp(d*uFudge,e,0.05*uBound),least);
 #else
     if(d<e){
       if(i==0)return face?2:(t0>0.0?4:3);
       if(d==0.0){lo=tp;hi=t;k=1;t=0.5*(lo+hi);continue;}
       return 1;
     }
-    tp=t;t+=d*uFudge;
+    tp=t;t+=max(d*uFudge,least);
 #endif
     if(t>=t1)return 0;
   }
