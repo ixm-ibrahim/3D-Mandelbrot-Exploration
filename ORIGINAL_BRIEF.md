@@ -13,7 +13,7 @@ Read it with three things in mind:
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
   user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14, 15, 16
-  and 17.
+  and 17, and on 1 January step 18.
 
 ## The message
 
@@ -289,4 +289,33 @@ Notes on it, not the user's words:
   the bulb on top. The skin is as bare as step 13's, barer than step 10's.
 - **Not done:** more small bulbs on the skin; bulbs between the rows of the Mandelbrot heart; a square whose
   frame is not read from c.
-- The user has not looked at step 17 yet.
+- The user looked at step 17 and answered (next section).
+
+## Comments of 1 January, on step 17
+
+The user's message on the report of step 17, word for word. Step 18 was made for it. What was done stands under
+the message.
+
+> Step 17 still seems like it has missing bulbs, and it seems way empty compared to steps 10 and 12
+
+Notes on it, not the user's words:
+
+- **What it says.** Two things. Bulbs are missing: read as the bulbs that step 10 has on the sides of the bulb
+  on top of a body (xz 90) and at the tips of the Rabbit's two bulbs on top, which step 17 lacks. And the skin
+  is empty: steps 10 and 12 have small bulbs all over a body, step 17 one dotted line along each page. The user
+  did not say which bulbs they mean; this reading was not confirmed.
+- **Done about it, 1 January:** step 18 in the tool, under step 17. Step 17 with two changes, each with a
+  switch that takes it out again. `docs/img/step18-bulbs.jpg` shows steps 10, 17 and 18.
+- **What step 18 draws.** The bulb on top of the Basilica (xz 90) carries bulbs all round it, as in step 10,
+  and a column of small bulbs runs up to its foot. The Rabbit's two bulbs on top carry small bulbs at their
+  tips. Small bulbs stand on the skin of the Basilica, San Marco, the Rabbit and period 4, between the pages as
+  well. The Basilica is still its own mirror image left and right, and the Rabbit's bulb on top is still one
+  bulb with a smaller one beside it. The Mandelbrot picture shows no seam at 3 to 12 rounds.
+- **Why the bulbs were missing.** A bulb stands on a body only where the square sends the place exactly onto a
+  page at the foot of a bulb. Step 17 sends too few places onto a page, and round the top it sends the places
+  beside the bulb on top to just above the flat page, not onto it.
+- **What step 18 costs:** the skin bulbs are fewer than step 12's and some are short dashes, not round dots.
+  The thin collar under the bulb on top is still there. Twisted is as ridged as before.
+- **Not done:** a bulb at yz 45; bulbs between the rows of the Mandelbrot heart; a square whose frame is not
+  read from c.
+- The user has not looked at step 18 yet.

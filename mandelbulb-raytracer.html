@@ -1753,6 +1753,62 @@ const infl2s17Prog = () => {
   return P;
 };
 
+// Step 18: step 17 with small bulbs back on the skin. Step 17's skin is bare because only three places are sent
+// onto a page: the two pages themselves and the plane through 0 square to the line (outside the cone), and that
+// plane lands on a short arc of the upright page next to the back end, where the bulbs are tiny. A bulb stands on
+// the skin only where a place is sent onto a page at the foot of a bulb. So here the part across the line passes
+// through 0 on one more surface between the pages, outside the cone: what it is multiplied by is step 17's times
+//   1 − λ·sin²(2φ)       φ: the angle about the line from the flat page, so sin²(2φ) = 4·b²·w² ÷ s² is 0 on both
+//                        pages and 1 halfway between them
+//   λ = 1.2·(1 − |a|/r) ÷ (|a|/r + 0.3)      4 at the plane through 0 square to the line, 1 where |a| = 0.41·r
+//                        (66 degrees from the line), 0 at the two ends of the line
+// Where λ·sin²(2φ) = 1 the part across the line is 0 and the point is sent onto the upright page: a tongue-shaped
+// surface on each side of the diagonal, from the plane through 0 out to 66 degrees from the line, where the two
+// sides join. It is sent onto the arc of the upright page from xz 132 to xz 180, which holds the bulb xz 135, and
+// the skin gets a copy of every bulb on that arc where it crosses the tongue; the squares before it copy those on.
+// Inside the tongue the part across the line has the other sign: the point goes through the upright page and out
+// on the far side, so nothing is folded there and nothing jumps. The part still changes sign with a, so a point and
+// its opposite still go to one place, and the cone and the height are step 17's, untouched. What the height is
+// multiplied by is not given a surface of its own between the pages on purpose: letting IT pass through 0 there puts
+// large bulbs on the Basilica and turns every solid off the x axis into bands (tried seven ways).
+// The swing through the upright page turns round at two places inside the tongue, so the skin is pleated there;
+// at the page itself nothing is folded, and a bulb copied from the page is whole.
+//
+// The second change is round the top of a body. Step 17's bulb on top (xz 90) lacks the bulbs that step 10's carries
+// on its sides, and the Rabbit's two bulbs on top lack the small bulbs at their tips. Cause: inside the cone the
+// plane through 0 square to the line ought to be sent onto the flat page (there a step along the line goes to the
+// height and a step sideways stays sideways, so that plane is where the height is 0 afterwards). Step 13's amount
+// for the height, 2·sqrt(a² + b⁴ ÷ s), is not 0 on that plane: the point lands above the flat page by the angle
+// sin·cos of its own angle from the height axis, 8 degrees for the side of the bulb on top, and a bulb that stands
+// on the flat page there is missed. Here the b⁴ ÷ s is multiplied by E, 0.01 within 14 degrees of the height axis
+// and back to 1 at 24 degrees, before the cone. E must be back to 1 before the cone: on the cone the part across
+// the line is 0, and with the height 0 as well the place is sent onto the line itself and grows a second bulb as
+// large as the bulb on top (tried: the second switched-off node).
+const infl2s18Prog = () => {
+  const P = infl2s17Prog();
+  const g = P.iter[2];
+  g.name = 'What the part across the line is multiplied by: mb';
+  g.note = "step 17's amount (r·K inside the cone of 30 degrees round the height axis, a·pb·K outside it) times 1 − λ·sin²(2φ) outside the cone. φ is the angle about the line from the flat page: sin²(2φ) is 0 on both pages and 1 halfway between them. λ is 4 at the plane through 0 square to the line and falls to 1 at 66 degrees from the line and to 0 at its ends. Where λ·sin²(2φ) is 1 the part across the line is 0 and the point is sent onto the upright page; beyond that it has the other sign, so the point passes through the page: at the page nothing is folded, and a bulb copied from it is whole. The skin gets a bulb wherever it crosses that surface at a place sent to the foot of a bulb on the upright page: small bulbs all over, which step 17 lacks. On both pages, inside the cone and at the ends of the line the rule is step 17's";
+  g.nodes[3] = math(['qa = sqrt(a*a)/rl',
+    'be = bq/sq',
+    'om = wq/sq',
+    'sd = 4*be*om',
+    'lam = 1.2*(1 - qa)/(qa + 0.3)'].join('\n'), 'qa: |a| ÷ r, 0 at the plane through 0 square to the line and 1 at the ends of the line. be, om: the shares of b² and w². sd: sin²(2φ). lam: λ');
+  g.nodes.push(off(math('lam = 0', 'switch on: no tongue. This is step 17')));
+  g.nodes.push(off(math('lam = 2.4*(1 - qa)/(qa + 0.6)', 'switch on: a tongue that reaches further along the line, to 58 degrees from it. The Rabbit and Twisted get fewer and larger bulbs, drawn out into ovals; the Basilica gets fewer')));
+  g.nodes.push(math('mb = kc*(ins*rl + (1 - ins)*a*pb*(1 - lam*sd))', 'r·K inside the cone, a·pb·K·(1 − λ·sin²(2φ)) outside it'));
+  const q = P.iter[3];
+  if (!q.nodes[0].code.includes('gain = 2*sqrt(a*a + bq*bq/sq)')) throw new Error('step 18: gain');
+  q.note += ". Step 18: round the height axis the b⁴ ÷ s under the root is multiplied by E, which is 0.01 up to t = 0.25 (within 14 degrees of the height axis) and rises smoothly to 1 at t = 0.4. There the height's amount is next to 2·|a|, so the plane through 0 square to the line is sent onto the flat page round the top of a body, and the bulb on top gets every bulb of the flat page that the place it is sent to carries: bulbs all round it, as in step 10. With step 17's amount that plane is sent to a place above the flat page, higher the further from the height axis, and the bulbs on the bulb on top are missed";
+  q.nodes[0].code = q.nodes[0].code.replace('gain = 2*sqrt(a*a + bq*bq/sq)', 'gain = 2*sqrt(a*a + ee*bq*bq/sq)');
+  q.nodes.unshift(
+    math(['eu = min(max((tt - 0.25)/0.15, 0), 1)',
+      'ee = 0.01 + 0.99*eu*eu*(3 - 2*eu)'].join('\n'), 'ee: E. 0.01 where t is under 0.25, 1 where t is over 0.4. t is step 17\'s: how far the flat part of the point is from 0, as a share of r'),
+    off(math('ee = 1', 'switch on: step 17\'s amount for the height. The bulb on top of a body loses the bulbs on its sides that do not lie on the upright page, and the Rabbit\'s two bulbs on top lose the small bulbs at their tips')),
+    off(math('ee = kc*(1 - ins + 0.01*ins)', 'switch on: E small all the way out to the cone. The bulb on top is as with the switch off; where the cone meets the plane through 0 square to the line (yz 60 and yz 120) a second bulb as large as the bulb on top stands, striped, and the Rabbit gets a blade there')));
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2799,6 +2855,7 @@ const FORMULAS = {
   infl2s15: { name: 'Inflated on two pages, made symmetrical, step 15 (one square for every c: a point and its opposite squared to one place, nothing switched by c)', kind: 'now', prog: infl2s15Prog, de: 2, deM: 2 },
   infl2s16: { name: 'Inflated on two pages, made symmetrical, step 16 (one square for every c with step 10\'s bulb on top: a point and its opposite squared to one place, above and below the flat page not mirror images)', kind: 'now', prog: infl2s16Prog, de: 2, deM: 2 },
   infl2s17: { name: 'Inflated on two pages, made symmetrical, step 17 (step 10\'s bulb on top and a solid that is its own mirror image left and right: the part across the line keeps its sign round the height axis and changes it everywhere else)', kind: 'now', prog: infl2s17Prog, de: 2, deM: 2 },
+  infl2s18: { name: 'Inflated on two pages, made symmetrical, step 18 (step 17 with bulbs back on the skin and on the bulb on top: the part across the line passes through 0 on one more surface between the pages, and round the top the height passes through 0 square to the line)', kind: 'now', prog: infl2s18Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },

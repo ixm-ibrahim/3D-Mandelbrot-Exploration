@@ -1,8 +1,8 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December, eight times on 30 December, and eleven times more by the thread that
-followed, the last time at the end of 31 December.
+28 December, seven times on 29 December, eight times on 30 December, and twelve times more by the thread that
+followed, the last time on 1 January 2027.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -38,7 +38,8 @@ the one it was made from, named as the next step. The old one stays until the us
   with step 10's bulb on top, its solids no longer their own mirror images in the flat page (the points from "The
   user, on step 15" on). A step 17 came after it, still on 31 December: one square for every c with step 10's
   bulb on top and a Basilica that is its own mirror image left and right, both at once, with a skin as bare as
-  step 13's (the points from "The user, on step 16" on). The first two give
+  step 13's (the points from "The user, on step 16" on). A step 18, on 1 January, is step 17 with small bulbs
+  back on the skin and bulbs all round the bulb on top (the points from "The user, on step 17" on). The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -825,6 +826,45 @@ the one it was made from, named as the next step. The old one stays until the us
   and the picture cuts between them: a nub.
 - Open after step 17: small bulbs all over the skin, as steps 10 to 12 have, in a rule without a tear. Bulbs
   between the rows of the Mandelbrot heart. A frame that is not read from c.
+- The user, on step 17, 1 January: "Step 17 still seems like it has missing bulbs, and it seems way empty
+  compared to steps 10 and 12". Read as two things: the bulbs step 10 has on the sides of the bulb on top of a
+  body (xz 90) and at the tips of the Rabbit's two bulbs on top, and the small bulbs all over the skin. The user
+  did not say which bulbs; the reading is not confirmed. `ORIGINAL_BRIEF.md` has the message.
+- Found 1 January, on paper and by the pictures of that day: a bulb stands on a body's skin only where the
+  square sends the place exactly onto a page at the foot of a bulb. The bulb on the page is then copied there,
+  whole. A place that is sent to just beside a page gets a sliver of the bulb or nothing.
+- Worked out on paper with it: a square of this family with no tear and no fold sends exactly two places to each
+  direction, as the flat square does, and sends nothing onto a page but the pages. Its skin is bare. Every rule
+  here with a full skin sends more: by a tear (steps 11 and 12), by four places to each direction (needles), or
+  by a pleat.
+- Found with it, by the tries of that day (table below): which page the place is sent onto decides everything off the x
+  axis. A surface between the pages on which the sideways part is 0 (sent onto the upright page) leaves the
+  Rabbit clean. A surface between the pages on which the height is 0 (sent onto the flat page) puts large bulbs
+  on the Basilica and turns the Rabbit into bands or swirls, every time.
+- Found 1 January, from close views of the bulb on top in steps 10, 12, 17 and 18: steps 13 to 17 send the
+  places beside the bulb on top to just above the flat page, by the angle the place is off the height axis
+  (8 degrees for the side of the Basilica's bulb on top). The bulbs that stand on the flat page there are about
+  that wide, so they were missed. That is why the bulb on top had bulbs on the upright page only, and why the
+  Rabbit's two bulbs on top had nothing at their tips.
+- New, 1 January, in the tool: **step 18** of the symmetrical entry, under step 17. Step 17 with two changes.
+  Between the pages the sideways part passes through 0 on one more surface, a tongue on each side of the
+  diagonal, which is sent onto the upright page where the bulb xz 135 stands. Round the top the height passes
+  through 0 square to the line, so the places beside the bulb on top are sent onto the flat page.
+  `docs/img/step18-bulbs.jpg` shows steps 10, 17 and 18. The user has not looked at it yet.
+- What step 18 draws. Basilica and San Marco: still the same left and right and top and bottom; small bulbs and
+  short dashes over the whole skin, between the pages too; the bulb on top with bulbs all round it, as in step
+  10, and a column of small bulbs up to its foot. Rabbit: still one bulb with a smaller one beside it on top of
+  the middle body, each now with small bulbs at its tip; small bulbs of the other two colours over all three
+  bodies. Rabbit standing: the same solid turned. Period 4: clean separate bodies with small bulbs. Mandelbrot:
+  smooth at 3 rounds, step 17's shapes at 4 to 6, no seam at 8 and 12, step 17's heart and eight rows at 80.
+- What step 18 costs. The skin is pleated inside the tongue: the sideways part swings through the upright page
+  and back. The skin bulbs are fewer than step 12's and many are dashes. Step 17's collar under the bulb on top
+  is still there. Twisted is as ridged as in step 17. The sizes of both changes are chosen by hand.
+- Tried on the way to step 18 and not kept (table below): the height through 0 on a teardrop between the pages;
+  a belt where the sideways part is 0; step 12's turn with its tears closed smoothly; a square with five
+  surfaces, in four forms; the tongue in eight sizes; the height through 0 all the way out to the cone.
+- Open after step 18: as many skin bulbs as step 12 has, and round ones. A bulb at yz 45. Bulbs between the
+  rows of the Mandelbrot heart. A frame that is not read from c.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -867,6 +907,9 @@ the one it was made from, named as the next step. The old one stays until the us
 | Inflated on two pages, made symmetrical, step 17 (in the working list, under step 16, built on step 13; one square for every c; the sideways part keeps its sign inside a cone of 30 degrees round the height axis and changes it with the side of 0 outside, its amount falling smoothly to 0 on the cone; done in c's own frame as before) | Basilica and San Marco: the same left and right and top and bottom, balls at xz 45, 135, 225 and 315, a drop-shaped bulb on top with a tip bulb, a thin collar under it, lens-shaped marks and one dotted line of small bulbs along each page. Rabbit: step 10's bulb on top of the middle body with a smaller one beside it, mirrored underneath; clean bodies, no streaks. Rabbit standing, period 4: clean separate bodies. Twisted: separate bodies with ridges, a cluster of bulbs on top. Mandelbrot: smooth at 3 and 4 rounds, as steps 10 and 13 at 5 to 12 rounds; at 80 rounds step 10's heart and eight rows |
 | Step 17 with its switch for no cone on | A point and its opposite go to one place everywhere; the bulb on top of a body is a nub, as in step 15 |
 | Step 17 with its switch for the wide place on | The bulbs on the upright page between the front end of the line and the top are flattened |
+| Inflated on two pages, made symmetrical, step 18 (in the working list, under step 17; step 17 with the sideways part passing through 0 on a tongue-shaped surface on each side of the diagonal between the pages, and with the height passing through 0 square to the line within 14 degrees of the height axis) | Basilica and San Marco: the same left and right and top and bottom, small bulbs and short dashes over the whole skin, the bulb on top with bulbs all round it and a column of small bulbs up to its foot, a thin collar under it. Rabbit: one bulb with a smaller one beside it on top of the middle body, small bulbs at the tips of both, small bulbs of the other colours over all bodies, no streaks. Rabbit standing: the same solid turned. Period 4: clean separate bodies with small bulbs. Twisted: separate bodies with ridges and fins, a cluster of bulbs on top. Mandelbrot: smooth at 3 rounds, step 17's shapes at 4 to 6, no seam at 8 and 12; at 80 rounds step 17's heart and eight rows |
+| Step 18 with its switch for no tongue on, or for the longer tongue | No tongue: step 17's bare skin, with step 18's bulb on top. Longer: fewer and larger bulbs, drawn out into ovals on the Rabbit and Twisted |
+| Step 18 with its switch for step 17's height on, or for the height through 0 all the way to the cone | Step 17's height: the bulb on top has bulbs on the upright page only. To the cone: a second, striped bulb as large as the bulb on top where the cone meets the plane through 0 square to the line (yz 60, yz 120); a blade there on the Rabbit |
 | The same with its switch for the full tilt on (the page taken to lean by the tilt of c's plane whichever way the line points: the entry as it was until late on 30 December) | The same pictures for a c on a page. Mandelbrot: thin plates stand out at the heart's front on the diagonals, a star with four points at its middle seen along the x axis |
 | The same with its switch for the line in the nearer page on (the rest of c added as a height at every step: the entry as it was until 30 December) | The same pictures for a c on a page. Mandelbrot: four deep grooves in the heart between the pages, the heart a diamond across at its back |
 | The same with its switch for the single height on (the entry as it was until late on 29 December) | The same Julia solids for a c with no height. Mandelbrot: a rough lump, a square seen along the x axis; bulbs of period 3 and 5 thin fins |
@@ -1061,6 +1104,12 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 16's program with the flat square for the flat part and the pair multiplied as two complex numbers are, the length set (one rule everywhere, the hidden number read with its sign) | Basilica the same left and right, bulbs on both pages, the bulb on top a striped lantern. Rabbit: clean bodies, a tiny nub on top |
 | The same with the hidden number added to what the sideways part is multiplied by, and taken out of the height | Basilica the same left and right, not top and bottom. Rabbit: a wavy nub on top |
 | The same with the hidden number's square added along the line as well | Striped flames in every view |
+| Step 17 with the height passing through 0 on a teardrop-shaped surface between the pages, from the diagonal (yz 45, or yz 30) up to the top | Basilica: large bulbs on the diagonals, the body lemon-shaped. Rabbit: a banded lump |
+| Step 17 with the sideways part passing through 0 on a belt round the middle of a body, the same in front of 0 and behind it | Clean Basilica and Rabbit with the right bulb on top, lozenge-shaped bodies, the skin no richer. With the teardrop added: the Rabbit a banded lump |
+| Step 12's turn with both of its tears closed smoothly in a narrow band | Basilica: a dusty, shredded mess. Rabbit: rough |
+| A square with five surfaces that are sent onto a page (three for the sideways part, two for the height), in four forms: torn across the line; the same in front of 0 and behind it inside the cone; the same inside the tongue as well; smooth across the line with no mirror | Basilica: covered with real bulbs, eight large ones on the diagonals, some striped. Rabbit: shredded, swirled in three colours, or banded |
+| The last of those four with the height left as it is in step 17 | Rabbit: clean separate bodies with creases. Basilica lopsided |
+| Step 17 with the tongue in eight sizes and reaches | All: Basilica its own mirror image, Rabbit clean with the right bulb on top, small bulbs on the skin. Wider: rings on the Basilica, ridges on the Rabbit. Longer: fewer and larger oval bulbs. The one with the most bulbs on the Basilica is in step 18 |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -1274,5 +1323,21 @@ the one it was made from, named as the next step. The old one stays until the us
   Three squares were drawn on 31 December; each gave a nub.
 - The outline of a solid from the side can be compared with its mirror image by counting pixels; the shaded
   picture cannot, because the light comes from one side.
+- Do not give the height a surface between the pages on which it passes through 0. It puts large bulbs on the
+  Basilica and ruins every solid off the x axis; seven forms were drawn on 1 January. Give the sideways part
+  such a surface: that is the kind the Rabbit survives.
+- Before saying a rule has too few bulbs, ask where each missing bulb would be copied from, and whether the
+  place is sent exactly onto that page. On 1 January the bulbs on the bulb on top were missing because the
+  place landed 8 degrees beside the page.
+- Where the sideways part is 0 and the height is 0 at the same place, the place is sent onto the line itself
+  and a body as large as the bulb on top grows there. Keep the two surfaces apart.
+- Look at the bulb on top of the Basilica and of the Rabbit close up, from the side and from a three-quarter
+  view, and beside step 10's, before saying a step has step 10's bulb on top. The outline alone shows only the
+  bulbs on the upright page.
+- On the graphics chip a share written as one product over a squared sum is not a number at 0, and the tool
+  then colours a Julia solid by the nearest step, in four striped hues. It looks like a striped solid and is a
+  fault of the colouring. Write each share as its own division.
+- A surface that a rule is the same on both sides of (touched, not crossed) has to be smooth in the square of
+  what it is measured by. Measured by a plain size it is a crease, and the bulbs on it are doubled.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

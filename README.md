@@ -121,7 +121,7 @@ on the name puts it away. The formula list has three parts, inside the list, and
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with,
 and since 29 December only the Inflated ones: Inflated, Inflated on two pages, Inflated on two pages made
 symmetrical (since 30 December as nine steps, one approach for each change, see below; steps 1 to 4 and step 9
-stand here, and since 31 December steps 10, 11 and 12), Inflated on two pages
+stand here, since 31 December steps 10 to 17, and since 1 January step 18), Inflated on two pages
 without a tear, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated in
 each bulb's own frame, Inflated with a quarter-turned copy),
 attempts we have discarded
@@ -1466,6 +1466,82 @@ Rabbit's middle body close up, the Mandelbrot solid along the x axis).
 - **What it does not do.** The skin is as bare as step 13's: one dotted line of small bulbs per page, none
   between the pages, no bulb at yz 45. Bulbs between the rows of the Mandelbrot heart. The square is still done
   in a frame read from c. The cone's angle (30°) and the width of K are chosen by hand.
+
+**Inflated on two pages, made symmetrical, step 18** is step 17 with bulbs back on the skin and on the bulb on
+top. Added on 1 January, under step 17, for the user's comment on step 17 ("Step 17 still seems like it has
+missing bulbs, and it seems way empty compared to steps 10 and 12"). Picture: `docs/img/step18-bulbs.jpg` (steps
+10, 17 and 18: the Basilica from the side, its bulb on top close up, the Rabbit from the side, the top of the
+Rabbit's middle body close up).
+
+- **Why step 17 is bare.** A bulb stands on a body's skin where the square sends the place exactly onto a page at
+  the foot of a bulb: the bulb on the page is then copied to that place, whole. A place is sent onto the upright
+  page where b′ = 0, so where mb = 0, and onto the flat page where the pair's amount (gain) is 0. In step 17 mb is
+  0 on the plane a = 0 outside the cone, which lands on the arc of the upright page from xz 142 to xz 180, where
+  the bulbs are small, and on the cone, which it touches without crossing; gain is 0 nowhere off the height axis.
+  That is two surfaces beside the pages themselves.
+- **On paper.** In a square with a′ = a² − s a circle round the line goes to a circle round the line, so the
+  square is a map of the roll angle φ (about the line, from the flat page) on each circle. Without a tear and
+  without a fold, and with both pages kept, that map is one to one on each circle, and the whole square sends
+  exactly two places to each direction, as the flat square does. Nothing is sent onto a page but the pages. The
+  rules here with a full skin each send more: steps 11 and 12 by their tear, the even two-angle square by four
+  places to each direction (and needles), step 18 by a pleat.
+- **First change: a tongue between the pages.** Outside the cone
+  mb = a·pb·K·(1 − λ·sin²(2φ)), sin²(2φ) = 4·b²·w² ÷ s² (0 on both pages, 1 halfway between them),
+  λ = 1.2·(1 − |a| ÷ r) ÷ (|a| ÷ r + 0.3): 4 on the plane a = 0, 1 where |a| = 0.41·r (66° from the line), 0 at
+  the ends of the line. Where λ·sin²(2φ) = 1 the part across the line is 0: a tongue-shaped surface on each side
+  of the diagonal, from the plane a = 0 out to 66° from the line, where its two sides join. It is sent onto the
+  arc of the upright page from xz 132 to xz 180, which holds the bulb xz 135. Inside the tongue mb has the other
+  sign: the point goes through the upright page and out on the far side, so at the page nothing is folded and a
+  bulb copied from it is whole. The swing turns round twice inside the tongue, so the skin is pleated there, off
+  the page. mb still changes sign with a, so a point and its opposite still go to one place outside the cone.
+- **Second change: the height round the top.** gain = 2·sqrt(a² + E·b⁴ ÷ s), E = 0.01 + 0.99·S((t − 0.25) ÷ 0.15),
+  S the smooth step from 0 to 1 and t = ϱ ÷ r as in step 17: E is 0.01 within 14° of the height axis and 1 from
+  24° on, before the cone's K begins to fall.
+  Inside the cone the square is (a, b, w) → (a² − s, 2·b·r, gain·w): a step along the line goes to the height
+  and a step sideways stays sideways. The plane a = 0 is where the height ought to be 0 afterwards: it is the
+  place that belongs on the flat page. With step 13's gain it is not: at a = 0, w′ ÷ b′ = sin χ·cos χ, χ the
+  angle from the height axis, so the place lands above the flat page by that angle. For the Basilica the bulb on
+  top stands on the height axis from 0.522 to 0.712 and is the copy of the body between −1.507 and −1.272 on
+  the line; that body's bulbs on the flat page stand from b′ = 0.092 to 0.126 and are about 9° wide seen from
+  the line; the side of the bulb on top is at χ = 8° and lands 8° above them. They were missed, and so were the
+  bulbs at the tips of the Rabbit's two bulbs on top (χ = 10° to 14°). With E = 0.01 the place lands a tenth as
+  far off.
+- **Why E is back to 1 before the cone.** On the cone mb = 0. If gain were 0 there as well, the circle where the
+  cone meets the plane a = 0 would be sent onto the line itself, and a second bulb as large as the bulb on top
+  would stand there (yz 60 and yz 120). Tried: the second switched-off node of the group.
+- **What is kept.** On both pages, and at the ends of the line, the rule is step 17's. Inside the cone gain and
+  mb are still the same for a and −a, outside it mb still changes sign with a, and nothing reads the sign of b
+  but b′: the solid of a c on the x axis is its own mirror image left and right, front and back, top and bottom.
+- **What it draws.** Basilica and San Marco: the same left and right and top and bottom; small bulbs and short
+  dashes over the whole skin, between the pages too, in rings seen along the x axis; the bulb on top (xz 90)
+  with bulbs all round its sides, a tip bulb, and a column of small bulbs up the body to its foot; balls at xz
+  45, 135, 225 and 315. Rabbit: on top of the middle body one bulb with a smaller one beside it, each with small
+  bulbs at its tip, mirrored underneath; small bulbs of the other two colours over all three bodies; no
+  streaks. Rabbit standing: the same solid turned. Period 4: clean separate bodies with small bulbs. Twisted:
+  separate bodies with ridges and curved fins on the middle body, a cluster of bulbs on top. Mandelbrot: smooth
+  at 3 rounds; at 4, 5 and 6 rounds step 17's shapes; no seam at 8 and 12 rounds; at 80 rounds the heart and
+  eight rows, the skin between the rows as bare as before.
+- **Switched-off nodes.** (1) λ = 0: no tongue, step 17's skin. (2) λ = 2.4·(1 − |a| ÷ r) ÷ (|a| ÷ r + 0.6), a
+  tongue that reaches to 58° from the line: the Rabbit and Twisted get fewer and larger bulbs, drawn out into
+  ovals, the Basilica fewer. (3) E = 1: step 17's amount for the height; the bulb on top loses the bulbs on its
+  sides off the upright page. (4) E = 0.01 all the way to the cone: a second, striped bulb as large as the bulb
+  on top at yz 60 and yz 120, and a blade there on the Rabbit.
+- **Tried on the way** (not in the tool; patches on step 17, 24 rounds). Write A = a ÷ r, β = b² ÷ s, ω = w² ÷ s.
+  (1) gain through 0 on a teardrop from yz 45, or from yz 30, to the top: large bulbs on the Basilica's
+  diagonals, a lemon-shaped body, the Rabbit a banded lump. (2) mb through 0 on a belt near yz 35 for |A| < 0.5,
+  even in a: clean solids, the skin no richer; with (1) added, the Rabbit banded. (3) Step 12's turn with both
+  tears closed smoothly: a dusty, shredded Basilica. (4) A square with five sheets,
+  mb ∝ A·β + ω − (1 − A)·sin²(2φ) and gain ∝ β + A·ω − (1 − A)·sin²(2φ), in four forms (torn at a = 0; even
+  inside the cone; even inside the cone and in the tongue; smooth through a = 0 without a mirror): the Basilica
+  covered with real bulbs, eight large ones on the diagonals; the Rabbit shredded, swirled or banded every
+  time. The same mb with step 13's gain: the Rabbit clean. So it is the sheet of the height that ruins a solid
+  off the x axis, and a sheet of mb that is safe. (5) The tongue with other sizes and reaches (eight): all keep
+  the mirror, the clean Rabbit and its bulb on top; a wider one draws rings on the Basilica and ridges on the
+  Rabbit, a longer one gives fewer, larger, oval bulbs.
+- **What it does not do.** The skin bulbs are fewer than step 12's and many are dashes, not dots. The collar
+  under the bulb on top (step 17's price) is still there. No bulb at yz 45. Bulbs between the rows of the
+  Mandelbrot heart. The square is still done in a frame read from c. The tongue's size and reach and the two
+  angles of E are chosen by hand.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
