@@ -13,7 +13,7 @@ Read it with three things in mind:
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
   user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14, 15, 16
-  and 17, and on 1 January step 18.
+  and 17, and on 1 January steps 18, 19 and 20.
 
 ## The message
 
@@ -318,4 +318,36 @@ Notes on it, not the user's words:
   The thin collar under the bulb on top is still there. Twisted is as ridged as before.
 - **Not done:** a bulb at yz 45; bulbs between the rows of the Mandelbrot heart; a square whose frame is not
   read from c.
-- The user has not looked at step 18 yet.
+- The user looked at the report on step 18 and answered (next section).
+
+## Comments of 1 January, on step 18
+
+The user's message on the report of step 18, word for word. Steps 19 and 20 were made for it. What was done
+stands under the message.
+
+> Ok keep going, if this approach isn't complete, why are you stopping halfway
+
+Notes on it, not the user's words:
+
+- **What it answers.** The report on step 18 ended with a list of what was not done: skin bulbs fewer than step
+  12's and many of them dashes; a thin collar under the bulb on top; Twisted ridged; no bulb at yz 45; bare skin
+  between the rows of the Mandelbrot heart; a square whose frame is read from c. Read as: do not hand over a step
+  with such a list and stop; work through the list.
+- **Done about it, 1 January:** steps 19 and 20 in the tool, under step 18. `docs/img/step19-20.jpg` shows steps
+  12, 18 and 19 on the Basilica and the Rabbit, the bulb on top close up, and the Mandelbrot solid of steps 19
+  and 20.
+- **What step 19 draws.** Round bulbs on the skin of the Basilica and San Marco where step 18 has dashes, with a
+  round bulb on either side of each diagonal between the pages (near yz 30 and yz 60). The long arcs round the
+  foot of the bulb on top (xz 90) are down to a few short crescents. The Basilica is still its own mirror image
+  left and right, and the Rabbit's bulb on top is still one bulb with a smaller one beside it. The Mandelbrot
+  picture shows no seam at 3 to 12 rounds.
+- **What step 20 draws.** Step 19 with step 12's rows back on the Mandelbrot heart: seen along the x axis the
+  bulbs of period 3 stand at eight places, those of period 4 and 5 at sixteen, smaller ones at twenty-four and
+  thirty-two, and the front half of the heart is covered with rings of separate bulbs. Every Julia picture of a
+  c on a page is step 19's.
+- **What they cost.** Step 19's bulbs are fewer and larger than step 18's dashes, and far fewer than step 12's
+  fine dots. On the Rabbit the marks on the skin are curved arcs, not round bulbs. Step 20 shows a faint fan at
+  3 rounds and a faint curved line at 4, and the skin beside and behind the bulbs of period 3 is still bare.
+- **Not done:** as many skin bulbs as step 12 has; round ones on the Rabbit; one bulb exactly at yz 45 (step 19
+  has one on either side); Twisted's ridges; a square whose frame is not read from c.
+- The user has not looked at steps 19 and 20 yet.
