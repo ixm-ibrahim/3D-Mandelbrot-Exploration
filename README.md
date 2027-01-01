@@ -1512,6 +1512,8 @@ Rabbit's middle body close up).
 - **What is kept.** On both pages, and at the ends of the line, the rule is step 17's. Inside the cone gain and
   mb are still the same for a and −a, outside it mb still changes sign with a, and nothing reads the sign of b
   but b′: the solid of a c on the x axis is its own mirror image left and right, front and back, top and bottom.
+  Counted on the Basilica from the side, by a rougher mask than step 17's count (every coloured pixel against
+  its mirror image, of 152 000): step 10 3 096, step 17 486, step 18 626.
 - **What it draws.** Basilica and San Marco: the same left and right and top and bottom; small bulbs and short
   dashes over the whole skin, between the pages too, in rings seen along the x axis; the bulb on top (xz 90)
   with bulbs all round its sides, a tip bulb, and a column of small bulbs up the body to its foot; balls at xz
