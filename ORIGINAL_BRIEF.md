@@ -15,7 +15,8 @@ Read it with three things in mind:
   user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14, 15, 16
   and 17, and on 1 January steps 18, 19, 20 and 21. Later on 1 January it repaired a fault in how the tool's
   pictures come out on the user's graphics chip; no step was added for that. After that the user cut the tool's
-  working list down to nine entries and named three problems to take on next (the last section).
+  working list down to nine entries and named three problems to take on next. Step 22 was made for the third of
+  them, and two changes to the interface were asked for and made (the last two sections).
 
 ## The message
 
@@ -430,7 +431,8 @@ Notes on it, not the user's words:
   quarter-turned copy. The other 32 attempts stand with the discarded ones, in four dropdowns: the other steps
   and versions of Inflated on two pages; Inflated with vertical bulbs and the rules built on it; a height that
   pushes back or has a direction; the first attempts. No program was changed and every one can still be picked.
-- **A new step** goes under step 19 and is step 22 (20 and 21 are taken, and discarded).
+- **A new step** went under step 19 as step 22 (20 and 21 are taken, and discarded). The next one goes under step
+  22 and is step 23.
 - **Whether the repair mended the user's screen** was not said in so many words. The user kept steps 18 and 19 and
   speaks of bulbs on the Mandelbrot picture: read as, both now draw. Not confirmed.
 - **The three problems, in the user's order.** (1) Surface bulbs on the Julia bodies that are stretched or warped;
@@ -442,3 +444,45 @@ Notes on it, not the user's words:
   first problem.
 - **"Rotated bulbs"** is read as: the bulbs of the Mandelbrot solid that do not lie on the flat page, those on the
   upright page and on the diagonals, which are the flat picture's bulbs turned about the x axis.
+
+## Comments of 1 January, while the three problems were worked on
+
+Two messages the user sent while the work on the three problems ran, word for word, and what was done about
+them and about the problems.
+
+> also, just a side question - I can barely see fractals like the dendrite and airplane, is this expected?
+
+> another ui change, after you fix the above: can you have it that dragging the c dot goes on the plane that is
+> sliced by the "cut" section? and on that note, can you have the y cut be the other way by default
+
+Notes on them, not the user's words:
+
+- **The Dendrite and the Airplane: yes, expected.** Almost no place stays in either: 8 of 110 000 for the Airplane
+  and none for the Dendrite, in steps 10, 18 and 19 and in plain Inflated alike, under every compiler of the chip
+  check. The flat Dendrite has no inside, and the flat Airplane's bodies are thin. It is not the chip fault.
+- **The dot at c, done 1 January.** While a cut is set (Cut: Across x, y or z) the dot moves in the plane of that
+  cut, over the cut face; the button under "Pick c on the Mandelbrot" then reads "Plane: the cut across y". With
+  no cut it moves as before, in the flat or the upright plane the button names.
+- **The cut across y, done 1 January.** It takes the near side away (towards −y, where the side view looks from),
+  so the upright picture shows without turning the view. "Take the other side away" swaps it, as before.
+- **The third problem, done in part, 1 January: step 22 in the tool, under step 19.** What the user saw was read
+  as: a bulb of the Mandelbrot solid is long round the heart. Measured in steps 10, 18 and 19 it is 1.5 to 2.2
+  times as long round the heart as along the x axis (period 3: 0.34 by 0.19). In step 22 the bulb of period 3 is
+  0.23 by 0.19. `docs/img/step22-round-bulbs.jpg` shows both with the sizes marked; it was sent to the user to
+  check the reading. The user has not yet said that this is what they meant.
+- **Why the bulbs were long.** Since the discarded steps 7 and 8 a c off a page was handled by leaning the page, a
+  reading of c, and the square never met a height of c. In step 22 the part of c off the page is added to the
+  height at every step, as the + c, and a bulb is as thick as the square makes it.
+- **What kind of step 22 is.** It changes what the rule reads from c and not the square: the Mandelbrot picture
+  changes, and every Julia picture of a c on a page is step 19's, pixel for pixel.
+- **What it showed about the first two problems.** With step 22's second switch on, the tool draws the square's
+  own Mandelbrot solid. Its flat page carries the bulbs; its upright page carries none, only a frayed crest. So the
+  bulbs on the upright page and the diagonals of the Mandelbrot solid have been the flat page's, laid there by a
+  reading of c, and the missing surface bulbs of the Mandelbrot solid and the stretched bulbs between the pages of
+  a Julia body are one fault of the square: what it does off its flat page.
+- **Not done:** the first problem (stretched bulbs on the Julia bodies, the yz places included) and the second
+  (surface bulbs on the Mandelbrot solid). The bulbs of step 22 are still about a quarter longer round the heart
+  than along it.
+- **New session or this one:** the user asked which. Answered: this one, while it runs; a new session reads the
+  same three files and loses nothing that is written down, and the tools for measuring a bulb and for taking
+  pictures by script are in the repo since 1 January (`tools/bulb-measure`, `tools/shots`).

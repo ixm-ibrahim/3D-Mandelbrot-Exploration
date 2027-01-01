@@ -1904,6 +1904,51 @@ const infl2s21Prog = () => {
   return P;
 };
 
+// Step 22: step 19's square with c's part off the page added as a plain height. Since step 7 the line has lain in
+// c's own plane, and a c off a page was handled by leaning the page against that plane (two readings of c's tilt,
+// one where the point is read and one where the result is set back). The square then never meets a height of c: how
+// thick a bulb of the Mandelbrot picture is round the heart is decided by those readings and not by the square, and
+// the bulbs came out 1.5 to 2.2 times as long round the heart as along it. Here nothing leans. Everything is turned
+// about the x axis by one angle ψ, read from c; in the turned picture the line lies in the flat page, worked out
+// from the part of c in that page, and the part of c off that page is added to the height at every step, as the
+// + c. Beside a page ψ stands still, so a small height of c is a plain height, and a bulb is as thick as the square
+// makes a step off the page grow: with the square of steps 5 to 19, where that step grows as much as the page, a
+// ball. ψ is the tilt of c's plane minus sin(4·tilt) ÷ 4: it is 0 beside the flat page, a quarter turn beside the
+// upright one, and on a diagonal it goes twice as fast as the tilt, so a c on a diagonal lies in its own turned
+// page and what it has off that page is a mirror image of a plain height. The Mandelbrot solid is then the
+// square's own solid with + c plain, its slice within 14 degrees of the flat page, laid round the x axis eight
+// times. Every Julia picture of a c on a page is step 19's. The square is step 19's, untouched.
+const infl2s22Prog = () => {
+  const P = infl2s19Prog();
+  const line = P.pre[1].nodes;
+  const old = line[0].code;
+  if (!old.startsWith('q = (c.y*c.y >= c.z*c.z)') || !line[1].code.startsWith('tq = 0')) throw new Error('step 22: the first nodes');
+  line.splice(0, 2,
+    math(['cy1 = c.y + 1e-12',
+      'cn = sqrt(cy1*cy1 + c.z*c.z) + 1e-30',
+      'ca = cy1/cn',
+      'sa = c.z/cn',
+      'fw = sa*ca*(ca*ca - sa*sa)'].join('\n'), "(ca, sa): the direction of c's part off the x axis, seen along the x axis: (1, 0) for a c on the flat page, (0, 1) on the upright one. It is the tilt of c's own plane as a direction. fw is sin(4·tilt) ÷ 4, written without the angle: 0 on both pages and on both diagonals, and at most a quarter of a radian (14 degrees) between"),
+    off(math('fw = sa*ca', 'switch on: sin(2·tilt) ÷ 2, which is 0 on the two pages only. The bulbs then stand on the two pages alone, four rows of balls, and between the pages the picture shows the square\'s own solid out to 29 degrees from its flat page: a round heart with four shallow folds on the diagonals')),
+    math(['cp = ca*cos(fw) + sa*sin(fw)',
+      'sp = sa*cos(fw) - ca*sin(fw)',
+      'q = 1',
+      'cv = c.y*cp + c.z*sp',
+      'cw = c.z*cp - c.y*sp',
+      'tq = 0',
+      'cq = cw'].join('\n'), "(cp, sp): the angle ψ = tilt − fw as a direction. Everything is turned about the x axis by ψ before the square and back after it. (cv, cw): c's part in the turned flat page and its part off that page. cv goes into the line; cw is not read by anything below: it is added to the height at every step, by the + c. tq = 0 and q = 1: nothing leans, and the line lies in the turned flat page"),
+    off(math(['cp = 1', 'sp = 0', 'cv = c.y', 'cw = c.z', 'cq = cw'].join('\n'), "switch on: nothing is turned. The line is worked out from the flat part of c and the height of c is a plain height everywhere: the square's own solid, with the upright page left as the square draws it. The bulbs on the flat page are the same balls; on the upright page the heart comes to an edge with a frayed crest and no bulbs, and at 3 rounds a dent shows there. Every picture of a c on the flat page stays the same")),
+    off(math('cp = 1\nsp = 0\n' + old, "switch on: step 19's reading. The line lies in c's own plane and the page leans against it; no height of c is added. The bulbs of the Mandelbrot picture are then 1.5 to 2.2 times as long round the heart as along it")));
+  P.pre[1].note += ". Step 22: the first three nodes turn everything about the x axis by an angle read from c's tilt, and c's part off the turned page is a plain height. The tilt and the lean worked out further down are then 0: (kv, kw), (kev, kew) and (kiv, kiw) are all (1, 0)";
+  const swap = (n, from, to) => { if (!n.code.includes(from)) throw new Error('step 22: ' + from); n.code = n.code.replace(from, to); };
+  swap(P.iter[0].nodes[0], 'x = z.x\ny = z.y\nh = z.z\ng = z.w', 'x = z.x\ny = z.y*cp + z.z*sp\nh = z.z*cp - z.y*sp\ng = z.w');
+  P.iter[0].nodes[0].note += '. Step 22: (y, h) is the point turned about the x axis by ψ, the angle read from c';
+  swap(P.iter[6].nodes[0], 'z.y = q*vv + (1 - q)*ov\nz.z = q*ov + (1 - q)*vv', 'ry = q*vv + (1 - q)*ov\nrz = q*ov + (1 - q)*vv\nz.y = ry*cp - rz*sp\nz.z = ry*sp + rz*cp');
+  P.iter[6].note += '. Step 22: last of all the new point is turned back about the x axis by ψ';
+  P.iter[7].note = "c is added: its height too. Since step 22 that is the only way the part of c off the page goes into the rule: as a plain height, at every step. Nothing is added to the hidden number";
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2961,6 +3006,7 @@ const FORMULAS = {
   infl2s17: { name: 'Inflated on two pages, made symmetrical, step 17 (step 10\'s bulb on top and a solid that is its own mirror image left and right: the part across the line keeps its sign round the height axis and changes it everywhere else)', kind: 'old', fam: 'two', prog: infl2s17Prog, de: 2, deM: 2 },
   infl2s18: { name: 'Inflated on two pages, made symmetrical, step 18 (step 17 with bulbs back on the skin and on the bulb on top: the part across the line passes through 0 on one more surface between the pages, and round the top the height passes through 0 square to the line)', kind: 'now', fam: 'two', prog: infl2s18Prog, de: 2, deM: 2 },
   infl2s19: { name: 'Inflated on two pages, made symmetrical, step 19 (step 18 with round bulbs on the skin where it has dashes: no tongue, and inside a band round the plane through 0 square to the line the push back along the line is taken off between the pages)', kind: 'now', fam: 'two', prog: infl2s19Prog, de: 2, deM: 2 },
+  infl2s22: { name: 'Inflated on two pages, made symmetrical, step 22 (step 19 with the part of c off the page added as a plain height: the bulbs of the Mandelbrot picture are as thick as the square makes them)', kind: 'now', fam: 'two', prog: infl2s22Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'old', fam: 'two', prog: infl2tProg, de: 2, deM: 2 },
@@ -4350,11 +4396,16 @@ function rayAt(E, u, v) {
   const d = add(add(E.fwd, E.right, u * TAN), E.up, v * TAN), l = Math.hypot(...d);
   return { ro: E.pos, rd: [d[0] / l, d[1] / l, d[2] / l] };
 }
+// The side a cut takes away: beyond the plane for x and z (towards +x, towards +z), and on the near side for y
+// (towards -y, where the side view and the first view look from), so that the cut face is seen without turning.
 function cutPlane() {
   if (!S.cut) return [0, 0, 0, 0];
-  const s = S.cutFlip ? -1 : 1, n = [0, 0, 0]; n[S.cut - 1] = s;
+  const s = (S.cutFlip ? -1 : 1) * (S.cut === 2 ? -1 : 1), n = [0, 0, 0]; n[S.cut - 1] = s;
   return [n[0], n[1], n[2], S.cutPos * s];
 }
+// The plane the dot at c moves in: the plane of the cut when a cut is set (across x, y or z, at the cut's place),
+// else the plane chosen under Julia: c (flat at c's own z, upright at c's own y).
+function dotPlane() { const i = S.cut ? S.cut - 1 : (S.cPlane ? 1 : 2); return { i, at: S.cut ? S.cutPos : S.c[i] }; }
 
 // =====================================================================================================================
 // The lines of c, kept up to date (only a formula that has the node "The lines of c", or reads a table, asks for them)
@@ -4703,16 +4754,16 @@ class View {
     this.touch();
   }
 
-  // the cut: the one that is set, or, while the dot is held, the cut in the plane the dot moves in (flat, at the dot's
-  // z; upright, at the dot's y), open towards the eye. The Julia picture is cut the same way for as long: where the
-  // cut across that axis is set if one is, else at 0.
+  // the cut: the one that is set (the dot then moves in its plane), or, with no cut set and the dot held, the cut in
+  // the plane the dot moves in (flat, at the dot's z; upright, at the dot's y), open towards the eye. The Julia
+  // picture is then cut the same way for as long, at 0.
   cut() {
-    if (!VM.hold) return cutPlane();
+    if (!VM.hold || S.cut) return cutPlane();
     const E = eye(this.cam), i = S.cPlane ? 1 : 2, at = this.heldCutAt(), near = S.ortho ? E.fwd[i] < 0 : E.pos[i] > at, n = [0, 0, 0, near ? at : -at];
     n[i] = near ? 1 : -1;
     return n;
   }
-  heldCutAt() { const i = S.cPlane ? 1 : 2; return this.julia ? (S.cut === i + 1 ? S.cutPos : 0) : S.c[i]; }
+  heldCutAt() { return this.julia ? 0 : S.c[S.cPlane ? 1 : 2]; }
   uniforms(w, hh, o) {
     const gl = this.gl, E = eye(this.cam);
     gl.useProgram(this.prog); gl.bindVertexArray(this.vao);
@@ -4951,7 +5002,8 @@ class View {
     el.addEventListener('wheel', e => {
       e.preventDefault();
       if (this.hold) {                                                     // the dot is held: the wheel moves it off its plane
-        const p = S.c.slice(); p[S.cPlane ? 1 : 2] += (e.deltaY < 0 ? 1 : -1) * S.cInc;
+        const p = S.c.slice(), i = dotPlane().i; p[i] += (e.deltaY < 0 ? 1 : -1) * S.cInc;
+        if (S.cut) S.cutPos = p[i] = clamp(p[i], -2.5, 2.5);               // the cut goes with the dot
         setJuliaC(p); this.hold.still = performance.now(); return;
       }
       this.anim = null;
@@ -4964,11 +5016,12 @@ class View {
     c.target = add(add(c.target, E.right, -dx * w), E.up, dy * w);
   }
 
-  // ---- the dot at c, on the Mandelbrot picture. Dragged, it moves c in its plane (S.cPlane: the flat plane at its own
-  // z, or the upright plane at its own y), and the solid in front of that plane is taken away for as long as it is
-  // held (in both pictures: see cut). Held still, the view is made larger about it.
+  // ---- the dot at c, on the Mandelbrot picture. Dragged, it moves c in its plane (dotPlane: the plane of the cut when
+  // a cut is set; else S.cPlane, the flat plane at its own z or the upright plane at its own y, and the solid in front
+  // of that plane is taken away for as long as it is held, in both pictures: see cut). Held still, the view is made
+  // larger about it.
   makeDot() {
-    const d = this.dot = h('div', { class: 'cdot', title: 'c of the Julia picture. Drag it: it moves in the plane chosen under Julia: c. Hold it still and the view grows about it. With it held, the wheel moves it off that plane.' });
+    const d = this.dot = h('div', { class: 'cdot', title: 'c of the Julia picture. Drag it: it moves in the plane of the cut when a cut is set (Cut), else in the plane chosen under Julia: c. Hold it still and the view grows about it. With it held, the wheel moves it off that plane; a cut goes with it.' });
     d.hidden = true; this.el.append(d);
     d.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
@@ -4993,10 +5046,10 @@ class View {
     };
     d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
   }
-  // c goes to where the ray through a place of the picture meets the plane the dot moves in: the flat plane at c's
-  // own z, or the upright plane at c's own y
+  // c goes to where the ray through a place of the picture meets the plane the dot moves in: the plane of the cut
+  // when a cut is set, else the flat plane at c's own z or the upright plane at c's own y
   dragC(x, y) {
-    const R = this.rayPx(x, y), i = S.cPlane ? 1 : 2, at = S.c[i];
+    const R = this.rayPx(x, y), { i, at } = dotPlane();
     if (Math.abs(R.rd[i]) < 0.02) return;                                // the plane is seen edge on
     const t = (at - R.ro[i]) / R.rd[i]; if (!(t > 0)) return;
     const p = add(R.ro, R.rd, t); p[i] = at; setJuliaC(p);
@@ -5029,7 +5082,7 @@ class View {
     const g = this.octx, k = this.ok || 1, W = this.cw, H = this.ch;
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
     const play = playK == null ? '' : '<small>iteration ' + iterNow() + ' of ' + S.iter + '</small>';
-    const held = VM.hold ? '<small>' + (S.cPlane ? 'upright cut at y = ' : 'flat cut at z = ') + fmt(this.heldCutAt(), 5) + '</small>' : '';
+    const held = VM.hold ? '<small>' + (S.cut ? 'c moves in the cut at ' + 'xyz'[S.cut - 1] + ' = ' + fmt(S.cutPos, 5) : (S.cPlane ? 'upright cut at y = ' : 'flat cut at z = ') + fmt(this.heldCutAt(), 5)) + '</small>' : '';
     this.tag.innerHTML = (this.julia ? 'Julia<small>c = (' + S.c.map(v => fmt(v, 5)).join(', ') + ')</small>' : 'Mandelbrot') + held + play;
     const c = this.cam, E = eye(c);
     const project = p => {
@@ -5346,15 +5399,15 @@ function buildPanel() {
   button(js, 'Swap y and z of c', () => setJuliaC([S.c[0], S.c[2], S.c[1]]), "c's y and c's z change places: a c of the flat plane stands up (x, 0, y), and one that stands lies down again");
   const jb = h('div', { class: 'btns' }); sj.append(jb);
   const pb = button(jb, 'Pick c on the Mandelbrot', () => { S.dot = !S.dot; syncUI(); touchAll(); }, 'Shows or hides the yellow dot at c on the Mandelbrot picture');
-  const pl = button(jb, '', () => setCPlane(S.cPlane ? 0 : 1), "The plane the dot moves in. Flat: c's x and y change, at c's own z. Upright: c's x and z change, at c's own y. A click swaps the two; a view that sees the new plane edge on turns to face it");
-  const pshow = () => { pb.classList.toggle('on', S.dot); pl.textContent = S.cPlane ? 'Plane: upright (x, z) ⇄' : 'Plane: flat (x, y) ⇄'; pl.classList.toggle('on', !!S.cPlane); }; refreshTo.push(pshow); pshow();
-  sj.append(h('div', { class: 'hint' }, 'Drag the yellow dot: it moves in the plane the button names. While it is held, the solid in front of that plane is taken away and the picture in the plane shows' + (COARSE.matches ? '. Hold it still for 3 seconds and the view grows about it. A finger that rests on the Mandelbrot picture brings the dot under it.'
+  const pl = button(jb, '', () => setCPlane(S.cPlane ? 0 : 1), "The plane the dot moves in. While a cut is set (Cut) it is the plane of the cut: the dot moves over the cut face. With no cut it is one of two. Flat: c's x and y change, at c's own z. Upright: c's x and z change, at c's own y. A click swaps the two; a view that sees the new plane edge on turns to face it");
+  const pshow = () => { pb.classList.toggle('on', S.dot); pl.textContent = S.cut ? 'Plane: the cut across ' + 'xyz'[S.cut - 1] : (S.cPlane ? 'Plane: upright (x, z) ⇄' : 'Plane: flat (x, y) ⇄'); pl.classList.toggle('on', !S.cut && !!S.cPlane); }; refreshTo.push(pshow); pshow();
+  sj.append(h('div', { class: 'hint' }, 'Drag the yellow dot: it moves in the plane the button names. With a cut set (Cut) that is the plane of the cut, and the dot moves over the cut face. With no cut, the solid in front of the plane is taken away while the dot is held and the picture in the plane shows' + (COARSE.matches ? '. Hold it still for 3 seconds and the view grows about it. A finger that rests on the Mandelbrot picture brings the dot under it.'
     : '; the wheel moves the dot off the plane. Hold it still for 3 seconds and the view grows about it. Alt-click brings the dot to the pointer.')));
 
   // cut
   const sx = section('Cut', true);
   const cs = h('div', { class: 'seg' }); sx.append(cs);
-  const cuts = [['Nothing', 'The whole solid shows'], ['Across x', 'The solid beyond a plane across the x axis is taken away'], ['Across y', 'The solid beyond a plane across the y axis is taken away: the upright picture shows'], ['Across z', 'The solid above a plane across the z axis is taken away: the flat picture shows']]
+  const cuts = [['Nothing', 'The whole solid shows'], ['Across x', 'The solid beyond a plane across the x axis is taken away'], ['Across y', 'The solid in front of a plane across the y axis is taken away (the side towards −y, which the side view looks from): the upright picture shows'], ['Across z', 'The solid above a plane across the z axis is taken away: the flat picture shows']]
     .map(([t, tip], i) => button(cs, t, () => { S.cut = i; syncUI(); touchAll(); }, tip));
   refreshTo.push(() => cuts.forEach((b, i) => b.classList.toggle('on', S.cut === i)));
   range(sx, { label: 'At', min: -2.5, max: 2.5, step: 0.005, get: () => S.cutPos, set: v => { S.cutPos = v; } });
