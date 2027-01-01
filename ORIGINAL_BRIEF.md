@@ -420,6 +420,9 @@ three problems it names are what to work on next. What was done stands under the
 > underspecified, this has been on my mind for a while but I didn't mention it in previous approaches since I
 > wasn't sure if it's actually a problem or not and I wanted to focus on good vertical bulbs first)
 
+And a little later, word for word: "btw the yz bulbs aren't perfect, so don't take my earleir "good vertical bulbs
+and bulbs on bulbs" comment to apply to them, they seem stretched too".
+
 Notes on it, not the user's words:
 
 - **Done about the cleanup, 1 January:** the tool's working list holds the nine entries the user named: Inflated,
@@ -434,5 +437,8 @@ Notes on it, not the user's words:
   the vertical bulbs and the bulbs on bulbs are good and have to stay. (2) No surface bulbs on the Mandelbrot
   solid; the user takes it to be the same problem as the first, or related. (3) The rotated bulbs on the
   Mandelbrot solid look stretched, or a little longer than expected; the user was not sure it is a fault.
+- **Which bulbs are good.** The ones on the upright page: xz 90, xz 45 and its three partners, and the bulbs on
+  those bulbs. The bulbs between the pages (the yz places) are not: they are stretched too and belong to the
+  first problem.
 - **"Rotated bulbs"** is read as: the bulbs of the Mandelbrot solid that do not lie on the flat page, those on the
   upright page and on the diagonals, which are the flat picture's bulbs turned about the x axis.

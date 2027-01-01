@@ -971,6 +971,8 @@ the one it was made from, named as the next step. The old one stays until the us
   Mandelbrot solid, "most probably the same problem as the first one, or related somehow at least". (3) The
   rotated bulbs on the Mandelbrot solid "seem stretched out or a little long than expected"; the user was not sure
   it is a problem and had held it back to get good vertical bulbs first. `ORIGINAL_BRIEF.md` has the message.
+- The user, a little later: the bulbs between the pages (the yz places) are stretched too. "Good vertical bulbs
+  and bulbs on bulbs" means the bulbs on the upright page and the bulbs on them, not the yz bulbs.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
