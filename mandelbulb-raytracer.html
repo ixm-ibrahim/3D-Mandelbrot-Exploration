@@ -1809,6 +1809,69 @@ const infl2s18Prog = () => {
   return P;
 };
 
+// Step 19: step 18 with round bulbs on the skin in place of dashes. Step 18's tongue crosses the plane through 0
+// square to the line, and there two surfaces on which the part across the line is 0 meet: a place where the square
+// stretches one way only, and whatever is copied there is drawn out into a dash. So the tongue is taken out, and the
+// plane square to the line, which is crossed cleanly everywhere, is made to do the work: inside a band round that
+// plane the height's push back along the line is taken off between the pages, so that the plane is sent along the
+// upright page from the back end of the line nearly up to the top and back again, where step 18 sends it only a fifth
+// of the way. The bulbs it is sent to there are large (the one at xz 135, the flank of the one at xz 90), and a copy
+// of each stands on the skin on either side of the diagonal. The band ends 33 degrees from that plane, so the ends of
+// the line, where the other bodies of a cycle hang, are squared exactly as before. The cone round the height axis is
+// 25 degrees wide where step 18's is 30, so its rim is sent nearer to the back end of the line, where the bulbs are
+// small, and the crescents round the foot of the bulb on top shrink; its amount falls to 0 in a straight line.
+const infl2s19Prog = () => {
+  const P = infl2s18Prog();
+  const g = P.iter[2];
+  const rim = 'kc = sin(1.5707963*kq)\nkc = kc*kc';
+  if (!g.nodes[0].code.includes(rim)) throw new Error('step 19: the rim');
+  if (!g.nodes[0].code.includes('ins = (tt < 0.5)\nkq = min(max((tt - 0.5)/0.1, -1), 1)')) throw new Error('step 19: the cone');
+  g.nodes[0].code = g.nodes[0].code.replace(rim, 'kc = sqrt(kq*kq)').replace('ins = (tt < 0.5)\nkq = min(max((tt - 0.5)/0.1, -1), 1)', 'ins = (tt < 0.42)\nkq = min(max((tt - 0.42)/0.1, -1), 1)');
+  g.nodes[0].note += '. Step 19: the cone is 25 degrees wide (t = 0.42), and K falls to 0 at it in a straight line from both sides, so behind 0 the part across the line passes through 0 at a slope. K is 1 from t = 0.32 down and from t = 0.52 up: on the upright page between 59 and 71 degrees from the line';
+  const iW = g.nodes.findIndex(n => n.code && n.code.includes('(tt - 0.5)/0.3'));
+  if (iW < 0) throw new Error('step 19: the wide rim');
+  g.nodes[iW].code = g.nodes[iW].code.replace('(tt - 0.5)/0.3', '(tt - 0.42)/0.3');
+  g.nodes[iW].note = 'switch on: K falls to 0 over a range three times as wide, between t = 0.12 and t = 0.72. The bulbs that stand on the upright page between the front end of the line and the top are then flattened';
+  g.nodes.splice(1, 0,
+    off(math(['ins = (tt < 0.5)', 'kq = min(max((tt - 0.5)/0.1, -1), 1)', 'kc = sqrt(kq*kq)'].join('\n'), "switch on: step 18's cone of 30 degrees. Its rim is sent onto the upright page where the bulb xz 135 stands, and long crescents lie round the foot of the bulb on top; the rim of the narrower cone is sent nearer to the back end of the line, where the bulbs are small")),
+    off(math(['ins = (tt < 0.35)', 'kq = min(max((tt - 0.35)/0.1, -1), 1)', 'kc = sqrt(kq*kq)'].join('\n'), "switch on: a cone of 20 degrees. No crescents are left round the foot of the bulb on top; loose flakes hang beside it, and the Rabbit's two bulbs on top get ragged lobes")),
+    off(math(rim, "switch on: step 18's K, which touches 0 at the cone with no slope. The crescents round the foot of the bulb on top become a thin collar")));
+  const iL = g.nodes.findIndex(n => n.code === 'lam = 0');
+  if (iL < 0) throw new Error('step 19: the tongue');
+  g.nodes[iL].on = true;
+  g.nodes[iL].note = "no tongue. Step 18's tongue crosses the plane through 0 square to the line, where the part across the line is 0 already; where two such surfaces meet the square stretches one way only, and the bulbs copied there are dashes";
+  g.nodes.splice(iL + 1, 0, off(math('lam = 1.2*(1 - qa)/(qa + 0.3)', "switch on: step 18's tongue as well. The dashes come back, beside the round bulbs")));
+  g.note += ". Step 19: λ is 0, so nothing is left of the tongue, and K falls to 0 in a straight line";
+  const q = P.iter[3];
+  const iN = q.nodes.findIndex(n => n.on && n.code && n.code.includes('na = a*a - s'));
+  if (iN < 0) throw new Error('step 19: na');
+  q.nodes[iN].code = q.nodes[iN].code.replace('na = a*a - s', 'na = a*a - s + s*fld');
+  q.nodes.splice(iN, 0,
+    math(['hu = min(max((0.55 - qa)/0.25, 0), 1)',
+      'hq = hu*hu*(3 - 2*hu)',
+      'cd = (bq - wq)/sq',
+      'fld = hq*(1.0099505 - sqrt(cd*cd + 0.02))'].join('\n'), 'hq: 1 within 17 degrees of the plane through 0 square to the line (qa under 0.3), 0 beyond 33 degrees (qa over 0.55). cd: cos(2φ), 1 on the flat page, −1 on the upright page, 0 on the diagonal. fld: the share of the push back along the line that is taken off: 0 on both pages, rising in a straight line to 0.87 at the diagonal, rounded there over about 4 degrees'),
+    off(math('fld = 0', "switch on: nothing taken off, step 18's part along the line. The skin has fewer bulbs, and none beside the diagonals")),
+    off(math('fld = hq*(1 - cd*cd)', 'switch on: the share rises as sin²(2φ), flat at the diagonal. The plane square to the line then reaches the top of the upright page and turns back slowly, and the bulbs copied from there are drawn out into ribs')),
+    off(math('fld = 1.0099505 - sqrt(cd*cd + 0.02)', 'switch on: no band, the share taken off at every place along the line. The Basilica is covered with bulbs and its bodies get flat facets; the Rabbit and Twisted are swirled bands, because the ends of the line are then squared differently and the other bodies of a cycle are sheared')));
+  q.note += ". Step 19: the part along the line is a² − s·(1 − F). F is 0 on both pages and outside a band round the plane through 0 square to the line; inside the band it rises in a straight line with the angle about the line to 0.87 at the diagonal. That plane is then sent along the upright page from the back end of the line to within 8 degrees of the top and back, and is crossed cleanly all the way, so the bulbs that stand on that arc of the upright page are copied onto the skin whole and round";
+  return P;
+};
+
+// Step 20: step 19 with step 12's reading of the tilt: more pages where the bulbs of the Mandelbrot heart are
+// smaller. Steps 13 to 19 were built on step 10 and have its four pages for every bulb, eight rows with bare skin
+// between them. The reading is a node group of its own and does not touch the square, so it is taken over as it
+// stands. Every Julia picture of a c on a page or a diagonal is step 19's.
+const infl2s20Prog = () => {
+  const P = infl2s19Prog();
+  const g12 = infl2s12Prog().pre[1].nodes.find(n => n.type === 'group' && n.nodes.some(m => m.code && m.code.includes('w16 = ')));
+  const i = P.pre[1].nodes.findIndex(n => n.type === 'group' && n.nodes[0].code && n.nodes[0].code.includes('tf = sin(4*ta)/4'));
+  if (i < 0 || !g12) throw new Error('step 20: the tilt group');
+  g12.nodes.forEach(n => { if (n.note) n.note = n.note.replace('which is step 11: eight rows of bulbs', 'which is step 19: eight rows of bulbs'); });
+  P.pre[1].nodes[i] = g12;
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2856,6 +2919,8 @@ const FORMULAS = {
   infl2s16: { name: 'Inflated on two pages, made symmetrical, step 16 (one square for every c with step 10\'s bulb on top: a point and its opposite squared to one place, above and below the flat page not mirror images)', kind: 'now', prog: infl2s16Prog, de: 2, deM: 2 },
   infl2s17: { name: 'Inflated on two pages, made symmetrical, step 17 (step 10\'s bulb on top and a solid that is its own mirror image left and right: the part across the line keeps its sign round the height axis and changes it everywhere else)', kind: 'now', prog: infl2s17Prog, de: 2, deM: 2 },
   infl2s18: { name: 'Inflated on two pages, made symmetrical, step 18 (step 17 with bulbs back on the skin and on the bulb on top: the part across the line passes through 0 on one more surface between the pages, and round the top the height passes through 0 square to the line)', kind: 'now', prog: infl2s18Prog, de: 2, deM: 2 },
+  infl2s19: { name: 'Inflated on two pages, made symmetrical, step 19 (step 18 with round bulbs on the skin where it has dashes: no tongue, and inside a band round the plane through 0 square to the line the push back along the line is taken off between the pages)', kind: 'now', prog: infl2s19Prog, de: 2, deM: 2 },
+  infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'now', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
