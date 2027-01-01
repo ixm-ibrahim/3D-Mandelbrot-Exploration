@@ -2006,6 +2006,10 @@ place for place. Pictures: `docs/img/own-frame-mandelbrot.jpg`, `docs/img/own-fr
   taken of exactly 0 on the first step of a path that starts at 0, is now three multiplications (also in Inflated
   with a turned height); and a path whose numbers break is now read as "has left" from the number's own bits, on
   every chip (before, a chip was free to read it as "stays"). Not confirmed on the user's chip.
+  1 January 2027: `tools/chip-check` finds this entry among the six whose shader text breaks when a compiler
+  rearranges its divisions (see "A division on a graphics chip" under the renderer), with the same picture as
+  here: every path that starts at 0 broken, the Julia shape right. That is very likely the cause, and `dv` is the
+  repair. Not seen on the user's chip since.
 
 **Inflated with a turned height** (discarded on 29 December: the user found its surfaces hard to read for stray dust
 and saw no bulbs on them; Inflated in each bulb's own frame replaces it) is z·z + c on five numbers, added on 28 December: x, y, a height pair (h, u) and
@@ -2525,6 +2529,29 @@ stands up again.
   steps again, each at least long enough to reach the far side of the bounds with the steps that are left. A ray
   that ends within its steps is walked exactly as before. Counted against a picture with 2000 steps a ray, in the
   worst view found: 16 614 pixels of surface missing before, 601 after.
+- A division on a graphics chip (since 1 January 2027). A chip's compiler may rearrange arithmetic as if no number
+  were ever too small or too large. Step 18 of the symmetrical entry has sin²(2φ) = 4 · (b² ÷ s) · (w² ÷ s) with
+  s = b² + w² + 10⁻³⁰, two shares that are plain numbers between 0 and 1 at every place. Folded into one division
+  it is 4 · b² · w² ÷ (s · s), and where s is under about 10⁻¹⁹ the product s · s is 0 in 32-bit numbers: 0 ÷ 0,
+  not a number. A path with such a number counts as having left. So on such a chip the whole Mandelbrot picture
+  was gone (its path starts at 0, where s is 10⁻³⁰) and the Basilica was a thin shell (its cycle passes through 0,
+  and a path that settles on it comes within 10⁻¹⁰ of c's line after a few rounds), while the Rabbit and San Marco
+  were whole. The processor, which draws the pictures taken here, does the arithmetic as it is written and never
+  showed it. Every division a node writes is now `dv(a, b)` in the shader: a ÷ b + `uNZ`, where `uNZ` is a number
+  the page hands to the shader and the compiler therefore does not know. A sum with an unknown number cannot be
+  folded into the next division. `uNZ` is −0, the one number that changes nothing when it is added, so the text
+  says the same as before and every picture drawn here is the same pixel for pixel. No node of any approach was
+  changed. `docs/img/chip-fault.jpg`: step 18 with the two divisions written folded by hand, which draws here
+  what such a chip draws (a striped shell of a Basilica, no Mandelbrot picture), above the pictures as written.
+- `tools/chip-check/check.sh` is the check that found which entries had it. It takes the shader text the page
+  makes of an entry's nodes, turns it into C++ in 32-bit numbers, compiles it strictly and with rearranging
+  switched on (clang and gcc, with and without the assumption that no number is broken), and compares the fate of
+  the paths of a grid of places: the Mandelbrot picture, the Basilica, the Rabbit and San Marco. Without `dv` six
+  entries differ: steps 15, 18, 19, 20 and 21 of the symmetrical entry and step 2 of Inflated in each bulb's own
+  frame; each loses every place of the Mandelbrot picture and all but a few dozen of the Basilica's. With `dv`
+  none of the 39 entries it can read differs. It cannot read the entries that multiply whole points (both
+  Mandelbulbs, Roundy, Makin, Squarry, Inflated on two pages, Versions 1 and 2), and it is two compilers, not the
+  user's chip.
 - By walking, steps measured by three neighbours: the same walk, and the three neighbours say how long a step may
   be (the walk above takes that from the stretch along the radius). Twice the work; thin arms and small balls are
   not stepped over.
@@ -2555,7 +2582,7 @@ picture, and saves screenshots. The tools need Chrome or Edge and nothing else.
 | `build.py` | Joins `src/` into one page |
 | `squaring-lab.html` | The built page |
 | `docs/` | `vision.md`: the goal, the tests, and the state of the search. `img/`: its pictures |
-| `tools/` | `smoke.py`, `compare.py` and `shot.py` |
+| `tools/` | `smoke.py`, `compare.py` and `shot.py` for the lab. `chip-check/`: for the ray tracer, does an entry's shader text give the same solid when a graphics chip's compiler rearranges its arithmetic (`check.sh <key> ...`; needs node with playwright, python3, clang++ and g++) |
 | `mandelbulb-raytracer.html` | The Mandelbulb ray tracer: a page of its own, written by hand, not built from `src/` |
 | `learning-tool/` | The scripts that build the learning tool, a page that tells step by step how a flat fractal is grown into a 3D shape. Its own `README.md` says what is there and how to build it |
 

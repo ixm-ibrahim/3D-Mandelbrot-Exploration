@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December, eight times on 30 December, and thirteen times more by the thread that
+28 December, seven times on 29 December, eight times on 30 December, and fourteen times more by the thread that
 followed, the last time on 1 January 2027.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
@@ -923,6 +923,36 @@ the one it was made from, named as the next step. The old one stays until the us
 - Open after steps 19 to 21: as many skin bulbs as step 12 has; round ones on the Rabbit; one bulb at yz 45;
   the skin beside the bulbs of period 3 on the Mandelbrot heart, and more than eight rows on the ball round −1;
   Twisted; a frame not read from c.
+- The user, on steps 19 to 21, 1 January: no progress, or something is off. From step 18 on the Basilica is a
+  ghost on their screen and the Mandelbrot picture is not there at all. The Julia pictures of steps 19 to 21 look
+  alike; if the Mandelbrot picture changes while the Julia pictures stay, the two may not be tied together as
+  they had assumed. `ORIGINAL_BRIEF.md` has the message.
+- Found 1 January: the ghost is a fault of how a graphics chip does the arithmetic, not of the steps. A chip's
+  compiler may rearrange a rule's arithmetic. Where a step multiplies two shares that are each a division by the
+  same tiny number, the rearranged form is 0 ÷ 0 at the point 0 and next to c's line, and a path with such a
+  number counts as having left. The Mandelbrot picture's path starts at 0: all of it goes. A Julia set whose cycle
+  passes through 0 (the Basilica) loses its inside. The Rabbit and San Marco are not touched.
+  `docs/img/chip-fault.jpg` shows it, drawn here by writing the arithmetic the rearranged way by hand.
+- Found with it, by a check that is now in the repo (`tools/chip-check`): the tool's own shader text put through
+  two ordinary compilers with that rearranging switched on. Steps 15, 18, 19, 20 and 21 of the symmetrical entry
+  and step 2 of Inflated in each bulb's own frame lose the whole Mandelbrot picture and all but a sliver of the
+  Basilica. Step 17 and every other approach the check can read (it reads 39 of the 50) are drawn as written.
+- Repaired 1 January, in the tool, for every approach: a division written by a node can no longer be folded into
+  its neighbours. No approach's nodes were changed and every picture drawn here is the same as before. With the
+  repair every approach the check can read is drawn as written under every compiler tried. Not tested on the
+  user's chip; the user has not yet said whether their screen is mended.
+- So the user's answers to step 15 ("No that's not it") and to step 18 were given without a whole Basilica or
+  Mandelbrot picture on their screen. Nothing was changed on the strength of that.
+- The plain ball of 29 December (Inflated in each bulb's own frame on the user's chip, cause not found then) is
+  very likely the same fault: that entry is one of the six the check finds.
+- Answered 1 January, on the tie between the two pictures. The Julia pictures of steps 19, 20 and 21 are the
+  same on purpose: steps 20 and 21 change only how the height of c is read, and a named Julia set has a c with
+  no height. One program draws both pictures, but c goes into it two ways: as the + c, and in what the square
+  reads from c. Every bulb between the pages of the Mandelbrot heart since step 10 comes from the second way;
+  the bulbs on the skin of a Julia body come from the square. The user's doubt is right: steps 12, 20 and 21
+  dress the Mandelbrot picture and are no progress on the square.
+- Open after that: bulbs between the pages of the Mandelbrot heart that come from the square itself, so that a
+  change shows in both pictures or in neither.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -1226,6 +1256,12 @@ the one it was made from, named as the next step. The old one stays until the us
 - Do not pay c's height once a loop by its size alone. The sign and the turn it would have had are part of it.
 - A fault on the user's machine may not show here: pictures taken here are drawn on the processor. When the user
   says a picture looks wrong, ask for a screenshot before explaining it.
+- Before reporting a new step, run `tools/chip-check/check.sh` on it. A line that ends in DIFFERS is a step the
+  user may see as a ghost although every picture taken here is whole. Five steps went to the user that way.
+- When the user's answer to a step is short or puzzling, ask what their screen shows before building on the
+  answer. The answers to steps 15 and 18 were given to pictures that were not there.
+- A step whose Julia pictures of a c on a page are the same as the step before changes only what the rule reads
+  from c. Say so in the report, and do not count it as progress on the square.
 - A picture taken by script keeps a switch that an earlier picture of the same run set. Take switched pictures in a
   run of their own.
 - Do not look for a smooth version of Inflated on two pages in three numbers that is also symmetrical: it has rings.

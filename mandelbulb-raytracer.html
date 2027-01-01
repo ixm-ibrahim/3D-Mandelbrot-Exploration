@@ -292,7 +292,9 @@ const bin = (name, sym, g) => ({ name, n: 2, sym, f: (a, b) => '(' + a + g + b +
 // n: how many places it reads. sym: written between them. in/out: 'S' numbers only, 'P' points only (none: either, part by part)
 const OPS = {
   set: { name: 'Set', n: 1, f: a => a },
-  add: bin('Add', '+', '+'), sub: bin('Subtract', '−', '-'), mul: bin('Multiply', '×', '*'), div: bin('Divide', '÷', '/'),
+  add: bin('Add', '+', '+'), sub: bin('Subtract', '−', '-'), mul: bin('Multiply', '×', '*'),
+  // a ÷ b is written dv(a, b) in the shader (see dv there): a division that a graphics card's compiler cannot fold into its neighbours
+  div: { name: 'Divide', n: 2, sym: '÷', f: (a, b) => 'dv(' + a + ',' + b + ')' },
   pow: { name: 'Power', n: 2, sym: '^', f: (a, b, P) => (P ? 'pw4(' : 'pw(') + a + ',' + b + ')' },
   neg: { name: 'Negate', n: 1, fn: '−', f: a => '(-' + a + ')' },
   abs: fn1('Absolute value', 'abs'), sqrt: { name: 'Square root', n: 1, fn: 'sqrt', f: a => 'sqrt(max(' + a + ',0.0))' },
@@ -3694,8 +3696,18 @@ uniform vec4 uCut;                    // xyz: the cut plane's normal (0: no cut)
 uniform bool uPick;                   // write how far one ray goes, in place of the picture
 uniform vec2 uPickPx;
 uniform float uPickN;
+uniform float uNZ;                    // −0: added to a number it leaves the number as it is (see dv)
 
 // what the nodes are made of
+// a ÷ b, for every division a node writes. A graphics card's compiler may rearrange arithmetic as if no number were ever
+// too small or too large: (p ÷ s)·(q ÷ s) becomes p·q ÷ (s·s), one division less. Where s is tiny, s·s is 0 and the
+// result is 0 ÷ 0, not a number, although the two shares as they are written are plain numbers between 0 and 1. A path
+// whose numbers break has left, so such a rule lost every place whose path comes very near 0 or near its line: the
+// whole Mandelbrot picture (its path starts at 0) and the inside of any Julia set whose cycle passes through 0.
+// The compiler does not know what uNZ holds, so it cannot take the division out of the sum and fold it into the next
+// one; and uNZ is −0, the one number that changes nothing at all when it is added.
+float dv(float a,float b){return a/b+uNZ;}
+vec4 dv(vec4 a,vec4 b){return a/b+vec4(uNZ);}
 float pw(float x,float y){
   float a=abs(x),r=a>0.0?pow(a,y):(y>0.0?0.0:1.0);
   if(x<0.0){float n=floor(y+0.5);r=abs(y-n)<1e-5?(mod(n,2.0)==0.0?r:-r):0.0;}     // a negative number: whole powers only
@@ -4698,7 +4710,7 @@ class View {
     gl.uniform1f(this.u('uTan'), TAN); gl.uniform1f(this.u('uOrthoH'), E.orthoH);
     gl.uniform1i(this.u('uJulia'), this.julia ? 1 : 0);
     gl.uniform3fv(this.u('uC'), S.c);
-    gl.uniform1i(this.u('uIter'), iterNow()); gl.uniform1f(this.u('uBail'), S.bail);
+    gl.uniform1i(this.u('uIter'), iterNow()); gl.uniform1f(this.u('uBail'), S.bail); gl.uniform1f(this.u('uNZ'), -0);
     const arr = new Float32Array(64); (this.F || F).uni.forEach((get, i) => { const v = +get(); arr[i] = isFinite(v) ? v : 0; }); gl.uniform1fv(this.u('uP[0]'), arr);          // (the numbers of the formula this shader was made for)
     if ((this.F || F).lines) this.kit.bind(name => this.u(name));
     if (this.julia) { gl.uniform2i(this.u('uCyc'), Math.round(this.cyc[0]), Math.round(this.cyc[1])); gl.uniform4fv(this.u('uCycZ'), this.cyc.subarray(4, 8)); }
@@ -4784,7 +4796,7 @@ class View {
     const u = name => (name in this.cloc ? this.cloc[name] : (this.cloc[name] = gl.getUniformLocation(this.cprog, name)));
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.cfbo); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, 2, 1);
     gl.useProgram(this.cprog); gl.bindVertexArray(this.vao);
-    gl.uniform1i(u('uJulia'), 1); gl.uniform3fv(u('uC'), S.c); gl.uniform1i(u('uIter'), S.iter); gl.uniform1i(u('uColIter'), S.colIter); gl.uniform1f(u('uBail'), S.bail); gl.uniform1fv(u('uP[0]'), arr);
+    gl.uniform1f(u('uNZ'), -0); gl.uniform1i(u('uJulia'), 1); gl.uniform3fv(u('uC'), S.c); gl.uniform1i(u('uIter'), S.iter); gl.uniform1i(u('uColIter'), S.colIter); gl.uniform1f(u('uBail'), S.bail); gl.uniform1fv(u('uP[0]'), arr);
     if (G.lines) this.kit.bind(u);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 2, 1, gl.RGBA, gl.FLOAT, this.cyc);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);

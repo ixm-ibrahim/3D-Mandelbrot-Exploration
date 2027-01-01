@@ -13,7 +13,8 @@ Read it with three things in mind:
 - **Its mindset and its comments on Inflated on two pages still stand.** The thread ended on that entry's
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
   user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14, 15, 16
-  and 17, and on 1 January steps 18, 19, 20 and 21.
+  and 17, and on 1 January steps 18, 19, 20 and 21. Later on 1 January it repaired a fault in how the tool's
+  pictures come out on the user's graphics chip; no step was added for that.
 
 ## The message
 
@@ -353,4 +354,50 @@ Notes on it, not the user's words:
   the ball round −1 still carries eight rows.
 - **Not done:** as many skin bulbs as step 12 has; round ones on the Rabbit; one bulb exactly at yz 45 (step 19
   has one on either side); Twisted's ridges; a square whose frame is not read from c.
-- The user has not looked at steps 19, 20 and 21 yet.
+- The user looked at steps 19, 20 and 21 and answered (next section).
+
+## Comments of 1 January, on steps 19 to 21
+
+The user's message on the report of steps 19, 20 and 21, word for word. A repair of the tool was made for it, and
+no new step. What was done stands under the message.
+
+> Ok I think we're not making any progress, or something is off. Starting from step 18, the basilica is rendered
+> on my screen as this ghost or wispy form, and I can't see the Mandelbrot at all. Also, I don't see a huge
+> difference in the Julias between steps 19-21, so if e Mandelbrot is somehow changing while the Julia is staying
+> still (idk if this is true, just saying I don't see the difference yet), I'm concerned that the link between the
+> Mandelbrot and Julia may not be as strong as I assumed.
+
+Notes on it, not the user's words:
+
+- **What it says.** Three things. From step 18 on the Basilica is a ghost on the user's screen and the Mandelbrot
+  picture is not there at all. The Julia pictures of steps 19, 20 and 21 look alike. And a doubt: if a step
+  changes the Mandelbrot picture and leaves the Julia pictures alone, the two pictures are not tied together as
+  the brief takes them to be.
+- **The ghost was a fault of the drawing on the user's graphics chip, not of the steps.** Step 18 multiplies two
+  shares, each a division by the same number, and that number is tiny where a point is at 0 or next to c's line.
+  A chip's compiler may fold the two divisions into one; folded, the result there is 0 ÷ 0, which is no number,
+  and the tool counts a path with such a number as having left. The path of the Mandelbrot picture starts at 0,
+  so all of it went. The Basilica's cycle passes through 0, so its inside went and a thin shell stayed. The
+  Rabbit and San Marco come nowhere near and were drawn whole. `docs/img/chip-fault.jpg` shows what such a chip
+  draws, made here by writing the arithmetic the folded way by hand; it was sent to the user to compare with
+  their screen.
+- **Done about it, 1 January:** repaired in the tool for every approach at once. Every division a node writes is
+  now written so that a compiler cannot fold it into its neighbours. No approach's nodes were changed, and every
+  picture drawn here is the same as before.
+- **How it was tested.** Pictures taken here are drawn on the processor, which never showed the fault. So the
+  tool's own shader text was put through two ordinary compilers with that kind of rearranging switched on
+  (`tools/chip-check`). Before the repair: steps 15, 18, 19, 20 and 21, and step 2 of Inflated in each bulb's own
+  frame, lose the whole Mandelbrot picture and all but a sliver of the Basilica; step 17 and every other approach
+  the check can read do not. After it: every one is as written. **It was not tested on the user's chip.** The
+  user has not yet said whether their screen now shows the Basilica and the Mandelbrot picture.
+- **Step 15 had the same fault.** The user may never have seen step 15's Basilica and Mandelbrot picture whole.
+  Their answers to steps 15 and 18 were given without those pictures.
+- **The Julia pictures of steps 19, 20 and 21 are the same, on purpose.** Steps 20 and 21 change only how the
+  height of c is read, and a named Julia set has a c with no height. Step 19 differs from step 18 in the square,
+  and that shows in both pictures (the user saw step 18's Basilica only as a ghost).
+- **The doubt is right, and was told to the user so.** One program draws both pictures, but c goes into it in two
+  ways: as the + c, and in what the square reads from c (its line, its plane, how its height is read). Every bulb
+  between the pages of the Mandelbrot heart since step 10 comes from the second way. The bulbs on the skin of a
+  Julia body come from the square. So steps 20 and 21 dress the Mandelbrot picture and are no progress on the
+  square; of the three only step 19 changed the square.
+- **Not done:** a rule in which the bulbs between the pages of the Mandelbrot heart come from the square itself.

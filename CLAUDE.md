@@ -19,6 +19,15 @@ the file as it is (its head already carries what a page there needs), before
 reporting. Give that link in every response (the user, 30 December: "Can you
 link the artifact in each response please so I don't have to find out").
 
+Pictures taken here are drawn on the processor and cannot show a fault of the user's graphics chip. Before
+reporting a new step, run `tools/chip-check/check.sh` with its key; a line that ends in DIFFERS is a step the user
+may see as a ghost (the user, 1 January: "Starting from step 18, the basilica is rendered on my screen as this
+ghost or wispy form, and I can't see the Mandelbrot at all").
+
+Say in every report whether a step changes the square or only what the rule reads from c. A step of the second
+kind changes the Mandelbrot picture and no Julia picture of a c on a page (the user, 1 January: "I'm concerned
+that the link between the Mandelbrot and Julia may not be as strong as I assumed").
+
 Name a bulb the way the user agreed to on 31 December ("OK let's use those
 names"): the page it stands on and its angle round the body, as in xz 90 for
 the bulb on top. Use these names in every report and note.
