@@ -1949,6 +1949,89 @@ const infl2s22Prog = () => {
   return P;
 };
 
+// Step 23: step 22 with a new square, the folded square. Every square since step 13 has been a mix, by shares, of
+// two round rules: Inflated about the flat page (a height grows as much as the page does) and Inflated about the
+// upright page (the part across the line grows as much as the page does). Each of the two stretches the skin of a
+// body by the same amount every way, so a bulb it copies onto the skin is a round bulb. A mix by shares does not:
+// between the pages it stretches one way more than the other, and what is copied there is a dash, an oval or an
+// arc. In one coordinate the two round rules are the same rule but for a shift. With ζ = (|a|·w + i·r·|b|) ÷ s,
+// s = b² + w², and ω = ζ², a direction is sent to the direction whose own number is ω by the upright rule and to
+// the one whose number is ω + 1 by the flat rule; equal lengths in ω are equal angles on the skin, both before and
+// after. Nothing smooth gets from a shift of 0 to a shift of 1 without stretching unevenly. A fold does. Here the
+// shift is 0 where the real part of ω is above fd ÷ 2, 1 where it is below fd ÷ 2 − ½, and in the strip between it
+// is fd − 2·Re ω: the new direction there is the mirror image. Along the two creases the rule is continuous, and
+// everywhere else it stretches the skin evenly. Round the height axis the two rules disagree about the sign of the
+// part across the line (the flat rule changes it behind 0, the upright rule keeps it), as in steps 17 to 19. A
+// small cone there keeps the upright rule whole, so that the bulb on top is a faithful copy of the next body's end;
+// on the rim of the cone the part across the line falls to 0. Both pages are the flat square, exactly.
+// Written out, the flat rule is (a² − b², 2·a·b, 2·r·w) · r² ÷ (r² + w²) and the upright rule is
+// (a² − w², 2·r·b, 2·a·w) · r² ÷ (r² + b²). What the step costs in the Mandelbrot picture: between two rows of bulbs
+// a bulb's own cycle holds in a thin layer on the heart, and a band joins the bulbs of period 3 round the heart.
+// The upright rule keeps that cycle; the flat rule alone does not.
+const infl2s23Prog = () => {
+  const P = infl2s22Prog();
+  const g2 = P.iter[2], g3 = P.iter[3];
+  if (!g2.name.startsWith('What the part across the line is multiplied by') || !g3.name.startsWith('The square: (a² − b² − w²')) throw new Error('step 23: the groups of the square');
+  const old = g2.nodes.concat(g3.nodes).filter(n => n.on).map(n => n.code).join('\n');
+  P.iter[2] = grp('Where the point stands between the pages: ω', "a is the part along the line, b the part across it, w the size of the height, s = b² + w², r the distance from 0. ζ = (|a|·w + i·r·|b|) ÷ s and ω = ζ². On the upright page ω is a real number from 0 (the top) up; on the flat page it is a real number from −1 down; on the plane through 0 square to the line it runs from −1 (the flat page) to 0 (the top). Equal lengths in ω are equal angles on the skin of a ball round 0. Everything here is worked out from the point's direction alone, on numbers between 0 and 1, so that a point very near 0 or very near the line is read as exactly as any other", [
+    math(['aa = max(a, 0 - a)',
+      'ab = max(b, 0 - b)',
+      'mo = max(aa, max(ab, w)) + 1e-30',
+      'ax = aa/mo',
+      'bx = ab/mo',
+      'wx = w/mo',
+      'n3 = sqrt(ax*ax + bx*bx + wx*wx) + 1e-30',
+      'ah = ax/n3'].join('\n'), 'ah: the size of the part along the line as a share of the distance from 0 (|a| ÷ r), worked out after the point is divided by its largest part, so that no square is too small to hold'),
+    math(['mt = max(bx, wx) + 1e-30',
+      'b2 = bx/mt',
+      'w2 = wx/mt',
+      'n2 = sqrt(b2*b2 + w2*w2) + 1e-30',
+      'bh = b2/n2',
+      'wh = w2/n2',
+      'tau = mt*n2/n3',
+      'sh = tau*tau'].join('\n'), '(wh, bh): where the point stands round the line, as a direction: (1, 0) on the upright page, (0, 1) on the flat page. tau: how far the point is from the line as a share of its distance from 0, and sh = tau² = s ÷ r²'),
+    math(['zr = ah*wh',
+      'zi = bh',
+      'zd = zr*zr + zi*zi',
+      'xd = zr*zr - zi*zi',
+      'fv = 2*zr*zi',
+      'cal = xd/(zd + 1e-30)'].join('\n'), '(zr, zi) is ζ times tau. (xd, fv) is ω times sh, and zd is the size of ω times sh. cal is the cosine of the angle of ω: 1 on the upright page, −1 on the plane through 0 square to the line'),
+  ]);
+  P.iter[3] = grp('The folded square: the new direction is ω + shift', "Inflated about the upright page sends a direction to the one whose own number is ω; Inflated about the flat page to the one whose number is ω + 1. Each stretches the skin evenly. Here the shift is 0 near the upright page and 1 near the flat page, and in the strip between it rises twice as fast as ω falls: a fold, which stretches the skin evenly too. A bulb copied onto the skin is then a round bulb. The new point is r² from 0, as in the flat square", [
+    math(['fd = 0.04',
+      'rc = 0.1',
+      'rg = 0.03'].join('\n'), 'fd: where the fold lies. The shift is 0 where the real part of ω is above fd ÷ 2 and 1 where it is below fd ÷ 2 − ½. rc: the cone round the height axis, ω smaller than rc (about 18 degrees). rg: inside it, where the rule is Inflated about the upright page and nothing else (about 10 degrees)'),
+    off(math('fd = 0.24', 'switch on: the fold farther from the upright page. Its crease then cuts into the largest bulb that stands on the upright page, and the cut is copied onto every skin as flaps and ovals')),
+    off(math(['fd = 0.08', 'rc = 0.2', 'rg = 0.06'].join('\n'), 'switch on: a wider cone (about 24 degrees). Its rim is then sent across larger bulbs of the upright page, and long flaps lie round the foot of the bulb on top')),
+    math(['sho = min(max(fd*sh - 2*xd, 0), sh)',
+      'ins = (zd < rc*sh)',
+      'u1 = min(max((zd - rg*sh)/((rc - rg)*sh + 1e-30), 0), 1)',
+      'shi = u1*u1*min(max(fd - 2*rc*cal, 0), 1)*sh',
+      'shf = ins*shi + (1 - ins)*sho'].join('\n'), 'shf is the shift times sh. Outside the cone it is the fold, sho. Inside the cone it is shi: nothing near the height axis, so that the top of a body is sent to the back end of the line and the places round it are a faithful copy of the places round that end, and the fold\'s own value on the rim'),
+    math(['rk = sqrt(rc)',
+      'zl = sqrt(zd) - rk*tau',
+      'kp = min(max(zl, 0 - zl)/(0.04*tau + 1e-30), 1)',
+      'hh = 0.08*ins*4*u1*(1 - u1)*(zi*zi/(zd + 1e-30))'].join('\n'), 'kp: 0 on the rim of the cone and 1 a little way from it on either side. The part across the line is multiplied by it. Outside the cone the part across the line changes sign behind 0, as in the flat square; inside it keeps its sign, as in step 10; the two can meet only where it is 0. hh: inside the cone, a little is added to the part across the line on the plane through 0 square to the line, so that no place there is sent to the back end of the line'),
+    math(['xt = xd + shf',
+      'vt = kp*fv + hh*sh',
+      'nq = sqrt(xt*xt + vt*vt)',
+      'pp = nq + max(xt, 0 - xt)',
+      'pos = (xt >= 0)',
+      'vq = vt*vt/(pp + 1e-30)',
+      'nmx = pos*vq + (1 - pos)*pp',
+      'npx = pos*pp + (1 - pos)*vq',
+      'dq = nq + sh + 1e-30'].join('\n'), '(xt, vt) is the new direction\'s own number times sh: ω + shift. nq is its size. nmx and npx are its size minus and plus its real part, each written so that nothing small is taken from something large'),
+    math(['na = rr*(1 - 2*sh/dq)',
+      'sn = sign(b)*(ins + (1 - ins)*sign(a))',
+      'nb = rr*sn*sqrt(2*nmx)*tau/dq',
+      'gw = sqrt(2*npx)/dq',
+      'gain = rl*gw/(wh + 1e-30)'].join('\n'), 'the new direction as three numbers, r² from 0: na along the line, nb across it, and the height w times gain. On the flat page this is (a² − b², 2·a·b), on the upright page (a² − w², 2·a·w). sn: the sign of the part across the line'),
+    off(math(old, "switch on: step 22's square (step 19's): a mix of the two round rules by shares. Between the pages it stretches the skin more one way than the other, and the bulbs copied there are dashes, ovals and arcs")),
+  ]);
+  P.iter[4].note += '. Step 23: the folded square already gives a point r² from 0, so kk is 1';
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -3007,6 +3090,7 @@ const FORMULAS = {
   infl2s18: { name: 'Inflated on two pages, made symmetrical, step 18 (step 17 with bulbs back on the skin and on the bulb on top: the part across the line passes through 0 on one more surface between the pages, and round the top the height passes through 0 square to the line)', kind: 'now', fam: 'two', prog: infl2s18Prog, de: 2, deM: 2 },
   infl2s19: { name: 'Inflated on two pages, made symmetrical, step 19 (step 18 with round bulbs on the skin where it has dashes: no tongue, and inside a band round the plane through 0 square to the line the push back along the line is taken off between the pages)', kind: 'now', fam: 'two', prog: infl2s19Prog, de: 2, deM: 2 },
   infl2s22: { name: 'Inflated on two pages, made symmetrical, step 22 (step 19 with the part of c off the page added as a plain height: the bulbs of the Mandelbrot picture are as thick as the square makes them)', kind: 'now', fam: 'two', prog: infl2s22Prog, de: 2, deM: 2 },
+  infl2s23: { name: 'Inflated on two pages, made symmetrical, step 23 (step 22 with a folded square: between the pages the new direction is a mirror image, so the skin is stretched evenly and a bulb copied onto it is round)', kind: 'now', fam: 'two', prog: infl2s23Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'old', fam: 'two', prog: infl2tProg, de: 2, deM: 2 },

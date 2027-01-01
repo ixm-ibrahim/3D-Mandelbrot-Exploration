@@ -16,7 +16,8 @@ Read it with three things in mind:
   and 17, and on 1 January steps 18, 19, 20 and 21. Later on 1 January it repaired a fault in how the tool's
   pictures come out on the user's graphics chip; no step was added for that. After that the user cut the tool's
   working list down to nine entries and named three problems to take on next. Step 22 was made for the third of
-  them, and two changes to the interface were asked for and made (the last two sections).
+  them, and two changes to the interface were asked for and made. The user then said that step 22 mends the
+  stretch they meant and asked for step 23; step 23 was made for the first problem (the last three sections).
 
 ## The message
 
@@ -431,8 +432,8 @@ Notes on it, not the user's words:
   quarter-turned copy. The other 32 attempts stand with the discarded ones, in four dropdowns: the other steps
   and versions of Inflated on two pages; Inflated with vertical bulbs and the rules built on it; a height that
   pushes back or has a direction; the first attempts. No program was changed and every one can still be picked.
-- **A new step** went under step 19 as step 22 (20 and 21 are taken, and discarded). The next one goes under step
-  22 and is step 23.
+- **A new step** went under step 19 as step 22 (20 and 21 are taken, and discarded). Step 23 stands under step 22
+  since later on 1 January. The next one goes under step 23 and is step 24.
 - **Whether the repair mended the user's screen** was not said in so many words. The user kept steps 18 and 19 and
   speaks of bulbs on the Mandelbrot picture: read as, both now draw. Not confirmed.
 - **The three problems, in the user's order.** (1) Surface bulbs on the Julia bodies that are stretched or warped;
@@ -469,14 +470,16 @@ Notes on them, not the user's words:
   as: a bulb of the Mandelbrot solid is long round the heart. Measured in steps 10, 18 and 19 it is 1.5 to 2.2
   times as long round the heart as along the x axis (period 3: 0.34 by 0.19). In step 22 the bulb of period 3 is
   0.23 by 0.19. `docs/img/step22-round-bulbs.jpg` shows both with the sizes marked; it was sent to the user to
-  check the reading. The user has not yet said that this is what they meant.
+  check the reading. The user, on it: "yes that's the stretch I meant" (next section).
 - **Why the bulbs were long.** Since the discarded steps 7 and 8 a c off a page was handled by leaning the page, a
   reading of c, and the square never met a height of c. In step 22 the part of c off the page is added to the
   height at every step, as the + c, and a bulb is as thick as the square makes it.
 - **What kind of step 22 is.** It changes what the rule reads from c and not the square: the Mandelbrot picture
   changes, and every Julia picture of a c on a page is step 19's, pixel for pixel.
 - **What it showed about the first two problems.** With step 22's second switch on, the tool draws the square's
-  own Mandelbrot solid. Its flat page carries the bulbs; its upright page carries none, only a frayed crest. So the
+  own Mandelbrot solid. Its flat page carries the bulbs; its upright page carries none, only a frayed crest.
+  (Put right later on 1 January: exactly on its upright page that solid does hold the flat picture's bulbs, but
+  they have no thickness there, and the picture shows them as a crest. The next section has it.) So the
   bulbs on the upright page and the diagonals of the Mandelbrot solid have been the flat page's, laid there by a
   reading of c, and the missing surface bulbs of the Mandelbrot solid and the stretched bulbs between the pages of
   a Julia body are one fault of the square: what it does off its flat page.
@@ -486,3 +489,58 @@ Notes on them, not the user's words:
 - **New session or this one:** the user asked which. Answered: this one, while it runs; a new session reads the
   same three files and loses nothing that is written down, and the tools for measuring a bulb and for taking
   pictures by script are in the repo since 1 January (`tools/bulb-measure`, `tools/shots`).
+
+## Comments of 1 January, on step 22
+
+The user's message on the report of step 22, word for word. Step 23 was made for it. What was done stands under
+the message.
+
+> yes that's the stretch I meant, keep going on step 23
+
+Notes on it, not the user's words:
+
+- **What it confirms.** The reading of the third problem: a bulb of the Mandelbrot solid is long round the heart.
+  Step 22 stays.
+- **"Step 23"** is read as: go on to the next step, for the first of the three problems (stretched or warped
+  bulbs on the skin of the Julia bodies, the yz places included, with the bulbs on the upright page kept).
+- **Done about it, 1 January: step 23 in the tool, under step 22.** Step 22 with a new square, the folded square.
+  `docs/img/step23-folded-square.jpg` shows steps 22 and 23 side by side.
+- **Why the skin bulbs were stretched.** Every square since step 13 was a mix, by shares, of two round rules:
+  one that is right beside the flat page and one that is right beside the upright page. Each of the two
+  stretches the skin of a body by the same amount every way, so a bulb it copies onto the skin is round. The mix
+  does not: between the pages it stretches the skin more one way than the other, and what is copied there comes
+  out as a dash, an oval or an arc.
+- **What step 23 does about it.** It joins the two round rules by a fold and not by a mix. Near the upright page
+  it is the one rule, near the flat page the other, and in a strip between them the new direction is the mirror
+  image. A fold stretches the skin evenly too. Only a small ring round the top of a body is not even: it is what
+  keeps the bulb on top (xz 90) as it is in step 10.
+- **What step 23 draws.** Basilica: the same left and right and top and bottom; small round bulbs on the skin,
+  in dotted rows, and a few round bulbs of middle size round the foot of the bulb on top; none of step 22's
+  ovals, dashes and crescents; the bulb on top (xz 90) with bulbs all round it. San Marco: round bulbs of several
+  sizes all over the skin, where step 22 has arcs and crescents. Rabbit: on top of the middle body one bulb with a
+  smaller one beside it, as in steps 10 and 22; separate bodies; small round bulbs and a few short marks on the
+  skin, where step 22 has streaks and arcs. Rabbit standing: the same solid turned. Period 4 and Twisted: separate
+  bodies with round bulbs. Mandelbrot: smooth at 3 rounds, no seam at 4 and 6; at 80 rounds the round heart and
+  eight rows of bulbs, as in step 22, and a band (under "what it costs").
+- **What it does not draw.** Large bulbs between the pages. The bulbs on the Basilica's skin are small, and the
+  yz places carry small round bulbs only, where step 22 has a bulb of middle size, stretched, on either side of
+  each diagonal. Why: what stands on a body's skin between the pages is a copy of what stands on the next body's
+  upright page below its bulb on top, and that is small. Seen along the x axis a body of the Basilica is a little
+  eight-sided.
+- **What kind of step it is.** It changes the square, so both pictures change. Every Julia picture is new.
+- **What it costs.** In the Mandelbrot picture a thin band joins the bulbs of period 3 round the heart, from each
+  row to the next, and thin coloured layers lie on the heart beside each row; step 22 has neither. The bulbs of
+  the Mandelbrot solid are as long round the heart as in step 22 (period 3: 0.19 along the x axis, 0.24 round
+  the heart). The skin between the rows is as bare of bulbs as before.
+- **Why the band is there.** Between two rows a bulb's own cycle goes on holding in a thin layer on the heart.
+  The rule beside the upright page keeps it alive; the rule beside the flat page alone does not. Found by maps
+  drawn on the processor, with a tool that is in the repo since then (`tools/period-map`).
+- **A correction to what was said after step 22.** The square's own Mandelbrot solid (step 22's second switch)
+  does hold the flat picture's bulbs exactly on its upright page, in step 22's square and in step 23's. They have
+  no thickness across that page, so the solid shows a frayed crest there. What is missing is the thickness, not
+  the bulbs.
+- **Not done:** the second problem (bulbs on the skin of the Mandelbrot solid between the rows); the band; what is
+  left of the third problem (a bulb is still about a quarter longer round the heart than along it).
+- **The chip check** says OK for step 23. Its first writing did not pass: a point right beside c's line was read
+  from numbers too small to hold, and a rearranging compiler then sent it far off the line. The square is now
+  worked out from the point's direction alone.

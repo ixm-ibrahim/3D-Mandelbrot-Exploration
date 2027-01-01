@@ -128,7 +128,7 @@ on the name puts it away. The formula list has three parts, inside the list, and
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with;
 since 1 January 2027 the nine the user named: Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18 and 19 of
 Inflated on two pages made symmetrical, and Inflated with a quarter-turned copy; step 22, added later that day,
-stands under step 19),
+stands under step 19, and step 23 under step 22),
 attempts we have discarded
 (shut to begin with; since 1 January in groups, each a container of its own inside this part that opens and shuts
 with a click and is shut to begin with: **Inflated on two pages: its other steps and versions** (steps 1, 2, 4 to 8,
@@ -373,7 +373,7 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   1 January: "there are too many approaches in the 'attempts we are working on section', let's just keep what we're
   currently on and discard the rest". Steps 1, 2, 4, 11, 13 to 17, 20 and 21 went to the discarded attempts, where
   steps 5 to 8 already stood; all of them are in the group "Inflated on two pages: its other steps and versions".
-  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day. A new step goes under step 22 and is step 23.
+  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, and step 23 under step 22. A new step goes under step 23 and is step 24.
 - **The Airplane and the Dendrite are nearly empty, and that is the rule, not the drawing.** The user, 1 January:
   "I can barely see fractals like the dendrite and airplane, is this expected?" Yes. Counted on a grid of 48³ places
   at 24 rounds: 8 of 110 592 stay for the Airplane and none for the Dendrite, the same under every compiler of
@@ -1695,6 +1695,7 @@ solid along the x axis, the whole solid) and `docs/img/step22-switches.jpg` (its
   | round the heart, steps 5 and 6 | 0.0945 | 0.046 | 0.0395 | |
   | round the heart, step 4 | 0.090 | | | |
   | round the heart, step 22 | 0.1165 | 0.054 | 0.0435 | 0.029 |
+  | round the heart, step 23 | 0.121 | 0.054 | 0.041 | 0.029 |
 
   Step 3 has fins (0.049) and towers (0.088), Inflated 0.018. At 24 rounds step 19's bulb of period 3 is 0.12
   along x, 0.16 outward and 0.21 round the heart; at 80 rounds 0.10, 0.14 and 0.17.
@@ -1742,10 +1743,96 @@ solid along the x axis, the whole solid) and `docs/img/step22-switches.jpg` (its
   (cp = 1, sp = 0, the line from the flat part of c, c.z a plain height): G's own solid. Its flat page carries the
   same balls; on the upright page the heart comes to an edge with a frayed crest and no bulbs, and at 3 rounds a
   dent shows there. So the bulbs on the upright page and the diagonals of every step are the flat page's bulbs,
-  laid there by a reading of c: the square's own upright page does not draw them. (3) Step 19's reading.
+  laid there by a reading of c: the square's own upright page does not draw them. (Put right under step 23: cut
+  exactly on that page the bulbs are there, with no thickness.) (3) Step 19's reading.
 - **What it does not do.** The skin between the rows is as bare as before. The rows on the diagonals and on the
   upright page are still put there by ψ, which is read from c. The bulbs are a quarter thicker than balls. A Julia
   picture of a c between a page and a diagonal is as rough as step 19's, and different.
+
+**Inflated on two pages, made symmetrical, step 23** is step 22 with a new square, the folded square. Added on
+1 January, under step 22. Picture: `docs/img/step23-folded-square.jpg` (steps 22 and 23: the Basilica along the x
+axis, its bulb on top, San Marco, the Rabbit's bulb on top, the Mandelbrot solid at 80 rounds).
+
+- **What it is for.** The user, 1 January: "stretched/warped surface bulbs (while maintaining the good vertical
+  bulbs and bulbs on bulbs)", and a little later: "the yz bulbs aren't perfect [...] they seem stretched too".
+- **Why a copied bulb is stretched.** A bulb on a body's skin is a copy of what stands where the square sends that
+  place. The copy is round where the square stretches the skin by the same amount every way there (where it is
+  conformal on the ball of directions). Steps 13 to 22 mix two rules by shares; each of the two is conformal, the
+  mix is not.
+- **The two round rules, written out.** a is the part along the line, b the part across it, w the size of the
+  height pair, r² = a² + b² + w². Each gives a point r² from 0:
+  - the flat rule, G1: (a² − b², 2·a·b, 2·r·w) · r² ÷ (r² + w²). On the flat page (w = 0) it is the flat square.
+  - the upright rule, G2: (a² − w², 2·r·b, 2·a·w) · r² ÷ (r² + b²). On the upright page (b = 0) it is the flat
+    square.
+  A step off its own page grows by 2·r in both, as much as the page.
+- **One coordinate in which they differ by a shift.** s = b² + w², ζ = (|a|·w + i·r·|b|) ÷ s, ω = ζ². The upright
+  page is ω ≥ 0 (0 the top, ∞ the ends of the line); the flat page is ω ≤ −1; the plane through 0 square to the
+  line is −1 ≤ ω ≤ 0, with ω + 1 the squared sine of the angle from the flat page. For the new direction take
+  Y = X + i·V with N = |Y|: a′ = r²·(N − 1) ÷ (N + 1), |b′| = r²·sqrt(2·(N − X)) ÷ (N + 1),
+  w′ = r²·sqrt(2·(N + X)) ÷ (N + 1). Y = 0 is the back end of the line, Y = tan²(β ÷ 2) the upright page at the
+  angle β from the back end, Y < 0 the flat page. Then **G2 is Y = ω and G1 is Y = ω + 1.** ω and Y are conformal
+  coordinates of the two balls, so a shift of ω, or its mirror image, sends small circles to small circles.
+- **The fold.** Y = ω + shift, shift = clip(fd − 2·Re ω, 0, 1), fd = 0.04. That is G2 where Re ω ≥ fd ÷ 2, G1
+  where Re ω ≤ fd ÷ 2 − ½, and between them X = fd − Re ω, V = Im ω: the mirror image in the line Re ω = fd ÷ 2.
+  The rule is continuous along both creases and conformal off them. Next to the ends of the line the two creases
+  are the diagonals between the pages. The strip is sent to fd ÷ 2 ≤ X ≤ fd ÷ 2 + ½, so that part of the next
+  body (on its upright page: from its back end up to the foot of its bulb on top, which begins at Y ≈ 0.54 on the
+  Basilica) is copied three times, and everything else once.
+- **The cone.** Round the height axis G1 changes the sign of b′ behind 0 (b′ = 2·a·b) and G2 keeps it
+  (b′ = 2·r·b). Step 10's bulb on top needs the second, the flat page the first, and the two can meet only where
+  b′ is 0 and the place is sent onto the upright page (a crossing onto the flat page is a tear). Inside |ω| < rc
+  = 0.1 (about 18° from the height axis): shift = u²·clip(fd − 2·rc·cos(arg ω), 0, 1) with
+  u = clip((|ω| − rg) ÷ (rc − rg), 0, 1) and rg = 0.03, which is G2 alone inside |ω| < rg and the fold's own value
+  on the rim; V is multiplied by kp = min(|sqrt|ω| − sqrt(rc)| ÷ 0.04, 1), which is 0 on the rim; and
+  0.08·4·u·(1 − u)·sin²(arg ζ) is added to V, which keeps the plane through 0 square to the line off Y = 0. The
+  sign of b′ is sign(b) inside the cone and sign(a·b) outside. The cone is the one place that is not conformal.
+- **How it is worked out.** From the point's direction alone. With ah = |a| ÷ r, (bh, wh) = (|b|, w) ÷ sqrt(s) and
+  sh = s ÷ r², the node carries zr + i·zi = ah·wh + i·bh, whose square is ω·sh, and every later number times sh.
+  No size is squared twice. The first writing (|a|·w + i·r·|b| and s² as they stand) did not pass the chip check:
+  next to the line s² fell below what a number can hold, a rearranging compiler kept some of the products and
+  lost others, and a point 1e-10 above the line was sent 60° away from it.
+- **What it draws.** Basilica: the same left and right and top and bottom; small round bulbs in dotted rows on
+  the skin, a few round ones of middle size round the foot of the bulb on top, none of step 22's ovals, dashes
+  and crescents; the bulb on top (xz 90) with bulbs all round it; seen along the x axis a body is a little
+  eight-sided. San Marco: round bulbs of several sizes all over the skin, where step 22 has arcs and crescents.
+  Rabbit: on top of the middle body one bulb with a smaller one beside it, as in steps 10 and 22; separate
+  bodies; small round bulbs and a few short marks on the skin. Rabbit standing: the same solid turned. Period 4
+  and Twisted: separate bodies with round bulbs. Mandelbrot: smooth at 3 rounds with a few coloured specks, no
+  seam at 4 and 6, at 80 rounds the round heart and eight rows of bulbs, and a band (below). The chip check says
+  OK.
+- **The measurement** (`tools/bulb-measure/measure.sh infl2s23`, 300 rounds; the same on the flat page, the
+  diagonal and the upright page). Period 3: 0.098 and 0.093 along the x axis, 0.0935 outward, 0.121 round the
+  heart. Period 4: 0.046 and 0.0435, 0.045, 0.054. Period 5 (2/5): 0.039, 0.043, 0.041. Period 5 (1/5): 0.024,
+  0.0275, 0.029. Much as step 22.
+- **The band.** At 80 rounds a thin band in the colour of period 3 joins the bulbs of period 3 round the heart,
+  and thin layers in other colours lie beside each row. `tools/period-map/map.sh infl2s23 <dir>` maps it: at
+  x = −0.1226, from the flat page to the diagonal, a layer of period 3 about 0.01 thick lies about 0.03 above the
+  heart's skin all the way; step 22 has none. Its cycle at the tilt 22.5°, 0.652 from the x axis, is
+  (0.018, 0.260, −0.140, −0.092), (−0.520, 0.395, 0.238, 0.251), (−0.178, 0.631, 0.282, −0.065): the bulb's own
+  cycle, with a height pair 0.2 to 0.3 long. Measured from c's line the three points have w > |b|
+  (ω = −0.06 + 0.99·i, 0.38 + 6.6·i, 0.26 + 2.9·i), so two of them are squared by G2 and one in the strip.
+  Mapped with one thing changed: G2 everywhere outside the cone, a thick ring of period 3 round the
+  heart; G1 everywhere outside the cone, no band and pinched bulbs; the fold at Re ω = −0.2, 0.12 and 0.3, or the
+  strip taken out (a tear), the band stays, and at 0.3 lumps stand in it between the rows; G1 taking over where
+  |ω| is above 4 to 12, 8 to 24 or 16 to 48, the band stays; one number for the height, no heart between the
+  pages.
+- **The square's own solid, cut exactly on its pages** (step 22's second switch, mapped on the half planes at the
+  tilts 0°, 45° and 90°; steps 22 and 23 alike). On the flat page: the flat picture. On the upright page: the flat
+  picture as well, with its bulbs, but for the front of the heart, which is cut off and frayed right of about
+  x = ¼, where c's line leaves the x axis. On the diagonal: the heart and the ball round −1, no bulb. So the crest the solid shows on its upright
+  page is the flat picture's bulbs without thickness. A guess at why, not tested: the sign of a height sits in
+  the pair, and the pair is turned by the angle of (a, b); on the upright page that angle is 0 or π, and a little
+  beside the page, near the height axis, it is anything.
+- **Switched-off nodes.** (1) fd = 0.24: the crease is sent to X = 0.62, into the largest bulb of the upright
+  page, and the cut is copied onto every skin as flaps and ovals. (2) fd = 0.08, rc = 0.2, rg = 0.06: a cone of
+  about 24°; its rim is sent across larger bulbs of the upright page and long flaps lie round the foot of the
+  bulb on top. (3) Step 22's square: step 22, pixel for pixel (Basilica from the side, the Rabbit's bulb on top,
+  the Mandelbrot solid at 80 rounds: no pixel of the picture differs).
+- **What kind of step it is.** It changes the square. Both pictures change, and every Julia picture is new.
+- **What it does not do.** No large bulb stands between the pages: the bulb on top of the next body lies above
+  the strip that is copied three times, and with the fold moved up to take it in, its mirrored copy lands on the
+  upright page itself. The band. The skin between the rows of the Mandelbrot solid is as bare of bulbs as before.
+  The fold's place, the cone's size, the width of its rim and the size of its hump are chosen by hand.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
@@ -2672,17 +2759,21 @@ draws the same picture every time, so any difference is a real change.
 `tools/shot.py` drives the page from the command line or from Python: it runs JavaScript in it, waits for the
 picture, and saves screenshots. The tools need Chrome or Edge and nothing else.
 
-For the ray tracer (`mandelbulb-raytracer.html`) there are three tools of its own, which need node with playwright,
+For the ray tracer (`mandelbulb-raytracer.html`) there are four tools of its own, which need node with playwright,
 python3, clang++ and g++:
 
     tools/chip-check/check.sh <key> ...        # the same solid when a graphics chip rearranges the arithmetic?
     tools/bulb-measure/measure.sh <key> [rounds]   # is a bulb of the Mandelbrot solid a ball?
+    tools/period-map/map.sh <key> <out dir> [rounds]   # which cycle holds where: round the heart, and on three pages
     node tools/shots/shot.js jobs.json [out dir]   # pictures of the page taken by script
 
 `measure.sh` prints, for four bulbs of the Mandelbrot heart on the flat page, the diagonal and the upright page, the
 bulb's half widths along the x axis, outward and round the heart; a ball has one number. `shot.js` draws a list of
 views (formula, picture, rounds, camera, and a patch that switches nodes) and saves them; its head says how a job
-is written. Pictures taken this way are drawn on the processor.
+is written. Pictures taken this way are drawn on the processor. `map.sh` draws four maps of an entry's Mandelbrot
+solid on the processor, coloured by the period of the cycle the run of 0 settles on: one unrolled round the x axis
+at the bulb of period 3, from the flat page to the diagonal (a band that joins two bulbs round the heart shows
+there as pink between the two ends), and the half planes on the flat page, the diagonal and the upright page.
 
 ## Layout
 
@@ -2692,7 +2783,7 @@ is written. Pictures taken this way are drawn on the processor.
 | `build.py` | Joins `src/` into one page |
 | `squaring-lab.html` | The built page |
 | `docs/` | `vision.md`: the goal, the tests, and the state of the search. `img/`: its pictures |
-| `tools/` | `smoke.py`, `compare.py` and `shot.py` for the lab. `chip-check/`: for the ray tracer, does an entry's shader text give the same solid when a graphics chip's compiler rearranges its arithmetic (`check.sh <key> ...`; needs node with playwright, python3, clang++ and g++) `bulb-measure/`: for the ray tracer, how wide a bulb of an entry's Mandelbrot solid is along the x axis, outward and round the heart (`measure.sh <key>`). `shots/`: for the ray tracer, pictures taken by script (`shot.js`) |
+| `tools/` | `smoke.py`, `compare.py` and `shot.py` for the lab. `chip-check/`: for the ray tracer, does an entry's shader text give the same solid when a graphics chip's compiler rearranges its arithmetic (`check.sh <key> ...`; needs node with playwright, python3, clang++ and g++) `period-map/`: for the ray tracer, maps of an entry's Mandelbrot solid coloured by the period of the cycle that holds (`map.sh <key> <out dir>`). `bulb-measure/`: for the ray tracer, how wide a bulb of an entry's Mandelbrot solid is along the x axis, outward and round the heart (`measure.sh <key>`). `shots/`: for the ray tracer, pictures taken by script (`shot.js`) |
 | `mandelbulb-raytracer.html` | The Mandelbulb ray tracer: a page of its own, written by hand, not built from `src/` |
 | `learning-tool/` | The scripts that build the learning tool, a page that tells step by step how a flat fractal is grown into a 3D shape. Its own `README.md` says what is there and how to build it |
 

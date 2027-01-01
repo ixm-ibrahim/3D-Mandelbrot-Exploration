@@ -24,6 +24,10 @@ reporting a new step, run `tools/chip-check/check.sh` with its key; a line that 
 may see as a ghost (the user, 1 January: "Starting from step 18, the basilica is rendered on my screen as this
 ghost or wispy form, and I can't see the Mandelbrot at all").
 
+Before reporting a step that changes the square, map its Mandelbrot solid between two rows of bulbs:
+`tools/period-map/map.sh` with its key. Pink between the two ends of the first map is a band round the heart, which
+no whole view and no measurement of a bulb shows (step 23 went into the tool with one).
+
 Before calling a bulb of the Mandelbrot solid round, measure it: `tools/bulb-measure/measure.sh` with the step's key
 (the user, 1 January: "the rotated bulbs on the mandelbrot seem wrong a little, like they seem stretched out or a
 little long than expected"). Pictures by script: `tools/shots/shot.js`.
@@ -35,7 +39,8 @@ that the link between the Mandelbrot and Julia may not be as strong as I assumed
 The user chose what stands in the tool's working list on 1 January ("let's just keep what we're currently on and
 discard the rest"): Inflated, Inflated on two pages, Inflated with a quarter-turned copy, and steps 3, 9, 10, 12, 18
 and 19. Do not move a discarded attempt back. Step 22 stands under step 19 since later that day, made for the user's
-third problem and not yet looked at by them. A new step goes under step 22 and is step 23.
+third problem (the user, on it: "yes that's the stretch I meant, keep going on step 23"). Step 23 stands under step
+22, made for the first problem and not yet looked at by them. A new step goes under step 23 and is step 24.
 
 Name a bulb the way the user agreed to on 31 December ("OK let's use those
 names"): the page it stands on and its angle round the body, as in xz 90 for
