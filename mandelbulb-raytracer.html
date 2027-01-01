@@ -2071,6 +2071,50 @@ const infl2s24Prog = () => {
   return P;
 };
 
+// Step 25: step 24 with nothing chosen by hand in its fold. Steps 23 and 24 carried five numbers: where the fold
+// lies (0.04), the cone round the height axis (0.1, 0.03), the width of its rim (0.04) and a small term beside it
+// (0.08). All five belonged to one device, the cone, made for one thing: the pair of bulbs on top of the Rabbit's
+// middle body (step 10's). Inside the cone the sideways part keeps its sign behind 0, outside it changes sign, and
+// on the rim between the two it is squeezed to nothing. The rim is what cut the bulbs on top of the Rabbit. Here
+// the cone is gone and the fold lies where it has to. Written with ω (the point's place between the pages) and T
+// (the new direction's own number): T = ω where the real part of ω is 0 or more, T = −(ω mirrored) where it lies
+// between −½ and 0, T = ω + 1 below −½. Why 0: it is the one place for the fold at which the plane through 0
+// square to the line is sent into the upright page all the way from the top to the flat page, so the sideways part
+// is 0 there and can change sign behind 0 with no tear and no squeeze. The top of a body is then sent exactly to
+// the back end of the line, the fold's first crease leaves the top along the two upright diagonals, and the second
+// is the diagonal plane between the pages. A point and the point opposite it go to one place everywhere. What it
+// costs: round the top of a body the rule copies the quarter of the next body's end that lies within 45 degrees of
+// the upright page, four times. Where the next body carries one bulb straight on (the Basilica), that is the whole
+// bulb. Where it carries two bulbs side by side in the flat page (the Rabbit, three bodies at every meeting
+// place), neither lies in that quarter, and a small nub stands on top where steps 10 and 24 have the pair. The
+// cone is the first switch. Tried for this step and not kept (all on the processor and in the tool by patch): the
+// sideways part keeping its sign behind 0 next to the upright page with a tear at the fold's crease, for the fold
+// at three places (no band even without the lift; frayed solids off the x axis); the same with the change made
+// smoothly, by the angle seen from the place on the diagonal, or by the point's shares between the pages (needles
+// and tents on the Rabbit, a striped Mandelbrot solid).
+const infl2s25Prog = () => {
+  const P = infl2s24Prog();
+  const g3 = P.iter[3];
+  if (!g3.name.startsWith('The folded square') || g3.nodes.length !== 12 || !g3.nodes[7].on || !g3.nodes[7].code.startsWith('e1 = ')) throw new Error('step 25: the folded square');
+  const n = g3.nodes;
+  const cone = [n[0].code, n[3].code, n[4].code].join('\n');
+  const lift = n[7];
+  lift.note = 'Between the pages the height grows a little more: it is multiplied by 1 + e1·e2. e1 is the share of the new direction that lies across the line, e2 the share that is height (both as squares). On either page one of the two is 0. This is the one thing left in the square that is a choice and does not follow from the rest: without it the Mandelbrot picture has a band round the heart (the next switch)';
+  g3.nodes = [
+    math(['sho = min(max(0 - 2*xd, 0), sh)',
+      'ins = 0',
+      'shf = sho'].join('\n'), 'Step 25. shf is the shift times sh: 0 where the real part of ω is 0 or more, 1 where it is −½ or less, and between the two it rises so that the new direction is the mirror image. No number is chosen: 0 is the one place for the fold at which the plane through 0 square to the line is sent into the upright page all the way, so that the part across the line can change sign behind 0 without a tear and without being squeezed. ins = 0: there is no cone'),
+    math(['kp = 1',
+      'hh = 0'].join('\n'), 'Step 25. Nothing is squeezed: the part across the line is multiplied by 1 everywhere'),
+    off(math(cone, "switch on: step 24's fold and cone (the numbers 0.04, 0.1, 0.03, 0.04 and 0.08). Inside the cone the part across the line keeps its sign behind 0, and the pair of bulbs is back on top of the Rabbit's middle body, cut by the cone's rim as in step 24")),
+    n[5], n[6], lift,
+    off(math('gain = rl*gw/(wh + 1e-30)', 'switch on: no lift. The bodies of a Julia solid are rounder where they meet; the band is back in the Mandelbrot picture, from each bulb of period 3 to the next round the heart')),
+    n[11],
+  ];
+  g3.note += '. Step 25: the fold lies at 0 and there is no cone, so no number in the fold is chosen by hand';
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -3131,6 +3175,7 @@ const FORMULAS = {
   infl2s22: { name: 'Inflated on two pages, made symmetrical, step 22 (step 19 with the part of c off the page added as a plain height: the bulbs of the Mandelbrot picture are as thick as the square makes them)', kind: 'now', fam: 'two', prog: infl2s22Prog, de: 2, deM: 2 },
   infl2s23: { name: 'Inflated on two pages, made symmetrical, step 23 (step 22 with a folded square: between the pages the new direction is a mirror image, so the skin is stretched evenly and a bulb copied onto it is round)', kind: 'now', fam: 'two', prog: infl2s23Prog, de: 2, deM: 2 },
   infl2s24: { name: 'Inflated on two pages, made symmetrical, step 24 (step 23 without its band round the Mandelbrot heart: between the pages a height grows a little more)', kind: 'now', fam: 'two', prog: infl2s24Prog, de: 2, deM: 2 },
+  infl2s25: { name: 'Inflated on two pages, made symmetrical, step 25 (step 24 with nothing chosen by hand in its fold: no cone round the height axis, and the fold where the rule itself puts it)', kind: 'now', fam: 'two', prog: infl2s25Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'old', fam: 'two', prog: infl2tProg, de: 2, deM: 2 },

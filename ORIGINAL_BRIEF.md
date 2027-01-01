@@ -18,8 +18,9 @@ Read it with three things in mind:
   working list down to nine entries and named three problems to take on next. Step 22 was made for the third of
   them, and two changes to the interface were asked for and made. The user then said that step 22 mends the
   stretch they meant and asked for step 23; step 23 was made for the first problem. The user answered its report
-  with "Ok keep going", and step 24 was made to take out the band that step 23 had put round the Mandelbrot heart
-  (the last four sections).
+  with "Ok keep going", and step 24 was made to take out the band that step 23 had put round the Mandelbrot heart.
+  The user found step 24 better, with bulbs cut off or missing on the upright page and a number chosen by hand
+  that did not sit right; step 25 was made for that (the last five sections).
 
 ## The message
 
@@ -587,3 +588,54 @@ Notes on it, not the user's words:
   own, a little off its flat page, and the square has nothing there that makes a bulb. The band was the one thing
   it did make there, and it was a ring, not a bulb.
 - **The chip check** says OK for step 24.
+
+## Comments of 1 January, on step 24
+
+The user's message on the report of step 24, word for word. What was done stands under the message.
+
+> OK looks better, but now some bulbs look cut off (like the vertical bulbs in the rabbit) and others missing (like
+> the vertical bulbs in the twisted), and lots of surface bulbs are still warped/stretched. And idk if I'm
+> understanding it right, but you framing some constant as a hand-picked value to change seems counter-intuitive
+
+Notes on it, not the user's words:
+
+- **What it says.** Four things. Step 24 looks better. Some bulbs on the upright page are now cut off (the Rabbit's)
+  and some are missing (Twisted's). Many bulbs on the skin are still warped or stretched. And a number chosen by
+  hand does not fit a rule that is meant to be found, not tuned.
+- **Is the user right about the number: yes.** Steps 23 and 24 carried five numbers chosen by hand in the fold
+  (where the fold lies, the size of a cone round the height axis in two parts, the width of its rim, a small term
+  beside it) and a sixth for how much more the height grows. None of them came out of the rule.
+- **Done about it, 1 January: step 25 in the tool, under step 24.** Step 24 with no cone, and the fold at the one
+  place that the rule itself fixes. The five numbers of the fold are gone. `docs/img/step25-no-numbers.jpg` shows
+  steps 24 and 25 side by side.
+- **What the five numbers were for.** One device, the cone, made for one thing: the pair of bulbs on top of the
+  Rabbit's middle body (xz 90), step 10's. Inside the cone the sideways part keeps its sign behind 0, outside it
+  changes sign, and on the rim between the two it is squeezed to nothing. The rim is what cut the bulbs on top of
+  the Rabbit.
+- **What step 25 draws.** Basilica and San Marco: step 24's solids, a little cleaner: the same left and right and
+  top and bottom, round bulbs on the skin, the bulb on top (xz 90) whole with bulbs all round it. Rabbit, Rabbit
+  standing, Twisted, period 4: clean separate bodies with rows of small round bulbs, and nothing cut. Mandelbrot:
+  the round heart and eight rows, no band, the bulb of period 3 0.19 along the x axis and 0.21 round the heart, as
+  in step 24; at 3 and 4 rounds step 24's pictures.
+- **What it costs, and it is the thing the user asked for.** The pair of bulbs on top of each of the Rabbit's
+  bodies is gone: a small nub stands there. Twisted has no bulbs on top either. So the cut bulbs are not mended:
+  they are taken away with what cut them. The first switch of step 25 puts the cone back, and with it the pair,
+  cut as in step 24.
+- **Why, in plain words.** Round the top of a body the rule copies what stands round the far end of the next
+  body. With every place stretched evenly and no tear, it can copy only the quarter of that end which lies
+  within 45 degrees of the upright page, four times over. On the Basilica the next body carries one bulb straight
+  on, inside that quarter: a whole bulb on top. On the Rabbit three bodies meet at every meeting place, so the
+  next body carries two bulbs side by side in the flat page, outside that quarter: a nub. To copy the two, the
+  sideways part has to keep its sign behind 0 round the top, and to be the flat fractal it has to change sign on
+  the flat page; between the two it has to pass through nothing somewhere. Where and how widely is the number.
+- **Tried for it and not kept** (eight rules, in the tool by patch): the change made by a tear at three places
+  (frayed solids off the x axis), and made smoothly in three ways (needles and tents on the Rabbit, a striped
+  Mandelbrot solid).
+- **What kind of step it is.** It changes the square, so both pictures change.
+- **One number is left.** How much more the height grows between the pages (step 24's lift). It is written with
+  no strength in it, but its form is still a choice. Without it the band is back round the Mandelbrot heart (the
+  second switch).
+- **Not done:** whole bulbs on top of the Rabbit and of Twisted; bulbs on the skin of the Mandelbrot solid between
+  the rows. Next to try for the first: a hidden partner for the sideways part that is used only where the
+  sideways part changes its way, so that it turns there instead of being squeezed.
+- **The chip check** says OK for step 25.

@@ -43,8 +43,14 @@ discard the rest"): Inflated, Inflated on two pages, Inflated with a quarter-tur
 and 19. Do not move a discarded attempt back. Step 22 stands under step 19 since later that day, made for the user's
 third problem (the user, on it: "yes that's the stretch I meant, keep going on step 23"). Step 23 stands under step
 22, made for the first problem (the user, on its report: "Ok keep going"). Step 24 stands under step 23, made to take
-out the band step 23 put round the Mandelbrot heart, and not yet looked at by them. A new step goes under step 24 and
-is step 25.
+out the band step 23 put round the Mandelbrot heart (the user, on it: "OK looks better, but now some bulbs look cut
+off"). Step 25 stands under step 24, made for that message: step 24 with no number chosen by hand in its fold. It
+loses the pair of bulbs on top of the Rabbit's bodies, and the user has not looked at it yet. A new step goes under
+step 25 and is step 26.
+
+Do not put a number chosen by hand into a rule and call it a strength to tune (the user, 1 January: "you framing some
+constant as a hand-picked value to change seems counter-intuitive"). Say where a number comes from, or say plainly
+that it is a choice and what it trades for what.
 
 Name a bulb the way the user agreed to on 31 December ("OK let's use those
 names"): the page it stands on and its angle round the body, as in xz 90 for
