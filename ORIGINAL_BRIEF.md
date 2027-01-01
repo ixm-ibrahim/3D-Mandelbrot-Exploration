@@ -337,7 +337,7 @@ Notes on it, not the user's words:
   12, 18 and 19 on the Basilica and the Rabbit, the bulb on top close up, and the Mandelbrot solid of steps 19
   and 20.
 - **What step 19 draws.** Round bulbs on the skin of the Basilica and San Marco where step 18 has dashes, with a
-  round bulb on either side of each diagonal between the pages (near yz 30 and yz 60). The long arcs round the
+  round bulb on either side of each diagonal between the pages (near yz 25 and yz 60). The long arcs round the
   foot of the bulb on top (xz 90) are down to a few short crescents. The Basilica is still its own mirror image
   left and right, and the Rabbit's bulb on top is still one bulb with a smaller one beside it. The Mandelbrot
   picture shows no seam at 3 to 12 rounds.

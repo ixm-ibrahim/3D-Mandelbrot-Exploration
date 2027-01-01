@@ -1564,10 +1564,10 @@ step 19's San Marco from the side; the Mandelbrot solid at 80 rounds in steps 19
   sqrt(1.02)), rises in a straight line with φ to 0.87 at the diagonal and is rounded there over about 4°. On the
   plane a = 0 outside the cone the point is sent to b′ = 0, a′ = −s·sqrt(cos²(2φ) + 0.02),
   w′ = 2·w·b²·sqrt(E) ÷ sqrt(s): from the back end of the line (φ = 0, xy 90) up the upright page to xz 101 at
-  the diagonal and back to xz 130 at the cone. Step 18 sends the same quarter circle from xz 180 to xz 142. The
+  the diagonal and back to xz 154 at the cone. Step 18 sends the same quarter circle from xz 180 to xz 142. The
   new arc holds the bulb xz 135 and the flank of the bulb xz 90, so a copy of each stands on either side of the
-  diagonal (near yz 20 to 30 and yz 60 to 70). At φ = 20° the square stretches 2.2 across the plane and 2.7 along
-  it: the copies are round.
+  diagonal (near yz 24 and yz 58). At φ = 20° the square stretches 1.9 across the plane and 1.8 along it:
+  the copies are round.
 - **Why a band.** With F at every place along the line (H = 1, a switched-off node) the Basilica is covered with
   bulbs and the Rabbit is swirled bands: within 45° of the ends of the line a′ is off by up to 0.3·s, and the
   other bodies of a cycle, which hang at the ends, are sheared. Inside the band the Rabbit's bodies stay whole.
