@@ -121,7 +121,7 @@ on the name puts it away. The formula list has three parts, inside the list, and
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with,
 and since 29 December only the Inflated ones: Inflated, Inflated on two pages, Inflated on two pages made
 symmetrical (since 30 December as nine steps, one approach for each change, see below; steps 1 to 4 and step 9
-stand here, since 31 December steps 10 to 17, and since 1 January steps 18 to 20), Inflated on two pages
+stand here, since 31 December steps 10 to 17, and since 1 January steps 18 to 21), Inflated on two pages
 without a tear, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated in
 each bulb's own frame, Inflated with a quarter-turned copy),
 attempts we have discarded
@@ -1628,6 +1628,27 @@ step 19's San Marco from the side; the Mandelbrot solid at 80 rounds in steps 19
   step 19's.
 - **What it does not do.** The skin beside and behind the bulbs of period 3 is bare. The rows are still rows.
   The numbers of pages and the places where they change are step 12's, chosen by hand.
+
+**Inflated on two pages, made symmetrical, step 21** is step 20 with more pages behind the bulbs of period 3 as
+well. Added on 1 January, under step 20. Picture: `docs/img/step21-back.jpg` (steps 20 and 21 at 80 rounds, from
+behind and along the x axis from the back).
+
+- **Why.** Step 12's reading counts its pages by th, the angle of the point c's rule leaves alone, from the cusp
+  (th = 0) up to the bulbs of period 3 (th = 120), and keeps four pages from there to the back (th = 180). The
+  bulbs on the back half of the heart are as small as those on the front half: period 5 at th = 144, period 7
+  at 154, period 8 at 135, period 9 at 160.
+- **What was added.** tf = step 20's + U4·(w16 − w4) + U5·(w8 − w16) + U6·(w12 − w16). U4 is 1 for th between 129
+  and 162.5 (sixteen pages), U5 for th between 141.2 and 146.8 (eight, for the bulb of period 5), U6 for th
+  between 152.5 and 156.5 (twelve, for the bulb of period 7); each changes over a degree or two, between two
+  bulbs. From th = 164.5 on there are four pages as before.
+- **Why it stops at 164.5.** The bulbs on the ball round −1 are read by the same angle as the smallest bulbs at
+  the back of the heart: for the bulb of period 4 on top of that ball th is 170. With sixteen pages there (a
+  switched-off node) the ball's bulbs run together into striped bands round it.
+- **What it draws.** Mandelbrot at 80 rounds: step 20's front half; the back half of the heart covered with
+  rings of bulbs; the ball round −1 as in step 20. At 3, 4, 6 and 12 rounds: step 20's pictures. Every Julia
+  picture of a c on a page or a diagonal is step 19's.
+- **What it does not do.** The skin beside the bulbs of period 3 is bare. The ball round −1 carries eight rows.
+  The numbers of pages and the places where they change are chosen by hand.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it

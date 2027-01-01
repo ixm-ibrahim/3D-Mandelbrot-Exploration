@@ -1872,6 +1872,34 @@ const infl2s20Prog = () => {
   return P;
 };
 
+// Step 21: step 20 with more pages behind the bulbs of period 3 as well. Step 12's reading counts its pages from
+// the cusp of the heart to the bulbs of period 3 and keeps four from there to the back, although the bulbs that
+// stand on the back half of the heart (period 5 at th = 144, period 7 at 154, and smaller ones between) are as
+// small as those on the front half. Here the back half gets sixteen pages, eight where the bulb of period 5 stands
+// and twelve where the bulb of period 7 stands, and four again from th = 164.5 on, where the ball round −1 and
+// the bulbs on it lie: with more pages there those bulbs run together into striped bands.
+const infl2s21Prog = () => {
+  const P = infl2s20Prog();
+  const g = P.pre[1].nodes.find(n => n.type === 'group' && n.nodes.some(m => m.code && m.code.includes('w16 = ')));
+  if (!g) throw new Error('step 21: the tilt group');
+  const i = g.nodes.findIndex(m => m.code && m.code.includes('w16 = '));
+  g.nodes.splice(i + 1, 0,
+    math(['u4 = min(max((th - 127.0)/2.0, 0), 1)',
+      'u4b = min(max((164.5 - th)/2.0, 0), 1)',
+      'u4 = u4*u4*(3 - 2*u4)*u4b*u4b*(3 - 2*u4b)',
+      'u5a = min(max((th - 140.2)/1.0, 0), 1)',
+      'u5b = min(max((147.8 - th)/1.0, 0), 1)',
+      'u5 = u5a*u5a*(3 - 2*u5a)*u5b*u5b*(3 - 2*u5b)',
+      'u6a = min(max((th - 151.5)/1.0, 0), 1)',
+      'u6b = min(max((157.5 - th)/1.0, 0), 1)',
+      'u6 = u6a*u6a*(3 - 2*u6a)*u6b*u6b*(3 - 2*u6b)',
+      'tf = tf + u4*(w16 - w4) + u5*(w8 - w16) + u6*(w12 - w16)'].join('\n'), 'behind the bulbs of period 3. u4: 1 where th lies between 129 and 162.5: sixteen pages there. u5: 1 between 141.2 and 146.8, where the bulb of period 5 stands: eight pages. u6: 1 between 152.5 and 156.5, where the bulb of period 7 stands: twelve pages. From th = 164.5 to the back there are four pages as before: the ball round −1 and the bulbs on it lie there'),
+    off(math('tf = w4 + s1*(w8 - w4) + s2*(w12 - w8) + s3*(w16 - w12)', 'switch on: four pages everywhere behind the bulbs of period 3, which is step 20: eight rows of bulbs on the back half of the heart, bare skin between them')),
+    off(math(['u4 = min(max((th - 127.0)/2.0, 0), 1)', 'u4 = u4*u4*(3 - 2*u4)', 'tf = w4 + s1*(w8 - w4) + s2*(w12 - w8) + s3*(w16 - w12) + u4*(w16 - w4) + u5*(w8 - w16) + u6*(w12 - w16)'].join('\n'), 'switch on: sixteen pages all the way to the back. The bulbs on the ball round −1 run together into striped bands round it')));
+  g.note += ' Step 21: behind the bulbs of period 3 there are sixteen pages too, eight for the bulb of period 5 and twelve for the bulb of period 7, and four again where the ball round −1 lies.';
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -2921,6 +2949,7 @@ const FORMULAS = {
   infl2s18: { name: 'Inflated on two pages, made symmetrical, step 18 (step 17 with bulbs back on the skin and on the bulb on top: the part across the line passes through 0 on one more surface between the pages, and round the top the height passes through 0 square to the line)', kind: 'now', prog: infl2s18Prog, de: 2, deM: 2 },
   infl2s19: { name: 'Inflated on two pages, made symmetrical, step 19 (step 18 with round bulbs on the skin where it has dashes: no tongue, and inside a band round the plane through 0 square to the line the push back along the line is taken off between the pages)', kind: 'now', prog: infl2s19Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'now', prog: infl2s20Prog, de: 2, deM: 2 },
+  infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'now', prog: infl2s21Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },

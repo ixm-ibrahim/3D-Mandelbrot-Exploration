@@ -39,9 +39,10 @@ the one it was made from, named as the next step. The old one stays until the us
   user, on step 15" on). A step 17 came after it, still on 31 December: one square for every c with step 10's
   bulb on top and a Basilica that is its own mirror image left and right, both at once, with a skin as bare as
   step 13's (the points from "The user, on step 16" on). A step 18, on 1 January, is step 17 with small bulbs
-  back on the skin and bulbs all round the bulb on top (the points from "The user, on step 17" on). Steps 19 and
-  20, later on 1 January, are step 18 with round bulbs on the skin where it has dashes, and the same with step
-  12's rows of bulbs back on the Mandelbrot heart (the points from "The user, on step 18" on). The first two give
+  back on the skin and bulbs all round the bulb on top (the points from "The user, on step 17" on). Steps 19,
+  20 and 21, later on 1 January, are step 18 with round bulbs on the skin where it has dashes, the same with step
+  12's rows of bulbs back on the Mandelbrot heart, and the same with rings of bulbs on the back half of the heart
+  too (the points from "The user, on step 18" on). The first two give
   the wanted look in both pictures only for bulbs on the x axis (Basilica,
   San Marco, the Mandelbrot's bulbs over the x axis). Off the x axis (Rabbit,
   Twisted, off-axis Mandelbrot bulbs) they give plain balls and stray beads.
@@ -903,6 +904,15 @@ the one it was made from, named as the next step. The old one stays until the us
   and thirty-two; the front half of the heart covered with rings of separate bulbs. Every Julia picture of a c
   on a page or a diagonal is step 19's. It costs a faint fan at 3 rounds and a faint curved line at 4 rounds,
   and the skin beside and behind the bulbs of period 3 is still bare. The user has not looked at it yet.
+- New, 1 January, in the tool: **step 21**, under step 20: step 20 with more pages behind the bulbs of period
+  3 as well. Step 12's reading keeps four pages from the bulbs of period 3 to the back, although the bulbs on
+  the back half of the heart are as small as those on the front half. Here the back half has sixteen pages,
+  eight where the bulb of period 5 stands and twelve where the bulb of period 7 stands, and four again where the
+  ball round −1 lies. At 80 rounds the back half of the heart is covered with rings of bulbs.
+  `docs/img/step21-back.jpg` shows steps 20 and 21 from behind. Low rounds are step 20's. The user has not
+  looked at it yet.
+- Tried with it and not kept: sixteen pages all the way to the back. The bulbs on the ball round −1 run together
+  into striped bands round it: they are read by the same angle as the smallest bulbs at the back of the heart.
 - Tried on the way to step 19 and not kept (table below): the push back taken off at every place along the
   line; the same with a fold that turns back slowly; the band narrower, wider, weaker and stronger; the tongue
   kept beside the fold; a sharper fold; cones of 30 and 20 degrees; the rim touched without a slope.
@@ -910,8 +920,9 @@ the one it was made from, named as the next step. The old one stays until the us
   then a turn about the height by the angle of c's line, then + c. And the flat rule is: multiply the arrow from
   one foot of the middle body to the point by the arrow from its other foot, and add the foot. Both say again
   that the line goes through the middle body's two feet. Neither takes the reading of c away.
-- Open after steps 19 and 20: as many skin bulbs as step 12 has; round ones on the Rabbit; one bulb at yz 45;
-  the skin beside and behind the bulbs of period 3 on the Mandelbrot heart; Twisted; a frame not read from c.
+- Open after steps 19 to 21: as many skin bulbs as step 12 has; round ones on the Rabbit; one bulb at yz 45;
+  the skin beside the bulbs of period 3 on the Mandelbrot heart, and more than eight rows on the ball round −1;
+  Twisted; a frame not read from c.
 - The user, 27 December: a rough or chaotic surface is not a fault in itself,
   the edge of the flat fractal is not smooth either. The fault is bulbs
   missing. Do not spend rounds on making a surface smooth.
@@ -961,6 +972,8 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 19 with its switch for step 18's cone on, for a cone of 20 degrees, or for step 18's rim | 30 degrees: long crescents round the foot of the bulb on top. 20 degrees: no crescents, loose flakes beside the bulb on top, ragged lobes on the Rabbit's two bulbs on top. Step 18's rim: a thin collar in place of the crescents |
 | Step 19 with its switch for the tongue on, for no fold, for the slow fold, or for the fold at every place along the line | Tongue: the dashes come back beside the round bulbs. No fold: fewer bulbs, none beside the diagonals. Slow fold: the bulbs copied near the diagonal drawn out into ribs. Every place: the Basilica covered with bulbs and faceted, the Rabbit and Twisted swirled bands |
 | Inflated on two pages, made symmetrical, step 20 (in the working list, under step 19; step 19 with step 12's reading of the tilt: four, eight, twelve or sixteen pages by the angle of the point c's rule leaves alone) | Mandelbrot at 80 rounds, along the x axis: bulbs of period 3 at eight places, periods 4 and 5 at sixteen, 6 and 7 at twenty-four, smaller ones at thirty-two, separate balls; the front half of the heart covered with rings of bulbs; bare skin beside and behind the bulbs of period 3. At 3 rounds a faint fan along the x axis, at 4 rounds a faint curved line on the side, none at 5 to 12. Julia for a c on a page or a diagonal: step 19's pictures |
+| Inflated on two pages, made symmetrical, step 21 (in the working list, under step 20; step 20 with sixteen pages behind the bulbs of period 3, eight where the bulb of period 5 stands, twelve where the bulb of period 7 stands, four again where the ball round −1 lies) | Mandelbrot at 80 rounds: step 20's front half; the back half of the heart covered with rings of bulbs where step 20 has eight rows; the ball round −1 as in step 20, with eight rows. At 3, 4, 6 and 12 rounds: step 20's pictures |
+| Step 21 with its switch for sixteen pages all the way to the back on | The bulbs on the ball round −1 run together into striped bands round it. Its other switch is step 20 |
 | The same with its switch for the full tilt on (the page taken to lean by the tilt of c's plane whichever way the line points: the entry as it was until late on 30 December) | The same pictures for a c on a page. Mandelbrot: thin plates stand out at the heart's front on the diagonals, a star with four points at its middle seen along the x axis |
 | The same with its switch for the line in the nearer page on (the rest of c added as a height at every step: the entry as it was until 30 December) | The same pictures for a c on a page. Mandelbrot: four deep grooves in the heart between the pages, the heart a diamond across at its back |
 | The same with its switch for the single height on (the entry as it was until late on 29 December) | The same Julia solids for a c with no height. Mandelbrot: a rough lump, a square seen along the x axis; bulbs of period 3 and 5 thin fins |
@@ -1413,5 +1426,8 @@ the one it was made from, named as the next step. The old one stays until the us
   the candidates as the pictures did.
 - Step 12's reading of the tilt can be put onto any later square: it is a group of its own and does not touch
   the square. It brings a faint fan at 3 rounds and a faint line at 4.
+- The angle that counts the pages is the same for the smallest bulbs at the back of the heart and for the bulbs
+  on the ball round −1 (from about 165 degrees on). More pages there turn the ball's bulbs into bands. Stop
+  before that angle.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.
