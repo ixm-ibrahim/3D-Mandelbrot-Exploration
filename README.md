@@ -118,17 +118,20 @@ name and goes again when a formula is picked. Since 30 December it is let down *
 the panels and the pictures and takes no room in the panel, it is as wide as the button and as tall as the window
 allows, and it opens upward where there is too little room below. A click anywhere else, Escape, or a second click
 on the name puts it away. The formula list has three parts, inside the list, and each opens and shuts with a click:
-existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with,
-and since 29 December only the Inflated ones: Inflated, Inflated on two pages, Inflated on two pages made
-symmetrical (since 30 December as nine steps, one approach for each change, see below; steps 1 to 4 and step 9
-stand here, since 31 December steps 10 to 17, and since 1 January steps 18 to 21), Inflated on two pages
-without a tear, Inflated with vertical bulbs, Inflated on three pages, Inflated with standing bodies, Inflated in
-each bulb's own frame, Inflated with a quarter-turned copy),
+existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with;
+since 1 January 2027 the nine the user named: Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18 and 19 of
+Inflated on two pages made symmetrical, and Inflated with a quarter-turned copy),
 attempts we have discarded
-(shut to begin with: steps 5 to 8 of Inflated on two pages made symmetrical, Inflated with a turned height, Height pushes back along x, Height with a direction of its own,
-Round height with a direction, Round on both pages, Square with a quarter turn, Blank, Version 1, Version 2,
-Balloons from c's bulb, Inflated with heights turned round);
-"Filed under" moves an attempt from one of its two parts to the other. In the list of known Julia sets Twisted stands above San Marco, and "Disconnected" is
+(shut to begin with; since 1 January in groups, each a container of its own inside this part that opens and shuts
+with a click and is shut to begin with: **Inflated on two pages: its other steps and versions** (steps 1, 2, 4 to 8,
+11, 13 to 17, 20 and 21 of Inflated on two pages made symmetrical, and Inflated on two pages without a tear),
+**Inflated with vertical bulbs, and the rules built on it** (Inflated with vertical bulbs, Inflated on three pages,
+Inflated with standing bodies, both steps of Inflated in each bulb's own frame, Inflated with a turned height),
+**A height that pushes back or has a direction** (Height pushes back along x, Height with a direction of its own,
+Round height with a direction, Round on both pages, Square with a quarter turn) and **The first attempts** (Blank,
+Version 1, Version 2, Balloons from c's bulb, Inflated with heights turned round));
+"Filed under" moves an attempt from one of its two parts to the other; a discarded attempt goes into its group (a
+fifth group, for Inflated and Inflated with a quarter-turned copy, shows only when one of the two is filed there). In the list of known Julia sets Twisted stands above San Marco, and "Disconnected" is
 c = (0.3, 0.6), which lies outside the flat Mandelbrot set (0 leaves at step 16).
 
 - A node is **one operation**: `out = a (op) b`. The operations: the arithmetic, the usual functions, yes-or-no
@@ -357,6 +360,12 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   step's commit, 0 pixels apart in all 42. A switched-off node in a step that says "the entry as it was before"
   means the step before it. **Inflated on two pages, without a tear** is built from step 8's nodes with step 6's
   line.
+
+- **Since 1 January 2027 only steps 3, 9, 10, 12, 18 and 19 stand with the attempts we are working on.** The user,
+  1 January: "there are too many approaches in the 'attempts we are working on section', let's just keep what we're
+  currently on and discard the rest". Steps 1, 2, 4, 11, 13 to 17, 20 and 21 went to the discarded attempts, where
+  steps 5 to 8 already stood; all of them are in the group "Inflated on two pages: its other steps and versions".
+  Their programs are unchanged and can still be picked. A new step goes under step 19 and is step 22.
 
 - **Steps 5 to 8 stand with the discarded attempts.** Moved late on 30 December, with the user's yes: the user
   had expected them to be discarded, "since they were not making progress". Each of the four mended the shape

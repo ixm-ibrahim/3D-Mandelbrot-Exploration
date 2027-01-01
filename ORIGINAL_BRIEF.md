@@ -14,7 +14,8 @@ Read it with three things in mind:
   symmetrical version, which stands in the tool as step 1 to step 8. A later thread added step 9 and, with the
   user's yes, moved steps 5 to 8 to the discarded attempts. On 31 December it added steps 10, 11, 12, 13, 14, 15, 16
   and 17, and on 1 January steps 18, 19, 20 and 21. Later on 1 January it repaired a fault in how the tool's
-  pictures come out on the user's graphics chip; no step was added for that.
+  pictures come out on the user's graphics chip; no step was added for that. After that the user cut the tool's
+  working list down to nine entries and named three problems to take on next (the last section).
 
 ## The message
 
@@ -401,3 +402,37 @@ Notes on it, not the user's words:
   Julia body come from the square. So steps 20 and 21 dress the Mandelbrot picture and are no progress on the
   square; of the three only step 19 changed the square.
 - **Not done:** a rule in which the bulbs between the pages of the Mandelbrot heart come from the square itself.
+
+## Comments of 1 January, on the repair
+
+The user's message on the report of the repair, word for word. The cleanup it asks for was done the same day. The
+three problems it names are what to work on next. What was done stands under the message.
+
+> ok lets do some cleanup, there are too many approaches in the "attempts we are working on section", let's just
+> keep what we're currently on and discard the rest (but you can now organize the approaches in the discarded
+> section into their own dropdowns, so they're organized). let's keep inflated, inflated on two pages, inflated
+> with a quarter-turned copy, and steps 3, 9, 10, 12, 18, and 19. After that, we have the following 3 problems to
+> deal with (let me know if I should clear the context and start a new session, or if we should continue in this
+> one, to tackle these): stretched/warped surface bulbs (while maintaining the good vertical bulbs and bulbs on
+> bulbs), the lack of surface bulbs on the mandelbrot (most probably the same problem as the first one, or related
+> somehow at least), and that the rotated bulbs on the mandelbrot seem wrong a little, like they seem stretched
+> out or a little long than expected (let me know if you don't know what I mean or if this is vague or
+> underspecified, this has been on my mind for a while but I didn't mention it in previous approaches since I
+> wasn't sure if it's actually a problem or not and I wanted to focus on good vertical bulbs first)
+
+Notes on it, not the user's words:
+
+- **Done about the cleanup, 1 January:** the tool's working list holds the nine entries the user named: Inflated,
+  Inflated on two pages, steps 3, 9, 10, 12, 18 and 19 of its symmetrical version, and Inflated with a
+  quarter-turned copy. The other 32 attempts stand with the discarded ones, in four dropdowns: the other steps
+  and versions of Inflated on two pages; Inflated with vertical bulbs and the rules built on it; a height that
+  pushes back or has a direction; the first attempts. No program was changed and every one can still be picked.
+- **A new step** goes under step 19 and is step 22 (20 and 21 are taken, and discarded).
+- **Whether the repair mended the user's screen** was not said in so many words. The user kept steps 18 and 19 and
+  speaks of bulbs on the Mandelbrot picture: read as, both now draw. Not confirmed.
+- **The three problems, in the user's order.** (1) Surface bulbs on the Julia bodies that are stretched or warped;
+  the vertical bulbs and the bulbs on bulbs are good and have to stay. (2) No surface bulbs on the Mandelbrot
+  solid; the user takes it to be the same problem as the first, or related. (3) The rotated bulbs on the
+  Mandelbrot solid look stretched, or a little longer than expected; the user was not sure it is a fault.
+- **"Rotated bulbs"** is read as: the bulbs of the Mandelbrot solid that do not lie on the flat page, those on the
+  upright page and on the diagonals, which are the flat picture's bulbs turned about the x axis.

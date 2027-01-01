@@ -123,7 +123,7 @@ button.twist{flex:none;padding:0 5px;background:none;border-color:transparent;co
 button.twist:hover{color:var(--text);border-color:var(--line)}
 .node.grp>.nhead>b{cursor:pointer;white-space:normal;flex:1 1 120px;min-width:0}
 .node.grp>.nhead>small{color:var(--dim);font-size:11.5px;white-space:nowrap}
-/* the list of formulas: three containers that open and shut */
+/* the list of formulas: three containers that open and shut; in the third, a container for each group of discarded attempts */
 .flist{margin:2px 0 4px}
 /* ... let down over everything else on the page, under the button that asked for it */
 .fpop{position:fixed;z-index:60;margin:0;padding:4px 8px 6px;background:var(--panel);border:1px solid var(--acc);border-radius:7px;box-shadow:0 14px 44px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.5);overflow-y:auto;overscroll-behavior:contain}
@@ -131,6 +131,8 @@ button.twist:hover{color:var(--text);border-color:var(--line)}
 .fpop button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .flist details{border:1px solid var(--line);border-radius:5px;padding:3px 7px;margin:4px 0;background:#10141b}
 .flist summary{margin-bottom:3px;font-size:12.5px}
+.flist details details{background:#141a24;margin:4px 0 4px 2px}
+.flist details details>summary{font-weight:500;font-size:12px}
 .flist summary small{font-weight:400;color:var(--dim);margin-left:6px}
 .flist button{display:block;width:100%;text-align:left;margin:2px 0;padding:3px 8px;background:none;border-color:transparent}
 .flist button:hover{background:#1d2330;border-color:var(--line)}
@@ -2899,7 +2901,16 @@ const lookProg = () => ({
 // The list of formulas has three parts. kind says where a formula stands: 'known' (a formula that was there before
 // this search, and the one that is typed), 'now' (an attempt that is being worked on), 'old' (an attempt that was
 // given up). An attempt can be filed under the other of its two parts on the page (S.filed).
+// The discarded attempts stand in groups, each a container of its own inside the third part. fam says which group an
+// attempt goes to when it is discarded.
 const KINDS = [['known', 'Existing formulas'], ['now', 'Attempts we are working on'], ['old', 'Attempts we have discarded']];
+const FAMS = [
+  ['infl', 'Inflated, and Inflated with a quarter-turned copy'],
+  ['two', 'Inflated on two pages: its other steps and versions'],
+  ['five', 'Inflated with vertical bulbs, and the rules built on it'],
+  ['dir', 'A height that pushes back or has a direction'],
+  ['first', 'The first attempts (Blank, Version 1, Version 2, lookups)'],
+];
 const FORMULAS = {
   bulb: { name: 'Mandelbulb', kind: 'known', prog: bulbProg('phi') },
   bulbz: { name: 'Mandelbulb, angle from the z axis', kind: 'known', prog: bulbProg('polar') },
@@ -2929,47 +2940,47 @@ const FORMULAS = {
   squarry: { name: 'Squarry (4D)', kind: 'known', prog: squarryProg, de: 4, deM: 4 },
   bristor: { name: 'Bristorbrot (Doug Bristor)', kind: 'known', prog: bristorProg },
   custom: { name: 'Custom (GLSL)', kind: 'known', custom: true },
-  infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', prog: inflProg, de: 2, deM: 2 },
-  infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', prog: infl2Prog, de: 2, deM: 2 },
-  infl2s1: { name: "Inflated on two pages, made symmetrical, step 1 (the first form: the turn follows the side of 0 and c's page)", kind: 'now', prog: infl2s1Prog, de: 2, deM: 2 },
-  infl2s2: { name: "Inflated on two pages, made symmetrical, step 2 (round bulbs on both sides of the Basilica)", kind: 'now', prog: infl2s2Prog, de: 2, deM: 2 },
-  infl2s3: { name: "Inflated on two pages, made symmetrical, step 3 (measured from c's own line)", kind: 'now', prog: infl2s3Prog, de: 2, deM: 2 },
-  infl2s4: { name: "Inflated on two pages, made symmetrical, step 4 (the height is a pair)", kind: 'now', prog: infl2s4Prog, de: 2, deM: 2 },
-  infl2s5: { name: "Inflated on two pages, made symmetrical, step 5 (a smaller, even turn)", kind: 'old', prog: infl2s5Prog, de: 2, deM: 2 },
-  infl2s6: { name: "Inflated on two pages, made symmetrical, step 6 (a second line near 0)", kind: 'old', prog: infl2s6Prog, de: 2, deM: 2 },
-  infl2s7: { name: "Inflated on two pages, made symmetrical, step 7 (the line in c's own plane)", kind: 'old', prog: infl2s7Prog, de: 2, deM: 2 },
-  infl2s: { name: 'Inflated on two pages, made symmetrical, step 8 (the page leans as seen along the line)', kind: 'old', prog: infl2sProg, de: 2, deM: 2 },
-  infl2s9: { name: 'Inflated on two pages, made symmetrical, step 9 (the turn keeps one way: no seams)', kind: 'now', prog: infl2s9Prog, de: 2, deM: 2 },
-  infl2s10: { name: 'Inflated on two pages, made symmetrical, step 10 (the diagonals are pages too: bulbs between the pages)', kind: 'now', prog: infl2s10Prog, de: 2, deM: 2 },
-  infl2s11: { name: 'Inflated on two pages, made symmetrical, step 11 (the turn goes the right way everywhere: every bulb a ball)', kind: 'now', prog: infl2s11Prog, de: 2, deM: 2 },
-  infl2s12: { name: 'Inflated on two pages, made symmetrical, step 12 (more pages where the bulbs are smaller: more rows of bulbs)', kind: 'now', prog: infl2s12Prog, de: 2, deM: 2 },
-  infl2s13: { name: 'Inflated on two pages, made symmetrical, step 13 (no turn: the bulb on top is whole again, and the rule has no tear)', kind: 'now', prog: infl2s13Prog, de: 2, deM: 2 },
-  infl2s14: { name: 'Inflated on two pages, made symmetrical, step 14 (a point and its opposite squared to one place: a c on the x axis gets a solid that is the same left and right, with bulbs between the pages)', kind: 'now', prog: infl2s14Prog, de: 2, deM: 2 },
-  infl2s15: { name: 'Inflated on two pages, made symmetrical, step 15 (one square for every c: a point and its opposite squared to one place, nothing switched by c)', kind: 'now', prog: infl2s15Prog, de: 2, deM: 2 },
-  infl2s16: { name: 'Inflated on two pages, made symmetrical, step 16 (one square for every c with step 10\'s bulb on top: a point and its opposite squared to one place, above and below the flat page not mirror images)', kind: 'now', prog: infl2s16Prog, de: 2, deM: 2 },
-  infl2s17: { name: 'Inflated on two pages, made symmetrical, step 17 (step 10\'s bulb on top and a solid that is its own mirror image left and right: the part across the line keeps its sign round the height axis and changes it everywhere else)', kind: 'now', prog: infl2s17Prog, de: 2, deM: 2 },
-  infl2s18: { name: 'Inflated on two pages, made symmetrical, step 18 (step 17 with bulbs back on the skin and on the bulb on top: the part across the line passes through 0 on one more surface between the pages, and round the top the height passes through 0 square to the line)', kind: 'now', prog: infl2s18Prog, de: 2, deM: 2 },
-  infl2s19: { name: 'Inflated on two pages, made symmetrical, step 19 (step 18 with round bulbs on the skin where it has dashes: no tongue, and inside a band round the plane through 0 square to the line the push back along the line is taken off between the pages)', kind: 'now', prog: infl2s19Prog, de: 2, deM: 2 },
-  infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'now', prog: infl2s20Prog, de: 2, deM: 2 },
-  infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'now', prog: infl2s21Prog, de: 2, deM: 2 },
-  infl2t: { name: 'Inflated on two pages, without a tear', kind: 'now', prog: infl2tProg, de: 2, deM: 2 },
-  inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'now', prog: inflvProg, de: 4, deM: 4 },
-  infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'now', prog: infl3Prog, de: 4, deM: 4 },
-  infls: { name: 'Inflated with standing bodies (z·z + c on five numbers)', kind: 'now', prog: inflsProg, de: 4, deM: 4 },
-  ownf1: { name: "Inflated in each bulb's own frame, step 1 (the first form: the plain square away from the middle body)", kind: 'now', prog: ownf1Prog, de: 4, deM: 4, iter: 80 },
-  ownf: { name: "Inflated in each bulb's own frame, step 2 (round Julia bodies off the x axis)", kind: 'now', prog: ownfProg, de: 4, deM: 4, iter: 80 },
-  turnh: { name: 'Inflated with a turned height (z·z + c on five numbers)', kind: 'old', prog: turnhProg, de: 4, deM: 4, iter: 80 },
-  inflt: { name: 'Inflated with a quarter-turned copy (z·z + c run twice)', kind: 'now', prog: infltProg, de: 4, deM: 4 },
-  push: { name: 'Height pushes back along x (z·z + c on three numbers)', kind: 'old', prog: pushProg, de: 4, deM: 4 },
-  owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'old', prog: ownDirProg, de: 4, deM: 4 },
-  round: { name: 'Round height with a direction (z·z + c on four numbers)', kind: 'old', prog: roundProg, de: 4, deM: 4 },
-  round2: { name: 'Round on both pages (z·z + c on four numbers)', kind: 'old', prog: round2Prog, de: 4, deM: 4 },
-  qturn: { name: 'Square with a quarter turn (z·z + c on four numbers)', kind: 'old', prog: qturnProg, de: 4, deM: 4 },
-  blank: { name: 'Blank (only z + c)', kind: 'old', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
-  v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', prog: v1Prog, de: 2, deM: 2 },
-  v2: { name: 'Version 2 (two folds, then square)', kind: 'old', prog: v2Prog, de: 2, deM: 2 },
-  look: { name: "Balloons from c's bulb (looked up, not iterated)", kind: 'old', prog: lookProg, de: 2, deM: 2, gap: true },
-  turn: { name: 'Inflated with heights turned round (mirrored, one fold)', kind: 'old', prog: turnProg, de: 2, deM: 2 },
+  infl: { name: 'Inflated (z·z + c with a height)', kind: 'now', fam: 'infl', prog: inflProg, de: 2, deM: 2 },
+  infl2: { name: 'Inflated on two pages (flat and upright)', kind: 'now', fam: 'two', prog: infl2Prog, de: 2, deM: 2 },
+  infl2s1: { name: "Inflated on two pages, made symmetrical, step 1 (the first form: the turn follows the side of 0 and c's page)", kind: 'old', fam: 'two', prog: infl2s1Prog, de: 2, deM: 2 },
+  infl2s2: { name: "Inflated on two pages, made symmetrical, step 2 (round bulbs on both sides of the Basilica)", kind: 'old', fam: 'two', prog: infl2s2Prog, de: 2, deM: 2 },
+  infl2s3: { name: "Inflated on two pages, made symmetrical, step 3 (measured from c's own line)", kind: 'now', fam: 'two', prog: infl2s3Prog, de: 2, deM: 2 },
+  infl2s4: { name: "Inflated on two pages, made symmetrical, step 4 (the height is a pair)", kind: 'old', fam: 'two', prog: infl2s4Prog, de: 2, deM: 2 },
+  infl2s5: { name: "Inflated on two pages, made symmetrical, step 5 (a smaller, even turn)", kind: 'old', fam: 'two', prog: infl2s5Prog, de: 2, deM: 2 },
+  infl2s6: { name: "Inflated on two pages, made symmetrical, step 6 (a second line near 0)", kind: 'old', fam: 'two', prog: infl2s6Prog, de: 2, deM: 2 },
+  infl2s7: { name: "Inflated on two pages, made symmetrical, step 7 (the line in c's own plane)", kind: 'old', fam: 'two', prog: infl2s7Prog, de: 2, deM: 2 },
+  infl2s: { name: 'Inflated on two pages, made symmetrical, step 8 (the page leans as seen along the line)', kind: 'old', fam: 'two', prog: infl2sProg, de: 2, deM: 2 },
+  infl2s9: { name: 'Inflated on two pages, made symmetrical, step 9 (the turn keeps one way: no seams)', kind: 'now', fam: 'two', prog: infl2s9Prog, de: 2, deM: 2 },
+  infl2s10: { name: 'Inflated on two pages, made symmetrical, step 10 (the diagonals are pages too: bulbs between the pages)', kind: 'now', fam: 'two', prog: infl2s10Prog, de: 2, deM: 2 },
+  infl2s11: { name: 'Inflated on two pages, made symmetrical, step 11 (the turn goes the right way everywhere: every bulb a ball)', kind: 'old', fam: 'two', prog: infl2s11Prog, de: 2, deM: 2 },
+  infl2s12: { name: 'Inflated on two pages, made symmetrical, step 12 (more pages where the bulbs are smaller: more rows of bulbs)', kind: 'now', fam: 'two', prog: infl2s12Prog, de: 2, deM: 2 },
+  infl2s13: { name: 'Inflated on two pages, made symmetrical, step 13 (no turn: the bulb on top is whole again, and the rule has no tear)', kind: 'old', fam: 'two', prog: infl2s13Prog, de: 2, deM: 2 },
+  infl2s14: { name: 'Inflated on two pages, made symmetrical, step 14 (a point and its opposite squared to one place: a c on the x axis gets a solid that is the same left and right, with bulbs between the pages)', kind: 'old', fam: 'two', prog: infl2s14Prog, de: 2, deM: 2 },
+  infl2s15: { name: 'Inflated on two pages, made symmetrical, step 15 (one square for every c: a point and its opposite squared to one place, nothing switched by c)', kind: 'old', fam: 'two', prog: infl2s15Prog, de: 2, deM: 2 },
+  infl2s16: { name: 'Inflated on two pages, made symmetrical, step 16 (one square for every c with step 10\'s bulb on top: a point and its opposite squared to one place, above and below the flat page not mirror images)', kind: 'old', fam: 'two', prog: infl2s16Prog, de: 2, deM: 2 },
+  infl2s17: { name: 'Inflated on two pages, made symmetrical, step 17 (step 10\'s bulb on top and a solid that is its own mirror image left and right: the part across the line keeps its sign round the height axis and changes it everywhere else)', kind: 'old', fam: 'two', prog: infl2s17Prog, de: 2, deM: 2 },
+  infl2s18: { name: 'Inflated on two pages, made symmetrical, step 18 (step 17 with bulbs back on the skin and on the bulb on top: the part across the line passes through 0 on one more surface between the pages, and round the top the height passes through 0 square to the line)', kind: 'now', fam: 'two', prog: infl2s18Prog, de: 2, deM: 2 },
+  infl2s19: { name: 'Inflated on two pages, made symmetrical, step 19 (step 18 with round bulbs on the skin where it has dashes: no tongue, and inside a band round the plane through 0 square to the line the push back along the line is taken off between the pages)', kind: 'now', fam: 'two', prog: infl2s19Prog, de: 2, deM: 2 },
+  infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
+  infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
+  infl2t: { name: 'Inflated on two pages, without a tear', kind: 'old', fam: 'two', prog: infl2tProg, de: 2, deM: 2 },
+  inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'old', fam: 'five', prog: inflvProg, de: 4, deM: 4 },
+  infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'old', fam: 'five', prog: infl3Prog, de: 4, deM: 4 },
+  infls: { name: 'Inflated with standing bodies (z·z + c on five numbers)', kind: 'old', fam: 'five', prog: inflsProg, de: 4, deM: 4 },
+  ownf1: { name: "Inflated in each bulb's own frame, step 1 (the first form: the plain square away from the middle body)", kind: 'old', fam: 'five', prog: ownf1Prog, de: 4, deM: 4, iter: 80 },
+  ownf: { name: "Inflated in each bulb's own frame, step 2 (round Julia bodies off the x axis)", kind: 'old', fam: 'five', prog: ownfProg, de: 4, deM: 4, iter: 80 },
+  turnh: { name: 'Inflated with a turned height (z·z + c on five numbers)', kind: 'old', fam: 'five', prog: turnhProg, de: 4, deM: 4, iter: 80 },
+  inflt: { name: 'Inflated with a quarter-turned copy (z·z + c run twice)', kind: 'now', fam: 'infl', prog: infltProg, de: 4, deM: 4 },
+  push: { name: 'Height pushes back along x (z·z + c on three numbers)', kind: 'old', fam: 'dir', prog: pushProg, de: 4, deM: 4 },
+  owndir: { name: 'Height with a direction of its own (z·z + c on four numbers)', kind: 'old', fam: 'dir', prog: ownDirProg, de: 4, deM: 4 },
+  round: { name: 'Round height with a direction (z·z + c on four numbers)', kind: 'old', fam: 'dir', prog: roundProg, de: 4, deM: 4 },
+  round2: { name: 'Round on both pages (z·z + c on four numbers)', kind: 'old', fam: 'dir', prog: round2Prog, de: 4, deM: 4 },
+  qturn: { name: 'Square with a quarter turn (z·z + c on four numbers)', kind: 'old', fam: 'dir', prog: qturnProg, de: 4, deM: 4 },
+  blank: { name: 'Blank (only z + c)', kind: 'old', fam: 'first', prog: () => ({ pre: [start()], iter: [op('add', 'z', 'z', 'c')], post: [] }) },
+  v1: { name: 'Version 1 (lie down, square, stand up)', kind: 'old', fam: 'first', prog: v1Prog, de: 2, deM: 2 },
+  v2: { name: 'Version 2 (two folds, then square)', kind: 'old', fam: 'first', prog: v2Prog, de: 2, deM: 2 },
+  look: { name: "Balloons from c's bulb (looked up, not iterated)", kind: 'old', fam: 'first', prog: lookProg, de: 2, deM: 2, gap: true },
+  turn: { name: 'Inflated with heights turned round (mirrored, one fold)', kind: 'old', fam: 'first', prog: turnProg, de: 2, deM: 2 },
 };
 const CUSTOM_DEFAULT = `// One step of the iteration, in GLSL.
 //   z.xyz  the point (change it)      c.xyz  the constant
@@ -4289,7 +4300,7 @@ const DEFAULTS = () => ({
   docks: { left: ['panel'], right: ['nodes'], top: [], bottom: [] },          // which panels stand at which edge, in their order
   nodesShut: false, allAdv: false, speed: 600,
   filed: {}, secOpen: { pre: false, iter: false, post: false },
-  fOpen: { known: false, now: true, old: false },          // which parts of the list of formulas are open
+  fOpen: { known: false, now: true, old: false },          // which parts of the list of formulas are open (and, by their fam, which groups of discarded attempts)
   sizes: { panel: {}, nodes: {} }, split: 0.5, stack: false,
   cam: { M: defaultCam(false), J: defaultCam(true) },
 });
@@ -5120,7 +5131,8 @@ function loadHash() {
     const sizes = { panel: {}, nodes: {} };
     for (const id of ['panel', 'nodes']) for (const e of edges) { const v = d.sizes && d.sizes[id] && d.sizes[id][e]; if (typeof v === 'number' && v >= 60 && v <= 6000) sizes[id][e] = Math.round(v); }
     d.sizes = sizes; d.split = typeof d.split === 'number' && d.split > 0.05 && d.split < 0.95 ? d.split : 0.5;
-    d.fOpen = { known: !!(d.fOpen && d.fOpen.known === true), now: !(d.fOpen && d.fOpen.now === false), old: !!(d.fOpen && d.fOpen.old === true) };
+    const fo = d.fOpen || {}; d.fOpen = { known: fo.known === true, now: fo.now !== false, old: fo.old === true };
+    for (const [f] of FAMS) if (fo['fam_' + f] === true) d.fOpen['fam_' + f] = true;
     d.cPlane = d.cPlane === 1 ? 1 : 0; d.cut = [0, 1, 2, 3].includes(d.cut) ? d.cut : 0;
     d.filed = filed; d.secOpen = { pre: !!(d.secOpen && d.secOpen.pre === true), iter: !!(d.secOpen && d.secOpen.iter === true), post: !!(d.secOpen && d.secOpen.post === true) };
     for (const k of ['M', 'J']) if (!d.cam[k] || !Array.isArray(d.cam[k].target)) d.cam[k] = defaultCam(k === 'J');
@@ -5209,7 +5221,8 @@ const kindOf = k => (FORMULAS[k].kind === 'known' ? 'known' : (S.filed[k] === 'n
 // formula panel), over everything else on the page: under the name, or above it where there is more room. It goes
 // when a formula is picked, on a click anywhere else, and on Escape. In it the formulas stand in three parts, each
 // a container that opens and shuts by a click on its name (S.fOpen: which are open; when the page opens, the
-// attempts that are worked on).
+// attempts that are worked on). The discarded attempts stand in groups inside their part (FAMS), each a container
+// too, shut when the page opens.
 let fPop = null;                                  // the list that is let down: { box, btn, show }, or none
 function closeFormulaList(focus) {
   if (!fPop) return;
@@ -5229,17 +5242,27 @@ function placeFormulaList() {
 function toggleFormulaList(btn) {
   const was = fPop && fPop.btn === btn; closeFormulaList(); if (was) return;
   const box = h('div', { class: 'flist fpop', role: 'dialog', 'aria-label': 'The list of formulas' }); let sig = null;
-  const sigNow = () => Object.keys(FORMULAS).map(kindOf).join() + '|' + KINDS.map(([k]) => (S.fOpen[k] ? 1 : 0)).join('');
+  const sigNow = () => Object.keys(FORMULAS).map(kindOf).join() + '|' + KINDS.map(([k]) => (S.fOpen[k] ? 1 : 0)).join('') + FAMS.map(([f]) => (S.fOpen['fam_' + f] ? 1 : 0)).join('');
+  const item = k => { const b = h('button', { title: 'Draw the pictures with this formula' }, FORMULAS[k].name); b.dataset.k = k; b.addEventListener('click', () => pickFormula(k)); return b; };
+  const part = (key, label, n, title) => {
+    const d = h('details', { open: !!S.fOpen[key] }, h('summary', { title }, label, h('small', {}, String(n))));
+    d.addEventListener('toggle', () => { if (!!S.fOpen[key] === d.open) return; S.fOpen[key] = d.open; sig = sigNow(); stateChanged(); });
+    return smooth(d);
+  };
   const show = () => {
     if (sigNow() !== sig) {
       sig = sigNow(); box.textContent = '';
       for (const [kind, label] of KINDS) {
         const ks = Object.keys(FORMULAS).filter(k => kindOf(k) === kind);
-        const d = h('details', { open: !!S.fOpen[kind] }, h('summary', { title: 'Click to open or shut this part of the list' }, label, h('small', {}, String(ks.length))));
-        for (const k of ks) { const b = h('button', { title: 'Draw the pictures with this formula' }, FORMULAS[k].name); b.dataset.k = k; b.addEventListener('click', () => pickFormula(k)); d.append(b); }
+        const d = part(kind, label, ks.length, 'Click to open or shut this part of the list');
+        if (kind === 'old') for (const [f, flabel] of FAMS) {                 // the discarded attempts: a container for each group
+          const fs = ks.filter(k => (FORMULAS[k].fam || FAMS[FAMS.length - 1][0]) === f); if (!fs.length) continue;
+          const g = part('fam_' + f, flabel, fs.length, 'Click to open or shut this group of discarded attempts');
+          for (const k of fs) g.append(item(k));
+          d.append(g);
+        } else for (const k of ks) d.append(item(k));
         if (!ks.length) d.append(h('div', { class: 'hint' }, 'none'));
-        d.addEventListener('toggle', () => { if (!!S.fOpen[kind] === d.open) return; S.fOpen[kind] = d.open; sig = sigNow(); stateChanged(); });
-        box.append(smooth(d));
+        box.append(d);
       }
     }
     for (const b of box.querySelectorAll('button')) { const on = b.dataset.k === S.formula; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }

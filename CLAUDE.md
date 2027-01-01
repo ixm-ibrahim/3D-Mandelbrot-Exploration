@@ -28,6 +28,10 @@ Say in every report whether a step changes the square or only what the rule read
 kind changes the Mandelbrot picture and no Julia picture of a c on a page (the user, 1 January: "I'm concerned
 that the link between the Mandelbrot and Julia may not be as strong as I assumed").
 
+The user chose what stands in the tool's working list on 1 January ("let's just keep what we're currently on and
+discard the rest"): Inflated, Inflated on two pages, Inflated with a quarter-turned copy, and steps 3, 9, 10, 12, 18
+and 19. Do not move a discarded attempt back. A new step goes under step 19 and is step 22.
+
 Name a bulb the way the user agreed to on 31 December ("OK let's use those
 names"): the page it stands on and its angle round the body, as in xz 90 for
 the bulb on top. Use these names in every report and note.
