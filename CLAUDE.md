@@ -45,8 +45,10 @@ third problem (the user, on it: "yes that's the stretch I meant, keep going on s
 22, made for the first problem (the user, on its report: "Ok keep going"). Step 24 stands under step 23, made to take
 out the band step 23 put round the Mandelbrot heart (the user, on it: "OK looks better, but now some bulbs look cut
 off"). Step 25 stands under step 24, made for that message: step 24 with no number chosen by hand in its fold. It
-loses the pair of bulbs on top of the Rabbit's bodies, and the user has not looked at it yet. A new step goes under
-step 25 and is step 26.
+loses the pair of bulbs on top of the Rabbit's bodies. Step 26 stands under step 25, made for the same message: step
+25 with a hidden partner for the part across the line. It gives the pair on top back whole, and it costs a thin
+sliver at each yz 45 place of a body and the round bulbs on San Marco's skin. The user has looked at neither yet. A
+new step goes under step 26 and is step 27.
 
 Do not put a number chosen by hand into a rule and call it a strength to tune (the user, 1 January: "you framing some
 constant as a hand-picked value to change seems counter-intuitive"). Say where a number comes from, or say plainly

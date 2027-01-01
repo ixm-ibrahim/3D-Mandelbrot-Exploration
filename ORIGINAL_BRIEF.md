@@ -20,7 +20,7 @@ Read it with three things in mind:
   stretch they meant and asked for step 23; step 23 was made for the first problem. The user answered its report
   with "Ok keep going", and step 24 was made to take out the band that step 23 had put round the Mandelbrot heart.
   The user found step 24 better, with bulbs cut off or missing on the upright page and a number chosen by hand
-  that did not sit right; step 25 was made for that (the last five sections).
+  that did not sit right; steps 25 and 26 were made for that (the last five sections).
 
 ## The message
 
@@ -436,7 +436,8 @@ Notes on it, not the user's words:
   and versions of Inflated on two pages; Inflated with vertical bulbs and the rules built on it; a height that
   pushes back or has a direction; the first attempts. No program was changed and every one can still be picked.
 - **A new step** went under step 19 as step 22 (20 and 21 are taken, and discarded). Step 23 stands under step 22
-  since later on 1 January, and step 24 under step 23. The next one goes under step 24 and is step 25.
+  since later on 1 January, step 24 under step 23, step 25 under step 24 and step 26 under step 25. The next one
+  goes under step 26 and is step 27.
 - **Whether the repair mended the user's screen** was not said in so many words. The user kept steps 18 and 19 and
   speaks of bulbs on the Mandelbrot picture: read as, both now draw. Not confirmed.
 - **The three problems, in the user's order.** (1) Surface bulbs on the Julia bodies that are stretched or warped;
@@ -639,3 +640,36 @@ Notes on it, not the user's words:
   the rows. Next to try for the first: a hidden partner for the sideways part that is used only where the
   sideways part changes its way, so that it turns there instead of being squeezed.
 - **The chip check** says OK for step 25.
+- **Done after that, 1 January: step 26 in the tool, under step 25.** Step 25 with the part across the line made a
+  pair: the number that is drawn and a hidden partner. `docs/img/step26-turned-pair.jpg` shows steps 24, 25 and 26.
+- **What step 26 does.** In front of 0 nothing changes. Behind 0 the two numbers across the line turn together:
+  not at all round the top of a body, a half turn beside the flat page, and in between through the hidden one,
+  where steps 23 and 24 squeeze the sideways part to nothing. The fold lies halfway between the two pages, the one
+  place at which it treats the two pages alike.
+- **What step 26 draws.** Rabbit: on top of the middle body (xz 90) one whole bulb with a smaller whole one beside
+  it, as in step 10, and nothing cut. Twisted: a cluster of bulbs on top of its bodies. Rabbit standing: the same
+  solid turned. Basilica: the same left and right, the bulb on top whole. Mandelbrot: step 25's picture: the round
+  heart, eight rows, no band, the bulb of period 3 0.19 along the x axis and 0.21 round the heart; at 3 and 4
+  rounds step 25's pictures.
+- **What it costs.** A thin sliver stands on each diagonal of every body (the yz 45 places), and short needle marks
+  lie on the skin. San Marco loses the round bulbs of several sizes that steps 24 and 25 have on its skin, and the
+  Basilica's skin is rougher. So the third thing in the message (bulbs on the skin warped or stretched) is not
+  mended, and on those two solids it is worse.
+- **Why, in plain words.** Between the top of a body and its waist the rule has to change its kind once: round the
+  top the sideways part keeps its sign behind 0, on the flat page it changes sign. Step 24 makes the change on a rim
+  and squeezes there: cut bulbs. Step 25 makes it at the top itself: a nub. Step 26 makes it at yz 45. There a whole
+  ring of places is sent onto the line, and what stands round the far end of the next body is copied squeezed into
+  a sliver.
+- **What kind of step it is.** It changes the square, so both pictures change. For a c on the x axis (Basilica,
+  San Marco) the turn does nothing; they differ from step 25 only through the place of the fold.
+- **What is chosen in it.** The place of the fold is not chosen: it is the one place that treats the two pages
+  alike. How the turn is spread between none and a half turn is a choice: spread evenly it ridges the Rabbit's
+  bodies and puts rings on the Mandelbrot heart, so it stays near none and near a half turn for longer. Step 24's
+  lift is still there.
+- **Tried for it and not kept** (in the tool by patch): the fold all the way toward the flat page (the whole pair,
+  no sliver, a clean Basilica; loose debris on Twisted and a rough Mandelbrot heart); step 25's fold with the turn
+  (a nub); the sign kept all along the upright page behind 0 (the Mandelbrot's bulbs pinched to wedges); the turn
+  spread evenly (ribbed bodies); the turn wound round the waist in place of yz 45 (a rippled Mandelbrot heart).
+- **Not done:** the whole pair on top together with round bulbs on the skin in one rule; bulbs on the skin of the
+  Mandelbrot solid between the rows.
+- **The chip check** says OK for step 26. The user has looked at neither step 25 nor step 26 yet.
