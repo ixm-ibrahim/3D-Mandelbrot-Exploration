@@ -938,7 +938,8 @@ the one it was made from, named as the next step. The old one stays until the us
   and step 2 of Inflated in each bulb's own frame lose the whole Mandelbrot picture and all but a sliver of the
   Basilica. Step 17 and every other approach the check can read (it reads 39 of the 50) are drawn as written.
 - Repaired 1 January, in the tool, for every approach: a division written by a node can no longer be folded into
-  its neighbours. No approach's nodes were changed and every picture drawn here is the same as before. With the
+  its neighbours. No approach's nodes were changed and every picture drawn here is the same as before (all 50
+  entries compared, three pictures each). With the
   repair every approach the check can read is drawn as written under every compiler tried. Not tested on the
   user's chip; the user has not yet said whether their screen is mended.
 - So the user's answers to step 15 ("No that's not it") and to step 18 were given without a whole Basilica or

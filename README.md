@@ -2540,7 +2540,8 @@ stands up again.
   showed it. Every division a node writes is now `dv(a, b)` in the shader: a ÷ b + `uNZ`, where `uNZ` is a number
   the page hands to the shader and the compiler therefore does not know. A sum with an unknown number cannot be
   folded into the next division. `uNZ` is −0, the one number that changes nothing when it is added, so the text
-  says the same as before and every picture drawn here is the same pixel for pixel. No node of any approach was
+  says the same as before and every picture drawn here is the same pixel for pixel (compared: each of the 50
+  entries as the Basilica, the Rabbit and the Mandelbrot picture, 150 pictures). No node of any approach was
   changed. `docs/img/chip-fault.jpg`: step 18 with the two divisions written folded by hand, which draws here
   what such a chip draws (a striped shell of a Basilica, no Mandelbrot picture), above the pictures as written.
 - `tools/chip-check/check.sh` is the check that found which entries had it. It takes the shader text the page
