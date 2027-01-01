@@ -2032,6 +2032,45 @@ const infl2s23Prog = () => {
   return P;
 };
 
+// Step 24: step 23 with one thing more in its square. Step 23's Mandelbrot picture has a band: between two rows a
+// bulb's own cycle goes on holding in a thin layer on the heart, with a height as large as its flat part. Maps on
+// the processor, with single parts of step 23's square exchanged for step 22's, place it: the band lives on how
+// much a height grows where Inflated about the upright page rules, away from the top of a body. That rule is
+// (a² − w², 2·r·b, 2·a·w) · r² ÷ (r² + b²): it shrinks the height by the same share as the other two parts, so a
+// little off the upright page a height grows less than 2·a. The band's cycle passes there twice a round, and that
+// little is what lets it hold. Here the height of the new point is lifted between the pages: it is multiplied by
+// 1 + e1·e2, where e1 is the share of the new direction that lies across the line and e2 the share that is height
+// (both as squares; with the share along the line they add up to 1). The lift is read from the new direction, after
+// the fold, so it is the same on both sides of a crease and the fold stays a mirror. On either page one of the two
+// shares is 0, and next to a page the lift is as small as the square of the distance from the page: both pages are
+// still the flat square exactly, and what is copied onto a skin from a page keeps its shape. The most is a quarter
+// more, for a new point on the diagonal between the pages, square to the line. The point is then set back to r²
+// from 0 (kk, which step 23 left at 1). Tried first and not kept (the third switch): the same lift only in the
+// region of the upright rule, rising from the fold's crease, 2.5·b² ÷ r². The band goes and the Julia bodies stay
+// step 23's, but the fold is then no mirror and the Mandelbrot picture shows S-shaped creases at 3 and 4 rounds;
+// wider and smoother edges do not take them away. Tried and not kept for the same end: step 22's growth everywhere
+// (the band goes, the bodies of a Julia solid become lozenges and the bulbs on their skin open rings); a point
+// between the pages sent farther from 0 (diamond-shaped bodies, bulbs lost); the hidden number turned another way
+// in one region at a time (a bulb torn, or drawn out round the heart).
+const infl2s24Prog = () => {
+  const P = infl2s23Prog();
+  const g3 = P.iter[3];
+  if (!g3.name.startsWith('The folded square') || g3.nodes.length !== 8 || g3.nodes[7].on) throw new Error('step 24: the folded square');
+  g3.nodes.splice(7, 0,
+    math(['e1 = 2*(nmx/dq)*(sh/dq)',
+      'e2 = 2*(npx/dq)*(sh/dq)',
+      'gb = 1',
+      'gain = gain*(1 + gb*e1*e2)'].join('\n'), 'Step 24. Between the pages the height grows a little more: it is multiplied by 1 + e1·e2. e1 is the share of the new direction that lies across the line (nb² ÷ r⁴), e2 the share that is height (both as squares; with the share along the line they add up to 1). On either page one of them is 0, so both pages are the flat square as before; the most is a quarter more, for a new point on the diagonal between the pages, square to the line. The shares are those of the new direction, after the fold, so the lift is the same on both sides of a crease. The point is then set back to r² from 0 (kk, in the next group)'),
+    off(math('gain = rl*gw/(wh + 1e-30)', 'switch on: step 23, pixel for pixel. The band is back in the Mandelbrot picture')),
+    off(math('gain = (rl*gw/(wh + 1e-30))*(1 + 1.5*e1*e2)', 'switch on: half as much again. The last stub of the band at the foot of each bulb of period 3 goes too; the bodies of a Julia solid get more pointed where they meet, and more of the bulbs on San Marco are ovals')),
+    off(math(['ug = min(max((2*xd - fd*sh)/(0.3*sh + 1e-30), 0), 1)',
+      'uc = min(max((zd - rc*sh)/(rc*sh + 1e-30), 0), 1)',
+      'gain = (rl*gw/(wh + 1e-30))*(1 + 2.5*ug*ug*(3 - 2*ug)*uc*bh*bh*sh)'].join('\n'), 'switch on: the first try. The lift only where the upright rule rules, 1 + 2.5·b² ÷ r², rising from the fold\'s crease (ug) and from the rim of the cone (uc). No band, and the Julia bodies are step 23\'s; the Mandelbrot picture shows S-shaped creases at 3 and 4 rounds, and thin lines lie on San Marco\'s skin')));
+  g3.note += '. Step 24: between the pages the height is then multiplied by a little more than 1, and the point set back to r² from 0';
+  P.iter[4].note += '. Step 24: where the height has grown more, kk is a little under 1';
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -3091,6 +3130,7 @@ const FORMULAS = {
   infl2s19: { name: 'Inflated on two pages, made symmetrical, step 19 (step 18 with round bulbs on the skin where it has dashes: no tongue, and inside a band round the plane through 0 square to the line the push back along the line is taken off between the pages)', kind: 'now', fam: 'two', prog: infl2s19Prog, de: 2, deM: 2 },
   infl2s22: { name: 'Inflated on two pages, made symmetrical, step 22 (step 19 with the part of c off the page added as a plain height: the bulbs of the Mandelbrot picture are as thick as the square makes them)', kind: 'now', fam: 'two', prog: infl2s22Prog, de: 2, deM: 2 },
   infl2s23: { name: 'Inflated on two pages, made symmetrical, step 23 (step 22 with a folded square: between the pages the new direction is a mirror image, so the skin is stretched evenly and a bulb copied onto it is round)', kind: 'now', fam: 'two', prog: infl2s23Prog, de: 2, deM: 2 },
+  infl2s24: { name: 'Inflated on two pages, made symmetrical, step 24 (step 23 without its band round the Mandelbrot heart: between the pages a height grows a little more)', kind: 'now', fam: 'two', prog: infl2s24Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'old', fam: 'two', prog: infl2tProg, de: 2, deM: 2 },

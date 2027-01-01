@@ -128,7 +128,7 @@ on the name puts it away. The formula list has three parts, inside the list, and
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with;
 since 1 January 2027 the nine the user named: Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18 and 19 of
 Inflated on two pages made symmetrical, and Inflated with a quarter-turned copy; step 22, added later that day,
-stands under step 19, and step 23 under step 22),
+stands under step 19, step 23 under step 22, and step 24 under step 23),
 attempts we have discarded
 (shut to begin with; since 1 January in groups, each a container of its own inside this part that opens and shuts
 with a click and is shut to begin with: **Inflated on two pages: its other steps and versions** (steps 1, 2, 4 to 8,
@@ -373,7 +373,7 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   1 January: "there are too many approaches in the 'attempts we are working on section', let's just keep what we're
   currently on and discard the rest". Steps 1, 2, 4, 11, 13 to 17, 20 and 21 went to the discarded attempts, where
   steps 5 to 8 already stood; all of them are in the group "Inflated on two pages: its other steps and versions".
-  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, and step 23 under step 22. A new step goes under step 23 and is step 24.
+  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, and step 24 under step 23. A new step goes under step 24 and is step 25.
 - **The Airplane and the Dendrite are nearly empty, and that is the rule, not the drawing.** The user, 1 January:
   "I can barely see fractals like the dendrite and airplane, is this expected?" Yes. Counted on a grid of 48³ places
   at 24 rounds: 8 of 110 592 stay for the Airplane and none for the Dendrite, the same under every compiler of
@@ -1696,6 +1696,7 @@ solid along the x axis, the whole solid) and `docs/img/step22-switches.jpg` (its
   | round the heart, step 4 | 0.090 | | | |
   | round the heart, step 22 | 0.1165 | 0.054 | 0.0435 | 0.029 |
   | round the heart, step 23 | 0.121 | 0.054 | 0.041 | 0.029 |
+  | round the heart, step 24 | 0.105 | 0.0475 | 0.037 | 0.025 |
 
   Step 3 has fins (0.049) and towers (0.088), Inflated 0.018. At 24 rounds step 19's bulb of period 3 is 0.12
   along x, 0.16 outward and 0.21 round the heart; at 80 rounds 0.10, 0.14 and 0.17.
@@ -1833,6 +1834,86 @@ axis, its bulb on top, San Marco, the Rabbit's bulb on top, the Mandelbrot solid
   the strip that is copied three times, and with the fold moved up to take it in, its mirrored copy lands on the
   upright page itself. The band. The skin between the rows of the Mandelbrot solid is as bare of bulbs as before.
   The fold's place, the cone's size, the width of its rim and the size of its hump are chosen by hand.
+
+**Inflated on two pages, made symmetrical, step 24** is step 23 with the height of the new point lifted between
+the pages. Added on 1 January, under step 23. Picture: `docs/img/step24-no-band.jpg` (steps 23 and 24: the
+Mandelbrot solid at 80 rounds from three sides, the Basilica from the side and along the x axis, San Marco, the
+Rabbit and its bulb on top).
+
+- **What it is for.** The band step 23 put round the Mandelbrot heart. The user, 1 January, on the report of step
+  23, which named the band and the bare skin of the Mandelbrot solid as what comes next: "Ok keep going".
+- **Where the band lives.** Mapped at x = −0.1226 from the flat page to the diagonal, 400 rounds, with single
+  parts of step 23's square exchanged for step 22's. Step 22's gain (what the height is multiplied by) on the
+  folded na and nb: no band. Step 22's nb alone, or its na alone: the band stays. Then step 22's gain in one
+  region at a time: in the region of G2 (Re ω ≥ fd ÷ 2, outside the cone), no band; in the strip, in the cone, in
+  both, the band stays. At the band's cycle points in that region, (a, b, w) = (−0.665, 0.176, 0.201) and
+  (−0.627, −0.240, 0.308), G2's height is 2·a·w·r² ÷ (r² + b²) and step 22's is 2·w·sqrt(a² + b⁴ ÷ s): 9 % and
+  16 % more.
+- **The lift.** With the new direction (na, nb, w·gain) ÷ r² of step 23, e1 = nb² ÷ r⁴ and e2 = w²·gain² ÷ r⁴ are
+  the shares of the part across the line and of the height (with na² ÷ r⁴ they add up to 1; in the node:
+  e1 = 2·nmx·sh ÷ dq², e2 = 2·npx·sh ÷ dq²). Step 24: **gain → gain·(1 + e1·e2)**, and then kk sets the point
+  back to r² from 0. e1·e2 is 0 on both pages, grows as the square of the distance from a page, and is ¼ at most,
+  for a new direction on the diagonal between the pages and square to the line. At the two cycle points it is
+  0.05 and 0.14. It is a function of the new direction alone: step 24's square is step 23's followed by one smooth
+  map of the ball of directions that leaves both pages where they are, to first order as well. So both pages are
+  the flat square exactly, as before, and what the square copies onto a skin from a page keeps its shape.
+- **Why it is read from the new direction.** The first writing (the third switch) lifted the height in the region
+  of G2 only: gain·(1 + 2.5·ug²·(3 − 2·ug)·uc·b² ÷ r²), ug rising from the fold's crease over 0.15 in Re ω, uc
+  from the rim of the cone. No band, and every Julia picture step 23's but for thin lines on San Marco's skin; the
+  Mandelbrot picture at 3 and at 4 rounds had S-shaped creases. They are the fold's creases, which step 23
+  already shows as faint lines there: the two sides of a crease are mirror images, and that is why they are
+  faint. A lift on one side takes the mirror away. Edges twice and three times as wide and edges that begin with
+  no second derivative (four variants, each with no band in the map) left the creases as they were: where the
+  point of the second round stands steep, a small patch of c covers the whole edge. A function of the new
+  direction is the same on both sides of a crease by itself. Counted on the pictures at 3 and 4 rounds (pixels
+  where the shading changes sharply, of about 36 000 and 24 000): step 23, 682 and 397; the first writing, 787
+  and 578; step 24, 695 and 431.
+- **How strong.** gain·(1 + gb·e1·e2), mapped as above: gb = 0.3, the band stays, thinner; 0.6, a stub from each
+  bulb of period 3 a third of the way to the next row; 1, no band, a sliver at the foot of the bulb; 1.5 and
+  more, nothing. At 2, 3 and 5 the Mandelbrot picture at 4 rounds ripples more and more. gb = 1 is in the step.
+- **What it draws.** Mandelbrot at 80 rounds: the round heart and eight rows of bulbs, no band between the rows,
+  almost none of step 23's coloured layers beside them, a thin layer of period 2 on the back of the heart next
+  to the ball round −1. Smooth at 3 rounds, one faint curved line at 4, none at 6 and 12.
+  `tools/period-map/map.sh infl2s24 <dir>`: nothing of period 3 between the two bulbs, a sliver that does not
+  settle at the foot of each; the flat page, the diagonal and the upright page are the flat picture. Basilica: the
+  same left and right and top and bottom, from the side and from above alike; small round bulbs in dotted rows;
+  the bulb on top (xz 90) with bulbs all round it. San Marco: round bulbs of several sizes all over the skin.
+  Rabbit: one bulb with a smaller one beside it on top of the middle body; separate bodies. Rabbit standing: the
+  same solid turned. Period 4 and Twisted: separate bodies with round bulbs. The chip check says OK.
+- **The measurement** (`tools/bulb-measure/measure.sh infl2s24`, 300 rounds; the same on the flat page, the
+  diagonal and the upright page). Period 3: 0.098 and 0.093 along the x axis, 0.0935 outward, 0.105 round the
+  heart. Period 4: 0.046 and 0.0435, 0.045, 0.0475. Period 5 (2/5): 0.039, 0.043, 0.037. Period 5 (1/5): 0.024,
+  0.0275, 0.025. Round the heart a bulb is now within a tenth of its size along the x axis; in step 23 the bulb
+  of period 3 was a quarter longer.
+- **Switched-off nodes.** (1) Step 23's gain: step 23, pixel for pixel (the Mandelbrot solid at 80 rounds, the
+  Basilica from the side, the Rabbit's bulb on top). (2) gb = 1.5: no sliver at the foot of a bulb either; the
+  bodies of a Julia solid more pointed, more of San Marco's bulbs oval. (3) The first writing, above. (4) Step
+  22's square: step 22, pixel for pixel.
+- **Tried for the same end and not kept.** Step 22's gain everywhere: no band; the Basilica's bodies lozenges,
+  San Marco's skin bulbs open rings, the Rabbit's bodies pointed. The length of the new point times
+  1 + κ·sin²(2·tilt)·s ÷ r²: at κ = 0.4 no band in the map, at −0.15 a thicker one; in the tool at 0.3 the Julia
+  bodies are diamond-shaped and faceted, bulbs are lost, and the band still shows at 80 rounds. The pair turned
+  by the angle of the new flat part in place of the old: everywhere, each bulb a ring round the heart; in the
+  strip only, the band's colour goes and a layer that does not settle stays; in the region of G2 or in the cone,
+  a bulb torn or spiked.
+- **The square's own solid round the heart** (step 22's second switch; x = −0.1226, every tilt from the flat page
+  to the upright one). Step 23: a sheet of period 3 from the ball on the flat page up to 17°. Steps 22 and 23:
+  from 70° to 88° the heart's skin is eaten by period 2, and the bulb on the upright page is a sliver.
+- **On paper, not tested.** (1) The band is a bar of the square of two complex numbers. Beside the upright page
+  G2 is close to it, with the pair as the second number; there a c with a height h behaves as the two flat
+  numbers c + i·h and c − i·h, each run by itself, and the cycle holds where one is in a bulb and the other in
+  the heart. The lift ties the two runs together. (2) Why the skin between two rows is bare: a row stands where
+  the turned flat page holds c; between two rows c is up to 14° off that page (sin(4·tilt) ÷ 4), and the solid
+  there is the square's own solid that near its flat page. A bulb on a Julia body is a copy the square makes of a
+  page; between two rows nothing is copied, because what lays a page there is read from c and not done by the
+  square. (3) The next thing to try for that: the turn ψ about the x axis read from the point and not from c, so
+  that the eight pages belong to the square.
+- **What kind of step it is.** It changes the square. Both pictures change. Every Julia solid keeps its bodies and
+  bulbs and changes their shapes a little: 5 to 20 % of the pixels of a view differ clearly from step 23's (the
+  Basilica least, San Marco and Twisted most).
+- **What it does not do.** Bulbs on the skin of the Mandelbrot solid between the rows. Julia bodies are a little
+  more pointed where two meet than step 23's, and a few of San Marco's skin bulbs are a little oval: away from the
+  pages the square is no longer conformal, by a quarter at most. gb is chosen by hand.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it

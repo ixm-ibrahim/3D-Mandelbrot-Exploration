@@ -1,7 +1,7 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December, eight times on 30 December, and seventeen times more by the thread that
+28 December, seven times on 29 December, eight times on 30 December, and eighteen times more by the thread that
 followed, the last time on 1 January 2027.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
@@ -20,8 +20,10 @@ the one it was made from, named as the next step. The old one stays until the us
   and with the discarded attempts unless it is one of the nine. Step 22 was added under step 19 later on 1 January
   (the points from "The user, 1 January, a side question" on); it is the tenth entry of the working list, put
   there by the thread; the user, on it: "yes that's the stretch I meant, keep going on step 23". Step 23 stands
-  under step 22 since then (the points from "The user, 1 January, on step 22" on), the eleventh entry, not yet
-  looked at by the user. A new step goes under step 23 and is step 24.
+  under step 22 since then (the points from "The user, 1 January, on step 22" on), the eleventh entry; the user, on
+  its report: "Ok keep going". Step 24 stands under step 23 since later that day (the points from "The user,
+  1 January, on step 23" on), the twelfth entry, not yet looked at by the user. A new step goes under step 24 and
+  is step 25.
 - There is no single z·z + c rule yet that gives vertical bulbs on every bulb
   in both the Julia and the Mandelbrot pictures.
 - The best so far is the tool's entry **Inflated with vertical bulbs** and, built
@@ -1074,6 +1076,58 @@ the one it was made from, named as the next step. The old one stays until the us
 - Open after step 23: the band; bulbs on the skin of the Mandelbrot solid between the rows, which is the user's
   second problem; a thickness for the bulbs of the square's own upright page; larger round bulbs between the
   pages of a Julia body, and one at yz 45; a frame not read from c.
+- The user, 1 January, on step 23: "Ok keep going". The report had named the band and the second problem as what
+  step 24 should take on. The user did not say what their screen shows of step 23. `ORIGINAL_BRIEF.md` has it.
+- Found 1 January, by maps on the processor with single parts of step 23's square exchanged for step 22's: the
+  band lives on one thing, how much a height grows a little beside the upright page, away from the top of a body.
+  With step 22's growth there and nothing else changed the band is gone; with step 22's growth anywhere else it
+  stays. The band's cycle passes through that region twice a round, and step 23's height grows a seventh to a
+  quarter less there than step 22's.
+- New on 1 January, in the tool: **step 24** of the symmetrical entry, under step 23: step 23 with the height of
+  the new point lifted between the pages. The lift is nothing on either page, grows with the square of the
+  distance from a page, and is a quarter at most, halfway between the pages and square to the line. It is read
+  from where the point is sent, after the fold, so it is the same on both sides of the fold. One number sets its
+  strength. `docs/img/step24-no-band.jpg` shows steps 23 and 24. The chip check says OK. The user has not looked
+  at it yet.
+- What step 24 draws. Mandelbrot at 80 rounds: the round heart and eight rows, no band, almost none of the thin
+  coloured layers beside the rows; in the map between two rows nothing of period 3 is left but the two bulbs. A
+  bulb is nearer to a ball than in any step since step 6: period 3 is 0.19 along the x axis and 0.21 round the
+  heart (step 23: 0.24), period 4 0.09 and 0.095. Smooth at 3 rounds, one faint curved line at 4, none at 6 and
+  12. Every Julia solid is close to step 23's: the same round bulbs on the skin, the same bulb on top, the
+  Basilica the same left and right and top and bottom, on the Rabbit one bulb with a smaller one beside it on top
+  of the middle body.
+- What kind of step it is: it changes the square. Both pictures change. Every Julia solid keeps its bodies and
+  bulbs; their shapes change a little.
+- What step 24 costs. The bodies of a Julia solid are a little more pointed where two of them meet, and a few of
+  the bulbs on San Marco's skin are a little oval. A thin layer in the colour of period 2 is left on the back of
+  the heart next to the ball round −1. With six tenths of the strength a stub of the band runs from each bulb a third
+  of the way to the next row; with half as much again the bodies are more pointed and more bulbs oval. The strength is chosen by hand.
+- Tried first for step 24 and not kept (a switch in the entry; it never went to the artifact): the same lift in
+  the region of the upright rule only, rising from the fold's crease. The band goes and every Julia solid stays
+  step 23's exactly. The Mandelbrot picture then shows S-shaped creases at 3 and 4 rounds, and thin lines lie on
+  San Marco's skin. Wider edges and smoother edges, four of each, leave the creases as they are.
+- Found with it: the fold's creases are already in step 23's Mandelbrot picture at 3 and 4 rounds, as faint
+  lines. They are faint because the two sides of a crease are mirror images. A change to the square that is not
+  the same on both sides takes the mirror away, and the crease shows, however smoothly the change begins at the
+  crease. A change read from where the point is sent is the same on both sides by itself.
+- Tried on the way and not kept (table below): step 22's growth of the height everywhere; a point between the
+  pages sent farther from 0; the hidden number turned another way, everywhere and one region at a time.
+- Mapped with it, the square's own solid (step 22's second switch) round the heart from the flat page to the
+  upright one: in step 23 a sheet of period 3 runs from the bulb on the flat page up to 17 degrees; beside the
+  upright page the heart's skin is eaten by period 2 in steps 22 and 23 alike, and the bulb there is a sliver.
+- Worked out on paper, not tested: why the band was a ring and not a bulb. Beside the upright page the square is
+  close to the square of two complex numbers, and in that square the solid is made of two flat pictures, each
+  moved sideways by c's height, one each way. Where one copy is in a bulb and the other in the heart the cycle
+  holds: a bar. The lift ties the two copies together, and the bar goes.
+- Worked out on paper, not tested: why the skin of the Mandelbrot solid between the rows is bare. A row stands
+  where the reading of c lays the flat page through c. Between two rows c is up to 14 degrees off that page, and
+  the solid there is the square's own, which has the heart and nothing of a bulb there but such bars. A bulb on a
+  Julia body is a copy of a page made by the square; a bulb between two rows of the Mandelbrot solid would have
+  to be a copy made by what is read from c. So the two pictures agree on the pages and not between them.
+- Open after step 24: bulbs on the skin of the Mandelbrot solid between the rows, which is the user's second
+  problem; on paper the next thing to try is reading the turn about the x axis from the point and not from c, so
+  that it is part of the square; a thickness for the bulbs of the square's own upright page; larger round bulbs
+  between the pages of a Julia body, and one at yz 45; a frame not read from c.
 - In the repo since 1 January, for the next session: `tools/bulb-measure/measure.sh` (the measurement above) and
   `tools/shots/shot.js` (pictures of the tool taken by script, with a patch that switches nodes). Both were
   scratch files before and were lost with every new session. `tools/period-map/map.sh` joined them later that
@@ -1136,6 +1190,10 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 23 with its switch for the fold farther from the upright page on | Flaps and ovals all over the skin of the Basilica: the fold's crease cuts into the largest bulb of the upright page, and the cut is copied |
 | Step 23 with its switch for the wider cone on | Long flaps round the foot of the bulb on top |
 | Step 23 with its switch for step 22's square on | Step 22, pixel for pixel |
+| Inflated on two pages, made symmetrical, step 24 (in the working list, under step 23; step 23 with the height of the new point lifted between the pages: nothing on either page, a quarter at most halfway between them, read from where the point is sent) | Mandelbrot at 80 rounds: the round heart and eight rows, no band, almost no coloured layers beside the rows, a thin layer of period 2 on the back of the heart (period 3: 0.19 along the x axis, 0.21 round the heart; period 4: 0.09 and 0.095). Smooth at 3 rounds, one faint curved line at 4, none at 6 and 12. Basilica, San Marco, Rabbit, Rabbit standing, period 4, Twisted: step 23's solids, the bodies a little more pointed where they meet, a few of San Marco's skin bulbs a little oval |
+| Step 24 with its switch for step 23 on | Step 23, pixel for pixel: the band is back |
+| Step 24 with its switch for half as much again on | No stub of the band at the foot of a bulb of period 3 either. Julia bodies more pointed, more of San Marco's bulbs oval |
+| Step 24 with its switch for the first try on (the lift only in the region of the upright rule, rising from the fold's crease and from the rim of the cone) | No band. Julia solids exactly step 23's, thin lines on San Marco's skin. Mandelbrot: S-shaped creases at 3 and 4 rounds. Its last switch is step 22 |
 | Inflated on two pages, made symmetrical, step 20 (with the discarded attempts since 1 January; it stood under step 19; step 19 with step 12's reading of the tilt: four, eight, twelve or sixteen pages by the angle of the point c's rule leaves alone) | Mandelbrot at 80 rounds, along the x axis: bulbs of period 3 at eight places, periods 4 and 5 at sixteen, 6 and 7 at twenty-four, smaller ones at thirty-two, separate balls; the front half of the heart covered with rings of bulbs; bare skin beside and behind the bulbs of period 3. At 3 rounds a faint fan along the x axis, at 4 rounds a faint curved line on the side, none at 5 to 12. Julia for a c on a page or a diagonal: step 19's pictures |
 | Inflated on two pages, made symmetrical, step 21 (with the discarded attempts since 1 January; it stood under step 20; step 20 with sixteen pages behind the bulbs of period 3, eight where the bulb of period 5 stands, twelve where the bulb of period 7 stands, four again where the ball round −1 lies) | Mandelbrot at 80 rounds: step 20's front half; the back half of the heart covered with rings of bulbs where step 20 has eight rows; the ball round −1 as in step 20, with eight rows. At 3, 4, 6 and 12 rounds: step 20's pictures |
 | Step 21 with its switch for sixteen pages all the way to the back on | The bulbs on the ball round −1 run together into striped bands round it. Its other switch is step 20 |
@@ -1357,6 +1415,14 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 23 with the fold nearer the upright page, nearer the flat page, and with the mirrored strip taken out, a tear (maps) | The band stays. With the fold far toward the flat page, lumps stand in it between the rows |
 | Step 23 with the flat page's rule taking over next to the ends of the line, three sizes (maps) | The band stays, a little thinner in the widest: the points of its cycle stand well away from the line |
 | Step 23 with one number for the height (map) | No heart between the pages |
+| Step 23 with single parts of its square exchanged for step 22's: the height's growth, the part across the line, the part along it (maps) | Step 22's growth of the height: no band. Either of the other two: the band stays |
+| Step 23 with step 22's growth of the height in one region at a time: the region of the upright rule, the mirrored strip, the cone, strip and cone (maps) | The region of the upright rule: no band. Every other: the band stays |
+| Step 23 with step 22's growth of the height everywhere (in the tool, by patch) | No band. Basilica: lozenge-shaped bodies. San Marco: the bulbs on the skin are open rings. Rabbit: pointed bodies |
+| Step 23 with a point between the pages sent farther from 0, or nearer (maps; the first in the tool, by patch) | Farther: the band thins and goes in the map; in the tool the Julia bodies are diamond-shaped and faceted, bulbs are lost, and the band still shows at 80 rounds. Nearer: the band thickens |
+| Step 23 with the hidden number turned as the new flat part turns: everywhere, in the strip only, in the region of the upright rule, in the cone, and the opposite way (maps) | Everywhere: each bulb drawn out into a ring. Strip only: the band's colour goes, a grey layer stays. The other three: a bulb torn, spiked or damaged |
+| Step 24's first try with its edges twice and three times as wide, and with edges that begin more smoothly (in the tool, by patch, at 3 and 4 rounds; maps) | No band in any. The S-shaped creases at 3 and 4 rounds as before in every one |
+| Step 24's first try with the lift everywhere, with one of its two edges only, the other way, and without the part across the line in it (in the tool, by patch, at 3 rounds) | With the edge at the fold's crease: the crease along it, whichever sign. Without that edge: creases along other lines |
+| Step 24 at a third, six tenths, twice, three times and five times its strength (maps; in the tool at 3 and 4 rounds) | A third: the band stays, thinner. Six tenths: a stub from each bulb a third of the way to the next row. Twice and more: no band; ripples on the Mandelbrot picture at 4 rounds, more with each |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -1632,5 +1698,16 @@ the one it was made from, named as the next step. The old one stays until the us
   to hold next to the line and at 0; the chip check then says DIFFERS, and a chip may draw a ghost.
 - The lines of a node are separated by line breaks. A patch that joins two with a semicolon drops the node
   without a word, and the map or picture is of another rule.
+- Do not change the folded square in one region only. The fold's creases are faint because the two sides are
+  mirror images; a change on one side shows them at 3 and 4 rounds, however smoothly it begins. Read a change from
+  where the point is sent, after the fold.
+- Draw a step that changes the square at 3 and at 4 rounds beside the step before, close up, before anything
+  else. Step 24's first writing passed the map, the measurement and the chip check and had creases there.
+- A band can be gone in the map after 400 rounds and still show in the tool at 80, and the other way round. Look
+  at both.
+- In a node written for a test, divide factor by factor. A product of two very small numbers is 0, the division
+  after it is no number, and the whole map is black.
+- A picture run whose tag has no patch file draws the formula unpatched, without a word. Check that the patch
+  file is there before reading the picture.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

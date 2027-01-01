@@ -17,7 +17,9 @@ Read it with three things in mind:
   pictures come out on the user's graphics chip; no step was added for that. After that the user cut the tool's
   working list down to nine entries and named three problems to take on next. Step 22 was made for the third of
   them, and two changes to the interface were asked for and made. The user then said that step 22 mends the
-  stretch they meant and asked for step 23; step 23 was made for the first problem (the last three sections).
+  stretch they meant and asked for step 23; step 23 was made for the first problem. The user answered its report
+  with "Ok keep going", and step 24 was made to take out the band that step 23 had put round the Mandelbrot heart
+  (the last four sections).
 
 ## The message
 
@@ -433,7 +435,7 @@ Notes on it, not the user's words:
   and versions of Inflated on two pages; Inflated with vertical bulbs and the rules built on it; a height that
   pushes back or has a direction; the first attempts. No program was changed and every one can still be picked.
 - **A new step** went under step 19 as step 22 (20 and 21 are taken, and discarded). Step 23 stands under step 22
-  since later on 1 January. The next one goes under step 23 and is step 24.
+  since later on 1 January, and step 24 under step 23. The next one goes under step 24 and is step 25.
 - **Whether the repair mended the user's screen** was not said in so many words. The user kept steps 18 and 19 and
   speaks of bulbs on the Mandelbrot picture: read as, both now draw. Not confirmed.
 - **The three problems, in the user's order.** (1) Surface bulbs on the Julia bodies that are stretched or warped;
@@ -544,3 +546,44 @@ Notes on it, not the user's words:
 - **The chip check** says OK for step 23. Its first writing did not pass: a point right beside c's line was read
   from numbers too small to hold, and a rearranging compiler then sent it far off the line. The square is now
   worked out from the point's direction alone.
+
+## Comments of 1 January, on step 23
+
+The user's message on the report of step 23, word for word. Step 24 was made for it. What was done stands under
+the message.
+
+> Ok keep going
+
+Notes on it, not the user's words:
+
+- **What it answers.** The report on step 23 ended: step 24 goes under step 23 and should take on the band and the
+  second problem (bulbs on the skin of the Mandelbrot solid) together. Read as: go on with that. The user did not
+  say whether they had looked at step 23, or what their screen shows of it.
+- **Done about it, 1 January: step 24 in the tool, under step 23.** Step 23 with one thing more in its square.
+  `docs/img/step24-no-band.jpg` shows steps 23 and 24 side by side.
+- **Why the band was there.** Between two rows a bulb's own cycle went on holding in a thin layer on the heart.
+  It could hold because of how much a height grows a little beside the upright page: in step 23 that is less than
+  on the page itself, and the band's cycle passes there twice a round.
+- **What step 24 does about it.** Between the pages the height of the new point grows a little more, by an amount
+  that is nothing on either page and a quarter at most, halfway between them. It is read from where the point is
+  sent, after the fold, so it is the same on both sides of the fold.
+- **What step 24 draws.** Mandelbrot at 80 rounds: the round heart and eight rows of bulbs with no band between
+  them, and almost none of the thin coloured layers beside the rows. A bulb is nearer to a ball: the bulb of
+  period 3 is 0.19 along the x axis and 0.21 round the heart (step 23: 0.19 and 0.24; step 22: 0.19 and 0.23;
+  step 19: 0.19 and 0.34). Smooth at 3 rounds, one faint curved line at 4, none at 6 and 12. Basilica, San Marco,
+  Rabbit, Rabbit standing, period 4, Twisted: step 23's solids, with the same round bulbs on the skin, the same
+  bulb on top (xz 90) and, on the Rabbit, one bulb with a smaller one beside it on top of the middle body.
+- **What kind of step it is.** It changes the square, so both pictures change. Every Julia solid keeps its bodies
+  and bulbs; their shapes change a little.
+- **What it costs.** The bodies of a Julia solid are a little more pointed where two of them meet, and a few of
+  the bulbs on San Marco's skin are a little oval. A thin layer in the colour of period 2 is left on the back of
+  the Mandelbrot heart, next to the ball round −1. How much more the height grows is one number, chosen by hand.
+- **A first writing of step 24 was not kept.** It let the height grow more only in one region of the square. The
+  band went and the Julia bodies stayed exactly step 23's, but the Mandelbrot picture showed S-shaped creases at
+  3 and 4 rounds, and thin lines lay on San Marco's skin. It is a switch in step 24. It never went to the
+  artifact.
+- **Not done: the second problem.** The skin of the Mandelbrot solid between the rows is as bare of bulbs as
+  before. The rows stand where a reading of c lays the flat picture; between two rows the solid is the square's
+  own, a little off its flat page, and the square has nothing there that makes a bulb. The band was the one thing
+  it did make there, and it was a ring, not a bulb.
+- **The chip check** says OK for step 24.
