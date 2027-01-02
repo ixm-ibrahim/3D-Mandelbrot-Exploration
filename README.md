@@ -130,7 +130,9 @@ since 1 January 2027 the nine the user named: Inflated, Inflated on two pages, s
 Inflated on two pages made symmetrical, and Inflated with a quarter-turned copy; step 22, added later that day,
 stands under step 19, step 23 under step 22, step 24 under step 23, step 25 under step 24, step 26 under
 step 25, step 27, added on 2 January, under step 26, step 28, added later that day, under step 27, and steps
-29 and 30, added after that, under step 28),
+29 and 30, added after that, under step 28; since the end of 2 January, on the user's word, twelve entries:
+Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18, 19, 22, 26 and 27, and Inflated with a quarter-turned
+copy, with steps 23 to 25 and 28 to 31 among the discarded),
 attempts we have discarded
 (shut to begin with; since 1 January in groups, each a container of its own inside this part that opens and shuts
 with a click and is shut to begin with: **Inflated on two pages: its other steps and versions** (steps 1, 2, 4 to 8,
@@ -375,7 +377,7 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   1 January: "there are too many approaches in the 'attempts we are working on section', let's just keep what we're
   currently on and discard the rest". Steps 1, 2, 4, 11, 13 to 17, 20 and 21 went to the discarded attempts, where
   steps 5 to 8 already stood; all of them are in the group "Inflated on two pages: its other steps and versions".
-  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. Step 27 was added under step 26 on 2 January, step 28 under step 27 later that day, and steps 29 and 30 under step 28 after that. Step 30 went to the discarded attempts later on 2 January (the user: "ok step 30 seems wrong then, replace it"), and step 31 stands under step 29 in its place. A new step goes under step 31 and is step 32.
+  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. Step 27 was added under step 26 on 2 January, step 28 under step 27 later that day, and steps 29 and 30 under step 28 after that. Step 30 went to the discarded attempts later on 2 January (the user: "ok step 30 seems wrong then, replace it"), and step 31 stood under step 29 in its place. At the end of 2 January steps 23, 24, 25, 28, 29 and 31 went to the discarded attempts as well (the user: "ok I'm going to clear the context again, you've been veering off track lately. move steps 28-31 and 23-25 to the discarded section"). The working list holds Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18, 19, 22, 26 and 27, and Inflated with a quarter-turned copy. A new step goes under step 27 and is step 32.
 - **The Airplane and the Dendrite are nearly empty, and that is the rule, not the drawing.** The user, 1 January:
   "I can barely see fractals like the dendrite and airplane, is this expected?" Yes. Counted on a grid of 48³ places
   at 24 rounds: 8 of 110 592 stay for the Airplane and none for the Dendrite, the same under every compiler of
@@ -1760,7 +1762,8 @@ solid along the x axis, the whole solid) and `docs/img/step22-switches.jpg` (its
   picture of a c between a page and a diagonal is as rough as step 19's, and different.
 
 **Inflated on two pages, made symmetrical, step 23** is step 22 with a new square, the folded square. Added on
-1 January, under step 22. Picture: `docs/img/step23-folded-square.jpg` (steps 22 and 23: the Basilica along the x
+1 January, under step 22. With the discarded attempts since the end of 2 January, on the user's word ("move steps 28-31 and 23-25 to the
+discarded section"). Picture: `docs/img/step23-folded-square.jpg` (steps 22 and 23: the Basilica along the x
 axis, its bulb on top, San Marco, the Rabbit's bulb on top, the Mandelbrot solid at 80 rounds).
 
 - **What it is for.** The user, 1 January: "stretched/warped surface bulbs (while maintaining the good vertical
@@ -1845,7 +1848,8 @@ axis, its bulb on top, San Marco, the Rabbit's bulb on top, the Mandelbrot solid
   The fold's place, the cone's size, the width of its rim and the size of its hump are chosen by hand.
 
 **Inflated on two pages, made symmetrical, step 24** is step 23 with the height of the new point lifted between
-the pages. Added on 1 January, under step 23. Picture: `docs/img/step24-no-band.jpg` (steps 23 and 24: the
+the pages. Added on 1 January, under step 23. With the discarded attempts since the end of 2 January, on the user's word ("move steps 28-31 and 23-25 to the
+discarded section"). Picture: `docs/img/step24-no-band.jpg` (steps 23 and 24: the
 Mandelbrot solid at 80 rounds from three sides, the Basilica from the side and along the x axis, San Marco, the
 Rabbit and its bulb on top).
 
@@ -1925,7 +1929,8 @@ Rabbit and its bulb on top).
   pages the square is no longer conformal, by a quarter at most. gb is chosen by hand.
 
 **Inflated on two pages, made symmetrical, step 25** is step 24 with no cone round the height axis and the fold at
-Re ω = 0. Added on 1 January, under step 24. Picture: `docs/img/step25-no-numbers.jpg` (steps 24 and 25: the
+Re ω = 0. Added on 1 January, under step 24. With the discarded attempts since the end of 2 January, on the user's word ("move steps 28-31 and 23-25 to the
+discarded section"). Picture: `docs/img/step25-no-numbers.jpg` (steps 24 and 25: the
 Rabbit from the side, the top of its middle body close up, Twisted, the Basilica, San Marco, the Mandelbrot solid
 at 80 rounds).
 
@@ -2196,7 +2201,8 @@ rounds).
   other inside this family the copy made far from 0 would have to go into the hidden numbers.
 
 **Inflated on two pages, made symmetrical, step 28** is step 27 with a further turn of the pair across the line
-into its hidden partner on and beside the plane a = 0. Added on 2 January, under step 27. Picture:
+into its hidden partner on and beside the plane a = 0. Added on 2 January, under step 27. With the discarded attempts since the end of 2 January, on the user's word ("move steps 28-31 and 23-25 to the
+discarded section"). Picture:
 `docs/img/step28-no-flecks.jpg` (steps 27 and 28: Twisted, period 4, the top of the Rabbit's middle body, the
 Mandelbrot solid at 80 rounds).
 
@@ -2304,7 +2310,8 @@ Mandelbrot solid at 80 rounds).
   without a cloud. Twisted without ridges. A derivation of Θx's size and of the lift. A frame not read from c.
 
 **Inflated on two pages, made symmetrical, step 29** is step 28 with its fold fading toward the two ends of the
-line. Added on 2 January, under step 28. Picture: `docs/img/step29-30-third-page.jpg` (steps 28, 29 and 30: the
+line. Added on 2 January, under step 28. With the discarded attempts since the end of 2 January, on the user's word ("move steps 28-31 and 23-25 to the
+discarded section"). Picture: `docs/img/step29-30-third-page.jpg` (steps 28, 29 and 30: the
 Rabbit from the side, one of its side bodies from above, the skin of its middle body close up, Twisted, the
 Basilica).
 
@@ -2456,7 +2463,8 @@ doubled bulbs on the flat plane"); step 31 stands in its place.
 
 **Inflated on two pages, made symmetrical, step 31** is step 29 with its fold halfway between the two pages and,
 inside the fold, a lift that takes the new direction over the far end of the next body. Added on 2 January, under
-step 29, in step 30's place. Picture: `docs/img/step31-clean-waist.jpg` (steps 29, 30 and 31: the waist of the
+step 29, in step 30's place. With the discarded attempts since the end of 2 January, on the user's word ("move steps 28-31 and 23-25 to the
+discarded section"). Picture: `docs/img/step31-clean-waist.jpg` (steps 29, 30 and 31: the waist of the
 Rabbit's middle body and of Twisted's close up, Twisted, the Rabbit).
 
 - **What it is for.** The user, on the report of steps 29 and 30: "ok step 30 seems wrong then, replace it with

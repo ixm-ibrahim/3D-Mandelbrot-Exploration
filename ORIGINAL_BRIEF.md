@@ -26,7 +26,9 @@ Read it with three things in mind:
   made for the first of those things, the loose flecks round Twisted and period 4. The user found step 28 really
   good and named stretched and missing bulbs on the Rabbit; steps 29 and 30 were made for that. The user found
   step 30 wrong, with loose dust and doubled bulbs where the flat page meets the plane across the line, and the
-  tool much slower; step 31 was made for that and stands in step 30's place (the last nine sections).
+  tool much slower; step 31 was made for that. The user answered its report by saying that the work had been veering
+  off track, and had steps 23 to 25 and 28 to 31 moved to the discarded attempts; steps 22, 26 and 27 stay in the
+  working list (the last ten sections).
 
 ## The message
 
@@ -445,7 +447,9 @@ Notes on it, not the user's words:
   since later on 1 January, step 24 under step 23, step 25 under step 24 and step 26 under step 25. Step 27 stands
   under step 26 since 2 January, step 28 under step 27 since later that day, and steps 29 and 30 under step 28
   since later still. Step 30 went to the discarded attempts on the user's word later on 2 January, and step 31
-  stands under step 29 in its place. The next one goes under step 31 and is step 32.
+  stood under step 29 in its place. Steps 23, 24, 25, 28, 29 and 31 went to the discarded attempts on the user's word
+  at the end of 2 January. The working list holds steps 3, 9, 10, 12, 18, 19, 22, 26 and 27. The next step goes under
+  step 27 and is step 32 (28 to 31 are taken).
 - **Whether the repair mended the user's screen** was not said in so many words. The user kept steps 18 and 19 and
   speaks of bulbs on the Mandelbrot picture: read as, both now draw. Not confirmed.
 - **The three problems, in the user's order.** (1) Surface bulbs on the Julia bodies that are stretched or warped;
@@ -936,4 +940,37 @@ Notes on it, not the user's words:
   step 29, pixel for pixel. The switch for no lift alone gives step 26's slivers back.
 - **The chip check** says OK. A first writing left single holes in the Mandelbrot's bulb of period 3 on the flat
   page, where its lift was nothing only to one part in a thousand million million; the map and the measurement
-  found them, and it was mended before step 31 went to the artifact. The user has not looked at step 31 yet.
+  found them, and it was mended before step 31 went to the artifact. The user answered the report on step 31 (next
+  section).
+
+## Comments of 2 January, on step 31
+
+The user's message on the report of step 31, word for word. The move it asks for was done the same day. No step
+was made for it. What was done stands under the message.
+
+> ok I'm going to clear the context again, you've been veering off track lately. move steps 28-31 and 23-25 to the discarded section
+
+Notes on it, not the user's words:
+
+- **What it says.** Three things. The user is clearing the context: the next session starts from the files. The
+  work has been veering off track lately. And seven steps go to the discarded attempts: 23, 24 and 25, and 28,
+  29, 30 and 31.
+- **Done about it, 2 January:** steps 23, 24, 25, 28, 29 and 31 stand with the discarded attempts, in the dropdown
+  for the other steps and versions of Inflated on two pages, in the order of their numbers. Step 30 was there
+  already. No program was changed and every one can still be picked. Do not move one back.
+- **The working list now:** Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18, 19, 22, 26 and 27 of its
+  symmetrical version, and Inflated with a quarter-turned copy. Twelve entries.
+- **What the user did not say:** what was off track, and since when. They were not asked. What the move itself
+  shows: every step made after step 27 is gone, and of the steps between 22 and 27 only step 26 stays, the one the
+  user called "a really good attempt".
+- **A reading of "off track", not confirmed.** Steps 28 to 31 each took step 27's fold and added one more device
+  to it for one fault (a further turn for the flecks, a fade for the side bodies, a third page for the skin, a
+  lift for the waist), and each paid with another fault. The reports on them grew long. The brief asks for one
+  elegant square, and for an understanding of why a behaviour emerges before it is changed.
+- **Where step 27 stands, for the next step.** It has the whole pair on top of the Rabbit's middle body (xz 90)
+  and round bulbs at the xz and yz places. Its known faults, each found after it was made: loose flecks in the air
+  round Twisted and period 4; a second copy of a waist bulb above and below the flat page on the Rabbit and on
+  Twisted (xy 90, which is yz 0); ragged bulbs with lines over the body on top of the Rabbit's two side bodies; a
+  cloud for a c of period 5 or 6. Step 26 has neither of the first two and has a thin sliver at each yz 45 place.
+- **The next step** goes under step 27 and is step 32: the numbers 28 to 31 are taken. Which of the open things
+  the user wants taken on first was not said.
