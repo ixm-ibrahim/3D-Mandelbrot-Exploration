@@ -2271,6 +2271,129 @@ const infl2s28Prog = () => {
   return P;
 };
 
+// Step 29. Step 28 with its fold fading toward the two ends of the line.
+// Why: a fold has its shift of 1 between the two pages at every distance from the line's ends, and it takes the
+// whole of it inside its mirrored strip. Next to the ends of the line that strip is a thin sheet that hugs the
+// diagonal between the pages. The other bodies of a cycle hang there (the Rabbit's two side bodies stand 20
+// degrees off the line), and the sheet cuts through what stands on top of them: the foot of a bulb is under the
+// flat page's rule, its head under the upright page's, a mirrored slab lies between. The bulb comes out as a tall
+// capsule, and a line runs over the body.
+// So the fold keeps only a part ep of its shift, and the rest (1 − ep) is laid between the pages by a ramp rk
+// that does not get thinner toward the line's ends:
+//   shift = clip(−1 − 2·Re ω, 0, ep) + (1 − ep)·rk,   rk = clip(½ − cos 2φ, 0, 1)
+// (φ is the angle round the line from the upright page; cos 2φ = wh² − bh².) rk is 0 within 30 degrees of the
+// upright page and 1 within 30 degrees of the flat page, so next to each page the rule is that page's own round
+// rule for every ep, and both pages are the flat square exactly.
+// ep is 1 wherever the part along the line is at most a third of the whole (a² ≤ ⅓, the point farther than 55
+// degrees from the line), so round the plane through 0 square to the line this is step 28 exactly. From there it
+// falls to 0 at the line's ends: ep = q·(2 − q), q = tan²θ ÷ 2.
+// What is chosen, and what each choice trades:
+//   how wide the ramp is. From page to page it is the mix by shares of steps 13 to 22, and the Mandelbrot's bulbs
+//     are a quarter longer round the heart than along it again (measured: 0.19 by 0.23). With no width it is the
+//     fold's own thin sheet: capsules. The middle third keeps the Mandelbrot's bulbs balls (0.19 by 0.19).
+//   how ep falls. 1 everywhere is step 28; it has to be 0 at the line's ends for the sheet to go. Where it begins
+//     to fall (a² = ⅓) is the place where the three parts of the point are equal; step 30 needs it there.
+const infl2s29Prog = () => {
+  const P = infl2s28Prog();
+  const g3 = P.iter[3];
+  const n = g3.nodes;
+  if (n.length !== 17 || !n[0].code.startsWith('sho = min(max(0 - sh - 2*xd') || !n[3].code.startsWith('xt = xd + shf') || !n[4].code.startsWith('na = rr*') || !n[15].code.startsWith('e1 = ')) throw new Error('step 29: the folded square');
+  g3.nodes = [
+    math(['qe = min(0.5*sh/(ah*ah + 1e-30), 1)',
+      'ep = qe*(2 - qe)',
+      'sho = min(max(0 - sh - 2*xd, 0), ep*sh)',
+      'ins = 0',
+      'rk = min(max(0.5 - (wh*wh - bh*bh), 0), 1)',
+      'shf = sho + (1 - ep)*rk*sh'].join('\n'), "Step 29. Step 27's fold keeps the part ep of its shift, and the rest is laid between the pages by the ramp rk: 0 within 30 degrees of the upright page, 1 within 30 degrees of the flat page, rising between (wh² − bh² is the cosine of twice the angle round the line). ep is 1 where the part along the line is at most a third of the whole, and falls to 0 at the ends of the line: q is half the squared tangent of the angle from the line, cut off at 1, and ep = q·(2 − q) begins to fall without a kink. Both pages are the flat square for every ep. How wide the ramp is and how ep falls are choices: the entry's comment says what each trades"),
+    off(math(['sho = min(max(0 - sh - 2*xd, 0), sh)', 'ins = 0', 'shf = sho'].join('\n'), "switch on: the fold at full size everywhere. This is step 28: tall capsules on top of the Rabbit's side bodies, and a line over each")),
+    ...n.slice(1),
+  ];
+  g3.note += '. Step 29: the fold fades toward the two ends of the line, where the other bodies of a cycle hang';
+  return P;
+};
+
+// Step 30. Step 29 with the flat square on a third page: the plane through 0 square to the line.
+// Why: steps 25 to 29 are the flat square on the flat page and on the upright page. On the plane through 0 square
+// to the line they are not: step 27's fold goes along it at less than double speed (down to 0.94 at the diagonal
+// where the flat square has 2), so what is copied between the pages of a body is about twice as wide as it is
+// high: flat ovals. And it reaches only 70 degrees round the next body, so the skin between is thin on bulbs.
+// The rule. Take the three parts of the point: a along the line, b across it, w the height. The smallest of the
+// three says which page the point is nearest to, and the point gets that page's own round rule:
+//   w smallest: the flat page's rule, Y = ω + 1
+//   b smallest: the upright page's rule, Y = ω, or its mirror image −conj ω (step 25's fold, whose creases are
+//               Re ω = 0 and Re ω = −½; no number is chosen in it)
+//   a smallest: the square of the pair (b, w) laid into the flat page: Y = ω ÷ (1 + ω) where b ≤ w, and the
+//               mirror image of (1 + ω) ÷ ω where b > w
+// Every crease is a mirror: the three planes a = b, a = w and b = w, which meet where a = b = w, and Re ω = 0. On
+// each of the three pages the rule is the flat square exactly. The third rule sends the plane through 0 square
+// to the line into the flat page at double speed: the top of a body to the far end of the next, the diagonal
+// (yz 45) to the next body's waist, the waist to the far end again. So the cut of a body square to its line is
+// the flat fractal's outline between xy 45 and xy 90, mirrored eight times round: the pair that stands at the
+// waist stands on top as well, and a bulb stands at each yz 45 place.
+// In the numbers of the program: ω·sh = xd + i·fv. Inside the new region both halves have the same top,
+// |ω|² + ω, and differ in what it is divided by: |1 + ω|² or |ω|². So the new direction is worked out from a top
+// (yx, yy) and a unit un in place of (xt, vt) and sh; nothing is divided by a number that can be 0.
+// Step 29's fading is needed here and is fixed by the rule: ep has to be 1 on the whole new region (a smallest,
+// so a² ≤ ⅓), or the creases tear.
+// What it costs: for a c whose flat fractal has four or more bodies round a meeting place (Twisted, period 4) the
+// flat fractal has other bodies beside the waist of a body, and the third page carries copies of parts of them:
+// loose flecks and small bodies in the air, more than step 27 has. The further turn of step 28 takes fewer of
+// them away than it did; its switch for a quarter turn at the diagonal takes nearly all of them and about half of
+// the new bulbs between the pages with them.
+const infl2s30Prog = () => {
+  const P = infl2s29Prog();
+  const g3 = P.iter[3];
+  const n = g3.nodes;
+  if (n.length !== 18 || !n[0].code.startsWith('qe = min(0.5*sh') || !n[3].code.startsWith('kp = 1') || !n[4].code.startsWith('xt = xd + shf') || !n[5].code.startsWith('na = rr*') || !n[16].code.startsWith('e1 = ') || !n[17].code.startsWith('gain = rl*gw')) throw new Error('step 30: the folded square');
+  g3.nodes = [
+    math(['qe = min(0.5*sh/(ah*ah + 1e-30), 1)',
+      'ep = qe*(2 - qe)',
+      'sho = min(max(0 - 2*xd, 0), ep*sh)',
+      'ins = 0',
+      'rk = min(max(0.5 - (wh*wh - bh*bh), 0), 1)',
+      'shf = sho + (1 - ep)*rk*sh'].join('\n'), "Step 30. Outside the new region the fold is step 25's, whose creases are mirror planes and hold no chosen number: the shift rises from 0 at Re ω = 0 to 1 at Re ω = −½ (the diagonal between the pages). It fades toward the ends of the line as in step 29; ep is 1 on the whole new region, which the rule needs"),
+    math(['c1 = (wx >= bx)*(ax < bx)',
+      'c2 = (wx < bx)*(ax < wx)',
+      'ce = 1 - c1 - c2'].join('\n'), 'Step 30. The new region: the part along the line is the smallest of the three. c1 is its half toward the top (b ≤ w), c2 its half toward the waist (b > w), ce is 1 everywhere else. ax, bx and wx are the three parts of the point over the largest of them'),
+    off(math(['sho = min(max(0 - sh - 2*xd, 0), ep*sh)',
+      'shf = sho + (1 - ep)*rk*sh',
+      'c1 = 0',
+      'c2 = 0',
+      'ce = 1'].join('\n'), "switch on: no third page, and step 27's fold. This is step 29")),
+    Object.assign(n[1], { note: "switch on, with the switch for step 29 above on as well: the fold at full size everywhere. The two together are step 28" }),
+    Object.assign(n[2], { note: "switch on, with the switch for step 29 above on as well: step 26's fold, halfway between the two pages" }),
+    n[3],
+    math(['z2 = zd*zd',
+      'ex = xd + sh',
+      'dd = ex*ex + fv*fv',
+      'yx = ce*(xd + shf) + (c1 + c2)*(z2 + sh*xd)',
+      'yy = ce*(kp*fv + hh*sh) + (c1 + c2)*sh*fv',
+      'un = ce*sh + c1*dd + c2*z2',
+      'ur = ce + (c1*sqrt(dd) + c2*zd)/(tau + 1e-30)'].join('\n'), "Step 30. The new direction Y as a top (yx, yy) over a unit un. Outside the new region: ω·sh + shift over sh, as before. Inside it the top is (|ω|² + ω)·sh², and the unit is |1 + ω|²·sh² toward the top and |ω|²·sh² toward the waist: Y = ω ÷ (1 + ω), and the mirror image of (1 + ω) ÷ ω. On the plane through 0 square to the line Y is −tan² of the angle from the top, then −cot²: the flat square of the pair (b, w), laid into the flat page. ur is the root of un over the root of sh, for the height"),
+    math(['xt = yx',
+      'vt = yy',
+      'nq = sqrt(xt*xt + vt*vt)',
+      'pp = nq + max(xt, 0 - xt)',
+      'pos = (xt >= 0)',
+      'vq = vt*vt/(pp + 1e-30)',
+      'nmx = pos*vq + (1 - pos)*pp',
+      'npx = pos*pp + (1 - pos)*vq',
+      'dq = nq + un + 1e-30'].join('\n'), "Step 30. The same as before with the unit un where sh stood: nq is |Y| times the unit, nmx and npx are |Y| − Re Y and |Y| + Re Y times the unit, each worked out without taking two nearly equal numbers from one another"),
+    math(['na = rr*(1 - 2*un/dq)',
+      'nbs = rr*sqrt(2*nmx)*(ur*tau)/dq',
+      'gw = sqrt(2*npx)/dq',
+      'gain = rl*gw*ur/(wh + 1e-30)'].join('\n'), 'Step 30. The new point from Y, as before, with the unit un: along the line r²·(|Y| − 1) ÷ (|Y| + 1), across it and up 2·r² times the two parts of the root of Y over |Y| + 1'),
+    ...n.slice(6, 16),
+    math(['e1 = 2*(nmx/dq)*(un/dq)',
+      'e2 = 2*(npx/dq)*(un/dq)',
+      'gb = 1',
+      'gain = gain*(1 + gb*e1*e2)'].join('\n'), n[16].note),
+    off(math('gain = rl*gw*ur/(wh + 1e-30)', n[17].note)),
+  ];
+  g3.note += '. Step 30: where the part along the line is the smallest of the three, the pair (b, w) is squared and laid into the flat page, so the rule is the flat square on the plane through 0 square to the line as well';
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -3335,6 +3458,8 @@ const FORMULAS = {
   infl2s26: { name: 'Inflated on two pages, made symmetrical, step 26 (step 25 with a hidden partner for the part across the line: behind 0 the two turn as a pair where steps 23 and 24 squeeze; the fold lies halfway between the two pages)', kind: 'now', fam: 'two', prog: infl2s26Prog, de: 2, deM: 2 },
   infl2s27: { name: 'Inflated on two pages, made symmetrical, step 27 (step 26 with the fold all the way toward the flat page: the plane through 0 square to the line is sent into the flat page from the top of a body to its waist, and no place on it is sent to the line; behind 0 the pair across the line makes a half turn wherever the point is farther back than it is high)', kind: 'now', fam: 'two', prog: infl2s27Prog, de: 2, deM: 2 },
   infl2s28: { name: 'Inflated on two pages, made symmetrical, step 28 (step 27 with the pair across the line turned a little further into its hidden partner on and beside the plane through 0 square to the line: nothing on both pages, at the top and at the waist, at most a quarter of a radian on the diagonal; a copy laid there from far out does not stay)', kind: 'now', fam: 'two', prog: infl2s28Prog, de: 2, deM: 2 },
+  infl2s29: { name: 'Inflated on two pages, made symmetrical, step 29 (step 28 with its fold fading toward the two ends of the line, where the other bodies of a cycle hang: the part of the shift the fold gives up is laid between the pages by a ramp over the middle third of the way; both pages stay the flat square)', kind: 'now', fam: 'two', prog: infl2s29Prog, de: 2, deM: 2 },
+  infl2s30: { name: 'Inflated on two pages, made symmetrical, step 30 (step 29 with the flat square on a third page, the plane through 0 square to the line: where the part along the line is the smallest of the three, the pair across the line and the height is squared and laid into the flat page; every crease is a mirror plane)', kind: 'now', fam: 'two', prog: infl2s30Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'old', fam: 'two', prog: infl2tProg, de: 2, deM: 2 },

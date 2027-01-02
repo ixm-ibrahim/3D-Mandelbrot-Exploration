@@ -55,8 +55,14 @@ flecks in the air round Twisted and period 4 (they stay at more rounds). The use
 you still have things to fix". Step 28 stands under step 27 since later on 2 January, made for that message: step 27
 with the copies between the pages turned a little into a hidden partner. It takes the flecks away round Twisted and
 most of them round period 4, and it costs some of the small round bulbs between the pages of a body. How far the copy
-is turned is a choice, and the entry's two switches are its two ends. The user has not looked at it yet. A new step
-goes under step 28 and is step 29.
+is turned is a choice, and the entry's two switches are its two ends. The user, on its report: "Ok really good,
+continue fixing (there are also stretched and missing bulbs on the rabbit)". Steps 29 and 30 stand under step 28
+since later on 2 January, made for that message. Step 29 is step 28 with its fold fading toward the two ends of the
+line: whole smooth bulbs on top of the Rabbit's two side bodies where step 28 has ragged capsules with lines over the
+body, and nothing else changed to the eye. Step 30 is step 29 with the flat square on a third page, the plane through
+0 square to the line: about three times as many bulbs on the Rabbit's skin between the pages, round and in pairs, and
+a Basilica covered with small round bulbs; it costs loose pieces in the air round Twisted and period 4 again, which
+step 28 had taken away. The user has not looked at either yet. A new step goes under step 30 and is step 31.
 
 Do not put a number chosen by hand into a rule and call it a strength to tune (the user, 1 January: "you framing some
 constant as a hand-picked value to change seems counter-intuitive"). Say where a number comes from, or say plainly

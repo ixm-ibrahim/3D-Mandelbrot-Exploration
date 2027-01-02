@@ -129,7 +129,8 @@ existing formulas (shut to begin with; Custom stands with them), attempts we are
 since 1 January 2027 the nine the user named: Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18 and 19 of
 Inflated on two pages made symmetrical, and Inflated with a quarter-turned copy; step 22, added later that day,
 stands under step 19, step 23 under step 22, step 24 under step 23, step 25 under step 24, step 26 under
-step 25, step 27, added on 2 January, under step 26, and step 28, added later that day, under step 27),
+step 25, step 27, added on 2 January, under step 26, step 28, added later that day, under step 27, and steps
+29 and 30, added after that, under step 28),
 attempts we have discarded
 (shut to begin with; since 1 January in groups, each a container of its own inside this part that opens and shuts
 with a click and is shut to begin with: **Inflated on two pages: its other steps and versions** (steps 1, 2, 4 to 8,
@@ -374,7 +375,7 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   1 January: "there are too many approaches in the 'attempts we are working on section', let's just keep what we're
   currently on and discard the rest". Steps 1, 2, 4, 11, 13 to 17, 20 and 21 went to the discarded attempts, where
   steps 5 to 8 already stood; all of them are in the group "Inflated on two pages: its other steps and versions".
-  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. Step 27 was added under step 26 on 2 January, and step 28 under step 27 later that day. A new step goes under step 28 and is step 29.
+  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. Step 27 was added under step 26 on 2 January, step 28 under step 27 later that day, and steps 29 and 30 under step 28 after that. A new step goes under step 30 and is step 31.
 - **The Airplane and the Dendrite are nearly empty, and that is the rule, not the drawing.** The user, 1 January:
   "I can barely see fractals like the dendrite and airplane, is this expected?" Yes. Counted on a grid of 48³ places
   at 24 rounds: 8 of 110 592 stay for the Airplane and none for the Dendrite, the same under every compiler of
@@ -1702,6 +1703,8 @@ solid along the x axis, the whole solid) and `docs/img/step22-switches.jpg` (its
   | round the heart, step 26 | 0.1035 | 0.048 | 0.039 | 0.025 |
   | round the heart, step 27 | 0.093 | 0.047 | 0.037 | 0.025 |
   | round the heart, step 28 | 0.093 | 0.0475 | 0.037 | 0.025 |
+  | round the heart, step 29 | 0.093 | 0.0465 | 0.0405 | 0.025 |
+  | round the heart, step 30 | 0.093 | 0.047 | 0.0405 | 0.025 |
 
   Step 3 has fins (0.049) and towers (0.088), Inflated 0.018. At 24 rounds step 19's bulb of period 3 is 0.12
   along x, 0.16 outward and 0.21 round the heart; at 80 rounds 0.10, 0.14 and 0.17.
@@ -2298,6 +2301,155 @@ Mandelbrot solid at 80 rounds).
   solids are step 27's to the eye.
 - **What it does not do.** Bulbs on the skin of the Mandelbrot solid between the rows. A c of period 5 or 6
   without a cloud. Twisted without ridges. A derivation of Θx's size and of the lift. A frame not read from c.
+
+**Inflated on two pages, made symmetrical, step 29** is step 28 with its fold fading toward the two ends of the
+line. Added on 2 January, under step 28. Picture: `docs/img/step29-30-third-page.jpg` (steps 28, 29 and 30: the
+Rabbit from the side, one of its side bodies from above, the skin of its middle body close up, Twisted, the
+Basilica).
+
+- **What it is for.** The user, on the report of step 28: "Ok really good, continue fixing (there are also
+  stretched and missing bulbs on the rabbit)". Read as two things on the Rabbit, neither confirmed. Stretched:
+  the bulbs on top of the two side bodies, which step 28 draws as ragged capsules with lines over the body, and
+  the flat ovals between the pages of the middle body. Missing: the bare skin between the pages. Step 29 takes
+  the lines and the raggedness; step 30 takes the ovals and the bare skin.
+- **Why the capsules.** Step 27's fold is Y = ω + shift with shift = clip(−1 − 2·Re ω, 0, 1): the upright rule
+  for Re ω ≥ −½, the flat rule for Re ω ≤ −1, the mirror image in the strip between. Next to the line
+  Re ω = cos 2φ ÷ sin²θ (θ the angle from the line, φ the angle round it from the upright page), so the strip
+  −1 < Re ω < −½ is the sheet −sin²θ < cos 2φ < −sin²θ ÷ 2: it hugs the diagonal between the pages and is about
+  sin²θ ÷ 4 radians thick. The Rabbit's two side bodies hang 20° off the line, where the sheet is 1.7° thick.
+  It cuts through what stands on top of them: the foot of a bulb is under the flat page's rule, its head under
+  the upright page's, a mirrored slab between. The bulb is a tall capsule and the crease is a line over the
+  body.
+- **The rule.** **shift = clip(−1 − 2·Re ω, 0, ep) + (1 − ep)·rk**, with **rk = clip(½ − cos 2φ, 0, 1)** and
+  **ep = q·(2 − q), q = min(tan²θ ÷ 2, 1)**. The fold keeps the part ep of its shift; the rest is laid between
+  the pages by the ramp rk, which is as wide next to the line as anywhere: 0 within 30° of the upright page
+  (cos 2φ ≥ ½), 1 within 30° of the flat page (cos 2φ ≤ −½). So next to each page the rule is that page's own
+  round rule for every ep, and both pages are the flat square exactly. ep is 1 where a² ≤ ⅓ (the point more
+  than 54.7° from the line), so round the plane a = 0 the rule is step 28's exactly; it falls to 0 at the
+  line's ends and begins to fall without a kink. In the program `qe = min(0.5·sh ÷ ah², 1)`,
+  `sho = min(max(0 − sh − 2·xd, 0), ep·sh)`, `rk = min(max(0.5 − (wh² − bh²), 0), 1)`,
+  `shf = sho + (1 − ep)·rk·sh`.
+- **What is chosen, and what each choice trades.** (1) How wide the ramp is. From page to page
+  (rk = sin²φ, the point's share) it is the mix by shares of steps 13 to 22: the first writing of this step had
+  it, and the Mandelbrot's bulbs came out a quarter longer round the heart again (period 3: 0.117 where step 28
+  has 0.093; period 4: 0.049 against 0.0475). With no width it is the fold's own sheet: capsules. The middle
+  third keeps the Mandelbrot's bulbs balls; no other width was measured. (2) How ep falls. ep = 1
+  everywhere is step 28; it has to be 0 at the line's ends for the sheet to go. That it begins to fall at
+  a² = ⅓ is not free: step 30 needs ep = 1 wherever a is the smallest of the three parts.
+- **What it draws.** Rabbit: the bulb on top of each side body is whole and smooth, an egg with a tip bulb,
+  where step 28 has a ragged capsule with a line through it; seen from above a side body carries one faint
+  line where step 28 has several. That bulb is still about half as tall again as it is wide: its outline from
+  the side is the flat Rabbit's own, whose bulbs are ears. The middle body, the pair on top of it (xz 90) and
+  the bulbs at the yz places are step 28's. Rabbit standing: the same solid turned. Basilica,
+  San Marco: step 28's solids to the eye. Loose pieces at 456 by 321: Twisted 24 (step 28: 26), period 4 270
+  (271); Twisted at 760 by 535: 109 pieces on 134 pixels, none larger than 5. Mandelbrot: at 3, 4 and 80
+  rounds step 28's pictures to the eye.
+- **The measurement** (`tools/bulb-measure/measure.sh infl2s29`, 300 rounds; the same on the flat page, the
+  diagonal and the upright page). Period 3: 0.098 and 0.093 along the x axis, 0.0935 outward, 0.093 round the
+  heart. Period 4: 0.046 and 0.0435, 0.045, 0.0465. Period 5 (2/5): 0.039 and 0.0385, 0.043, 0.0405. Period 5
+  (1/5): 0.024 and 0.0235, 0.0275, 0.025.
+- **The map** (`tools/period-map/map.sh infl2s29 <dir>`). No band between two rows. At the foot of each bulb of
+  period 3 a stub of period 3 two cells thick runs about a sixth of the way toward the next row, where step 28
+  has a patch that does not settle. The three pages are the flat picture.
+- **The chip check** says OK. For the first writing (by shares) it said DIFFERS with no broken number: one
+  place of 46 656 (c = (−0.6998, 0.1488, −0.2713)) whose path leaves exactly at the last round counted, so that
+  the last digits decide. On a grid of 72 a side no place differs.
+- **A c of period 5 and 6.** A cloud, as in steps 27 and 28 (337 and 85 loose pieces; step 25: 12 and 96).
+- **Switched-off node.** The fold at full size everywhere: step 28, pixel for pixel (checked on the Rabbit,
+  Twisted and the Mandelbrot solid at 80 rounds with the corner text cut off).
+- **What kind of step it is.** It changes the square. Both pictures change. Within 54.7° of the plane a = 0
+  nothing changes.
+- **What it costs.** The stub in the map. Nothing else was found.
+- **Tried first and not kept** (in the tool by patch, on step 28). ep = sin²θ and ep = sin⁴θ with the rest of
+  the shift laid by the point's share sin²φ: the side bodies clean, Twisted 41 loose pieces, period 4 225; the
+  share makes the Mandelbrot's bulbs long (above).
+- **What it does not do.** The flat ovals and the bare skin between the pages of the Rabbit's middle body
+  (step 30). Everything step 28 left open.
+
+**Inflated on two pages, made symmetrical, step 30** is step 29 with the flat square on a third page, the plane
+through 0 square to the line (a = 0). Added on 2 January, under step 29. Picture:
+`docs/img/step29-30-third-page.jpg`.
+
+- **What it is for.** The second half of the same message: the flat ovals between the pages of the Rabbit's
+  middle body, and the bare skin there.
+- **Why the ovals, and why the skin is thin on bulbs.** On the plane a = 0, ω = −sin²φ (φ the angle from the
+  top). Step 27's fold sends it to Y = −sin²φ up to the diagonal, a place on the flat page at the angle
+  ψ = 2·atan(sin φ) from the far end of the next body. The flat square would have ψ = 2φ. So the copy runs at
+  the speed 2·cos φ ÷ (1 + sin²φ): 2 at the top, 0.94 at yz 45. Across the plane the rule still stretches by
+  the full amount, so a bulb copied near the diagonal is about twice as wide as it is high. And ψ ends at
+  70.5°: of the next body's flat page only the part within 70.5° of its far end is copied, twice.
+- **The rule.** The smallest of the three parts of the point (a along the line, b across it, w the height)
+  says which page the point is nearest to, and the point gets that page's own round rule:
+
+  | Smallest part | Page | New direction |
+  |---|---|---|
+  | w | flat | Y = ω + 1 |
+  | b | upright | Y = ω for Re ω ≥ 0, Y = −conj ω for −½ ≤ Re ω ≤ 0 (step 25's fold) |
+  | a, with b ≤ w | a = 0, toward the top | Y = ω ÷ (1 + ω) |
+  | a, with b > w | a = 0, toward the waist | Y = conj((1 + ω) ÷ ω) |
+
+  The planes between the regions are a = b (|ω + 1| = 1), a = w (|ω| = 1) and b = w (Re ω = −½); they meet
+  where a = b = w (ω = e^{2πi/3}). On |ω + 1| = 1, ω ÷ (1 + ω) = ω + |ω|² = ω − 2·Re ω = −conj ω. On |ω| = 1,
+  conj((1 + ω) ÷ ω) = ω + 1. On Re ω = −½, 1 + ω = −conj ω, so both halves of the third rule give −ω ÷ conj ω.
+  So the rule has no jump, every crease is a mirror plane, and no number is chosen in it. Each of the four
+  forms stretches evenly.
+- **What it does on the third page.** There Y = −tan²φ toward the top and −cot²φ toward the waist: ψ = 2φ up
+  to the diagonal and 180° − 2φ after it. That is the square of the pair (b, w) laid into the flat page: the
+  top of a body goes to the far end of the next, yz 45 to the next body's waist, the waist to the far end
+  again. So a body cut square to its line shows the flat fractal's outline between xy 45 and xy 90, mirrored
+  eight times round. What stands at xy 90 on the flat page stands on top, and what stands at xy 45 stands at
+  yz 45.
+- **In the program.** ω·sh = xd + i·fv. In the new region both halves have the same top, (|ω|² + ω)·sh² =
+  (zd² + sh·xd, sh·fv), over a unit that is |1 + ω|²·sh² toward the top and |ω|²·sh² toward the waist. The new
+  direction is worked out from a top (yx, yy) and a unit un where (xt, vt) and sh stood, so nothing is divided
+  by a number that can be 0. Outside the region the shift is step 25's, `min(max(0 − 2·xd, 0), ep·sh)`, with
+  step 29's fade; ep is 1 on the whole new region (a smallest means a² ≤ ⅓), which the creases need. The
+  turns of steps 26 to 28 and the lift are unchanged.
+- **What it draws.** Rabbit: about three times as many bulbs on the skin between the pages of the middle body
+  as step 28 has (about 35 against 12 in one close view), round and in pairs, a larger bulb with a smaller one
+  beside it, where step 28 has flat ovals; the pair on top of the middle body (xz 90) kept; the side bodies
+  without lines, with more bulbs. Rabbit standing: the same solid turned. Basilica: covered with small round
+  bulbs, a column of them under the bulb on top, a ring of bulbs round each waist seen along the x axis; the
+  same left and right (728 of 94 500 pixels of the outline from the side differ from the mirror image; step
+  28: 260). San Marco: round bulbs of several sizes. Mandelbrot: at 3, 4 and 80 rounds step 28's pictures to
+  the eye.
+- **The measurement** (`tools/bulb-measure/measure.sh infl2s30`). Period 3: 0.098 and 0.093 along the x axis,
+  0.0935 outward, 0.093 round the heart. Period 4: 0.046 and 0.0435, 0.045, 0.047. Period 5 (2/5): 0.039 and
+  0.0385, 0.043, 0.0405. Period 5 (1/5): 0.024 and 0.0235, 0.0275, 0.025.
+- **The map.** No band between two rows; at the foot of each bulb of period 3 the patch that does not settle,
+  as in step 28. The three pages are the flat picture. The chip check says OK.
+- **What it costs.** Loose pieces round Twisted and period 4, more than step 27 has (456 by 321: Twisted 639
+  pieces on 2678 pixels, the largest 289; period 4 761 on 4231; step 28: 26 and 271; Twisted at 760 by 535:
+  1597 pieces on 10 001 pixels, small bodies in an arc above the solid). A c of period 5 or 6 is a cloud, as
+  in steps 27 to 29 (189 and 75 loose pieces on a solid that fills the view).
+- **Why the loose pieces (on paper; the counts agree).** The cut of the solid along the third page is exactly
+  a sector of the flat filled Julia set in the line's frame. Where four or more bodies meet at every meeting
+  place, other large bodies of the flat set lie inside that sector, beside the waist, and the third page
+  carries copies of parts of them. They differ from the wanted bulbs on the skin only in their distance from
+  0, and the rule reads directions. The further turn of step 28 removes a copy whose path runs far out; these
+  copies are of bodies, their paths stay, and the turn takes bulbs on the skin before it takes them.
+- **Switched-off nodes.** (1) No third page and step 27's fold: step 29, pixel for pixel (the Rabbit, Twisted,
+  the Mandelbrot solid at 80 rounds). (2) With (1): the fold at full size, step 28. (3) With (1): step 26's
+  fold. (4) Step 28's quarter turn at the diagonal: Twisted 72 loose pieces on 133 pixels, period 4 125 on 243
+  (fewer than step 28's 271), the pair on top of the Rabbit whole, its skin between the pages about as bare
+  as step 28's with rounder bulbs; a c of period 5 still a cloud. (5) The other switches of steps 26 to 28:
+  step 26's turn, no turn, no further turn, no lift.
+- **Tried for the same end and not kept** (in the tool by patch). (1) The third page with the fold at full
+  size: crease lines over the Rabbit's side bodies, as in step 28. (2) The further turn twice and four times
+  as large, a quarter turn at the diagonal, and a sin⁴ shape: Twisted 329, 199, 70 and 116 loose pieces,
+  period 4 476, 301, 113 and 231; the bulbs on the Rabbit's skin go with them. (3) The copy between the pages
+  tilted about the line toward the top of the next body, in place of the turn into the hidden partner (not an
+  even stretch): Twisted 0 to 2 loose pieces, period 4 3 to 5, and swirled bands and streaks on every skin.
+  (4) An even version of that: a mirrored cap over the third page round the diagonal, reaching 45°, with the
+  diagonal sent to the next body's diagonal: fine dust everywhere (Twisted 802 pieces, period 4 1101), the
+  skin of the Rabbit and the Basilica nearly bare.
+- **On paper, not tested.** Exact pages force mirror creases, and a mirror crease through the top keeps the
+  image of the third page inside the flat or the upright page. A family without creases that stretches evenly,
+  ω^α·(1 + ω)^(1 − α), is not the flat square on the pages.
+- **What kind of step it is.** It changes the square. Both pictures change.
+- **What it does not do.** Twisted and period 4 without loose pieces together with the full skin. Bulbs on the
+  skin of the Mandelbrot solid between the rows. A c of period 5 or 6 without a cloud. Twisted without ridges.
+  A derivation of Θx's size and of the lift. A frame not read from c.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
