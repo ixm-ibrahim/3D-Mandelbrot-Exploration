@@ -62,7 +62,24 @@ line: whole smooth bulbs on top of the Rabbit's two side bodies where step 28 ha
 body, and nothing else changed to the eye. Step 30 is step 29 with the flat square on a third page, the plane through
 0 square to the line: about three times as many bulbs on the Rabbit's skin between the pages, round and in pairs, and
 a Basilica covered with small round bulbs; it costs loose pieces in the air round Twisted and period 4 again, which
-step 28 had taken away. The user has not looked at either yet. A new step goes under step 30 and is step 31.
+step 28 had taken away. The user, on their report: "ok step 30 seems wrong then, replace it with one that doesn't have
+the wierd dust and also one that doesn't have doubled bulbs on the flat plane (like see the rabbit and twisted at the
+yz and xy intersections, or basically the xy 90/yz 0 bulbs)". Step 30 stands with the discarded attempts since then;
+do not move it back. Step 31 stands under step 29, in step 30's place, since later on 2 January, made for that
+message: step 29 with its fold halfway between the two pages again, and inside the fold a lift that takes the new
+direction over the far end of the next body and not through it. One pair of bulbs stands at the waist of the Rabbit's
+middle body and one triple at Twisted's, where steps 27 to 30 have them doubled, and next to no loose pieces hang
+round Twisted and period 4. It costs most of the bulbs on the skin between the pages of the Rabbit's bodies. The user
+has not looked at it yet. A new step goes under step 31 and is step 32.
+
+Look at the waist of a body close up before reporting a step that changes the square: the Rabbit's middle body and
+Twisted's, where the flat page meets the plane through 0 square to the line (xy 90, which is yz 0). A fold with a
+crease through the waist puts a second copy of a waist bulb above and below the flat page; steps 27 to 30 had it and
+no whole view showed it.
+
+Say in the report of a new step how much arithmetic a round of it takes beside the step before:
+`node tools/ops-count/count.js` with the keys (the user, 2 January: "the algorithm is way slower now, what's up with
+that"). A picture's time on a graphics chip grows with that count.
 
 Do not put a number chosen by hand into a rule and call it a strength to tune (the user, 1 January: "you framing some
 constant as a hand-picked value to change seems counter-intuitive"). Say where a number comes from, or say plainly

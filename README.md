@@ -375,7 +375,7 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   1 January: "there are too many approaches in the 'attempts we are working on section', let's just keep what we're
   currently on and discard the rest". Steps 1, 2, 4, 11, 13 to 17, 20 and 21 went to the discarded attempts, where
   steps 5 to 8 already stood; all of them are in the group "Inflated on two pages: its other steps and versions".
-  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. Step 27 was added under step 26 on 2 January, step 28 under step 27 later that day, and steps 29 and 30 under step 28 after that. A new step goes under step 30 and is step 31.
+  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. Step 27 was added under step 26 on 2 January, step 28 under step 27 later that day, and steps 29 and 30 under step 28 after that. Step 30 went to the discarded attempts later on 2 January (the user: "ok step 30 seems wrong then, replace it"), and step 31 stands under step 29 in its place. A new step goes under step 31 and is step 32.
 - **The Airplane and the Dendrite are nearly empty, and that is the rule, not the drawing.** The user, 1 January:
   "I can barely see fractals like the dendrite and airplane, is this expected?" Yes. Counted on a grid of 48³ places
   at 24 rounds: 8 of 110 592 stay for the Airplane and none for the Dendrite, the same under every compiler of
@@ -1705,6 +1705,7 @@ solid along the x axis, the whole solid) and `docs/img/step22-switches.jpg` (its
   | round the heart, step 28 | 0.093 | 0.0475 | 0.037 | 0.025 |
   | round the heart, step 29 | 0.093 | 0.0465 | 0.0405 | 0.025 |
   | round the heart, step 30 | 0.093 | 0.047 | 0.0405 | 0.025 |
+  | round the heart, step 31 | 0.097 | 0.0475 | 0.042 | 0.0245 |
 
   Step 3 has fins (0.049) and towers (0.088), Inflated 0.018. At 24 rounds step 19's bulb of period 3 is 0.12
   along x, 0.16 outward and 0.21 round the heart; at 80 rounds 0.10, 0.14 and 0.17.
@@ -2368,7 +2369,9 @@ Basilica).
 
 **Inflated on two pages, made symmetrical, step 30** is step 29 with the flat square on a third page, the plane
 through 0 square to the line (a = 0). Added on 2 January, under step 29. Picture:
-`docs/img/step29-30-third-page.jpg`.
+`docs/img/step29-30-third-page.jpg`. With the discarded attempts since later that day, on the user's word ("ok
+step 30 seems wrong then, replace it with one that doesn't have the wierd dust and also one that doesn't have
+doubled bulbs on the flat plane"); step 31 stands in its place.
 
 - **What it is for.** The second half of the same message: the flat ovals between the pages of the Rabbit's
   middle body, and the bare skin there.
@@ -2450,6 +2453,118 @@ through 0 square to the line (a = 0). Added on 2 January, under step 29. Picture
 - **What it does not do.** Twisted and period 4 without loose pieces together with the full skin. Bulbs on the
   skin of the Mandelbrot solid between the rows. A c of period 5 or 6 without a cloud. Twisted without ridges.
   A derivation of Θx's size and of the lift. A frame not read from c.
+
+**Inflated on two pages, made symmetrical, step 31** is step 29 with its fold halfway between the two pages and,
+inside the fold, a lift that takes the new direction over the far end of the next body. Added on 2 January, under
+step 29, in step 30's place. Picture: `docs/img/step31-clean-waist.jpg` (steps 29, 30 and 31: the waist of the
+Rabbit's middle body and of Twisted's close up, Twisted, the Rabbit).
+
+- **What it is for.** The user, on the report of steps 29 and 30: "ok step 30 seems wrong then, replace it with
+  one that doesn't have the wierd dust and also one that doesn't have doubled bulbs on the flat plane (like see
+  the rabbit and twisted at the yz and xy intersections, or basically the xy 90/yz 0 bulbs). also, the algorithm
+  is way slower now, what's up with that".
+- **Where the doubled bulbs are.** At the waist of a body, where the flat page (w = 0) meets the plane a = 0:
+  ω = −1. Seen close up (the Rabbit: camera target (0.351, 0.211, 0.05), yaw 31°, pitch 20° and 55°, distance
+  0.9; Twisted: target (0.375, −0.042, 0.05), yaw −6.4°) steps 25 and 26 have one pair of bulbs at the Rabbit's
+  waist. Steps 27, 28 and 29 have the pair and a second copy of one of its bulbs above and below the flat page.
+  Step 30 has a flower of four.
+- **Why.** Near the waist ω + 1 ≈ (w + i·|a|)², with a and w the small parts of the unit direction. The flat
+  rule Y = ω + 1 gives √Y ≈ w + i·|a|: the new height 2w, the new part across the line 2|a|. That is the waist
+  as the flat square has it. Step 27's fold is the mirror Y = −1 − conj ω for −1 < Re ω < −½, and Re ω > −1
+  beside the waist is w > |a|. There √Y ≈ |a| + i·w: the new height 2|a|, the new part across 2w. What stands
+  beside the waist along the line is copied above and below it. Step 30's cap rule conj((1 + ω) ÷ ω) has the
+  same crease, |a| = w.
+- **One strip, three faults.** With exact pages and an even stretch a single mirrored strip is
+  p − ½ < Re ω < p with p between −½ and 0. On the plane a = 0, ω = −sin²φ (φ from the top), and Y runs from 0 at
+  the top to p, back through 0 at ω = 2p, on to p + ½, and back to 0 at the waist. p = 0: creases through the
+  top, the plane stays in the upright page, a nub (step 25). p = −½: creases through the waist, the plane stays
+  in the flat page, doubled bulbs at the waist (steps 27 to 30). Between: Y passes through 0 at ω = 2p, and a
+  half disc round that place is laid onto a quarter disc round the far end of the next body, a square root: a
+  sliver (step 26, p = −¼, at yz 45).
+- **The reach, and the loose pieces.** Next to the top the plane a = 0 carries the next body's flat page out to
+  Y = p, which is 2·atan √|p| from its far end: 53.1° for p = −¼, 70.5° for p = −½, 90° for step 30's cap. Seen
+  from the next body's centre the far tip of Twisted's flat set lies 60° from that far end and period 4's 56°.
+  Step 26's reach leaves both out.
+- **The rule.** Step 26's strip, −¾ < Re ω < −¼, with step 29's fade ep toward the line's ends
+  (`sho = min(max(0 − 0.5·sh − 2·xd, 0), ep·sh)`, the rest of the shift laid by step 29's ramp). With t the
+  share of the way through the strip (t = sho ÷ (ep·sh)):
+
+      hh = (2·t·(1 − t))²·ep        Im Y = √((Im ω)² + hh²)        Re Y as the fold gives it
+
+  On the plane a = 0 (Im ω = 0, ep = 1) Y runs from −¼ over i/4 to +¼: |Y| is 0.25 at both creases and halfway
+  and 0.18 at its least. √Y is the stereographic coordinate of the new direction from the far end of the next
+  body (real part: height; imaginary part: across the line), so that plane is sent: for φ from 0 to 30°, out
+  along the next body's flat page to 53° from its far end; for φ from 30° to 60°, round the far end at 46° to
+  53° from it, a quarter turn about the next body's line; for φ from 60° to 90°, back in along its upright page.
+  At the top and at the waist the rule is a page's own round rule on every side.
+- **Why t·(1 − t) and not a sine.** The lift has to be exactly 0 outside the strip. `rest = ep·sh − sho` is
+  exactly 0 wherever the shift is at its cap, so `uq = sho·rest ÷ ((ep·sh)² + 10⁻³⁰)` is exactly 0 at both
+  creases and beyond. The first writing had hh = ¼·sin²(π·t): in 32-bit numbers sin(π) is −8.7·10⁻⁸, so on the
+  flat page the height of Y was about 10⁻¹⁵ and not 0. Where a path on the flat page comes to a waist (Re Y → 0)
+  the height of the new direction is then √(Im Y) and not 0, the gain of the height pair is that over a height
+  share of 10⁻³⁰, and its square is too large for a 32-bit number: the path is no number and counts as having
+  left. `tools/period-map` showed it as single black places on an arc through the bulb of period 3 on the flat
+  page and on the diagonal, and `tools/bulb-measure` as half widths of 0.0165 and 0.0555 along the x axis where
+  the bulb has 0.098 and 0.093. With the lift exactly 0 both are as in step 29. No picture of a solid showed it.
+- **The turn behind 0.** In step 26 the part across the line of the new point (Im √Y) is 0 on the plane a = 0
+  at ω = −½ only, and the turn of the pair (b, bp) winds round that place. With the lift it is 0 on that plane
+  from ω = −¾ to ω = −1, where Y is real and positive, and nowhere above. So the turn winds round ω = −¾: the
+  direction of (e + i·ζ) ÷ (e − i·ζ) with e = √¾ (`cxh = 0.75·sh − zd`, `cyh = 1.7320508·tau·zr`), flattened as
+  in step 26. None on the plane from the top down to φ = 60°; a half turn on the flat page and at the ends of
+  the line.
+- **No further turn.** Step 28's Θx is a switch here and is off. With it on: Twisted 3 loose pieces, period 4 8,
+  the same pictures to the eye.
+- **What it draws.** Rabbit: one pair of bulbs at the waist of the middle body, a row of small round bulbs along
+  the flat page, nothing above or below; on top of the middle body (xz 90) one whole bulb with a smaller whole
+  one beside it; smooth side bodies, no lines over them; no sliver at yz 45. Rabbit standing: the same solid
+  turned. Twisted: separate bodies, three bulbs side by side at the waist of the middle body. Basilica: the
+  same left and right (420 of 50 510 pixels of the outline from the side differ from the mirror image; step
+  29: 174), the bulb on top whole, rows of small bulbs along the two pages, nothing on the diagonals seen along
+  the x axis. San Marco: round bulbs of several sizes in rows. Mandelbrot: at 3 and 4 rounds step 29's
+  pictures; at 80 rounds the round heart and eight rows, the bulbs of period 3 cleaner balls, the ball round
+  −1 smoother than step 29's.
+- **Loose pieces** (456 by 321). Twisted: 5 pieces on 6 pixels (step 28: 26; step 29: 24; step 30: 639 on
+  2678). Period 4: 7 on 31 (step 28: 271; step 30: 761). At 760 by 535: Twisted 9 on 24 (step 30: 1597 on
+  10 001), period 4 19 on 111. A c of period 5: 366 pieces on 3009 pixels, bodies with loose bodies round them,
+  as in step 26, where steps 27 to 30 draw a cloud. A c of period 6: a cloud.
+- **The measurement** (`tools/bulb-measure/measure.sh infl2s31`). Period 3: 0.098 and 0.093 along the x axis,
+  0.0935 outward, 0.097 round the heart. Period 4: 0.046 and 0.0435, 0.045, 0.0475. Period 5 (2/5): 0.039 and
+  0.0385, 0.043, 0.042. Period 5 (1/5): 0.024 and 0.0235, 0.0275, 0.0245. The same on the flat page, the
+  diagonal and the upright page.
+- **The map.** No band between two rows and no stub at the foot of a bulb of period 3; a small patch on the
+  bulb's shoulder does not settle. The three pages are the flat picture. The chip check says OK
+  (979/0, 553/0, 295/0, 1116/0).
+- **What it costs.** The skin between the pages of the Rabbit's bodies is nearly bare: two or three small round
+  pairs in a close view of the middle body where step 29 has about twelve bulbs, flat ones among them. The
+  Basilica's skin has little between the two pages. A fine speckle lies on the front of the Mandelbrot heart
+  seen along the x axis. A c of period 6 is a cloud.
+- **Why the skin is bare.** The bulbs between the pages of steps 27 to 30 were the next body's flat page laid
+  along the plane a = 0 from the top to the diagonal and mirrored from there to the waist. Here that plane
+  carries the flat page for φ under 30° and the upright page for φ over 60°; between, Y is off the real axis,
+  so nothing that stands on a page of the next body is copied.
+- **What is chosen.** The lift's peak, ¼: half the width of the strip and the distance |Y| at which the plane
+  a = 0 enters and leaves it. With 0 it is step 26 with a fade. Its shape (2·t·(1 − t))² between the creases,
+  flat at both, and that it is joined to Im ω by the root of the squares. The strip's place is not chosen: it
+  is the one that lies as far from the flat page as from the upright page. Step 29's two choices and step 24's
+  lift of the height are still in it.
+- **Switched-off nodes.** (1) No lift: step 26's slivers. (2) Step 27's fold and no lift. (3) Step 27's turn.
+  (4) Step 28's further turn. (2), (3) and (4) together: step 29, pixel for pixel (the Rabbit, a side body
+  from above, a c of period 5, the Mandelbrot solid at 3 and 4 rounds). (5) No turn, and no lift of the height,
+  from steps 26 and 25.
+- **Tried for the same end and not kept** (in the tool by patch, on step 29). (1) Step 26's fold with the fade
+  and step 26's turn alone: a clean waist, the pair on top, spikes and slivers at yz 45 and on the Basilica's
+  diagonals. (2) The place ω = −½ blown up: inside the half disc |ω + ½| < ¼ the distance ρ from −½ replaced
+  by ⅛ + 2ρ², which meets the mirror at ρ = ¼ with the same slope, so that the place yz 45 is laid onto the arc
+  |Y| = ⅛. Rabbit and Twisted clean (Twisted 6 loose pieces, period 4 21); the Basilica speckled all over in a
+  first writing (ρ over sh not cut off at 1), then whole with spikes on its rim seen along the x axis; scratch
+  marks on San Marco. (3) Im Y = Im ω + ¼·sin²(π·t)·exp(−4·(Im ω)²)·ep: the same pictures as the root of the
+  squares. (4) The turn left winding round ω = −½: the same pictures.
+- **What kind of step it is.** It changes the square. Both pictures change.
+- **How much arithmetic.** 321 operations a round (step 29: 333; step 30: 366), 18 square roots, 2 of sine,
+  cosine and arc tangent (step 30: 6), 33 divisions.
+- **What it does not do.** Bulbs on the skin between the pages. A c of period 6 without a cloud, of period 5
+  without loose bodies. Bulbs on the skin of the Mandelbrot solid between the rows. Twisted without ridges. A
+  derivation of the two lifts. A frame not read from c.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
@@ -3354,6 +3469,26 @@ stands up again.
   none of the 39 entries it can read differs. It cannot read the entries that multiply whole points (both
   Mandelbulbs, Roundy, Makin, Squarry, Inflated on two pages, Versions 1 and 2), and it is two compilers, not the
   user's chip.
+- What a path carries (since 2 January 2027). The user, 2 January: "the algorithm is way slower now, what's up
+  with that". Measured: a picture's time goes with the arithmetic of one round of the formula, which a formula
+  with the walk runs for two paths at every step of every ray. Operations a round
+  (`node tools/ops-count/count.js <key> ...`):
+
+  | Inflated | step 10 | step 19 | step 22 | step 25 | step 26 | step 27 | step 28 | step 29 | step 30 | step 31 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | 19 | 172 | 212 | 224 | 258 | 292 | 297 | 317 | 333 | 366 | 321 |
+
+  Sharp on the processor here, 500 by 420, 24 rounds: the Rabbit in 4.5 s with Inflated, 14.6 s with step 10,
+  16.1 s with step 28, 17.1 s with step 30, 15.5 s with step 31; Twisted in 22.2, 26.6 and 19.8 s with steps
+  28, 30 and 31. No step changed the renderer. One thing in how the page writes a formula was changed: every
+  name a node sets used to be a member of the path's state, and the state is copied for the second path at
+  every round (about 190 numbers in step 30). Now a number is a member only if some list of nodes reads it
+  before that list has written it, so that it has to come from the round before or from the start; every other
+  number is a local of the one function that sets it. Step 30 carries 17 numbers, and its formula text fell
+  from 18 086 to 9 702 characters. A formula that is run twice (Inflated with a quarter-turned copy) is left as
+  it was. Every picture is the same pixel for pixel (each of the 60 entries as the Rabbit, the Basilica and
+  the Mandelbrot picture at 10 rounds, 180 pictures), and the chip check gives the same fates. On the processor
+  the time does not change; on a graphics chip it was not measured.
 - By walking, steps measured by three neighbours: the same walk, and the three neighbours say how long a step may
   be (the walk above takes that from the stretch along the radius). Twice the work; thin arms and small balls are
   not stepped over.
@@ -3376,13 +3511,14 @@ draws the same picture every time, so any difference is a real change.
 `tools/shot.py` drives the page from the command line or from Python: it runs JavaScript in it, waits for the
 picture, and saves screenshots. The tools need Chrome or Edge and nothing else.
 
-For the ray tracer (`mandelbulb-raytracer.html`) there are four tools of its own, which need node with playwright,
+For the ray tracer (`mandelbulb-raytracer.html`) there are five tools of its own, which need node with playwright,
 python3, clang++ and g++:
 
     tools/chip-check/check.sh <key> ...        # the same solid when a graphics chip rearranges the arithmetic?
     tools/bulb-measure/measure.sh <key> [rounds]   # is a bulb of the Mandelbrot solid a ball?
     tools/period-map/map.sh <key> <out dir> [rounds]   # which cycle holds where: round the heart, and on three pages
     node tools/shots/shot.js jobs.json [out dir]   # pictures of the page taken by script
+    node tools/ops-count/count.js <key> ...    # how much arithmetic one round of an entry takes
 
 `measure.sh` prints, for four bulbs of the Mandelbrot heart on the flat page, the diagonal and the upright page, the
 bulb's half widths along the x axis, outward and round the heart; a ball has one number. `shot.js` draws a list of
@@ -3400,7 +3536,7 @@ there as pink between the two ends), and the half planes on the flat page, the d
 | `build.py` | Joins `src/` into one page |
 | `squaring-lab.html` | The built page |
 | `docs/` | `vision.md`: the goal, the tests, and the state of the search. `img/`: its pictures |
-| `tools/` | `smoke.py`, `compare.py` and `shot.py` for the lab. `chip-check/`: for the ray tracer, does an entry's shader text give the same solid when a graphics chip's compiler rearranges its arithmetic (`check.sh <key> ...`; needs node with playwright, python3, clang++ and g++) `period-map/`: for the ray tracer, maps of an entry's Mandelbrot solid coloured by the period of the cycle that holds (`map.sh <key> <out dir>`). `bulb-measure/`: for the ray tracer, how wide a bulb of an entry's Mandelbrot solid is along the x axis, outward and round the heart (`measure.sh <key>`). `shots/`: for the ray tracer, pictures taken by script (`shot.js`) |
+| `tools/` | `smoke.py`, `compare.py` and `shot.py` for the lab. `chip-check/`: for the ray tracer, does an entry's shader text give the same solid when a graphics chip's compiler rearranges its arithmetic (`check.sh <key> ...`; needs node with playwright, python3, clang++ and g++) `period-map/`: for the ray tracer, maps of an entry's Mandelbrot solid coloured by the period of the cycle that holds (`map.sh <key> <out dir>`). `bulb-measure/`: for the ray tracer, how wide a bulb of an entry's Mandelbrot solid is along the x axis, outward and round the heart (`measure.sh <key>`). `shots/`: for the ray tracer, pictures taken by script (`shot.js`). `ops-count/`: for the ray tracer, the operations one round of an entry takes (`count.js <key> ...`) |
 | `mandelbulb-raytracer.html` | The Mandelbulb ray tracer: a page of its own, written by hand, not built from `src/` |
 | `learning-tool/` | The scripts that build the learning tool, a page that tells step by step how a flat fractal is grown into a 3D shape. Its own `README.md` says what is there and how to build it |
 

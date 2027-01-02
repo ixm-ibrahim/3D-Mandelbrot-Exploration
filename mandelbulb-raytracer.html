@@ -2394,6 +2394,89 @@ const infl2s30Prog = () => {
   return P;
 };
 
+// Step 31. Made from step 29; it stands in step 30's place (the user, 2 January, on step 30: "seems wrong then,
+// replace it with one that doesn't have the wierd dust and also one that doesn't have doubled bulbs on the flat
+// plane"). Step 26's fold with step 29's fading, a lift over the far end of the next body inside the fold's strip,
+// and the turn behind 0 wound round the place where the strip ends.
+// Why, the doubled bulbs. Near the waist of a body (where the flat page meets the plane through 0 square to the
+// line: xy 90, which is yz 0) ω + 1 is close to (w + i·|a|)². The flat page's own rule Y = ω + 1 sends a small step
+// (|a|, w) there to (2|a|, 2w): what stands at the waist stands there once. Step 27's fold has a mirror crease
+// through the waist (its strip is −1 < Re ω < −½), and above the waist the mirror sends (|a|, w) to (2w, 2|a|): a
+// second copy of a waist bulb stands above and below the flat page. Steps 27 to 30 all have it (step 30's cap has a
+// crease there too); steps 25 and 26 do not.
+// Why, the loose pieces. Next to the top, the plane through 0 square to the line carries the next body's flat page
+// round its far end, as far round as the fold lets it go: 2·atan √|p| for a strip that begins at Re ω = p. Step 27
+// goes 70.5 degrees round, step 30 90, step 26 53. Seen from the next body's centre the far tip of Twisted's flat
+// fractal lies 60 degrees from the far end and period 4's 56: only step 26's reach leaves them out.
+// So the strip is step 26's, −¾ < Re ω < −¼, with no crease through the top or the waist. What step 26 paid: on the
+// plane through 0 square to the line the mirror runs Y from −¼ through 0 to +¼, and at 0 (the place yz 45) what
+// stands round the far end of the next body is copied squeezed by a square root: a sliver.
+// Here Y goes over 0, not through it. Inside the strip the height of Y is never less than a lift:
+//   hh = (2·t·(1 − t))²·ep,   Im Y = √((Im ω)² + hh²)
+// t is the share of the way through the strip, 0 at one crease and 1 at the other; hh is ¼ halfway. It is worked
+// out from the shift and what is left of it, so that it is exactly 0 outside the strip: a lift of one part in 10¹⁵
+// on the flat page, as a sine leaves it, sends a path that comes to a waist there to a number too large to hold
+// (found by the period map: single places inside the Mandelbrot's bulb of period 3 left). On the plane through 0 square to
+// the line Y then runs from −¼ over i/4 to +¼, close to a half circle round 0, between 0.18 and 0.25 from it. That
+// plane is laid onto the next body like this: from the top to 30 degrees down, out along the next body's flat page
+// to 53 degrees from its far end; from 30 to 60 degrees down, a quarter turn about the next body's line at about
+// that distance, over to its upright page; from there to the waist, back in along the upright page to the far end.
+// No place on it is sent to the line but the top and the waist, and at both the rule is a page's own round rule.
+// The lift is 0 and flat at both creases, so across a crease the two sides are still mirror images to first
+// order. Far from that plane, where Im ω is large against ¼, the root of the two squares is Im ω again.
+// The turn behind 0. The part across the line of the new point (the imaginary part of √Y) is not nothing at yz 45
+// any more. On the plane through 0 square to the line it is nothing from the strip's far crease (Re ω = −¾, 30
+// degrees above the waist) down to the waist, where Y is positive. So step 26's turn winds round that place: the
+// direction of (e + i·ζ) ÷ (e − i·ζ) with e = √¾ where step 26 has √½. None on the plane from the top down to that
+// place, a half turn on the flat page and at the ends of the line.
+// Step 28's further turn is not in it: with this fold Twisted and period 4 have no loose pieces to take away.
+// What is chosen, and what each choice trades:
+//   the lift's peak, ¼. It is the strip's half width, the distance from 0 at which Y enters and leaves the strip, so
+//     that the way over keeps that distance. With 0 it is step 26's sliver; smaller squeezes what is copied beside
+//     the plane; larger stretches it.
+//   its shape between the creases, and that it is joined to Im ω by the root of the squares.
+//   step 29's two choices and step 24's lift of the height, which are still in it.
+// What it costs: the skin between the pages of a body is barer than step 29's. The plane through 0 square to the
+// line carries the next body's flat page only next to the top and its upright page only next to the waist; between
+// the two it carries nothing that stands on a page.
+const infl2s31Prog = () => {
+  const P = infl2s29Prog();
+  const g3 = P.iter[3];
+  const n = g3.nodes;
+  if (n.length !== 18 || !n[0].code.startsWith('qe = min(0.5*sh') || !n[3].code.startsWith('kp = 1') || !n[4].code.startsWith('xt = xd + shf\nvt = kp*fv + hh*sh\n') || !n[5].code.startsWith('na = rr*') || !n[6].code.startsWith('jm = max(ax, wx)') || !n[8].code.startsWith('bk = ') || !n[10].code.startsWith('xq = ') || !n[12].code.startsWith('cxx = ') || !n[14].code.startsWith('cth = cth2') || !n[15].code.startsWith('ubn = ') || !n[16].code.startsWith('e1 = ')) throw new Error('step 31: the folded square');
+  g3.nodes = [
+    math(['qe = min(0.5*sh/(ah*ah + 1e-30), 1)',
+      'ep = qe*(2 - qe)',
+      'sho = min(max(0 - 0.5*sh - 2*xd, 0), ep*sh)',
+      'ins = 0',
+      'rk = min(max(0.5 - (wh*wh - bh*bh), 0), 1)',
+      'shf = sho + (1 - ep)*rk*sh'].join('\n'), "Step 31. The fold lies where step 26 has it, with step 29's fading toward the ends of the line: the shift is 0 where the real part of ω is −¼ or more and rises to 1 at −¾, so the mirrored strip lies as far from the upright page as from the flat page, and no crease runs through the top of a body or through its waist. Step 27's fold, which steps 27 to 30 use, has a crease through the waist, and a second copy of a waist bulb stands above and below the flat page there"),
+    math(['kp = 1',
+      'rest = ep*sh - sho',
+      'uq = sho*rest/(ep*sh*ep*sh + 1e-30)',
+      'hh = 4*uq*uq*ep',
+      'vl = sqrt(fv*fv + hh*sh*hh*sh)'].join('\n'), "Step 31. The lift over the far end of the next body. With t the share of the way through the mirrored strip (0 at one crease, 1 at the other), uq is t·(1 − t), worked out from the shift and what is left of it so that it is exactly 0 at both creases and outside the strip. hh = (2·t·(1 − t))² rises from 0 to ¼ halfway and falls back, flat at both creases. vl is the height of the new direction Y: the root of the squares of the height of ω and of the lift, so it is never less than the lift, and far from the strip's middle it is the height of ω. On the plane through 0 square to the line Y then goes from −¼ over i/4 to +¼, round the far end of the next body and not through it, and nothing is copied there as a sliver. ¼ is the strip's half width, the distance from 0 at which Y enters the strip; that and the shape are choices, and the entry's comment says what they trade"),
+    off(math('vl = fv', "switch on: no lift. Y goes through the far end of the next body at yz 45, as in step 26, and a thin sliver stands on each diagonal of a body again")),
+    off(math(['sho = min(max(0 - sh - 2*xd, 0), ep*sh)',
+      'shf = sho + (1 - ep)*rk*sh',
+      'vl = fv'].join('\n'), "switch on: step 27's fold, all the way toward the flat page, and no lift. The bulbs at the waist of a body are doubled again. With the switches for step 27's turn and for step 28's further turn on as well this is step 29")),
+    math(n[4].code.replace('vt = kp*fv + hh*sh\n', 'vt = vl\n'), n[4].note),
+    n[5],
+    math(['cxh = 0.75*sh - zd',
+      'cyh = 1.7320508*tau*zr',
+      'cdh = sqrt(cxh*cxh + cyh*cyh) + 1e-30',
+      'chh = cxh/cdh',
+      'ctb = sin(1.5707963*chh)',
+      'stb = cos(1.5707963*chh)'].join('\n'), "Step 31. The turn behind 0 is step 26's, wound round another place. With the lift, the part across the line of the new point is nothing on the plane through 0 square to the line from the strip's far crease (30 degrees above the waist) down to the waist, and nowhere above. So the turn goes round that place: chh is the cosine of the angle of (e + i·ζ) ÷ (e − i·ζ), ζ the root of ω and e = √¾. On that plane the turn is nothing from the top down to that place; on the flat page and at the ends of the line it is a half turn; (ctb, stb) is half a turn times (1 − chh) ÷ 2, as in step 26"),
+    off(math(n[6].code, "switch on: step 27's turn, read from how far back the point is against how high it is")),
+    n[8], n[9],
+    off(math([n[10].code, n[12].code, n[14].code].join('\n'), "switch on: step 28's further turn of the pair across the line into its hidden partner. It is not needed here: without it Twisted and period 4 have next to no loose pieces in the air, and with it the skin between the pages loses bulbs")),
+    n[15], n[16], n[17],
+  ];
+  g3.note += '. Step 31: the fold lies halfway between the two pages again, fading toward the ends of the line; inside its strip the new direction is lifted over the far end of the next body; the turn behind 0 winds round the place where the strip ends';
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -3459,9 +3542,10 @@ const FORMULAS = {
   infl2s27: { name: 'Inflated on two pages, made symmetrical, step 27 (step 26 with the fold all the way toward the flat page: the plane through 0 square to the line is sent into the flat page from the top of a body to its waist, and no place on it is sent to the line; behind 0 the pair across the line makes a half turn wherever the point is farther back than it is high)', kind: 'now', fam: 'two', prog: infl2s27Prog, de: 2, deM: 2 },
   infl2s28: { name: 'Inflated on two pages, made symmetrical, step 28 (step 27 with the pair across the line turned a little further into its hidden partner on and beside the plane through 0 square to the line: nothing on both pages, at the top and at the waist, at most a quarter of a radian on the diagonal; a copy laid there from far out does not stay)', kind: 'now', fam: 'two', prog: infl2s28Prog, de: 2, deM: 2 },
   infl2s29: { name: 'Inflated on two pages, made symmetrical, step 29 (step 28 with its fold fading toward the two ends of the line, where the other bodies of a cycle hang: the part of the shift the fold gives up is laid between the pages by a ramp over the middle third of the way; both pages stay the flat square)', kind: 'now', fam: 'two', prog: infl2s29Prog, de: 2, deM: 2 },
-  infl2s30: { name: 'Inflated on two pages, made symmetrical, step 30 (step 29 with the flat square on a third page, the plane through 0 square to the line: where the part along the line is the smallest of the three, the pair across the line and the height is squared and laid into the flat page; every crease is a mirror plane)', kind: 'now', fam: 'two', prog: infl2s30Prog, de: 2, deM: 2 },
+  infl2s31: { name: 'Inflated on two pages, made symmetrical, step 31 (step 29 with its fold halfway between the two pages, so that no crease runs through the waist of a body or through its top; inside the fold the new direction is lifted over the far end of the next body and not sent through it; the turn behind 0 winds round the place where the fold ends)', kind: 'now', fam: 'two', prog: infl2s31Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
+  infl2s30: { name: 'Inflated on two pages, made symmetrical, step 30 (step 29 with the flat square on a third page, the plane through 0 square to the line: where the part along the line is the smallest of the three, the pair across the line and the height is squared and laid into the flat page; every crease is a mirror plane)', kind: 'old', fam: 'two', prog: infl2s30Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'old', fam: 'two', prog: infl2tProg, de: 2, deM: 2 },
   inflv: { name: 'Inflated with vertical bulbs (z·z + c on five numbers)', kind: 'old', fam: 'five', prog: inflvProg, de: 4, deM: 4 },
   infl3: { name: 'Inflated on three pages (z·z + c on five numbers)', kind: 'old', fam: 'five', prog: infl3Prog, de: 4, deM: 4 },
@@ -3563,6 +3647,12 @@ const flatten = list => list.flatMap(n => (n.type === 'group' ? (n.on === false 
 // Nodes -> shader text. Every number (a slider's value, a number typed into a node) becomes one entry of uP, so
 // changing a number never compiles anything. Returns the pieces of the shader, the values for uP, the variables
 // (name -> 'S' number or 'P' point) and what is wrong with a node (node -> text; such a node is left out).
+// A path carries only what it has to (2 January 2027). Until then every name a node wrote was a member of the
+// path's state St, and the shader copies that state once a round for every path it follows beside another (St b=a):
+// about 190 numbers a round in the later steps of the symmetrical entry, most of them scratch values of one round.
+// Now a number is a member of St only if some list of nodes reads it before writing it (so its value comes from an
+// earlier round, from the start, or is the 0 it holds until it is first written). Every other number is a plain
+// local of the one function that writes it. The arithmetic and its order are the same, so no picture changes.
 function compile(prog) {
   const secs = [prog.pre, prog.iter, prog.post].map(flatten), all = secs.flat(), live = n => n.on !== false;
   const vars = new Map(Object.entries(BUILTIN)), sliders = new Map(), errors = new Map(), uni = [];
@@ -3583,6 +3673,10 @@ function compile(prog) {
   const sliderSlot = new Map();
   const lit = v => { const s = String(v); return /[.e]/.test(s) ? s : s + '.0'; };
   const taken = name => vars.has(name) || sliders.has(name) || name in RESERVED || name in LN;
+  // where a name lives in the shader: a member of the path's state, or a local of one function (see above).
+  // cur: what the node being written out reads and writes, in order; use[k]: the same for a whole list of nodes
+  const local = new Set(), use = [[], [], []]; let cur = null;
+  const ref = name => (name in BUILTIN ? 's.' + name : local.has(name) ? 'l_' + name : 's.v_' + name);
   // what a place holds when it is read; get: the number as it stands now, for a number typed into a node
   const read = (text, get) => {
     const q = parsePlace(text);
@@ -3596,7 +3690,8 @@ function compile(prog) {
       return { code: sliderSlot.get(sn), type: 'S' };
     }
     const t = vars.get(q.name); if (!t) throw new Error('Nothing is called "' + q.name + '".');
-    const v = 's.' + (q.name in BUILTIN ? q.name : 'v_' + q.name);
+    const v = ref(q.name);
+    if (cur && !(q.name in BUILTIN)) cur.push(['r', q.name]);
     if (!q.part) return { code: v, type: t };
     if (t !== 'P') throw new Error(q.name + ' is a number: it has no .' + q.part + '.');
     if (!PARTS.includes(q.part)) throw new Error('A point has no .' + q.part + '. It has ' + PARTS.join(', ') + '.');
@@ -3625,8 +3720,9 @@ function compile(prog) {
     const q = parsePlace(text);
     if (!q || 'num' in q) throw new Error('"' + text + '" is not a name to write to.');
     if (q.name in RESERVED || q.name in LN || sliders.has(q.name)) throw new Error(q.name + ' cannot be written to' + (sliders.has(q.name) ? ': it is a slider.' : q.name in LN ? ": it is one of c's lines." : '.'));
-    const t = vars.get(q.name), v = 's.' + (q.name in BUILTIN ? q.name : 'v_' + q.name);
+    const t = vars.get(q.name), v = ref(q.name);
     if (!t) throw new Error('Nothing is called "' + q.name + '".');
+    if (cur && !(q.name in BUILTIN)) cur.push([q.part ? 'p' : 'w', q.name]);
     if (!q.part) {
       if (t === 'S' && val.type === 'P') throw new Error(q.name + ' is a number and this gives a point.');
       return v + '=' + (t === 'P' && val.type === 'S' ? 'vec4(' + val.code + ')' : val.code) + ';';
@@ -3655,9 +3751,20 @@ function compile(prog) {
     const o = OPS[n.op]; if (!o) throw new Error('Unknown operation.');
     return write(n.out, apply(n.op, ['a', 'b', 'e'].slice(0, o.n).map(f => read(n[f], () => { const v = parseFloat(n[f]); return isFinite(v) ? v : 0; }))));
   };
-  const section = list => list.map(n => { if (!live(n) || errors.has(n)) return ''; try { return '  ' + emit(n); } catch (e) { errors.set(n, e.message); return ''; } }).filter(Boolean).join('\n');
-  const [pre, iter, post] = secs.map(section);
-  const own = [...vars].filter(([k]) => !(k in BUILTIN)).map(([k, t]) => ({ g: 'v_' + k, t }));
+  const section = (list, k) => list.map(n => {
+    if (!live(n) || errors.has(n)) return '';
+    cur = [];
+    try { const t = '  ' + emit(n); use[k].push(...cur); return t; } catch (e) { errors.set(n, e.message); return ''; } finally { cur = null; }
+  }).filter(Boolean).join('\n');
+  // first every name as a member, to see what each list reads before it writes; then again with the locals
+  secs.forEach(section);
+  const carried = new Set(['gap']);                                      // gap is read by the shader itself
+  use.forEach(u => { const written = new Set(); for (const [what, name] of u) { if (what === 'w') written.add(name); else if (!written.has(name)) carried.add(name); } });
+  if (!twice.length) for (const [k, t] of vars) if (!(k in BUILTIN) && t === 'S' && !carried.has(k) && use.some(u => u.some(e => e[1] === k))) local.add(k);
+  const names = use.map(u => [...new Set(u.map(e => e[1]))].filter(k => local.has(k)));
+  uni.length = 0; sliderSlot.clear(); use.forEach(u => { u.length = 0; });
+  const [pre, iter, post] = secs.map(section).map((text, k) => (names[k].length ? '  float ' + names[k].map(v => 'l_' + v + '=0.0').join(',') + ';\n' : '') + text);
+  const own = [...vars].filter(([k]) => !(k in BUILTIN) && !local.has(k)).map(([k, t]) => ({ g: 'v_' + k, t }));
   return {
     members: own.map(v => (v.t === 'P' ? 'vec4 ' : 'float ') + v.g + ';').join(''),
     zero: own.map(v => 's.' + v.g + '=' + (v.t === 'P' ? 'vec4(0.0)' : '0.0') + ';').join(''),
