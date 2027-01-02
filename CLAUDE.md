@@ -39,16 +39,35 @@ kind changes the Mandelbrot picture and no Julia picture of a c on a page (the u
 that the link between the Mandelbrot and Julia may not be as strong as I assumed").
 
 The tool's working list since 2 January, by the user's word: Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18,
-19, 22, 26 and 27 of its symmetrical version, and Inflated with a quarter-turned copy. The user, 2 January, on the
+19, 22, 26 and 27 of its symmetrical version, and Inflated with a quarter-turned copy. Step 32 was added under step
+27 later that day (two paragraphs down). The user, 2 January, on the
 report of step 31: "ok I'm going to clear the context again, you've been veering off track lately. move steps 28-31 and 23-25 to the discarded section".
 Steps 23, 24, 25, 28, 29, 30 and 31 stand with the discarded attempts, unchanged and still to be picked. Do not move
 a discarded attempt back. The user did not say what was off track. What the move shows: every step made after step
 27 is gone, and so are the three between step 22 and step 26; each of steps 28 to 31 mended one fault of step 27 by
-adding one more device to its fold and paid with another fault. A new step goes under step 27 and is step 32 (28 to
-31 are taken). Step 27 as it stands has round bulbs at the xz and yz places and the whole pair on top of the
-Rabbit's middle body, loose flecks in the air round Twisted and period 4, a second copy of a waist bulb above and
-below the flat page (xy 90, which is yz 0) on the Rabbit and on Twisted, and ragged bulbs on top of the Rabbit's two
-side bodies. What step 32 takes on is for the user's next message to say.
+adding one more device to its fold and paid with another fault. Step 27 as it stands has round bulbs at the xz and
+yz places and the whole pair on top of the Rabbit's middle body, loose flecks in the air round Twisted and period 4,
+a second copy of a waist bulb above and below the flat page (xy 90, which is yz 0) on the Rabbit and on Twisted, and
+ragged bulbs on top of the Rabbit's two side bodies.
+
+Step 32 stands under step 27 since later on 2 January, made by a new session for the user's first message of that
+session: "step 22 had stretched out bulbs while step 27 (while also being so much slower for some reason) has doubled
+bulbs and weird dust in some fractals, which all needs to be resolved (without messing up what is already good, like
+27's vertical bulbs and 22's surface bulb distribution [roughly, I'm not saying it has to be exactly the same, but the
+good part is right now I seem to be able to zoom in forever which is good])". Step 32 is one square with no fold:
+each page's own round rule within 30 degrees of that page and a smooth passage between. It has nothing loose round
+Twisted and period 4, one pair of bulbs at the waist of the Rabbit's middle body, one bulb with a smaller one beside
+it on top of that body, round bulbs where it has bulbs, and 218 operations a round where step 27 has 297. It does not
+have step 22's surface bulb distribution: the skin between the pages is barer than in steps 22 and 27, with a few
+flat marks and crescents. A c in the bulbs next to the cusp (a fifth and a sixth of the way round the heart) is still
+a cloud. The user has not looked at step 32 yet. A new step goes under step 32 and is step 33 (28 to 31 are taken).
+
+Before making step 33, read the points in `PREVIOUS_ATTEMPTS.md` from "The user, later on 2 January, in a new
+session" on. Worked out on paper there, and in agreement with every rule drawn that day: a square with no fold sends
+two directions to each direction and so has half the stretch that round bulbs on the whole skin need, and a fold
+that sends more pays at its crease (steps 23 to 31). So step 33 is not another way of joining the two pages' rules
+between the pages. It is a square that sends four directions to each direction and keeps the two extra copies in
+the hidden numbers, not in the air. Test that reading on one picture before building on it.
 
 How the list got there. The user chose what stands in the tool's working list on 1 January ("let's just keep what we're currently on and
 discard the rest"): Inflated, Inflated on two pages, Inflated with a quarter-turned copy, and steps 3, 9, 10, 12, 18

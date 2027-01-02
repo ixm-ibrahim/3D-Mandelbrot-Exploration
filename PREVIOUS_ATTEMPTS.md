@@ -2,7 +2,7 @@
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
 28 December, seven times on 29 December, eight times on 30 December, and twenty-five times more by the thread that
-followed, the last time on 2 January 2027.
+followed, the last time on 2 January 2027. A new session, later on 2 January, added step 32 and the points on it.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -13,12 +13,18 @@ the one it was made from, named as the next step. The old one stays until the us
 
 ## Where things stand
 
+- Since later on 2 January 2027 (a new session) the tool's working list holds thirteen entries: the twelve of the
+  next point and **step 32**, right under step 27. Step 32 is one square with no fold: no loose pieces round
+  Twisted and period 4, one pair of bulbs at the waist of the Rabbit's middle body, round bulbs where it has
+  bulbs, and about a quarter less arithmetic a round than step 27. It has fewer bulbs on the skin between the
+  pages than steps 22 and 27, which the user asked to keep roughly. The user has not looked at it yet. A new step
+  goes under step 32 and is step 33. The points from "The user, later on 2 January, in a new session" on have it.
 - Since the end of 2 January 2027 the tool's working list holds twelve entries: Inflated, Inflated on two pages,
   steps 3, 9, 10, 12, 18, 19, 22, 26 and 27 of its symmetrical version, and Inflated with a quarter-turned copy.
   The user, 2 January, on the report of step 31: "ok I'm going to clear the context again, you've been veering off
   track lately. move steps 28-31 and 23-25 to the discarded section". Steps 23, 24, 25, 28, 29, 30 and 31 stand
-  with the discarded attempts, unchanged and still to be picked. Do not move one back. A new step goes under step
-  27 and is step 32. The next point says how the list got there; where it says a step "stands under" another,
+  with the discarded attempts, unchanged and still to be picked. Do not move one back. (Step 32 went under step
+  27 later that day: the point above.) The next point says how the list got there; where it says a step "stands under" another,
   read that for steps 23 to 25 and 28 to 31 as "stood".
 - On 1 January 2027 the tool's working list was cut to nine entries, named by the user: Inflated, Inflated on two
   pages, steps 3, 9, 10, 12, 18 and 19 of its symmetrical version, and Inflated with a quarter-turned copy. Every
@@ -1561,6 +1567,77 @@ the one it was made from, named as the next step. The old one stays until the us
   bulbs at the xz and yz places; loose flecks round Twisted and period 4; a second copy of a waist bulb above and
   below the flat page on the Rabbit and Twisted; ragged bulbs on top of the Rabbit's side bodies; a cloud for a c
   of period 5 or 6. The points above on steps 28 to 31 say why each of these is there.
+- The user, later on 2 January, in a new session: the previous session "was going in the wrong direction". Step
+  22 has stretched bulbs; step 27 is much slower and has doubled bulbs and weird dust in some fractals; all of it
+  is to be resolved without losing what is good: step 27's vertical bulbs and, roughly, step 22's surface bulb
+  distribution ("right now I seem to be able to zoom in forever which is good"). "It should be easy".
+  `ORIGINAL_BRIEF.md` has the message.
+- Found later on 2 January, on paper and in a model on the processor: one way to look at every rule of steps 13
+  to 31. Such a rule reads three sizes of a point, so it is a map of directions, and seen from the front end of
+  the line a direction is one complex number. In that chart the flat page's own round rule and the upright
+  page's are two short formulas that differ in one sign. Each stretches every way alike.
+- Found with it: what a body carries round its middle is decided by where the rule sends the plane through 0
+  square to the line. The flat page's rule lays it along the next body's upright page, the upright page's rule
+  along its flat page. A bulb copied there is as tall against its width as the rule's stretch of directions is
+  against twice the distance from 0. That is twice at the waist and at the top and falls off away from them:
+  round next to the waist, flat farther up.
+- Found with it: the faults of steps 22 and 27 are that one thing seen twice. Step 22 mixes the two rules by
+  shares from page to page, which stretches unevenly everywhere between the pages: ovals. Step 27 folds, which
+  stretches evenly, and pays with a crease through the waist (a waist bulb copied above and below the flat page)
+  and with the next body's flat page laid along that plane 70 degrees round from its far end, past the far tips
+  of Twisted's and period 4's arms (loose pieces).
+- New later on 2 January, in the tool: **step 32** of the symmetrical entry, under step 27. One square with no
+  fold and no crease. Within 30 degrees of the flat page it is the flat page's own round rule, untouched; within
+  30 degrees of the upright page the upright page's; between the two the one passes into the other smoothly, by
+  one number that goes from the one sign to the other. A waist and a top of a body are then whole round copies of
+  the far end of the next body, and the next body's flat page is never laid on farther than 53 degrees round.
+  Behind 0 the part of the new sideways number that does not change sign by itself is turned into the hidden
+  partner, as step 27 turns. `docs/img/step32-no-fold.jpg` shows steps 22, 27 and 32. The chip check says OK.
+  The user has not looked at it yet.
+- What step 32 draws. Rabbit: one pair of bulbs at the waist of the middle body, a row of small round bulbs along
+  the flat page and a column up the plane through 0 square to the line, nothing above or below the pair; on top
+  of the middle body (xz 90) one bulb with a smaller one beside it; separate bodies. Rabbit standing: the same
+  solid turned. Twisted and period 4: separate bodies with nothing loose (counted in one view: 0 and 1 loose
+  pieces; step 27: 168 and 556). A c of period 5 in the bulb two fifths of the way round: clean bodies (step 27:
+  117 loose pieces). The c off the plane: clean. Basilica: the same left and right and the same from the side and
+  from above, the bulb on top whole, round bulbs in rows along the two pages and round the plane through 0
+  square to the line next to the waist and the top. San Marco: round bulbs of several sizes and some crescents.
+  Mandelbrot: the round heart and eight rows at 80 rounds with less speckle; smooth at 3 rounds, soft ridges at
+  4, none of step 27's creases; a bulb is a ball (period 3: 0.19 along the x axis and 0.18 round the heart).
+- What kind of step it is: it changes the square. Both pictures change. Step 22's reading of c is kept.
+- What step 32 costs. Fewer bulbs on the skin between the pages than steps 22 and 27 have, which is the part of
+  the user's message that is not met. The few that stand in the passage between the two rules are flat marks (the
+  Rabbit) or crescents (San Marco). In the map a stub of a bulb's own cycle lies at the foot of each bulb of
+  period 3, a fifth of the way to the next row, where step 27 has a patch that does not settle. A c in a bulb
+  next to the cusp, where five or six bodies meet at every meeting place, is a cloud, as in step 27: its far tip
+  lies inside the 53 degrees.
+- What is chosen in step 32, two things. The 30 degrees: wider lays more of the next body's pages onto a body,
+  flatter the farther from a page, and from 32 degrees on the flat page is laid on past period 4's far tip; with
+  no sectors (a switch) the skin between the pages is bare. And how much more the height grows between the pages
+  (step 24's lift in another form): without it the band is back round the Mandelbrot heart (a switch); it decides
+  how thick a bulb of the Mandelbrot solid is round the heart, and the strength taken is the one at which the
+  bulbs of period 3, 4 and 5 are balls to within a twelfth.
+- Measured with it: step 32 takes 218 operations a round, step 27 297, step 22 224. Part of the saving is the
+  rule. The rest is arithmetic that every step since step 22 carried and that had been nothing since step 22 (the
+  lean of the page, the choice between two pages). Left out, the pictures are the same.
+- Worked out on paper with it; every rule drawn that day agrees; it has no test of its own. A rule with no fold
+  sends two directions to each direction. Taken over all directions it can then stretch areas by two on average,
+  and a round copy needs four. So such a rule is right for round bulbs on a part of the skin only, and on the
+  rest it stretches too little: flat bulbs, stretched ones, or bare skin, whatever is done between the pages. A
+  fold sends more directions to a direction inside its strip: that is how steps 23 to 31 filled more of the
+  skin, and each place for the crease paid for it (a nub, doubled bulbs at the waist, a sliver, loose pieces).
+  Round bulbs all over the skin need four directions to each direction. The rules here that have that (the
+  square of a size and two angles, step 30's third page) copy two more pieces of the flat fractal into the air:
+  needles, loose bodies.
+- Open after step 32: a square that sends four directions to each direction and keeps the two extra copies in
+  the hidden numbers, not in the air. That is the next thing to try for round bulbs on the whole skin, and it is
+  where the user's "new number system" would show. Also open: a c in a bulb next to the cusp without a cloud;
+  bulbs on the skin of the Mandelbrot solid between the rows; Twisted's ridges; a derivation of the 30 degrees
+  and of the height's extra growth; a frame not read from c.
+- Tried on the way to step 32 and not kept (table below): three rules that lay the plane through 0 square to the
+  line along the next body's flat page a quarter turn round at the diagonal; the two rules mixed all the way; the
+  flat page's rule up to 60 degrees; the sign behind 0 made by a square root in place of the turn; the upright
+  rule's part keeping its sign everywhere behind 0; the height's extra growth in five other strengths and forms.
 - In the repo since 1 January, for the next session: `tools/bulb-measure/measure.sh` (the measurement above) and
   `tools/shots/shot.js` (pictures of the tool taken by script, with a patch that switches nodes). Both were
   scratch files before and were lost with every new session. `tools/period-map/map.sh` joined them later that
@@ -1649,6 +1726,10 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 31 with its switches for step 27's fold, for step 27's turn and for step 28's further turn on | Step 29, pixel for pixel |
 | Step 31 with its switch for no lift on (seen by patch before the step was written) | Thin slivers and spikes at the yz 45 places of the Rabbit and on the Basilica's diagonals, as in step 26 |
 | Step 31 with its switch for step 28's further turn on (by patch) | The same solids to the eye: Twisted 3 loose pieces, period 4 8, a c of period 5 the same loose bodies |
+| Inflated on two pages, made symmetrical, step 32 (in the working list, under step 27; one square with no fold: within 30 degrees of each page that page's own round rule, a smooth passage between; behind 0 the part of the new sideways number that does not change sign by itself is turned into the hidden partner; the height grows a little more between the pages; step 22's frame without the arithmetic that had been nothing since step 22) | Rabbit: one pair of bulbs at the waist of the middle body, a row of small round bulbs along the flat page, nothing above or below; one bulb with a smaller one beside it on top of the middle body; a few flat marks between the pages. Rabbit standing: the same solid turned. Twisted and period 4: separate bodies, nothing loose (0 and 1 loose pieces in one view; step 27: 168 and 556). A c of period 5, two fifths round: clean bodies. A c in the bulbs next to the cusp (a fifth and a sixth round): a cloud. Basilica: the same left and right, the bulb on top whole, round bulbs in rows along the two pages and round the plane through 0 square to the line, little between. San Marco: round bulbs of several sizes, fewer than step 27's, and crescents. Mandelbrot at 80 rounds: the round heart and eight rows, less speckle, no band, a stub at the foot of each bulb of period 3 in the map (period 3: 0.19 along the x axis, 0.18 round the heart); smooth at 3 rounds, soft ridges at 4 |
+| Step 32 with its switch for no sectors on | Basilica: clean, bulbs on the two pages only. Rabbit: one drawn-out bulb on top of the middle body, a bare skin |
+| Step 32 with its switch for no extra growth of the height on | Mandelbrot at 80 rounds: a band from each bulb of period 3 to the next round the heart |
+| Step 32 with its switch for no turn on | Rabbit: the bulb on top of the middle body doubled and mirrored, short spikes on the skin |
 | Inflated on two pages, made symmetrical, step 20 (with the discarded attempts since 1 January; it stood under step 19; step 19 with step 12's reading of the tilt: four, eight, twelve or sixteen pages by the angle of the point c's rule leaves alone) | Mandelbrot at 80 rounds, along the x axis: bulbs of period 3 at eight places, periods 4 and 5 at sixteen, 6 and 7 at twenty-four, smaller ones at thirty-two, separate balls; the front half of the heart covered with rings of bulbs; bare skin beside and behind the bulbs of period 3. At 3 rounds a faint fan along the x axis, at 4 rounds a faint curved line on the side, none at 5 to 12. Julia for a c on a page or a diagonal: step 19's pictures |
 | Inflated on two pages, made symmetrical, step 21 (with the discarded attempts since 1 January; it stood under step 20; step 20 with sixteen pages behind the bulbs of period 3, eight where the bulb of period 5 stands, twelve where the bulb of period 7 stands, four again where the ball round −1 lies) | Mandelbrot at 80 rounds: step 20's front half; the back half of the heart covered with rings of bulbs where step 20 has eight rows; the ball round −1 as in step 20, with eight rows. At 3, 4, 6 and 12 rounds: step 20's pictures |
 | Step 21 with its switch for sixteen pages all the way to the back on | The bulbs on the ball round −1 run together into striped bands round it. Its other switch is step 20 |
@@ -1905,6 +1986,14 @@ the one it was made from, named as the next step. The old one stays until the us
 | The same with a lift that falls off away from the plane, in place of the root of the two squares (in the tool, by patch) | The same pictures as step 31 to the eye: Twisted 2 loose pieces, period 4 6 |
 | Step 31's rule with its turn still winding round yz 45 (in the tool, by patch) | The same pictures to the eye: Twisted 2, period 4 6. The turn then winds round a place where the part across the line is not nothing |
 | Step 31's first writing, the lift as the square of a sine (in the tool; map and measurement) | The same pictures. On the flat page and on the diagonal single places inside the Mandelbrot's bulb of period 3 leave, and its half widths along the x axis measure 0.017 and 0.056 where they are 0.098 and 0.093 |
+| Three rules without a fold that lay the plane through 0 square to the line along the next body's flat page a quarter turn round at the diagonal (a model on the processor) | Clouds and dust round Twisted |
+| The two pages' round rules mixed all the way from page to page by one number (model; it is step 32's switch for no sectors) | Clean bodies, a bare skin between the pages |
+| The flat page's round rule up to 60 degrees from the flat page and a passage to the upright page's over the last 30 (model) | Bulbs all over the skin, flat ones with a level top; a collar under the bulb on top; the Rabbit's pair on top lost |
+| Step 32 before the height grows more between the pages (in the tool; map) | A thick band from each bulb of period 3 to the next round the heart; a rough Mandelbrot solid at 24 rounds |
+| The same with the sign behind 0 made by a square root of the two parts in place of the turn, no sine or cosine (in the tool; map) | No band; a grey layer on the heart that does not settle; rough bodies on the Rabbit and Twisted |
+| The same with the upright rule's part keeping its sign everywhere behind 0, a tear (map) | No band |
+| The same with the height growing more wherever the two rules are mixed (map) | No band; the heart eaten |
+| Step 32's extra growth of the height at half, at twice, and without the part that makes it nothing at the ends of the line (maps and measurements) | Half: a stub a third of the way to the next row, the bulbs a twentieth to a ninth thick round the heart. Twice: a clean foot, the bulbs an eighth thin. Without that part: the bulbs a third thin, or the heart eaten |
 | A walk with one path a round and the rule's own stretch (a copy of the tool) | 15 to 20 per cent faster on the processor. Not built in |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
@@ -2283,5 +2372,20 @@ the one it was made from, named as the next step. The old one stays until the us
 - Do not mend a step's faults one at a time by adding a device to its fold for each. Steps 28 to 31 did, four
   times, each paid with a new fault, and the user had all four discarded (2 January: "you've been veering off
   track lately"). When a step has several faults, find what they have in common before making the next step.
+- Before building a new square of this family, write it in the chart of directions seen from the front end of
+  the line and read off two things: how far round the far end of the next body it lays that body's flat page onto
+  the plane through 0 square to the line (keep it under 56 degrees), and how much it stretches directions where a
+  bulb is meant to stand (a copy's height against its width is that stretch against two).
+- Do not promise round bulbs on the whole skin from a rule that sends two directions to each direction. On
+  paper it has half the stretch a round copy needs, taken over all directions. Say which part of the skin gets
+  the full stretch.
+- Map the Mandelbrot solid between two rows as soon as a new square draws at all. Step 32's first writing drew
+  clean Julia solids and had a thick band round the heart.
+- Draw a c in the bulbs next to the cusp, a fifth and a sixth of the way round the heart, as well as the period 5
+  two fifths round. The second is clean in step 32 and the first two are clouds.
+- A switch's note says what the switch draws. Draw it before writing the note: two notes of step 32 said "a nub"
+  from the paper result, and the pictures showed a doubled bulb and a drawn-out one.
+- When a step is built on an older step's frame, look for arithmetic that a later step made nothing. About a
+  fifth of step 27's operations a round were worked out to be 1 or 0 since step 22.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

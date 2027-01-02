@@ -2226,6 +2226,133 @@ const infl2s27Prog = () => {
   return P;
 };
 
+// Step 32. One square with no fold in it, made under step 27.
+// Why: the faults of steps 22 and 27 are one thing seen from two sides. What a body carries round its middle is
+// decided by where the square sends the plane through 0 square to the line. A copy made onto a page of the next
+// body is round only where the square stretches every way alike and by twice the distance from 0, as it does on a
+// page. Step 22 mixes the two pages' rules by shares everywhere and stretches unevenly between the pages: ovals.
+// Step 27 folds, and its crease runs through the waist of a body (a second copy of a waist bulb above and below
+// the flat page) and lays the next body's flat page along that plane as far as 70 degrees round from its far end,
+// past the far tips of Twisted's and period 4's arms (loose pieces in the air).
+// What it does: within 30 degrees of the flat page the square is the flat page's own round rule, untouched, so a
+// waist is a whole round copy of the far end of the next body. Within 30 degrees of the upright page it is the
+// upright page's own round rule, untouched, so the top of a body is a whole round copy of that far end too (the
+// pair on top). Between the two the one rule passes into the other smoothly, with no fold and no crease: pm goes
+// from 1 to −1 there, and the new direction is that of 2q ÷ (1 − pm·q²), where q is the point's direction seen
+// from the front end of the line.
+// The plane through 0 square to the line is then sent: next to the waist along the next body's upright page, next
+// to the top along its flat page, never farther than 53 degrees from its far end, and between the two round that
+// far end at 53 degrees. Twisted's far tip lies 60 degrees round and period 4's 56.
+// Behind 0 the new part across the line has to change sign on the flat page and keep it round the top. Its two
+// parts do that apart: the flat square's own part changes sign by itself, and the rest is turned into the hidden
+// partner as step 27 turns, none on the plane through 0 square to the line and a half turn farther back.
+// What is chosen, two things. The 30 degrees: wider lays more of the next body's pages onto a body, flatter the
+// farther from a page, and past 32 degrees it reaches period 4's far tip; with no sectors (the switch) the skin
+// between the pages is bare. And how much more the height grows between the pages (step 24's lift in another
+// form): it decides how thick a bulb of the Mandelbrot solid is round the heart, and with none the band is back.
+// What it costs: fewer bulbs on the skin between the pages than steps 22 and 27 have, and the few that stand in the
+// passage between the two rules are flat marks or crescents (San Marco shows them); a short stub at the foot of
+// each bulb of period 3 in the map between two rows; a c in the bulbs next to the cusp, where five or six bodies
+// meet at every meeting place, is still a cloud.
+// The frame is step 22's with the arithmetic left out that has been nothing since step 22 (the lean of the page,
+// the choice between two pages): 218 operations a round where step 27 has 297.
+const infl2s32Prog = () => {
+  const P = infl2s27Prog();
+  const it = P.iter;
+  if (it.length !== 8 || it[0].type !== 'group' || !it[0].nodes[0].code.startsWith('x = z.x') || !it[4].nodes[0].code.startsWith('kk = ') || !it[6].nodes[0].code.startsWith('nt = ')) throw new Error('step 32: the groups of step 27');
+  const g1 = P.pre[1];
+  const two = g1.nodes.findIndex(n => n.type === 'math' && n.code.startsWith('cp = 1\nsp = 0\nq = (c.y*c.y'));
+  if (two < 0 || g1.nodes[two].on) throw new Error('step 32: the switch for two pages');
+  g1.nodes.splice(two, 1);
+  P.iter = [
+    grp("The point, measured from c's line", "Step 32. Step 22's frame, written out for what step 22 has made of it: the point is turned about the x axis by the angle read from c's tilt (cp, sp), so y lies in the turned flat page and o is the height off it; a runs along c's line and b across it, in that page. g and bp are the two hidden numbers. Nothing here is new: the lean of the page and the choice between two pages are nothing since step 22, and are left out (step 22's switch for two pages with them)", [
+      math(['x = z.x',
+        'y = z.y*cp + z.z*sp',
+        'o = z.z*cp - z.y*sp',
+        'g = gh',
+        'w = sqrt(o*o + g*g)',
+        'rq = x*x + y*y + w*w',
+        'wt = near/(1 + (rq/zt)*(rq/zt))',
+        'er = wt*kr + (1 - wt)*gr',
+        'ei = wt*ki + (1 - wt)*gi',
+        'en = sqrt(er*er + ei*ei) + 1e-30',
+        'ur = near*er/en + (1 - near)*gr',
+        'ui = near*ei/en + (1 - near)*gi',
+        'u2r = ur*ur - ui*ui',
+        'u2i = 2*ur*ui',
+        'a = x*ur + y*ui',
+        'b = y*ur - x*ui',
+        'bs = sqrt(b*b + bp*bp)'].join('\n')),
+    ], false),
+    grp('r, and the direction of the point', 'Step 32. ah, bh and wh are the three parts of the point, each divided by its distance from 0: along the line (its size), across it (the size of the pair b, bp) and the height (the size of the pair o, g). Everything below is worked out from these three, which lie between 0 and 1', [
+      math(['rr = a*a + bs*bs + w*w',
+        'rl = sqrt(rr) + 1e-30',
+        'ah = max(a, 0 - a)/rl',
+        'bh = bs/rl',
+        'wh = w/rl'].join('\n')),
+    ], true),
+    grp('Where the point stands between the pages: pm', 'Step 32. pc is the cosine of twice the angle round the line from the flat page: 1 on the flat page, −1 on the upright page, 0 on the diagonal between them. pm is 1 within 30 degrees of the flat page (pc over ½), −1 within 30 degrees of the upright page (pc under −½), and between the two it is 3·pc − 4·pc³, which meets both ends without a kink', [
+      math(['mt = max(bh, wh) + 1e-30',
+        'b2 = bh/mt',
+        'w2 = wh/mt',
+        'pc = (b2*b2 - w2*w2)/(b2*b2 + w2*w2 + 1e-30)',
+        'ph = min(max(pc, 0 - 0.5), 0.5)',
+        'pm = 3*ph - 4*ph*ph*ph'].join('\n'), 'The 30 degrees are a choice. Wider sectors lay more of the next body\'s two pages onto a body; a copy is flatter the farther it stands from a page, and past 32 degrees the flat page is laid on beyond 56 degrees from the far end of the next body, where the far tip of period 4 lies'),
+      off(math('pm = pc', 'switch on: no sectors. The two pages\' rules are mixed all the way from page to page and are each right only on their own page: the skin between the pages is bare')),
+    ], true),
+    grp('The square: the direction of 2q ÷ (1 − pm·q²), at the distance r²', 'Step 32. q is the point\'s direction seen from the front end of the line: (across + i·height) ÷ (r + along). With pm = 1 this is the flat page\'s own round rule (along² − across², 2·along·across, 2·r·height), with pm = −1 the upright page\'s (along² − height², 2·r·across, 2·along·height). Written out in the three parts it needs no q: na is the new part along the line, nk what the pair across it is multiplied by, gain what the height is multiplied by. The three squared add up to r⁴ exactly', [
+      math(['sd = bh*bh - wh*wh',
+        's1 = bh*bh + wh*wh',
+        'pn = (1 + pm*pm)*(1 + ah*ah) + 2*ah*(1 - pm*pm) - 2*pm*sd',
+        'dq = pn + 4*s1',
+        'fa = (1 - pm) + ah*(1 + pm)',
+        'fh = (1 + pm) + ah*(1 - pm)',
+        'kz = 4*rl/dq',
+        'na = rr*(pn - 4*s1)/dq',
+        'nk = kz*fa',
+        'gain = kz*fh'].join('\n')),
+      math(['gain = gain*(1 + 2*bh*bh*wh*wh/(s1 + 1e-30))',
+        'kk = rr/(sqrt(na*na + nk*nk*bs*bs + w*w*gain*gain) + 1e-30)',
+        'na = kk*na',
+        'nk = kk*nk',
+        'gain = kk*gain'].join('\n'), 'Between the pages the height grows a little more: by the harmonic mean of bh² and wh², which is nothing on both pages and at the two ends of the line and a half at most, on the plane through 0 square to the line halfway between the pages. Then the new point is set back to the distance r² (kk). Without this a bulb of the Mandelbrot solid does not close round the heart: its cycle goes on holding in a layer on the heart and joins the bulb to the next row as a band. How much more the height grows is a choice, and it decides how thick a bulb of the Mandelbrot solid is round the heart: with this much the bulbs of period 3, 4 and 5 are balls to within a twelfth; with half of it they are a twentieth to a ninth too thick and a stub of the band is left a third of the way to the next row; with twice as much no stub is left and they are an eighth thinner than balls'),
+      off(math(['gain = kz*fh', 'na = rr*(pn - 4*s1)/dq', 'nk = kz*fa'].join('\n'), 'switch on: the height grows no more between the pages. The band is back round the Mandelbrot heart')),
+    ], true),
+    grp('The sign of the new part across the line, behind 0', 'Step 32. fa has two parts. The one with ah is the flat square\'s 2·along·across: it changes sign behind 0 by itself. The other does not, and is nothing on the flat page; behind 0 it is turned into the hidden partner as step 27 turns: not at all on the plane through 0 square to the line, a half turn wherever the point is farther back than it is high. zr and zi add the two parts up; only their direction is used, so the size of the pair is the same in front of 0 and behind it', [
+      math(['chh = (wh*wh - ah*ah)/(wh*wh + ah*ah + 1e-30)',
+        'qh = max(chh, 0)',
+        'ctb = cos(3.14159265*(1 - qh*qh))',
+        'stb = sin(3.14159265*(1 - qh*qh))',
+        'zr = (1 - pm)*ctb - (1 + pm)*ah',
+        'zi = (1 - pm)*stb',
+        'zn = sqrt(zr*zr + zi*zi) + 1e-30',
+        'bk = (a < 0)',
+        'cth = bk*zr/zn + (1 - bk)',
+        'sth = bk*zi/zn'].join('\n')),
+      off(math(['cth = 1 - 2*bk', 'sth = 0'].join('\n'), 'switch on: no turn. The whole new part across the line changes sign behind 0, as on the flat page, and its partner stays 0. A point and the point opposite it then go to one place; the bulb on top of a body off the x axis is doubled and mirrored, short spikes stand on its skin, and a thin band is back round the Mandelbrot heart')),
+      math(['nb = nk*(b*cth - bp*sth)',
+        'nbp = nk*(b*sth + bp*cth)'].join('\n')),
+    ], true),
+    grp('The pair: its size times gain, and turned as the flat part turns', it[5].note, [
+      math(['rho = sqrt(x*x + y*y) + 1e-30',
+        'mg = gain/rho',
+        'no = mg*(x*o - y*g)',
+        'ng = mg*(x*g + y*o)'].join('\n')),
+    ], false),
+    grp('The new point, turned back', 'Step 32. Back from c\'s line (times u²) and from the turned flat page (cp, sp), as in step 22', [
+      math(['nv = na*u2i + nb*u2r',
+        'z.x = na*u2r - nb*u2i',
+        'z.y = nv*cp - no*sp',
+        'z.z = nv*sp + no*cp',
+        'gh = ng',
+        'bp = nbp',
+        'z.w = sqrt(ng*ng + bp*bp)'].join('\n')),
+    ], false),
+    it[7],
+  ];
+  return P;
+};
+
 // Step 28. Step 27 with the copies between the pages turned a little into the hidden partner.
 // Why: step 27 lays what the next body carries on its flat page onto the plane through 0 square to the line. Near
 // a body that is the round bulbs at the yz places. Far from 0 it is the far tips of the flat fractal's arms, and
@@ -3537,6 +3664,7 @@ const FORMULAS = {
   infl2s22: { name: 'Inflated on two pages, made symmetrical, step 22 (step 19 with the part of c off the page added as a plain height: the bulbs of the Mandelbrot picture are as thick as the square makes them)', kind: 'now', fam: 'two', prog: infl2s22Prog, de: 2, deM: 2 },
   infl2s26: { name: 'Inflated on two pages, made symmetrical, step 26 (step 25 with a hidden partner for the part across the line: behind 0 the two turn as a pair where steps 23 and 24 squeeze; the fold lies halfway between the two pages)', kind: 'now', fam: 'two', prog: infl2s26Prog, de: 2, deM: 2 },
   infl2s27: { name: 'Inflated on two pages, made symmetrical, step 27 (step 26 with the fold all the way toward the flat page: the plane through 0 square to the line is sent into the flat page from the top of a body to its waist, and no place on it is sent to the line; behind 0 the pair across the line makes a half turn wherever the point is farther back than it is high)', kind: 'now', fam: 'two', prog: infl2s27Prog, de: 2, deM: 2 },
+  infl2s32: { name: "Inflated on two pages, made symmetrical, step 32 (one square with no fold: each page's own round rule within 30 degrees of that page and a smooth passage between; a waist and a top are whole copies of the far end of the next body, and the plane through 0 square to the line never reaches farther than 53 degrees round it)", kind: 'now', fam: 'two', prog: infl2s32Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
   infl2s23: { name: 'Inflated on two pages, made symmetrical, step 23 (step 22 with a folded square: between the pages the new direction is a mirror image, so the skin is stretched evenly and a bulb copied onto it is round)', kind: 'old', fam: 'two', prog: infl2s23Prog, de: 2, deM: 2 },

@@ -132,7 +132,8 @@ stands under step 19, step 23 under step 22, step 24 under step 23, step 25 unde
 step 25, step 27, added on 2 January, under step 26, step 28, added later that day, under step 27, and steps
 29 and 30, added after that, under step 28; since the end of 2 January, on the user's word, twelve entries:
 Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18, 19, 22, 26 and 27, and Inflated with a quarter-turned
-copy, with steps 23 to 25 and 28 to 31 among the discarded),
+copy, with steps 23 to 25 and 28 to 31 among the discarded; step 32, added later on 2 January in a new session,
+stands under step 27 and is the thirteenth),
 attempts we have discarded
 (shut to begin with; since 1 January in groups, each a container of its own inside this part that opens and shuts
 with a click and is shut to begin with: **Inflated on two pages: its other steps and versions** (steps 1, 2, 4 to 8,
@@ -377,7 +378,7 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   1 January: "there are too many approaches in the 'attempts we are working on section', let's just keep what we're
   currently on and discard the rest". Steps 1, 2, 4, 11, 13 to 17, 20 and 21 went to the discarded attempts, where
   steps 5 to 8 already stood; all of them are in the group "Inflated on two pages: its other steps and versions".
-  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. Step 27 was added under step 26 on 2 January, step 28 under step 27 later that day, and steps 29 and 30 under step 28 after that. Step 30 went to the discarded attempts later on 2 January (the user: "ok step 30 seems wrong then, replace it"), and step 31 stood under step 29 in its place. At the end of 2 January steps 23, 24, 25, 28, 29 and 31 went to the discarded attempts as well (the user: "ok I'm going to clear the context again, you've been veering off track lately. move steps 28-31 and 23-25 to the discarded section"). The working list holds Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18, 19, 22, 26 and 27, and Inflated with a quarter-turned copy. A new step goes under step 27 and is step 32.
+  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. Step 27 was added under step 26 on 2 January, step 28 under step 27 later that day, and steps 29 and 30 under step 28 after that. Step 30 went to the discarded attempts later on 2 January (the user: "ok step 30 seems wrong then, replace it"), and step 31 stood under step 29 in its place. At the end of 2 January steps 23, 24, 25, 28, 29 and 31 went to the discarded attempts as well (the user: "ok I'm going to clear the context again, you've been veering off track lately. move steps 28-31 and 23-25 to the discarded section"). The working list holds Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18, 19, 22, 26 and 27, and Inflated with a quarter-turned copy. Step 32 was added under step 27 later on 2 January, in a new session; the next step goes under step 32 and is step 33.
 - **The Airplane and the Dendrite are nearly empty, and that is the rule, not the drawing.** The user, 1 January:
   "I can barely see fractals like the dendrite and airplane, is this expected?" Yes. Counted on a grid of 48³ places
   at 24 rounds: 8 of 110 592 stay for the Airplane and none for the Dendrite, the same under every compiler of
@@ -1708,6 +1709,7 @@ solid along the x axis, the whole solid) and `docs/img/step22-switches.jpg` (its
   | round the heart, step 29 | 0.093 | 0.0465 | 0.0405 | 0.025 |
   | round the heart, step 30 | 0.093 | 0.047 | 0.0405 | 0.025 |
   | round the heart, step 31 | 0.097 | 0.0475 | 0.042 | 0.0245 |
+  | round the heart, step 32 | 0.092 | 0.0475 | 0.0375 | 0.0255 |
 
   Step 3 has fins (0.049) and towers (0.088), Inflated 0.018. At 24 rounds step 19's bulb of period 3 is 0.12
   along x, 0.16 outward and 0.21 round the heart; at 80 rounds 0.10, 0.14 and 0.17.
@@ -2573,6 +2575,120 @@ Rabbit's middle body and of Twisted's close up, Twisted, the Rabbit).
 - **What it does not do.** Bulbs on the skin between the pages. A c of period 6 without a cloud, of period 5
   without loose bodies. Bulbs on the skin of the Mandelbrot solid between the rows. Twisted without ridges. A
   derivation of the two lifts. A frame not read from c.
+
+**Inflated on two pages, made symmetrical, step 32** is one square with no fold in it: within 30 degrees of each
+page that page's own round rule, untouched, and a smooth passage between. Added later on 2 January, in a new
+session, under step 27. In the working list. Picture: `docs/img/step32-no-fold.jpg` (steps 22, 27 and 32: the
+Basilica, the top and the waist of the Rabbit's middle body, Twisted, period 4, San Marco, the Mandelbrot solid).
+
+- **What it is for.** The user, at the start of that session: "step 22 had stretched out bulbs while step 27
+  (while also being so much slower for some reason) has doubled bulbs and weird dust in some fractals, which all
+  needs to be resolved (without messing up what is already good, like 27's vertical bulbs and 22's surface bulb
+  distribution [roughly, I'm not saying it has to be exactly the same, but the good part is right now I seem to
+  be able to zoom in forever which is good])".
+- **One chart for every rule of this family.** A rule of steps 13 to 31 reads three sizes of the point: a along
+  c's line, B across it, W the height, with r² = a² + B² + W². Seen from the front end of the line a direction
+  is the complex number q = (B + i·W) ÷ (r + |a|), inside the unit disc; the arc |q| = 1 is the plane a = 0,
+  q = 1 the waist and q = i the top. The flat page's own round rule (a² − B², 2|a|B, 2rW), which is Inflated,
+  is F(q) = 2q ÷ (1 − q²) in this chart. The upright page's, (a² − W², 2rB, 2|a|W), is U(q) = 2q ÷ (1 + q²).
+  Both are conformal, so each stretches every way alike.
+- **What the faults have in common.** What a body carries round its middle is decided by where the rule sends
+  the arc |q| = 1. F sends q = e^(iφ) to i ÷ sin φ: onto the next body's upright page. U sends it to 1 ÷ cos φ:
+  onto its flat page. A copy made there is as tall against its width as the stretch of the direction map
+  against 2. F on the arc stretches by 2 at the waist, 1.38 at yz 30, 0.94 at yz 45 and 0.58 at yz 60: round
+  next to the waist, flat farther up. Step 22 mixes F and U by shares everywhere, which is conformal nowhere
+  between the pages: ovals. Step 27 folds, which is conformal, but its crease runs through the waist (a second
+  copy of a waist bulb above and below the flat page) and it lays the next body's flat page along the arc as
+  far as 70° round from its far end. Seen from 0 the far tip of Twisted's flat fractal lies 60° from that far
+  end and period 4's 56°: loose pieces in the air.
+- **The rule.** D(q) = 2q ÷ (1 − μ·q²) with a real μ that depends only on φ, the angle round the line from the
+  flat page: μ = 1 for φ under 30° (F, untouched), μ = −1 for φ over 60° (U, untouched), and between the two
+  μ = 3p − 4p³ with p = cos 2φ cut off at ±½, which meets both ends without a kink. Written out for the unit
+  direction (ah, bh, wh): pn = (1 + μ²)(1 + ah²) + 2ah(1 − μ²) − 2μ(bh² − wh²), dq = pn + 4(bh² + wh²), and the
+  new direction is ((pn − 4(bh² + wh²)), 4bh·((1 − μ) + ah(1 + μ)), 4wh·((1 + μ) + ah(1 − μ))) ÷ dq, a unit
+  direction again. No fold, no crease, no case.
+- **Where the arc goes.** For φ under 30° along the next body's upright page, from its far end out to
+  2·atan ½ = 53°. For φ over 60° along its flat page, from 53° in to the far end. Between the two, round the
+  far end at about 53°. So a waist and a top are whole conformal copies of the far end of the next body, and the
+  flat page is never laid on farther than 53° round: under period 4's 56°. A sector of 32° would reach 56°.
+- **Behind 0.** The new part across the line is 4bh·((1 − μ) + ah(1 + μ)) ÷ dq. The part with ah is the flat
+  square's 2aB and changes sign behind 0 by itself. The part with (1 − μ) does not, and is nothing on the flat
+  page: behind 0 it is turned into the hidden partner by step 27's angle (none on a = 0, a half turn where the
+  point is farther back than it is high). The two parts are added as one complex number and only its direction
+  is used.
+- **The height between the pages.** With the rule as above a bulb of the Mandelbrot solid does not close round
+  the heart: its cycle holds in a layer on the heart from one row to the next, a thick band in the map. Step
+  24's cure in another form: the height's gain times 1 + 2·bh²·wh² ÷ (bh² + wh²), which is the harmonic mean of
+  bh² and wh², nothing on both pages and at the ends of the line, and the new point set back to the distance
+  r². Mapped and measured in four strengths (period 3, half width round the heart; along the x axis it is
+  0.098 and 0.093): half of it, a stub a third of the way to the next row and 0.098; this much, a stub a fifth
+  of the way and 0.092; twice, a clean foot and 0.0835; without the factor that is nothing at the ends of the
+  line, the heart is eaten.
+- **The frame.** Step 22's, with the arithmetic left out that has been nothing since step 22: the lean of the
+  page and the choice between two pages (tq = 0 there, so five numbers were worked out to be 1 or 0 every
+  round). Drawn before and after: the same pictures but for the time in the corner.
+- **How much arithmetic.** 218 operations a round, 8 square roots, 2 of sine and cosine, 19 divisions, 10
+  numbers carried. Step 27: 297, 16, 2, 33 and 17. Step 22: 224, 14, 0, 21 and 15. On the processor the
+  Mandelbrot solid at 80 rounds is sharp in 41 s where step 27 takes 206 s.
+- **What it draws.** Rabbit: one pair of bulbs at the waist of the middle body, a row of small round bulbs
+  along the flat page and a column up the plane a = 0, nothing above or below the pair; on top of the middle
+  body one bulb with a smaller one beside it; separate bodies. Rabbit standing: the same solid turned. Twisted
+  and period 4: separate bodies with nothing loose. Basilica: the same left and right, the same from the side
+  and from above, the bulb on top whole; round bulbs in rows along the two pages and round the plane a = 0
+  next to the waist and the top. San Marco: round bulbs of several sizes, fewer than step 27's, and some
+  crescents. Mandelbrot: the round heart and eight rows at 80 rounds with less speckle than step 27; smooth at
+  3 rounds where step 27 shows faint crease lines, soft ridges at 4 and none of step 27's curved creases.
+- **Loose pieces** (a count of the patches that do not touch the largest one, 520 × 440, 24 rounds). Twisted:
+  0 (step 27: 168 on 1 546 pixels). Period 4: 1 on 1 pixel (556 on 3 380). A c of period 5 in the bulb 2/5
+  (−0.504340 + 0.562766i): 0 (117 on 735). The c off the plane: 1 (232). The Disconnected c: 67 (88); its
+  arcs of loose pieces above and below are gone. Siegel disc: one striped body with rough edges where step 27 draws a
+  cloud of dust. A c in the bulb 1/5 (0.379514 + 0.334932i) and 1/6 (0.389007 + 0.215851i): a cloud in both steps.
+- **The measurement** (`tools/bulb-measure/measure.sh infl2s32`). Period 3: 0.098 and 0.093 along the x axis,
+  0.0935 outward, 0.092 round the heart. Period 4: 0.046 and 0.0435, 0.045, 0.0475. Period 5 (2/5): 0.0395 and
+  0.0385 along the x axis, 0.0375 round the heart. Period 5 (1/5): 0.024 and 0.0235, 0.0255. The same on the
+  flat page, the diagonal and the upright page.
+- **The map.** The three pages are the flat picture. Between two rows no band; a stub of a bulb's own cycle at
+  the foot of each bulb of period 3, a fifth of the way to the next row, where step 27 has a patch of the same
+  size that does not settle. The chip check says OK (990/0, 550/0, 296/0, 1096/0).
+- **What it costs.** Fewer bulbs on the skin between the pages than steps 22 and 27 have. What stands there is
+  a copy made through the passage between the two rules (φ from 30° to 60°), where the rule is not conformal:
+  a few flat marks on the Rabbit, crescents on San Marco. The stub in the map. A c in a bulb next to the cusp,
+  where five or six bodies meet at every meeting place, is a cloud: the far tip of its flat fractal lies
+  inside the 53°.
+- **Why the skin is barer, and what the next step has to change** (on paper; every rule drawn that day agrees;
+  no test of its own). A rule with no fold sends two directions to each direction. Its area stretch, taken over
+  all directions, is therefore 2 on average, and a round copy at the flat square's speed needs 4. So it has the
+  full stretch on part of the ball of directions only (here: next to the waist and the top inside the two
+  sectors, which is where the round bulbs stand) and too little on the rest. A fold sends more directions to a
+  direction inside its strip; that is how steps 23 to 31 filled more of the skin, and each place for the crease
+  paid for it (a nub, a doubled waist, a sliver, loose pieces). Round bulbs on the whole skin need four
+  directions to each direction. The rules here that have that (the square of a size and two angles, step 30's
+  third page) copy two more sectors of the flat fractal into the air. Open: four to one, with the two extra
+  copies in the hidden numbers and not in the air.
+- **What is chosen.** Two things. The 30°: wider lays more of the next body's pages onto a body, flatter the
+  farther from a page, and from 32° on the flat page is laid on past period 4's far tip; with none (the first
+  switch) the skin between the pages is bare and the bulb on top of the Rabbit's middle body is one drawn-out
+  spindle with no smaller bulb beside it. The height's extra
+  growth: it trades a stub of the band against the thickness of a Mandelbrot bulb round the heart, and the
+  harmonic mean is the strength at which the bulbs of period 3, 4 and 5 are balls to within a twelfth.
+- **Switched-off nodes.** (1) No sectors: μ = cos 2φ from page to page, which is steps 13 to 15's mix by
+  shares: a clean Basilica with bulbs on the two pages only, and one drawn-out bulb on top of the Rabbit's middle
+  body. (2) No extra growth of the height: the band back
+  round the Mandelbrot heart. (3) No turn behind 0: the bulb on top of the Rabbit's middle body doubled and
+  mirrored, short spikes on its skin.
+- **Tried for the same end and not kept** (in a model on the processor that draws the Julia solids of a flat c,
+  checked against the tool on step 27; then in the tool by patch). (1) Three rules that lay the arc along the
+  flat page as far as 90° at the diagonal: clouds and dust on Twisted. (2) μ = cos 2φ all the way: clean, a
+  bare skin, one drawn-out bulb on top of the Rabbit. (3) F up to 60° and a passage to U over the last 30°: bulbs all over
+  the skin, flat ones with a level top, a collar under the bulb on top, and the Rabbit's pair on top lost. (4)
+  The sign behind 0 made by a complex square root in place of the turn (167 operations, no sine): no band, a
+  grey layer on the heart that does not settle, rough bodies on the Rabbit and Twisted. (5) The U part keeping
+  its sign everywhere behind 0, a tear: no band. (6) The height's gain times 1 + (1 − μ²): no band, the heart
+  eaten.
+- **What kind of step it is.** It changes the square. Both pictures change. Step 22's reading of c is kept.
+- **What it does not do.** Round bulbs on the whole skin between the pages. A c in the bulbs 1/5 and 1/6
+  without a cloud. Bulbs on the skin of the Mandelbrot solid between the rows. Twisted without ridges. A
+  derivation of the 30° and of the height's extra growth. A frame not read from c.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it
@@ -3482,9 +3598,9 @@ stands up again.
   with the walk runs for two paths at every step of every ray. Operations a round
   (`node tools/ops-count/count.js <key> ...`):
 
-  | Inflated | step 10 | step 19 | step 22 | step 25 | step 26 | step 27 | step 28 | step 29 | step 30 | step 31 |
-  |---|---|---|---|---|---|---|---|---|---|---|
-  | 19 | 172 | 212 | 224 | 258 | 292 | 297 | 317 | 333 | 366 | 321 |
+  | Inflated | step 10 | step 19 | step 22 | step 25 | step 26 | step 27 | step 28 | step 29 | step 30 | step 31 | step 32 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | 19 | 172 | 212 | 224 | 258 | 292 | 297 | 317 | 333 | 366 | 321 | 218 |
 
   Sharp on the processor here, 500 by 420, 24 rounds: the Rabbit in 4.5 s with Inflated, 14.6 s with step 10,
   16.1 s with step 28, 17.1 s with step 30, 15.5 s with step 31; Twisted in 22.2, 26.6 and 19.8 s with steps

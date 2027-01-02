@@ -28,7 +28,9 @@ Read it with three things in mind:
   step 30 wrong, with loose dust and doubled bulbs where the flat page meets the plane across the line, and the
   tool much slower; step 31 was made for that. The user answered its report by saying that the work had been veering
   off track, and had steps 23 to 25 and 28 to 31 moved to the discarded attempts; steps 22, 26 and 27 stay in the
-  working list (the last ten sections).
+  working list (the last eleven sections but one). A new session later on 2 January was asked to resolve step 22's
+  stretched bulbs and step 27's doubled bulbs, dust and slowness together, and made step 32 under step 27 (the
+  last section).
 
 ## The message
 
@@ -448,8 +450,8 @@ Notes on it, not the user's words:
   under step 26 since 2 January, step 28 under step 27 since later that day, and steps 29 and 30 under step 28
   since later still. Step 30 went to the discarded attempts on the user's word later on 2 January, and step 31
   stood under step 29 in its place. Steps 23, 24, 25, 28, 29 and 31 went to the discarded attempts on the user's word
-  at the end of 2 January. The working list holds steps 3, 9, 10, 12, 18, 19, 22, 26 and 27. The next step goes under
-  step 27 and is step 32 (28 to 31 are taken).
+  at the end of 2 January. Step 32 went under step 27 later on 2 January, in a new session. The working list holds
+  steps 3, 9, 10, 12, 18, 19, 22, 26, 27 and 32. The next step goes under step 32 and is step 33.
 - **Whether the repair mended the user's screen** was not said in so many words. The user kept steps 18 and 19 and
   speaks of bulbs on the Mandelbrot picture: read as, both now draw. Not confirmed.
 - **The three problems, in the user's order.** (1) Surface bulbs on the Julia bodies that are stretched or warped;
@@ -974,3 +976,73 @@ Notes on it, not the user's words:
   cloud for a c of period 5 or 6. Step 26 has neither of the first two and has a thin sliver at each yz 45 place.
 - **The next step** goes under step 27 and is step 32: the numbers 28 to 31 are taken. Which of the open things
   the user wants taken on first was not said.
+
+## Comments of 2 January, at the start of a new session
+
+The user's first message of the session that followed, word for word. Step 32 was made for it. What was done
+stands under the message.
+
+> I just restarted the session since the previous agent was going in the wrong direction when solveing the
+> problems. step 22 had stretched out bulbs while step 27 (while also being so much slower for some reason) has
+> doubled bulbs and weird dust in some fractals, which all needs to be resolved (without messing up what is
+> already good, like 27's vertical bulbs and 22's surface bulb distribution [roughly, I'm not saying it has to be
+> exactly the same, but the good part is right now I seem to be able to zoom in forever which is good]). So keep
+> going please to resovle the issues, it should be easy
+
+Notes on it, not the user's words:
+
+- **What it says.** Four faults and two things to keep. The faults: step 22's bulbs are stretched; step 27 is much
+  slower; step 27 has doubled bulbs; step 27 has dust in some fractals. To keep: step 27's vertical bulbs, and
+  roughly where step 22 has bulbs on the skin, with bulbs on bulbs as far as one zooms in. "The wrong direction"
+  is read as what `CLAUDE.md` already said of steps 28 to 31: one more device on step 27's fold for each fault.
+  The user did not say more.
+- **Readings, not confirmed.** Doubled bulbs: the second copy of a waist bulb above and below the flat page, at
+  the waist of the Rabbit's and Twisted's middle body (xy 90, which is yz 0), as the user named it on 2 January.
+  Dust: the loose pieces in the air round Twisted and period 4. Vertical bulbs: the bulbs on top of a body
+  (xz 90), on the Rabbit one bulb with a smaller one beside it.
+- **Done about it, later on 2 January: step 32 in the tool, under step 27.** One square with no fold in it.
+  `docs/img/step32-no-fold.jpg` shows steps 22, 27 and 32 side by side.
+- **What the faults have in common.** What a body carries round its middle is decided by where the square sends
+  the plane through 0 square to the line, and a copy made there is round only where the square stretches every
+  way alike and by twice the distance from 0. Step 22 mixes the two pages' rules everywhere between the pages and
+  stretches unevenly: ovals and dashes. Step 27 folds instead; its crease runs through the waist of a body, which
+  copies a waist bulb above and below the flat page, and it lays the next body's flat page along that plane 70
+  degrees round from its far end, past the far tips of Twisted's and period 4's arms: loose pieces.
+- **What step 32 does.** Within 30 degrees of the flat page the square is the flat page's own round rule,
+  untouched; within 30 degrees of the upright page the upright page's own. Between the two the one passes into
+  the other smoothly, with no fold and no crease. A waist and a top of a body are then whole round copies of the
+  far end of the next body, and the next body's flat page is never laid on farther than 53 degrees round.
+- **What step 32 draws.** Rabbit: one pair of bulbs at the waist of the middle body and a row of small round
+  bulbs along the flat page, nothing above or below them; on top of the middle body (xz 90) one bulb with a
+  smaller one beside it. Rabbit standing: the same solid turned. Twisted and period 4: separate bodies with
+  nothing loose (counted in one view: 0 and 1 loose pieces; step 27: 168 and 556). Basilica: the same left and
+  right, the bulb on top whole, round bulbs in rows along the two pages and round the plane through 0 square to
+  the line. San Marco: round bulbs of several sizes, and some crescents. Mandelbrot: the round heart and eight
+  rows, less speckle than step 27, smooth at 3 rounds, no creases at 4; a bulb is a ball (period 3: 0.19 along
+  the x axis and 0.18 round the heart).
+- **The slowness.** Step 32 takes 218 operations a round, step 27 297 and step 22 224. About a fifth of step
+  27's arithmetic had been worked out to be 1 or 0 at every round since step 22; step 32 leaves it out. On the
+  processor here the Mandelbrot solid at 80 rounds is sharp in 41 s where step 27 takes 206 s. Not measured on the
+  user's chip.
+- **Not met: step 22's surface bulb distribution.** Step 32 has fewer bulbs on the skin between the pages than
+  steps 22 and 27. Bulbs stand, round, along the two pages and along the plane through 0 square to the line next
+  to the waist and the top, and on those bulbs again as far as one zooms in. Between these the skin carries a few
+  flat marks (the Rabbit) or crescents (San Marco).
+- **Why, and what comes next** (worked out on paper; the rules drawn that day agree). A square with no fold
+  sends two directions to each direction. Taken over the whole skin it can stretch only half as much as round
+  copies need, so it makes round bulbs on a part of the skin and flat ones, stretched ones or none on the rest,
+  whatever is done between the pages. Round bulbs on the whole skin need a square that sends four directions to
+  each direction. The squares here that do (step 30's third page is one) put two extra copies of the flat fractal
+  into the air. The next step, 33, is to have the four and keep the two extra copies in the hidden numbers.
+- **What kind of step it is.** It changes the square, so both pictures change. Step 22's reading of c is kept.
+- **What is chosen in it.** Two things. The 30 degrees: wider lays more of the next body's pages onto a body,
+  flatter the farther from a page, and from 32 degrees on it reaches period 4's far tip; with no sectors the skin
+  between the pages is bare. And how much more the height grows between the pages, which is step 24's lift in
+  another form: with none the band is back round the Mandelbrot heart, and the amount decides how thick a bulb of
+  the Mandelbrot solid is round the heart.
+- **Also not done.** A c in the bulbs next to the cusp, where five or six bodies meet at every meeting place, is
+  a cloud, as in step 27 (none of the named sets lies there). In the map between two rows a short stub lies at
+  the foot of each bulb of period 3. Bulbs on the skin of the Mandelbrot solid between the rows; Twisted's
+  ridges; a frame not read from c.
+- **The entry's switches:** no sectors, no extra growth of the height, no turn behind 0.
+- **The chip check** says OK for step 32. The user has not looked at it yet.
