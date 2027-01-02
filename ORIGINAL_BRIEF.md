@@ -22,7 +22,8 @@ Read it with three things in mind:
   The user found step 24 better, with bulbs cut off or missing on the upright page and a number chosen by hand
   that did not sit right; steps 25 and 26 were made for that. The user found step 26 a really good attempt, with
   the bulbs on top right and the xz and yz bulbs of the Rabbit and Twisted still to mend; step 27 was made for
-  that (the last six sections).
+  that. The user answered its report with "Ok so it seems like you still have things to fix", and step 28 was
+  made for the first of those things, the loose flecks round Twisted and period 4 (the last seven sections).
 
 ## The message
 
@@ -439,7 +440,8 @@ Notes on it, not the user's words:
   pushes back or has a direction; the first attempts. No program was changed and every one can still be picked.
 - **A new step** went under step 19 as step 22 (20 and 21 are taken, and discarded). Step 23 stands under step 22
   since later on 1 January, step 24 under step 23, step 25 under step 24 and step 26 under step 25. Step 27 stands
-  under step 26 since 2 January. The next one goes under step 27 and is step 28.
+  under step 26 since 2 January, and step 28 under step 27 since later that day. The next one goes under step 28
+  and is step 29.
 - **Whether the repair mended the user's screen** was not said in so many words. The user kept steps 18 and 19 and
   speaks of bulbs on the Mandelbrot picture: read as, both now draw. Not confirmed.
 - **The three problems, in the user's order.** (1) Surface bulbs on the Julia bodies that are stretched or warped;
@@ -727,4 +729,53 @@ Notes on it, not the user's words:
   to a narrower wedge it cuts more of the bulbs on the skin. Step 24's lift is still there.
 - **Not done:** Twisted and period 4 without flecks, and Twisted without its ridges; bulbs on the skin of the
   Mandelbrot solid between the rows.
-- **The chip check** says OK for step 27. The user has not looked at it yet.
+- **The chip check** says OK for step 27. The user answered its report (next section).
+
+## Comments of 2 January, on step 27
+
+The user's message on the report of step 27, word for word. Step 28 was made for it. What was done stands under
+the message.
+
+> Ok so it seems like you still have things to fix
+
+Notes on it, not the user's words:
+
+- **What it answers.** The report on step 27 ended with what it costs and what was not done: loose flecks in the
+  air round Twisted and period 4; Twisted's ridges; a speckled ball round −1 on the Mandelbrot solid; no bulbs on
+  the skin of the Mandelbrot solid between the rows. Read as: go on and mend them. The user did not say what
+  their screen shows of step 27.
+- **Done about it, 2 January: step 28 in the tool, under step 27.** Step 27 with one thing more in its square,
+  made for the first of those things, the flecks. `docs/img/step28-no-flecks.jpg` shows steps 27 and 28 side by
+  side.
+- **Why the flecks could not just be cut away.** The round bulbs that step 27 put at the yz places and the flecks
+  are one and the same copy: what the next body carries on its flat page, laid onto the plane through 0 square
+  to the line. Near a body the copy is a round bulb on the skin; far from 0 it is the far tip of one of the flat
+  fractal's arms, hanging in the air. Seen from 0 the two are about as wide, so a rule that reads only where a
+  point stands keeps both or loses both.
+- **What step 28 does about it.** It tells them apart by what comes after. Between the pages, on and beside that
+  plane, the pair across the line is turned a little further into its hidden partner, in front of 0 and behind
+  it alike. A point of a bulb near a body stays with the bodies, and there a small hidden part dies out. A point
+  of a far tip runs far out before it comes back, and there a hidden part grows and throws the point out. The
+  further turn is nothing on both pages, at the top of a body and at its waist.
+- **What step 28 draws.** Twisted: the flecks are gone (counted in one view: 26 loose pieces, every one a pixel
+  or two; step 27: 277, the largest a body of its own). Period 4: most are gone (271 small loose pieces where
+  step 27 has 989, a tenth of the loose area), a fine dust close to the bodies is left. Rabbit: on top of the
+  middle body one whole bulb with a smaller whole one beside it, as in steps 10, 26 and 27; the larger round
+  bulbs at the yz places and beside xz 45 and xz 135 stay. Rabbit standing: the same solid turned. Basilica and
+  San Marco: step 27's solids to the eye. The Siegel disc, the Disconnected c and the c off the plane: less loose
+  dust than step 27. Mandelbrot: step 27's pictures at 3, 4 and 80 rounds; no band; a bulb is a ball (period 3:
+  0.19 along the x axis and 0.19 round the heart).
+- **What it costs.** About half of the small round bulbs between the pages of the Rabbit's middle body go with
+  the flecks; the larger ones stay. On period 4 the fine dust. A c at the centre of a bulb of period 5 or 6 (not
+  among the named sets) is still a cloud that fills the view, as in step 27; step 25 draws clean separate bodies
+  there and has a nub on top.
+- **What kind of step it is.** It changes the square, so both pictures change.
+- **What is chosen in it.** How far the copy is turned into the hidden partner. It is a choice, and its two ends
+  are switches in the entry: none is step 27 (every round bulb between the pages, and the flecks); a quarter
+  turn at the diagonal leaves no fleck and a skin between the pages that is nearly bare. Step 28 turns by the
+  product of the two shares of the way from the top to the waist, which is a quarter of a radian at most, on the
+  diagonal. No strength is written into it; that it is read in radians is the choice.
+- **Not done:** bulbs on the skin of the Mandelbrot solid between the rows; Twisted's ridges; the speckled ball
+  round −1; a clean solid for a c of period 5 or 6 together with the pair on top.
+- **The entry's switch for no further turn** is step 27, pixel for pixel.
+- **The chip check** says OK for step 28. The user has not looked at it yet.

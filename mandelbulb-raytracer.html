@@ -2226,6 +2226,51 @@ const infl2s27Prog = () => {
   return P;
 };
 
+// Step 28. Step 27 with the copies between the pages turned a little into the hidden partner.
+// Why: step 27 lays what the next body carries on its flat page onto the plane through 0 square to the line. Near
+// a body that is the round bulbs at the yz places. Far from 0 it is the far tips of the flat fractal's arms, and
+// they hang in the air as loose flecks (Twisted, period 4). The two are one copy at two distances from 0, and a
+// rule that reads only the point's direction cannot tell them apart: seen from 0 both are about as wide.
+// What tells them apart is what comes after. A point of a bulb near a body stays with the cycle, and along the
+// cycle a small hidden part dies out. A point of a far tip runs far out before it comes back, and a hidden part
+// grows there and throws it out.
+// So the pair across the line (b and its hidden partner bp) is turned a little further, by thx, on and beside
+// the plane through 0 square to the line, in front of 0 and behind it alike (so nothing jumps across that plane).
+// thx is nothing on both pages, at the top of a body and at its waist. It is xq·(1 − xq)·wgx:
+//   xq  how far along that plane the point is sent, from the top (0) to the waist (1): the real part of ω, turned
+//       round and cut off at 0 and at 1
+//   wgx the angle under which the stretch of ω from −1 to 0 is seen from ω, as a share of a half turn: 1 on the
+//       plane through 0 square to the line, 0 on both pages, and it falls toward the two ends of the line
+// Without wgx the turn would act at full size inside the thin sheet next to the line's ends, and the Mandelbrot
+// picture gets curved creases at 3 and 4 rounds.
+// What is chosen: how far the copy is turned. Nothing is step 27 (every round bulb between the pages, and the
+// flecks). A quarter turn at the diagonal takes every fleck away and leaves the skin between the pages nearly
+// bare. xq·(1 − xq) is at most a quarter of a radian (14 degrees); it is the product of the two shares and has no
+// strength in it, but that it is read in radians is a choice.
+// What it costs: some of the small round bulbs between the pages of a body (the Rabbit's) go with the flecks.
+const infl2s28Prog = () => {
+  const P = infl2s27Prog();
+  const g3 = P.iter[3];
+  const n = g3.nodes;
+  if (n.length !== 12 || !n[0].code.startsWith('sho = min(max(0 - sh - 2*xd') || !n[7].code.startsWith('bk = ') || !n[9].code.startsWith('ubn = ')) throw new Error('step 28: the folded square');
+  g3.nodes = [
+    n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8],
+    math(['xq = min(max(0 - xd, 0), sh)/(sh + 1e-30)',
+      'wgx = (atan2(fv + 1e-30, xd) - atan2(fv + 1e-30, xd + sh))/3.14159265',
+      'thx = xq*(1 - xq)*wgx'].join('\n'), 'Step 28. thx is a further turn of the pair across the line into its hidden partner, in front of 0 and behind it alike. xq runs from 0 at the top of a body to 1 at its waist along the plane through 0 square to the line (the real part of ω, turned round and cut off). wgx is the angle under which the stretch of ω from −1 to 0 is seen from ω, as a share of a half turn: 1 on that plane, 0 on both pages, falling toward the ends of the line. So thx is nothing on both pages, at the top and at the waist, and at most a quarter of a radian, on the diagonal. How far the copy is turned is a choice: the two switches below are its two ends'),
+    off(math('thx = 1.5707963*sin(3.14159265*xq)*sin(3.14159265*xq)*wgx', 'switch on: a quarter turn at the diagonal. No loose flecks round Twisted and period 4, and the skin between the pages of a body nearly bare')),
+    math(['cxx = cos(thx)',
+      'sxx = sin(thx)',
+      'cth2 = cth*cxx - sth*sxx',
+      'sth2 = sth*cxx + cth*sxx'].join('\n'), 'Step 28. The turn behind 0 and the further turn are added: (cth2, sth2) is (cth, sth) turned by thx'),
+    off(math(['cth2 = cth', 'sth2 = sth'].join('\n'), 'switch on: no further turn. This is step 27: every round bulb between the pages, and the loose flecks')),
+    math(['cth = cth2', 'sth = sth2'].join('\n'), 'The turn that the next node uses'),
+    n[9], n[10], n[11],
+  ];
+  g3.note += '. Step 28: on and beside the plane through 0 square to the line the pair across the line is turned a little further into its hidden partner, so that a copy laid there from far out does not stay';
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -3289,6 +3334,7 @@ const FORMULAS = {
   infl2s25: { name: 'Inflated on two pages, made symmetrical, step 25 (step 24 with nothing chosen by hand in its fold: no cone round the height axis, and the fold where the rule itself puts it)', kind: 'now', fam: 'two', prog: infl2s25Prog, de: 2, deM: 2 },
   infl2s26: { name: 'Inflated on two pages, made symmetrical, step 26 (step 25 with a hidden partner for the part across the line: behind 0 the two turn as a pair where steps 23 and 24 squeeze; the fold lies halfway between the two pages)', kind: 'now', fam: 'two', prog: infl2s26Prog, de: 2, deM: 2 },
   infl2s27: { name: 'Inflated on two pages, made symmetrical, step 27 (step 26 with the fold all the way toward the flat page: the plane through 0 square to the line is sent into the flat page from the top of a body to its waist, and no place on it is sent to the line; behind 0 the pair across the line makes a half turn wherever the point is farther back than it is high)', kind: 'now', fam: 'two', prog: infl2s27Prog, de: 2, deM: 2 },
+  infl2s28: { name: 'Inflated on two pages, made symmetrical, step 28 (step 27 with the pair across the line turned a little further into its hidden partner on and beside the plane through 0 square to the line: nothing on both pages, at the top and at the waist, at most a quarter of a radian on the diagonal; a copy laid there from far out does not stay)', kind: 'now', fam: 'two', prog: infl2s28Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'old', fam: 'two', prog: infl2tProg, de: 2, deM: 2 },

@@ -51,8 +51,12 @@ sliver at each yz 45 place of a body and the round bulbs on San Marco's skin. Th
 this is a really good attempt, vertical bulbs look good now, but now the xz and yz bulbs (see the rabbit and twisted)
 need to be fixed". Step 27 stands under step 26 since 2 January, made for that message: step 26 with its fold all the
 way toward the flat page. It gives round bulbs at the xz and yz places with the pair on top kept, and it costs loose
-flecks in the air round Twisted and period 4 (they stay at more rounds). The user has not looked at it yet. A new
-step goes under step 27 and is step 28.
+flecks in the air round Twisted and period 4 (they stay at more rounds). The user, on its report: "Ok so it seems like
+you still have things to fix". Step 28 stands under step 27 since later on 2 January, made for that message: step 27
+with the copies between the pages turned a little into a hidden partner. It takes the flecks away round Twisted and
+most of them round period 4, and it costs some of the small round bulbs between the pages of a body. How far the copy
+is turned is a choice, and the entry's two switches are its two ends. The user has not looked at it yet. A new step
+goes under step 28 and is step 29.
 
 Do not put a number chosen by hand into a rule and call it a strength to tune (the user, 1 January: "you framing some
 constant as a hand-picked value to change seems counter-intuitive"). Say where a number comes from, or say plainly
