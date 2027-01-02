@@ -128,8 +128,8 @@ on the name puts it away. The formula list has three parts, inside the list, and
 existing formulas (shut to begin with; Custom stands with them), attempts we are working on (open to begin with;
 since 1 January 2027 the nine the user named: Inflated, Inflated on two pages, steps 3, 9, 10, 12, 18 and 19 of
 Inflated on two pages made symmetrical, and Inflated with a quarter-turned copy; step 22, added later that day,
-stands under step 19, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under
-step 25),
+stands under step 19, step 23 under step 22, step 24 under step 23, step 25 under step 24, step 26 under
+step 25, and step 27, added on 2 January, under step 26),
 attempts we have discarded
 (shut to begin with; since 1 January in groups, each a container of its own inside this part that opens and shuts
 with a click and is shut to begin with: **Inflated on two pages: its other steps and versions** (steps 1, 2, 4 to 8,
@@ -374,7 +374,7 @@ picture before and after the sixth change), `docs/img/two-pages-skin.png` (a map
   1 January: "there are too many approaches in the 'attempts we are working on section', let's just keep what we're
   currently on and discard the rest". Steps 1, 2, 4, 11, 13 to 17, 20 and 21 went to the discarded attempts, where
   steps 5 to 8 already stood; all of them are in the group "Inflated on two pages: its other steps and versions".
-  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. A new step goes under step 26 and is step 27.
+  Their programs are unchanged and can still be picked. Step 22 was added under step 19 later that day, step 23 under step 22, step 24 under step 23, step 25 under step 24, and step 26 under step 25. Step 27 was added under step 26 on 2 January. A new step goes under step 27 and is step 28.
 - **The Airplane and the Dendrite are nearly empty, and that is the rule, not the drawing.** The user, 1 January:
   "I can barely see fractals like the dendrite and airplane, is this expected?" Yes. Counted on a grid of 48³ places
   at 24 rounds: 8 of 110 592 stay for the Airplane and none for the Dendrite, the same under every compiler of
@@ -1700,6 +1700,7 @@ solid along the x axis, the whole solid) and `docs/img/step22-switches.jpg` (its
   | round the heart, step 24 | 0.105 | 0.0475 | 0.037 | 0.025 |
   | round the heart, step 25 | 0.105 | 0.048 | 0.0375 | 0.023 |
   | round the heart, step 26 | 0.1035 | 0.048 | 0.039 | 0.025 |
+  | round the heart, step 27 | 0.093 | 0.047 | 0.037 | 0.025 |
 
   Step 3 has fins (0.049) and towers (0.088), Inflated 0.018. At 24 rounds step 19's bulb of period 3 is 0.12
   along x, 0.16 outward and 0.21 round the heart; at 80 rounds 0.10, 0.14 and 0.17.
@@ -2096,6 +2097,98 @@ Rabbit, Twisted, San Marco, the Mandelbrot solid at 80 rounds).
 - **On paper, not tested.** Every rule that reads only the sizes B and w of the two pairs is a map of the octant,
   and the argument above holds for it. A rule that reads the direction of a pair as well is not: the change of
   kind could then be made in the hidden numbers. That is the next thing to try.
+
+**Inflated on two pages, made symmetrical, step 27** is step 26 with the fold at Re ω = −½ and a turn read
+from one angle of the point. Added on 2 January, under step 26. Picture: `docs/img/step27-round-bulbs.jpg`
+(steps 26 and 27: the Rabbit from the side of its line, the top of its middle body, the Rabbit, the Basilica
+along the x axis, San Marco, Twisted, the Mandelbrot solid at 80 rounds; step 27's Twisted and period 4 at 60
+rounds).
+
+- **What it is for.** The user, on steps 25 and 26: "Ooh this is a really good attempt, vertical bulbs look good
+  now, but now the xz and yz bulbs (see the rabbit and twisted) need to be fixed". Read as: the bulbs on top
+  (xz 90) are right; the bulbs near xz 45, 135, 225 and 315, which step 26 draws as thin leaves, and the slivers
+  at the yz 45 places are to mend.
+- **Where step 26's leaves come from.** Its fold sends ω = −½ (yz 45 on the plane a = 0) to Y = 0, and next to
+  that place the new direction goes as the square root of the distance (the entry above). The far end of the
+  next body is copied there thin across and at full height. The bulbs near xz 45 of the Rabbit's middle body are
+  copies, three steps on, of what stands round the top, slivers included. A second cause: step 26's Θ is 177.4°
+  and 174° at the tops of the Rabbit's other two bodies, not π, so the pair is copied there at a hidden distance
+  (bp′ = B′·sin Θ) and the solid is only 0.05 to 0.1 thick in the hidden direction. With Θ made π there (Θ
+  flattened three and five times, by patch) a whole pair stands on each of those bodies in the model, and in the
+  tool every sliver is copied whole as well: spikes all over.
+- **The rule.** **Y = ω + clip(−1 − 2·Re ω, 0, 1)**: G2 (Y = ω) where Re ω ≥ −½, G1 (Y = ω + 1) where
+  Re ω ≤ −1, and Y = −1 − conj(ω) between. Behind 0 the pair (b, bp) is turned by Θ, read from
+  λ = atan(|a| ÷ w), the angle between the height axis and the point as it is seen along the b axis:
+  **Θ = π·sin²(2λ) for λ ≤ 45°, Θ = π for λ ≥ 45°**. In front of 0 the pair keeps its direction. Everything else
+  is step 26's: the pair across the line, the two hidden numbers, the lift.
+- **The same turn in ζ.** 1 − |ζ|² = (w² − a²) ÷ s and 2·Re ζ = 2·|a|·w ÷ s, so
+  arg(1 − |ζ|² + 2i·Re ζ) = arg[(1 + i·ζ)·(1 + i·conj ζ)] = arg[(w + i·|a|)²] = 2λ. This is step 26's Θh with
+  e = 1 in place of 1 ÷ √2: it winds round ζ = i, the waist (the b axis), and is 0 on the plane a = 0 (ζ on the
+  imaginary axis below i), π on the flat page (above i) and 2·(angle from the top) on the upright page. The
+  surface λ = 45° is |ζ| = 1, which is |a| = w: it runs from the waist up to xz 135.
+- **What the fold does to the plane a = 0** (−1 ≤ ω ≤ 0, ω = −sin² of the angle from the top). From the top to
+  45°: Y = ω, out along the flat page from the back end of the line to Y = −½ (a′ = −r² ÷ 3: 70.5° from the back
+  end, 109.5° from the front end). From 45° to the waist: Y = −1 − ω, back to Y = 0. Y < 0 on the whole open
+  arc, so B′ ≠ 0 there and Θ has to be 0 on it, as it is. Y = 0 only at the two corners of the octant, ω = 0 and
+  ω = −1.
+- **Why nothing is squeezed.** At the top G2 holds in a full neighbourhood with Θ of second order in the
+  distance: the whole pair, as in step 26. At the waist ω + 1 = (w + i·|a|)² to first order, so with G1
+  (w < |a|·B ÷ r) the new (w′, B′) goes as (w, |a|), and in the strip as (|a|, w): the root undoes the square,
+  and the rule there is a fold of the quarter plane along its diagonal, linear on both sides. On the open arc
+  the crease Re ω = −½ is a plain mirror. So the direction map has no square root place off the two pages, and a
+  bulb that is copied onto the plane a = 0 is copied whole. Next to the plane a = 0, w′ goes as |a|: front and
+  back of the plane both land on the upper side of the flat page, so the copy of a bulb of the flat page is its
+  upper half and the mirror image of that half, a whole bulb again.
+- **Why the turn has to be exactly π beside the flat page.** With step 26's profile at e = 1
+  (Θ = (π ÷ 2)·(1 − cos 2λ) for all λ, tried on 1 January) Θ at 20° off the line beside the upright page behind
+  0 is 157°, and next to the flat page it is π only to second order in the height. The map then showed a layer
+  on the heart that does not settle. With Θ = π for all λ ≥ 45° the layer is gone between the rows. G1's region
+  Re ω ≤ −1 is w·r ≤ |a|·B, which lies inside λ ≥ 45°, so the whole region of the flat rule has the flat
+  square's own change of sign.
+- **What it draws.** Rabbit: one whole bulb with a smaller whole one beside it on top of the middle body; round
+  bulbs at the yz places and beside xz 45 and xz 135; no sliver at yz 45; a faint line over each body along the
+  crease. Rabbit standing: the same solid turned. Basilica: the same left and right, the bulb on top whole; seen
+  along the x axis no slivers on the diagonals (small loose pieces in that picture: 12, step 26: 336). San Marco:
+  round bulbs of several sizes on the skin (small loose pieces: 5, step 26: 60). Period 4: separate bodies with
+  round bulbs. Twisted: rounder bulbs on ridged bodies. Mandelbrot at 80 rounds: the round heart and eight rows;
+  at 3 and 4 rounds step 26's pictures, with no new crease. `tools/period-map/map.sh infl2s27 <dir>`: nothing of
+  period 3 between the two bulbs; at the foot of each bulb a patch that does not settle, wider than step 26's;
+  the three pages are the flat picture. The chip check says OK.
+- **The measurement** (`tools/bulb-measure/measure.sh infl2s27`, 300 rounds; the same on the flat page, the
+  diagonal and the upright page). Period 3: 0.098 and 0.093 along the x axis, 0.0935 outward, 0.093 round the
+  heart. Period 4: 0.046 and 0.0435, 0.045, 0.047. Period 5 (2/5): 0.039 and 0.0385, 0.043, 0.037. Period 5
+  (1/5): 0.024 and 0.0235, 0.0275, 0.025. The bulb of period 3 is as long round the heart as along the x axis
+  for the first time since step 6.
+- **What it costs: flecks.** Round Twisted and period 4 small loose pieces hang in the air. Counted in one view
+  of Twisted (three-quarter view, pieces under 60 pixels): 259 at 24 rounds, 227 at 40, 263 at 60; step 26: 19.
+  Period 4: 1217 at 24 rounds, 597 at 60; step 26: 22 and 83. The Rabbit: 37 (step 26: 57).
+- **What the flecks are.** Followed through the rule in the numpy model (a grid of 110³ places round Twisted,
+  the loose pieces farther than 0.8 from 0): many lie next to the plane a = 0 near ω = −0.4 to −0.5 (yz 40 to
+  45) at r ≈ 1.2, and one step sends them onto the flat page at 1.27 from 0, on the flat fractal's far arm. The
+  plane a = 0 is laid onto the flat page as far round as 70.5° from the back end of the image sphere (centre c,
+  radius r²). Seen from c the far tip β of the flat fractal lies in the direction β², the back end in the
+  direction −α², so the angle between them is |2·arg(β ÷ α) − 180°|: Twisted 59.9°, period 4 55.9°, Rabbit
+  101.1°, Basilica and San Marco 180°. Inside 70.5° the tip is copied into the air above the body; step 26's
+  arc reaches 53.1° and misses it. With Θ = π everywhere (a tear) the model has as many.
+- **Switched-off nodes.** (1) Step 26's fold: short spikes all over the Rabbit's skin. (2) Step 26's turn: the
+  Rabbit's bulbs ragged, thin lines across the Mandelbrot heart. With (1) and (2): step 26, pixel for pixel
+  (checked on the Rabbit). (3) No turn: a tear along the whole plane a = 0; not drawn. (4) No lift: in the map,
+  the band back from each bulb of period 3 to the next.
+- **What is chosen.** The place of the fold is not: p = −½ is the end of the range −½ ≤ p ≤ 0, and the image of
+  step 25's p = 0 under the exchange of the two pages. The profile π·sin²(2λ) is: any rise from 0 at λ = 0 to π
+  at λ = 45° without a kink would do. A rise kept to 22.5° ≤ λ ≤ 45° (a smooth step, by patch) gives the same
+  solids and the same map, with the round bulbs on the Rabbit's skin cut a little more. The lift is step 24's,
+  not derived.
+- **Tried for the same end and not kept** (in the tool by patch). (1) Step 26 with Θ flattened three and five
+  times: fuller bulbs near xz 45 and xz 60 on the Rabbit, many more spikes, Twisted as before. (2) Step 26 with
+  the turn kept to the fold's strip (Θ from the shift and from tanh of Im ω, none on the upright page behind
+  0): fans of fins where the bodies meet.
+- **What kind of step it is.** It changes the square. Both pictures change.
+- **What it does not do.** Twisted and period 4 without flecks; Twisted without ridges. Bulbs on the skin of the
+  Mandelbrot solid between the rows. A derivation of the lift. A frame not read from c.
+- **On paper, not tested.** The round bulbs at the yz places and the flecks are the same copy at two distances
+  from 0, because the rule reads the direction of a point and not its distance. To keep the one and lose the
+  other inside this family the copy made far from 0 would have to go into the hidden numbers.
 
 **Inflated on two pages, without a tear** is the symmetrical entry with its turn replaced, added on 30 December
 right under it in the tool. The line, the pages and the pair are the symmetrical entry's own, with the line as it

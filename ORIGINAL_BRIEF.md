@@ -20,7 +20,9 @@ Read it with three things in mind:
   stretch they meant and asked for step 23; step 23 was made for the first problem. The user answered its report
   with "Ok keep going", and step 24 was made to take out the band that step 23 had put round the Mandelbrot heart.
   The user found step 24 better, with bulbs cut off or missing on the upright page and a number chosen by hand
-  that did not sit right; steps 25 and 26 were made for that (the last five sections).
+  that did not sit right; steps 25 and 26 were made for that. The user found step 26 a really good attempt, with
+  the bulbs on top right and the xz and yz bulbs of the Rabbit and Twisted still to mend; step 27 was made for
+  that (the last six sections).
 
 ## The message
 
@@ -436,8 +438,8 @@ Notes on it, not the user's words:
   and versions of Inflated on two pages; Inflated with vertical bulbs and the rules built on it; a height that
   pushes back or has a direction; the first attempts. No program was changed and every one can still be picked.
 - **A new step** went under step 19 as step 22 (20 and 21 are taken, and discarded). Step 23 stands under step 22
-  since later on 1 January, step 24 under step 23, step 25 under step 24 and step 26 under step 25. The next one
-  goes under step 26 and is step 27.
+  since later on 1 January, step 24 under step 23, step 25 under step 24 and step 26 under step 25. Step 27 stands
+  under step 26 since 2 January. The next one goes under step 27 and is step 28.
 - **Whether the repair mended the user's screen** was not said in so many words. The user kept steps 18 and 19 and
   speaks of bulbs on the Mandelbrot picture: read as, both now draw. Not confirmed.
 - **The three problems, in the user's order.** (1) Surface bulbs on the Julia bodies that are stretched or warped;
@@ -672,4 +674,57 @@ Notes on it, not the user's words:
   spread evenly (ribbed bodies); the turn wound round the waist in place of yz 45 (a rippled Mandelbrot heart).
 - **Not done:** the whole pair on top together with round bulbs on the skin in one rule; bulbs on the skin of the
   Mandelbrot solid between the rows.
-- **The chip check** says OK for step 26. The user has looked at neither step 25 nor step 26 yet.
+- **The chip check** says OK for step 26. The user looked at steps 25 and 26 and answered (next section).
+
+## Comments of 1 January, on steps 25 and 26
+
+The user's message on the report of steps 25 and 26, word for word. Step 27 was made for it. What was done stands
+under the message.
+
+> Ooh this is a really good attempt, vertical bulbs look good now, but now the xz and yz bulbs (see the rabbit
+> and twisted) need to be fixed. But the surface bulb distribution is starting to look better now
+
+Notes on it, not the user's words:
+
+- **What it says.** Three things. Step 26 is a really good attempt, and the vertical bulbs look good: read as the
+  bulbs on top of a body (xz 90), which step 26 gives back whole. The xz and yz bulbs of the Rabbit and Twisted
+  need mending: read as the other bulbs on the upright page (near xz 45, 135, 225 and 315), which step 26 draws
+  as thin leaves, and the thin slivers at the yz 45 places. And where the bulbs stand on the skin is getting
+  better. The user did not say which bulbs; the reading is not confirmed.
+- **Done about it, 2 January: step 27 in the tool, under step 26.** Step 26 with its fold moved all the way
+  toward the flat page, and a turn read from where the point stands. `docs/img/step27-round-bulbs.jpg` shows
+  steps 26 and 27 side by side.
+- **Why those bulbs were leaves.** Step 26's fold turns back at the diagonal. The place yz 45 is then sent onto
+  the line itself, and what stands round the far end of the next body is copied at yz 45 squeezed: thin across
+  and at its full height. That is the sliver. Every later copy of a sliver is a sliver too, and the bulbs near
+  xz 45 and xz 135 are such copies.
+- **What step 27 does about it.** The plane through 0 square to the line is sent into the flat page all the way
+  from the top of a body to its waist. No place between the top and the waist is sent onto the line, so nothing
+  is squeezed: what stands at the yz places is a whole copy of what the next body carries on its flat page round
+  its far end. Behind 0 the pair across the line makes a half turn wherever the point is farther back than it is
+  high, and no turn on the plane square to the line.
+- **What step 27 draws.** Rabbit: on top of the middle body one whole bulb with a smaller whole one beside it, as
+  in steps 10 and 26; round bulbs at the yz places and beside xz 45 and xz 135, where step 26 has leaves; no
+  sliver at yz 45. Rabbit standing: the same solid turned. Basilica: the same left and right, the bulb on top
+  whole, no slivers on the diagonals seen along the x axis. San Marco: the round bulbs of several sizes back on
+  its skin, and none of step 26's needle marks. Period 4: separate bodies with round bulbs. Mandelbrot: the
+  round heart and eight rows, no band; a bulb is a ball (period 3: 0.19 along the x axis and 0.19 round the
+  heart; step 26: 0.19 and 0.21); at 3 and 4 rounds step 26's pictures.
+- **What it costs.** Loose flecks hang in the air round Twisted and round period 4, where step 26 has next to
+  none (counted in one view of Twisted: about 260 small loose pieces, step 26 about 20). On Twisted they stay at
+  40 and at 60 rounds; on period 4 half of them go by 60. The Rabbit, the Basilica and San Marco have none.
+  Twisted's own bulbs are rounder and its bodies as ridged as before. A faint line runs over each body where the
+  fold lies. The ball round −1 of the Mandelbrot solid is speckled, and in the map a patch at the foot of each
+  bulb of period 3 does not settle.
+- **What the flecks are.** Copies of the far tips of the flat fractal's arms. The rule now lays what stands on
+  the next body's flat page onto the plane through 0 square to the line, as far round as 70 degrees from the far
+  end. Near a body that is the round bulbs at the yz places. Far from 0 it is whatever the flat fractal has
+  there. For a c near the bulb of period 4 the far tip lies inside those 70 degrees (60 for Twisted); for the
+  Rabbit, the Basilica and San Marco it lies outside (101 and 180). Step 26 reaches 53 degrees.
+- **What kind of step it is.** It changes the square, so both pictures change.
+- **What is chosen in it.** The place of the fold is not: it is the end of the range a fold can lie in, as step
+  25's fold is the other end. How the turn rises between none and a half turn is a choice, as in step 26: kept
+  to a narrower wedge it cuts more of the bulbs on the skin. Step 24's lift is still there.
+- **Not done:** Twisted and period 4 without flecks, and Twisted without its ridges; bulbs on the skin of the
+  Mandelbrot solid between the rows.
+- **The chip check** says OK for step 27. The user has not looked at it yet.

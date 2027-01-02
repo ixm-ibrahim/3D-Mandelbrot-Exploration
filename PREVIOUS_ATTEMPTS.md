@@ -1,8 +1,8 @@
 # Previous attempts at the 3D Mandelbrot/Julia solid
 
 Written for a new session, 27 December 2026, and brought up to date at the end of that session, six times on
-28 December, seven times on 29 December, eight times on 30 December, and twenty times more by the thread that
-followed, the last time on 1 January 2027.
+28 December, seven times on 29 December, eight times on 30 December, and twenty-one times more by the thread that
+followed, the last time on 2 January 2027.
 
 **Read this as a list of what not to repeat, not as a direction to continue.**
 It is kept at a high level on purpose: no formulas, no internal names. None of
@@ -25,8 +25,10 @@ the one it was made from, named as the next step. The old one stays until the us
   1 January, on step 23" on), the twelfth entry; the user, on it: "OK looks better, but now some bulbs look cut
   off". Step 25 stands under step 24 since later that day (the points from "The user, 1 January, on step 24" on),
   the thirteenth entry. Step 26 stands under step 25 since later that day (the points from "Worked out on paper,
-  1 January; steps 23 to 26" on), the fourteenth entry. The user has looked at neither step 25 nor step 26 yet. A
-  new step goes under step 26 and is step 27.
+  1 January; steps 23 to 26" on), the fourteenth entry; the user, on it: "Ooh this is a really good attempt, vertical bulbs look
+  good now, but now the xz and yz bulbs (see the rabbit and twisted) need to be fixed". Step 27 stands under step
+  26 since 2 January (the points from "The user, 1 January, on steps 25 and 26" on), the fifteenth entry. The user
+  has not looked at it yet. A new step goes under step 27 and is step 28.
 - There is no single z·z + c rule yet that gives vertical bulbs on every bulb
   in both the Julia and the Mandelbrot pictures.
 - The best so far is the tool's entry **Inflated with vertical bulbs** and, built
@@ -1235,6 +1237,69 @@ the one it was made from, named as the next step. The old one stays until the us
   waist. Next to try: a rule that reads the direction of a hidden partner as well as its size, so that the change
   of kind can happen in the hidden numbers and not on the skin. Also open, as before: bulbs on the skin of the
   Mandelbrot solid between the rows; a derivation of the lift; a frame not read from c.
+- The user, 1 January, on steps 25 and 26: step 26 is a really good attempt and the vertical bulbs look good; the
+  xz and yz bulbs of the Rabbit and Twisted need to be fixed; where the bulbs stand on the skin is starting to
+  look better. Read as: the bulbs on top of a body (xz 90) are right; the other bulbs on the upright page and the
+  slivers at the yz places are to mend. The reading is not confirmed. `ORIGINAL_BRIEF.md` has the message.
+- Found 2 January, from close views of step 26's Rabbit taken in the body's own frame: the bulbs near xz 45 and
+  xz 135 are thin leaves, and a leaf stands at yz 45 on either side of the top. The leaf at yz 45 is not made by
+  the turn. It is the fold's squeezed copy of the far end of the next body, and it is there with any turn, and on
+  the Basilica too. The leaves on the upright page are later copies of it.
+- Found with it, in a model on the processor and then in the tool: step 26's turn is a little short of a half
+  turn where the tops of the other two bodies stand (174 and 177 degrees), so the pair on top is copied there at
+  a small hidden distance, and the solid is thin in the hidden direction. With a whole half turn there a full
+  copy of the pair stands on each of the other bodies. Every sliver is then copied faithfully as well, and the
+  skin is covered with spikes. The slivers have to go first.
+- Wrong, 1 January: "the turn of a hidden partner must not wind round a place on the flat page", and the paper
+  reason for the rough heart of the fold all the way toward the flat page (the flat page's own rule lost next to
+  the plane). The heart was rough because that try's turn came near a half turn beside the flat page and was not
+  one. With a whole half turn in the whole neighbourhood of the flat page the layer that did not settle is gone.
+- Worked out on paper, 2 January; the pictures agree. With the fold all the way toward the flat page, the plane
+  through 0 square to the line is sent into the flat page from the top of a body to its waist: out from the far
+  end of the next body until the diagonal, and back. No place on it is sent onto the line but the top and the
+  waist, and at both the rule only folds. So nothing is squeezed anywhere. What stands along that plane is a
+  whole copy of what the next body carries on its flat page round its far end; beside the diagonal stands the
+  mirror image of the copy on its other side. The two ends of the range are each other's counterparts: step 25
+  sends that plane into the upright page all the way and has a nub on top; this end sends it into the flat page
+  all the way and has the pair.
+- Worked out with it: on that plane the part across the line is nowhere nothing, so behind 0 the turn has to be
+  none on the whole plane, and beside the flat page it has to be a half turn. The two meet in a wedge that
+  closes at the waist. The turn can be read from one angle: how far back the point is against how high it is.
+- New on 2 January, in the tool: **step 27** of the symmetrical entry, under step 26: step 26 with the fold all
+  the way toward the flat page, and behind 0 a half turn of the pair across the line wherever the point is
+  farther back than it is high, none on the plane through 0 square to the line, and a rise between the two that
+  has no kink at either end. `docs/img/step27-round-bulbs.jpg` shows steps 26 and 27. The chip check says OK.
+  The user has not looked at it yet.
+- What step 27 draws. Rabbit: on top of the middle body one whole bulb with a smaller whole one beside it, as in
+  steps 10 and 26; round bulbs at the yz places and beside xz 45 and xz 135, where step 26 has leaves; no sliver
+  at yz 45. Rabbit standing: the same solid turned. Basilica: the same left and right, the bulb on top whole, no
+  slivers on the diagonals. San Marco: round bulbs of several sizes on its skin again, none of step 26's needle
+  marks. Period 4: separate bodies with round bulbs. Mandelbrot at 80 rounds: the round heart and eight rows, no
+  band in the map between two rows; a bulb is a ball (period 3: 0.19 along the x axis and 0.19 round the heart;
+  step 26: 0.21 round the heart). At 3 and 4 rounds step 26's pictures.
+- What kind of step it is: it changes the square. Both pictures change.
+- What step 27 costs. Loose flecks in the air round Twisted and round period 4 (one view of Twisted: about 260
+  small loose pieces, step 26 about 20). On Twisted they stay at 40 and 60 rounds; on period 4 half go by 60. The
+  Rabbit, the Basilica and San Marco have none. Twisted's bodies are as ridged as before. A faint line runs over
+  each body where the fold lies. The ball round −1 of the Mandelbrot solid is speckled, and in the map a patch at
+  the foot of each bulb of period 3 does not settle.
+- Found with it, by following the loose pieces through the rule in the model: the flecks are copies of the far
+  tips of the flat fractal's arms. The rule lays what stands on the next body's flat page onto the plane through
+  0 square to the line, as far round as 70 degrees from that body's far end. Near a body that is the round bulbs
+  at the yz places; far from 0 it is whatever the flat fractal has there. Seen from the next body's centre, the
+  flat fractal's far tip lies 60 degrees from the far end for Twisted and 56 for period 4, inside the 70; for the
+  Rabbit it lies at 101 and for the Basilica and San Marco at 180. Step 26 reaches 53 degrees. So the round
+  bulbs at the yz places and the flecks are one thing at two distances from 0.
+- What is chosen in step 27. The place of the fold is not: it is the end of the range. How the turn rises in its
+  wedge is: kept to the outer half of the wedge it cuts the round bulbs on the skin a little more and changes
+  nothing else. Step 24's lift is still in it; without it the band is back in the map.
+- Tried on the way to step 27 and not kept (table below): step 26's turn made a whole half turn where the other
+  bodies' tops stand; the turn kept to the fold's strip; the rise kept to the outer half of the wedge.
+- Open after step 27: Twisted and period 4 without flecks. On paper, a rule of this family that copies the next
+  body's flat page onto that plane copies its far tips too, so the next thing to try is a rule in which a copy
+  far from 0 goes into the hidden numbers and a copy near a body does not. Also open, as before: Twisted's
+  ridges; bulbs on the skin of the Mandelbrot solid between the rows; a derivation of the lift; a frame not read
+  from c.
 - In the repo since 1 January, for the next session: `tools/bulb-measure/measure.sh` (the measurement above) and
   `tools/shots/shot.js` (pictures of the tool taken by script, with a patch that switches nodes). Both were
   scratch files before and were lost with every new session. `tools/period-map/map.sh` joined them later that
@@ -1308,6 +1373,9 @@ the one it was made from, named as the next step. The old one stays until the us
 | Step 26 with its switch for the fold at 0 on | The Rabbit's top a nub or a tent again, no slivers. With the switch for no turn on as well: step 25 |
 | Step 26 with its switch for the turn not flattened on | Rabbit: ridged bodies, the pair still on top, the slivers still there. Mandelbrot at 80 rounds: rings on the heart and a thin line across it from a bulb of period 3 |
 | Step 26 with its switch for no turn on, or for no lift | No turn (the sideways part changes sign everywhere behind 0, a tear next to the top): spikes all over the Rabbit's skin, a doubled cluster on top. No lift (seen by patch, in the map): a grey layer at the feet of the Mandelbrot's bulbs |
+| Inflated on two pages, made symmetrical, step 27 (in the working list, under step 26; step 26 with the fold all the way toward the flat page, so that the plane through 0 square to the line is sent into the flat page from the top of a body to its waist; behind 0 the pair across the line makes a half turn wherever the point is farther back than it is high, none on that plane, rising between) | Rabbit: one whole bulb with a smaller whole one beside it on top of the middle body, round bulbs at the yz places and beside xz 45 and xz 135, no sliver at yz 45, a faint line over each body. Rabbit standing: the same solid turned. Basilica: the same left and right, the bulb on top whole, no slivers on the diagonals. San Marco: round bulbs of several sizes on the skin, no needle marks. Twisted and period 4: separate bodies with rounder bulbs, and loose flecks in the air round them that stay at 60 rounds on Twisted. Mandelbrot at 80 rounds: the round heart and eight rows, no band, a speckled ball round −1 (period 3: 0.19 along the x axis, 0.19 round the heart); at 3 and 4 rounds step 26's pictures |
+| Step 27 with its switch for step 26's fold on, or for step 26's turn | Step 26's fold alone: short spikes all over the Rabbit's skin. Step 26's turn alone: the Rabbit's bulbs ragged, thin lines across the Mandelbrot heart. With both on: step 26, pixel for pixel |
+| Step 27 with its switch for no lift on (map) | The band back from each bulb of period 3 to the next round the heart. Its switch for no turn was not drawn |
 | Inflated on two pages, made symmetrical, step 20 (with the discarded attempts since 1 January; it stood under step 19; step 19 with step 12's reading of the tilt: four, eight, twelve or sixteen pages by the angle of the point c's rule leaves alone) | Mandelbrot at 80 rounds, along the x axis: bulbs of period 3 at eight places, periods 4 and 5 at sixteen, 6 and 7 at twenty-four, smaller ones at thirty-two, separate balls; the front half of the heart covered with rings of bulbs; bare skin beside and behind the bulbs of period 3. At 3 rounds a faint fan along the x axis, at 4 rounds a faint curved line on the side, none at 5 to 12. Julia for a c on a page or a diagonal: step 19's pictures |
 | Inflated on two pages, made symmetrical, step 21 (with the discarded attempts since 1 January; it stood under step 20; step 20 with sixteen pages behind the bulbs of period 3, eight where the bulb of period 5 stands, twelve where the bulb of period 7 stands, four again where the ball round −1 lies) | Mandelbrot at 80 rounds: step 20's front half; the back half of the heart covered with rings of bulbs where step 20 has eight rows; the ball round −1 as in step 20, with eight rows. At 3, 4, 6 and 12 rounds: step 20's pictures |
 | Step 21 with its switch for sixteen pages all the way to the back on | The bulbs on the ball round −1 run together into striped bands round it. Its other switch is step 20 |
@@ -1546,6 +1614,9 @@ the one it was made from, named as the next step. The old one stays until the us
 | The same partner with the fold halfway between the pages and the turn wound round the waist (maps; in the tool, by patch, with and without the lift) | Bulbs on top of the Rabbit, ripples on its bodies, Twisted the cleanest of the three folds. Mandelbrot: a rippled heart, the ball round −1 a mess |
 | The same partner with the sign kept all along the upright page behind 0, for the fold halfway and all the way (maps) | The Mandelbrot's bulbs of period 3 pinched to thin wedges, with the squeeze and with the turn alike |
 | Step 26's rule with the turn flatter still (in the tool, by patch) | The same top on the Rabbit, more debris on Twisted, a clean Mandelbrot solid |
+| Step 26 with its turn flattened three and five times, so that it is a whole half turn where the tops of the other bodies stand (model; in the tool, by patch) | Model: a full copy of the pair on top of each of the other two bodies. Tool: more and fuller bulbs near xz 45 and xz 60 on the Rabbit, and many more thin spikes over every skin. Twisted hardly changes |
+| Step 26 with the turn kept to the fold's strip, none on the whole upright page behind 0 (in the tool, by patch) | Fans of fins and spikes where the bodies meet, on the Rabbit and on Twisted: the change then runs to the back end of the line and jumps there |
+| Step 27 with the turn's rise kept to the outer half of its wedge (map; in the tool, by patch) | The same solids and the same map; the round bulbs on the Rabbit's skin cut a little more; the same flecks round Twisted |
 | Drawings of the target (not rules): every body spun about its own line, bulbs repeated by quarter turns or eighth turns | The user said the "walls" and "laying down" drawings are not the shape at all. The quarter-turn drawing was never confirmed |
 
 ## Cautions
@@ -1852,6 +1923,22 @@ the one it was made from, named as the next step. The old one stays until the us
 - Do not look for the pair on top by moving the fold. Wherever the fold lies between its two ends, the plane
   through 0 square to the line is sent onto the line at one place, and a sliver stands there. Look at San Marco's
   skin beside the step before: the round bulbs go first.
-- The turn of a hidden partner must not wind round a place on the flat page. The Mandelbrot heart is rough then.
+- The turn of a hidden partner has to be a whole half turn in the whole neighbourhood of the flat page. Nearly a
+  half turn leaves a layer on the Mandelbrot heart that does not settle. It may close on a place of the flat
+  page when that holds (step 27).
+- Do not make step 26's turn a whole half turn at the other bodies' tops while its slivers are there. Each
+  sliver is then copied whole, and the skin is spikes.
+- Do not keep the turn of a hidden partner to the fold's strip. The change then runs to the back end of the line
+  and jumps there.
+- Count loose pieces before saying that flecks go at more rounds. On 2 January Twisted at 60 rounds looked
+  cleaner than at 24 and had as many.
+- Before reporting a fold that copies a page onto the plane through 0 square to the line, draw Twisted and
+  period 4. Their flat fractal's far tip lies near the far end of the next body and is copied into the air. The
+  Rabbit, the Basilica and San Marco do not show it.
+- A new node must not use a name the rule reads further on. On 2 January a new node set a number that a later
+  group reads as the height squared, and nothing complained. Print the program and look for each new name.
+- In the model on the processor, a cut straight up through a body can miss what stands on top of it. Look from
+  above, with a map of heights.
+- A label for the scratch sheet of pictures must hold no colon. With one, every tile is a dark blank.
 - The last rounds polished one idea (the turn counter) for small gains, and the
   reports grew too heavy for the user to follow. Avoid both.

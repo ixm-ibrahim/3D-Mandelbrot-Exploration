@@ -2177,6 +2177,55 @@ const infl2s26Prog = () => {
   return P;
 };
 
+// Step 27. Step 26 with the fold all the way toward the flat page, and a turn read from the point's own place.
+// Why: step 26's fold turns back at the diagonal, so the place yz 45 on the plane through 0 square to the line is
+// sent onto the line itself, to its back end. A half ring of places round yz 45 is laid onto a quarter ring there
+// (a square root), and what stands round the far end of the next body is copied at yz 45 thin across and at its
+// full height: a leaf. Every later copy of that leaf, the bulbs near xz 45 and xz 135 among them, is a leaf too.
+// Here the fold's two creases lie where the real part of ω is −½ and −1. The plane through 0 square to the line is
+// then sent into the flat page all the way from the top of a body to its waist: out from the back end of the line
+// until yz 45 and back again. No place on it is sent to the line but the top and the waist, and at both the rule
+// does nothing but fold. So what stands along that plane is a whole copy of what the next body carries on its flat
+// page round its far end, and the copy beside yz 45 is the mirror image of the copy on its other side.
+// The turn behind 0 has to be nothing on that whole plane now (the part across the line is not 0 there) and a half
+// turn beside the flat page. It is read from one angle: how far back the point is against how high it is. Where it
+// is farther back than high the turn is a half turn, so the flat page and all its neighbourhood are the flat
+// square's own; on the plane square to the line it is nothing; in the wedge between the two it rises without a
+// kink at either end, and there the part across the line goes through its hidden partner.
+// The place of the fold is not chosen: it is the end of the range, as step 25's fold is the other end (there the
+// plane is sent into the upright page all the way, and the top is a nub). How the turn rises in the wedge is a
+// choice, as in step 26.
+// What it costs: a body whose flat fractal has long thin arms (Twisted) gets loose flecks in the air round it:
+// copies of the tips of those arms, laid above the body where the plane square to the line is sent onto them.
+const infl2s27Prog = () => {
+  const P = infl2s26Prog();
+  const g3 = P.iter[3];
+  const n = g3.nodes;
+  if (n.length !== 12 || !n[0].code.startsWith('sho = min(max(0 - 0.5*sh') || !n[5].code.startsWith('cxh = 0.5*sh') || !n[7].code.startsWith('bk = ')) throw new Error('step 27: the folded square');
+  n[8].note = 'switch on: no turn. The part across the line changes sign behind 0 everywhere and its partner stays 0. With this fold that is a tear along the whole plane through 0 square to the line';
+  g3.nodes = [
+    math(['sho = min(max(0 - sh - 2*xd, 0), sh)', 'ins = 0', 'shf = sho'].join('\n'), 'Step 27. shf is the shift times sh: 0 where the real part of ω is −½ or more, 1 where it is −1 or less, and between the two it rises so that the new direction is the mirror image. The plane through 0 square to the line (ω from −1 to 0) is sent into the flat page all the way: out from the back end of the line until the diagonal and back. This is the end of the range a fold can lie in; step 25 has the other end'),
+    off(math(['sho = min(max(0 - 0.5*sh - 2*xd, 0), sh)', 'shf = sho'].join('\n'), "switch on: step 26's fold, halfway between the two pages. With the switch for step 26's turn on as well this is step 26")),
+    n[2], n[3], n[4],
+    math(['jm = max(ax, wx) + 1e-30',
+      'ja = ax/jm',
+      'jw = wx/jm',
+      'chh = (jw*jw - ja*ja)/(jw*jw + ja*ja + 1e-30)',
+      'qh = max(chh, 0)',
+      'ctb = cos(3.14159265*(1 - qh*qh))',
+      'stb = sin(3.14159265*(1 - qh*qh))'].join('\n'), 'Step 27. The turn behind 0, read from one angle: λ, between the height axis and the point as it is seen from the side of the line (its tangent is |a| ÷ w). chh is the cosine of twice that angle. Where the point is farther back than it is high (λ over 45 degrees) the turn is a half turn: (ctb, stb) = (−1, 0). On the plane through 0 square to the line (λ = 0) it is nothing. Between the two it is half a turn times the square of the sine of 2λ, which begins and ends without a kink. That shape is a choice: a rise kept to the outer half of the wedge leaves more of the top untouched and makes the change steeper'),
+    off(math(['cxh = 0.5*sh - zd',
+      'cyh = 1.41421356*tau*zr',
+      'cdh = sqrt(cxh*cxh + cyh*cyh) + 1e-30',
+      'chh = cxh/cdh',
+      'ctb = sin(1.5707963*chh)',
+      'stb = cos(1.5707963*chh)'].join('\n'), "switch on: step 26's turn, which goes round the place on the diagonal. With the switch for step 26's fold on as well this is step 26")),
+    n[7], n[8], n[9], n[10], n[11],
+  ];
+  g3.note += '. Step 27: the fold lies all the way toward the flat page, and the turn behind 0 is read from how far back the point is against how high it is';
+  return P;
+};
+
 // Inflated on two pages, without a tear. The symmetrical entry above keeps its bulbs round with a turn that
 // changes way at two places (across c's line, and halfway between the pages), and a rule that changes way is torn
 // there. Here the turn between the pages goes into the hidden number instead: nothing changes way, so there is no
@@ -3239,6 +3288,7 @@ const FORMULAS = {
   infl2s24: { name: 'Inflated on two pages, made symmetrical, step 24 (step 23 without its band round the Mandelbrot heart: between the pages a height grows a little more)', kind: 'now', fam: 'two', prog: infl2s24Prog, de: 2, deM: 2 },
   infl2s25: { name: 'Inflated on two pages, made symmetrical, step 25 (step 24 with nothing chosen by hand in its fold: no cone round the height axis, and the fold where the rule itself puts it)', kind: 'now', fam: 'two', prog: infl2s25Prog, de: 2, deM: 2 },
   infl2s26: { name: 'Inflated on two pages, made symmetrical, step 26 (step 25 with a hidden partner for the part across the line: behind 0 the two turn as a pair where steps 23 and 24 squeeze; the fold lies halfway between the two pages)', kind: 'now', fam: 'two', prog: infl2s26Prog, de: 2, deM: 2 },
+  infl2s27: { name: 'Inflated on two pages, made symmetrical, step 27 (step 26 with the fold all the way toward the flat page: the plane through 0 square to the line is sent into the flat page from the top of a body to its waist, and no place on it is sent to the line; behind 0 the pair across the line makes a half turn wherever the point is farther back than it is high)', kind: 'now', fam: 'two', prog: infl2s27Prog, de: 2, deM: 2 },
   infl2s20: { name: 'Inflated on two pages, made symmetrical, step 20 (step 19 with more pages where the bulbs of the Mandelbrot heart are smaller, as in step 12: rings of bulbs over the front half of the heart)', kind: 'old', fam: 'two', prog: infl2s20Prog, de: 2, deM: 2 },
   infl2s21: { name: 'Inflated on two pages, made symmetrical, step 21 (step 20 with more pages behind the bulbs of period 3 too: rings of bulbs over the back half of the Mandelbrot heart as well)', kind: 'old', fam: 'two', prog: infl2s21Prog, de: 2, deM: 2 },
   infl2t: { name: 'Inflated on two pages, without a tear', kind: 'old', fam: 'two', prog: infl2tProg, de: 2, deM: 2 },

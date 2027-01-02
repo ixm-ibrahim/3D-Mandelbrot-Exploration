@@ -47,8 +47,12 @@ out the band step 23 put round the Mandelbrot heart (the user, on it: "OK looks 
 off"). Step 25 stands under step 24, made for that message: step 24 with no number chosen by hand in its fold. It
 loses the pair of bulbs on top of the Rabbit's bodies. Step 26 stands under step 25, made for the same message: step
 25 with a hidden partner for the part across the line. It gives the pair on top back whole, and it costs a thin
-sliver at each yz 45 place of a body and the round bulbs on San Marco's skin. The user has looked at neither yet. A
-new step goes under step 26 and is step 27.
+sliver at each yz 45 place of a body and the round bulbs on San Marco's skin. The user, on steps 25 and 26: "Ooh
+this is a really good attempt, vertical bulbs look good now, but now the xz and yz bulbs (see the rabbit and twisted)
+need to be fixed". Step 27 stands under step 26 since 2 January, made for that message: step 26 with its fold all the
+way toward the flat page. It gives round bulbs at the xz and yz places with the pair on top kept, and it costs loose
+flecks in the air round Twisted and period 4 (they stay at more rounds). The user has not looked at it yet. A new
+step goes under step 27 and is step 28.
 
 Do not put a number chosen by hand into a rule and call it a strength to tune (the user, 1 January: "you framing some
 constant as a hand-picked value to change seems counter-intuitive"). Say where a number comes from, or say plainly
